@@ -1,7 +1,7 @@
 // Vérifie l'Atelier des fractions : calculs, exercices générés, parcours, préparation au contrôle, tous les boutons,
 // calculs du prof, saisie libre, exemples gardés, liste par cœur, réglages, sauvegarde,
 // séance du jour, erreurs à refaire, correction en image, Place-la, lien des calculs, minuteur,
-// dix-millièmes (jusqu'à 10 000), loupe du carré, pas à pas avec ton exemple.
+// dix-millièmes (jusqu'à 10 000), loupe du carré, pas à pas avec ton exemple, bugs de la relecture.
 // Lancer depuis source/fractions : node tests/check.js
 const {chromium}=require('playwright');
 const path=require('path');
@@ -631,6 +631,34 @@ for(const id of ['entiers','egales','carre','droite','comparer','quantite','ajou
   if(!(await p.locator(`#cta-${id} [data-psel] option[value="me"]`).count()))bad(id+' : pas de choix « Avec ton exemple »');
 for(const id of ['convert','tableau'])if(await p.locator(`#cta-${id} [data-psel] option[value="me"]`).count())bad(id+' : « Avec ton exemple » en double');
 console.log('Pas à pas avec ton exemple : fait');
+
+/* 19. Relecture : les bugs corrigés (5 chiffres, nombres trop longs, quantité, 1 = ?/?, 2 + 1/2, carré, bas = 1) */
+const rl=await p.evaluate(()=>{const F=window.__fractions,A=F.ALL,r=[],P=(id,x)=>A[id].def.parse(x,A[id].st);
+  // bug 3 : 1/10000 accepté (getF lit 5 chiffres)
+  const c1=P('convert','1/10000');if(typeof c1==='string'||!c1.patch||c1.patch.d!==10000)r.push('convert : 1/10000 refusé → '+JSON.stringify(c1));
+  const k1=P('carre','1/10000');if(typeof k1==='string'||!k1.act)r.push('carré : 1/10000 refusé → '+JSON.stringify(k1));
+  // bug 4 : nombres trop longs → message clair (decLong)
+  for(const id of ['convert','carre','droite']){
+    if(!/dix-millièmes/.test(String(P(id,'0,12345'))))r.push(id+' : 0,12345 sans message « dix-millièmes » → '+P(id,'0,12345'));
+    if(!/trop grand/.test(String(P(id,'12345'))))r.push(id+' : 12345 sans message « trop grand » → '+P(id,'12345'));}
+  // bug 5 : quantité, « 1/100 » n'est plus lu comme « 1/10 de 0 »
+  const q0=P('quantite','1/100');if(!/Écris par exemple/.test(String(q0)))r.push('quantité : 1/100 lu comme « 1/10 de 0 » → '+JSON.stringify(q0));
+  for(const x of ['3/4 de 20','3/4 × 20','3/4 20']){const q=P('quantite',x);if(typeof q==='string')r.push(`quantité : « ${x} » refusé → ${q}`);}
+  // bug 6 : calculs du prof, « 1 = ?/? »
+  const pc=F.parseCalc('1 = ?/?'),pt=typeof pc==='string'?pc:(pc&&pc.err)||'';if(!/plein de réponses/.test(pt)||!/1 = \?\/4/.test(pt))r.push('calcul du prof 1 = ?/? : message flou → '+JSON.stringify(pc));
+  // bug 7 : fractions égales, « 2 + 1/2 » refusé
+  if(typeof P('egales','2 + 1/2')!=='string')r.push('fractions égales : « 2 + 1/2 » pris pour 1/2');
+  if(typeof P('egales','1/2 = 5/10')==='string')r.push('fractions égales : « 1/2 = 5/10 » refusé');
+  // bug 8 : carré, un bas plus grand que 100 n'est pas gardé comme découpage
+  F.applyFree('carre','1/125');if(A.carre.st.b!==0)r.push('carré : 1/125 garde b = '+A.carre.st.b);
+  F.applyFree('carre','1/4');if(A.carre.st.b!==4)r.push('carré : 1/4 ne garde pas le découpage en 4');
+  // bug 9 : bas = 1, « l'unité n'est pas coupée » (et plus de « 1 parts »)
+  const s31=JSON.stringify(F.f2dSteps(3,1));if(!/pas coupée/.test(s31)||/ 1 parts/.test(s31))r.push('fraction ⇄ décimal 3/1 : '+s31.slice(0,200));
+  // bug 2 : pluriels (1 dix-millième, 1 part…)
+  const s1=JSON.stringify(F.d2fSteps('0,0001'));if(/1 dix-millièmes/.test(s1))r.push('0,0001 : « 1 dix-millièmes »');
+  return r;});
+rl.forEach(bad);
+console.log('Relecture : fait');
 
 }
 

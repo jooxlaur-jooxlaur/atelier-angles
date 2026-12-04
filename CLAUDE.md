@@ -27,10 +27,10 @@ Fractions simples et écriture décimale (automatismes du cahier : [1/2] = [5/10
 - Tester depuis `source/fractions/` : `node tests/check.js` (calculs, exercices générés, tous les boutons, parcours, contrôle blanc à 20/20, fiche papier, sauvegarde).
 - Publier : `bash source/fractions/publier.sh` (hors ligne, PDF 2 pages A4, app installable, copiés dans `fractions/`), puis commit et push sur `main`.
 - Les deux applis partagent le même site : chaque service worker ne vide que ses propres caches (`angles-…`, `fractions-…`), et celui des angles ignore `/fractions/`. Les clés de stockage local sont séparées (`angles-…` / `fr-…`, `fractions-…`).
-- Code couleur fixe : haut (numérateur) orange, bas (dénominateur) bleu, × et ÷ violet, dixièmes rose, centièmes vert, millièmes sarcelle.
+- Code couleur fixe : haut (numérateur) orange, bas (dénominateur) bleu, × et ÷ violet, dixièmes rose, centièmes vert, millièmes sarcelle, dix-millièmes ocre (`--d10000`).
 - Tout est paramétrable par l'adulte, sans toucher au code :
   - « Les calculs du prof » (Préparer le contrôle) : un calcul par ligne, `?` là où l'élève répond (`1/2 = ?/10`, `5/2 = ? + ?/2`, `3/4 de 20`, `comparer 3/4 et 5/8`, question libre `… | réponse`). Lu par `parseCalc` ; ajouter un format = l'ajouter là, dans `CALC_EX` et dans `tests/check.js`.
-  - Saisie libre dans chaque notion (« Ta fraction ») + « Garder comme exemple » : `FREEDEF`, exemples dans `STORE[id].ex`.
+  - Saisie libre dans chaque notion (« Ta fraction ») + « Garder comme exemple » : `FREEDEF`, exemples dans `STORE[id].ex`. Une fraction se lit avec `getF` / `getFs` (5 chiffres en haut et en bas, pour 1/10000) ; un nombre trop long a son message (`decLong` : « 4 chiffres au plus après la virgule » / « Nombre trop grand : 4 chiffres au plus avant la virgule »).
   - Réglages des exercices (longueur du contrôle blanc et de l'entraînement, niveau, indices) et liste « par cœur » modifiable : clé `fractions-reglages-v1`, exportée/importée avec la sauvegarde.
   - Envoyer les calculs par un lien (`…#calculs=` + base64url) : seulement les calculs, jamais de donnée d'élève.
 - Aides à la compréhension et au suivi :
@@ -48,13 +48,13 @@ Fractions simples et écriture décimale (automatismes du cahier : [1/2] = [5/10
   - Textes « À retenir » : 4 lignes maximum, courtes. Tout bouton « Écouter » devient « ■ Stop » pendant la lecture (`say` / `sayStop`).
   - « Cacher les résultats » sur chaque dessin (`m.cache`) : l'élève cherche, « Voir la réponse » montre.
 - Notions :
-  - Jusqu'à 10 000 : bas des fractions jusqu'à 10 000, nombres jusqu'à 4 chiffres après la virgule (dix-millièmes, couleur `--d10000`), grands nombres écrits 10 000 (`nb`). Un bas qui ne mène pas à 10 000 (1/32) : on explique « plus loin que les dix-millièmes », on garde la fraction. `why25` : le bas décomposé en 2 et 5 (« il manque… »).
+  - Jusqu'à 10 000 : bas des fractions jusqu'à 10 000, nombres jusqu'à 4 chiffres après la virgule (dix-millièmes, couleur `--d10000`), grands nombres écrits 10 000 (`nb`, espace insécable fine : ne se coupe pas en fin de ligne). Nom d'une colonne au singulier ou au pluriel : `colN(p,N)` (« 1 dix-millième », « 625 dix-millièmes »). Un bas qui ne mène pas à 10 000 (1/32) : on explique « plus loin que les dix-millièmes », on garde la fraction. `why25` : le bas décomposé en 2 et 5 (« il manque… »).
   - Carré de 100 : légende vivante à côté du dessin (fraction /100, décimal, tableau u | 1/10 | 1/100, colonnes + carreaux). Le découpage choisi (1/4…) reste dessiné quand on colorie à la main. « Loupe » (`lp`) : le carreau entamé coupé en 10 millièmes, puis un millième en 10 dix-millièmes (`z` = dix-millièmes du carreau entamé, valeur `carreV` = c × 100 + z) ; 1/8 = 12 carreaux + 5 millièmes. Le dessin s'agrandit avec le hook `vh` de `Mod` (viewBox dynamique).
   - Droite graduée : zoom jusqu'au millième (traits des dix-millièmes).
   - Fraction ⇄ décimal : l'étape « le bas doit devenir 10, 100, 1000… » (jusqu'à 10 000) montre pourquoi, puis cherche b × ? (on compte de b en b, ou les deux voisins « on saute 100 », ou le fait à connaître `AMIS`). Changer de sens garde le nombre (3/4 → 0,75).
   - Couper et prendre : après « Couper en », encart « Qu'est-ce qui a changé ? » (barres Avant / Maintenant, `partsChange`), l'« avant » = point de départ de la suite de clics.
   - Fractions égales : jusqu'à 3 unités (3/2 = 12/8, tablettes côte à côte, `units` / `unitX`), bas jusqu'à 24.
-  - Fraction d'une quantité : le tas en haut, distribution tour par tour (`share`, `m.deal`) ; aussi dans le pas à pas (`onStep`). Sans part prise, pas de « 0/4 de 20 = 0 ».
+  - Fraction d'une quantité : le tas en haut, distribution tour par tour (`share`, `m.deal`) ; aussi dans le pas à pas (`onStep`). Sans part prise, pas de « 0/4 de 20 = 0 ». Saisie : « 3/4 de 20 », « 3/4 × 20 » ou « 3/4 20 » (il faut « de », « × » ou un espace : « 1/100 » n'est pas « 1/10 de 0 »).
   - Additionner : trois lignes séparées, le recoupage écrit sous la tablette.
 - Par cœur :
   - Flash : une erreur s'explique sur place (`flashWhy` : piège reconnu ou valeur du choix, barres `barsSVG`, chemin 3/4 = 75/100 = 0,75, lien vers la méthode), « Refaire mes erreurs » en fin de série, erreurs gardées par élève (`p.fl`) et reposées en premier.
