@@ -259,7 +259,7 @@ const lv=await p.evaluate(()=>{const L=window.__fractions.lvl;return [L([1,1]),L
 if(lv[0]==='vert'||lv[1]!=='vert'||lv[2]!=='vert')bad('niveaux : '+lv.join(' '));
 // 9b. Correction en image : barres pour une réponse fausse, rien pour une bonne réponse ou un QCM
 const vz=await p.evaluate(()=>{const F=window.__fractions,r=[];
-  const eq=F.parseCalc('1/2 = ?/10').it;if(!/Ta réponse : 6\/10/.test(F.qText(F.visHTML(eq,6))))r.push('1/2 = ?/10 avec 6 : pas de barres « 6/10 »');
+  const eq=F.parseCalc('1/2 = ?/10').it;if(!/Ta réponse : 6\/10/.test(F.visHTML(eq,6)))r.push('1/2 = ?/10 avec 6 : pas de barres « 6/10 »');
   if(F.visHTML(eq,5))r.push('barres affichées pour une bonne réponse');
   const mx=F.parseCalc('5/2 = ? + ?/2').it;if(!/trop grande/.test(F.visHTML(mx,[3,1])))r.push('5/2 avec 3 + 1/2 : pas « trop grande »');
   const dc=F.parseCalc('3/4 = ?').it;if(!/trop petite/.test(F.visHTML(dc,0.34)))r.push('3/4 avec 0,34 : pas « trop petite »');
@@ -309,7 +309,7 @@ for(let g=0;g<8;g++){const q=await p.evaluate(()=>{const P=window.__fractions.pl
 const pt=await p.locator('#place-box').innerText();if(!/24 étoiles sur 24/.test(pt))bad('place-la : pas 24 étoiles → '+pt.slice(0,80));
 console.log('Place-la sur la droite : fait');
 // 9e. Les calculs voyagent dans un lien, vers une autre tablette
-await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(150);
+await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(150);await p.click('#prep [data-px="home"]').catch(()=>{});await p.waitForTimeout(100);
 await p.fill('#calc-ta','1/2 = ?/10\n5/2 = ? + ?/2\nComment se lit 3/4 ? | trois quarts ; trois quatre');await p.waitForTimeout(400);
 await p.evaluate(()=>Object.defineProperty(navigator,'share',{value:undefined,configurable:true}));
 await p.click('#prep [data-pp="share"]');await p.waitForTimeout(150);
