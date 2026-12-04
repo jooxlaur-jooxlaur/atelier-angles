@@ -2576,7 +2576,7 @@ const GENS={
     return MK.comparer(a,b,c,e);},
   quantite(h){const v=Math.random();
     if(v<(h?.25:.15)){const p=pick(h?[10,20,25,30,40,50,60,75]:[10,25,50]),b=100/gcd(p,100);return MK.pct(p,b*rnd(2,h?12:6));}
-    if(v<(h?.45:.3)){let a,b,c,e,q,r,x,y,t=0;do{b=rnd(2,h?8:5);a=rnd(1,b-1);e=rnd(2,h?8:5);c=rnd(1,e-1);q=b*rnd(2,h?9:5);r=e*rnd(2,h?9:5);x=a*q/b;y=c*r/e;t++;}while((x===y&&Math.random()<.8||(a*e>c*b)===(x>y)&&Math.random()<.5)&&t<50);return MK.plusGrand(a,b,q,c,e,r);}
+    if(v<(h?.45:.3)){let a,b,c,e,q,r,x,y,t=0;do{b=rnd(2,h?8:5);a=rnd(1,b-1);e=rnd(2,h?8:5);c=rnd(1,e-1);q=b*rnd(2,h?9:5);r=e*rnd(2,h?9:5);x=a*q/b;y=c*r/e;t++;}while(a===c&&b===e&&q===r||(x===y&&Math.random()<.8||(a*e>c*b)===(x>y)&&Math.random()<.5)&&t<50);return MK.plusGrand(a,b,q,c,e,r);}
     const b=rnd(2,h?8:5),a=rnd(1,b-1),q=b*rnd(2,h?12:6);return MK.quantite(a,b,q);},
   /* la fraction et la multiplication : b × a/b = a, n × ? = m, n fois a/b */
   quotient(h){const v=rnd(0,h?4:2),b=rnd(2,h?12:9);let a;do{a=rnd(1,h?3*b:b+3);}while(a===b);
