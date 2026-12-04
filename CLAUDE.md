@@ -9,7 +9,7 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 
 ## Reconstruire et publier
 1. Modifier `source/atelier-angles.html`.
-2. Tester depuis `source/` : `node tests/prep1.js` (crée test.html et vérifie les exercices), puis `node tests/prep9.js`, `node tests/prep4.js`, `node tests/touch.js`, `node tests/check3.js`, `node tests/coherence.js`.
+2. Tester depuis `source/` : `node tests/prep1.js` (crée test.html et vérifie les exercices), puis `node tests/prep9.js`, `node tests/prep4.js`, `node tests/touch.js`, `node tests/check3.js` (après `publier.sh` : il lit la version hors ligne), `node tests/coherence.js`.
 3. `bash source/publier.sh` : version hors ligne, PDF (2 pages A4), app installable, copiés à la racine.
 4. Commit et push sur `main` : GitHub Pages publie en 1 à 2 minutes. Les tablettes prennent la nouvelle version à leur prochaine ouverture avec internet.
 
@@ -17,3 +17,14 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 - Tout doit rester épuré et clair, pour l'adulte comme pour l'élève : un écran = une action principale.
 - Notation du cours : (d), (d'), (∆) ; la bissectrice est une droite.
 - Aucune donnée d'élève ne quitte l'appareil (prénom ou initiales seulement, en local).
+
+# Atelier des fractions (5e) — appli séparée
+
+Fractions simples et écriture décimale (automatismes du cahier : [1/2] = [5/10] = 0,5 ; [5/2] = 2 + [1/2] ; [10/8] = [1250/1000] = 1,25…). Mêmes outils prof / AESH / élève que les angles.
+
+- **Pas encore intégrée à l'Atelier des angles** (choix de l'utilisateur) : aucun lien depuis l'appli angles. Elle vit à part, à l'adresse `…/atelier-angles/fractions/`. L'intégrer seulement quand l'utilisateur le demandera.
+- `source/fractions/atelier-fractions.html` : LE fichier source. Dossier `fractions/` à la racine : fichiers générés, ne pas les modifier à la main.
+- Tester depuis `source/fractions/` : `node tests/check.js` (calculs, exercices générés, tous les boutons, parcours, contrôle blanc à 20/20, fiche papier, sauvegarde).
+- Publier : `bash source/fractions/publier.sh` (hors ligne, PDF 2 pages A4, app installable, copiés dans `fractions/`), puis commit et push sur `main`.
+- Les deux applis partagent le même site : chaque service worker ne vide que ses propres caches (`angles-…`, `fractions-…`), et celui des angles ignore `/fractions/`. Les clés de stockage local sont séparées (`angles-…` / `fr-…`, `fractions-…`).
+- Code couleur fixe : haut (numérateur) orange, bas (dénominateur) bleu, × et ÷ violet, dixièmes rose, centièmes vert, millièmes sarcelle.
