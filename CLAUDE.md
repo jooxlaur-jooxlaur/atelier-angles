@@ -41,3 +41,19 @@ Fractions simples et écriture décimale (automatismes du cahier : [1/2] = [5/10
   - « Acquis » = au moins 3 réponses et 80 % de réussite sur les 5 dernières.
   - Notion « Des tablettes au tableau » (`tableau`, Partie 2, avant le carré de 100) : le pont entre le coloriage (ce que l'élève sait faire) et l'écriture décimale. L'élève colorie, puis tablettes pleines → colonne u, le morceau mesuré avec une règle en 10 → dixièmes, le bout qui dépasse à la loupe → centièmes (millièmes pour les huitièmes), lecture du tableau c | d | u , 1/10 | 1/100 du cahier (virgule sur le trait), puis « Comme le prof » (×k = recouper chaque part en k, tables utiles 5×2, 25×4, 125×8). Fractions non décimales (7/3) : étape « Jamais pile », on garde q + r/d. Étapes : `tabSteps(n,d)` ; frise de pastilles, seule l'étape en cours est ouverte (le dessin reste à l'écran sur téléphone).
   - Feuille à imprimer « tablettes + tableau » (carte adulte sous la notion `tableau`, `setupTabPrint`) : liste de fractions (10 max, bas 2 à 12, 4 tablettes max), aides règle/loupe, ligne « comme le prof », corrigé à la fin. Réglages `tabSheet`, `tabAid`, `tabProf`, `tabCorr` dans `fractions-reglages-v1` (une sauvegarde sans ces clés ne les écrase pas). Imprimer = `#tab-print` + `body.print-tab` ; Enregistrer = fichier HTML autonome avec bouton Imprimer.
+- Lisibilité des pages (« où regarder ») :
+  - En tête de chaque notion, une seule ligne d'action (`#cta-${id}`) : « ▶ Pas à pas » (+ choix du pas à pas) et « S'entraîner » (série sur les compétences de la notion, `trainOf(id)`, `buildSession("train","a,b")`). Pendant un pas à pas, la carte `#ps-${id}` s'ouvre : fine barre de progression, consigne, Précédent / Suivant.
+  - « Pour l'adulte » (`#ask-${id}`, fermé par défaut) regroupe erreurs à surveiller, questions, remarques et « Créer un pas à pas ». Dans Préparer le contrôle, la boîte adulte et « Les calculs du prof » sont aussi fermées par défaut. La carte Sauvegarde n'apparaît que sur le Sommaire et Préparer le contrôle.
+  - Textes « À retenir » : 4 lignes maximum, courtes. Tout bouton « Écouter » devient « ■ Stop » pendant la lecture (`say` / `sayStop`).
+  - « Cacher les résultats » sur chaque dessin (`m.cache`) : l'élève cherche, « Voir la réponse » montre.
+- Notions :
+  - Carré de 100 : légende vivante à côté du dessin (fraction /100, décimal, tableau u | 1/10 | 1/100, colonnes + carreaux). Le découpage choisi (1/4…) reste dessiné quand on colorie à la main.
+  - Fraction ⇄ décimal : l'étape « le bas doit devenir 10, 100 ou 1000 » montre pourquoi, puis cherche b × ? (on compte de b en b, ou les deux voisins « on saute 100 », ou le fait à connaître `AMIS`). Changer de sens garde le nombre (3/4 → 0,75).
+  - Couper et prendre : après « Couper en », encart « Qu'est-ce qui a changé ? » (barres Avant / Maintenant, `partsChange`), l'« avant » = point de départ de la suite de clics.
+  - Fractions égales : jusqu'à 3 unités (3/2 = 12/8, tablettes côte à côte, `units` / `unitX`), bas jusqu'à 24.
+  - Fraction d'une quantité : le tas en haut, distribution tour par tour (`share`, `m.deal`) ; aussi dans le pas à pas (`onStep`). Sans part prise, pas de « 0/4 de 20 = 0 ».
+  - Additionner : trois lignes séparées, le recoupage écrit sous la tablette.
+- Par cœur :
+  - Flash : une erreur s'explique sur place (`flashWhy` : piège reconnu ou valeur du choix, barres `barsSVG`, chemin 3/4 = 75/100 = 0,75, lien vers la méthode), « Refaire mes erreurs » en fin de série, erreurs gardées par élève (`p.fl`) et reposées en premier.
+  - Paires : cartes cachées → « Elles valent la même chose ? Oui / Non » avant de vérifier, avec explication ; ou cartes visibles (on associe en touchant).
+  - Liste par défaut `KT0` = celle de la fiche mémo (avec 10/8 = 1,25). Titres de la fiche mémo → la notion ; « S'entraîner » → une série (masqués à l'impression).

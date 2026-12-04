@@ -185,10 +185,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ps .row .sel{flex:1 1 100%}
 .consigne{font-size:1.25rem;font-weight:500;line-height:1.55}
 .answer{background:color-mix(in srgb,var(--ok) 14%,transparent);padding:10px 12px;border-radius:12px;font-weight:500;line-height:1.6}
-.dots{display:flex;gap:6px;flex-wrap:wrap}
-.dots button{width:20px;height:20px;border-radius:50%;border:2px solid var(--accent);background:transparent;padding:0;cursor:pointer}
-.dots button.done{background:var(--accent-soft)}
-.dots button.on{background:var(--accent)}
+.dots{display:flex;gap:4px;margin:-4px 0}
+.dots button{flex:1 1 0;min-width:10px;max-width:56px;height:24px;border:0;background:none;padding:9px 0;cursor:pointer}
+.dots button::before{content:"";display:block;height:6px;border-radius:3px;background:var(--line)}
+.dots button.done::before{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.dots button.on::before{background:var(--accent)}
+.ps-name{font-weight:600;font-size:.92rem;color:var(--ink-2);flex:1 1 auto;min-width:0}.ps-n{font-size:.85rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ps-foot{display:flex;flex-wrap:wrap;gap:4px 16px}
+.lnk{font:inherit;font-size:.85rem;color:var(--ink-2);background:none;border:0;padding:6px 0;min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+.lnk:hover{color:var(--accent)}.lnk:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.cta-row .sel.sm{min-height:38px;font-size:.88rem;max-width:100%;flex:0 1 auto}
 .field{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem}
 .field input,.field textarea,.addbox input,.imp textarea{font:inherit;font-weight:400;font-size:1rem;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
 .field textarea{resize:vertical}
@@ -205,11 +211,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .fin{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 13%,transparent)}
 .fin b{color:var(--ok);font-size:1.05rem}
 /* Fiches */
+.data-more{margin-top:10px}.data-more summary{cursor:pointer;color:var(--ink-2);padding:4px 0}.data-more p{margin:6px 0 0}
+.lad{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle;margin:0 2px}.lad span{min-width:2.1em;padding:1px 6px;border-radius:8px;background:var(--accent-soft);text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.nope{color:var(--bad)}.lad .hit{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok);font-weight:800}.lad .over{text-decoration:line-through;opacity:.55}
 .retenir h3,.ask summary,#data-card h2{font-family:var(--font-display);font-weight:700;font-size:1.1rem;margin:0 0 10px}
 .retenir h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ask summary{cursor:pointer;margin:0}
 .ask[open] summary{margin-bottom:10px}
 .rules,.ask ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:9px}
+.retenir .rules{list-style:none;padding:0;gap:8px}.retenir .rules li{padding:3px 0 3px 12px;border-left:3px solid color-mix(in srgb,var(--accent) 30%,transparent);line-height:1.6}
 .rules li::marker,.ask li::marker{color:var(--muted)}
 .tip{margin-top:12px!important;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:.95rem}
 .ask li{color:var(--ink-2)}
@@ -263,6 +273,7 @@ svg text{font-family:var(--font-ui)}
 .pc{fill:none;stroke:var(--ink);stroke-width:1.5}
 .cellx{shape-rendering:crispEdges}
 .pt.on{fill:var(--num-fill)}
+.on.was{fill:color-mix(in srgb,var(--num-fill) 55%,var(--sheet))}
 .pt.on2{fill:var(--two-fill)}
 .pt.c10{fill:var(--d10-fill)}.pt.c100{fill:var(--d100-fill)}.pt.c1000{fill:color-mix(in srgb,var(--d1000) 45%,var(--sheet))}
 .pt.ghost{fill:var(--sheet);fill-opacity:.6;stroke:var(--muted);stroke-dasharray:4 4}
@@ -371,8 +382,16 @@ html.big body{line-height:1.6}
 .pcard{aspect-ratio:5/4;border-radius:14px;border:2px solid var(--line);background:var(--accent);color:var(--on-accent);font:inherit;font-weight:800;font-size:1.5rem;cursor:pointer;display:grid;place-items:center;padding:4px;transition:transform .25s}
 .pcard.up{background:var(--sheet);color:var(--ink);border-color:var(--accent)}
 .pcard.done{background:color-mix(in srgb,var(--ok) 16%,var(--sheet));border-color:var(--ok);color:var(--ink);cursor:default}
-.pcard.miss{border-color:var(--bad)}
-.pcard svg{width:88%;height:auto}
+.pcard.miss{border-color:var(--bad);animation:shake .35s}
+.pcard.sel{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent);transform:translateY(-2px)}
+.pairs.faceup .pcard{background:var(--sheet);color:var(--ink)}
+.pairs.faceup .pcard.done{opacity:.45}
+.pairs-opt{margin:10px 0 6px}
+#pairs-how{margin-bottom:10px}
+#pairs-msg{margin-top:10px;display:flex;flex-direction:column;gap:6px}#pairs-msg>p{margin:0}
+.pq{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pq b{margin-right:4px}
+@keyframes shake{0%,100%{translate:0}25%{translate:-5px}75%{translate:5px}}
+.pcard svg{width:88%;height:84%}
 .pcard .fr{font-size:1.45rem}
 .pcard .dec{font-size:1.5rem}
 .pcard .back{font-family:var(--font-display);font-size:2rem;opacity:.35}
@@ -384,6 +403,14 @@ html.big body{line-height:1.6}
 .btn.choice.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--sheet));opacity:1;font-weight:700}
 .btn.choice.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--sheet));opacity:1}
 .choices.txt .btn.choice{text-align:left;justify-content:flex-start;font-size:1rem;font-weight:500}
+.fl-why{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--bad) 6%,var(--sheet));border:1px solid color-mix(in srgb,var(--bad) 25%,transparent)}
+.chg{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--paper)}
+.chg>p{margin:0}.chg svg{width:100%;max-width:460px;height:auto;display:block}.chg-h{font-weight:800;color:var(--accent)}
+.fl-why>p{margin:0}.fl-why .vis{margin:0}.fl-why .eqline{justify-content:flex-start}
+.fl-miss{list-style:none;padding:0;margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:8px}
+.fl-miss li{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}
+.fl-miss svg{width:56px;height:auto}
+.old-tag{color:var(--mul)}
 .streak{display:flex;gap:4px;flex-wrap:wrap}
 .streak i{width:14px;height:14px;border-radius:50%;background:var(--line)}
 .streak i.ok{background:var(--ok)}.streak i.ko{background:var(--bad)}
@@ -460,7 +487,13 @@ body.prep-run #intro,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{
 .mbox{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);break-inside:avoid}
 .mbox.wide{grid-column:1/-1}
 .mbox svg{width:100%;height:auto}
-.mbox h4{margin:0 0 4px;font-family:var(--font-display);font-size:1.02rem;color:var(--accent);line-height:1.2}
+.mbox h4{margin:0 0 4px;font-family:var(--font-display);font-size:1.02rem;color:var(--accent);line-height:1.2;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.mgo{all:unset;cursor:pointer;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.mgo::after{content:" ›";text-decoration:none}
+.mgo:hover,.mgo:focus-visible{text-decoration-color:var(--accent)}.mgo:focus-visible,.mtrain:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.mtrain{flex:none;font:700 .74rem var(--font-body);color:var(--accent);background:var(--accent-soft);border:0;border-radius:999px;padding:3px 10px;cursor:pointer}
+.cta-train{margin-left:auto}
+@media (max-width:560px){.cta-row .sel.sm{order:3;flex:1 1 100%;max-width:none}.cta-row .small{order:3;flex:1 1 100%}.cta-train{order:2}}
 .mbox p{margin:0 0 3px;font-size:.92rem;line-height:1.55}
 .mbox .fr.in{font-size:.85em}
 .mbox .tnum td{font-size:1.15rem;height:1.3em}
@@ -506,7 +539,7 @@ body.prep-run #intro,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{
 .calc-ta{width:100%;font:inherit;font-size:1.05rem;font-variant-numeric:tabular-nums;line-height:1.75;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);resize:vertical;min-height:11.5em}
 .calc-ta:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
 .calc-prev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:cl}
-.calc-prev:empty::before{content:"L'aperçu des exercices s'affiche ici.";color:var(--ink-2);font-size:.9rem}
+.calc-prev:empty::before{content:"L'aperçu s'affiche ici.";color:var(--ink-2);font-size:.9rem}
 .calc-prev li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:2px 8px;padding:7px 10px;border-radius:10px;background:var(--paper);counter-increment:cl;align-items:center;line-height:1.6}
 .calc-prev li::before{content:counter(cl);font-weight:700;color:var(--ink-2);font-size:.85rem;grid-row:span 2;align-self:start;padding-top:2px}
 .calc-prev li.bad{background:color-mix(in srgb,var(--bad) 10%,var(--paper))}
@@ -578,6 +611,7 @@ body.has-timer{padding-bottom:84px}
   .mbreak{break-before:page}
   .mbox{padding:2.6mm 3mm;border-radius:3mm;grid-template-columns:30mm minmax(0,1fr);gap:3mm}
   .mbox h4{font-size:12.5pt;margin-bottom:1mm}
+  .mtrain{display:none!important}.mgo{text-decoration:none}.mgo::after{content:none}
   .mbox p{font-size:10.6pt;line-height:1.45;margin-bottom:.8mm}
   .mfoot{font-size:8.5pt}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -630,16 +664,15 @@ body.has-timer{padding-bottom:84px}
   <a class="btn primary prep-back" id="prep-back" href="#prep" hidden>↩ Revenir au contrôle</a>
 
   <section class="card teacher" id="data-card">
-    <h2>Tes créations, l'installation et la sauvegarde</h2>
-    <p class="small" id="sync">Tout est enregistré sur cet appareil, rien ne part sur internet.</p>
+    <h2>Sauvegarde et installation</h2>
+    <p class="small" id="sync">Tout reste sur cet appareil.</p>
     <div class="row" style="margin-top:12px">
       <button class="btn primary" data-dact="install" id="btn-install" hidden>Installer l'appli</button>
       <button class="btn" data-dact="json">Sauvegarder (fichier)</button>
       <button class="btn" data-dact="copy">Copier (texte)</button>
       <button class="btn" data-dact="import">Importer</button>
     </div>
-    <p class="small" style="margin-top:10px"><b>Installer sur la tablette :</b> sur iPad, Safari → bouton Partager → « Sur l'écran d'accueil ». Sur Android, Chrome → menu ⋮ → « Installer l'application ». Ensuite, l'appli marche sans internet.</p>
-    <p class="small" style="margin-top:6px"><b>Ce qui est sauvegardé :</b> tes parcours, tes exemples, tes calculs, tes réglages, tes remarques, tes questions, les progrès des élèves et leurs erreurs à refaire (prénom ou initiales seulement).</p>
+    <details class="small data-more"><summary>Installer sur la tablette · ce qui est sauvegardé</summary><p><b>iPad :</b> Safari → Partager → « Sur l'écran d'accueil ». <b>Android :</b> Chrome → menu ⋮ → « Installer l'application ». Ensuite, l'appli marche sans internet.</p><p><b>Sauvegardé :</b> tes pas à pas, exemples, calculs, réglages, remarques, questions, et les progrès des élèves (prénom ou initiales seulement).</p></details>
     <div id="data-extra"></div>
     <p class="small" id="data-msg" style="margin-top:10px" role="status"></p>
   </section>
@@ -691,10 +724,19 @@ function speakHTML(html){const t=document.createElement("div");t.innerHTML=html;
   t.querySelectorAll("p,li,div").forEach(x=>x.append(". "));
   return ops(t.textContent).replace(/(\.\s*)+/g,". ").replace(/^\.\s*/,"");}
 const canSpeak=typeof window.speechSynthesis!=="undefined"&&typeof window.SpeechSynthesisUtterance!=="undefined";
+/* Écouter ↔ Stop : le bouton touché devient « ■ Stop » pendant la lecture ; le retoucher arrête la voix */
+let sayBtn=null,sayTimer=null,tapBtn=null;
+document.addEventListener("click",e=>{tapBtn=e.target&&e.target.closest?e.target.closest("button"):null;setTimeout(()=>{tapBtn=null;},0);},true);
+function sayReset(){if(sayTimer){clearInterval(sayTimer);sayTimer=null;}const b=sayBtn;sayBtn=null;if(b&&b.dataset.sayLab!=null){b.textContent=b.dataset.sayLab;delete b.dataset.sayLab;b.classList.remove("saying");b.removeAttribute("aria-pressed");}}
+function sayStop(){try{speechSynthesis.cancel();}catch(e){}sayReset();}
 function say(text){
-  if(!canSpeak)return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="fr-FR";u.rate=.92;
-    const v=speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}
+  if(!canSpeak)return;const b=tapBtn;tapBtn=null;
+  if(b&&b===sayBtn){sayStop();return;}
+  sayStop();
+  try{const u=new SpeechSynthesisUtterance(text);u.lang="fr-FR";u.rate=.92;
+    const v=speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang));if(v)u.voice=v;u.onend=u.onerror=()=>{if(sayBtn===b)sayReset();};speechSynthesis.speak(u);}catch(e){return;}
+  if(b&&document.contains(b)){sayBtn=b;b.dataset.sayLab=b.textContent;b.textContent="■ Stop";b.classList.add("saying");b.setAttribute("aria-pressed","true");
+    let quiet=0;sayTimer=setInterval(()=>{let on=true;try{on=speechSynthesis.speaking||speechSynthesis.pending;}catch(e){on=false;}quiet=on?0:quiet+1;if(quiet>=3||!document.contains(b))sayReset();},400);}
 }
 /* Animation douce (respecte « réduire les animations ») */
 function tween(ms,step,done,linear){
@@ -807,7 +849,7 @@ function Mod(id,def){
   const m={id,def,st:clone(def.init),revealed:false,stepHide:false,anim:null,fresh:{}};
   m.getState=()=>clone(m.st);
   m.setState=s=>{m.stop();m.st=Object.assign(clone(def.init),clone(s||{}));if(def.fix)def.fix(m.st);m.fresh={};};
-  m.hide=()=>(guess||m.stepHide)&&!m.revealed;
+  m.hide=()=>(guess||m.stepHide||m.cache)&&!m.revealed;
   m.stop=()=>{if(m.anim){m.anim.stop();m.anim=null;}m.at=null;if(def.onStop)def.onStop(m);};
   m.draw=()=>{if(m.svg&&def.draw)m.svg.innerHTML=def.draw(m.st,m);};
   m.readout=()=>{if(m.ro&&def.readout)m.ro.innerHTML=def.readout(m.st,m);};
@@ -826,13 +868,16 @@ const T={
 function renderTools(m){
   const tl=m.tl;if(!tl||!m.def.tools)return;
   const a=document.activeElement,key=a&&tl.contains(a)?a.dataset.key:null;
-  tl.innerHTML=m.def.tools(m.st,m);
+  /* « Cacher les résultats » juste sous le dessin : l'élève cherche, puis « Voir la réponse » */
+  tl.innerHTML=m.def.tools(m.st,m)+(guess?"":`<div class="grp hide-grp"><button type="button" class="btn sm ghost" data-act="__hide" data-key="__hide" aria-pressed="${!!m.cache}">${m.cache?"Montrer les résultats":"Cacher les résultats"}</button></div>`);
   if(key){const b=[...tl.querySelectorAll("[data-key]")].find(x=>x.dataset.key===key);if(b&&!b.disabled){try{b.focus({preventScroll:true});}catch(e){}}}
 }
 const revRow=(m,extra="")=>`<div class="row noread">${m.hide()?'<button class="btn sm primary" data-rev>Voir la réponse</button>':""}${canSpeak&&!m.hide()?'<button class="btn sm" data-say>Écouter</button>':""}${extra}</div>`;
 function setupMod(m){
   m.svg=document.getElementById("sv-"+m.id);m.ro=document.getElementById("ro-"+m.id);m.tl=document.getElementById("tl-"+m.id);
-  if(m.tl)m.tl.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;m.def.act(m,b.dataset.act,b.dataset.v,b);});
+  if(m.tl)m.tl.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
+    if(b.dataset.act==="__hide"){m.cache=!m.cache;m.revealed=false;m.render();return;}
+    m.def.act(m,b.dataset.act,b.dataset.v,b);});
   if(m.ro)m.ro.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
     if(b.dataset.rev!=null){m.revealed=true;m.render();return;}
     if(b.dataset.say!=null){say(speakHTML(m.ro.innerHTML));return;}
@@ -875,6 +920,7 @@ const parts=Mod("parts",{
       if(n===d)h+=`<p class="res ok">Toutes les parts : ${fr(d,d,"in")} = 1. L'unité entière !</p>`;
       else if(n===0)h+=`<p class="note">Aucune part prise : ${fr(0,d,"in")} = 0.</p>`;
       else h+=`<p class="small">Il reste ${fr(d-n,d,"in")} (les parts blanches).</p>`;
+      h+=partsChange(m.chg,n,d);
     }
     if(s.bad)h+=`<p class="res bad">Les parts n'ont pas la même taille : ce ne sont pas des ${partName(d,true)||"parts égales"}. On ne peut pas écrire de fraction.</p>`;
     return h+revRow(m);
@@ -884,11 +930,20 @@ const parts=Mod("parts",{
   act(m,a,v){const s=m.st;
     if(a==="shape")m.set({shape:v});
     if(a==="bad")m.set({bad:!s.bad});
-    if(a==="d"){const d=clamp(s.d+Number(v),1,12),n=Math.min(s.t.length,d);m.set({d,t:[...Array(n).keys()]});}
+    if(a==="d"){const d=clamp(s.d+Number(v),1,12),n=Math.min(s.t.length,d);if(d!==s.d){const c=m.chg,go=c&&c.n===s.t.length&&c.d===s.d;m.chg={pn:go?c.pn:s.t.length,pd:go?c.pd:s.d,n,d};}m.set({d,t:[...Array(n).keys()]});}
     if(a==="n"){const t=s.t.slice();if(Number(v)>0){for(let i=0;i<s.d;i++)if(!t.includes(i)){t.push(i);break;}}else t.pop();m.set({t});}
   },
   tap(m,h,p,ph){if(ph!=="down"||!h||h.dataset.hit!=="p")return;const i=Number(h.dataset.i),t=m.st.t.slice(),k=t.indexOf(i);if(k>=0)t.splice(k,1);else t.push(i);m.set({t});}
 });
+
+/* Après « Couper en » : ce qui a changé entre avant et maintenant (taille des parts, quantité de couleur) */
+function partsChange(c,n,d){if(!c||c.n!==n||c.d!==d||c.pd===d||(!n&&!c.pn))return "";
+  const nm=(x,pl)=>partName(x,pl)||"parts",pv=c.pn/c.pd,v=n/d,cmp=Math.abs(v-pv)<1e-9?"=":v<pv?"<":">";
+  const why=d>c.pd?(d%c.pd===0?`Chaque part est recoupée en ${d/c.pd} : elle est <b>${d/c.pd} fois plus petite</b>.`:"Plus de parts dans la même tablette : chaque part est <b>plus petite</b>.")
+    :(c.pd%d===0?`Les parts sont <b>${c.pd/d} fois plus grandes</b> : ${c.pd/d} ${nm(c.pd,true)} = 1 ${d===1?"tablette entière":nm(d)}.`:"Moins de parts dans la même tablette : chaque part est <b>plus grande</b>.");
+  const res=(n===c.pn?`On prend toujours ${n} part${n>1?"s":""}, mais ${d>c.pd?"plus petites : <b>moins</b>":"plus grandes : <b>plus</b>"} de couleur. `:cmp==="="?"Même quantité de couleur. ":"")+`${fr(n,d,"in")} ${cmp} ${fr(c.pn,c.pd,"in")}`;
+  const sv=barsSVG([{v:pv,d:c.pd,cls:"pt on was",lab:`Avant : ${c.pn}/${c.pd}`},{v,d,cls:"pt on",lab:`Maintenant : ${n}/${d}`}],`Avant ${c.pn} sur ${c.pd}, maintenant ${n} sur ${d}, dessinés en barres`);
+  return `<div class="chg"><p class="chg-h">Qu'est-ce qui a changé ?</p>${sv}<p>${why}</p><p>${res}</p></div>`;}
 
 /* ======================================================= 2. PLUS GRAND QUE 1 */
 const entiers=Mod("entiers",{
@@ -941,32 +996,40 @@ const entiers=Mod("entiers",{
 function pack(m,to){m.stop();m.st.packed=to;m.at=to?0:1;m.render();m.animate(900,t=>{m.at=to?t:1-t;m.draw();},()=>{m.at=null;m.render();});}
 
 /* ======================================================= 3. FRACTIONS ÉGALES */
-const kMax=b=>Math.max(10,Math.floor(100/b));
+const kMax=b=>Math.max(b<=12?10:4,Math.floor(100/b));
+/* Plusieurs tablettes côte à côte (fractions plus grandes que 1) : chaque unité est une barre coupée en d */
+const unitW=o=>{const U=Math.max(1,o.U||1),g=U>1?14:0;return {U,g,uw:(o.w-(U-1)*g)/U};};
+function units(o){const {U,g,uw}=unitW(o);let s="";
+  for(let u=0;u<U;u++){let b=bar(Object.assign({},o,{x:o.x+u*(uw+g),w:uw,take:clamp(o.take-u*o.d,0,o.d)}));
+    if(o.hit&&u)b=b.replace(/data-i="(\d+)"/g,(_,i)=>`data-i="${Number(i)+u*o.d}"`);s+=b;}
+  return s;}
+/* abscisse de la valeur v (en unités) sur ces tablettes */
+const unitX=(o,v)=>{const {U,g,uw}=unitW(o),u=Math.min(U-1,Math.max(0,Math.ceil(v-1e-9)-1));return o.x+u*(uw+g)+uw*(v-u);};
 const egales=Mod("egales",{
   init:{sc:"x",a:1,b:2,k:5,N:6,D:8,g:2},
-  fix:s=>{s.sc=["x","div","piege"].includes(s.sc)?s.sc:"x";s.b=clamp(int(s.b,2),1,12);s.a=clamp(int(s.a,1),0,s.b);s.k=clamp(int(s.k,2),1,kMax(s.b));
-    s.D=clamp(int(s.D,8),2,24);s.N=clamp(int(s.N,6),0,s.D);const G=s.N?gcd(s.N,s.D):s.D,dv=divs(G);s.g=dv.includes(int(s.g,0))?int(s.g,0):(dv[0]||1);},
+  fix:s=>{s.sc=["x","div","piege"].includes(s.sc)?s.sc:"x";s.b=clamp(int(s.b,2),1,24);s.a=clamp(int(s.a,1),0,3*s.b);s.k=clamp(int(s.k,2),1,kMax(s.b));
+    s.D=clamp(int(s.D,8),2,24);s.N=clamp(int(s.N,6),0,3*s.D);const G=s.N?gcd(s.N,s.D):s.D,dv=divs(G);s.g=dv.includes(int(s.g,0))?int(s.g,0):(dv[0]||1);},
   draw(s,m){
     const X=96,W=280,H=58,yT=34,yB=166;let o="";
     if(s.sc==="div"){
-      const {N,D,g}=s;
-      o+=bar({x:X,y:yT,w:W,h:H,d:D,take:N});o+=sfr(46,yT+H/2,N,D,21);
-      if(g>1){o+=bar({x:X,y:yB,w:W,h:H,d:D,take:N,cutCls:i=>i%g===0?"cut":"cutold"});o+=sfr(46,yB+H/2,N/g,D/g,21);
+      const {N,D,g}=s,geo={x:X,w:W,U:Math.ceil(N/D-1e-9)};
+      o+=units({...geo,y:yT,h:H,d:D,take:N});o+=sfr(46,yT+H/2,N,D,21);
+      if(g>1){o+=units({...geo,y:yB,h:H,d:D,take:N,cutCls:i=>i%g===0?"cut":"cutold"});o+=sfr(46,yB+H/2,N/g,D/g,21);
         o+=S.text(46,(yT+H+yB)/2+2,"÷"+g,"lbl",' style="font-size:19px;fill:var(--mul)"');
-        o+=S.text(X+W/2,(yT+H+yB)/2+2,`On regroupe les parts par ${g}`,"cap c");
-        const xa=X+W*N/D;o+=S.line(xa,yT+H,xa,yB,"guide ok");}
+        const xa=unitX(geo,N/D);o+=S.line(xa,yT+H,xa,yB,"guide ok");
+        o+=S.text(X+W/2,(yT+H+yB)/2+2,`On regroupe les parts par ${g}`,"cap c halo");}
       else o+=S.text(X+W/2,yB+H/2,"Aucun regroupement possible","cap c");
       return o;
     }
-    const {a,b,k}=s,tr=s.sc==="piege";
-    o+=bar({x:X,y:yT,w:W,h:H,d:b,take:a,hit:"a"});o+=sfr(46,yT+H/2,a,b,21);
-    o+=bar({x:X,y:yB,w:W,h:H,d:b*k,take:tr?a:a*k,cutCls:i=>i%k===0?"cut":"cut2"+(b*k>40?" fine":""),anim:m.fresh.cut});
+    const {a,b,k}=s,tr=s.sc==="piege",geo={x:X,w:W,U:Math.ceil(a/b-1e-9)};
+    o+=units({...geo,y:yT,h:H,d:b,take:a,hit:"a"});o+=sfr(46,yT+H/2,a,b,21);
+    o+=units({...geo,y:yB,h:H,d:b*k,take:tr?a:a*k,cutCls:i=>i%k===0?"cut":"cut2"+(b*k*geo.U>40?" fine":""),anim:m.fresh.cut});
     const hid=m.hide();
     o+=sfr(46,yB+H/2,tr?a:(hid?"?":a*k),b*k,21,tr?' style="--num:var(--bad);--den:var(--bad)"':"");
     o+=S.text(46,(yT+H+yB)/2+2,"×"+k,"lbl",' style="font-size:19px;fill:var(--mul)"');
-    const xa=X+W*a/b,xb=X+W*(tr?a/(b*k):a/b);
-    if(!tr){o+=S.line(xa,yT+H,xa,yB,"guide ok");o+=S.text(X+W/2,(yT+H+yB)/2+2,k>1?`Chaque part recoupée en ${k} : même quantité`:"Recoupe chaque part avec « Recouper en »","cap c")}
-    else{o+=S.line(xa,yT+H,xa,yB-4,"guide n");if(k>1){o+=S.line(xb,yT+H+14,xb,yB,"guide bad");o+=S.text(X+W/2,(yT+H+yB)/2+2,"Moins de chocolat !","cap bad c");}}
+    const xa=unitX(geo,a/b),xb=unitX(geo,tr?a/(b*k):a/b);
+    if(!tr){o+=S.line(xa,yT+H,xa,yB,"guide ok");o+=S.text(X+W/2,(yT+H+yB)/2+2,k>1?`Chaque part recoupée en ${k} : même quantité`:"Recoupe chaque part avec « Recouper en »","cap c halo")}
+    else{o+=S.line(xa,yT+H,xa,yB-4,"guide n");if(k>1){o+=S.line(xb,yT+H+14,xb,yB,"guide bad");o+=S.text(X+W/2,(yT+H+yB)/2+2,"Moins de chocolat !","cap bad c halo");}}
     return o;
   },
   readout(s,m){
@@ -975,7 +1038,7 @@ const egales=Mod("egales",{
       const {N,D,g}=s,G=N?gcd(N,D):D;
       if(g<=1)return `<div class="ro-main">${fr(N,D,"xl")}</div><p class="res warn">Aucun nombre (à part 1) ne divise à la fois ${N} et ${D}. La fraction ne se simplifie pas : elle est <b>irréductible</b>.</p>`+revRow(m);
       h+=feq(N,D,hid?"?":N/g,hid?"?":D/g,"÷",g);
-      if(!hid){h+=`<ul class="lines"><li>On regroupe les parts par paquets de <b class="km">${g}</b>.</li><li>En bas : ${D} ÷ ${g} = <b class="kd">${D/g}</b> parts en tout.</li><li>En haut : ${N} ÷ ${g} = <b class="kn">${N/g}</b> parts prises.</li><li>La quantité ne change pas.</li></ul>`;
+      if(!hid){h+=`<ul class="lines"><li>On regroupe les parts par paquets de <b class="km">${g}</b>.</li><li>En bas : ${D} ÷ ${g} = <b class="kd">${D/g}</b> parts ${N>D?"dans chaque tablette":"en tout"}.</li><li>En haut : ${N} ÷ ${g} = <b class="kn">${N/g}</b> parts prises.</li><li>La quantité ne change pas.</li></ul>`;
         h+=gcd(N/g,D/g)===1?`<p class="res ok">Plus rien ne divise ${N/g} et ${D/g} : ${fr(N/g,D/g,"in")} est la fraction la plus simple (irréductible).</p>`:`<p class="note">On peut encore simplifier ${fr(N/g,D/g,"in")} ! Essaie ÷ ${G/g}${G!==g?` (ou directement ÷ ${G})`:""}.</p>`;}
       return h+revRow(m);
     }
@@ -989,7 +1052,7 @@ const egales=Mod("egales",{
     h+=feq(a,b,hid?"?":a*k,P,"×",k,{tail});
     if(hid)h+=`<p class="consigne">Chaque part est recoupée en ${k}. Combien de parts coloriées maintenant ?</p>`;
     else if(k===1)h+=`<p class="note">Avec « Recouper en », coupe chaque part en plus petits morceaux.</p>`;
-    else{h+=`<ul class="lines"><li>Chaque part est recoupée en <b class="km">${k}</b> morceaux.</li><li>En bas : ${b} × ${k} = <b class="kd">${P}</b> parts en tout.</li><li>En haut : ${a} × ${k} = <b class="kn">${a*k}</b> parts prises.</li><li>Le coloriage n'a pas bougé : c'est la même quantité.</li></ul>`;
+    else{h+=`<ul class="lines"><li>Chaque part est recoupée en <b class="km">${k}</b> morceaux.</li><li>En bas : ${b} × ${k} = <b class="kd">${P}</b> parts ${a>b?"dans chaque tablette":"en tout"}.</li><li>En haut : ${a} × ${k} = <b class="kn">${a*k}</b> parts prises.</li><li>Le coloriage n'a pas bougé : c'est la même quantité.</li></ul>`;
       if(tail)h+=`<p class="small">Le bas est ${P} : on peut écrire la fraction en nombre décimal (voir « Fraction ⇄ décimal »).</p>`;}
     return h+revRow(m);
   },
@@ -997,23 +1060,23 @@ const egales=Mod("egales",{
     let h=T.grp("",T.seg("sc",[["x","Recouper (×)"],["div","Simplifier (÷)"],["piege","Le piège"]],s.sc));
     if(s.sc==="div"){
       const G=s.N?gcd(s.N,s.D):s.D,dv=divs(G);
-      h+=T.grp("",T.step("N","En haut",s.N,0,s.D,"k-num")+T.step("D","En bas",s.D,2,24,"k-den"));
+      h+=T.grp("",T.step("N","En haut",s.N,0,3*s.D,"k-num")+T.step("D","En bas",s.D,2,24,"k-den"));
       h+=T.grp("Diviser par",dv.length?dv.map(x=>T.btn("g","÷ "+x,"sm chip-btn",x,{pressed:x===s.g})).join(""):'<span class="small">aucun nombre</span>');
-      h+=T.grp("Exemples",[[5,10],[6,8],[4,12],[15,20],[18,24]].map(([n,d])=>T.fbtn("exd",n,d,n+"/"+d)).join(""));
+      h+=T.grp("Exemples",[[5,10],[6,8],[4,12],[15,20],[12,8]].map(([n,d])=>T.fbtn("exd",n,d,n+"/"+d)).join(""));
       return h;
     }
-    h+=T.grp("",T.step("a","En haut",s.a,0,s.b,"k-num")+T.step("b","En bas",s.b,1,12,"k-den"));
+    h+=T.grp("",T.step("a","En haut",s.a,0,3*s.b,"k-num")+T.step("b","En bas",s.b,1,24,"k-den"));
     h+=T.grp("",T.step("k","Recouper en",s.k,1,kMax(s.b),"k-mul")+T.btn("aim","Bas → 10","sm chip-btn","10",{dis:10%s.b!==0})+T.btn("aim","Bas → 100","sm chip-btn","100",{dis:100%s.b!==0}));
     return h;
   },
   act(m,a,v){const s=m.st;
     if(a==="sc")m.set({sc:v});
     if(a==="a")m.set({a:s.a+Number(v)});
-    if(a==="b"){const b=clamp(s.b+Number(v),1,12);m.fresh.cut=true;m.set({b,a:Math.min(s.a,b)});}
+    if(a==="b"){const b=clamp(s.b+Number(v),1,24);m.fresh.cut=true;m.set({b,a:Math.min(s.a,3*b)});}
     if(a==="k"){m.fresh.cut=true;m.set({k:s.k+Number(v)});}
     if(a==="aim"){m.fresh.cut=true;m.set({k:Number(v)/s.b});}
     if(a==="N")m.set({N:s.N+Number(v)});
-    if(a==="D"){const D=clamp(s.D+Number(v),2,24);m.set({D,N:Math.min(s.N,D)});}
+    if(a==="D"){const D=clamp(s.D+Number(v),2,24);m.set({D,N:Math.min(s.N,3*D)});}
     if(a==="g")m.set({g:Number(v)});
     if(a==="exd"){const [N,D]=v.split("/").map(Number);m.set({N,D,g:0});}
     if(a==="fixtrap"){m.fresh.cut=false;m.set({sc:"x"});}
@@ -1024,32 +1087,42 @@ function divs(G){const o=[];for(let x=2;x<=G;x++)if(G%x===0)o.push(x);return o.s
 
 /* ======================================================= 4. LE CARRÉ DE 100 */
 const CX=16,CY=16,CS=228;
+/* Le découpage choisi (1/2, 1/4, 1/5…) reste dessiné en pointillés, même quand on colorie à la main */
+const carreCut=b=>b>1&&b<100&&b!==10&&!!BLK[b];
+const carreK=s=>s.b>1&&s.b<100&&s.c%(100/s.b)===0?s.c/(100/s.b):null;
 const carre=Mod("carre",{
   init:{c:25,b:4,arr:"blocks"},
   fix:s=>{s.c=clamp(int(s.c,25),0,100);s.b=BLK[s.b]?Number(s.b):0;s.arr=s.arr==="blocks"&&s.b?"blocks":"cols";},
   draw(s,m){
-    let o=square({x:CX,y:CY,s:CS,b:s.arr==="blocks"&&m.at==null?s.b:0,cells:s.c,from:s.arr==="blocks"||m.at!=null?s.b:0,order:s.arr,at:m.at,place:true,grid:100,gridCls:["gridl","colsep"],hit:true,cutCls:"strip"});
-    const L=260;
-    o+=S.text(L,30,"1 carré = 1 unité","cap b");
-    o+=S.rect(L,48,20,20,"pt c10 sw")+S.text(L+28,56,"1 colonne","cap b")+S.text(L+28,74,"= 1 dixième","cap")+sfr(L+40,98,1,10,13)+S.text(L+54,99,"= 0,1","cap b",' style="text-anchor:start"');
-    o+=S.rect(L,124,20,20,"pt c100 sw")+S.text(L+28,132,"1 carreau","cap b")+S.text(L+28,150,"= 1 centième","cap")+sfr(L+40,174,1,100,13)+S.text(L+58,175,"= 0,01","cap b",' style="text-anchor:start"');
-    if(s.arr==="blocks"&&s.b>1&&m.at==null){o+=S.line(L,214,L+22,214,"strip")+S.text(L+28,210,`Coupé en ${s.b}`,"cap b")+S.text(L+28,228,"parts égales","cap");}
-    else if(s.c>0)o+=S.text(L,226,"Rangé en colonnes :","cap")+S.text(L,244,"on lit le décimal","cap");
+    const c=s.c,hid=m.hide();
+    let o=square({x:CX,y:CY,s:CS,b:carreCut(s.b)?s.b:0,cells:c,from:s.arr==="blocks"||m.at!=null?s.b:0,order:s.arr,at:m.at,place:true,grid:100,gridCls:["gridl","colsep"],hit:true,cutCls:"strip"});
+    /* À côté du carré : le nombre se lit pendant qu'on colorie */
+    const L=258,MX=327,col=Math.floor(c/10),u=c%10,k=carreK(s),dc=fdec(c,100);
+    o+=S.text(MX,22,"1 carré = 1 unité","cap c",' style="font-size:12px"');
+    o+=`<g class="nohit">`+sfr(L+20,60,hid?"?":c,100,17)+S.text(L+44,60,"=","lbl",' style="font-size:22px"')+S.text(L+56,61,hid?"?":dc,"lbl",` style="text-anchor:start;font-size:${dc.length>4?22:26}px"`);
+    if(!hid&&k!=null&&carreCut(s.b))o+=S.text(L+2,95,"c'est","cap",' style="text-anchor:start;font-size:12px"')+sfr(L+46,94,k,s.b,12)+S.text(L+60,95,"du carré","cap",' style="text-anchor:start;font-size:12px"');
+    /* le tableau : u , 1/10 | 1/100 */
+    const TX=L+6,TY=108,cw=[34,46,46],xs=[TX+17,TX+57,TX+103],TW=126;
+    o+=`<rect x="${TX}" y="${TY}" width="${TW}" height="58" rx="7" class="tbx"/>`+S.line(TX,TY+24,TX+TW,TY+24,"colsep")+S.line(TX+34,TY,TX+34,TY+58,"vsep")+S.line(TX+80,TY,TX+80,TY+58,"colsep");
+    o+=S.text(xs[0],TY+12,"u","thd",' style="font-size:13px"')+thf(xs[1],TY+12,10,"var(--d10)")+thf(xs[2],TY+12,100,"var(--d100)");
+    const v=(x,t,col)=>S.text(x,TY+42,t,"lbl",` style="font-size:22px${col?";fill:"+col:""}"`);
+    o+=v(xs[0],hid?"?":c===100?"1":"0")+v(xs[1],hid?"?":c===100?"0":String(col),"var(--d10)")+v(xs[2],hid?"?":c===100?"0":String(u),"var(--d100)");
+    o+=S.text(TX+34,TY+49,",","lbl halo",' style="font-size:26px"');
+    if(!hid&&c&&c<100){o+=S.text(L+2,184,`${col} colonne${col>1?"s":""}`,"cap b",` style="text-anchor:start;fill:var(--d10)${col?"":";opacity:.45"}"`)+S.text(L+2,202,`+ ${u} carreau${u>1?"x":""}`,"cap b",` style="text-anchor:start;fill:var(--d100)${u?"":";opacity:.45"}"`);}
+    else if(!hid&&c===100)o+=S.text(MX,193,"Tout le carré = 1","cap b c");
+    o+=S.rect(L+2,220,12,12,"pt c10 sw")+S.text(L+20,227,"1 colonne = 0,1","cap",' style="text-anchor:start;font-size:12px"');
+    o+=S.rect(L+2,238,12,12,"pt c100 sw")+S.text(L+20,245,"1 carreau = 0,01","cap",' style="text-anchor:start;font-size:12px"')+"</g>";
     return o;
   },
   readout(s,m){
-    const c=s.c,hid=m.hide(),dc=fdec(c,100),G=gcd(c,100);
-    let h=`<div class="ro-main">${fr(c,100,"xl")}<span class="big">=</span><span class="big">${hid?HID:dc}</span></div>`;
-    if(s.arr==="blocks"&&s.b>1&&s.b<100&&c&&c%(100/s.b)===0){const a=c/(100/s.b);h=`<div class="ro-main">${fr(a,s.b,"xl")}<span class="big">=</span>${fr(c,100,"xl")}<span class="big">=</span><span class="big">${hid?HID:dc}</span></div>`;
-      h+=`<p>${fr(a,s.b,"in")} du carré = <b>${c}</b> carreaux sur 100.</p>`;
-      if(!hid)h+=`<p class="note">Appuie sur « Ranger en colonnes » : on voit les dixièmes et les centièmes.</p>`;}
-    h+=tnum(c,2,{hid});
-    const col=Math.floor(c/10),u=c%10;
-    if(!hid&&s.arr==="cols"&&c<100)h+=`<p><b class="k10">${col}</b> colonne${col>1?"s":""} pleine${col>1?"s":""} = ${col} dixième${col>1?"s":""}, et <b class="k100">${u}</b> carreau${u>1?"x":""} en plus = ${u} centième${u>1?"s":""}.</p>`;
-    if(!hid&&c===100)h+=`<p class="res ok">Tout le carré : ${fr(100,100,"in")} = 1.</p>`;
-    if(!hid&&c%10===0&&c%100)h+=`<p class="small">${decStr(c,2)} = ${dc} : le 0 à la fin ne change rien.</p>`;
-    if(!hid&&c&&c<100&&100/G<=10&&s.arr==="cols")h+=`<p class="small">C'est aussi ${fr(c/G,100/G,"in")} du carré.</p>`;
-    if(!hid&&c)h+=`<div>${c===100?'<span class="money">1 € = 100 centimes</span>':money(c,2)}</div>`;
+    const c=s.c,hid=m.hide(),dc=fdec(c,100),G=gcd(c,100),k=carreK(s);
+    if(hid)return `<p class="consigne">Combien de carreaux sont coloriés ? Écris la fraction, puis le nombre décimal.</p><div class="ro-main">${fr("?",100,"xl")}<span class="big">=</span><span class="big">${HID}</span></div>`+revRow(m);
+    let h=`<div class="ro-main">${k!=null&&carreCut(s.b)?fr(k,s.b,"xl")+'<span class="big">=</span>':""}${fr(c,100,"xl")}<span class="big">=</span><span class="big">${dc}</span></div>`;
+    if(c===100)h+=`<p class="res ok">Tout le carré : ${fr(100,100,"in")} = 1.</p>`;
+    else if(c&&s.arr==="blocks"&&carreCut(s.b))h+=`<p>Pour lire le nombre, range les carreaux en colonnes : même quantité, mieux rangée.</p>`;
+    if(c%10===0&&c%100)h+=`<p class="small">${decStr(c,2)} = ${dc} : le 0 à la fin ne change rien.</p>`;
+    if(c&&c<100&&100/G<=10&&!(k!=null&&carreCut(s.b)))h+=`<p class="small">C'est aussi ${fr(c/G,100/G,"in")} du carré.</p>`;
+    if(c)h+=`<div>${c===100?'<span class="money">1 € = 100 centimes</span>':money(c,2)}</div>`;
     return h+revRow(m,s.arr==="blocks"&&c?T.btn("arr","Ranger en colonnes","sm primary"):"");
   },
   tools(s){
@@ -1060,24 +1133,31 @@ const carre=Mod("carre",{
   act(m,a,v){const s=m.st;
     if(a==="fr"){const [p,q]=v.split("/").map(Number);const to=p*100/q;m.stop();Object.assign(s,{b:q,arr:"blocks",c:0});m.revealed=false;m.render();
       m.animate(clamp(to*16,250,1300),t=>{s.c=Math.round(to*t);m.draw();m.readout();},()=>m.render(),true);}
-    if(a==="c1")m.set({c:s.c+Number(v),arr:"cols"});
+    if(a==="c1")m.set({c:s.c+Number(v)});
     if(a==="c10")m.set({c:s.c+10*Number(v),arr:"cols"});
-    if(a==="clear")m.set({c:0,arr:"cols"});
+    if(a==="clear")m.set({c:0,b:0,arr:"cols"});
     if(a==="arr"){m.stop();m.at=0;m.draw();m.animate(1100,t=>{m.at=t;m.draw();},()=>{m.at=null;s.arr="cols";m.render();});}
   },
+  /* Toucher un carreau : on colorie jusqu'à lui, dans l'ordre du dessin (par blocs si un découpage est choisi, sinon en colonnes) */
   tap(m,h,p,ph){
     const cs=CS/10,col=Math.floor((p.x-CX)/cs),row=Math.floor((p.y-CY)/cs);
-    if(col<0||col>9||row<0||row>9){return ph==="down"?undefined:undefined;}
-    const i=col*10+row,s=m.st;let c=i+1;
-    if(ph==="down"&&s.arr==="cols"&&c===s.c)c=i;
-    if(c!==s.c||s.arr!=="cols"){m.stop();s.c=c;s.arr="cols";m.revealed=false;m.draw();m.readout();}
+    if(col<0||col>9||row<0||row>9)return;
+    const s=m.st,ord=s.arr==="blocks"&&BLK[s.b]?cellOrder(s.b):COLORD,i=ord.findIndex(([x,y])=>x===col&&y===row);let c=i+1;
+    if(ph==="down"&&c===s.c)c=i;
+    if(c!==s.c){m.stop();s.c=c;m.revealed=false;m.draw();m.readout();}
     if(ph==="down")return "drag";
   },
   dragEnd(m){m.render();}
 });
-
 /* ======================================================= 5. FRACTION ⇄ DÉCIMAL : la méthode, étape par étape */
-const AMIS={2:"2 × 5 = 10 : comme 2 pièces de 5 centimes = 10 centimes.",4:"4 × 25 = 100 : comme 4 pièces de 25 centimes = 1 € = 100 centimes.",5:"5 × 2 = 10.",20:"20 × 5 = 100 : comme 20 pièces de 5 centimes = 1 €.",25:"25 × 4 = 100 : comme 4 pièces de 25 centimes = 1 €.",50:"50 × 2 = 100 : comme 2 pièces de 50 centimes = 1 €.",8:"8 × 125 = 1000. Celui-là, on l'apprend par cœur.",40:"40 × 25 = 1000.",125:"125 × 8 = 1000.",250:"250 × 4 = 1000.",200:"200 × 5 = 1000.",500:"500 × 2 = 1000."};
+/* Quand la table est trop longue à réciter : le fait à connaître */
+const AMIS={4:"4 pièces de 25 centimes = 1 €.",8:"À savoir par cœur.",40:"Comme 4 × 25 = 100, avec un 0 de plus.",125:"À savoir par cœur."};
+const WHY10=`<p class="small">Pourquoi ? Après la virgule, on n'écrit que des <b class="k10">dixièmes</b> (10), des <b class="k100">centièmes</b> (100) ou des <b class="k1000">millièmes</b> (1000).</p>`;
+/* b × ? = Q : on compte de b en b (si c'est court), sinon on montre les deux voisins ou le fait à connaître */
+const ladder=(b,Q)=>{const n=Q%b?Math.floor(Q/b)+1:Q/b;return n<=6?`<span class="lad">${[...Array(n)].map((_,i)=>{const x=(i+1)*b;return `<span class="${x===Q?"hit":x>Q?"over":""}">${x}</span>`;}).join("")}</span>`:"";};
+function tryPow(b,Q){const L=ladder(b,Q);
+  if(Q%b){const q=Math.floor(Q/b);return `<li>${b} × ? = ${Q} : ${b>Q?`${b} est déjà plus grand que ${Q}`:L?`${L} on saute ${Q}`:`${b} × ${q} = ${b*q}, ${b} × ${q+1} = ${b*(q+1)} : on saute ${Q}`} → <b class="nope">non</b></li>`;}
+  return `<li>${b} × ? = ${Q} : ${L?`on compte de ${b} en ${b} ${L} → ${Q/b} fois. `:""}<b>${b} × <span class="km">${Q/b}</span> = ${Q}</b> ✓${!L&&AMIS[b]?` <span class="small">${AMIS[b]}</span>`:""}</li>`;}
 const longDiv=(n,d)=>(Math.floor(n/d*1e5)/1e5).toFixed(5).replace(".",",");
 function f2dSteps(n,d){
   const out=[],push=(h,b,v)=>out.push({h,b,v});
@@ -1085,13 +1165,13 @@ function f2dSteps(n,d){
   if(n%d===0){push("C'est un nombre entier",`<p>${fr(n,d,"in")} = ${n} ÷ ${d} = <b>${n/d}</b>. Pas besoin de virgule !</p>`,{a:n,b:d,grid:0});return out;}
   let a=n,b=d,tp=toPow10(d);const g=gcd(n,d);
   if(!tp&&g>1&&toPow10(d/g)){a=n/g;b=d/g;tp=toPow10(b);push("D'abord, on simplifie",`${feq(n,d,a,b,"÷",g,{md:true})}<p>${d} ne peut jamais devenir 10, 100 ou 1000. Mais ${b}, oui !</p>`,{a,b,grid:0});}
-  if(!tp){push("Pas d'écriture décimale exacte",`<p>${b} × quelque chose ne tombe jamais sur 10, 100 ou 1000.</p><p>La division ${n} ÷ ${d} ne s'arrête jamais : ${longDiv(n,d)}…</p><p class="res warn">On garde la fraction ${fr(n,d,"in")} : c'est la valeur exacte.</p>`,{a:n,b:d,grid:0});return out;}
+  if(!tp){push("Pas d'écriture décimale exacte",`${WHY10}<ul class="lines">${[10,100,1000].map(Q=>tryPow(b,Q)).join("")}</ul><p>Et après, pareil : on tombe toujours à côté.</p><p>La division ${n} ÷ ${d} ne s'arrête jamais : ${longDiv(n,d)}…</p><p class="res warn">On garde la fraction ${fr(n,d,"in")} : c'est la valeur exacte.</p>`,{a:n,b:d,grid:0});return out;}
   const {k,P}=tp,p=ZEROS[P],gr=P>=100?100:10;
   if(k===1)push("Le bas est déjà "+P,`<p>Le bas vaut déjà ${P} : rien à multiplier.</p>`,{a,b,grid:gr,anim:true});
   else{
-    let tries="";for(const Q of [10,100,1000]){if(Q%b){tries+=`<li>${b} × ? = ${Q} : impossible, ${Q} n'est pas dans la table de ${b}.</li>`;continue;}tries+=`<li>${b} × <b class="km">${Q/b}</b> = ${Q} ✓</li>`;break;}
-    push("Le bas doit devenir 10, 100 ou 1000",`<ul class="lines">${tries}</ul>${AMIS[b]?`<p class="small"><b>Astuce :</b> ${AMIS[b]}</p>`:""}`,{a,b,grid:0});
-    push("On multiplie en haut aussi",`${feq(a,b,a*k,P,"×",k,{md:true})}<p>On recoupe chaque part en <b class="km">${k}</b>. En haut : ${a} × ${k} = <b class="kn">${a*k}</b>.</p>`,{a,b,grid:gr,anim:true});
+    let tries="";for(const Q of [10,100,1000]){tries+=tryPow(b,Q);if(Q%b===0)break;}
+    push("Le bas doit devenir 10, 100 ou 1000",`${WHY10}<ul class="lines">${tries}</ul>`,{a,b,grid:0});
+    push("On multiplie en haut aussi",`${feq(a,b,a*k,P,"×",k,{md:true})}<p>On recoupe chaque part en <b class="km">${k}</b> :</p><ul class="lines"><li>en bas, ${b} × ${k} = <b class="kd">${P}</b> parts en tout ;</li><li>en haut, ${a} × ${k} = <b class="kn">${a*k}</b> parts coloriées.</li></ul><p class="small">Même quantité de couleur, juste coupée plus fin.</p>`,{a,b,grid:gr,anim:true});
   }
   const N=a*k;
   push("On range dans le tableau",`${tnum(N,p,{pop:true,cols:Math.max(2,p)})}<p>${P} a <b>${p}</b> zéro${p>1?"s":""} → <b>${p}</b> chiffre${p>1?"s":""} après la virgule. Le dernier chiffre va dans la colonne des <b class="k${P}">${COLN[p]}</b>.</p>`,{a,b,grid:gr,place:true});
@@ -1143,7 +1223,10 @@ const convert=Mod("convert",{
     return h+T.grp("",T.btn("rand","Au hasard","sm ghost"));
   },
   act(m,a,v){const s=m.st;
-    if(a==="dir")m.set({dir:v,i:0});
+    if(a==="dir"){if(v===s.dir)return;const o={dir:v,i:0};
+      if(v==="d2f"){const x=fdec(s.n,s.d);if(parseDec(x)&&s.n/s.d<=3&&s.n>0)o.x=x;}
+      else{const r=parseDec(s.x);if(r){const g=gcd(r.N,r.P);o.n=r.N/g;o.d=r.P/g;}}
+      m.set(o);}
     if(a==="fx"){const [n,d]=v.split("/").map(Number);m.set({n,d,i:0});}
     if(a==="dx")m.set({x:v,i:0});
     if(a==="n")m.set({n:s.n+Number(v),i:0});
@@ -1543,23 +1626,31 @@ const quantite=Mod("quantite",{
   init:{q:20,a:3,b:4,grouped:true},
   fix:s=>{s.b=clamp(int(s.b,4),2,10);s.a=clamp(int(s.a,3),0,s.b);let per=Math.round(num(s.q,20)/s.b);per=clamp(per,1,12);s.q=per*s.b;s.grouped=s.grouped!==false;},
   draw(s,m){
-    const {q,a,b}=s,per=q/b,t=m.at!=null?m.at:(s.grouped?1:0),gap=b>6?6:10;
-    const gw=(372-(b-1)*gap)/b,gy=56,gh=150;let cols=1,sp=0;
+    /* On distribue chacun son tour : 1 bonbon à chaque part (un « tour »), puis on recommence. per tours en tout. */
+    const {q,a,b}=s,per=q/b,t=m.at!=null?m.at:(s.grouped?1:0),seq=!!m.deal&&m.at!=null,gap=b>6?6:10;
+    const tk=k=>seq?clamp(t*per-Math.floor(k/b),0,1):t,done=seq?Math.min(per,Math.floor(t*per+1e-9)):0;
+    /* le tas en haut, les parts en dessous : les bonbons pas encore distribués ne sont dans aucune part */
+    const gw=(372-(b-1)*gap)/b,gy=98,gh=150;let cols=1,sp=0;
     for(let c=1;c<=per;c++){const r2=Math.ceil(per/c),v=Math.min(24,(gw-8)/c,(gh-14)/r2);if(v>sp+.01){sp=v;cols=c;}}
-    const rows=Math.ceil(per/cols),pc=Math.min(14,q),prow=Math.ceil(q/pc),ps=Math.min(26,180/prow,372/pc),r=Math.min(9.5,sp*.42,ps*.42);
-    const px0=200-(pc-1)*ps/2,py0=126-(prow-1)*ps/2;
+    const rows=Math.ceil(per/cols),pc=Math.min(20,q),prow=Math.ceil(q/pc),ps=Math.min(22,52/prow,372/pc),r=Math.min(9.5,sp*.42,ps*.42);
+    const px0=200-(pc-1)*ps/2,py0=62-(prow-1)*ps/2;
     let o="";
-    for(let g=0;g<b;g++){const x=14+g*(gw+gap);o+=`<rect x="${R2(x)}" y="${gy}" width="${R2(gw)}" height="${gh}" rx="12" class="gbox${g<a&&t>=1?" on":""}" style="opacity:${R2(t)}"/>`;
+    for(let g=0;g<b;g++){const x=14+g*(gw+gap);o+=`<rect x="${R2(x)}" y="${gy}" width="${R2(gw)}" height="${gh}" rx="12" class="gbox${g<a&&t>=1?" on":""}" style="opacity:${R2(seq&&t>0?1:.3+.7*t)}"/>`;
+      if(seq&&t>0&&t<1&&done)o+=S.text(x+gw/2,gy+gh+16,String(done),"cap c",' style="font-weight:700"');
       if(t>=1)o+=S.text(x+gw/2,gy+gh+16,g<a?"prise":b>6?String(g+1):"part "+(g+1),"cap c",g<a?' style="fill:var(--num);font-weight:700"':"");}
     for(let k=0;k<q;k++){const g=k%b,j=Math.floor(k/b),gx=14+g*(gw+gap)+gw/2,cx=gx+((j%cols)-(cols-1)/2)*sp,cy=gy+gh/2+(Math.floor(j/cols)-(rows-1)/2)*sp;
-      const ax=px0+(k%pc)*ps,ay=py0+Math.floor(k/pc)*ps;o+=S.circ(lerp(ax,cx,t),lerp(ay,cy,t),r,"candy"+(g<a&&t>=1?" on":""));}
-    o+=S.text(200,24,t>=1?`${q} bonbons partagés en ${b} parts égales : ${per} par part`:`${q} bonbons`,"cap c b");
+      const ax=px0+(k%pc)*ps,ay=py0+Math.floor(k/pc)*ps,u=tk(k);o+=S.circ(lerp(ax,cx,u),lerp(ay,cy,u),r,"candy"+(g<a&&t>=1?" on":""));}
+    const rd=Math.min(per,Math.floor(t*per)+1);
+    o+=S.text(200,24,t>=1?`${q} bonbons partagés en ${b} parts égales : ${per} par part`:seq&&t>0?`Tour ${rd} : un bonbon de plus dans chaque part`:`${q} bonbons à partager en ${b} parts égales`,"cap c b");
     return o;
   },
   readout(s,m){
     const {q,a,b}=s,per=q/b,hid=m.hide();
+    const p1=`<li><b class="h">Partager (le bas)</b><p>${q} ÷ <b class="kd">${b}</b> = ${hid?HID:`<b>${per}</b>`} : on distribue chacun son tour, 1 bonbon par part. ${hid?"":`${per} tour${per>1?"s":""} → <b>${per}</b> bonbon${per>1?"s":""} dans chaque part.`}</p></li>`;
+    /* Pas encore de part prise (pas à pas, étape « partager ») : on n'affiche pas « 0/4 de 20 = 0 » */
+    if(!a&&!hid)return `<div class="ro-main"><span>${q} ÷ ${b} =</span><span class="big">${per}</span></div><ol class="chain">${p1}<li><b class="h">Prendre (le haut)</b><p>Aucune part prise pour l'instant : augmente « Prendre ».</p></li></ol>`+revRow(m);
     let h=`<div class="ro-main">${fr(a,b,"lg")}<span>de ${q} =</span><span class="big">${hid?HID:a*per}</span></div>`;
-    h+=`<ol class="chain"><li><b class="h">Partager (le bas)</b><p>${q} ÷ <b class="kd">${b}</b> = ${hid?HID:`<b>${per}</b>`} : il y a ${hid?"…":per} bonbon${per>1?"s":""} dans chaque part.</p></li><li><b class="h">Prendre (le haut)</b><p><b class="kn">${a}</b> × ${hid?"…":per} = ${hid?HID:`<b>${a*per}</b>`} : on prend ${a} part${a>1?"s":""}.</p></li></ol>`;
+    h+=`<ol class="chain">${p1}<li><b class="h">Prendre (le haut)</b><p><b class="kn">${a}</b> × ${hid?"…":per} = ${hid?HID:`<b>${a*per}</b>`} : on prend ${a} part${a>1?"s":""}.</p></li></ol>`;
     if(!hid&&a===b)h+=`<p class="small">${fr(b,b,"in")} = 1 : on prend tout !</p>`;
     return h+revRow(m);
   },
@@ -1574,9 +1665,12 @@ const quantite=Mod("quantite",{
     if(a==="a")m.set({a:s.a+Number(v)});
     if(a==="grp")share(m,!s.grouped);
     if(a==="ex"){const [p,q,n]=v.split("/").map(Number);m.set({a:p,b:q,q:n,grouped:false});setTimeout(()=>{if(!m.st.grouped)share(m,true);},500);}
-  }
+  },
+  onStep(m,prev){if(m.st.grouped&&prev&&prev.grouped===false)share(m,true);}
 });
-function share(m,to){m.stop();m.st.grouped=to;m.at=to?0:1;m.render();m.animate(1100,t=>{m.at=to?t:1-t;m.draw();},()=>{m.at=null;m.render();});}
+function share(m,to){m.stop();m.st.grouped=to;m.deal=to;m.at=to?0:1;m.render();
+  const per=m.st.q/m.st.b,ms=to&&!reduceMotion?Math.min(6000,500+per*480):700;
+  m.animate(ms,t=>{m.at=to?t:1-t;m.draw();},()=>{m.at=null;m.deal=false;m.render();},to);}
 
 /* ======================================================= 10. ADDITIONNER */
 const okPair=(x,y)=>x%y===0||y%x===0;
@@ -1586,10 +1680,13 @@ const ajouter=Mod("ajouter",{
   fix:s=>{s.b=clamp(int(s.b,4),1,12);s.e=clamp(int(s.e,4),1,12);if(!okPair(s.b,s.e))s.e=s.b;s.a=clamp(int(s.a,1),0,s.b);s.c=clamp(int(s.c,2),0,s.e);s.trap=!!s.trap&&s.b===s.e;},
   draw(s,m){
     const X=96,W=280,H=40,{a,b,c,e}=s,D=Math.max(b,e),A=a*D/b,C=c*D/e,tot=A+C;let o="";
-    const y1=14,y2=72,yr=146,yr2=196;
+    /* 3 lignes bien séparées : 1re fraction, + 2e fraction, = résultat. Si on a recoupé, on l'écrit sous la tablette. */
+    const y1=16,y2=98,yr=182,yr2=232,op=(y,t)=>S.text(46,y,t,"lbl",' style="font-size:26px;fill:var(--mul)"');
+    const recut=(y,n,d)=>S.text(X+W/2,y+H+20,`recoupée en ${partName(D,true)||D+" parts"} : ${n}/${d} = ${n*D/d}/${D}`,"cap c",' style="fill:var(--mul);font-weight:700"');
     o+=bar({x:X,y:y1,w:W,h:H,d:b===D?b:D,take:b===D?a:A,cutCls:b===D?null:(i=>i%(D/b)===0?"cut":"cut2"),anim:m.fresh.cut});o+=sfr(46,y1+H/2,a,b,18);
     o+=bar({x:X,y:y2,w:W,h:H,d:e===D?e:D,take:e===D?c:C,onCls:"on2",cutCls:e===D?null:(i=>i%(D/e)===0?"cut":"cut2"),anim:m.fresh.cut});o+=sfr(46,y2+H/2,c,e,18,' style="--num:var(--two)"');
-    o+=S.text(46,y2-9,"+","lbl",' style="font-size:20px"')+S.text(46,yr-14,"=","lbl",' style="font-size:20px"');
+    if(b!==D)o+=recut(y1,a,b);if(e!==D)o+=recut(y2,c,e);
+    const cr=s.trap||m.hide()||A+C<=D?yr+H/2:(yr+yr2+H)/2;o+=op((y1+y2+H)/2-3,"+")+op((y2+H/2+cr)/2-3,"=");
     const hid=m.hide();
     if(s.trap){const d2=b+e;o+=bar({x:X,y:yr,w:W,h:H,d:d2,take:tot,onCls:i=>i<a?"on":"on2"});o+=sfr(46,yr+H/2,a+c,d2,18,' style="--num:var(--bad);--den:var(--bad)"');
       o+=S.text(X+W/2,yr+H+22,"Faux : il y a moins de chocolat qu'au-dessus !","cap bad c");return o;}
@@ -1645,12 +1742,12 @@ const FREEDEF={
       const [a,b]=fs[0];if(!b)return NO0;
       if(fs.length===2){const [c,d]=fs[1];if(!d)return NO0;if(a*d!==b*c)return `${a}/${b} et ${c}/${d} ne sont pas égales ! Regarde « Le piège ».`;
         if(d>=b){if(d%b)return "Ici, le bas de droite doit être dans la table du bas de gauche (ex. 1/2 = 5/10).";const k=d/b;
-          if(b>12||a>b)return "Pour le dessin : 12 au maximum en bas, et le haut ne dépasse pas le bas.";if(k>kMax(b))return `Pour le dessin : recouper en ${kMax(b)} au maximum.`;
+          if(b>24||a>3*b)return "Pour le dessin : 24 au maximum en bas, et pas plus de 3 unités.";if(k>kMax(b))return `Pour le dessin : recouper en ${kMax(b)} au maximum.`;
           return {patch:{sc:"x",a,b,k},fresh:"cut"};}
-        if(b>24||a>b)return "Pour le dessin : 24 au maximum en bas, et le haut ne dépasse pas le bas.";if(b%d)return "Ici, le bas de gauche doit être dans la table du bas de droite (ex. 6/8 = 3/4).";
+        if(b>24||a>3*b)return "Pour le dessin : 24 au maximum en bas, et pas plus de 3 unités.";if(b%d)return "Ici, le bas de gauche doit être dans la table du bas de droite (ex. 6/8 = 3/4).";
         return {patch:{sc:"div",N:a,D:b,g:b/d}};}
-      if(s.sc==="div"){if(b<2||b>24||a>b)return "Pour le dessin : en bas de 2 à 24, et le haut ne dépasse pas le bas.";return {patch:{N:a,D:b,g:0}};}
-      if(b>12||a>b)return "Pour le dessin : 12 au maximum en bas, et le haut ne dépasse pas le bas.";
+      if(s.sc==="div"){if(b<2||b>24||a>3*b)return "Pour le dessin : en bas de 2 à 24, et pas plus de 3 unités.";return {patch:{N:a,D:b,g:0}};}
+      if(b>24||a>3*b)return "Pour le dessin : 24 au maximum en bas, et pas plus de 3 unités.";
       return {patch:{a,b,k:Math.min(s.k,kMax(b)),sc:s.sc==="piege"?"piege":"x"},fresh:"cut"};}},
   tableau:{lab:"Ta fraction",ph:"ex. 13/4",expr:s=>`${s.n}/${s.d}`,
     parse(str){const f=getF(str);if(!f)return "Écris une fraction, par exemple 13/4.";const [n,d]=f;if(!d)return NO0;
@@ -1742,7 +1839,7 @@ function cheer(el){if(reduceMotion)return;const r=el&&el.getBoundingClientRect?e
   document.body.appendChild(box);setTimeout(()=>box.remove(),1400);}
 
 /* ======================================================= PAR CŒUR : tableau, paires, flash */
-const KT0=[[1,2],[1,4],[3,4],[1,5],[2,5],[1,10],[1,100],[3,2],[5,2],[1,8],[4,4],[6,2]];
+const KT0=[[1,2],[1,4],[3,4],[1,5],[2,5],[1,10],[1,100],[1,8],[3,2],[5,2],[6,2],[10,8]];
 let KT=SET.kt||KT0;
 let ktHide=false;const ktOpen=new Set();
 function renderKT(){
@@ -1751,51 +1848,117 @@ function renderKT(){
     return `<div>${miniFig(n,d)}<div><div class="v">${fr(n,d)}<span>=</span>${show?`<span class="dec">${dc}</span>`:`<button class="cover" data-kt="${i}" aria-label="Voir l'écriture décimale de ${frWords(n,d)}">?</button>`}</div>${show&&mo?`<div class="m">${mo.replace(/<[^>]+>/g,"")}</div>`:""}</div></div>`;}).join("");
   const b=$("#kt-hide");if(b)b.textContent=ktHide?"Tout montrer":"Cacher les décimaux";
 }
-/* Jeu des paires */
-const PAIRS={mode:"dec",cards:[],up:[],done:new Set(),moves:0,lock:false};
+/* Jeu des paires. Cartes cachées : on en retourne 2, on dit si elles vont ensemble, PUIS on vérifie.
+   Cartes visibles : on touche 2 cartes qui valent la même chose. Chaque réponse est expliquée. */
+const PAIRS={mode:"dec",view:"hid",cards:[],up:[],done:new Set(),moves:0,errs:0,fb:null,sel:null,shake:[]};
 function newPairs(){
   const pool=[];shuffle(KT).forEach(f=>{if(pool.length<6&&!pool.some(([a,b])=>a*f[1]===b*f[0]))pool.push(f);});
   const cards=[];pool.forEach(([n,d],i)=>{cards.push({p:i,k:"f",n,d});cards.push({p:i,k:PAIRS.mode==="dec"?"d":"img",n,d});});
-  Object.assign(PAIRS,{cards:shuffle(cards),up:[],done:new Set(),moves:0,lock:false,total:pool.length});renderPairs();
+  Object.assign(PAIRS,{cards:shuffle(cards),up:[],done:new Set(),moves:0,errs:0,fb:null,sel:null,shake:[],total:pool.length});renderPairs();
 }
+/* Ce que vaut chaque carte, et pourquoi deux cartes vont (ou ne vont pas) ensemble */
+function pairWhy(a,b){const F=c=>fr(c.n,c.d,"in"),D=c=>fdec(c.n,c.d);
+  if(a.p===b.p)return PAIRS.mode==="dec"?`${F(a)} = ${D(a)}`:`le dessin montre ${F(a)} : ${frWords(a.n,a.d)}`;
+  if(a.k===b.k)return a.k==="f"?`deux fractions. Il faut une fraction et ${PAIRS.mode==="dec"?"son nombre décimal":"son dessin"}`:a.k==="d"?"deux nombres décimaux. Il faut une fraction et son nombre décimal":"deux dessins. Il faut un dessin et sa fraction";
+  const [x,o]=a.k==="f"?[a,b]:[b,a];
+  return o.k==="d"?`${F(x)} = ${D(x)}, pas ${D(o)}`:`le dessin montre ${F(o)}, pas ${F(x)}`;}
 function renderPairs(){
-  const el=$("#pairs");if(!el)return;
-  el.innerHTML=PAIRS.cards.map((c,i)=>{const up=PAIRS.up.includes(i)||PAIRS.done.has(c.p);
+  const el=$("#pairs");if(!el)return;const vis=PAIRS.view==="vis";
+  el.classList.toggle("faceup",vis);
+  el.innerHTML=PAIRS.cards.map((c,i)=>{const dn=PAIRS.done.has(c.p),up=vis||dn||PAIRS.up.includes(i);
     const face=c.k==="f"?fr(c.n,c.d):c.k==="d"?`<span class="dec">${fdec(c.n,c.d)}</span>`:miniFig(c.n,c.d);
-    return `<button type="button" class="pcard${up?" up":""}${PAIRS.done.has(c.p)?" done":""}${PAIRS.miss&&PAIRS.up.includes(i)?" miss":""}" data-pc="${i}" aria-label="${up?(c.k==="d"?fdec(c.n,c.d):frWords(c.n,c.d)):"Carte retournée"}"${PAIRS.done.has(c.p)?" disabled":""}>${up?face:'<span class="back" aria-hidden="true">?</span>'}</button>`;}).join("");
-  const msg=$("#pairs-msg"),n=PAIRS.done.size;
-  if(msg)msg.innerHTML=n===PAIRS.total?`<span class="res ok">Bravo ! Toutes les paires en ${PAIRS.moves} coups.</span>`:`<span class="small">${n} paire${n>1?"s":""} sur ${PAIRS.total} · ${PAIRS.moves} coup${PAIRS.moves>1?"s":""}</span>`;
+    return `<button type="button" class="pcard${up?" up":""}${dn?" done":""}${PAIRS.sel===i?" sel":""}${PAIRS.shake.includes(i)?" miss":""}" data-pc="${i}" aria-label="${up?(c.k==="d"?fdec(c.n,c.d):c.k==="img"?"Dessin : "+frWords(c.n,c.d):frWords(c.n,c.d)):"Carte retournée"}"${PAIRS.sel===i?' aria-pressed="true"':""}${dn?" disabled":""}>${up?face:'<span class="back" aria-hidden="true">?</span>'}</button>`;}).join("");
+  const how=$("#pairs-how");if(how)how.textContent=vis?"Touche 2 cartes qui valent la même chose.":"Retourne 2 cartes. Avant de vérifier, dis si elles vont ensemble.";
+  const msg=$("#pairs-msg");if(!msg)return;const n=PAIRS.done.size,end=n===PAIRS.total;
+  let h="";
+  if(!vis&&PAIRS.up.length===2&&!PAIRS.fb)h=`<div class="pq"><b>Elles valent la même chose ?</b><button class="btn primary" type="button" data-pj="1">Oui</button><button class="btn" type="button" data-pj="0">Non</button></div>`;
+  else if(PAIRS.fb)h=`<p class="res ${PAIRS.fb.ok?"ok":"bad"}">${PAIRS.fb.t}</p>`+(PAIRS.fb.wait&&!end?`<p class="small">Touche une carte pour continuer.</p>`:"");
+  h+=end?`<p class="res ok">Bravo ! Les ${PAIRS.total} paires en ${PAIRS.moves} coups${PAIRS.errs?` · ${PAIRS.errs} erreur${PAIRS.errs>1?"s":""}`:" · sans erreur"}.</p>`
+    :`<p class="small">${n} paire${n>1?"s":""} sur ${PAIRS.total} · ${PAIRS.moves} coup${PAIRS.moves>1?"s":""}${PAIRS.errs?` · ${PAIRS.errs} erreur${PAIRS.errs>1?"s":""}`:""}</p>`;
+  msg.innerHTML=h;
 }
-function pairClick(i){
-  if(PAIRS.lock||PAIRS.up.includes(i)||PAIRS.done.has(PAIRS.cards[i].p))return;
-  PAIRS.up.push(i);
-  if(PAIRS.up.length===2){PAIRS.moves++;const [a,b]=PAIRS.up.map(k=>PAIRS.cards[k]);
-    if(a.p===b.p){PAIRS.done.add(a.p);PAIRS.up=[];if(PAIRS.done.size===PAIRS.total)setTimeout(()=>cheer($("#pairs-msg")),60);}
-    else{PAIRS.lock=true;PAIRS.miss=true;setTimeout(()=>{PAIRS.up=[];PAIRS.lock=false;PAIRS.miss=false;renderPairs();},1100);}}
-  renderPairs();
+const capF=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function pairClick(i){const c=PAIRS.cards[i];if(!c||PAIRS.done.has(c.p))return;
+  if(PAIRS.view==="vis"){
+    if(PAIRS.sel==null||PAIRS.sel===i){PAIRS.sel=PAIRS.sel===i?null:i;PAIRS.fb=null;PAIRS.shake=[];renderPairs();return;}
+    const a=PAIRS.cards[PAIRS.sel],j=PAIRS.sel;PAIRS.moves++;PAIRS.sel=null;
+    if(a.p===c.p){PAIRS.done.add(c.p);PAIRS.fb={ok:true,t:`Oui ! ${capF(pairWhy(a,c))}.`};PAIRS.shake=[];}
+    else{PAIRS.errs++;PAIRS.fb={ok:false,t:`Non : ${pairWhy(a,c)}.`};PAIRS.shake=[j,i];}
+  }else{
+    if(PAIRS.up.length===2&&!PAIRS.fb)return;            /* d'abord répondre Oui / Non */
+    if(PAIRS.fb){PAIRS.up=[];PAIRS.fb=null;}              /* la paire d'avant se retourne */
+    if(PAIRS.up.includes(i))return;
+    PAIRS.up.push(i);
+  }
+  renderPairs();if(PAIRS.done.size===PAIRS.total)setTimeout(()=>cheer($("#pairs-msg .res.ok:last-child")),60);
 }
-/* Flash : 10 questions rapides, sans chrono */
-const FL={on:false,i:0,q:null,res:[],ans:null};
-function flashQ(){
-  const [n,d]=pick(KT.filter(([n,d])=>!FL.q||n!==FL.q.n||d!==FL.q.d)),dir=Math.random()<.6?"f":"d",dc=fdec(n,d);
-  let ch;
-  if(dir==="f"){const wrong=[`${n},${d}`,`0,${n}${d}`,...KT.map(([a,b])=>fdec(a,b))].filter(x=>x!==dc&&x!=="1");ch=shuffle([dc,...shuffle([...new Set(wrong)]).slice(0,3)]).map(x=>({h:`<span class="dec">${x}</span>`,ok:x===dc,t:x}));}
+function pairJudge(yes){if(PAIRS.up.length!==2||PAIRS.fb)return;const [a,b]=PAIRS.up.map(k=>PAIRS.cards[k]),same=a.p===b.p,right=yes===same;
+  PAIRS.moves++;if(!right)PAIRS.errs++;
+  if(same){PAIRS.done.add(a.p);PAIRS.up=[];}
+  const w=pairWhy(a,b);
+  PAIRS.fb={ok:right,wait:!same,t:same?(right?`Oui ! ${capF(w)}.`:`Si, elles vont ensemble : ${w}.`):(right?`Bien vu : ${w}.`:`Non : ${w}.`)};
+  renderPairs();if(PAIRS.done.size===PAIRS.total)setTimeout(()=>cheer($("#pairs-msg .res.ok:last-child")),60);}
+
+/* Flash : 10 questions sans chrono. Une erreur s'explique tout de suite (ce que vaut ton choix, les barres, le chemin),
+   se refait en fin de série, et reste gardée pour l'élève (p.fl) tant qu'elle n'est pas réussie. */
+const FLN=10,FL={on:false,redo:false,i:0,list:[],q:null,res:[],ans:null,miss:[],last:{}};
+const flKey=(n,d)=>n+"/"+d;
+function flOld(){const p=curProf();return (Array.isArray(p.fl)?p.fl:[]).map(x=>x.split("/").map(Number)).filter(([n,d])=>n>=1&&d>=1&&toDec(n,d));}
+function flMark(n,d,ok){const p=curProf(),k=flKey(n,d),l=(Array.isArray(p.fl)?p.fl:[]).filter(x=>x!==k);p.fl=ok?l:l.concat(k).slice(-12);prepSave();}
+function flashStart(redo){let list;
+  if(redo)list=FL.miss.map(([n,d])=>({n,d}));
+  else{const old=flOld().slice(0,3),seen=new Set(old.map(([n,d])=>n/d)),rest=KT.filter(([n,d])=>!seen.has(n/d));let seq=[];
+    while(seq.length<FLN-old.length)seq=seq.concat(shuffle(rest.slice()));
+    list=old.map(([n,d])=>({n,d,old:true})).concat(seq.slice(0,FLN-old.length).map(([n,d])=>({n,d})));}
+  Object.assign(FL,{on:true,redo:!!redo,i:0,list,res:[],ans:null,last:{}});if(!redo)FL.miss=[];
+  flashMake(list[0]);}
+function flashMake(it){const {n,d}=it,dir=Math.random()<.6?"f":"d",dc=fdec(n,d);let ch;
+  if(dir==="f"){const wrong=[`${n},${d}`,`0,${n}${d}`,...KT.map(([a,b])=>fdec(a,b))].filter(x=>x!==dc&&x!=="1"&&parseDec(x));ch=shuffle([dc,...shuffle([...new Set(wrong)]).slice(0,3)]).map(x=>({h:`<span class="dec">${x}</span>`,ok:x===dc,t:x}));}
   else{const val=n/d,seen=[val],w=[],add=f=>{if(!f[1]||w.length>=3)return;const v=f[0]/f[1];if(seen.some(x=>Math.abs(x-v)<1e-9))return;seen.push(v);w.push(f);};
     if(n)add([d,n]);shuffle(KT).forEach(add);[[1,3],[2,3],[n+1,d],[n,d+1]].forEach(add);
-    ch=shuffle([[n,d],...w]).map(([a,b])=>({h:fr(a,b),ok:Math.abs(a/b-val)<1e-9,t:frWords(a,b)}));}
-  FL.q={n,d,dir,ch};FL.ans=null;
-}
+    ch=shuffle([[n,d],...w]).map(([a,b])=>({h:fr(a,b),ok:Math.abs(a/b-val)<1e-9,t:frWords(a,b),f:[a,b]}));}
+  FL.q={n,d,dir,ch,old:!!it.old};FL.ans=null;}
+/* Pourquoi ce n'est pas ça : ce que vaut le choix (ou le piège reconnu), les deux barres, puis le chemin vers la bonne réponse */
+function flashWhy(q,c){const {n,d}=q,dc=fdec(n,d),v=n/d;let mine=null,mLab="",mD=0,line="";
+  if(q.dir==="f"){const r=parseDec(c.t);if(r){mine=r.N/r.P;mLab=c.t;mD=r.P===10?10:0;const g=gcd(r.N,r.P);
+      line=c.t===`${n},${d}`?`Piège : le trait de fraction n'est pas une virgule.${v<1?` ${fr(n,d,"in")} est plus petit que 1.`:""}`
+        :c.t===`0,${n}${d}`?"Piège : on ne colle pas le haut et le bas après la virgule."
+        :`Ta réponse : ${c.t} = ${fr(r.N/g,r.P/g,"in")}.`;}}
+  else{const [a,b]=c.f,x=fdec(a,b);mine=a/b;mLab=`${a}/${b}`;mD=b;
+    line=a===d&&b===n?"Piège : le haut et le bas sont inversés.":`Ta réponse : ${fr(a,b,"in")} = ${x||longDiv(a,b)+"…"}.`;}
+  const bars=mine!=null?barsSVG([{v:mine,d:mD,cls:"vmine",lab:`Ta réponse : ${mLab}`},{v,d,cls:"pt on",lab:`La bonne réponse : ${q.dir==="f"?dc:n+"/"+d}`}],"Ta réponse et la bonne réponse, dessinées en barres"):"";
+  const g=toPow10(d)?1:gcd(n,d),a=n/g,b=d/g,tp=toPow10(b),r=toDec(n,d),mo=r&&money(r.N,r.p)?money(r.N,r.p).replace(/<[^>]+>/g,""):"";
+  let how="";
+  if(n%d===0)how=`<p>${fr(n,d,"in")} = ${n} ÷ ${d} = <b>${n/d}</b>.</p>`;
+  else if(tp){const chain=[fr(n,d)];if(g>1)chain.push(fr(a,b));if(tp.k>1)chain.push(fr(a*tp.k,tp.P));
+    how=`<div class="eqline">${chain.join("<span>=</span>")}<span>=</span><span class="int">${dc}</span></div><p class="small">${[g>1?`÷${g} en haut et en bas`:"",tp.k>1?`×${tp.k} en haut et en bas`:`${ZEROS[tp.P]} zéro${tp.P>10?"s":""} en bas → ${ZEROS[tp.P]} chiffre${tp.P>10?"s":""} après la virgule`,mo].filter(Boolean).join(" · ")}</p>`;}
+  return `<div class="fl-why"><p class="res bad">${q.dir==="f"?`${fr(n,d,"in")} = ${dc}`:`${dc} = ${fr(n,d,"in")}`}</p><p>${line}</p>${bars?`<div class="vis">${bars}<p class="small">${barsMsg(mine,v)}</p></div>`:""}${how}
+    <div class="row"><button class="btn primary" data-fl="next">Suivant</button>${v<=3?'<button class="lnk" type="button" data-fl="conv">Revoir la méthode pas à pas</button>':""}</div></div>`;}
+function flashEnd(){const n=FL.res.length,ok=FL.res.filter(x=>x).length;
+  const missL=l=>`<ul class="fl-miss">${l.map(([a,b])=>`<li>${miniFig(a,b,56)}<span>${fr(a,b,"in")} = <b>${fdec(a,b)}</b></span></li>`).join("")}</ul>`;
+  if(!n){const old=flOld().length;return `<p class="small">${FLN} questions, sans chrono.${old?` Tes erreurs d'avant (${old}) passent en premier.`:""}</p><div class="row"><button class="btn primary" type="button" data-fl="go">Commencer</button></div>`;}
+  if(FL.redo){const left=FL.miss.filter(([a,b])=>!FL.last[flKey(a,b)]);
+    return (left.length?`<p class="res warn">${FL.miss.length-left.length} erreur${FL.miss.length-left.length>1?"s":""} corrigée${FL.miss.length-left.length>1?"s":""} sur ${FL.miss.length}.</p><p class="small">Encore à revoir (gardé pour la prochaine fois) :</p>${missL(left)}`:`<p class="res ok">Toutes tes erreurs sont corrigées ✓</p>`)
+      +`<div class="row"><button class="btn primary" type="button" data-fl="go">Nouvelle série</button></div>`;}
+  return `<p class="res ${ok>=8?"ok":"warn"}">${ok} sur ${n}${ok===n?" — parfait !":ok>=8?" — bravo !":""}</p>`
+    +(FL.miss.length?`<p class="small">À revoir :</p>${missL(FL.miss)}<div class="row"><button class="btn primary" type="button" data-fl="redo">Refaire mes erreurs (${FL.miss.length})</button><button class="btn" type="button" data-fl="go">Nouvelle série</button></div>`
+      :`<div class="row"><button class="btn primary" type="button" data-fl="go">Rejouer</button></div>`);}
 function renderFlash(){
   const el=$("#flash-box");if(!el)return;
-  if(!FL.on){const ok=FL.res.filter(x=>x).length;el.innerHTML=`${FL.res.length?`<p class="res ${ok>=8?"ok":"warn"}">${ok} sur ${FL.res.length} ${ok>=8?"— bravo !":"— on recommence ?"}</p>`:`<p class="small">10 questions. On regarde, on reconnaît. Pas de chrono.</p>`}<div class="row" style="margin-top:8px"><button class="btn primary" data-fl="go">${FL.res.length?"Rejouer":"Commencer"}</button></div>`;return;}
-  const q=FL.q;
-  el.innerHTML=`<div class="ps-top"><span class="small">Question ${FL.i+1} sur 10</span><div class="streak">${FL.res.map(x=>`<i class="${x?"ok":"ko"}"></i>`).join("")}</div></div>
+  if(!FL.on){el.innerHTML=flashEnd();return;}
+  const q=FL.q,A=FL.ans!=null,c=A?q.ch[FL.ans]:null;
+  el.innerHTML=`<div class="ps-top"><span class="small">${FL.redo?"Erreur à refaire":"Question"} ${FL.i+1} sur ${FL.list.length}${q.old?' · <b class="old-tag">erreur d\'avant</b>':""}</span><div class="streak">${FL.res.map(x=>`<i class="${x?"ok":"ko"}"></i>`).join("")}</div></div>
     <div class="flash-q">${q.dir==="f"?`${fr(q.n,q.d)}<span>=</span>${HID}`:`<span class="dec">${fdec(q.n,q.d)}</span><span>=</span>${HID}`}</div>
-    <div class="choices">${q.ch.map((c,i)=>`<button class="btn choice${FL.ans!=null&&c.ok?" good":""}${FL.ans===i&&!c.ok?" wrong":""}" data-fc="${i}"${FL.ans!=null?" disabled":""}>${c.h}</button>`).join("")}</div>
-    ${FL.ans!=null&&!q.ch[FL.ans].ok?`<p class="res bad">${fr(q.n,q.d,"in")} = ${fdec(q.n,q.d)}${(r=>r&&money(r.N,r.p)?" · "+money(r.N,r.p).replace(/<[^>]+>/g,""):"")(toDec(q.n,q.d))}</p><div class="row"><button class="btn primary" data-fl="next">Suivant</button></div>`:""}
-    <div class="row">${canSpeak?'<button class="btn sm" data-fl="say">Écouter</button>':""}<button class="btn sm ghost" data-fl="stop">Arrêter</button></div>`;
+    <div class="choices">${q.ch.map((x,i)=>`<button class="btn choice${A&&x.ok?" good":""}${FL.ans===i&&!x.ok?" wrong":""}" data-fc="${i}"${A?" disabled":""}>${x.h}</button>`).join("")}</div>
+    ${A&&!c.ok?flashWhy(q,c):""}
+    <div class="row">${canSpeak?'<button class="btn sm" type="button" data-fl="say">Écouter</button>':""}<button class="btn sm ghost" type="button" data-fl="stop">Arrêter</button></div>`;
 }
-function flashNext(){FL.i++;if(FL.i>=10){FL.on=false;}else flashQ();renderFlash();if(!FL.on&&FL.res.filter(x=>x).length>=8)setTimeout(()=>cheer($("#flash-box .res")),60);}
+function flashAnswer(i){if(FL.ans!=null)return;FL.ans=i;const q=FL.q,ok=q.ch[i].ok,k=flKey(q.n,q.d);FL.res.push(ok);FL.last[k]=ok;flMark(q.n,q.d,ok);
+  if(!ok){if(FL.redo){const it=FL.list[FL.i];it.t=(it.t||0)+1;if(it.t<3)FL.list.push({n:q.n,d:q.d,t:it.t});}
+    else if(!FL.miss.some(([a,b])=>a===q.n&&b===q.d))FL.miss.push([q.n,q.d]);}
+  renderFlash();if(ok)setTimeout(()=>{if(FL.on&&FL.ans!=null)flashNext();},850);}
+function flashNext(){FL.i++;if(FL.i>=FL.list.length)FL.on=false;else flashMake(FL.list[FL.i]);renderFlash();
+  if(!FL.on&&(FL.redo?FL.miss.every(([a,b])=>FL.last[flKey(a,b)]):FL.res.filter(x=>x).length>=8))setTimeout(()=>cheer($("#flash-box .res")),60);}
 
 /* Place-la sur la droite : l'élève estime où se trouve le nombre (le « sens » d'une fraction) */
 const PL={on:false,i:0,list:[],g:null,res:[]},PLN=8,PX0=30,PX1=370,PY=74;
@@ -1883,33 +2046,34 @@ function memoFig(k){
 }
 const MEMO=[
   {n:1,title:"Comprendre une fraction",items:[
-    {k:"frac",t:"Une fraction",l:["[3/4] : on coupe l'unité en **4** parts **égales** (le **dénominateur**, en bas) et on en prend **3** (le **numérateur**, en haut).","On lit : « 3 quarts »."]},
-    {k:"pizza",t:"Le nom des parts",l:["[1/2] un demi · [1/3] un tiers · [1/4] un quart.","[1/5] un cinquième · [1/10] un dixième · [1/100] un centième.","Plus on coupe, plus les parts sont petites : [1/8] < [1/4]."]},
-    {k:"plus1",t:"Plus grand que 1",l:["[5/2] = [2/2] + [2/2] + [1/2] = **2 + [1/2]** = 2,5.","Toutes les parts = 1 : [8/8] = 1 ; [14/14] = 1.","Le trait veut dire « divisé par » : [6/2] = 6 ÷ 2 = 3."]},
-    {k:"egal",t:"Fractions égales",l:["On **multiplie le haut ET le bas** par le même nombre : la fraction ne change pas.","[1/2] = [5/10] (×5 en haut, ×5 en bas) : on recoupe chaque part en 5."]},
-    {k:"simpl",t:"Simplifier",l:["On **divise le haut ET le bas** par le même nombre.","[6/8] = [3/4] (÷2). Quand on ne peut plus : la fraction est **irréductible**."]},
-    {k:"cmp",t:"Comparer",l:["Même bas : on compare les hauts. [3/7] < [5/7].","Bas différents : on recoupe. [3/4] = [6/8] > [5/8]."]},
-    {k:"qte",t:"Fraction d'une quantité",l:["[3/4] de 20 : **partager** 20 ÷ 4 = 5, puis **prendre** 3 × 5 = 15."]},
-    {k:"",t:"Additionner",l:["Même bas : on ajoute les hauts, **on garde le bas**. [1/4] + [2/4] = [3/4].","Bas différents : on recoupe d'abord. [1/2] + [1/4] = [2/4] + [1/4] = [3/4]."]}
+    {k:"frac",go:"parts",tr:"lire",t:"Une fraction",l:["[3/4] : on coupe l'unité en **4** parts **égales** (le **dénominateur**, en bas) et on en prend **3** (le **numérateur**, en haut).","On lit : « 3 quarts »."]},
+    {k:"pizza",go:"parts",tr:"vocab",t:"Le nom des parts",l:["[1/2] un demi · [1/3] un tiers · [1/4] un quart.","[1/5] un cinquième · [1/10] un dixième · [1/100] un centième.","Plus on coupe, plus les parts sont petites : [1/8] < [1/4]."]},
+    {k:"plus1",go:"entiers",tr:"decomp",t:"Plus grand que 1",l:["[5/2] = [2/2] + [2/2] + [1/2] = **2 + [1/2]** = 2,5.","Toutes les parts = 1 : [8/8] = 1 ; [14/14] = 1.","Le trait veut dire « divisé par » : [6/2] = 6 ÷ 2 = 3."]},
+    {k:"egal",go:"egales",tr:"egales",t:"Fractions égales",l:["On **multiplie le haut ET le bas** par le même nombre : la fraction ne change pas.","[1/2] = [5/10] (×5 en haut, ×5 en bas) : on recoupe chaque part en 5."]},
+    {k:"simpl",go:"egales",tr:"simplifier",t:"Simplifier",l:["On **divise le haut ET le bas** par le même nombre.","[6/8] = [3/4] (÷2). Quand on ne peut plus : la fraction est **irréductible**."]},
+    {k:"cmp",go:"comparer",tr:"comparer",t:"Comparer",l:["Même bas : on compare les hauts. [3/7] < [5/7].","Bas différents : on recoupe. [3/4] = [6/8] > [5/8]."]},
+    {k:"qte",go:"quantite",tr:"quantite",t:"Fraction d'une quantité",l:["[3/4] de 20 : **partager** 20 ÷ 4 = 5, puis **prendre** 3 × 5 = 15."]},
+    {k:"",go:"ajouter",tr:"ajouter",t:"Additionner",l:["Même bas : on ajoute les hauts, **on garde le bas**. [1/4] + [2/4] = [3/4].","Bas différents : on recoupe d'abord. [1/2] + [1/4] = [2/4] + [1/4] = [3/4]."]}
   ]},
   {n:2,title:"Fractions et nombres décimaux",items:[
-    {k:"carre",t:"Dixièmes et centièmes",l:["1 unité = 10 dixièmes = 100 centièmes.","Une colonne = [1/10] = 0,1. Un carreau = [1/100] = 0,01.","0,25 = 2 dixièmes + 5 centièmes = [25/100]."]},
-    {k:"tab",t:"Le tableau de numération",l:["TAB","Après la virgule : dixièmes, centièmes, millièmes."]},
-    {k:"",t:"Fraction → nombre décimal",l:["1. Le bas doit devenir **10, 100 ou 1000**.","2. On fait **la même multiplication en haut**.","3. Nombre de **zéros** = nombre de **chiffres après la virgule**.","[3/4] = [75/100] = 0,75 (×25) · [1/2] = [5/10] = 0,5 (×5).","Bloqué ? Dessine les tablettes : les pleines → les **unités**, le morceau → les **dixièmes**. [13/4] = 3,25."]},
-    {k:"",t:"Nombre décimal → fraction",l:["On lit avec le nom de la dernière colonne : 0,75 = « 75 centièmes » = [75/100].","Puis on simplifie : [75/100] = [3/4] (÷25)."]},
-    {k:"KT",t:"Par cœur",w:"wide",l:[]},
-    {k:"droite",t:"Sur une droite graduée",l:["[5/2] : l'unité est coupée en **2**, on fait **5** sauts depuis 0.","[5/2] et 2,5 : le même point."]},
+    {k:"carre",go:"carre",tr:"dixcent",t:"Dixièmes et centièmes",l:["1 unité = 10 dixièmes = 100 centièmes.","Une colonne = [1/10] = 0,1. Un carreau = [1/100] = 0,01.","0,25 = 2 dixièmes + 5 centièmes = [25/100]."]},
+    {k:"tab",go:"tableau",tr:"f2d",t:"Le tableau de numération",l:["TAB","Après la virgule : dixièmes, centièmes, millièmes."]},
+    {k:"",go:"convert",tr:"f2d",t:"Fraction → nombre décimal",l:["1. Le bas doit devenir **10, 100 ou 1000**.","2. On fait **la même multiplication en haut**.","3. Nombre de **zéros** = nombre de **chiffres après la virgule**.","[3/4] = [75/100] (×25) = 0,75 · [1/2] = [5/10] (×5) = 0,5.","Bloqué ? Dessine les tablettes : les pleines → les **unités**, le morceau → les **dixièmes**. [13/4] = 3,25."]},
+    {k:"",go:"convert",dir:"d2f",tr:"d2f",t:"Nombre décimal → fraction",l:["On lit avec le nom de la dernière colonne : 0,75 = « 75 centièmes » = [75/100].","Puis on simplifie : [75/100] = [3/4] (÷25)."]},
+    {k:"KT",go:"flash",tr:"parcoeur",t:"Par cœur",w:"wide",l:[]},
+    {k:"droite",go:"droite",tr:"droite",t:"Sur une droite graduée",l:["[5/2] : l'unité est coupée en **2**, on fait **5** sauts depuis 0.","[5/2] et 2,5 : le même point."]},
     {k:"",t:"Les pièges",l:["[3/4] n'est pas 3,4 !","[7/100] = 0,07 (2 zéros → 2 chiffres après la virgule).","On ne multiplie jamais seulement le bas.","On n'additionne jamais les bas."]}
   ]}
 ];
 function renderMemo(){
   const mt=s=>fmtText(s);
   const eur=(n,d)=>{const c=n*100/d;return Number.isInteger(c)&&c<=300?(c/100).toFixed(2).replace(".",",")+" €":"";};
-  const kt=`<div class="ktgrid">${(SET.kt||[[1,2],[1,4],[3,4],[1,5],[2,5],[1,10],[1,100],[1,8],[3,2],[5,2],[6,2],[10,8]]).map(([n,d])=>`<span>${fr(n,d,"in")}<span>=</span><b>${fdec(n,d)}</b>${eur(n,d)?`<small>${eur(n,d)}</small>`:""}</span>`).join("")}</div>`;
+  const kt=`<div class="ktgrid">${KT.map(([n,d])=>`<span>${fr(n,d,"in")}<span>=</span><b>${fdec(n,d)}</b>${eur(n,d)?`<small>${eur(n,d)}</small>`:""}</span>`).join("")}</div>`;
   $("#memo").innerHTML=MEMO.map((pg,pi)=>(pi===0?`<div class="mhead"><div><span>Fiche mémo · 5e</span><b>Les fractions</b></div><div class="mname">Prénom : ……………………………</div></div>`:`<div class="mhead small2 mbreak"><div><span>Fiche mémo · 5e</span><b>Les fractions (suite)</b></div></div>`)
     +`<h3 class="mpage-h"><span class="pn">${pg.n}</span>${pg.title}</h3>`
     +pg.items.map(it=>{const fig=it.k&&it.k!=="tab"&&it.k!=="KT"?memoFig(it.k):"";const body=it.k==="KT"?kt:it.l.map(l=>l==="TAB"?tnum(75,2):`<p>${mt(l)}</p>`).join("");
-      return `<article class="mbox${it.w?" "+it.w:""}"${!fig?' style="grid-template-columns:1fr"':""}>${fig}<div><h4>${it.t}</h4>${body}</div></article>`;}).join("")
+      const h4=it.go?`<button type="button" class="mgo" data-to="${it.go}"${it.dir?` data-dir="${it.dir}"`:""}>${it.t}</button>${it.tr?`<button type="button" class="mtrain" data-train="${it.tr}">S'entraîner</button>`:""}`:it.t;
+      return `<article class="mbox${it.w?" "+it.w:""}"${!fig?' style="grid-template-columns:1fr"':""}>${fig}<div><h4>${h4}</h4>${body}</div></article>`;}).join("")
     +`<p class="mfoot">Atelier des fractions · page ${pi+1} sur 2</p>`).join("");
 }
 
@@ -2220,6 +2384,7 @@ function cleanPrep(v){
     COMPS.forEach(c=>{const r=p.res&&p.res[c.id];if(Array.isArray(r)&&r.length)q.res[c.id]=r.slice(-10).map(x=>x?1:0);const l=num(p.last&&p.last[c.id],0);if(l)q.last[c.id]=l;});
     q.sessions=(Array.isArray(p.sessions)?p.sessions:[]).slice(-60).map(s=>({d:num(s&&s.d,0),t:["diag","train","exam","calc","day","err"].includes(s&&s.t)?s.t:"train",ok:num(s&&s.ok,0),n:num(s&&s.n,0),c:(Array.isArray(s&&s.c)?s.c:[]).filter(x=>COMP[x]).slice(0,20)}));
     q.err=(Array.isArray(p.err)?p.err:[]).slice(-20).map(cleanErr).filter(Boolean);
+    q.fl=(Array.isArray(p.fl)?p.fl:[]).map(String).filter(x=>/^\d{1,5}\/\d{1,4}$/.test(x)).slice(-12);
     out.profiles[pid]=q;});
   out.cur=v&&out.profiles[v.cur]?v.cur:(Object.keys(out.profiles)[0]||null);
   return out;
@@ -2239,7 +2404,7 @@ const nextComps=p=>incOf(p).sort((a,b)=>PRI[lvl(p.res[a.id])]-PRI[lvl(p.res[b.id
 function pickCids(type,only,count){
   const p=curProf(),inc=incOf(p),tested=c=>p.res[c.id]&&p.res[c.id].length;
   if(type==="diag"){let l=inc.filter(c=>!tested(c));if(!l.length)l=inc.slice();return l.map(c=>c.id);}
-  if(type==="train"){const n=SET.train;if(only)return Array(n).fill(only);const cs=nextComps(p),l=[];
+  if(type==="train"){const n=SET.train;if(only){const L=String(only).split(",").filter(x=>COMP[x]);if(L.length)return Array.from({length:n},(_,i)=>L[i%L.length]);}const cs=nextComps(p),l=[];
     cs.forEach((c,i)=>{const k=Math.floor(n/cs.length)+(i<n%cs.length?1:0);for(let j=0;j<k;j++)l.push(c.id);});return l;}
   const N=count!=null?count:SET.exam,ids=inc.map(c=>c.id),l=[];for(let i=0;i<N;i++)l.push(ids[i%ids.length]);return shuffle(l);
 }
@@ -2280,17 +2445,20 @@ function valOf(it,g){if(g==null)return null;
 function visLab(it,g){if(it.type==="frac")return `${g[0]}/${g[1]}`;if(it.type==="mix")return `${g[0]} + ${g[1]}/${it.d}`;const v=it.vis,x=nfmt(g);
   return v.k==="t"?`${x}/${v.d}`:v.k==="b"?`${v.n}/${x}`:v.k==="q"?`${x} + ${v.r}/${v.d}`:v.k==="r"?`${v.q} + ${x}/${v.d}`:x;}
 function visDen(it,g){if(it.type==="frac")return g[1];if(it.type==="mix")return it.d;const v=it.vis||{};return v.k==="t"?v.d:v.k==="b"?g:v.k==="q"||v.k==="r"?v.d:0;}
-function visHTML(it,g){const a=valOf(it,g),b=valOf(it,it.ans);
-  if(a==null||b==null||!Number.isFinite(a)||!Number.isFinite(b)||a<0||Math.abs(a-b)<1e-9)return "";
-  const M=Math.max(1,Math.ceil(Math.max(a,b)-1e-9));if(M>4)return "";
+/* Deux barres l'une sous l'autre : ce qu'on a répondu / la bonne réponse (1 barre entière = 1 unité) */
+function barsSVG(rows,al){const M=Math.max(1,Math.ceil(Math.max(...rows.map(r=>r.v))-1e-9));if(M>4)return "";
   const X=16,W=368,uw=W/M,H=30;
-  const one=(y,v,d,cls,lab)=>{let o=S.rect(X,y,W,H,"pt");o+=S.rect(X,y,Math.min(v,M)*uw,H,cls);
+  const one=(y,{v,d,cls,lab})=>{let o=S.rect(X,y,W,H,"pt");o+=S.rect(X,y,Math.min(v,M)*uw,H,cls);
     if(Number.isInteger(d)&&d>1&&d<=12)for(let j=1;j<M*d;j++){if(j%d)o+=S.line(X+j*uw/d,y,X+j*uw/d,y+H,"cutold");}
     for(let u=0;u<M;u++)o+=S.rect(X+u*uw,y,uw,H,"unit",' rx="3"');return o+S.text(X,y-7,lab,"cap vis-lab",' style="text-anchor:start"');};
-  let o=one(26,a,visDen(it,g),"vmine",`Ta réponse : ${visLab(it,g)}`)+one(92,b,visDen(it,it.ans),"pt on",`La bonne réponse : ${visLab(it,it.ans)}`);
+  let o=rows.map((r,i)=>one(26+66*i,r)).join("");
   for(let u=0;u<=M;u++)o+=S.text(X+u*uw,142,String(u),"cap c",' style="font-size:14px"');
-  const msg=a>b?"Ta barre est plus longue : ta réponse est <b>trop grande</b>.":"Ta barre est plus courte : ta réponse est <b>trop petite</b>.";
-  return `<div class="vis"><svg viewBox="0 0 400 150" role="img" aria-label="Ta réponse et la bonne réponse, dessinées en barres">${o}</svg><p class="small">${msg} Une barre entière = 1 unité.</p></div>`;}
+  return `<svg viewBox="0 0 400 150" role="img" aria-label="${al}">${o}</svg>`;}
+const barsMsg=(a,b)=>a>b?"Ta barre est plus longue : ta réponse est <b>trop grande</b>.":"Ta barre est plus courte : ta réponse est <b>trop petite</b>.";
+function visHTML(it,g){const a=valOf(it,g),b=valOf(it,it.ans);
+  if(a==null||b==null||!Number.isFinite(a)||!Number.isFinite(b)||a<0||Math.abs(a-b)<1e-9)return "";
+  const sv=barsSVG([{v:a,d:visDen(it,g),cls:"vmine",lab:`Ta réponse : ${visLab(it,g)}`},{v:b,d:visDen(it,it.ans),cls:"pt on",lab:`La bonne réponse : ${visLab(it,it.ans)}`}],"Ta réponse et la bonne réponse, dessinées en barres");
+  return sv?`<div class="vis">${sv}<p class="small">${barsMsg(a,b)} Une barre entière = 1 unité.</p></div>`:"";}
 /* Les calculs voyagent dans un lien (…#calculs=…) : rien d'autre, aucune donnée d'élève */
 const b64e=t=>{const u=new TextEncoder().encode(t);let b="";u.forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");};
 const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)));
@@ -2363,7 +2531,7 @@ function renderPrep(){
     <div class="row teacher" style="align-self:flex-end">${prepUI.add||prepUI.ren?`<input class="ansin sm" data-pp="name" maxlength="40" placeholder="Prénom ou initiales" value="${prepUI.ren?esc(p.name):""}" aria-label="Prénom ou initiales"><button class="btn primary" data-pp="${prepUI.add?"addok":"renok"}">OK</button><button class="btn" data-pp="cancel">Annuler</button>`:`<button class="btn sm" data-pp="add">+ Ajouter un élève</button><button class="btn sm" data-pp="ren">Renommer</button>${profs.length>1?(prepUI.del?`<button class="btn sm danger" data-pp="delok">Oui, supprimer ${esc(p.name)}</button><button class="btn sm" data-pp="cancel">Non</button>`:`<button class="btn sm danger" data-pp="del">Supprimer</button>`):""}`}</div></div>
     <p class="small teacher" style="margin-top:8px">Un prénom ou des initiales suffisent. Tout reste sur cet appareil.</p></div>`;
   {const foc=dayFocus(p),fc=foc&&COMP[foc],ne=(p.err||[]).length,pc=inc.some(c=>c.id==="parcoeur");
-  h+=`<div class="card day-card"><div class="day-main"><span class="day-ic" aria-hidden="true">★</span><div><b class="day-t">Séance du jour</b><p class="small">Environ 15 minutes. L'appli choisit tout, dans cet ordre :</p></div></div>
+  h+=`<div class="card day-card"><div class="day-main"><span class="day-ic" aria-hidden="true">★</span><div><b class="day-t">Séance du jour</b><p class="small">15 minutes environ, dans cet ordre :</p></div></div>
     <ol class="day-plan">${pc?`<li><b>Échauffement</b> : 2 questions par cœur</li>`:""}${ne?`<li><b>Tes erreurs d'avant</b> : ${Math.min(3,ne)} question${Math.min(3,ne)>1?"s":""} ratée${Math.min(3,ne)>1?"s":""} les autres fois</li>`:""}${fc?`<li><b>Notion du jour</b> : ${cn(fc)} (5 questions)</li>`:""}</ol>
     <div class="row"><button class="btn primary big-btn" data-pp="day">Commencer la séance</button>${fc&&(fc.lesson||fc.tab==="flash")?`<button class="btn" data-pp="lesson" data-c="${fc.id}">Revoir d'abord la leçon</button>`:""}${ne?`<button class="btn" data-pp="err">Refaire mes erreurs (${ne})</button>`:""}</div></div>
   <h3 class="sec-h prep-or">Ou bien, au choix</h3>`;}
@@ -2373,14 +2541,14 @@ function renderPrep(){
     <article class="card pstep"><span class="num">3</span><b>Contrôle blanc</b><p class="small">${SET.exam} questions mélangées, comme le jour J. Pas d'indice. Note sur 20 et corrections à la fin.</p><p class="small">${lastExam?`Dernier : <b>${Math.round(lastExam.ok/Math.max(1,lastExam.n)*20)}/20</b> le ${new Date(lastExam.d).toLocaleDateString("fr-FR")}`:"Pas encore fait."}</p><div><button class="btn primary" data-pp="exam">Lancer le contrôle blanc</button></div></article>
     <article class="card pstep" id="calc-step"${cal.ok?"":" hidden"}><span class="num">4</span><b>Les calculs du prof</b><p class="small">Les calculs recopiés du cahier ou du contrôle. Avec indices et corrections.</p><p class="small"><b id="calc-n">${cal.ok}</b> calcul(s) prêt(s).</p><div><button class="btn primary" data-pp="calc">Faire ces calculs</button></div></article>
   </div>${prepUI.msg?`<p class="res bad" role="status">${prepUI.msg}</p>`:""}`;
-  h+=`<div class="card teacher calc-card"><div class="h-row"><h3 class="sec-h" style="margin:0">Les calculs du prof</h3><span class="small" id="calc-count" role="status"></span></div>
-    <p class="small" style="margin-top:6px">Recopie les calculs du cahier ou du prochain contrôle, <b>un par ligne</b>. Mets un <b>?</b> là où l'élève répond. L'appli en fait des exercices, avec indices et correction.</p>
+  h+=`<details class="card teacher calc-card" data-det="calc"${prepUI.calcOpen?" open":""}><summary class="sec-h" style="cursor:pointer;margin:0">Les calculs du prof <span class="small" id="calc-count" role="status"></span></summary>
+    <p class="small" style="margin-top:8px"><b>Un calcul par ligne.</b> Mets un <b>?</b> là où l'élève répond.</p>
     <div class="calc-grid"><textarea class="calc-ta" id="calc-ta" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Les calculs du prof, un par ligne" placeholder="1/2 = ?/10&#10;3/4 = ?&#10;0,75 = ?/?&#10;5/2 = ? + ?/2&#10;3/4 de 20">${esc(SET.calc)}</textarea><ol class="calc-prev" id="calc-prev" aria-label="Aperçu des exercices"></ol></div>
-    <details class="calc-help" data-det="help"${prepUI.helpOpen?" open":""}><summary>Ce que l'appli comprend (touche un exemple pour l'ajouter)</summary><div class="row">${CALC_EX.map(x=>`<button type="button" class="btn sm chip-btn" data-calcex="${esc(x)}">${fxText(x)}</button>`).join("")}</div><p class="small" style="margin-top:8px">Question libre : la question, une barre |, puis la réponse. Exemple : <i>Combien de quarts dans 2 ? | 8</i>. QCM : les choix séparés par ; (le bon en premier). Après une 2e barre |, ta correction.</p></details>
+    <details class="calc-help" data-det="help"${prepUI.helpOpen?" open":""}><summary>Les formats compris (touche pour ajouter)</summary><div class="row">${CALC_EX.map(x=>`<button type="button" class="btn sm chip-btn" data-calcex="${esc(x)}">${fxText(x)}</button>`).join("")}</div><p class="small" style="margin-top:8px">Question libre : la question, une barre |, puis la réponse. Exemple : <i>Combien de quarts dans 2 ? | 8</i>. QCM : les choix séparés par ; (le bon en premier). Après une 2e barre |, ta correction.</p></details>
     <div class="calc-opts"><label class="chk"><input type="checkbox" data-set="calcExam"${SET.calcExam?" checked":""}> Les mettre aussi dans le contrôle blanc</label><label class="chk"><input type="checkbox" data-set="calcSheet"${SET.calcSheet?" checked":""}> Les mettre aussi dans la fiche papier</label></div>
     <div class="calc-share"><button class="btn sm" type="button" data-pp="share">Envoyer ces calculs par un lien</button><span class="small" id="share-msg" role="status"></span></div>
-    <p class="small">Le lien contient seulement les calculs, aucune donnée d'élève. Ouvert sur la tablette de l'élève, il propose de les ajouter.</p></div>`;
-  h+=`<div class="card paper-card teacher"><div><b>Sans écran</b><p class="small">Un contrôle blanc à imprimer, corrigé sur la dernière page. Nouveaux exercices à chaque fois.</p></div><div class="row"><button class="btn" data-pp="sheet">Créer la fiche papier</button><span class="small" id="sheet-msg" role="status"></span></div></div>`;
+    <p class="small">Le lien ne contient que les calculs, aucune donnée d'élève.</p></details>`;
+  h+=`<div class="card paper-card teacher"><div><b>Sans écran</b><p class="small">Un contrôle blanc à imprimer, avec son corrigé.</p></div><div class="row"><button class="btn" data-pp="sheet">Créer la fiche papier</button><span class="small" id="sheet-msg" role="status"></span></div></div>`;
   h+=`<div class="card"><h3 class="sec-h">Où en est ${esc(p.name)} ?</h3><ul class="cmap">${inc.map(c=>{const L=lvl(p.res[c.id]),l5=(p.res[c.id]||[]).slice(-5);return `<li><i class="lvl ${L}" aria-hidden="true"></i><span class="cname">${cn(c)}<small>${LVLN[L]}${l5.length?` · ${l5.reduce((a,b)=>a+b,0)}/${l5.length} réussis`:""}</small></span><button class="btn sm" data-pp="one" data-c="${c.id}">S'entraîner</button><button class="btn sm ghost" data-pp="lesson" data-c="${c.id}">Leçon</button></li>`;}).join("")}</ul>
     <p class="small" style="margin-top:10px"><i class="lvl vert"></i> Acquis · <i class="lvl orange"></i> En cours · <i class="lvl rouge"></i> À revoir · <i class="lvl gris"></i> Pas encore travaillé</p></div>`;
   h+=`<details class="card teacher" data-det="inc"${prepUI.incOpen?" open":""}><summary class="sec-h" style="cursor:pointer;margin:0">Ce qui sera au contrôle</summary><p class="small" style="margin:10px 0">Au départ : les automatismes « fractions simples et écriture décimale ». Coche la suite du chapitre quand le prof l'aura faite.</p><div class="incl">${COMPS.map(c=>`<label class="chk"><input type="checkbox" data-inc="${c.id}"${p.inc.includes(c.id)?" checked":""}> <span>${cn(c)}${c.core?"":' <span class="small">(suite du chapitre)</span>'}</span></label>`).join("")}</div></details>`;
@@ -2432,7 +2600,7 @@ function prepSessionHTML(){
   if(PS.answered&&PS.first!=null)h+=visHTML(it,PS.first);
   if(PS.answered&&!PS.fb.ok&&PS.requeued)h+=`<p class="small">On en refera une pareille à la fin de la série.</p>`;
   if(PS.answered)h+=(PS.fb&&!PS.fb.ok)||PS.showSol?`<div class="sol"><b>Correction :</b> <span>${it.sol}</span></div>`:`<div><button class="btn sm ghost" data-px="sol">Voir la correction</button></div>`;
-  h+=`<details class="card aesh teacher" data-det="adult"${(prepUI.adultOpen==null?tr:prepUI.adultOpen&&tr)?" open":""}><summary><b>Pour l'adulte</b></summary><p>${fmtText(c.tip)}</p>${c.lesson||c.tab==="flash"?`<p><button class="btn sm ghost" data-px="lesson">Revoir la leçon avec l'élève</button> <span class="small">(tu reviendras ici après)</span></p>`:""}</details>`;
+  h+=`<details class="card aesh teacher" data-det="adult"${prepUI.adultOpen&&tr?" open":""}><summary><b>Pour l'adulte</b></summary><p>${fmtText(c.tip)}</p>${c.lesson||c.tab==="flash"?`<p><button class="btn sm ghost" data-px="lesson">Revoir la leçon avec l'élève</button> <span class="small">(tu reviendras ici après)</span></p>`:""}</details>`;
   if(PS.answered)h+=`<div class="row"><button class="btn primary" data-px="next">${last?"Voir le résultat":"Question suivante"}</button></div>`;
   return h+`</div>`;
 }
@@ -2494,7 +2662,7 @@ function bindPrep(){
         const done=t=>{const p2=document.createElement("span");p2.textContent=" "+t;m.appendChild(p2);};
         if(navigator.share){navigator.share({title:"Atelier des fractions",text:`${L.length} calcul${L.length>1?"s":""} à faire dans l'Atelier des fractions`,url}).catch(()=>{});return;}
         if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(()=>done("Lien copié : colle-le dans un message.")).catch(()=>{if(iu){iu.focus();iu.select();}done("Copie ce lien.");});else{if(iu){iu.focus();iu.select();}done("Copie ce lien.");}return;}
-      if(a==="inadd"||a==="inrep"){const old=a==="inadd"?calcLines():[],add=(INCALC||[]).filter(l=>!old.includes(l));SET.calc=old.concat(add).join("\n").slice(0,6000);setSave(true);prepUI.msg="";INCALC=null;prepUI.inMsg=add.length?`${add.length} calcul${add.length>1?"s":""} ajouté${add.length>1?"s":""}. « Faire ces calculs » est prêt.`:"Ces calculs étaient déjà là. « Faire ces calculs » est prêt.";}
+      if(a==="inadd"||a==="inrep"){const old=a==="inadd"?calcLines():[],add=(INCALC||[]).filter(l=>!old.includes(l));SET.calc=old.concat(add).join("\n").slice(0,6000);setSave(true);prepUI.msg="";prepUI.calcOpen=true;INCALC=null;prepUI.inMsg=add.length?`${add.length} calcul${add.length>1?"s":""} ajouté${add.length>1?"s":""}. « Faire ces calculs » est prêt.`:"Ces calculs étaient déjà là. « Faire ces calculs » est prêt.";}
       if(a==="inno")INCALC=null;
       if(a==="add"){prepUI.add=true;prepUI.ren=false;prepUI.del=false;}
       if(a==="ren"){prepUI.ren=true;prepUI.add=false;prepUI.del=false;}
@@ -2518,7 +2686,7 @@ function bindPrep(){
     if(x==="lesson"){openLesson(PS.items[PS.i].cid);return;}
     renderPrep();
   });
-  el.addEventListener("toggle",e=>{const t=e.target;if(t.dataset&&t.dataset.det==="inc")prepUI.incOpen=t.open;if(t.dataset&&t.dataset.det==="set")prepUI.setOpen=t.open;if(t.dataset&&t.dataset.det==="help")prepUI.helpOpen=t.open;if(t.dataset&&t.dataset.det==="adult"&&PS&&PS.type==="train")prepUI.adultOpen=t.open;},true);
+  el.addEventListener("toggle",e=>{const t=e.target;if(t.dataset&&t.dataset.det==="inc")prepUI.incOpen=t.open;if(t.dataset&&t.dataset.det==="set")prepUI.setOpen=t.open;if(t.dataset&&t.dataset.det==="help")prepUI.helpOpen=t.open;if(t.dataset&&t.dataset.det==="calc")prepUI.calcOpen=t.open;if(t.dataset&&t.dataset.det==="adult"&&PS&&PS.type==="train")prepUI.adultOpen=t.open;},true);
   el.addEventListener("keydown",e=>{if(e.key!=="Enter"||!PS||PS.answered)return;if(e.target.id==="prep-ans"&&["frac","mix"].includes(PS.items[PS.i].it.type)){e.preventDefault();const b2=$("#prep-ans2");if(b2)b2.focus();return;}if(e.target.id==="prep-ans"||e.target.id==="prep-ans2"){e.preventDefault();prepAnswer(val());renderPrep();}});
   el.addEventListener("input",e=>{if(e.target.id==="calc-ta"){SET.calc=e.target.value.slice(0,6000);setSave();updateCalc();return;}if(e.target.matches('[data-pp="note"]')){const p=curProf();p.note=e.target.value.slice(0,500);prepSave();const ta=$("#prep-bilan");if(ta)ta.value=bilanText(p);}});
   el.addEventListener("change",e=>{
@@ -2530,82 +2698,84 @@ function bindPrep(){
 
 /* ======================================================= LES PAGES : textes « À retenir » et « Pour l'adulte » */
 const SEC={
-  parts:{t:"Couper et prendre",lead:"Une fraction, c'est une unité coupée en parts égales. Touche les parts pour les colorier.",h:260,al:"Une tablette ou une pizza coupée en parts",
-    ret:["Le nombre du **bas** (le **dénominateur**) : en combien de parts **égales** on coupe l'unité.","Le nombre du **haut** (le **numérateur**) : combien de parts on **prend**.","Astuce : dé-**NOM**-inateur → il donne le **nom** des parts (demis, tiers, quarts…). **NUMÉR**-ateur → il compte, il **numérote** les parts prises.","Plus on coupe, plus les parts sont **petites** : [1/8] est plus petit que [1/4].","Les parts doivent être **égales**. Sinon, ce n'est pas une fraction."],
-    tip:"On lit avec le nom des parts : [3/4] = « 3 quarts », [2/5] = « 2 cinquièmes ». Seuls 2, 3 et 4 ont un nom spécial : demis, tiers, quarts.",
+  parts:{t:"Couper et prendre",lead:"Une unité coupée en parts égales. Touche une part pour la colorier.",h:260,al:"Une tablette ou une pizza coupée en parts",
+    ret:["Le **bas** : en combien de parts **égales** on coupe", "Le **haut** : combien de parts on **prend**", "[3/4] se lit « 3 quarts » : le bas donne le **nom** des parts", "Plus on coupe, plus les parts sont **petites** : [1/8] < [1/4]"],
+    tip:"Astuce : dé-**NOM**-inateur → le **nom** des parts. **NUMÉR**-ateur → il **compte** les parts prises.",
     errs:["Inverser le haut et le bas.","Compter les parts blanches au lieu des parts coloriées.","Accepter des parts de tailles différentes (montre « Parts pas égales ? »).","Croire que [1/8] est plus grand que [1/4] parce que 8 est plus grand que 4."],
     ask:["<q>En combien de parts on a coupé ? Elles sont égales ?</q>","<q>Combien on en a pris ? Où ça s'écrit ?</q>","<q>Si je coupe en 8 au lieu de 4, une part devient plus grande ou plus petite ?</q> Teste avec « Couper en ».","<q>Écris la fraction des parts blanches.</q>"]},
-  entiers:{t:"Plus grand que 1",lead:"Quand le haut dépasse le bas, il faut plusieurs unités. Range les morceaux dans les tablettes.",h:260,al:"Des morceaux de tablette rangés dans plusieurs tablettes",
-    ret:["Toutes les parts d'une unité = 1 unité entière : [2/2] = 1, [8/8] = 1, [14/14] = 1.","Si le **haut est plus grand que le bas**, la fraction est **plus grande que 1**.","[5/2] = [2/2] + [2/2] + [1/2] = 1 + 1 + [1/2] = **2 + [1/2]** = 2,5.","Le trait de fraction veut dire **divisé par** : [6/2] = 6 ÷ 2 = 3 et [6/3] = 6 ÷ 3 = 2."],
-    tip:"Méthode pour [7/2] : combien de paquets de 2 dans 7 ? 3 paquets (6), il reste 1. Donc [7/2] = 3 + [1/2].",
+  entiers:{t:"Plus grand que 1",lead:"Le haut dépasse le bas ? Il faut plusieurs unités.",h:260,al:"Des morceaux de tablette rangés dans plusieurs tablettes",
+    ret:["Toutes les parts = **1** : [2/2] = [8/8] = 1", "Haut **plus grand** que bas → **plus que 1**", "[5/2] = 1 + 1 + [1/2] = **2 + [1/2]** = 2,5", "Le trait veut dire **divisé par** : [6/2] = 6 ÷ 2 = 3"],
+    tip:"[7/2] : combien de paquets de 2 dans 7 ? 3, il reste 1. Donc [7/2] = 3 + [1/2].",
     errs:["Croire qu'une fraction est toujours plus petite que 1.","Écrire [8/8] = 8, ou [8/8] = 0.","Pour [5/2], écrire 5,2."],
     ask:["<q>Combien de demis faut-il pour faire 1 tablette ?</q>","<q>Tu as 6 demi-pizzas. Ça fait combien de pizzas entières ?</q>","<q>[5/2], c'est plus ou moins que 2 ? Que 3 ?</q>"]},
-  egales:{t:"Fractions égales",lead:"Recoupe chaque part : plus de morceaux, mais la même quantité. C'est pour ça qu'on multiplie en haut ET en bas.",h:260,al:"Deux tablettes : la même fraction coupée autrement",
-    ret:["On peut **multiplier** le haut et le bas par **le même nombre** : la fraction ne change pas. [1/2] = [5/10] (×5 en haut, ×5 en bas).","Pourquoi ? On recoupe chaque part en 5 : 5 fois plus de parts **en tout** (en bas), 5 fois plus de parts **prises** (en haut).","On peut aussi **diviser** le haut et le bas par le même nombre : c'est **simplifier**. [6/8] = [3/4] (÷2).","**Jamais un seul des deux !** Sinon la quantité change (regarde « Le piège »)."],
-    tip:"Comme changer un billet de 10 € contre 5 pièces de 2 € : tu as plus de pièces, mais pas plus d'argent.",
+  egales:{t:"Fractions égales",lead:"Recoupe chaque part : plus de morceaux, même quantité.",h:260,al:"Deux tablettes : la même fraction coupée autrement",
+    ret:["**×5 en haut ET en bas** : même quantité. [1/2] = [5/10]", "Pourquoi ? Chaque part est **recoupée en 5**", "**÷ en haut ET en bas** : simplifier. [6/8] = [3/4]", "**Jamais** un seul des deux !"],
+    tip:"Comme un billet de 10 € changé en 5 pièces de 2 € : plus de pièces, pas plus d'argent.",
     errs:["Multiplier seulement le bas (ou seulement le haut).","Ajouter au lieu de multiplier : [1/2] = [6/10] est faux.","Simplifier par un nombre qui ne divise qu'un des deux."],
     ask:["<q>Il y a plus de chocolat sur la tablette du bas ?</q>","<q>Si on recoupe chaque part en 3, combien de parts en tout ? Combien de coloriées ?</q>","<q>Pourquoi on ne peut pas multiplier seulement en bas ?</q> Montre « Le piège »."]},
-  tableau:{t:"Des tablettes au tableau",lead:"Colorie la fraction, comme sur la feuille. Puis : les tablettes pleines vont dans les unités, le morceau qui reste se mesure en dixièmes, puis en centièmes.",h:330,al:"Des tablettes coloriées, une règle coupée en dixièmes et le tableau c, d, u, dixièmes, centièmes",
-    ret:["Les **tablettes pleines** donnent les **unités** : on les écrit juste **avant la virgule**.","Le **morceau** qui reste se mesure avec une règle coupée en **10** : les **dixièmes**.","Le petit bout qui dépasse, on le recoupe encore en **10** : les **centièmes**.","Aucune tablette pleine ? On écrit **0** dans les unités : [3/5] = **0**,6.","Au tableau, le prof multiplie pour que le bas devienne 10, 100 ou 1000. **×5 en haut et en bas = recouper chaque part en 5.**"],
-    tip:"Tables utiles : 5 × 2 = 10 · 25 × 4 = 100 · 125 × 8 = 1000.",
+  tableau:{t:"Des tablettes au tableau",lead:"Colorie, puis range : unités, dixièmes, centièmes.",h:330,al:"Des tablettes coloriées, une règle coupée en dixièmes et le tableau c, d, u, dixièmes, centièmes",
+    ret:["Tablettes **pleines** → les **unités**, avant la virgule", "Le morceau, avec la règle en 10 → les **dixièmes**", "Le bout qui dépasse, à la loupe → les **centièmes**", "Aucune tablette pleine → **0** : [3/5] = 0,6"],
+    tip:"Comme le prof : le bas devient 10, 100 ou 1000. 5 × 2 = 10 · 25 × 4 = 100 · 125 × 8 = 1000.",
     errs:["Écrire [3/5] = 3,5 : coller le haut et le bas avec une virgule.","Oublier le 0 des unités : écrire ,6 au lieu de 0,6.","Mettre le nombre de tablettes pleines après la virgule.","Pour [13/4], écrire 3,1 : le morceau [1/4] n'est pas 1 dixième (c'est 2 dixièmes et demi)."],
     ask:["<q>Combien de tablettes pleines ? Où on l'écrit dans le tableau ?</q>","<q>Le morceau qui reste, c'est plus ou moins que la moitié d'une tablette ?</q> Alors, plus ou moins que 5 dixièmes ?","<q>Pourquoi on écrit 0 avant la virgule pour [3/5] ?</q>","<q>Le prof a fait ×5 en haut et en bas. Qu'est-ce que ça fait sur la tablette ?</q>"]},
-  carre:{t:"Le carré de 100 : dixièmes et centièmes",lead:"Le carré = 1 unité. Une colonne = 1 dixième. Un carreau = 1 centième. Colorie avec le doigt.",h:260,al:"Un carré de 10 sur 10 carreaux",
-    ret:["1 unité = **10 dixièmes** = **100 centièmes**.","1 dixième = [1/10] = **0,1** : une colonne. 1 centième = [1/100] = **0,01** : un carreau.","Après la virgule : 1er chiffre = les **dixièmes**, 2e = les **centièmes**, 3e = les **millièmes**.","[25/100] = 0,25 : 2 colonnes (2 dixièmes) et 5 carreaux (5 centièmes).","Un 0 à la fin après la virgule ne change rien : 0,50 = 0,5."],
-    tip:"Comme l'argent : 1 € = 100 centimes. 0,25 € = 25 centimes = un quart d'euro.",
+  carre:{t:"Le carré de 100 : dixièmes et centièmes",lead:"Colorie avec le doigt : le nombre s'écrit à côté.",h:260,al:"Un carré de 10 sur 10 carreaux",
+    ret:["1 unité = **10 dixièmes** = **100 centièmes**", "1 colonne = [1/10] = **0,1**", "1 carreau = [1/100] = **0,01**", "0,25 = **2 colonnes** + **5 carreaux** = [25/100]"],
+    tip:"Comme l'argent : 0,25 € = 25 centimes. 0,5 € = 0,50 € = 50 centimes.",
     errs:["Écrire [7/100] = 0,7 au lieu de 0,07.","Croire que 0,25 est plus grand que 0,5 parce que 25 est plus grand que 5.","Oublier le 0 avant la virgule."],
     ask:["<q>Combien de carreaux dans une colonne ? Dans tout le carré ?</q>","<q>0,3 et 0,30 : lequel est le plus grand ?</q> Les mêmes : 3 colonnes.","<q>Combien de centimes dans 0,75 € ?</q>"]},
-  convert:{t:"Fraction ⇄ nombre décimal",lead:"La méthode, une étape à la fois. Choisis une fraction, puis « Étape suivante ».",h:260,al:"Le carré-unité qui change à chaque étape",
-    ret:["**Fraction → décimal** : 1. Le bas doit devenir **10, 100 ou 1000**. 2. Même multiplication **en haut**. 3. Nombre de **zéros** = nombre de **chiffres après la virgule**.","[3/4] = [75/100] = 0,75 (×25 en haut et en bas).","**Décimal → fraction** : lis le nombre avec le nom de la dernière colonne. 0,75 = « 75 centièmes » = [75/100]. Puis simplifie : [3/4].","Les amis de 10, 100, 1000 : 2 × 5 = 10 · 5 × 2 = 10 · 4 × 25 = 100 · 20 × 5 = 100 · 25 × 4 = 100 · 50 × 2 = 100 · 8 × 125 = 1000."],
-    tip:"Autre méthode : le trait de fraction est une division. [3/4] = 3 ÷ 4 = 0,75.",
+  convert:{t:"Fraction ⇄ nombre décimal",lead:"Choisis une fraction, puis « Étape suivante ».",h:260,al:"Le carré-unité qui change à chaque étape",
+    ret:["Fraction → décimal : le bas devient **10, 100 ou 1000**", "**Même ×** en haut : [3/4] = [75/100] = 0,75", "Autant de **zéros** en bas que de **chiffres** après la virgule", "Décimal → fraction : 0,75 = « 75 **centièmes** » = [75/100]"],
+    tip:"Les amis de 10, 100, 1000 : 2 × 5 = 10 · 4 × 25 = 100 · 20 × 5 = 100 · 8 × 125 = 1000.",
     errs:["Remplacer le trait par une virgule : [3/4] = 3,4.","Multiplier le bas mais pas le haut.","Mal placer les chiffres : [7/100] = 0,7."],
     ask:["<q>Par combien multiplier 4 pour tomber sur 100 ? Pense aux pièces de 25 centimes.</q>","<q>Combien de zéros dans 100 ? Donc combien de chiffres après la virgule ?</q>","<q>0,75 : c'est 75 quoi ?</q>"]},
-  droite:{t:"La droite graduée et le zoom",lead:"Place une fraction : on saute de part en part depuis 0. Puis zoome pour voir les dixièmes et les centièmes.",h:200,al:"Une droite graduée",
-    ret:["Pour placer [5/2] : on coupe chaque unité en **2** (le bas), puis on fait **5** sauts depuis 0 (le haut).","[5/2] et 2,5 : **le même point**, deux écritures du même nombre.","Zoom ×10 : entre deux dixièmes, on voit **10 centièmes**. Encore ×10 : 10 millièmes.","Entre 0 et 1 : les nombres plus petits que 1, comme [3/4] = 0,75."],
-    tip:"Comme la règle : 1 cm est coupé en 10 mm. 2,5 cm = 2 cm et 5 mm.",
+  droite:{t:"La droite graduée et le zoom",lead:"Place la fraction en sautant depuis 0. Zoome pour voir plus fin.",h:200,al:"Une droite graduée",
+    ret:["[5/2] : chaque unité coupée en **2**, puis **5** sauts depuis 0", "[5/2] et 2,5 : **le même point**", "Zoom ×10 : entre deux dixièmes, **10 centièmes**"],
+    tip:"Comme la règle : 2,5 cm = 2 cm et 5 mm.",
     errs:["Compter les traits au lieu des sauts (commencer à 1 au lieu de 0).","Ne pas regarder en combien de parts l'unité est coupée.","Croire que 2,25 est entre 2,3 et 2,4."],
     ask:["<q>L'unité est coupée en combien de parts ?</q>","<q>Combien de sauts depuis 0 ?</q>","<q>Où est 2,5 ? Et [5/2] ? Pourquoi c'est le même point ?</q>"]},
-  comparer:{t:"Comparer deux fractions",lead:"Les deux tablettes ont la même taille. Laquelle a le plus de chocolat ?",h:240,al:"Deux tablettes à comparer",
-    ret:["**Même bas** : la plus grande a le plus grand haut. [3/7] < [5/7].","**Même haut** : plus on coupe, plus les parts sont petites. [2/5] < [2/3].","**Bas différents** : on recoupe pour avoir le même bas. [3/4] = [6/8], donc [3/4] > [5/8].","Haut plus petit que bas → moins que 1. Haut plus grand → plus que 1."],
-    tip:"On peut aussi passer en écriture décimale : [3/4] = 0,75 et [5/8] = 0,625.",
+  comparer:{t:"Comparer deux fractions",lead:"Même tablette : laquelle a le plus de chocolat ?",h:240,al:"Deux tablettes à comparer",
+    ret:["**Même bas** : le plus grand haut gagne. [3/7] < [5/7]", "**Même haut** : plus c'est coupé, plus c'est petit. [2/5] < [2/3]", "**Bas différents** : on recoupe. [3/4] = [6/8] > [5/8]", "Haut plus petit que bas → **moins que 1**"],
+    tip:"Ou en décimal : [3/4] = 0,75 et [5/8] = 0,625.",
     errs:["Croire que [1/8] > [1/4] parce que 8 > 4.","Comparer seulement les hauts quand les bas sont différents."],
     ask:["<q>Quelle part est la plus grosse : un tiers ou un cinquième ?</q>","<q>Comment avoir le même nombre de parts dans les deux tablettes ?</q>"]},
-  quantite:{t:"Fraction d'une quantité",lead:"Prendre [3/4] de 20 bonbons : on partage en 4, puis on prend 3 parts.",h:240,al:"Des bonbons partagés en parts égales",
-    ret:["Pour prendre [3/4] de 20 : 1. **partager** 20 en 4 parts égales : 20 ÷ 4 = 5. 2. **prendre** 3 parts : 3 × 5 = 15.","Le bas **partage** (÷), le haut **prend** (×).","[1/2] de 10 = la moitié = 5. [1/4] de 20 = le quart = 5."],
-    tip:"On peut aussi faire 3 × 20 ÷ 4 = 15 : même résultat.",
+  quantite:{t:"Fraction d'une quantité",lead:"[3/4] de 20 : on partage en 4, on prend 3 parts.",h:276,al:"Des bonbons partagés en parts égales",
+    ret:["1. **Partager** en 4 : 20 ÷ 4 = 5 par part", "2. **Prendre** 3 parts : 3 × 5 = 15", "Le bas **partage** (÷), le haut **prend** (×)"],
+    tip:"[1/2] de 10 = la moitié = 5. Ou 3 × 20 ÷ 4 = 15 : même résultat.",
     errs:["Diviser par le haut et multiplier par le bas.","S'arrêter à la 1re étape (20 ÷ 4 = 5)."],
     ask:["<q>En combien de parts on partage ? Combien dans chaque part ?</q>","<q>Combien de parts on prend ?</q>"]},
-  ajouter:{t:"Additionner des fractions",lead:"On ajoute des parts de même taille. Si elles ne le sont pas, on recoupe d'abord.",h:250,al:"Deux tablettes qu'on ajoute",
-    ret:["**Même bas** : on ajoute les hauts, on garde le bas. [1/4] + [2/4] = [3/4]. Comme 1 pomme + 2 pommes = 3 pommes.","**Bas différents** (l'un multiple de l'autre) : on recoupe d'abord. [1/2] + [1/4] = [2/4] + [1/4] = [3/4].","**Jamais** on n'additionne les bas : [1/4] + [2/4] n'est pas [3/8]."],
-    tip:"Le bas, c'est le nom des parts (des quarts). On ne change pas de nom en ajoutant.",
+  ajouter:{t:"Additionner des fractions",lead:"On ajoute des parts de même taille.",h:282,al:"Deux tablettes qu'on ajoute",
+    ret:["**Même bas** : on ajoute les hauts, on **garde** le bas", "[1/4] + [2/4] = [3/4] : 1 quart + 2 quarts = 3 quarts", "**Bas différents** : on recoupe d'abord. [1/2] = [2/4]", "**Jamais** on n'ajoute les bas"],
+    tip:"Le bas, c'est le nom des parts : 1 pomme + 2 pommes = 3 pommes.",
     errs:["Additionner les dénominateurs (montre « Le piège »).","Ajouter sans mettre au même dénominateur."],
     ask:["<q>Ce sont des parts de même taille ?</q>","<q>1 quart + 2 quarts, ça fait combien de quarts ?</q>"]}
 };
 const MODS=["sommaire","prep","parts","entiers","egales","tableau","carre","convert","droite","flash","comparer","quantite","ajouter","lexique","memo"];
 const TABN={sommaire:"Sommaire",prep:"Préparer le contrôle",parts:"Couper et prendre",entiers:"Plus grand que 1",egales:"Fractions égales",tableau:"Des tablettes au tableau",carre:"Carré de 100",convert:"Fraction ⇄ décimal",droite:"Droite et zoom",flash:"Par cœur",comparer:"Comparer",quantite:"Fraction d'une quantité",ajouter:"Additionner",lexique:"Méthodes et mots",memo:"Fiche mémo"};
 const FIGS=["parts","entiers","egales","tableau","carre","convert","droite","comparer","quantite","ajouter"];
+/* Les compétences à travailler depuis une notion (bouton « S'entraîner ») */
+const trainOf=id=>id==="tableau"?"f2d":COMPS.filter(c=>c.tab===id).map(c=>c.id).join(",");
 function buildPages(){
   $("#tabs").innerHTML=MODS.map(id=>`<a href="#${id}">${TABN[id]}</a>`).join("");
-  let h=`<section class="mod" id="m-sommaire" hidden><div class="mod-head"><h2>Sommaire</h2><p>Les notions dans l'ordre. Touche une carte pour l'ouvrir.</p></div><div id="somm"></div></section>
-  <section class="mod" id="m-prep" hidden><div class="mod-head"><h2>Préparer le contrôle</h2><p>L'appli teste l'élève, choisit les exercices, puis propose un contrôle blanc. Les exercices sont toujours nouveaux.</p></div><div id="prep"></div></section>`;
+  let h=`<section class="mod" id="m-sommaire" hidden><div class="mod-head"><h2>Sommaire</h2><p>Touche une notion pour l'ouvrir.</p></div><div id="somm"></div></section>
+  <section class="mod" id="m-prep" hidden><div class="mod-head"><h2>Préparer le contrôle</h2><p>Test, entraînement, contrôle blanc : des exercices toujours nouveaux.</p></div><div id="prep"></div></section>`;
   FIGS.forEach(id=>{const c=SEC[id];
-    h+=`<section class="mod" id="m-${id}" hidden><div class="mod-head"><h2>${c.t}</h2><p>${fmtText(c.lead)}</p></div><div class="grid"><div class="work">
+    h+=`<section class="mod" id="m-${id}" hidden><div class="mod-head"><h2>${c.t}</h2><p>${fmtText(c.lead)}</p><div class="cta-row" id="cta-${id}" hidden></div></div><div class="grid"><div class="work">
       <div class="stage"><svg id="sv-${id}" viewBox="0 0 400 ${c.h}" role="img" aria-label="${esc(c.al)}"></svg></div><div class="tools" id="tl-${id}"></div><div class="free" id="fx-${id}"></div></div>
       <div class="side"><div class="card ps" id="ps-${id}"></div><div class="card ro" id="ro-${id}"></div>
-      <div class="card retenir"><h3>À retenir</h3><ul class="rules">${c.ret.map(x=>`<li>${fmtText(x)}</li>`).join("")}</ul><p class="tip">${fmtText(c.tip)}</p><ul class="mine" id="mr-${id}" hidden></ul><div class="addwrap teacher" id="ar-${id}"></div></div>
-      <details class="card ask teacher" open><summary>Pour l'adulte</summary><p class="ask-h">À surveiller</p><ul class="errs">${c.errs.map(x=>`<li>${fmtText(x)}</li>`).join("")}</ul><p class="ask-h">Questions à poser</p><ul>${c.ask.map(x=>`<li>${fmtText(x).replace(/&lt;(\/?)q&gt;/g,"<$1q>")}</li>`).join("")}</ul><ul class="mine" id="mq-${id}" hidden></ul><div class="addwrap" id="aq-${id}"></div></details>
+      <div class="card retenir"><h3>À retenir</h3><ul class="rules">${c.ret.map(x=>`<li>${fmtText(x)}</li>`).join("")}</ul><p class="tip">${fmtText(c.tip)}</p><ul class="mine" id="mr-${id}" hidden></ul></div>
+      <details class="card ask teacher" id="ask-${id}"><summary>Pour l'adulte</summary><p class="ask-h">À surveiller</p><ul class="errs">${c.errs.map(x=>`<li>${fmtText(x)}</li>`).join("")}</ul><p class="ask-h">Questions à poser</p><ul>${c.ask.map(x=>`<li>${fmtText(x).replace(/&lt;(\/?)q&gt;/g,"<$1q>")}</li>`).join("")}</ul><ul class="mine" id="mq-${id}" hidden></ul><div class="addwrap" id="aq-${id}"></div><p class="ask-h">Ta remarque dans « À retenir »</p><div class="addwrap" id="ar-${id}"></div><p class="ask-h">Pas à pas</p><div class="row"><button class="btn sm ghost" type="button" data-ps="new">+ Créer un pas à pas avec ce dessin</button></div></details>
       </div></div></section>`;
-    if(id==="droite")h+=`<section class="mod" id="m-flash" hidden><div class="mod-head"><h2>Par cœur : les incontournables</h2><p>Ceux qu'on reconnaît d'un coup d'œil, comme les tables. La monnaie aide beaucoup.</p></div>
+    if(id==="droite")h+=`<section class="mod" id="m-flash" hidden><div class="mod-head"><h2>Par cœur : les incontournables</h2><p>À reconnaître d'un coup d'œil, comme les tables.</p></div>
       <div class="card"><div class="h-row" style="margin-bottom:10px"><h3 class="sec-h" style="margin:0">Le tableau</h3><div class="row"><button class="btn sm" id="kt-hide" type="button">Cacher les décimaux</button>${canSpeak?'<button class="btn sm" id="kt-say" type="button">Écouter</button>':""}<button class="btn sm ghost teacher" id="kt-edit" type="button">Modifier la liste</button></div></div><div class="kt-ed teacher" id="kt-ed" hidden></div><div class="kt" id="kt"></div></div>
-      <div class="card" id="pairs-card"><div class="h-row" style="margin-bottom:10px"><h3 class="sec-h" style="margin:0">Jeu des paires</h3><div class="row"><span class="seg" role="group"><button type="button" data-pm="dec" aria-pressed="true">Fraction ↔ décimal</button><button type="button" data-pm="img" aria-pressed="false">Dessin ↔ fraction</button></span><button class="btn sm" id="pairs-new" type="button">Rejouer</button></div></div><p class="small" style="margin-bottom:10px">Retourne deux cartes qui valent la même chose.</p><div class="pairs" id="pairs"></div><p id="pairs-msg" style="margin-top:10px"></p></div>
+      <div class="card" id="pairs-card"><div class="h-row"><h3 class="sec-h" style="margin:0">Jeu des paires</h3><button class="btn sm" id="pairs-new" type="button">Rejouer</button></div><div class="row pairs-opt"><span class="seg" role="group" aria-label="Les cartes"><button type="button" data-pm="dec" aria-pressed="true">Fraction ↔ décimal</button><button type="button" data-pm="img" aria-pressed="false">Dessin ↔ fraction</button></span><span class="seg" role="group" aria-label="Les cartes sont"><button type="button" data-pv="hid" aria-pressed="true">Cachées</button><button type="button" data-pv="vis" aria-pressed="false">Visibles</button></span></div><p class="small" id="pairs-how"></p><div class="pairs" id="pairs"></div><div id="pairs-msg" role="status"></div></div>
       <div class="card"><h3 class="sec-h">Flash</h3><div id="flash-box" class="ro"></div></div>
       <div class="card" id="place-card"><h3 class="sec-h">Place-la sur la droite</h3><div id="place-box" class="ro"></div></div></section>`;
   });
-  h+=`<section class="mod" id="m-lexique" hidden><div class="mod-head"><h2>Méthodes et mots</h2><p>Que faire face à un exercice : repère ce que tu vois, applique le réflexe.</p></div>
+  h+=`<section class="mod" id="m-lexique" hidden><div class="mod-head"><h2>Méthodes et mots</h2><p>Face à un exercice : ce que tu vois → le réflexe.</p></div>
     <div class="card"><h3 class="sec-h">Méthodes : que faire face à un exercice ?</h3><div class="meth" id="meth"></div></div>
     <div class="card"><h3 class="sec-h">Le programme de 5e sur les fractions</h3><ol class="prog" id="prog"></ol></div>
     <div class="lex-grid" id="lex"></div></section>
-  <section class="mod" id="m-memo" hidden><div class="mod-head"><h2>Fiche mémo</h2><p>Tout le chapitre sur 2 pages A4, avec un dessin par règle. À coller dans le cahier.</p></div>
+  <section class="mod" id="m-memo" hidden><div class="mod-head"><h2>Fiche mémo</h2><p>Tout le chapitre sur 2 pages A4, à coller dans le cahier.</p></div>
     <div class="row memo-actions"><a class="btn primary" id="memo-pdf" href="fiche-memo-fractions.pdf" download>Télécharger la fiche (PDF)</a><button class="btn" id="memo-print" type="button">Imprimer</button></div><div class="memo" id="memo"></div></section>`;
   $("#main").innerHTML=h;
 }
@@ -2729,22 +2899,29 @@ function startLesson(id,pid,edit){Object.assign(LS,{mod:id,pid,i:0,edit:!!edit,a
 function applyStep(){
   const m=ALL[LS.mod],p=findP(LS.mod,LS.pid);if(!m||!p||!p.steps.length){stopLesson();return;}
   LS.i=clamp(LS.i,0,p.steps.length-1);const st=p.steps[LS.i];
-  m.setState(clone(st.state||{}));m.stepHide=!!st.hide;m.revealed=false;LS.ans=false;m.render();renderPS(m.id);
+  const prev=clone(m.st);m.setState(clone(st.state||{}));m.stepHide=!!st.hide;m.revealed=false;LS.ans=false;m.render();renderPS(m.id);
+  if(m.def.onStep)m.def.onStep(m,prev);
 }
-function stopLesson(){const id=LS.mod,m=ALL[id];LS.mod=null;LS.edit=false;LS.confirm=false;try{speechSynthesis.cancel();}catch(e){}if(m){m.stepHide=false;m.revealed=false;m.render();renderPS(id);}}
+function stopLesson(){const id=LS.mod,m=ALL[id];LS.mod=null;LS.edit=false;LS.confirm=false;sayStop();if(m){m.stepHide=false;m.revealed=false;m.render();renderPS(id);}}
 function renderPS(id){
   const sec=document.getElementById("m-"+id);if(sec)sec.classList.toggle("in-lesson",LS.mod===id&&!LS.edit);
-  const cta=sec&&sec.querySelector(".cta-row");if(cta)cta.hidden=LS.mod===id;
   const el=document.getElementById("ps-"+id);if(!el)return;
   const B=BUILTIN[id]||[],mine=modStore(id).parcours;
+  const cta=document.getElementById("cta-"+id);
   if(LS.mod!==id){el.classList.remove("running");
     let cur=sel[id];if(!findP(id,cur))cur=(B[0]&&B[0].id)||(mine[0]&&mine[0].id)||"";
-    const opt=p=>`<option value="${esc(p.id)}"${p.id===cur?" selected":""}>${esc(plain(p.name))} (${p.steps.length} étapes)${DONE[p.id]?" ✓ fait":""}</option>`;
+    const all=[...B,...mine],P=findP(id,cur);
+    const opt=p=>`<option value="${esc(p.id)}"${p.id===cur?" selected":""}>${esc(plain(p.name))} · ${p.steps.length} étapes${DONE[p.id]?" ✓":""}</option>`;
     const seq=MODS.filter(x=>x!=="sommaire"&&x!=="prep"),nx=seq[seq.indexOf(id)+1];
-    const fin=lastDone&&lastDone.id===id?`<div class="fin"><b>Bravo, parcours terminé ✓</b><div class="row"><button class="btn sm" data-ps="again">Recommencer</button>${nx?`<a class="btn sm primary" href="#${nx}">Notion suivante : ${TABN[nx]} →</a>`:""}</div></div>`:"";
-    el.innerHTML=fin+`<div class="ps-head"><b>Pas à pas</b><span class="small">La notion expliquée une étape à la fois.</span></div>
-      <div class="row">${B.length||mine.length?`<select class="sel" data-psel aria-label="Choisir un parcours">${B.length?`<optgroup label="Prêts à l'emploi">${B.map(opt).join("")}</optgroup>`:""}${mine.length?`<optgroup label="Mes parcours">${mine.map(opt).join("")}</optgroup>`:""}</select><button class="btn primary" data-ps="start">Démarrer</button>`:""}</div>
-      <div class="row teacher"><button class="btn ghost" data-ps="new">+ Créer mon parcours</button><span class="small">À partir du dessin tel qu'il est.</span></div>`;return;}
+    const fin=lastDone&&lastDone.id===id?`<div class="fin"><b>Bravo, pas à pas terminé ✓</b><div class="row"><button class="btn sm" data-ps="again">Recommencer</button>${nx?`<a class="btn sm primary" href="#${nx}">Notion suivante : ${TABN[nx]} →</a>`:""}</div></div>`:"";
+    el.innerHTML=fin;el.hidden=!fin;
+    const tr=trainOf(id);
+    if(cta){cta.hidden=!all.length&&!tr;cta.innerHTML=(!all.length?"":`<button class="btn primary" type="button" data-ps="start">▶ Pas à pas</button>`
+      +(all.length>1?`<select class="sel sm" data-psel aria-label="Choisir le pas à pas">${B.length?`<optgroup label="Prêts à l'emploi">${B.map(opt).join("")}</optgroup>`:""}${mine.length?`<optgroup label="Mes pas à pas">${mine.map(opt).join("")}</optgroup>`:""}</select>`
+        :`<span class="small">${fmtText(P.name)} · ${P.steps.length} étapes${DONE[P.id]?" ✓":""}</span>`))
+      +(tr?`<button class="btn cta-train" type="button" data-train="${tr}">S'entraîner</button>`:"");}
+    return;}
+  el.hidden=false;if(cta)cta.hidden=true;
   el.classList.add("running");
   const p=findP(id,LS.pid),n=p.steps.length,i=LS.i,st=p.steps[i],own=isMine(id,p.id);
   const dots=`<div class="dots">${p.steps.map((_,k)=>`<button data-go="${k}" class="${k===i?"on":k<i?"done":""}" aria-label="Aller à l'étape ${k+1}"></button>`).join("")}</div>`;
@@ -2758,12 +2935,12 @@ function renderPS(id){
       <div class="row"><button class="btn primary" data-ps="add">+ Ajouter une étape</button><button class="btn sm" data-ps="dup">Dupliquer l'étape</button><button class="btn sm" data-ps="up"${i===0?" disabled":""}>Monter</button><button class="btn sm" data-ps="down"${i>=n-1?" disabled":""}>Descendre</button><button class="btn sm danger" data-ps="delstep"${n<=1?" disabled":""}>Supprimer l'étape</button></div>
       <div class="row"><button class="btn sm" data-ps="prev"${i===0?" disabled":""}>Étape précédente</button><button class="btn sm" data-ps="next"${i>=n-1?" disabled":""}>Étape suivante</button></div>
       <div class="row">${LS.confirm?`<span>Supprimer « ${esc(p.name)} » ?</span><button class="btn sm danger" data-ps="delp-yes">Oui, supprimer</button><button class="btn sm" data-ps="delp-no">Annuler</button>`:`<button class="btn sm danger" data-ps="delp">Supprimer ce parcours</button>`}</div>`;return;}
-  el.innerHTML=`<div class="ps-top"><span class="small"><b>${fmtText(p.name)}</b> · étape ${i+1} sur ${n}</span><button class="btn sm" data-ps="stop">Quitter</button></div>${dots}
+  el.innerHTML=`<div class="ps-top"><span class="ps-name">${fmtText(p.name)}</span><span class="ps-n" aria-label="Étape ${i+1} sur ${n}">${i+1} / ${n}</span><button class="btn sm ghost" data-ps="stop">Quitter</button></div>${dots}
     <p class="consigne">${st.text?fmtText(st.text):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>
-    <div class="row">${canSpeak&&st.text?'<button class="btn sm" data-ps="say">Lire à voix haute</button>':""}${st.answer?`<button class="btn sm" data-ps="ans">${LS.ans?"Cacher la réponse":"Voir la réponse"}</button>`:""}<button class="btn sm ghost" data-ps="restore">Remettre le dessin</button></div>
+    ${st.answer||(canSpeak&&st.text)?`<div class="row">${st.answer?`<button class="btn sm${LS.ans?"":" primary"}" data-ps="ans">${LS.ans?"Cacher la réponse":"Voir la réponse"}</button>`:""}${canSpeak&&st.text?'<button class="btn sm" data-ps="say">Écouter</button>':""}</div>`:""}
     ${LS.ans&&st.answer?`<p class="answer">${fmtText(st.answer)}</p>`:""}
-    <div class="row"><button class="btn" data-ps="prev"${i===0?" disabled":""}>Précédent</button>${i>=n-1?'<button class="btn primary" data-ps="finish">Terminer</button>':'<button class="btn primary" data-ps="next">Suivant</button>'}</div>
-    <div class="row teacher">${own?'<button class="btn sm ghost" data-ps="edit">Modifier ce parcours</button>':'<button class="btn sm ghost" data-ps="copy">Copier pour le modifier</button>'}</div>`;
+    <div class="row"><button class="btn" data-ps="prev"${i===0?" disabled":""}>← Précédent</button>${i>=n-1?'<button class="btn primary" data-ps="finish">Terminer ✓</button>':'<button class="btn primary" data-ps="next">Suivant →</button>'}</div>
+    <div class="ps-foot"><button class="lnk" data-ps="restore">Remettre le dessin</button>${own?'<button class="lnk teacher" data-ps="edit">Modifier ce pas à pas</button>':'<button class="lnk teacher" data-ps="copy">Copier pour le modifier</button>'}</div>`;
 }
 function focusText(id){setTimeout(()=>{const t=document.querySelector(`#ps-${id} textarea[data-f="text"]`);if(t)t.focus();},30);}
 function psClick(id,b){
@@ -2771,8 +2948,8 @@ function psClick(id,b){
   if(b.dataset.go!=null&&LS.mod===id){LS.i=Number(b.dataset.go);applyStep();return;}
   const a=b.dataset.ps;if(!a)return;
   if(a==="again"&&lastDone){const pid=lastDone.pid;lastDone=null;startLesson(id,pid,false);return;}
-  if(a==="start"){lastDone=null;const s=document.querySelector(`#ps-${id} [data-psel]`);if(s&&s.value)startLesson(id,s.value,false);return;}
-  if(a==="new"){if(LS.mod)stopLesson();const np={id:uid(),name:"Mon parcours "+(ms.parcours.length+1),steps:[{state:m.getState(),text:"",answer:"",hide:false}]};ms.parcours.push(np);save();startLesson(id,np.id,true);focusText(id);return;}
+  if(a==="start"){lastDone=null;const s=document.querySelector(`#cta-${id} [data-psel]`),B=allParcours(id),pid=s&&s.value?s.value:findP(id,sel[id])?sel[id]:B[0]&&B[0].id;if(pid){startLesson(id,pid,false);goFigure(id);}return;}
+  if(a==="new"){if(LS.mod)stopLesson();const np={id:uid(),name:"Mon parcours "+(ms.parcours.length+1),steps:[{state:m.getState(),text:"",answer:"",hide:false}]};ms.parcours.push(np);save();startLesson(id,np.id,true);goFigure(id);focusText(id);return;}
   if(LS.mod!==id)return;const p=findP(id,LS.pid);if(!p)return;const own=isMine(id,p.id);
   switch(a){
     case "stop":stopLesson();break;
@@ -2798,6 +2975,8 @@ function psClick(id,b){
 }
 function bindPS(id){
   const el=document.getElementById("ps-"+id);if(!el)return;
+  [document.getElementById("cta-"+id),document.getElementById("ask-"+id)].forEach(x=>{if(!x)return;x.addEventListener("click",e=>{const b=e.target.closest("button[data-ps]");if(b&&!b.disabled)psClick(id,b);});
+    x.addEventListener("change",e=>{if(e.target.matches("[data-psel]"))sel[id]=e.target.value;});});
   el.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)psClick(id,b);});
   el.addEventListener("change",e=>{
     if(e.target.matches("[data-psel]")){sel[id]=e.target.value;return;}
@@ -2909,7 +3088,7 @@ const ktText=()=>KT.map(([n,d])=>`${n}/${d}`).join("  ");
 function ktEd(open){const el=$("#kt-ed");if(!el)return;el.hidden=!open;const b=$("#kt-edit");if(b)b.setAttribute("aria-expanded",open?"true":"false");if(!open){el.innerHTML="";return;}
   el.innerHTML=`<label class="field">Les fractions à connaître par cœur (4 à 12, séparées par des espaces)<input id="kt-in" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(ktText())}"></label><div class="row"><button class="btn sm primary" type="button" data-kta="ok">Enregistrer</button><button class="btn sm" type="button" data-kta="def">Remettre la liste de départ</button><button class="btn sm ghost" type="button" data-kta="no">Annuler</button></div><p class="small" id="kt-msg" role="status">Elles servent au tableau, au jeu des paires, au flash, au test « Par cœur » et à la fiche mémo imprimée.</p>`;
   const i=$("#kt-in");if(i)try{i.focus({preventScroll:true});}catch(e){}}
-function applyKT(list){SET.kt=list&&JSON.stringify(list)!==JSON.stringify(KT0)?list:null;KT=SET.kt||KT0;setSave(true);ktOpen.clear();renderKT();newPairs();Object.assign(FL,{on:false,res:[],q:null});renderFlash();PL.on=false;PL.res=[];renderPlace();renderMemo();}
+function applyKT(list){SET.kt=list&&JSON.stringify(list)!==JSON.stringify(KT0)?list:null;KT=SET.kt||KT0;setSave(true);ktOpen.clear();renderKT();newPairs();Object.assign(FL,{on:false,res:[],q:null,miss:[]});renderFlash();PL.on=false;PL.res=[];renderPlace();renderMemo();}
 function ktSave(){const i=$("#kt-in"),msg=$("#kt-msg");if(!i)return;const toks=i.value.split(/[\s;,]+/).filter(Boolean),list=[];
   for(const t of toks){const m=/^(\d+)\/(\d+)$/.exec(t);if(!m){if(msg){msg.textContent=`« ${t} » n'est pas une fraction : écris par exemple 3/4.`;msg.className="small free-msg bad";}return;}
     const f=[+m[1],+m[2]];if(!list.some(([a,b])=>a===f[0]&&b===f[1]))list.push(f);}
@@ -2918,7 +3097,10 @@ function ktSave(){const i=$("#kt-in"),msg=$("#kt-msg");if(!i)return;const toks=i
 $("#kt-edit").addEventListener("click",()=>ktEd($("#kt-ed").hidden));
 $("#kt-ed").addEventListener("click",e=>{const b=e.target.closest("[data-kta]");if(!b)return;const a=b.dataset.kta;if(a==="ok")ktSave();if(a==="def"){applyKT(null);ktEd(false);}if(a==="no")ktEd(false);});
 $("#kt-ed").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="kt-in"){e.preventDefault();ktSave();}});
-$("#pairs-card").addEventListener("click",e=>{const b=e.target.closest("[data-pm]");if(!b)return;PAIRS.mode=b.dataset.pm;document.querySelectorAll("[data-pm]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));newPairs();});
+$("#pairs-card").addEventListener("click",e=>{const j=e.target.closest("[data-pj]");if(j){pairJudge(j.dataset.pj==="1");return;}
+  const b=e.target.closest("[data-pm],[data-pv]");if(!b)return;const k=b.dataset.pm?"pm":"pv";
+  if(k==="pm")PAIRS.mode=b.dataset.pm;else PAIRS.view=b.dataset.pv;
+  document.querySelectorAll(`[data-${k}]`).forEach(x=>x.setAttribute("aria-pressed",String(x===b)));newPairs();});
 $("#place-box").addEventListener("pointerdown",placeTap);
 $("#place-box").addEventListener("click",e=>{const b=e.target.closest("[data-pl]");if(!b)return;const a=b.dataset.pl;
   if(a==="go")Object.assign(PL,{on:true,i:0,list:placeList(),g:null,res:[]});
@@ -2926,12 +3108,13 @@ $("#place-box").addEventListener("click",e=>{const b=e.target.closest("[data-pl]
   if(a==="next"){PL.i++;PL.g=null;if(PL.i>=PLN){PL.on=false;const st=PL.res.reduce((x,y)=>x+y,0);renderPlace();if(st>=PLN*3*.75)setTimeout(()=>cheer($("#place-box .res")),60);return;}}
   if(a==="say"){const q=PL.list[PL.i];say(`Où est ${q.dec?fdec(q.n,q.d):frWords(q.n,q.d)} ? Touche la droite.`);return;}
   renderPlace();});
-$("#flash-box").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
-  if(b.dataset.fl==="go"){Object.assign(FL,{on:true,i:0,res:[],q:null});flashQ();renderFlash();}
-  if(b.dataset.fl==="stop"){FL.on=false;renderFlash();}
-  if(b.dataset.fl==="next")flashNext();
-  if(b.dataset.fl==="say"){const q=FL.q;say((q.dir==="f"?frWords(q.n,q.d):fdec(q.n,q.d))+" égale combien ? "+q.ch.map((c,i)=>"Réponse "+(i+1)+" : "+(c.t.includes(",")||!isNaN(c.t)?c.t:c.t)).join(". "));}
-  if(b.dataset.fc!=null&&FL.ans==null){FL.ans=Number(b.dataset.fc);const ok=FL.q.ch[FL.ans].ok;FL.res.push(ok);renderFlash();if(ok)setTimeout(()=>{if(FL.on&&FL.ans!=null)flashNext();},850);}
+$("#flash-box").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const a=b.dataset.fl;
+  if(a==="go"||a==="redo"){flashStart(a==="redo");renderFlash();return;}
+  if(a==="stop"){FL.on=false;FL.res=[];renderFlash();return;}
+  if(a==="next"){flashNext();return;}
+  if(a==="conv"){const q=FL.q,x=fdec(q.n,q.d);convert.set(q.dir==="d"&&parseDec(x)?{dir:"d2f",x,i:0}:{dir:"f2d",n:q.n,d:q.d,i:0});location.hash="#convert";return;}
+  if(a==="say"){const q=FL.q;say((q.dir==="f"?frWords(q.n,q.d):fdec(q.n,q.d))+" égale combien ? "+q.ch.map((c,i)=>"Réponse "+(i+1)+" : "+c.t).join(". "));return;}
+  if(b.dataset.fc!=null)flashAnswer(Number(b.dataset.fc));
 });
 /* Réglages */
 (()=>{const b=$("#bigtxt");let on=false;try{on=localStorage.getItem("fr-big")==="1";}catch(e){}b.checked=on;document.documentElement.classList.toggle("big",on);
@@ -2951,15 +3134,26 @@ function route(fromNav){
   if(current&&ALL[current]&&current!==h)ALL[current].stop();
   current=h;
   MODS.forEach(id=>{const s=document.getElementById("m-"+id);if(s)s.hidden=id!==h;});
+  {const dc=$("#data-card");if(dc)dc.hidden=!(h==="sommaire"||h==="prep");}
   const nav=$("#tabs");
   nav.querySelectorAll("a").forEach(a=>{if(a.getAttribute("href")==="#"+h){a.setAttribute("aria-current","page");const ar=a.getBoundingClientRect(),nr=nav.getBoundingClientRect();if(ar.left<nr.left||ar.right>nr.right)nav.scrollBy({left:ar.left-nr.left-16,behavior:reduceMotion?"auto":"smooth"});}else a.removeAttribute("aria-current");});
   if(ALL[h])ALL[h].render();
   if(h==="prep")renderPrep();else prepFocus();
+  if(h==="flash"&&!FL.on)renderFlash();
   {const pb=$("#prep-back");if(pb)pb.hidden=!(PS&&!PS.done&&h!=="prep");}
   if(fromNav){const mt=$("main").getBoundingClientRect().top+window.scrollY;window.scrollTo(0,Math.max(0,mt-nav.offsetHeight-4));}
   if(lastDone&&lastDone.id!==h)lastDone=null;
-  try{speechSynthesis.cancel();}catch(e){}
+  sayStop();
 }
+/* Fiche mémo : le titre ouvre la notion. « S'entraîner » (mémo, notions) lance une série sur ces compétences. */
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-to]");
+  if(g){if(g.dataset.dir)convert.set({dir:g.dataset.dir,i:0});location.hash="#"+g.dataset.to;return;}
+  const t=e.target.closest("[data-train]");if(!t)return;
+  if(PS&&!PS.done&&PS.i>0&&!confirm("Une série est en cours. La remplacer par celle-ci ?"))return;
+  buildSession("train",t.dataset.train);
+  if(location.hash==="#prep")renderPrep();else location.hash="#prep";
+  setTimeout(goPrepTop,0);});
 window.addEventListener("hashchange",()=>{if(takeCalcLink()&&location.hash!=="#prep"){location.hash="#prep";return;}route(true);});
 route(false);
 Object.values(ALL).forEach(m=>{if(m.id!==current)m.render();});
@@ -2996,15 +3190,15 @@ Object.values(ALL).forEach(m=>{if(m.id!==current)m.render();});
 const HELP={
   sommaire:[["#tabs","Les notions, dans l'ordre. Cette barre reste toujours en haut."],["#somm .prep-banner","Avant un contrôle : l'appli teste l'élève et choisit les exercices."],["#somm .tiles .lex","Touche une carte pour ouvrir la notion."]],
   tableau:[["#m-tableau .stage","L'élève colorie la fraction, comme sur sa feuille. Puis « Étape suivante » : les tablettes pleines → les unités, le morceau → les dixièmes, le bout qui dépasse → les centièmes."],["#tl-tableau","Les exemples de la feuille du cahier. Ou « En haut », « En bas » pour une autre fraction."],["#tprint","Feuille à imprimer : les tablettes à colorier et le tableau à remplir, sur papier. Tu choisis les fractions, le corrigé est à la fin."]],
-  flash:[["#kt","Le tableau à connaître. « Cacher les décimaux » : l'élève devine, puis touche le « ? »."],["#pairs","Le jeu des paires : retourner une fraction et son nombre décimal."],["#place-box","Place-la : l'élève estime où se trouve le nombre sur la droite. 3 étoiles s'il tombe pile."]],
+  flash:[["#kt","Le tableau à connaître. « Cacher les décimaux » : l'élève devine, puis touche le « ? »."],["#pairs","Le jeu des paires : l'élève retourne 2 cartes et dit si elles vont ensemble AVANT de vérifier. « Visibles » : toutes les cartes à l'endroit."],["#flash-box","Flash : chaque erreur s'explique tout de suite, se refait en fin de série, et revient en premier la fois suivante."]],
   lexique:[["#meth","Face à un exercice : ce que tu vois, et le réflexe à avoir."],["#prog","Le programme de 5e, avec un lien vers chaque notion."]],
-  memo:[[".memo-actions","Pour télécharger ou imprimer la fiche."],["#memo","Tout le chapitre sur 2 pages A4."]]
+  memo:[[".memo-actions","Pour télécharger ou imprimer la fiche."],["#memo .mgo","Chaque titre ouvre la notion. « S'entraîner » lance une série d'exercices."]]
 };
 function helpSteps(id){
   if(HELP[id])return HELP[id];
   if(id==="prep")return PS&&!PS.done?[["#prep .ex-q","La question. Les mots soulignés s'expliquent quand on les touche."],['#prep [data-px="hint"]',"Bloqué ? Un indice, puis un 2e."],["#prep .aesh","Pour l'adulte : l'erreur fréquente, et quoi dire."]]
     :[["#prep .day-card","Le plus simple : la séance du jour. L'appli choisit tout : échauffement, erreurs d'avant, puis la notion à travailler."],["#prep .calc-card","Recopie ici les calculs du cahier ou du contrôle : l'appli en fait des exercices. « Envoyer par un lien » : pour les mettre sur la tablette de l'élève."],["#prep .cmap","La carte de l'élève. Vert : acquis. Orange : en cours. Rouge : à revoir."]];
-  return [[`#m-${id} .cta-row`,"« Démarrer le pas à pas » : une étape à la fois, le dessin se règle tout seul."],[`#m-${id} .stage`,"Le dessin se manipule : touche-le, et utilise les boutons dessous. Fais d'abord deviner l'élève."],[`#m-${id} .free-row`,"Tape ta fraction (celle du cahier) : le dessin suit. « Garder » la range dans « Mes exemples »."],[`#m-${id} .ask`,"Pour l'adulte : les erreurs à surveiller et les questions à poser."]].slice(0,3);
+  return [[`#m-${id} .cta-row`,"« ▶ Pas à pas » : une étape à la fois, le dessin se règle tout seul. « S'entraîner » : une série d'exercices sur cette notion."],[`#m-${id} .stage`,"Le dessin se manipule : touche-le, et utilise les boutons dessous. Fais d'abord deviner l'élève."],[`#m-${id} .free-row`,"Tape ta fraction (celle du cahier) : le dessin suit. « Garder » la range dans « Mes exemples »."],[`#m-${id} .ask`,"Pour l'adulte : les erreurs à surveiller et les questions à poser."]].slice(0,3);
 }
 let coach=null;
 function coachOpen(id){coachClose();
@@ -3029,13 +3223,12 @@ addEventListener("resize",coachPlace);addEventListener("scroll",()=>{if(coach)co
 document.addEventListener("keydown",e=>{if(!coach)return;if(e.key==="Escape")coachClose();if(e.key==="ArrowRight")coachGo(coach.i+1);});
 document.querySelectorAll("section.mod").forEach(sec=>{const h2=sec.querySelector(".mod-head h2");if(!h2)return;const row=document.createElement("div");row.className="h-row";h2.replaceWith(row);row.appendChild(h2);
   const b=document.createElement("button");b.type="button";b.className="btn sm ghost help-btn";b.setAttribute("aria-label","Aide : comment ça marche ?");b.innerHTML='<span class="q" aria-hidden="true">?</span>Aide';b.addEventListener("click",()=>coachOpen(sec.id.slice(2)));row.appendChild(b);});
-Object.keys(BUILTIN).forEach(id=>{const head=document.querySelector("#m-"+id+" .mod-head");if(!head||!BUILTIN[id].length)return;const P0=BUILTIN[id][0];const row=document.createElement("div");row.className="cta-row";row.innerHTML=`<button class="btn primary" type="button">Démarrer le pas à pas</button><span class="small">${fmtText(P0.name)} · ${P0.steps.length} étapes</span>`;row.querySelector("button").addEventListener("click",()=>{lastDone=null;startLesson(id,P0.id,false);goFigure(id);});head.appendChild(row);});
 renderBadges();
 if(canSpeak)document.querySelectorAll(".retenir h3").forEach(h=>{const b=document.createElement("button");b.className="btn sm";b.type="button";b.textContent="Écouter";b.addEventListener("click",()=>{const card=h.closest(".retenir").cloneNode(true);card.querySelectorAll("button,.addwrap,h3").forEach(x=>x.remove());say(speakHTML(card.innerHTML));});h.appendChild(b);});
 (()=>{const b=$("#fs-btn"),d=document,el=d.documentElement;if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return;b.hidden=false;
   const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement),upd=()=>{b.textContent=on()?"Quitter le plein écran":"Plein écran";};
   b.addEventListener("click",()=>{try{if(on())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{b.hidden=true;});}}catch(e){b.hidden=true;}});
   d.addEventListener("fullscreenchange",upd);d.addEventListener("webkitfullscreenchange",upd);})();
-window.__fractions={tabSteps,tabDigits,ALL,GENS,COMPS,MK,f2dSteps,d2fSteps,toDec,fdec,parseCalc,finalize,applyFree,set:()=>SET,kt:()=>KT,cur:()=>PS&&!PS.done?PS.items[PS.i]:null,ps:()=>PS,prof:()=>curProf(),place:()=>PL,lvl,visHTML,qText};
+window.__fractions={BUILTIN,tabSteps,tabDigits,ALL,GENS,COMPS,MK,f2dSteps,d2fSteps,toDec,fdec,parseCalc,finalize,applyFree,set:()=>SET,kt:()=>KT,cur:()=>PS&&!PS.done?PS.items[PS.i]:null,ps:()=>PS,prof:()=>curProf(),place:()=>PL,flash:()=>FL,pairs:()=>PAIRS,lvl,visHTML,qText};
 })();
 </script>

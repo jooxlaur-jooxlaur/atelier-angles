@@ -6,9 +6,13 @@ const {chromium}=require('playwright');
 const path=require('path');
 const FILE='file://'+path.resolve(__dirname,'..','atelier-fractions.html');
 let fails=0;const bad=m=>{fails++;console.log('ÉCHEC',m);};
+let p;
+async function playPairs(){for(let g=0;g<8;g++){const pr=await p.evaluate(()=>{const s=window.__fractions.pairs(),a=s.cards.findIndex(c=>!s.done.has(c.p));return a<0?null:[a,s.cards.findIndex((c,i)=>i!==a&&c.p===s.cards[a].p)];});if(!pr)break;
+  await p.click(`#pairs [data-pc="${pr[0]}"]`);await p.click(`#pairs [data-pc="${pr[1]}"]`);const j=p.locator('#pairs-msg [data-pj="1"]');if(await j.count())await j.click();await p.waitForTimeout(60);}
+  if(!/Bravo/.test(await p.locator('#pairs-msg').innerText()))bad('paires : la partie ne se termine pas');}
 (async()=>{
 const b=await chromium.launch();
-const p=await b.newPage({viewport:{width:1024,height:768}});
+p=await b.newPage({viewport:{width:1024,height:768}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
 await p.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
 await p.goto(FILE);
@@ -63,10 +67,14 @@ for(const id of FIGS){
 console.log('Boutons des notions : fait');
 
 /* 4. Parcours pas à pas : toutes les étapes, avec la réponse */
-const lessons=await p.evaluate(()=>{const o=[];document.querySelectorAll('[data-psel] option').forEach(x=>o.push([x.closest('.ps').id.slice(3),x.value]));return o;});
+const lessons=await p.evaluate(()=>{const B=window.__fractions.BUILTIN,o=[];Object.keys(B).forEach(id=>B[id].forEach(x=>o.push([id,x.id])));return o;});
+if(lessons.length<11)bad(`parcours : ${lessons.length} seulement`);
 for(const [id,pid] of lessons){
   await p.evaluate(i=>location.hash='#'+i,id);await p.waitForTimeout(100);
-  await p.selectOption(`#ps-${id} [data-psel]`,pid);await p.click(`#ps-${id} [data-ps="start"]`);
+  if(await p.locator(`#ps-${id}`).isVisible()&&!(await p.locator(`#ps-${id} .fin`).count()))bad(`${id} : la carte « pas à pas » est visible au repos`);
+  if(await p.locator(`#cta-${id} [data-psel]`).count())await p.selectOption(`#cta-${id} [data-psel]`,pid);
+  await p.click(`#cta-${id} [data-ps="start"]`);
+  if(await p.locator(`#cta-${id}`).isVisible())bad(`${id} : le bouton « Pas à pas » reste visible pendant le parcours`);
   for(let g=0;g<30;g++){await p.waitForTimeout(250);
     const t=await p.locator(`#ps-${id}`).innerText(),ro=await p.locator(`#ro-${id}`).innerText();
     if(/undefined|NaN|\[object/.test(t+ro))bad(`parcours ${pid} étape ${g+1} : undefined/NaN`);
@@ -122,7 +130,7 @@ if(/undefined|NaN|\[object/.test(sh))bad('fiche papier : undefined/NaN');
 /* 6. Par cœur, mémo, lexique */
 await p.evaluate(()=>location.hash='#flash');await p.waitForTimeout(150);
 await p.click('#kt-hide');await p.click('#kt [data-kt="0"]');
-for(let g=0;g<12;g++){const c=p.locator('#pairs [data-pc]:not([disabled])');if(!(await c.count()))break;await c.nth(0).click();await c.nth(1).click().catch(()=>{});await p.waitForTimeout(900);}
+await playPairs();
 await p.click('#flash-box [data-fl="go"]');
 for(let g=0;g<10;g++){const c=p.locator('#flash-box [data-fc]');if(!(await c.count()))break;await c.nth(0).click();await p.waitForTimeout(950);const nx=p.locator('#flash-box [data-fl="next"]');if(await nx.count())await nx.click();}
 for(const id of ['memo','lexique','sommaire']){await p.evaluate(i=>location.hash='#'+i,id);await p.waitForTimeout(150);const t=await p.locator('#m-'+id).innerText();if(/undefined|NaN|\[object/.test(t))bad(id+' : undefined/NaN');}
@@ -155,7 +163,7 @@ await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(150);
 await p.click('#prep [data-px="home"]').catch(()=>{});
 await p.evaluate(()=>{document.querySelectorAll('#prep details').forEach(d=>d.open=true);});
 const CALCS=["1/2 = ?/10","3/4 = ?","0,75 = ?/?","5/2 = ? + ?/2","3/4 de 20","1/3 = ?","comparer 3/4 et 5/8","Combien de quarts dans 2 ? | 8","blabla"];
-await p.fill('#calc-ta',CALCS.join('\n'));await p.waitForTimeout(500);
+await p.evaluate(()=>{document.querySelector('.calc-card').open=true;});await p.waitForTimeout(80);await p.fill('#calc-ta',CALCS.join('\n'));await p.waitForTimeout(500);
 const cc=await p.locator('#calc-count').innerText();if(!/7 prêts/.test(cc)||!/2 à corriger/.test(cc))bad('aperçu des calculs : compteur → '+cc);
 if(await p.locator('#calc-prev li.bad').count()!==2)bad('aperçu des calculs : les 2 lignes impossibles ne sont pas signalées');
 if(await p.locator('#calc-step').isHidden())bad('la carte « Les calculs du prof » ne s\'affiche pas');
@@ -227,7 +235,7 @@ if(await p.locator('#kt > div').count()!==7)bad('liste par cœur : le tableau n\
 if(await p.locator('#pairs [data-pc]').count()!==12)bad('liste par cœur : le jeu des paires n\'a pas 12 cartes');
 await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>location.hash='#flash');await p.waitForTimeout(150);
 if((await p.evaluate(()=>window.__fractions.kt().length))!==7)bad('liste par cœur : pas gardée après rechargement');
-for(let g=0;g<12;g++){const c=p.locator('#pairs [data-pc]:not([disabled])');if(!(await c.count()))break;await c.nth(0).click();await c.nth(1).click().catch(()=>{});await p.waitForTimeout(900);}
+await playPairs();
 await p.click('#flash-box [data-fl="go"]');
 for(let g=0;g<10;g++){const c=p.locator('#flash-box [data-fc]');if(!(await c.count()))break;
   const n=await c.count();if(n<2)bad('flash : moins de 2 choix');await c.nth(0).click();await p.waitForTimeout(950);const nx=p.locator('#flash-box [data-fl="next"]');if(await nx.count())await nx.click();}
@@ -310,7 +318,7 @@ const pt=await p.locator('#place-box').innerText();if(!/24 étoiles sur 24/.test
 console.log('Place-la sur la droite : fait');
 // 9e. Les calculs voyagent dans un lien, vers une autre tablette
 await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(150);await p.click('#prep [data-px="home"]').catch(()=>{});await p.waitForTimeout(100);
-await p.fill('#calc-ta','1/2 = ?/10\n5/2 = ? + ?/2\nComment se lit 3/4 ? | trois quarts ; trois quatre');await p.waitForTimeout(400);
+await p.evaluate(()=>{document.querySelector('.calc-card').open=true;});await p.waitForTimeout(80);await p.fill('#calc-ta','1/2 = ?/10\n5/2 = ? + ?/2\nComment se lit 3/4 ? | trois quarts ; trois quatre');await p.waitForTimeout(400);
 await p.evaluate(()=>Object.defineProperty(navigator,'share',{value:undefined,configurable:true}));
 await p.click('#prep [data-pp="share"]');await p.waitForTimeout(150);
 const url=await p.inputValue('#share-msg .share-url').catch(()=>'');if(!/#calculs=/.test(url))bad('lien des calculs absent');
@@ -415,6 +423,146 @@ await p.evaluate(()=>location.hash='#tableau');await p.waitForTimeout(150);
 if(await p.inputValue('#tp-list')!=='3/5, 13/4, 7/3, 1/8, 14/7')bad('import : la liste de la feuille a changé à l\'écran');
 await p.evaluate(()=>{document.querySelector('#tprint [data-tp="tabCorr"]').click();document.querySelector('#tprint [data-tp="tabAid"]').click();document.querySelector('#tp-def').click();});
 console.log('Feuille à imprimer : fait');
+
+/* 12. Pages plus claires : une seule entrée « pas à pas », adulte fermé, voix qu'on arrête, sauvegarde au sommaire */
+await p.evaluate(()=>location.hash='#carre');await p.waitForTimeout(200);
+if(await p.locator('#m-carre .ask').evaluate(d=>d.open))bad('« Pour l\'adulte » ouvert par défaut');
+if(await p.locator('#data-card').isVisible())bad('carte de sauvegarde visible sur une notion');
+if(!(await p.locator('#cta-carre [data-ps="start"]').isVisible()))bad('pas de bouton « Pas à pas » en haut de la notion');
+await p.evaluate(()=>{window.__on=false;window.__cancel=0;const S=window.speechSynthesis;S.speak=()=>{window.__on=true;};S.cancel=()=>{window.__on=false;window.__cancel++;};
+  Object.defineProperty(S,'speaking',{configurable:true,get:()=>window.__on});Object.defineProperty(S,'pending',{configurable:true,get:()=>false});});
+const say=p.locator('#ro-carre [data-say]');
+if(await say.count()){await say.click();await p.waitForTimeout(100);
+  if((await say.innerText()).trim()!=='■ Stop')bad('Écouter : le bouton ne devient pas « ■ Stop »');
+  await say.click();await p.waitForTimeout(100);
+  if((await say.innerText()).trim()!=='Écouter'||await p.evaluate(()=>window.__on))bad('« ■ Stop » n\'arrête pas la voix');}
+else bad('carré : pas de bouton Écouter');
+await p.evaluate(()=>location.hash='#sommaire');await p.waitForTimeout(150);
+if(!(await p.locator('#data-card').isVisible()))bad('carte de sauvegarde absente du sommaire');
+console.log('Pages plus claires : fait');
+
+/* 13. Carré de 100 : le nombre s'écrit à côté, le découpage reste, on peut cacher */
+await p.evaluate(()=>location.hash='#carre');await p.waitForTimeout(200);
+await p.click('#tl-carre [data-act="fr"][data-v="1/4"]');await p.waitForTimeout(900);
+await p.evaluate(()=>{const m=window.__fractions.ALL.carre;m.def.tap(m,null,{x:16+22.8*9+11,y:16+22.8*4+11},'down');m.def.dragEnd(m);});
+let cs=await p.evaluate(()=>({st:window.__fractions.ALL.carre.st,sv:document.querySelector('#sv-carre').textContent,cut:document.querySelectorAll('#sv-carre .strip').length,ro:document.querySelector('#ro-carre').innerText}));
+if(cs.st.c!==50||cs.st.arr!=='blocks')bad('carré : toucher le 2e quart ne colorie pas 2 quarts → '+JSON.stringify(cs.st));
+if(!cs.cut)bad('carré : le découpage en quarts a disparu');
+if(!/0,5/.test(cs.sv)||!/5 colonnes/.test(cs.sv))bad('carré : la légende ne suit pas (0,5 · 5 colonnes)');
+await p.click('#tl-carre [data-act="arr"]');await p.waitForTimeout(1400);
+cs=await p.evaluate(()=>({st:window.__fractions.ALL.carre.st,cut:document.querySelectorAll('#sv-carre .strip').length}));
+if(cs.st.arr!=='cols'||!cs.cut)bad('carré : après le rangement, le découpage a disparu');
+await p.click('#tl-carre [data-act="__hide"]');await p.waitForTimeout(150);
+cs=await p.evaluate(()=>({sv:document.querySelector('#sv-carre').textContent,ro:document.querySelector('#ro-carre').innerText}));
+if(/0,5/.test(cs.sv)||!/\?/.test(cs.sv)||!/Voir la réponse/.test(cs.ro))bad('carré : « Cacher les résultats » ne cache pas');
+await p.click('#ro-carre [data-rev]');await p.waitForTimeout(150);
+if(!/0,5/.test(await p.locator('#sv-carre').textContent()))bad('carré : « Voir la réponse » ne montre pas 0,5');
+await p.click('#tl-carre [data-act="__hide"]');await p.waitForTimeout(100);
+console.log('Carré de 100 : fait');
+
+/* 14. Fraction ⇄ décimal : changer de sens garde le nombre, l'étape 2 explique */
+await p.evaluate(()=>location.hash='#convert');await p.waitForTimeout(200);
+await p.evaluate(()=>window.__fractions.ALL.convert.set({dir:'f2d',n:3,d:4,i:0}));await p.waitForTimeout(100);
+await p.click('#tl-convert [data-act="dir"][data-v="d2f"]');await p.waitForTimeout(150);
+let cv=await p.evaluate(()=>window.__fractions.ALL.convert.st);
+if(cv.x!=='0,75')bad('3/4 puis « Décimal → fraction » : '+cv.x+' au lieu de 0,75');
+await p.evaluate(()=>window.__fractions.ALL.convert.set({x:'0,125',i:0}));await p.waitForTimeout(100);
+await p.click('#tl-convert [data-act="dir"][data-v="f2d"]');await p.waitForTimeout(150);
+cv=await p.evaluate(()=>window.__fractions.ALL.convert.st);
+if(cv.n+'/'+cv.d!=='1/8')bad('0,125 puis « Fraction → décimal » : '+cv.n+'/'+cv.d+' au lieu de 1/8');
+for(const [n,d,re] of [[1,2,/2 × 5 = 10/],[3,4,/on saute 10.*4 × 25 = 100/],[1,3,/on saute 10 .*on saute 100 .*on saute 1000 /]]){
+  await p.evaluate(([n,d])=>window.__fractions.ALL.convert.set({dir:'f2d',n,d,i:1}),[n,d]);await p.waitForTimeout(100);
+  const t=await p.locator('#ro-convert').innerText();
+  if(!/Pourquoi/.test(t)||!re.test(t.replace(/\s+/g,' ')))bad(`conversion ${n}/${d}, étape 2 : explication manquante → ${t.slice(0,160)}`);
+  if(/✗|undefined|NaN/.test(t))bad(`conversion ${n}/${d} : ✗ / undefined / NaN`);}
+console.log('Fraction ⇄ décimal : fait');
+
+/* 15. Par cœur : une erreur au flash s'explique, se refait, reste gardée ; paires jugées ; mémo → notions et entraînement */
+await p.evaluate(()=>location.hash='#flash');await p.waitForTimeout(150);
+const flAns=async ok=>{const i=await p.evaluate(o=>window.__fractions.flash().q.ch.findIndex(c=>c.ok===o),ok);await p.click(`#flash-box [data-fc="${i}"]`);await p.waitForTimeout(ok?950:120);};
+await p.evaluate(()=>{window.__fractions.prof().fl=[];});
+await p.click('#flash-box [data-fl="go"]');await p.waitForTimeout(80);
+const q0=await p.evaluate(()=>{const q=window.__fractions.flash().q;return q.n+'/'+q.d;});
+await flAns(false);
+let fw=await p.evaluate(()=>{const w=document.querySelector('#flash-box .fl-why');return w?{t:w.innerText,sv:!!w.querySelector('svg'),nx:!!w.querySelector('[data-fl="next"]')}:null;});
+if(!fw)bad('flash : pas d\'explication après une erreur');
+else{if(!fw.nx)bad('flash : pas de « Suivant » dans l\'explication');if(!/Ta réponse|Piège/.test(fw.t))bad('flash : l\'explication ne dit pas ce que vaut le choix → '+fw.t.slice(0,120));if(/undefined|NaN/.test(fw.t))bad('flash : undefined/NaN dans l\'explication');}
+if(!(await p.evaluate(()=>window.__fractions.prof().fl)).includes(q0))bad('flash : l\'erreur n\'est pas gardée pour l\'élève ('+q0+')');
+await p.click('#flash-box [data-fl="next"]');await p.waitForTimeout(60);
+for(let g=0;g<9;g++){if(!(await p.locator('#flash-box [data-fc]').count()))break;await flAns(true);}
+if(!(await p.locator('#flash-box [data-fl="redo"]').count()))bad('flash : pas de « Refaire mes erreurs » en fin de série');
+else{await p.click('#flash-box [data-fl="redo"]');await p.waitForTimeout(80);
+  if(await p.evaluate(()=>{const q=window.__fractions.flash().q;return q.n+'/'+q.d;})!==q0)bad('flash : « Refaire mes erreurs » ne repose pas la question ratée');
+  await flAns(true);
+  if(!/corrigées/.test(await p.locator('#flash-box').innerText()))bad('flash : pas de « erreurs corrigées » à la fin');
+  if((await p.evaluate(()=>window.__fractions.prof().fl)).length)bad('flash : l\'erreur corrigée reste dans la liste de l\'élève');}
+await p.click('#flash-box [data-fl="go"]');await p.waitForTimeout(80);const q1=await p.evaluate(()=>{const q=window.__fractions.flash().q;return q.n+'/'+q.d;});await flAns(false);
+await p.click('#flash-box [data-fl="stop"]');await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>location.hash='#flash');await p.waitForTimeout(150);
+if(!/erreurs d'avant/.test(await p.locator('#flash-box').innerText()))bad('flash : l\'élève n\'est pas prévenu de ses erreurs d\'avant');
+await p.click('#flash-box [data-fl="go"]');await p.waitForTimeout(80);
+let fq=await p.evaluate(()=>{const q=window.__fractions.flash().q;return {k:q.n+'/'+q.d,old:q.old};});
+if(fq.k!==q1||!fq.old)bad(`flash : l'erreur d'avant (${q1}) ne revient pas en premier → ${fq.k}`);
+if(!(await p.locator('#flash-box .old-tag').count()))bad('flash : pas d\'étiquette « erreur d\'avant »');
+await p.click('#flash-box [data-fl="stop"]');
+// paires : cartes cachées → dire Oui / Non avant de vérifier
+await p.click('#pairs-new');await p.waitForTimeout(80);
+let ps=await p.evaluate(()=>window.__fractions.pairs().cards.map(c=>c.p));let pj=ps.findIndex((x,k)=>k>0&&x!==ps[0]);
+await p.click('#pairs [data-pc="0"]');await p.click(`#pairs [data-pc="${pj}"]`);await p.waitForTimeout(60);
+if(!(await p.locator('#pairs-msg [data-pj]').count()))bad('paires : pas de question « Elles valent la même chose ? »');
+await p.click('#pairs [data-pc="2"]').catch(()=>{});
+if((await p.evaluate(()=>window.__fractions.pairs().up.length))!==2)bad('paires : on peut retourner une 3e carte sans répondre');
+await p.click('#pairs-msg [data-pj="1"]');await p.waitForTimeout(60);
+let pm=await p.locator('#pairs-msg').innerText();
+if(!/^Non/.test(pm.trim())||!/pas|deux/.test(pm)||!/1 erreur/.test(pm))bad('paires : « Oui » à tort n\'est pas expliqué → '+pm.replace(/\s+/g,' '));
+await p.click('[data-pv="vis"]');await p.waitForTimeout(80);
+if(await p.locator('#pairs .pcard:not(.up)').count())bad('paires visibles : des cartes restent cachées');
+await playPairs();await p.click('[data-pv="hid"]');
+// mémo : les titres mènent aux notions, « S'entraîner » lance une série
+await p.evaluate(()=>location.hash='#memo');await p.waitForTimeout(150);
+if(!/1,25/.test(await p.locator('#memo .ktgrid').innerText()))bad('mémo : 10/8 = 1,25 absent du par cœur');
+if(await p.locator('#memo .mgo').count()<14)bad('mémo : des titres ne mènent à rien');
+await p.click('#memo [data-to="egales"]');await p.waitForTimeout(150);if(await p.evaluate(()=>location.hash)!=='#egales')bad('mémo : « Fractions égales » n\'ouvre pas la notion');
+await p.evaluate(()=>location.hash='#memo');await p.waitForTimeout(150);
+await p.click('#memo [data-train="simplifier"]');await p.waitForTimeout(250);
+let trn=await p.evaluate(()=>({h:location.hash,c:[...new Set(window.__fractions.ps().items.map(x=>x.cid))].join()}));
+if(trn.h!=='#prep'||trn.c!=='simplifier')bad('mémo : « S\'entraîner » (simplifier) → '+JSON.stringify(trn));
+await p.evaluate(()=>location.hash='#convert');await p.waitForTimeout(150);
+p.once('dialog',d=>d.accept());await p.click('#cta-convert [data-train]');await p.waitForTimeout(250);
+trn=await p.evaluate(()=>[...new Set(window.__fractions.ps().items.map(x=>x.cid))].sort().join());
+if(trn!=='d2f,f2d')bad('notion convert : « S\'entraîner » ne mélange pas les deux sens → '+trn);
+await p.emulateMedia({media:'print'});await p.evaluate(()=>location.hash='#memo');await p.waitForTimeout(150);
+if(await p.locator('#memo .mtrain').first().isVisible())bad('mémo imprimé : « S\'entraîner » apparaît');
+await p.emulateMedia({media:'screen'});
+console.log('Par cœur et mémo : fait');
+
+/* 16. Notions : égales > 1, ce qui a changé, distribution tour par tour, addition recoupée */
+await p.evaluate(()=>location.hash='#egales');await p.waitForTimeout(150);
+await p.fill('#fx-egales input','3/2 = 12/8');await p.press('#fx-egales input','Enter');await p.waitForTimeout(300);
+let eg=await p.evaluate(()=>({s:window.__fractions.ALL.egales.st,u:document.querySelectorAll('#sv-egales rect.unit').length}));
+if(eg.s.a!==3||eg.s.b!==2||eg.s.k!==4)bad('égales : « 3/2 = 12/8 » refusé → '+JSON.stringify(eg));
+if(eg.u!==4)bad(`égales : 3/2 devrait se dessiner sur 2 tablettes par ligne (${eg.u} au lieu de 4)`);
+await p.fill('#fx-egales input','5/16 = 10/32');await p.press('#fx-egales input','Enter');await p.waitForTimeout(200);
+if(await p.evaluate(()=>window.__fractions.ALL.egales.st.b)!==16)bad('égales : bas 16 refusé');
+await p.evaluate(()=>location.hash='#parts');await p.waitForTimeout(150);
+await p.evaluate(()=>window.__fractions.ALL.parts.set({d:4,t:[0,1,2,3],bad:false}));
+for(let i=0;i<4;i++){await p.click('#tl-parts [data-act="d"][data-v="1"]');await p.waitForTimeout(40);}
+let ch=await p.evaluate(()=>(document.querySelector('#ro-parts .chg')||{}).innerText||'');
+if(!/Avant : 4\/4/.test(ch)||!/Maintenant : 4\/8/.test(ch)||!/2 fois plus petite/.test(ch))bad('couper et prendre : « Qu\'est-ce qui a changé ? » absent ou faux → '+ch.replace(/\s+/g,' ').slice(0,160));
+await p.click('#tl-parts [data-act="n"][data-v="-1"]');await p.waitForTimeout(60);
+if(await p.locator('#ro-parts .chg').count())bad('couper et prendre : la comparaison reste après un autre changement');
+await p.evaluate(()=>location.hash='#quantite');await p.waitForTimeout(150);
+await p.evaluate(()=>window.__fractions.ALL.quantite.set({q:20,a:0,b:4,grouped:true}));await p.waitForTimeout(60);
+let qt=await p.locator('#ro-quantite').innerText();
+if(/de 20 = 0|on prend 0/.test(qt.replace(/\s+/g,' '))||!/20 ÷ 4/.test(qt))bad('quantité : l\'étape « partager » affiche 0/4 de 20 = 0 → '+qt.replace(/\s+/g,' ').slice(0,120));
+await p.evaluate(()=>window.__fractions.ALL.quantite.set({a:3,grouped:false}));await p.waitForTimeout(60);
+await p.click('#tl-quantite [data-act="grp"]');await p.waitForTimeout(900);
+if(!/Tour \d/.test(await p.locator('#sv-quantite').textContent()))bad('quantité : pas de distribution tour par tour');
+await p.waitForTimeout(3500);
+if(!/5 par part/.test(await p.locator('#sv-quantite').textContent()))bad('quantité : la distribution ne se termine pas');
+await p.evaluate(()=>location.hash='#ajouter');await p.waitForTimeout(150);
+await p.click('#tl-ajouter [data-act="ex"][data-v="1/2|3/8"]');await p.waitForTimeout(200);
+if(!/recoupée en huitièmes : 1\/2 = 4\/8/.test(await p.locator('#sv-ajouter').textContent()))bad('additionner : le recoupage n\'est pas écrit sous la tablette');
+console.log('Notions (lot E) : fait');
 
 }
 
