@@ -316,6 +316,14 @@ svg text{font-family:var(--font-ui)}
 .thd{fill:var(--ink);font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central}
 .thb{stroke-width:1.3}
 .nohit{pointer-events:none}
+.tprint summary{cursor:pointer;font-family:var(--font-display);font-weight:700;font-size:1.05rem;min-height:32px}
+.tprint[open] summary{margin-bottom:8px}
+.tp-in{display:flex;flex-direction:column;gap:10px}.tp-in p{margin:0}
+.tp-lab{font-weight:600;font-size:.92rem}
+.tp-opts{display:flex;flex-direction:column;gap:8px}
+#tp-list{flex:1 1 14em;width:auto}
+#tab-print{display:none}
+.in-lesson .ro .trail{display:none}
 .trail{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .trail button{font:inherit;font-size:.82rem;font-weight:600;line-height:1.2;padding:6px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink-2);cursor:pointer}
 .trail button.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line));color:var(--ok)}
@@ -556,6 +564,8 @@ body.has-timer{padding-bottom:84px}
   :root,:root[data-theme="dark"]{--paper:#fff;--sheet:#fff;--ink:#172033;--ink-2:#3d475e;--muted:#8A94AB;--line:#c9d2e0;--accent:#2445B5;--accent-soft:#E2E8FA;--on-accent:#fff;
     --num:#C94A0A;--num-fill:#F7B27E;--den:#1769BF;--mul:#6A44DB;--d10:#C0245B;--d10-fill:#F2A7C3;--d100:#23843A;--d100-fill:#9FD8AE;--d1000:#0F766E;--two:#C0245B;--two-fill:#EFA3BF;color-scheme:light}
   html,body{background:#fff!important}
+  body.print-tab>*:not(#tab-print){display:none!important}
+  body.print-tab #tab-print{display:block!important}
   body{padding:0!important}
   body::before,.top,.tabs,#intro,#data-card,.pager,.memo-actions,#m-memo .mod-head,.help-btn,.coach,.set-panel,.prep-back,.cheer,.timer{display:none!important}
   .card,.mbox{box-shadow:none!important}
@@ -1216,7 +1226,7 @@ function tabSteps(n,d){
   if(k===25)pb+=`<p class="small">Au tableau : ×5 puis encore ×5 : ${fr(a,b,"in")} = ${fr(a*5,b*5,"in")} = ${fr(a*25,P,"in")}. ×5 puis ×5, c'est ×25.</p>`;
   if(k>1)pb+=`<p>Pourquoi ×${k} ? On recoupe chaque part en <b class="km">${k}</b> : la tablette est alors coupée en <b>${P}</b>. Ce sont des ${COLN[ZEROS[P]]}, ${P===10?"comme la règle":P===100?"comme la règle et la loupe":"comme la règle et les loupes"} !</p>`;
   pb+=`<p class="small"><b>Tables utiles :</b> ${TBL_UT.map(([ds,t])=>ds.includes(b)?`<b class="km">${t}</b>`:t).join(" · ")}</p>`;
-  push("Comme le prof","Comme le prof",pb,"Comment le prof l'écrit au tableau ? Le bas doit devenir 10, 100 ou 1000.",V({ten:true,hun:gz("zoom"),th:gz("thou"),tab:dig.length,read:true}));
+  push("Comme le prof","Comme le prof",pb,"Comment l'écrire comme le prof ? Le bas doit devenir 10, 100 ou 1000.",V({ten:true,hun:gz("zoom"),th:gz("thou"),tab:dig.length,read:true}));
   return(tabSteps.k=key,tabSteps.v=out);
 }
 function tabColorMsg(s){const k=s.c.length,n=s.n;
@@ -1302,6 +1312,116 @@ const tableau=Mod("tableau",{
 /* Sur une colonne (téléphone, tablette debout) : après un changement d'étape, on remonte au dessin, l'étape est juste dessous */
 function tabShow(m){try{if(innerWidth>860||LS.mod===m.id)return;const nav=$("#tabs"),st=m.svg.closest(".stage"),r=st.getBoundingClientRect(),top=nav.offsetHeight+8;
   if(r.top<top-2||r.top>innerHeight*.4)window.scrollTo({top:Math.max(0,r.top+scrollY-top),behavior:reduceMotion?"auto":"smooth"});}catch(e){}}
+
+/* ======================================================= FEUILLE À IMPRIMER : tablettes à colorier + tableau à remplir
+   Comme la feuille du cahier : l'élève colorie sur papier, puis remplit c | d | u , 1/10 | 1/100. Liste, aides,
+   ligne « comme le prof » et corrigé se règlent dans la carte (réglages exportés avec la sauvegarde). */
+const TP_DEF="3/5, 4/8, 13/4, 14/7, 9/6, 7/3";
+const PC={ink:"#172033",ink2:"#3d475e",muted:"#8A94AB",num:"#C94A0A",numf:"#F7B27E",den:"#1769BF",mul:"#6A44DB",d10:"#C0245B",d10f:"#F2A7C3",d100:"#23843A",d100f:"#9FD8AE",d1000:"#0F766E",d1000f:"#93C1BE"};
+function tpParse(str){str=String(str||"");const fs=getFs(str);
+  if(!fs.length)return "Écris des fractions séparées par des virgules, par exemple 3/5, 13/4.";
+  if(str.replace(/(\d{1,4})\s*\/\s*(\d{1,4})/g,"").replace(/[\s,;]+|\bet\b/g,"").length)return "Écris seulement des fractions, séparées par des virgules (par exemple 3/5, 13/4).";
+  if(fs.length>10)return "10 fractions au maximum sur une feuille.";
+  for(const [n,d] of fs){if(d<2||d>12)return `${n}/${d} : pour le dessin, en bas de 2 à 12.`;if(n<1||n>4*d)return `${n}/${d} : pour le dessin, 4 tablettes au plus, donc en haut de 1 à ${4*d}.`;}
+  return fs;}
+const tfr=(n,d,col)=>`<span class="tf${col?" col":""}"${col?` style="color:${col}"`:""}><b>${n}</b><b>${d}</b></span>`;
+function tpFig(n,d,fill,aid){
+  const {r,dig,exact}=tabDigits(n,d),U=Math.max(1,Math.ceil(n/d)),ruler=aid&&r>0,zoom=ruler&&(10*r)%d!==0,thou=zoom&&exact&&dig.length===3;
+  const X=4,W=300,rh=U<=2?32:27,gap=7,cw=W/10,lx=X+W+9;let y=3,top=3,s="";
+  const R=(x,y,w,h,a)=>`<rect x="${R2(x)}" y="${R2(y)}" width="${R2(Math.max(0,w))}" height="${R2(h)}" ${a}/>`;
+  const L=(x1,y1,x2,y2,a)=>`<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" ${a}/>`;
+  const Tx=(x,y,t,a)=>`<text x="${R2(x)}" y="${R2(y)}" font-family="Lexend,system-ui,sans-serif" ${a}>${t}</text>`;
+  const F=(c,o)=>`fill="${c}"${o?` fill-opacity="${o}"`:""}`,K=(c,w,da)=>`fill="none" stroke="${c}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:""}`;
+  for(let u=0;u<U;u++){const k=fill?clamp(n-u*d,0,d):0;top=y;
+    if(k)s+=R(X,y,W*k/d,rh,F(PC.numf));
+    for(let i=1;i<d;i++)s+=L(X+W*i/d,y,X+W*i/d,y+rh,K(PC.ink,1.3));
+    s+=R(X,y,W,rh,K(PC.ink,2.4)+' rx="2"');
+    if(k)s+=Tx(lx,y+rh/2+5,k===d?"= 1":`${k}/${d}`,`font-size="15" font-weight="700" fill="${k===d?PC.ink:PC.num}"`);
+    y+=rh+gap;}
+  y-=gap;
+  if(ruler){const yr=y+6,h=18,t=dig[0],xe=X+W*r/d;
+    if(fill){if(t)s+=R(X,yr,t*cw,h,F(PC.d10f));if(xe>X+t*cw+.5)s+=R(X+t*cw,yr,xe-X-t*cw,h,F(PC.d10f,".5"));}
+    for(let j=1;j<10;j++)s+=L(X+j*cw,yr,X+j*cw,yr+h,K(PC.d10,1.4));
+    s+=R(X,yr,W,h,K(PC.ink,1.4))+Tx(lx,yr+7,"règle","font-size=\"11\" font-weight=\"700\" fill=\""+PC.d10+"\"")+Tx(lx,yr+19,"1 case = 1/10",`font-size="11" fill="${PC.d10}"`);
+    if(fill)s+=L(xe,top-2,xe,yr+h+3,K(PC.num,1.6,"4 3"));
+    y=yr+h;
+    if(zoom){const yz=y+20,h2=22,f2=((10*r)%d)/d,hh=dig[1],x2=X+W*f2,hx=X+hh*cw;
+      if(fill){s+=`<path d="M${R2(X+t*cw)} ${R2(yr+h)}L${X} ${R2(yz)}M${R2(X+(t+1)*cw)} ${R2(yr+h)}L${X+W} ${R2(yz)}" ${K(PC.mul,1.6,"5 4")}/>`+R(X+t*cw,yr,cw,h,K(PC.mul,1.8,"3 2"));
+        if(hh)s+=R(X,yz,hh*cw,h2,F(PC.d100f));
+        if(thou){if(dig[2])s+=R(hx,yz,dig[2]*cw/10,h2,F(PC.d1000f));for(let j=1;j<10;j++)s+=L(hx+j*cw/10,yz+4,hx+j*cw/10,yz+h2-4,K(PC.d1000,.8));}
+        else if(x2>hx+.5)s+=R(hx,yz,x2-hx,h2,F(PC.d100f,".5"));}
+      for(let j=1;j<10;j++)s+=L(X+j*cw,yz,X+j*cw,yz+h2,K(PC.d100,1.4));
+      s+=R(X,yz,W,h2,K(PC.ink,1.4))+Tx(lx,yz+8,"loupe",`font-size="11" font-weight="700" fill="${PC.d100}"`)+Tx(lx,yz+20,"1 case = 1/100",`font-size="11" fill="${PC.d100}"`);
+      if(fill)s+=L(x2,yz-3,x2,yz+h2+3,K(PC.num,1.6,"4 3"));
+      y=yz+h2;}
+  }
+  return `<svg viewBox="0 0 400 ${R2(y+4)}" role="img" aria-label="Tablettes pour ${n}/${d}">${s}</svg>`;
+}
+function tpTable(n,d,fill){const {q,r,dig,exact}=tabDigits(n,d),nf=exact&&dig.length===3?3:2,FC=[PC.d10,PC.d100,PC.d1000];
+  return `<div class="ttw"><table class="tt"><tr><th class="cd">c</th><th class="cd">d</th><th class="u">u</th>${[...Array(nf)].map((_,j)=>`<th style="color:${FC[j]}">${tfr(1,P10[j+1])}</th>`).join("")}</tr>`
+    +`<tr><td></td><td></td><td class="u${fill&&!r?" noc":""}">${fill?q:""}</td>${[...Array(nf)].map((_,j)=>`<td style="color:${FC[j]}">${fill&&r&&dig[j]!=null?dig[j]:""}</td>`).join("")}</tr></table>${fill&&r&&!exact?'<span class="dots">…</span>':""}</div>`;}
+function tpLines(n,d,fill,prof){const {q,r,dig,exact}=tabDigits(n,d),ln=v=>`<span class="ln">${fill?v:""}</span>`,bx=v=>`<span class="bx">${fill?v:""}</span>`;
+  let h=`<p class="al">${tfr(n,d)} = ${ln(!r?String(q):exact?fdec(n,d):`${q},${dig.join("")}…`)}</p>`;
+  if(fill&&r&&!exact)h+=`<p class="al small2">Ça ne tombe jamais pile.</p>`;
+  if(!prof)return h;
+  if(!r)return h+`<p class="al"><span class="pf">Comme le prof :</span> ${n} ÷ ${d} = ${bx(q)}</p>`;
+  if(!exact)return q?h+`<p class="al"><span class="pf">Comme le prof :</span> ${tfr(n,d)} = ${bx(q)} + ${tfr(bx(r),d)}</p>`:h;
+  const g=gcd(n,d),b=d/g,P=toPow10(b).P;if(P===d)return h;
+  return h+`<p class="al"><span class="pf">Comme le prof :</span> ${tfr(n,d)} = ${tfr(bx(n/g*(P/b)),P)}</p>`;}
+const TP_CSS=`.tsheet{font-family:Lexend,system-ui,sans-serif;color:#172033;font-size:11.5pt;line-height:1.35;background:#fff}
+.tsheet h1,.tsheet h2{font-family:"Bricolage Grotesque",Lexend,system-ui,sans-serif;margin:0 0 1mm}.tsheet h1{font-size:18pt}.tsheet h2{font-size:15pt;margin-bottom:2mm}
+.tsheet .sub{margin:0 0 2mm;color:#3d475e}.tsheet .who{display:flex;gap:14mm;margin:0 0 3mm}
+.tsheet .rap{border:1.5px solid #c9d2e0;border-radius:3mm;padding:2mm 4mm;margin:0 0 1mm;font-size:10.5pt}.tsheet .rap ol{margin:1mm 0 0;padding-left:5mm}.tsheet .rap li{margin:0 0 .6mm}.tsheet .rap p{margin:1mm 0 0}
+.tsheet .ex{display:grid;grid-template-columns:minmax(0,1fr) 66mm;gap:5mm;align-items:start;border-top:1px solid #dfe5ee;padding:3mm 0;break-inside:avoid;page-break-inside:avoid}
+.tsheet .exh{margin:0 0 1.5mm;font-size:12pt}.tsheet svg{display:block;width:100%;height:auto}
+.tsheet .ttw{display:flex;align-items:flex-end;gap:1mm;margin:0 0 2.5mm}.tsheet .dots{font-size:16pt;font-weight:800}
+.tsheet .tt{border-collapse:collapse}.tsheet .tt th,.tsheet .tt td{border:1.2px solid #3d475e;text-align:center;width:10mm;padding:0}
+.tsheet .tt th{font-size:10pt;height:9mm;font-weight:700}.tsheet .tt td{height:11mm;font-size:16pt;font-weight:800}
+.tsheet .tt .cd{color:#8A94AB;font-weight:600}.tsheet .tt .u{border-right:2.6px solid #172033;position:relative}
+.tsheet .tt td.u::after{content:",";position:absolute;right:-.19em;bottom:.3em;font-size:25pt;font-weight:800;color:#172033;line-height:.6;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}.tsheet .tt td.u.noc::after{content:none}
+.tsheet .tf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-weight:700;margin:0 .12em}
+.tsheet .tf>b{display:block;padding:0 .12em;color:#1769BF}.tsheet .tf>b:first-child{color:#C94A0A;border-bottom:1.5px solid #172033}
+.tsheet th .tf>b,.tsheet th .tf>b:first-child{color:inherit;border-color:currentColor;font-size:8.5pt}.tsheet .tf.col>b,.tsheet .tf.col>b:first-child{color:inherit;border-color:currentColor}.tsheet .nw{white-space:nowrap}
+.tsheet .al{margin:0 0 2.5mm;font-size:12pt}.tsheet .pf{font-size:10pt;color:#3d475e}.tsheet .small2{font-size:10pt;color:#3d475e}
+.tsheet .ln{display:inline-block;min-width:24mm;border-bottom:1.5px dotted #333;min-height:1.3em;vertical-align:bottom;text-align:center;font-weight:800}
+.tsheet .bx{display:inline-block;min-width:9mm;height:7mm;border:1.3px dashed #555;border-radius:1mm;vertical-align:middle;text-align:center;line-height:7mm;font-weight:800;padding:0 1mm}
+.tsheet .corr{break-before:page;page-break-before:always}.tsheet .corr .ln,.tsheet .corr .bx{color:#2445B5}
+.tsheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
+function tpSheet(L){const aid=!!SET.tabAid,prof=!!SET.tabProf,TD=L.map(([n,d])=>tabDigits(n,d)),th=TD.some(x=>x.exact&&x.dig.length===3),np=TD.findIndex(x=>!x.exact),npq=TD.findIndex(x=>!x.exact&&x.q>0);
+  const blk=([n,d],i,fill)=>`<div class="ex"><div class="fig"><p class="exh"><b>${i+1}.</b> ${fill?"":"Colorie "}${tfr(n,d)}</p>${tpFig(n,d,fill,aid||fill)}</div><div class="ans">${tpTable(n,d,fill)}${tpLines(n,d,fill,prof)}</div></div>`;
+  const rap=`<div class="rap"><b>La méthode</b><ol><li>Colorie la fraction dans les tablettes.</li><li>Les <b>tablettes pleines</b> → colonne <b>u</b>. Aucune ? Écris <b>0</b>.</li>`
+    +(aid?`<li>Trace un trait du bout du coloriage jusqu'à la <b style="color:${PC.d10}">règle</b>. Colorie la règle jusqu'au trait : les cases pleines → <span class="nw">colonne ${tfr(1,10,PC.d10)}.</span></li><li>La case qui dépasse, regarde-la à la <b style="color:${PC.d100}">loupe</b> (10 petites cases) : les petites cases pleines → <span class="nw">colonne ${tfr(1,100,PC.d100)}.</span></li>`
+      +(th?`<li>Encore un bout ? Recoupe la petite case en 10 : → <span class="nw">colonne ${tfr(1,1000,PC.d1000)}.</span></li>`:"")
+      :`<li>Le morceau qui reste : combien de dixièmes ? Puis combien de centièmes ?${th?" Puis de millièmes ?":""}</li>`)
+    +(np>=0?`<li>Ça ne tombe jamais pile ? Écris « … » : les chiffres continuent sans fin.</li>`:"")
+    +`<li>Lis le tableau : la virgule est juste après les unités.</li></ol>${prof?`<p><b>Comme le prof :</b> le bas doit devenir 10, 100 ou 1000. Tables utiles : 5 × 2 = 10 · 25 × 4 = 100 · 125 × 8 = 1000.${npq>=0?(([n,d],D)=>` Jamais pile : les tablettes pleines + le morceau, <span class="nw">${tfr(n,d)} = ${D.q} + ${tfr(D.r,d)}.</span>`)(L[npq],TD[npq]):""}</p>`:""}</div>`;
+  return `<div class="tsheet"><style>${TP_CSS}</style><h1>Des tablettes au tableau</h1><p class="sub">Fractions et écritures décimales · 5e</p><p class="who"><span>Prénom : ……………………</span><span>Date : ……………</span></p>${rap}`
+    +L.map((f,i)=>blk(f,i,false)).join("")+(SET.tabCorr?`<section class="corr"><h2>Corrigé (pour l'adulte)</h2>${L.map((f,i)=>blk(f,i,true)).join("")}</section>`:"")+`</div>`;}
+function tpFile(L){const fonts=[...document.querySelectorAll('link[rel="stylesheet"]')].filter(l=>/fonts\.googleapis/.test(l.href)).map(l=>`<link rel="stylesheet" href="${esc(l.href)}">`).join("");
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Des tablettes au tableau — feuille</title>${fonts}<style>body{margin:0;background:#fff}.page{max-width:780px;margin:0 auto;padding:22px}.bar{display:flex;gap:12px;align-items:center;margin-bottom:18px;font-family:system-ui,sans-serif}.bar button{font:inherit;font-weight:600;padding:10px 18px;border-radius:12px;border:0;background:#2445B5;color:#fff;cursor:pointer}@page{size:A4;margin:12mm}@media print{.bar{display:none}.page{padding:0;max-width:none}}</style></head><body><div class="page"><div class="bar"><button onclick="window.print()">Imprimer</button>${SET.tabCorr?"<span>Le corrigé est à la fin.</span>":""}</div>${tpSheet(L)}</div></body></html>`;}
+function tpSync(){const i=$("#tp-list");if(!i)return;i.value=SET.tabSheet;document.querySelectorAll("#tprint [data-tp]").forEach(c=>{c.checked=!!SET[c.dataset.tp];});}
+function setupTabPrint(){
+  const fx=$("#fx-tableau");if(!fx||$("#tprint"))return;
+  const ck=(k,t)=>`<label class="chk"><input type="checkbox" data-tp="${k}"${SET[k]?" checked":""}> ${t}</label>`;
+  fx.insertAdjacentHTML("afterend",`<details class="card tprint teacher" id="tprint"><summary>Feuille à imprimer : tablettes à colorier + tableau</summary><div class="tp-in">
+    <p class="small">Sur papier, comme la feuille du cahier : l'élève colorie, puis remplit le tableau <span class="nw">c | d | u , dixièmes, centièmes</span>.</p>
+    <label class="tp-lab" for="tp-list">Les fractions de la feuille (10 au plus)</label>
+    <div class="row"><input id="tp-list" class="ansin sm" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" value="${esc(SET.tabSheet)}"><button class="btn sm ghost" type="button" id="tp-def">Ceux du cahier</button></div>
+    <div class="tp-opts">${ck("tabAid","La règle et la loupe sous les tablettes (aide)")}${ck("tabProf","La ligne « comme le prof » (×, ÷)")}${ck("tabCorr","Le corrigé, à la fin (pour l'adulte)")}</div>
+    <p class="small free-msg" id="tp-msg" role="status"></p>
+    <div class="row"><button class="btn primary" type="button" id="tp-print">Imprimer la feuille</button><button class="btn" type="button" id="tp-save">Enregistrer la feuille</button></div></div></details>`);
+  document.body.insertAdjacentHTML("beforeend",'<div id="tab-print" aria-hidden="true"></div>');
+  const msg=(t,c)=>{const p=$("#tp-msg");p.textContent=t||"";p.className="small free-msg"+(c?" "+c:"");};
+  const get=()=>{const r=tpParse($("#tp-list").value);if(typeof r==="string"){msg(r,"bad");return null;}msg(`${r.length} exercice${r.length>1?"s":""}${SET.tabCorr?", puis le corrigé":""}.`,"ok");return r;};
+  $("#tp-list").addEventListener("input",()=>{SET.tabSheet=$("#tp-list").value.slice(0,200);setSave();msg("");});
+  $("#tp-def").addEventListener("click",()=>{$("#tp-list").value=TP_DEF;SET.tabSheet=TP_DEF;setSave(true);get();});
+  $("#tprint").addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.tp;if(!k)return;SET[k]=e.target.checked;setSave(true);});
+  $("#tp-print").addEventListener("click",()=>{const L=get();if(!L)return;$("#tab-print").innerHTML=tpSheet(L);document.body.classList.add("print-tab");
+    try{window.print();}catch(e){msg("L'impression ne s'ouvre pas ici : utilise « Enregistrer la feuille ».","bad");}});
+  $("#tp-save").addEventListener("click",()=>{const L=get();if(!L)return;try{saveFile("feuille-tablettes-fractions.html",tpFile(L),"text/html");msg("Feuille enregistrée : ouvre-la, puis « Imprimer ».","ok");}catch(e){msg("L'enregistrement n'a pas marché.","bad");}});
+  const off=()=>document.body.classList.remove("print-tab");
+  addEventListener("afterprint",off);addEventListener("hashchange",off);
+}
 
 /* ======================================================= 6. LA DROITE GRADUÉE ET LE ZOOM */
 const DX0=26,DX1=374,DY=116;
@@ -1594,7 +1714,7 @@ function mini(k){
 
 /* ======================================================= RÉGLAGES DE L'ADULTE (sur l'appareil) */
 const SET_KEY="fractions-reglages-v1";
-const SET0={exam:12,train:6,level:"auto",hints:true,kt:null,calc:"",calcExam:false,calcSheet:false};
+const SET0={exam:12,train:6,level:"auto",hints:true,kt:null,calc:"",calcExam:false,calcSheet:false,tabSheet:TP_DEF,tabAid:true,tabProf:true,tabCorr:true};
 /* Liste « par cœur » : 4 à 12 fractions, chacune avec une écriture décimale exacte */
 function ktProblem(list){
   if(!Array.isArray(list))return "Liste vide.";
@@ -1609,7 +1729,8 @@ function ktProblem(list){
 function cleanSet(v){const o=clone(SET0);if(!v||typeof v!=="object")return o;
   o.exam=clamp(int(v.exam,12),4,40);o.train=clamp(int(v.train,6),3,20);o.level=["auto","facile","difficile"].includes(v.level)?v.level:"auto";o.hints=v.hints!==false;
   if(Array.isArray(v.kt)){const k=v.kt.map(f=>Array.isArray(f)?[int(f[0],0),int(f[1],0)]:null);if(!ktProblem(k))o.kt=k;}
-  o.calc=String(v.calc||"").slice(0,6000);o.calcExam=!!v.calcExam;o.calcSheet=!!v.calcSheet;return o;}
+  o.calc=String(v.calc||"").slice(0,6000);o.calcExam=!!v.calcExam;o.calcSheet=!!v.calcSheet;
+  if(typeof v.tabSheet==="string")o.tabSheet=v.tabSheet.slice(0,200);o.tabAid=v.tabAid!==false;o.tabProf=v.tabProf!==false;o.tabCorr=v.tabCorr!==false;return o;}
 let SET=clone(SET0);
 try{SET=cleanSet(JSON.parse(localStorage.getItem(SET_KEY)||"null"));}catch(e){}
 let setT=null;
@@ -2739,9 +2860,10 @@ function importText(txt){
     inc.ex.forEach(x=>{if(!ms.ex.includes(x)){ms.ex.push(x);n++;}});ms.ex=ms.ex.slice(-30);}
   if(data&&data.reglages&&typeof data.reglages==="object"){const v=cleanSet(data.reglages),mine=calcLines(),add=calcLinesOf(v.calc).filter(x=>!mine.includes(x));
     Object.assign(SET,{exam:v.exam,train:v.train,level:v.level,hints:v.hints,calcExam:v.calcExam||SET.calcExam,calcSheet:v.calcSheet||SET.calcSheet});
+    ["tabSheet","tabAid","tabProf","tabCorr"].forEach(k=>{if(k in data.reglages)SET[k]=v[k];});/* une vieille sauvegarde ne remet pas la feuille à zéro */
     if(v.kt){SET.kt=v.kt;KT=v.kt;}
     if(add.length){SET.calc=((SET.calc.trim()?SET.calc.replace(/\s+$/,"")+"\n":"")+add.join("\n")).slice(0,6000);n+=add.length;}
-    setSave(true);ktOpen.clear();renderKT();newPairs();renderFlash();PL.on=false;PL.res=[];renderPlace();renderMemo();}
+    setSave(true);tpSync();ktOpen.clear();renderKT();newPairs();renderFlash();PL.on=false;PL.res=[];renderPlace();renderMemo();}
   if(data&&data.eleves){const v=cleanPrep(data.eleves);Object.values(v.profiles).forEach(p=>{if(!PREP.profiles[p.id]){PREP.profiles[p.id]=p;n++;}});if(!PREP.cur)PREP.cur=v.cur;prepSave();}
   save();FIGS.forEach(id=>{renderMine(id);renderFree(id);if(!(LS.mod===id&&LS.edit))renderPS(id);});if(current==="prep"&&!PS)renderPrep();
   dmsg(n?`Importé : ${n} élément${n>1?"s":""} ajouté${n>1?"s":""}.`:"Rien de nouveau à importer.");$("#data-extra").innerHTML="";
@@ -2763,6 +2885,7 @@ $("#data-card").addEventListener("click",async e=>{
 /* ======================================================= DÉMARRAGE */
 buildPages();
 FIGS.forEach(id=>{const m=ALL[id];setupMod(m);bindPS(id);bindMine(id);bindFree(id);});
+setupTabPrint();
 FIGS.forEach(id=>{renderMine(id);renderPS(id);renderFree(id);});
 bindPrep();
 $("#somm").innerHTML=`<div class="card prep-banner">${mini("prep")}<div><b>Préparer le contrôle</b><p class="small">L'appli teste l'élève, choisit les exercices, puis propose un contrôle blanc noté. Tu peux aussi y recopier les calculs du prof.</p></div><a class="btn primary" href="#prep">Commencer</a></div>`
@@ -2772,7 +2895,7 @@ $("#meth").innerHTML=METH.map(([see,doit,ex,h])=>`<article><span class="see">${f
 $("#prog").innerHTML=PROG.map(([t,h],i)=>`<li><span class="n">${i+1}</span><span>${fmtText(t)} <a href="#${h}">${TABN[h]}</a></span></li>`).join("");
 $("#lex").innerHTML=LEX.map(([k,h,t,d])=>`<a class="lex" href="#${h}">${mini(k)}<div><b>${t}</b><p>${fmtText(d)}</p></div></a>`).join("");
 renderMemo();
-$("#memo-print").addEventListener("click",()=>{try{window.print();}catch(e){}});
+$("#memo-print").addEventListener("click",()=>{document.body.classList.remove("print-tab");try{window.print();}catch(e){}});
 if(location.protocol==="file:"||/^(blob|data):/.test(location.protocol))$("#memo-pdf").hidden=true;
 /* Par cœur */
 renderKT();newPairs();renderFlash();renderPlace();
@@ -2872,7 +2995,7 @@ Object.values(ALL).forEach(m=>{if(m.id!==current)m.render();});
 /* Aide : au plus 3 bulles qui montrent les vrais boutons */
 const HELP={
   sommaire:[["#tabs","Les notions, dans l'ordre. Cette barre reste toujours en haut."],["#somm .prep-banner","Avant un contrôle : l'appli teste l'élève et choisit les exercices."],["#somm .tiles .lex","Touche une carte pour ouvrir la notion."]],
-  tableau:[["#m-tableau .stage","L'élève colorie la fraction, comme sur sa feuille. Puis « Étape suivante » : les tablettes pleines → les unités, le morceau → les dixièmes, le bout qui dépasse → les centièmes."],["#tl-tableau","Les exemples de la feuille du cahier. Ou « En haut », « En bas » pour une autre fraction."],["#m-tableau .ask","Pour l'adulte : les erreurs fréquentes et les questions à poser."]],
+  tableau:[["#m-tableau .stage","L'élève colorie la fraction, comme sur sa feuille. Puis « Étape suivante » : les tablettes pleines → les unités, le morceau → les dixièmes, le bout qui dépasse → les centièmes."],["#tl-tableau","Les exemples de la feuille du cahier. Ou « En haut », « En bas » pour une autre fraction."],["#tprint","Feuille à imprimer : les tablettes à colorier et le tableau à remplir, sur papier. Tu choisis les fractions, le corrigé est à la fin."]],
   flash:[["#kt","Le tableau à connaître. « Cacher les décimaux » : l'élève devine, puis touche le « ? »."],["#pairs","Le jeu des paires : retourner une fraction et son nombre décimal."],["#place-box","Place-la : l'élève estime où se trouve le nombre sur la droite. 3 étoiles s'il tombe pile."]],
   lexique:[["#meth","Face à un exercice : ce que tu vois, et le réflexe à avoir."],["#prog","Le programme de 5e, avec un lien vers chaque notion."]],
   memo:[[".memo-actions","Pour télécharger ou imprimer la fiche."],["#memo","Tout le chapitre sur 2 pages A4."]]

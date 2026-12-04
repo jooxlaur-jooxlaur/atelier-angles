@@ -380,6 +380,42 @@ const tr=await p.evaluate(()=>{const it=window.__fractions.MK.f2d(13,4);const t=
 if(!/tablettes au tableau/.test(tr))bad('13/4 = 3,1 : pas de message « Des tablettes au tableau »');
 const t=await p.locator('#m-tableau').innerText();if(/undefined|NaN|\[object/.test(t))bad('tablettes au tableau : undefined/NaN');
 console.log('Des tablettes au tableau :',tb.length?'erreurs':'OK');
+// feuille à imprimer : liste paramétrable, impression, enregistrement, réglages gardés
+await p.evaluate(()=>{window.print=()=>{window.__printed=(window.__printed||0)+1;};scrollTo(0,0);});
+await p.click('#tprint summary');await p.waitForTimeout(80);
+for(const ko of ['3/0','0,5','3/5, 50/4','1/2, 1/3, 1/4, 1/5, 1/6, 1/7, 1/8, 1/9, 1/10, 1/11, 1/12']){await p.fill('#tp-list',ko);await p.click('#tp-print');
+  if(!(await p.locator('#tp-msg.bad').count()))bad(`feuille : « ${ko} » accepté`);}
+await p.fill('#tp-list','3/5, 13/4, 7/3, 1/8, 14/7');await p.click('#tp-print');await p.waitForTimeout(80);
+const pr=await p.evaluate(()=>({n:document.querySelectorAll('#tab-print .ex').length,c:document.querySelectorAll('#tab-print .corr .ex').length,cls:document.body.classList.contains('print-tab'),pr:window.__printed||0,t:document.querySelector('#tab-print').innerText,mil:[...document.querySelectorAll('#tab-print .corr .tt')][3].innerText.replace(/\s+/g,''),rap:document.querySelector('#tab-print .rap').innerText}));
+if(!/Encore un bout/.test(pr.rap)||!/jamais pile/i.test(pr.rap))bad('feuille : la méthode ne parle ni des millièmes (1/8) ni de « jamais pile » (7/3)');
+if(pr.n!==10||pr.c!==5)bad(`feuille : ${pr.n} blocs (${pr.c} au corrigé) au lieu de 10 (5)`);
+if(!pr.cls||!pr.pr)bad('feuille : l\'impression ne part pas');
+if(/undefined|NaN|\[object/.test(pr.t))bad('feuille : undefined/NaN');
+if(!/325/.test(pr.t)||!/2,333/.test(pr.t)||!/0,125/.test(pr.t))bad('feuille : corrigé incomplet (325/100, 2,333…, 0,125)');
+if(!/125/.test(pr.mil))bad('feuille : 1/8 sans colonne des millièmes → '+pr.mil);
+if(await p.locator('#tab-print').isVisible())bad('feuille : visible à l\'écran');
+await p.evaluate(()=>dispatchEvent(new Event('afterprint')));
+if(await p.evaluate(()=>document.body.classList.contains('print-tab')))bad('feuille : la page reste en mode impression');
+await p.uncheck('#tprint [data-tp="tabCorr"]');await p.uncheck('#tprint [data-tp="tabAid"]');await p.click('#tp-print');await p.waitForTimeout(60);
+const pr2=await p.evaluate(()=>({n:document.querySelectorAll('#tab-print .ex').length,r:document.querySelectorAll('#tab-print svg text').length}));
+if(pr2.n!==5)bad(`feuille sans corrigé : ${pr2.n} blocs au lieu de 5`);if(pr2.r!==0)bad('feuille sans aide : la règle est encore là');
+const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#tp-save')]);
+const fp=await dl.path();const ft=require('fs').readFileSync(fp,'utf8');
+if(!/Des tablettes au tableau/.test(ft)||!/window\.print/.test(ft)||/Corrigé/.test(ft))bad('feuille enregistrée : contenu inattendu');
+await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>location.hash='#tableau');await p.waitForTimeout(150);
+const kept=await p.evaluate(()=>({v:document.querySelector('#tp-list').value,c:document.querySelector('#tprint [data-tp="tabCorr"]').checked,e:JSON.parse(localStorage.getItem('fractions-reglages-v1')||'{}')}));
+if(kept.e.tabSheet!=='3/5, 13/4, 7/3, 1/8, 14/7')bad('feuille : liste absente des réglages sauvegardés');
+if(kept.v!=='3/5, 13/4, 7/3, 1/8, 14/7'||kept.c)bad('feuille : réglages pas gardés après rechargement');
+// une vieille sauvegarde (sans les réglages de la feuille) ne remet pas la feuille à zéro
+await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(100);
+await p.click('[data-dact="import"]');await p.fill('#imp-ta',JSON.stringify({app:'atelier-fractions',version:2,reglages:{exam:12}}));await p.click('[data-dact="doimport"]');await p.waitForTimeout(300);
+const old=await p.evaluate(()=>window.__fractions.set());
+if(old.tabSheet!=='3/5, 13/4, 7/3, 1/8, 14/7'||old.tabCorr)bad('import d\'une vieille sauvegarde : la feuille est remise à zéro');
+await p.evaluate(()=>location.hash='#tableau');await p.waitForTimeout(150);
+if(await p.inputValue('#tp-list')!=='3/5, 13/4, 7/3, 1/8, 14/7')bad('import : la liste de la feuille a changé à l\'écran');
+await p.evaluate(()=>{document.querySelector('#tprint [data-tp="tabCorr"]').click();document.querySelector('#tprint [data-tp="tabAid"]').click();document.querySelector('#tp-def').click();});
+console.log('Feuille à imprimer : fait');
+
 }
 
 errs.forEach(e=>bad('erreur JS : '+e));
