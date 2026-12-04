@@ -17,6 +17,8 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 - Tout doit rester épuré et clair, pour l'adulte comme pour l'élève : un écran = une action principale.
 - Notation du cours : (d), (d'), (∆) ; la bissectrice est une droite.
 - Aucune donnée d'élève ne quitte l'appareil (prénom ou initiales seulement, en local).
+- Nommer un angle : un point posé sur le même côté donne le même angle (^CBA^ = ^CBH^). « Lire un angle » liste tous les noms (`allNames` / `otherNames`) ; `GENS.nommer` a la variante « Quel autre nom lui va aussi ? » (pièges : point de l'autre côté du sommet, angle nul ou plat, sommet pas au milieu).
+- Mesurer : estimer d'abord (repères 45°, 90°, 135°, 180°) ; `GENS.mesurer` a la variante « à vue d'œil » (choix). Le PDF de la fiche mémo doit rester à 2 pages (vérifier avec `pdfinfo fiche-memo-angles.pdf`).
 
 # Atelier des fractions (5e) — appli séparée
 
@@ -29,7 +31,9 @@ Fractions simples et écriture décimale (automatismes du cahier : [1/2] = [5/10
 - Les deux applis partagent le même site : chaque service worker ne vide que ses propres caches (`angles-…`, `fractions-…`), et celui des angles ignore `/fractions/`. Les clés de stockage local sont séparées (`angles-…` / `fr-…`, `fractions-…`).
 - Code couleur fixe : haut (numérateur) orange, bas (dénominateur) bleu, × et ÷ violet, dixièmes rose, centièmes vert, millièmes sarcelle, dix-millièmes ocre (`--d10000`).
 - Tout est paramétrable par l'adulte, sans toucher au code :
-  - « Les calculs du prof » (Préparer le contrôle) : un calcul par ligne, `?` là où l'élève répond (`1/2 = ?/10`, `5/2 = ? + ?/2`, `3/4 de 20`, `comparer 3/4 et 5/8`, question libre `… | réponse`). Lu par `parseCalc` ; ajouter un format = l'ajouter là, dans `CALC_EX` et dans `tests/check.js`.
+  - « Les calculs du prof » (Préparer le contrôle) : un calcul par ligne, `?` là où l'élève répond (`1/2 = ?/10`, `5/2 = ? + ?/2`, `3/4 de 20`, `comparer 3/4 et 5/8`, question libre `… | réponse`). Lu par `parseCalc` ; ajouter un format = l'ajouter là, dans `CALC_EX` et dans `tests/check.js` (section 20).
+    - Formats du cahier de 6e : comparer avec `<`, `=`, `>` (`18/3 ? 1`, `8,74 ? 847/100`, `MK.cmpN`) ; encadrer (`? < 59/4 < ?`, `encadrer 7,382 au dixieme`, type de réponse `enc` : deux cases autour du nombre, `MK.encadrer`) ; sommes et différences de 2 à 6 termes avec parenthèses (`3/7 - 1/7 = ?`, `3 + 5/10 + 2/100 = ?/100`, `MK.somme`, jamais de résultat négatif) ; multiplications (`6 × 5/6 = ?`, `5 × ?/5 = 3`, `5 × ? = 3`, `MK.fois` / `MK.foisQ`, compétence `quotient`) ; pourcentages (`75 % de 40`, `MK.pct`) ; rang d'un chiffre (`7 dans 47,125`, `chiffre des dixiemes de 47,125`, `MK.chiffre`, noms `PLACE_PL` / `PLACE_SG`) ; zéros inutiles (`sans zéros 017,200`, `MK.zeros`) ; droite sans unité (`sans unité 3/4`, `MK.droite(…,{lab:1})` : seuls les entiers sont écrits) ; `lire` accepte aussi `grille` / `rectangle`.
+    - Les messages d'erreur sont du texte simple (`plainT`), échappés à l'affichage.
   - Saisie libre dans chaque notion (« Ta fraction ») + « Garder comme exemple » : `FREEDEF`, exemples dans `STORE[id].ex`. Une fraction se lit avec `getF` / `getFs` (5 chiffres en haut et en bas, pour 1/10000) ; un nombre trop long a son message (`decLong` : « 4 chiffres au plus après la virgule » / « Nombre trop grand : 4 chiffres au plus avant la virgule »).
   - Réglages des exercices (longueur du contrôle blanc et de l'entraînement, niveau, indices) et liste « par cœur » modifiable : clé `fractions-reglages-v1`, exportée/importée avec la sauvegarde.
   - Envoyer les calculs par un lien (`…#calculs=` + base64url) : seulement les calculs, jamais de donnée d'élève.
@@ -55,7 +59,11 @@ Fractions simples et écriture décimale (automatismes du cahier : [1/2] = [5/10
   - Couper et prendre : après « Couper en », encart « Qu'est-ce qui a changé ? » (barres Avant / Maintenant, `partsChange`), l'« avant » = point de départ de la suite de clics.
   - Fractions égales : jusqu'à 3 unités (3/2 = 12/8, tablettes côte à côte, `units` / `unitX`), bas jusqu'à 24.
   - Fraction d'une quantité : le tas en haut, distribution tour par tour (`share`, `m.deal`) ; aussi dans le pas à pas (`onStep`). Sans part prise, pas de « 0/4 de 20 = 0 ». Saisie : « 3/4 de 20 », « 3/4 × 20 » ou « 3/4 20 » (il faut « de », « × » ou un espace : « 1/100 » n'est pas « 1/10 de 0 »).
-  - Additionner : trois lignes séparées, le recoupage écrit sous la tablette.
+  - Additionner : trois lignes séparées, le recoupage écrit sous la tablette. Compétence « Additionner, soustraire des fractions » : aussi des soustractions et le petit problème « il reste quelle fraction ? » (`MK.reste`, histoires `PB_RESTE` sans prénom, piège « ce qui est mangé »).
+  - Couper et prendre : forme « grille » (`gridRC(d)` : 12 = 3 × 4), on touche les parts où on veut ; pas de « parts pas égales » sur la grille.
+  - Comparer : jusqu'à 2 tablettes par fraction (7/12 et 9/8), repère « 1 » ; si l'une est plus petite que 1 et l'autre plus grande, on explique d'abord « Compare à 1 » (`cmpWhy`, pas à pas, questions générées).
+  - Fraction d'une quantité : aussi les pourcentages (`MK.pct`) et « Lequel est le plus grand : 3/4 de 8 ou 1/2 de 20 ? » (`MK.plusGrand` : la plus grande fraction ne suffit pas).
+  - « La fraction et la multiplication » (`quotient`, sans notion à dessin) : 5 × [3/5] = 3, 5 × ? = 3, n × a/b.
 - Par cœur :
   - Flash : une erreur s'explique sur place (`flashWhy` : piège reconnu ou valeur du choix, barres `barsSVG`, chemin 3/4 = 75/100 = 0,75, lien vers la méthode), « Refaire mes erreurs » en fin de série, erreurs gardées par élève (`p.fl`) et reposées en premier.
   - Paires : cartes cachées → « Elles valent la même chose ? Oui / Non » avant de vérifier, avec explication ; ou cartes visibles (on associe en touchant).

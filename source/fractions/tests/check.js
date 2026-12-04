@@ -40,7 +40,8 @@ const gen=await p.evaluate(()=>{const F=window.__fractions,r=[],seen={};
     if(it.type==="num"&&!(typeof it.ans==="number"&&isFinite(it.ans))){r.push(`${c.id} : réponse num invalide ${it.ans}`);break;}
     if(it.type==="frac"&&!(Array.isArray(it.ans)&&it.ans[1]>0&&Number.isInteger(it.ans[0])&&Number.isInteger(it.ans[1]))){r.push(`${c.id} : réponse frac invalide`);break;}
     if(it.type==="mix"&&!(Array.isArray(it.ans)&&Number.isInteger(it.ans[0])&&Number.isInteger(it.ans[1])&&it.ans[1]>=0&&it.ans[1]<it.d&&it.d>1)){r.push(`${c.id} : réponse mix invalide ${txt.slice(0,200)}`);break;}
-    if(!["num","frac","choice","mix"].includes(it.type)){r.push(`${c.id} : type inconnu ${it.type}`);break;}
+    if(!["num","frac","choice","mix","enc"].includes(it.type)){r.push(`${c.id} : type inconnu ${it.type}`);break;}
+    if(it.type==="enc"&&!(Array.isArray(it.ans)&&it.ans[0]<it.v&&it.v<it.ans[1]&&Math.abs(it.ans[1]-it.ans[0]-it.step)<1e-9)){r.push(`${c.id} : encadrement faux ${txt.slice(0,200)}`);break;}
     if(it.type==="choice"){if(!(it.ans>=0&&it.ans<it.choices.length)){r.push(`${c.id} : bonne réponse absente des choix (${txt.slice(0,200)})`);break;}
       const s=it.choices.map(String);if(new Set(s).size!==s.length){r.push(`${c.id} : choix en double ${s.join(" | ")}`);break;}}
     seen[c.id]=(seen[c.id]||new Set()).add(JSON.stringify([it.q,it.fig||"",it.ans]));}});
@@ -92,7 +93,7 @@ async function answerAll(kind){
     if(!cur)break;const it=cur.it;
     const qtxt=await p.locator('#prep').innerText();if(/undefined|NaN|\[object/.test(qtxt))bad(`${kind} ${cur.cid} : undefined/NaN`);
     if(it.type==='num'){await p.fill('#prep-ans',String(it.ans).replace('.',','));await p.click('#prep [data-px="ok"]');}
-    else if(it.type==='frac'||it.type==='mix'){await p.fill('#prep-ans',String(it.ans[0]));await p.fill('#prep-ans2',String(it.ans[1]));await p.click('#prep [data-px="ok"]');}
+    else if(it.type==='frac'||it.type==='mix'||it.type==='enc'){await p.fill('#prep-ans',String(it.ans[0]).replace('.',','));await p.fill('#prep-ans2',String(it.ans[1]).replace('.',','));await p.click('#prep [data-px="ok"]');}
     else await p.click(`#prep [data-ch="${it.ans}"]`);
     await p.waitForTimeout(40);
     const fb=await p.evaluate(()=>document.querySelector('#prep .res.bad')?document.querySelector('#prep .res.bad').innerText:'');
@@ -116,8 +117,8 @@ await p.click('#prep [data-pp="train"]');
 for(let g=0;g<3;g++){const h=p.locator('#prep [data-px="hint"]');if(await h.count())await h.click();
   const c=await p.evaluate(()=>window.__fractions.cur());if(!c)break;
   if(c.it.type==='choice')await p.click(`#prep [data-ch="${(c.it.ans+1)%c.it.choices.length}"]`);
-  else{await p.fill('#prep-ans','999');if(c.it.type==='frac'||c.it.type==='mix')await p.fill('#prep-ans2','1');await p.click('#prep [data-px="ok"]');
-    await p.fill('#prep-ans','998').catch(()=>{});if(c.it.type==='frac'||c.it.type==='mix')await p.fill('#prep-ans2','1').catch(()=>{});await p.click('#prep [data-px="ok"]').catch(()=>{});}
+  else{await p.fill('#prep-ans','999');if(['frac','mix','enc'].includes(c.it.type))await p.fill('#prep-ans2','1');await p.click('#prep [data-px="ok"]');
+    await p.fill('#prep-ans','998').catch(()=>{});if(['frac','mix','enc'].includes(c.it.type))await p.fill('#prep-ans2','1').catch(()=>{});await p.click('#prep [data-px="ok"]').catch(()=>{});}
   const s=p.locator('#prep [data-px="sol"]');if(await s.count())await s.click();
   const nx=p.locator('#prep [data-px="next"]');if(await nx.count())await nx.click();}
 await p.click('#prep [data-px="quit"]').catch(()=>{});
@@ -192,7 +193,7 @@ await p.click('#prep [data-pp="exam"]');
 first=await p.locator('#prep').innerText();if(!/sur 8/.test(first))bad('contrôle blanc réglé : pas 8 questions → '+first.slice(0,120));
 const seen=new Set();
 for(let g=0;g<20;g++){const c=await p.evaluate(()=>window.__fractions.cur());if(!c)break;seen.add(c.cid);
-  const it=c.it;if(it.type==='num')await p.fill('#prep-ans',String(it.ans).replace('.',','));else if(it.type==='frac'||it.type==='mix'){await p.fill('#prep-ans',''+it.ans[0]);await p.fill('#prep-ans2',''+it.ans[1]);}
+  const it=c.it;if(it.type==='num')await p.fill('#prep-ans',String(it.ans).replace('.',','));else if(it.type==='frac'||it.type==='mix'||it.type==='enc'){await p.fill('#prep-ans',String(it.ans[0]).replace('.',','));await p.fill('#prep-ans2',String(it.ans[1]).replace('.',','));}
   if(it.type==='choice')await p.click(`#prep [data-ch="${it.ans}"]`);else await p.click('#prep [data-px="ok"]');
   const nx=p.locator('#prep [data-px="next"]');if(await nx.count())await nx.click();}
 if(![...seen].some(c=>/libre|f2d|dixcent|decomp|eq/.test(c))||!(await p.locator('#prep').innerText()).match(/20\s*sur\s*20|20\s*\/\s*20/))bad('contrôle blanc avec les calculs du prof : pas 20/20 ou calculs absents');
@@ -287,7 +288,7 @@ for(let g=0;g<30;g++){const c=await p.evaluate(()=>{const x=window.__fractions.c
   const wrong=(g===2||g===4)&&it.type!=='choice';if(wrong)nWrong++;
   for(let t=0;t<(wrong?2:1);t++){
     if(it.type==='num')await p.fill('#prep-ans',String(wrong?it.ans+1:it.ans).replace('.',','));
-    else if(it.type==='frac'||it.type==='mix'){await p.fill('#prep-ans',String(wrong?it.ans[0]+1:it.ans[0]));await p.fill('#prep-ans2',String(it.ans[1]));}
+    else if(it.type==='frac'||it.type==='mix'||it.type==='enc'){await p.fill('#prep-ans',String(wrong?it.ans[0]+1:it.ans[0]).replace('.',','));await p.fill('#prep-ans2',String(it.ans[1]).replace('.',','));}
     if(it.type==='choice')await p.click(`#prep [data-ch="${it.ans}"]`);else await p.click('#prep [data-px="ok"]');await p.waitForTimeout(40);if(!wrong)break;}
   if(wrong&&await p.locator('#prep .vis').count())visSeen=true;
   const txt=await p.locator('#prep').innerText();if(/undefined|NaN|\[object/.test(txt))bad('séance du jour : undefined/NaN');
@@ -659,6 +660,34 @@ const rl=await p.evaluate(()=>{const F=window.__fractions,A=F.ALL,r=[],P=(id,x)=
   return r;});
 rl.forEach(bad);
 console.log('Relecture : fait');
+
+/* 20. Cahier de 6e : nouveaux formats des calculs du prof, questions générées, comparer à 1, grille, droite sans unité, petits problèmes */
+const ch6=await p.evaluate(()=>{const F=window.__fractions,A=F.ALL,r=[],t=h=>{const d=document.createElement('div');d.innerHTML=String(h);return d.textContent.replace(/\s+/g,' ').trim();};
+  const ok=(line,f)=>{const c=F.parseCalc(line);if(!c||c.err){r.push(`calcul « ${line} » refusé → ${c&&c.err}`);return;}const it=c.it,a=it.type==='choice'?t(it.choices[it.ans]):it.ans;if(!f(a,it,c))r.push(`calcul « ${line} » → ${JSON.stringify(a)} [${c.cid}/${it.type}]`);};
+  ok('18/3 ? 1',a=>a==='>');ok('8,74 ? 847/100',a=>a==='>');ok('3/4 ? 5/8',a=>a==='>');ok('1/3 ? 0,3',a=>a==='>');ok('3,2 ? 3,15',a=>a==='>');
+  ok('? < 59/4 < ?',(a,it)=>it.type==='enc'&&a[0]===14&&a[1]===15);ok('? < 45,873 < ? au centieme',a=>Math.abs(a[0]-45.87)<1e-9&&Math.abs(a[1]-45.88)<1e-9);
+  ok('3/7 - 1/7 = ?',a=>a[0]*7===a[1]*2);ok('3 + 5/10 + 2/100 = ?/100',a=>a===352);ok('1 - 1/3 - 1/6 = ?',a=>a[0]*2===a[1]);ok('(16/28 - 7/28) - 5/28 = ?',a=>a[0]*7===a[1]);
+  ok('5 × ?/5 = 3',a=>a===3);ok('5 × ? = 3',a=>a[0]*5===a[1]*3);ok('6 × 5/6 = ?',a=>a===5);ok('? × 9/85 = 9',a=>a===85);
+  ok('75 % de 40',a=>a===30);ok('36 % de 25',a=>a===9);ok('7 dans 47,125',a=>a==='unités');ok('chiffre des dixiemes de 47,125',a=>a==1);ok('sans zéros 017,200',a=>a==='17,2');ok('sans unité 3/4',(a,it)=>it.type==='frac'||it.type==='choice');
+  for(const x of ['1/4 - 1/2 = ?','? < 12/4 < ?','5 dans 5 555'])if(!F.parseCalc(x).err)r.push(`calcul « ${x} » aurait dû donner un message`);
+  if(F.CALC_EX)F.CALC_EX.forEach(x=>{const c=F.parseCalc(x);if(!c||c.err)r.push('exemple refusé : '+x);});
+  // questions générées : formats nouveaux bien présents
+  const seen={enc:0,pct:0,reste:0,plus:0,cmp1:0,lab:0,grid:0,quot:0,chif:0};
+  for(let i=0;i<1500;i++){const h=i%2===1,d=F.finalize(F.GENS.decomp(h)),q=F.finalize(F.GENS.quantite(h)),a=F.finalize(F.GENS.ajouter(h)),c=F.finalize(F.GENS.comparer(h)),x=F.finalize(F.GENS.dixcent(h)),qu=F.finalize(F.GENS.quotient(h));
+    if(d.type==='enc')seen.enc++;if(/%/.test(q.q))seen.pct++;if(/plus grand/.test(q.q))seen.plus++;if(/reste|libre|vélo/.test(a.q))seen.reste++;if(/à 1/.test(c.hints.map(t).join(' ')))seen.cmp1++;if(/chiffre/.test(x.q))seen.chif++;if(qu.cid==='quotient')seen.quot++;}
+  for(const [k,v] of Object.entries(seen))if(k!=='lab'&&k!=='grid'&&!v)r.push('question jamais générée : '+k);
+  // petits problèmes : piège « ce qui est mangé », la plus grande fraction ne suffit pas
+  const re=F.finalize(F.MK.reste(1,4,1,8,0));if(re.ans[0]*8!==re.ans[1]*5||!re.traps.some(x=>x[0]*8===x[1]*3&&/mangé/.test(x[2])))r.push('il reste : '+JSON.stringify([re.ans,re.traps]));
+  const pg=F.MK.plusGrand(3,4,8,1,2,20);if(pg.ans!==1||!/plus grande fraction/.test(pg.wrong[0]))r.push('le plus grand : '+JSON.stringify([pg.ans,pg.wrong]));
+  // comparer : jusqu'à 2 tablettes, « Compare à 1 »
+  F.applyFree('comparer','7/12 et 9/8');if(A.comparer.st.e!==8)r.push('comparer : 9/8 refusé (2 tablettes)');
+  const cro=document.getElementById('ro-comparer');if(cro&&!/Compare à 1/.test(cro.innerText))r.push('comparer 7/12 et 9/8 : « Compare à 1 » absent');
+  const csv=document.getElementById('sv-comparer');if(csv&&!/>1</.test(csv.innerHTML))r.push('comparer : repère « 1 » absent avec 2 tablettes');
+  // droite sans unité : seules les graduations entières sont écrites
+  const dr=F.MK.droite(5,4,'frac',{lab:1});if(typeof dr==='string'||!/seuls/.test(dr.q))r.push('droite sans unité : '+(dr.q||dr));
+  return r;});
+ch6.forEach(bad);
+console.log('Cahier de 6e : fait');
 
 }
 

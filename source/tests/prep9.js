@@ -29,11 +29,11 @@ const r=await p.evaluate(()=>{
     if(it.type==='multi'){if(it.fig)it.parts.forEach(pt=>analyse(c.id,pt,it.fig,it.intro+' '+pt.q,pt.type==='num'?pt.ans:null));continue;}
     if(!it.fig)continue;
     const {W,T,sv}=analyse(c.id,it,it.fig,it.q,it.type==='num'?it.ans:null);
-    if(c.id==='nommer'){checked.nom++;const good=strip(it.choices[it.ans]).textContent,[P1,V,P2]=good;const pos=l=>T.find(t=>t.t===l);const w=W[0];
+    if(c.id==='nommer'){checked.nom++;const good=strip(it.choices[it.ans]).textContent,[P1,V,P2]=good;const D=[...sv.querySelectorAll('circle.dot')].map(c=>({x:+c.getAttribute('cx'),y:+c.getAttribute('cy')}));const pos=l=>{const t=T.find(t=>t.t===l);let best=null,bd=22;D.forEach(d=>{const dd=Math.hypot(d.x-t.x,d.y-t.y);if(dd<bd){bd=dd;best=d;}});return best||t;};const w=W[0];
       const d1=dirOf(w.o,pos(P1)),d2=dirOf(w.o,pos(P2)),ok=(cd(d1-w.a1)<3&&cd(d2-w.a1-w.span)<3)||(cd(d2-w.a1)<3&&cd(d1-w.a1-w.span)<3);
       if(!ok)issues.push('nommer: angle orange ne correspond pas à '+good);}
     if(c.id==='mesurer'){checked.mes++;const rays=[...sv.querySelectorAll('line.ray')].map(l=>({x1:+l.getAttribute('x1'),y1:+l.getAttribute('y1'),x2:+l.getAttribute('x2'),y2:+l.getAttribute('y2')}));
-      const [r1,r2]=rays.slice(-2),a=dirOf({x:r1.x1,y:r1.y1},{x:r1.x2,y:r1.y2}),bb=dirOf({x:r2.x1,y:r2.y1},{x:r2.x2,y:r2.y2});let s=Math.abs(a-bb);if(s>180)s=360-s;if(Math.abs(s-it.ans)>0.6)issues.push('mesurer: rayons '+s.toFixed(1)+' vs '+it.ans);}
+      const [r1,r2]=rays.slice(-2),a=dirOf({x:r1.x1,y:r1.y1},{x:r1.x2,y:r1.y2}),bb=dirOf({x:r2.x1,y:r2.y1},{x:r2.x2,y:r2.y2});let s=Math.abs(a-bb);if(s>180)s=360-s;const want=it.type==='num'?it.ans:parseInt(strip(it.choices[it.ans]).textContent);if(Math.abs(s-want)>0.6)issues.push('mesurer: rayons '+s.toFixed(1)+' vs '+want);}
     if(c.id==='triangle'){const poly=sv.querySelector('polygon.tri').getAttribute('points').split(' ').map(s=>s.split(',').map(Number));
       const ang=i=>{const P=poly[i],Q=poly[(i+1)%3],R=poly[(i+2)%3];const v1=[Q[0]-P[0],Q[1]-P[1]],v2=[R[0]-P[0],R[1]-P[1]];return Math.acos((v1[0]*v2[0]+v1[1]*v2[1])/Math.hypot(...v1)/Math.hypot(...v2))*180/Math.PI;};
       checked.tri++;const s=ang(0)+ang(1)+ang(2);if(Math.abs(s-180)>.5)issues.push('triangle somme '+s);}

@@ -1940,6 +1940,9 @@ const lire={id:"lire",fig:"deux",mode:"explore",sel:[],target:null,pair:null,pic
   const vertices=min=>Object.keys(m.F.pts).filter(Y=>raysAt(m.F,Y).length>=min);
   const anglesAt=(Y,lo,hi)=>{const R=raysAt(m.F,Y),out=[];for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=spanOf(R[i].d,R[j].d);if(a.span>=lo&&a.span<=hi)out.push({Y,r1:R[i],r2:R[j],...a,name:[R[i].rep,Y,R[j].rep]});}return out;};
   const pick=a=>a[Math.floor(Math.random()*a.length)];
+  /* Tous les noms d'un angle (un sens) : chaque point d'un côté × chaque point de l'autre côté */
+  const allNames=(X,Y,Z)=>{const A=angleXYZ(m.F,X,Y,Z);if(!A)return[];const on=d=>Object.keys(m.F.pts).filter(P=>P!==Y&&rayOK(m.F,Y,P)&&Math.abs(sd(dirOf(m.F.pts[Y],m.F.pts[P]),d))<0.8);const out=[];for(const p of on(A.d1))for(const q of on(A.d2))if(p!==q)out.push(p+Y+q);return out;};
+  const otherNames=(X,Y,Z)=>allNames(X,Y,Z).filter(n=>n!==X+Y+Z&&n!==Z+Y+X);
   const newTarget=()=>{const all=[];for(const Y of vertices(2))all.push(...anglesAt(Y,15,165));const cur=m.target?m.target.join(""):"";const c=all.filter(a=>a.name.join("")!==cur);const a=pick(c.length?c:all);m.target=a?a.name:null;m.sel=[];m.qres=null;};
   const flags=(A,B)=>{
     const same=x=>Math.abs(sd(x[0],x[1]))<0.8;
@@ -1977,7 +1980,7 @@ const lire={id:"lire",fig:"deux",mode:"explore",sel:[],target:null,pair:null,pic
     if(m.mode==="quiz"&&m.sel.length===3&&m.target){
       const T=angleXYZ(m.F,...m.target),[X,Y,Z]=m.sel,A=angleXYZ(m.F,X,Y,Z);
       const sameRays=A&&T&&A.Y===T.Y&&((Math.abs(sd(A.d1,T.d1))<0.8&&Math.abs(sd(A.d2,T.d2))<0.8)||(Math.abs(sd(A.d1,T.d2))<0.8&&Math.abs(sd(A.d2,T.d1))<0.8));
-      if(sameRays){m.streak++;m.qres={ok:true,msg:`✓ Bravo ! C'est bien ${hat(X+Y+Z)}${m.streak>1?` (${m.streak} de suite)`:""}.`};}
+      if(sameRays){m.streak++;const N=otherNames(X,Y,Z);m.qres={ok:true,msg:`✓ Bravo ! C'est bien ${hat(X+Y+Z)}${m.streak>1?` (${m.streak} de suite)`:""}.${N.length?`<br><span class="small">Il a aussi d'autres noms : ${N.map(n=>hat(esc(n))).join(", ")}.</span>`:""}`};}
       else{m.streak=0;m.qres={ok:false,msg:Y!==T.Y?`✗ Le sommet n'est pas ${esc(Y)}. Cherche le point où les deux côtés de l'angle coloré se rejoignent, et mets-le au milieu.`:`✗ Le sommet ${esc(Y)} est bon. Vérifie les côtés : suis chaque bord de l'angle coloré jusqu'à une lettre.`};}
     }
     m.render();
@@ -2012,7 +2015,8 @@ const lire={id:"lire",fig:"deux",mode:"explore",sel:[],target:null,pair:null,pic
       if(!A){const bad=!rayOK(F,Y,X)?X:Z;return chips()+`<p class="res bad">Le côté [${esc(Y)}${esc(bad)}) n'est pas tracé sur la figure : ${hat(esc(X+Y+Z))} n'est pas un angle de cette figure. Le sommet doit être au milieu, relié aux deux autres points par des traits.</p>`+again;}
       const r=Math.round(A.span),nat=NAT(A.span);
       let h=chips()+`<div class="ro-main">${hat(esc(X+Y+Z))}<span>=</span><span class="big">${hide?"?":fmt(r)}</span></div>`;
-      h+=`<p><b>Sommet :</b> ${esc(Y)}, la lettre du milieu.<br><b>Côtés :</b> [${esc(Y+X)}) et [${esc(Y+Z)}).<br><b>Autre nom :</b> ${hat(esc(Z+Y+X))}.</p>`;
+      const N=nat==="nul"||nat==="plat"?[]:otherNames(X,Y,Z);
+      h+=`<p><b>Sommet :</b> ${esc(Y)}, la lettre du milieu.<br><b>Côtés :</b> [${esc(Y+X)}) et [${esc(Y+Z)}).<br><b>${N.length?"Autres noms":"Autre nom"} :</b> ${hat(esc(Z+Y+X))}${N.length?`, ${N.map(n=>hat(esc(n))).join(", ")} (et à l'envers)`:""}.</p>${N.length?`<p class="note">Un point posé sur le même côté donne le même angle.</p>`:""}`;
       h+=again;
       if(!hide)h+=nat==="nul"?`<p class="note">Angle nul : ${esc(X)} et ${esc(Z)} sont sur la même demi-droite [${esc(Y+X)}).</p>`:nat==="plat"?`<p class="note">Angle plat : ${esc(X)}, ${esc(Y)} et ${esc(Z)} sont alignés.</p>`:`<div><span class="pill k-${nat}">angle ${nat}</span></div>`;
       return h+revealBtn(m);
@@ -2020,7 +2024,7 @@ const lire={id:"lire",fig:"deux",mode:"explore",sel:[],target:null,pair:null,pic
     if(m.mode==="quiz"){
       let h=`<p>Quel est le nom de l'angle <b>orange</b> ? Touche 3 points : un côté, le sommet, l'autre côté.</p>`+chips();
       if(m.qres)h+=`<p class="res ${m.qres.ok?"ok":"bad"}">${m.qres.msg}</p>`;
-      if(m.showAns&&m.target)h+=`<p class="answer">Réponse : ${hat(esc(m.target.join("")))} ou ${hat(esc(m.target.slice().reverse().join("")))}. Sommet : ${esc(m.target[1])}.</p>`;
+      if(m.showAns&&m.target){const N=otherNames(...m.target);h+=`<p class="answer">Réponse : ${hat(esc(m.target.join("")))} ou ${hat(esc(m.target.slice().reverse().join("")))}. Sommet : ${esc(m.target[1])}.${N.length?`<br>Autres noms : ${N.map(n=>hat(esc(n))).join(", ")}.`:""}</p>`;}
       return h+`<div class="row"><button class="btn primary" data-qnew>Autre angle</button><button class="btn" data-qans>${m.showAns?"Cacher la réponse":"Voir la réponse"}</button></div>`;
     }
     if(!m.pair)return `<p>Pas de paire possible sur cette figure : choisis « 3 droites » ou « Angle plat partagé ».</p>`;
@@ -2130,6 +2134,7 @@ const BUILTIN={
       S_({th:115},"À toi : aigu, droit, obtus ou plat ? Et à peu près combien de degrés ?","Obtus. Il mesure 115°.",true)
     ]},
     {id:"b-nat2",name:"Mesurer et construire au rapporteur",steps:[
+      S_({th:125},"Avant de mesurer, estime : ^AOB^ est-il aigu ou obtus ? Environ combien ? Repères : le coin d'une feuille fait 90°, une ligne droite 180°.","Obtus, un peu plus ouvert que le coin d'une feuille : environ 120° ou 130°.",true),
       S_({th:125,prot:true},"Pour mesurer : le centre du rapporteur sur le sommet O, la ligne du 0 sur le côté [OA)."),
       S_({th:125,prot:true},"On lit la rangée de chiffres qui part du 0 posé sur [OA). Combien mesure ^AOB^ ?","125°. Piège : l'autre rangée dit 55°. Vérifie avec la nature : l'angle est obtus, donc plus de 90°.",true),
       S_({th:60,build:1},"Pour construire un angle de 60° : trace d'abord une demi-droite [OA)."),
@@ -2236,6 +2241,7 @@ BUILTIN.lire=[
     S_({fig:"trois",mode:"quiz",target:["C","O","A"]},"Trois droites passent par O. Nomme l'angle orange."),
     S_({fig:"plat",mode:"explore",sel:["A","O","E"]},"^AOE^ : A, O et E sont alignés. C'est un angle plat : 180°."),
     S_({fig:"etoile",mode:"quiz",target:["A","F","B"]},"Plus dur, dans l'étoile : trouve d'abord le sommet, puis suis les deux côtés."),
+    S_({fig:"paral",mode:"explore",sel:["C","B","A"]},"Un angle peut avoir plusieurs noms. A et H sont sur le même côté [BA) : ^CBA^ = ^CBH^. Mais G est de l'autre côté de B : ^CBG^ est un autre angle."),
     S_({fig:"trois",mode:"pair",pair:[["E","O","C"],["F","O","D"]]},"Ces deux angles : adjacents ? opposés par le sommet ? supplémentaires ? complémentaires ? Coche tout ce qui est vrai, puis vérifie."),
     S_({fig:"trois",mode:"pair",pair:[["C","O","A"],["A","O","F"]]},"Et ceux-là ? Attention, plusieurs réponses peuvent être vraies en même temps.")
   ]}
@@ -2541,8 +2547,8 @@ const METH=[
 const mt=s=>s.replace(/\^([A-Za-z']{1,6})\^([.,:;]?)/g,(_,x,pn)=>`<span class="nw">${hat(x)}${pn}</span>`);
 const MEMO=[
   {n:"1",title:"Nommer, mesurer, couples d'angles",items:[
-    {k:"nom",t:"Nommer un angle",l:["3 lettres, le <b>sommet au milieu</b>, un chapeau : ^AOB^.","Côtés : les demi-droites [OA) et [OB).","Dans les deux sens : ^AOB^ = ^BOA^."]},
-    {k:"prot",t:"Mesurer au rapporteur",l:["1. Le centre sur le sommet.","2. Le 0 sur un côté.","3. Lis la rangée qui part de <b>ce</b> 0. Vérifie avec la famille de l'angle."]},
+    {k:"nom",t:"Nommer un angle",l:["3 lettres, le <b>sommet au milieu</b>, un chapeau : ^AOB^.","Côtés : les demi-droites [OA) et [OB).","Autres noms : ^BOA^ ; ^EOB^ si E est sur [OA)."]},
+    {k:"prot",t:"Mesurer au rapporteur",l:["1. Estime : aigu ou obtus ? Environ combien ?","2. Le centre sur le sommet, le 0 sur un côté.","3. Lis la rangée qui part de <b>ce</b> 0, compare à ton estimation."]},
     {k:"familles",t:"Les familles d'angles",w:"stack",l:["Le coin d'une feuille (90°) sert de repère : plus fermé, c'est <b>aigu</b> ; plus ouvert, c'est <b>obtus</b>. Les bornes 0°, 90° et 180° ont leur propre nom : nul, droit, plat."]},
     {k:"plat",t:"Angle plat ⇔ points alignés",l:["A, O, B alignés (O au milieu) : ^AOB^ = 180°. Et inversement.","Angle nul : A et B sur la même demi-droite [OA)."]},
     {k:"adj",t:"Angles adjacents",l:["<b>Même sommet</b>, <b>un côté commun</b>, <b>de part et d'autre</b> de ce côté.","S'il manque une condition : pas adjacents."]},
@@ -2666,9 +2672,9 @@ function refreshCreations(){MODS.forEach(id=>{if(!ALL[id])return;renderMine(id);
 /* Compétences évaluées en contrôle, dans l'ordre du cours */
 const COMPS=[
   {id:"notations",name:"Lire et écrire les notations",tab:"lexique",lesson:null,tip:"Crochet = on s'arrête au point. Parenthèse = on continue après. [OA) part de O (crochet) et continue après A (parenthèse). Fais suivre le trait avec le doigt."},
-  {id:"nommer",name:"Nommer un angle",tab:"lire",lesson:"b-lire1",tip:"Erreur fréquente : mettre le sommet au début (OAB au lieu de AOB). Fais-lui poser le doigt sur le sommet, puis suivre chaque côté jusqu'à une lettre."},
+  {id:"nommer",name:"Nommer un angle",tab:"lire",lesson:"b-lire1",tip:"Erreur fréquente : mettre le sommet au début (OAB au lieu de AOB). Fais-lui poser le doigt sur le sommet, puis suivre chaque côté jusqu'à une lettre. Un même angle a souvent plusieurs noms : un point posé sur le même côté donne le même angle."},
   {id:"nature",name:"Reconnaître la nature d'un angle",tab:"nature",lesson:"b-nat1",tip:"Erreur fréquente : juger à la longueur des côtés. Prends une feuille : son coin fait 90°. Plus fermé = aigu, plus ouvert = obtus."},
-  {id:"mesurer",name:"Mesurer un angle au rapporteur",tab:"nature",lesson:"b-nat2",tip:"Erreur fréquente : lire la mauvaise rangée (55° au lieu de 125°). Demande d'abord « aigu ou obtus ? », puis « où est le 0 posé sur le côté ? On part de ce 0 »."},
+  {id:"mesurer",name:"Mesurer un angle au rapporteur",tab:"nature",lesson:"b-nat2",tip:"Erreur fréquente : lire la mauvaise rangée (55° au lieu de 125°). Demande d'abord « aigu ou obtus ? à peu près combien ? » (repères : 45°, 90°, 180°), puis « où est le 0 posé sur le côté ? On part de ce 0 »."},
   {id:"construire",name:"Construire un angle",tab:"nature",lesson:"b-nat2",paper:true,tip:"Regarde l'élève faire : centre du rapporteur sur le sommet, 0 sur le premier côté, point marqué sur la bonne rangée. Ensuite, mesure toi-même son angle."},
   {id:"adjacents",name:"Reconnaître des angles adjacents",tab:"adjacents",lesson:"b-adj1",tip:"Fais vérifier les 3 conditions une par une, avec le doigt : même sommet ? un côté commun ? de part et d'autre de ce côté ?"},
   {id:"complement",name:"Complémentaires et complément",tab:"complementaires",lesson:"b-com1",tip:"Erreur fréquente : faire 180 − au lieu de 90 −. Rappel : C avant S, 90 avant 180. Complémentaires = un coin droit."},
@@ -2734,7 +2740,24 @@ function figTri(names,angs,show,opt){
 const TR=(v,m)=>[v,m];
 /* Générateurs d'exercices : chaque appel donne un exercice neuf, avec valeurs au hasard */
 const GENS={
-  nommer:()=>{
+  nommer:hard=>{
+    if(Math.random()<(hard?.5:.3)){
+      /* Un même angle, plusieurs noms : un point posé sur le même côté donne le même angle */
+      const [x1,x2,y1,y2,w,v]=lets(6),V={x:200,y:200},dX=ri(-5,25),k=ri(55,120),dY=dX+k,dW=dX+180;
+      let s=D.wedge(V,30,dX,k,"w k-a")+D.arc(V,30,dX,k,"arc k-a")+D.line(pol(V,172,dX),pol(V,96,dW))+D.ray(V,dY,172);
+      const P=[[x1,62,dX,-1],[x2,134,dX,-1],[y1,62,dY,1],[y2,134,dY,1],[w,70,dW,1]];
+      for(const [L,r,a,sd] of P){const q=pol(V,r,a);s+=D.dot(q,"dot",3.4)+ptl(pol(q,15,a+90*sd),L);}
+      s+=D.dot(V)+ptl(pol(V,18,dX-90),v);
+      const shown=x1+v+y1,good=pk([x2+v+y1,y1+v+x2,x1+v+y2,x2+v+y2]),side=Math.random()<.5;
+      const cand=[[w+v+y1,"w"],[side?x1+v+x2:x2+v+w,side?"meme":"plat"],[pk([x2+y1+v,v+x2+y1]),"s"]],why={};
+      const ch=[good];for(const [n,t] of cand){ch.push(n);why[n]=t;}
+      const cs=shuffle(ch),all=[x1+v+y1,x2+v+y1,x1+v+y2,x2+v+y2];
+      const msg={w:`${w} est de l'autre côté du sommet ${v} : [${v}${w}) n'est pas un côté de l'angle orange. ${hat(w+v+y1)} est l'angle voisin.`,meme:`${x1} et ${x2} sont sur le même côté : ${hat(x1+v+x2)} est un angle nul (0°), pas l'angle orange.`,plat:`${x2}, ${v} et ${w} sont alignés : ${hat(x2+v+w)} est un angle plat (180°).`,s:`Le sommet doit être la lettre du milieu : ici, c'est ${v}.`};
+      return{type:"choice",fig:exfig(s),q:`L'angle orange s'appelle ${hat(shown)}. Quel autre nom lui va aussi ?`,choices:cs.map(n=>hat(n)),ans:cs.indexOf(good),
+        wrong:cs.map(n=>n===good?"":msg[why[n]]),
+        hints:["Un angle garde son nom si on remplace un point par un autre point posé sur le même côté (la même demi-droite).",`Pose le doigt sur ${v} et suis le côté [${v}${x1}) : quels points rencontres-tu ? Fais pareil avec [${v}${y1}). Attention au point ${w}.`],
+        sol:`${hat(shown)} = ${hat(good)}. Tous ses noms : ${all.map(hat).join(", ")} (et chacun à l'envers). ${x1} et ${x2} sont sur le même côté [${v}${x1}) ; ${y1} et ${y2} sur [${v}${y1}). ${w} est de l'autre côté du sommet : il ne compte pas.`};
+    }
     const [a,b,c,d,v]=lets(5),V={x:200,y:130},d1=ri(5,60),k=ri(55,125),R={[a]:d1,[b]:d1+k,[c]:d1+180,[d]:d1+k+180},O4=[a,b,c,d];
     const i=ri(0,3),X=O4[i],Y=O4[(i+1)%4],Z=O4[(i+2)%4],W=O4[(i+3)%4],st=R[X],sp=n360(R[Y]-R[X]);
     let s=D.wedge(V,34,st,sp,"w k-a")+D.arc(V,34,st,sp,"arc k-a")+D.line(pol(V,112,d1),pol(V,112,d1+180))+D.line(pol(V,112,d1+k),pol(V,112,d1+k+180));
@@ -2757,7 +2780,20 @@ const GENS={
       hints:["Compare l'angle avec le coin d'une feuille (90°).","Plus fermé que le coin : aigu. Le coin pile : droit. Plus ouvert : obtus. Une ligne droite : plat."],
       sol:`C'est un angle <b>${c}</b> : ${txt[c]}. Ici, il mesure ${v}°.`};
   },
-  mesurer:()=>{
+  mesurer:hard=>{
+    if(Math.random()<(hard?.2:.35)){
+      /* Estimer à vue d'œil avec les repères (45°, 90°, 135°, 180°) avant de prendre le rapporteur */
+      const v=pk([20,30,40,50,60,70,80,100,110,120,130,140,150,160]),O={x:200,y:212},r0=ri(-8,25),[a,o,b]=lets(3);
+      let s=D.wedge(O,40,r0,v,"w k-a")+D.arc(O,40,r0,v,"arc k-a")+D.ray(O,r0,170)+D.ray(O,r0+v,170)+D.dot(O)+ptl(pol(O,18,r0-90),o)+ptl(pol(O,186,r0),a)+ptl(pol(O,186,r0+v),b);
+      const ch=[v];if(Math.abs(180-2*v)>=30)ch.push(180-v);
+      for(const c of [...shuffle([v-50,v+50,v-80,v+80,v-35,v+35,v-110,v+110]),...shuffle([10,20,30,40,50,60,70,80,100,110,120,130,140,150,160,170])]){if(ch.length>=4)break;if(c>=10&&c<=170&&c!==90&&ch.every(x=>Math.abs(x-c)>=25))ch.push(c);}
+      const cs=ch.sort((p,q)=>p-q),nat=x=>x<90?"aigu":"obtus",nm=hat(a+o+b);
+      const zone=v<45?"plus fermé que la moitié du coin d'une feuille (45°)":v<90?"entre la moitié du coin (45°) et le coin d'une feuille (90°)":v<135?"entre le coin d'une feuille (90°) et un coin et demi (135°)":"entre un coin et demi (135°) et une ligne droite (180°)";
+      return{type:"choice",fig:exfig(s),q:`Sans rapporteur, à vue d'œil : l'angle ${nm} mesure environ…`,choices:cs.map(c=>c+"°"),ans:cs.indexOf(v),
+        wrong:cs.map(c=>c===v?"":c===180-v?`${c}°, c'est l'angle « de l'autre côté » : il complète jusqu'à la ligne droite. Ici, ${nm} est ${nat(v)} : ${v<90?"moins":"plus"} de 90°.`:nat(c)!==nat(v)?`${c}°, c'est un angle ${nat(c)}. Or ${nm} est ${nat(v)} : compare avec le coin d'une feuille (90°).`:`Il est ${c<v?"plus ouvert":"plus fermé"} que ça. Repères : 45° (la moitié du coin d'une feuille), 90° (le coin), 135° (un coin et demi).`),
+        hints:["Compare avec le coin d'une feuille : 90°. Plus fermé : moins de 90°. Plus ouvert : plus de 90°.","Autres repères : la moitié du coin, c'est 45°. Une ligne droite, c'est 180°."],
+        sol:`Environ <b>${v}°</b> : ${nm} est ${nat(v)}, ${zone}. Estimer d'abord, puis mesurer au rapporteur : si la mesure est loin de l'estimation, on a lu la mauvaise rangée.`};
+    }
     const v=pk([15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165]),left=Math.random()<.5,O={x:200,y:228},[a,b,o]=lets(3),base=left?180:0,oth=left?180-v:v;
     let s=protractor(O,150,null)+D.arc(O,28,Math.min(base,oth),v,"arc k-a")+D.ray(O,base,180)+D.ray(O,oth,180)+D.dot(O)+ptl({x:O.x,y:O.y+18},o)+ptl(pol(O,190,base),a)+ptl(pol(O,194,oth),b);
     return{type:"num",fig:exfig(s),q:`Lis la mesure de l'angle ${hat(a+o+b)} sur le rapporteur.`,ans:v,tol:1,traps:[TR(180-v,`Tu as lu la mauvaise rangée ! Pars du 0 qui est posé sur le côté [${o}${a}) : ${left?"à gauche":"à droite"}.`)],
