@@ -506,13 +506,42 @@ body.prep-run #intro,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{
 /* Liste « Par cœur » modifiable */
 .kt-ed{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:12px;border-radius:12px;background:var(--paper)}
 @media (prefers-reduced-motion: reduce){.mod:not([hidden]),#prep .res.ok,#flash-box .res.ok,#pairs-msg .res.ok,.fin{animation:none}.cheer{display:none}.btn:active:not(:disabled),.stepper button:active:not(:disabled),.seg button:active,.tabs a:active,.pcard:active:not(:disabled){transform:none}}
+.day-card{border:2px solid color-mix(in srgb,var(--accent) 35%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--sheet)),var(--sheet) 65%)}
+.day-main{display:flex;gap:12px;align-items:center}
+.day-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:22px;flex:none;box-shadow:var(--shadow)}
+.day-t{font-size:1.25rem}
+.day-plan{margin:10px 0 14px;padding-left:1.4em;display:grid;gap:5px}
+.big-btn{font-size:1.05rem;padding:12px 22px}
+.prep-or{margin:20px 0 10px;color:var(--ink-2);font-size:1rem}
+.vis{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--paper)}
+.vis svg{width:100%;max-width:460px;display:block;height:auto}
+.vmine{fill:color-mix(in srgb,var(--mul) 42%,var(--sheet))}
+.vis-lab{font-weight:700;font-size:16px}
+.place-q{font-size:1.4rem;font-weight:700;display:flex;align-items:center;gap:10px;margin:6px 0}
+.place-svg{width:100%;max-width:560px;display:block;height:auto;touch-action:manipulation;cursor:crosshair;background:var(--paper);border-radius:12px}
+.stars{color:#E3A008;letter-spacing:1px}
+.calc-share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.share-url{min-width:min(100%,320px);font-size:.8rem}
+.in-calc{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--sheet))}
+.in-list{margin:8px 0 12px;padding-left:1.4em;display:grid;gap:3px}
+.timer-set{display:flex;flex-direction:column;gap:6px;padding:6px 2px}.timer-set small{color:var(--ink-2);font-size:.82rem}
+.timer{position:fixed;right:14px;bottom:14px;z-index:40;display:flex;align-items:flex-start;flex-direction:row-reverse}
+body.has-timer{padding-bottom:84px}
+@media (max-width:560px){.timer{right:8px;bottom:8px}.timer .tm-txt{display:none}.timer-btn{padding:4px}}
+.timer-btn{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:40px;border:1px solid var(--line);background:var(--sheet);box-shadow:var(--shadow-hi);font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.timer svg{width:44px;height:44px}
+.tm-bg{fill:var(--paper);stroke:var(--line);stroke-width:2}.tm-pie{fill:#E5484D}.tm-dot{fill:var(--ink)}
+.timer.paused .tm-pie{fill:#F1A7A9}.timer.over .tm-bg{fill:var(--ok)}.timer.over .timer-btn{animation:tmpulse 1.6s ease-in-out infinite}
+.tm-x{margin-right:-10px;margin-top:-8px;width:26px;height:26px;border-radius:50%;background:var(--sheet);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;place-items:center;padding:0;line-height:1}
+@keyframes tmpulse{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.timer.over .timer-btn{animation:none}}
 @media print{
   @page{size:A4;margin:9mm 10mm}
   :root,:root[data-theme="dark"]{--paper:#fff;--sheet:#fff;--ink:#172033;--ink-2:#3d475e;--muted:#8A94AB;--line:#c9d2e0;--accent:#2445B5;--accent-soft:#E2E8FA;--on-accent:#fff;
     --num:#C94A0A;--num-fill:#F7B27E;--den:#1769BF;--mul:#6A44DB;--d10:#C0245B;--d10-fill:#F2A7C3;--d100:#23843A;--d100-fill:#9FD8AE;--d1000:#0F766E;--two:#C0245B;--two-fill:#EFA3BF;color-scheme:light}
   html,body{background:#fff!important}
   body{padding:0!important}
-  body::before,.top,.tabs,#intro,#data-card,.pager,.memo-actions,#m-memo .mod-head,.help-btn,.coach,.set-panel,.prep-back,.cheer{display:none!important}
+  body::before,.top,.tabs,#intro,#data-card,.pager,.memo-actions,#m-memo .mod-head,.help-btn,.coach,.set-panel,.prep-back,.cheer,.timer{display:none!important}
   .card,.mbox{box-shadow:none!important}
   .mod{animation:none!important}
   html.big{font-size:100%}
@@ -554,6 +583,7 @@ body.prep-run #intro,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{
         <input type="checkbox" id="bigtxt">
         <span><b>Texte plus grand</b><small>Pour lire plus facilement.</small></span>
       </label>
+      <div class="timer-set"><b>Minuteur visuel</b><small>Le temps qui reste, en couleur. Pour annoncer la pause.</small><span class="seg" role="group" aria-label="Minuteur visuel"><button type="button" data-tm="0">Non</button><button type="button" data-tm="5">5 min</button><button type="button" data-tm="10">10</button><button type="button" data-tm="15">15</button><button type="button" data-tm="20">20</button></span></div>
       <button class="btn" id="fs-btn" type="button" hidden>Plein écran</button>
     </div>
   </header>
@@ -570,6 +600,7 @@ body.prep-run #intro,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{
 
   <nav class="tabs" id="tabs" aria-label="Notions"></nav>
   <main id="main"></main>
+  <div class="timer" id="timer" hidden><button type="button" class="timer-btn" id="timer-btn" aria-label="Minuteur : toucher pour mettre en pause"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" class="tm-bg"/><path class="tm-pie" d=""/><circle cx="32" cy="32" r="5" class="tm-dot"/></svg><span class="tm-txt"></span></button><button type="button" class="x tm-x" id="timer-x" aria-label="Arrêter le minuteur">×</button></div>
   <a class="btn primary prep-back" id="prep-back" href="#prep" hidden>↩ Revenir au contrôle</a>
 
   <section class="card teacher" id="data-card">
@@ -582,7 +613,7 @@ body.prep-run #intro,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{
       <button class="btn" data-dact="import">Importer</button>
     </div>
     <p class="small" style="margin-top:10px"><b>Installer sur la tablette :</b> sur iPad, Safari → bouton Partager → « Sur l'écran d'accueil ». Sur Android, Chrome → menu ⋮ → « Installer l'application ». Ensuite, l'appli marche sans internet.</p>
-    <p class="small" style="margin-top:6px"><b>Ce qui est sauvegardé :</b> tes parcours, tes exemples, tes calculs, tes réglages, tes remarques, tes questions et les progrès des élèves (prénom ou initiales seulement).</p>
+    <p class="small" style="margin-top:6px"><b>Ce qui est sauvegardé :</b> tes parcours, tes exemples, tes calculs, tes réglages, tes remarques, tes questions, les progrès des élèves et leurs erreurs à refaire (prénom ou initiales seulement).</p>
     <div id="data-extra"></div>
     <p class="small" id="data-msg" style="margin-top:10px" role="status"></p>
   </section>
@@ -1470,6 +1501,34 @@ function renderFlash(){
 }
 function flashNext(){FL.i++;if(FL.i>=10){FL.on=false;}else flashQ();renderFlash();if(!FL.on&&FL.res.filter(x=>x).length>=8)setTimeout(()=>cheer($("#flash-box .res")),60);}
 
+/* Place-la sur la droite : l'élève estime où se trouve le nombre (le « sens » d'une fraction) */
+const PL={on:false,i:0,list:[],g:null,res:[]},PLN=8,PX0=30,PX1=370,PY=74;
+function placeList(){const pool=KT.filter(([n,d])=>n/d<=3).map(f=>f.slice());
+  shuffle([[1,3],[2,3],[3,10],[9,10],[7,4],[5,4],[1,5],[4,5],[7,10],[3,8]]).forEach(f=>{if(pool.length<14&&!pool.some(([a,b])=>a*f[1]===b*f[0]))pool.push(f);});
+  return shuffle(pool).slice(0,PLN).map(([n,d],i)=>{const v=n/d;return {n,d,hi:v<1?1:Math.floor(v+1e-9)+1,dec:i%2===1&&!!toDec(n,d)&&n%d!==0};});}
+const plStars=e=>e<=.025?3:e<=.06?2:e<=.12?1:0;
+const plTarget=q=>q.dec?`<span class="dec">${fdec(q.n,q.d)}</span>`:fr(q.n,q.d);
+function placeSVG(){const q=PL.list[PL.i],v=q.n/q.d,px=x=>PX0+x/q.hi*(PX1-PX0);
+  let o=S.rect(0,14,400,104,"hitline",' data-place="1"')+S.line(PX0-12,PY,PX1+14,PY,"axis")+S.path(`M${PX1+14} ${PY}l-9 -6v12z`,"ink");
+  for(let u=0;u<=q.hi;u++)o+=S.line(px(u),PY-14,px(u),PY+14,"tk1")+S.text(px(u),PY+36,String(u),"tl1");
+  if(PL.g!=null){if(q.d<=12)for(let j=1;j<q.hi*q.d;j++)if(j%q.d)o+=S.line(px(j/q.d),PY-8,px(j/q.d),PY+8,"tkf");
+    o+=S.circ(px(PL.g),PY,9,"pin2")+S.circ(px(v),PY,8,"pin")+sfr(clamp(px(v),24,376),PY-38,q.n,q.d,14)+S.text(clamp(px(PL.g),36,364),PY+54,"ton point","cap c",' style="fill:var(--mul);font-weight:700"');}
+  return `<svg class="place-svg" viewBox="0 0 400 134" role="img" aria-label="Une droite graduée de 0 à ${q.hi}. Touche-la pour placer ton point.">${o}</svg>`;}
+function renderPlace(){const el=$("#place-box");if(!el)return;
+  if(!PL.on){const st=PL.res.reduce((a,b)=>a+b,0),mx=PL.res.length*3;
+    el.innerHTML=`${PL.res.length?`<p class="res ${st>=mx*.75?"ok":"warn"}">${"★".repeat(Math.round(st/Math.max(1,mx)*5))}${"☆".repeat(5-Math.round(st/Math.max(1,mx)*5))} ${st} étoile${st>1?"s":""} sur ${mx}${st>=mx*.75?" — bravo !":" — on recommence ?"}</p>`:`<p class="small">${PLN} nombres à placer sur la droite, sans graduations : on estime, puis on regarde. 3 étoiles si on tombe pile.</p>`}<div class="row"><button class="btn primary" data-pl="go">${PL.res.length?"Rejouer":"Commencer"}</button></div>`;return;}
+  const q=PL.list[PL.i],v=q.n/q.d;let h=`<div class="ps-top"><span class="small">Nombre ${PL.i+1} sur ${PLN}</span><span class="small stars">${"★".repeat(PL.res.reduce((a,b)=>a+b,0))}</span></div>
+    <p class="place-q">Où est ${plTarget(q)} ?</p>${placeSVG()}`;
+  if(PL.g==null)h+=`<p class="small">Touche la droite à l'endroit où tu penses qu'il se trouve.</p>`;
+  else{const k=PL.res[PL.res.length-1],dc=fdec(q.n,q.d);
+    h+=`<p class="res ${k>=2?"ok":"warn"}">${"★".repeat(k)}${"☆".repeat(3-k)} ${["Regarde où il est vraiment (le point orange).","Pas loin !","Très proche !","Pile dessus !"][k]}</p>
+      <p>${fr(q.n,q.d,"in")}${dc?` = ${dc}`:""} : l'unité coupée en <b class="kd">${q.d}</b>, on compte <b class="kn">${q.n}</b> part${q.n>1?"s":""} depuis 0.${v<1?` C'est ${v<.5?"moins":v>.5?"plus":"pile"} que la moitié.`:""}</p>
+      <div class="row"><button class="btn primary" data-pl="next">${PL.i===PLN-1?"Voir mes étoiles":"Suivant"}</button></div>`;}
+  h+=`<div class="row">${canSpeak?'<button class="btn sm" data-pl="say">Écouter</button>':""}<button class="btn sm ghost" data-pl="stop">Arrêter</button></div>`;
+  el.innerHTML=h;}
+function placeTap(e){if(!PL.on||PL.g!=null)return;const sv=e.target.closest(".place-svg");if(!sv)return;const r=sv.getBoundingClientRect();if(!r.width)return;
+  const q=PL.list[PL.i],x=(e.clientX-r.left)/r.width*400;PL.g=clamp((x-PX0)/(PX1-PX0)*q.hi,0,q.hi);PL.res.push(plStars(Math.abs(PL.g-q.n/q.d)/q.hi));renderPlace();}
+
 /* ======================================================= MÉTHODES, PROGRAMME, LEXIQUE */
 const METH=[
   ["un dessin coupé en parts","Compte toutes les parts (en bas), puis les parts coloriées (en haut).","4 parts, 3 coloriées : [3/4].","parts"],
@@ -1594,50 +1653,50 @@ const MK={
       traps:[[d-n,d,"Tu as compté les parts blanches. En haut, on compte les parts coloriées."],[d,n,"Le haut et le bas sont inversés. En bas : le nombre de parts en tout."],[n,d-n,"En bas, on met toutes les parts, pas seulement les blanches."]],
       hints:["Compte toutes les parts : c'est le nombre du bas.","Compte les parts coloriées : c'est le nombre du haut."],sol:`${d} part${d>1?"s":""} en tout (en bas), ${n} coloriée${n>1?"s":""} (en haut) : ${FR(n,d)}.`};},
   unite(n,d){
-    if(n===d)return {type:"num",cid:"unite",q:`${FR(n,n)} = ?`,ans:1,traps:[[n,`Toutes les parts de l'unité : ça fait 1 unité entière, pas ${n}.`],[0,"On a pris toutes les parts : ça fait 1 tablette entière."]],hints:[`On coupe en ${n} part${n>1?"s":""} et on prend les ${n}.`,"On a pris toutes les parts : combien de tablettes ?"],sol:`${FR(n,n)} = ${n} ÷ ${n} = 1 : toute l'unité.`};
+    if(n===d)return {type:"num",vis:{k:"v"},cid:"unite",q:`${FR(n,n)} = ?`,ans:1,traps:[[n,`Toutes les parts de l'unité : ça fait 1 unité entière, pas ${n}.`],[0,"On a pris toutes les parts : ça fait 1 tablette entière."]],hints:[`On coupe en ${n} part${n>1?"s":""} et on prend les ${n}.`,"On a pris toutes les parts : combien de tablettes ?"],sol:`${FR(n,n)} = ${n} ÷ ${n} = 1 : toute l'unité.`};
     if(n%d)return `${n}/${d} n'est pas un nombre entier.`;
     const q=n/d;
-    return {type:"num",cid:"unite",q:`${FR(n,d)} = ?`,ans:q,traps:[[n*d,"Le trait veut dire « divisé par », pas « fois »."],[n-d,"On divise, on ne soustrait pas."],[n+d,"On divise, on n'ajoute pas."]],hints:["Le trait de fraction veut dire « divisé par ».",`Calcule ${n} ÷ ${d}.`,`Dans la table de ${d} : ${d} × ? = ${n}.`],calc:1,sol:`${FR(n,d)} = ${n} ÷ ${d} = ${q}.`};},
+    return {type:"num",vis:{k:"v"},cid:"unite",q:`${FR(n,d)} = ?`,ans:q,traps:[[n*d,"Le trait veut dire « divisé par », pas « fois »."],[n-d,"On divise, on ne soustrait pas."],[n+d,"On divise, on n'ajoute pas."]],hints:["Le trait de fraction veut dire « divisé par ».",`Calcule ${n} ÷ ${d}.`,`Dans la table de ${d} : ${d} × ? = ${n}.`],calc:1,sol:`${FR(n,d)} = ${n} ÷ ${d} = ${q}.`};},
   /* k = ?/c (ask "top") ou k = c/? (ask "bot") */
   entier(k,c,ask){
-    if(ask==="top")return {type:"num",cid:"unite",q:`Complète : ${k} = ${fr("?",c,"in")}`,ans:k*c,traps:[[k,`${k} unité${k>1?"s":""}, chacune coupée en ${c} : il y a ${k} × ${c} parts.`],[k+c,"On multiplie, on n'ajoute pas."]],hints:[`1 unité = ${FR(c,c)}.`,`${k} unité${k>1?"s":""} = ${k} × ${c} ${pn(c,true)}.`],calc:1,sol:`1 = ${FR(c,c)}, donc ${k} = ${FR(k*c,c)} (car ${k*c} ÷ ${c} = ${k}).`};
+    if(ask==="top")return {type:"num",vis:{k:"t",d:c},cid:"unite",q:`Complète : ${k} = ${fr("?",c,"in")}`,ans:k*c,traps:[[k,`${k} unité${k>1?"s":""}, chacune coupée en ${c} : il y a ${k} × ${c} parts.`],[k+c,"On multiplie, on n'ajoute pas."]],hints:[`1 unité = ${FR(c,c)}.`,`${k} unité${k>1?"s":""} = ${k} × ${c} ${pn(c,true)}.`],calc:1,sol:`1 = ${FR(c,c)}, donc ${k} = ${FR(k*c,c)} (car ${k*c} ÷ ${c} = ${k}).`};
     if(!k||c%k)return `Pas de réponse entière : ${k} = ${c}/? ne tombe pas juste.`;
-    return {type:"num",cid:"unite",q:`Complète : ${k} = ${fr(c,"?","in")}`,ans:c/k,traps:[[c*k,`Le trait veut dire « divisé par » : ${c} ÷ ? = ${k}.`]],hints:[`Le trait veut dire « divisé par » : ${c} ÷ ? = ${k}.`,`Dans la table de ${k} : ${k} × ? = ${c}.`],calc:1,sol:`${c} ÷ ${c/k} = ${k}, donc ${k} = ${FR(c,c/k)}.`};},
+    return {type:"num",vis:{k:"b",n:c},cid:"unite",q:`Complète : ${k} = ${fr(c,"?","in")}`,ans:c/k,traps:[[c*k,`Le trait veut dire « divisé par » : ${c} ÷ ? = ${k}.`]],hints:[`Le trait veut dire « divisé par » : ${c} ÷ ? = ${k}.`,`Dans la table de ${k} : ${k} × ? = ${c}.`],calc:1,sol:`${c} ÷ ${c/k} = ${k}, donc ${k} = ${FR(c,c/k)}.`};},
   /* n/d = ? + r/d (ask "q"), = q + ?/d (ask "r"), = ? + ?/d (ask "both") */
   decomp(n,d,ask){
     const q=Math.floor(n/d),r=n%d,P=pn(d,true);
     if(d<2||q<1)return `${n}/${d} est plus petit que 1 : pas d'unité entière à sortir.`;
     if(!r)return `${n}/${d} = ${q} tout rond : écris plutôt ${n}/${d} = ?`;
-    if(ask==="q")return {type:"num",cid:"decomp",q:`${FR(n,d)} = ? + ${FR(r,d)}`,ans:q,traps:[[q*d,`${q*d}, c'est le nombre de ${P} dans les unités pleines. Combien d'unités ?`],[n,`Combien de paquets de ${d} dans ${n} ?`]],hints:[`Il faut ${d} ${P} pour faire 1.`,`Combien de paquets de ${d} dans ${n-r} ?`],sol:`${FR(n,d)} = ${FR(q*d,d)} + ${FR(r,d)} = ${q} + ${FR(r,d)} (car ${q*d} ÷ ${d} = ${q}).`};
-    if(ask==="r")return {type:"num",cid:"decomp",q:`${FR(n,d)} = ${q} + ${fr("?",d,"in")}`,ans:r,traps:[[n,`On a déjà ${q} unité${q>1?"s":""} = ${q*d} ${P}. Combien en reste-t-il ?`],[n-q,`Une unité, c'est ${d} parts, pas 1.`]],hints:[`${q} unité${q>1?"s":""} = ${q*d} ${P}.`,`Il reste ${n} − ${q*d}.`],sol:`${q} = ${FR(q*d,d)}, et ${n} − ${q*d} = ${r}. Donc ${FR(n,d)} = ${q} + ${FR(r,d)}.`};
+    if(ask==="q")return {type:"num",vis:{k:"q",r,d},cid:"decomp",q:`${FR(n,d)} = ? + ${FR(r,d)}`,ans:q,traps:[[q*d,`${q*d}, c'est le nombre de ${P} dans les unités pleines. Combien d'unités ?`],[n,`Combien de paquets de ${d} dans ${n} ?`]],hints:[`Il faut ${d} ${P} pour faire 1.`,`Combien de paquets de ${d} dans ${n-r} ?`],sol:`${FR(n,d)} = ${FR(q*d,d)} + ${FR(r,d)} = ${q} + ${FR(r,d)} (car ${q*d} ÷ ${d} = ${q}).`};
+    if(ask==="r")return {type:"num",vis:{k:"r",q,d},cid:"decomp",q:`${FR(n,d)} = ${q} + ${fr("?",d,"in")}`,ans:r,traps:[[n,`On a déjà ${q} unité${q>1?"s":""} = ${q*d} ${P}. Combien en reste-t-il ?`],[n-q,`Une unité, c'est ${d} parts, pas 1.`]],hints:[`${q} unité${q>1?"s":""} = ${q*d} ${P}.`,`Il reste ${n} − ${q*d}.`],sol:`${q} = ${FR(q*d,d)}, et ${n} − ${q*d} = ${r}. Donc ${FR(n,d)} = ${q} + ${FR(r,d)}.`};
     return {type:"mix",cid:"decomp",d,q:`Complète : ${FR(n,d)} = ? + ${fr("?",d,"in")}`,ans:[q,r],traps:[[0,n,`Sors les unités entières : ${d} ${P} = 1.`]],hints:[`Il faut ${d} ${P} pour faire 1. Combien de paquets de ${d} dans ${n} ?`,`${q} paquet${q>1?"s":""} de ${d} = ${q*d}. Il reste ${n} − ${q*d}.`],sol:`${q} paquet${q>1?"s":""} de ${d} dans ${n}, il reste ${r}. ${FR(n,d)} = ${FR(q*d,d)} + ${FR(r,d)} = ${q} + ${FR(r,d)}.`};},
   /* q + r/d = ?/bot, ou = ? (une seule fraction) */
   recomp(q,r,d,bot){
     const n=q*d+r,U=`${q} unité${q>1?"s":""}`;
     if(bot){if((n*bot)%d)return `Pas de réponse entière : ${q} + ${r}/${d} = ?/${bot} ne tombe pas juste.`;const A=n*bot/d;
-      return {type:"num",cid:"decomp",q:`Complète : ${q} + ${FR(r,d)} = ${fr("?",bot,"in")}`,ans:A,traps:[[q+r,`${U}, ce n'est pas ${q} ${pn(d,q>1)}. 1 = ${FR(d,d)}.`]],hints:[`1 = ${FR(d,d)}, donc ${q} = ${FR(q*d,d)}.`,`${q*d} + ${r} = ${n}.`],calc:1,sol:`${q} = ${FR(q*d,d)}, donc ${q} + ${FR(r,d)} = ${FR(n,d)}${bot!==d?` = ${FR(A,bot)}`:""}.`};}
+      return {type:"num",vis:{k:"t",d:bot},cid:"decomp",q:`Complète : ${q} + ${FR(r,d)} = ${fr("?",bot,"in")}`,ans:A,traps:[[q+r,`${U}, ce n'est pas ${q} ${pn(d,q>1)}. 1 = ${FR(d,d)}.`]],hints:[`1 = ${FR(d,d)}, donc ${q} = ${FR(q*d,d)}.`,`${q*d} + ${r} = ${n}.`],calc:1,sol:`${q} = ${FR(q*d,d)}, donc ${q} + ${FR(r,d)} = ${FR(n,d)}${bot!==d?` = ${FR(A,bot)}`:""}.`};}
     return {type:"frac",eq:1,cid:"decomp",q:`Écris ${q} + ${FR(r,d)} avec une seule fraction.`,ans:[n,d],traps:[[q+r,d,`${U} = ${q*d} ${pn(d,true)}, pas ${q}.`]],hints:[`1 = ${FR(d,d)}, donc ${q} = ${FR(q*d,d)}.`,`${q*d} + ${r} = ?`],sol:`${q} = ${FR(q*d,d)}, donc ${q} + ${FR(r,d)} = ${FR(n,d)}.`};},
   /* a/b = ?/c */
   eqTop(a,b,c){
     if((a*c)%b)return `Pas de réponse entière : ${a}/${b} = ?/${c} ne tombe pas juste.`;
     const A=a*c/b;
     if(c%b===0){const k=c/b;
-      return {type:"num",cid:"egales",q:`Complète : ${FR(a,b)} = ${fr("?",c,"in")}`,ans:A,traps:[[a+(c-b),`Tu as ajouté ${c-b}. Il faut multiplier : ${b} × ${k} = ${c}, donc × ${k} en haut aussi.`],[a,`Le bas a été multiplié par ${k} : le haut aussi !`]],hints:[`Par combien multiplie-t-on ${b} pour obtenir ${c} ?`,`${b} × ${k} = ${c}. Fais pareil en haut : ${a} × ${k}.`],sol:`${b} × ${k} = ${c}, donc ${a} × ${k} = ${A}. ${FR(a,b)} = ${FR(A,c)}.`};}
+      return {type:"num",vis:{k:"t",d:c},cid:"egales",q:`Complète : ${FR(a,b)} = ${fr("?",c,"in")}`,ans:A,traps:[[a+(c-b),`Tu as ajouté ${c-b}. Il faut multiplier : ${b} × ${k} = ${c}, donc × ${k} en haut aussi.`],[a,`Le bas a été multiplié par ${k} : le haut aussi !`]],hints:[`Par combien multiplie-t-on ${b} pour obtenir ${c} ?`,`${b} × ${k} = ${c}. Fais pareil en haut : ${a} × ${k}.`],sol:`${b} × ${k} = ${c}, donc ${a} × ${k} = ${A}. ${FR(a,b)} = ${FR(A,c)}.`};}
     if(b%c===0){const k=b/c;
-      return {type:"num",cid:"simplifier",q:`Simplifie : ${FR(a,b)} = ${fr("?",c,"in")}`,ans:A,traps:[[a,`Le bas a été divisé par ${k} : le haut aussi !`],[a-(b-c),"On divise, on ne soustrait pas."]],hints:[`Par combien divise-t-on ${b} pour obtenir ${c} ?`,`${b} ÷ ${k} = ${c}. Même chose en haut : ${a} ÷ ${k}.`],sol:`${b} ÷ ${k} = ${c}, donc ${a} ÷ ${k} = ${A}. ${FR(a,b)} = ${FR(A,c)}.`};}
+      return {type:"num",vis:{k:"t",d:c},cid:"simplifier",q:`Simplifie : ${FR(a,b)} = ${fr("?",c,"in")}`,ans:A,traps:[[a,`Le bas a été divisé par ${k} : le haut aussi !`],[a-(b-c),"On divise, on ne soustrait pas."]],hints:[`Par combien divise-t-on ${b} pour obtenir ${c} ?`,`${b} ÷ ${k} = ${c}. Même chose en haut : ${a} ÷ ${k}.`],sol:`${b} ÷ ${k} = ${c}, donc ${a} ÷ ${k} = ${A}. ${FR(a,b)} = ${FR(A,c)}.`};}
     const g=gcd(a,b),a1=a/g,b1=b/g,k=c/b1;
-    return {type:"num",cid:"egales",q:`Complète : ${FR(a,b)} = ${fr("?",c,"in")}`,ans:A,traps:[[a+(c-b),"On n'ajoute pas : on multiplie ou on divise le haut ET le bas."]],hints:[`${c} n'est pas dans la table de ${b}. Simplifie d'abord ${FR(a,b)}.`,`${FR(a,b)} = ${FR(a1,b1)} (÷${g}). Puis ${b1} × ${k} = ${c}.`],sol:`${FR(a,b)} = ${FR(a1,b1)} (÷${g}), puis ${FR(a1,b1)} = ${FR(A,c)} (×${k}).`};},
+    return {type:"num",vis:{k:"t",d:c},cid:"egales",q:`Complète : ${FR(a,b)} = ${fr("?",c,"in")}`,ans:A,traps:[[a+(c-b),"On n'ajoute pas : on multiplie ou on divise le haut ET le bas."]],hints:[`${c} n'est pas dans la table de ${b}. Simplifie d'abord ${FR(a,b)}.`,`${FR(a,b)} = ${FR(a1,b1)} (÷${g}). Puis ${b1} × ${k} = ${c}.`],sol:`${FR(a,b)} = ${FR(a1,b1)} (÷${g}), puis ${FR(a1,b1)} = ${FR(A,c)} (×${k}).`};},
   /* a/b = c/? */
   eqBot(a,b,c){
     if(!a)return "Avec 0 en haut, le bas peut être n'importe quel nombre.";
     if((b*c)%a)return `Pas de réponse entière : ${a}/${b} = ${c}/? ne tombe pas juste.`;
     const B=b*c/a;
     if(c%a===0){const k=c/a;
-      return {type:"num",cid:"egales",q:`Complète : ${FR(a,b)} = ${fr(c,"?","in")}`,ans:B,traps:[[b+(c-a),`Tu as ajouté. Il faut multiplier : ${a} × ${k} = ${c}, donc × ${k} en bas aussi.`],[b,`Le haut a été multiplié par ${k} : le bas aussi !`]],hints:[`Par combien multiplie-t-on ${a} pour obtenir ${c} ?`,`× ${k}. Fais pareil en bas : ${b} × ${k}.`],sol:`${a} × ${k} = ${c}, donc ${b} × ${k} = ${B}. ${FR(a,b)} = ${FR(c,B)}.`};}
+      return {type:"num",vis:{k:"b",n:c},cid:"egales",q:`Complète : ${FR(a,b)} = ${fr(c,"?","in")}`,ans:B,traps:[[b+(c-a),`Tu as ajouté. Il faut multiplier : ${a} × ${k} = ${c}, donc × ${k} en bas aussi.`],[b,`Le haut a été multiplié par ${k} : le bas aussi !`]],hints:[`Par combien multiplie-t-on ${a} pour obtenir ${c} ?`,`× ${k}. Fais pareil en bas : ${b} × ${k}.`],sol:`${a} × ${k} = ${c}, donc ${b} × ${k} = ${B}. ${FR(a,b)} = ${FR(c,B)}.`};}
     if(a%c===0){const k=a/c;
-      return {type:"num",cid:"simplifier",q:`Simplifie : ${FR(a,b)} = ${fr(c,"?","in")}`,ans:B,traps:[[b,`Le haut a été divisé par ${k} : le bas aussi !`]],hints:[`Par combien divise-t-on ${a} pour obtenir ${c} ?`,`${a} ÷ ${k} = ${c}. Même chose en bas : ${b} ÷ ${k}.`],sol:`${a} ÷ ${k} = ${c}, donc ${b} ÷ ${k} = ${B}. ${FR(a,b)} = ${FR(c,B)}.`};}
+      return {type:"num",vis:{k:"b",n:c},cid:"simplifier",q:`Simplifie : ${FR(a,b)} = ${fr(c,"?","in")}`,ans:B,traps:[[b,`Le haut a été divisé par ${k} : le bas aussi !`]],hints:[`Par combien divise-t-on ${a} pour obtenir ${c} ?`,`${a} ÷ ${k} = ${c}. Même chose en bas : ${b} ÷ ${k}.`],sol:`${a} ÷ ${k} = ${c}, donc ${b} ÷ ${k} = ${B}. ${FR(a,b)} = ${FR(c,B)}.`};}
     const g=gcd(a,b),a1=a/g,b1=b/g,k=c/a1;
-    return {type:"num",cid:"egales",q:`Complète : ${FR(a,b)} = ${fr(c,"?","in")}`,ans:B,traps:[[b+(c-a),"On n'ajoute pas : on multiplie ou on divise le haut ET le bas."]],hints:[`${c} n'est pas dans la table de ${a}. Simplifie d'abord ${FR(a,b)}.`,`${FR(a,b)} = ${FR(a1,b1)} (÷${g}). Puis ${a1} × ${k} = ${c}.`],sol:`${FR(a,b)} = ${FR(a1,b1)} (÷${g}), puis ${FR(a1,b1)} = ${FR(c,B)} (×${k}).`};},
+    return {type:"num",vis:{k:"b",n:c},cid:"egales",q:`Complète : ${FR(a,b)} = ${fr(c,"?","in")}`,ans:B,traps:[[b+(c-a),"On n'ajoute pas : on multiplie ou on divise le haut ET le bas."]],hints:[`${c} n'est pas dans la table de ${a}. Simplifie d'abord ${FR(a,b)}.`,`${FR(a,b)} = ${FR(a1,b1)} (÷${g}). Puis ${a1} × ${k} = ${c}.`],sol:`${FR(a,b)} = ${FR(a1,b1)} (÷${g}), puis ${FR(a1,b1)} = ${FR(c,B)} (×${k}).`};},
   simpl(N,D){
     if(!N)return "0 en haut : la fraction vaut 0.";
     const g=gcd(N,D);if(g===1)return `${N}/${D} est déjà irréductible : aucun nombre ne divise à la fois ${N} et ${D}.`;
@@ -1648,7 +1707,7 @@ const MK={
     if(P===100&&N<10)tr.push([N/10,`100 a 2 zéros : 2 chiffres après la virgule. ${FR(N,100)} = ${ds}.`]);
     if(P===10)tr.push([N/100,"10 a 1 seul zéro : 1 seul chiffre après la virgule."]);
     if(P===1000)tr.push([N/100,"1000 a 3 zéros : 3 chiffres après la virgule."]);
-    return {type:"num",cid:"dixcent",q:`Écris en nombre décimal : ${FR(N,P)} = ?`,ans,traps:tr,hints:[`${P} a ${p} zéro${p>1?"s":""} : ${p} chiffre${p>1?"s":""} après la virgule.`,`Le dernier chiffre de ${N} va dans la colonne des ${COLN[p]}.`],sol:`${FR(N,P)} = « ${N} ${COLN[p]} » = ${ds}${ds!==dc?` = ${dc}`:""}.`};},
+    return {type:"num",vis:{k:"v"},cid:"dixcent",q:`Écris en nombre décimal : ${FR(N,P)} = ?`,ans,traps:tr,hints:[`${P} a ${p} zéro${p>1?"s":""} : ${p} chiffre${p>1?"s":""} après la virgule.`,`Le dernier chiffre de ${N} va dans la colonne des ${COLN[p]}.`],sol:`${FR(N,P)} = « ${N} ${COLN[p]} » = ${ds}${ds!==dc?` = ${dc}`:""}.`};},
   f2d(n,d){
     if(!d)return "Le bas ne peut pas être 0.";
     if(n%d===0)return MK.unite(n,d);
@@ -1660,7 +1719,7 @@ const MK={
     const tr=[[Number(`${n}.${d}`),"La virgule ne remplace pas le trait de fraction ! Le bas doit devenir 10, 100 ou 1000."]];
     if(p>1)tr.push([N/P*10,`${P} a ${p} zéros : ${p} chiffres après la virgule.`]);
     tr.push([N/P/10,`${P} a ${p} zéro${p>1?"s":""} : ${p} chiffre${p>1?"s":""} après la virgule, pas ${p+1}.`]);
-    return {type:"num",cid:"f2d",q:`Écris en nombre décimal : ${FR(n,d)} = ?`,ans,traps:tr,hints:[...preH,`Le bas ${b} doit devenir ${P} : ${b} × ${k} = ${P}.`,`Même chose en haut : ${a} × ${k} = ${N}. Donc ${FR(a,b)} = ${FR(N,P)}.`,`${P} a ${p} zéro${p>1?"s":""} : ${p} chiffre${p>1?"s":""} après la virgule.`],calc:1,sol:`${pre}${b} × ${k} = ${P}, donc ${FR(a,b)} = ${FR(N,P)} = ${ds}${ds!==dc?` = ${dc}`:""}.`};},
+    return {type:"num",vis:{k:"v"},cid:"f2d",q:`Écris en nombre décimal : ${FR(n,d)} = ?`,ans,traps:tr,hints:[...preH,`Le bas ${b} doit devenir ${P} : ${b} × ${k} = ${P}.`,`Même chose en haut : ${a} × ${k} = ${N}. Donc ${FR(a,b)} = ${FR(N,P)}.`,`${P} a ${p} zéro${p>1?"s":""} : ${p} chiffre${p>1?"s":""} après la virgule.`],calc:1,sol:`${pre}${b} × ${k} = ${P}, donc ${FR(a,b)} = ${FR(N,P)} = ${ds}${ds!==dc?` = ${dc}`:""}.`};},
   /* x (texte « 0,75 ») = fraction ; o.bot : bas imposé ; o.top : haut imposé */
   d2f(x,o){o=o||{};const r=parseDec(x);
     if(!r)return `Je ne lis pas le nombre ${x} : au plus 2 chiffres avant la virgule et 3 après.`;
@@ -1669,14 +1728,14 @@ const MK={
     if(o.bot){const P=o.bot,A=r.N*P/r.P;
       if(!Number.isInteger(A))return `Pas de réponse entière : ${x} = ?/${P} ne tombe pas juste.`;
       const q=`Complète : ${x} = ${fr("?",P,"in")}`;
-      if(P===r.P)return {type:"num",cid:"d2f",q,ans:A,traps:[[r.N*10,`${r.P} : ${r.p} zéro${r.p>1?"s":""}, comme les ${r.p} chiffre${r.p>1?"s":""} après la virgule. Lis le nombre : ${L}.`],[r.N/10,`Lis le nombre : ${L}.`]],hints:[`Lis ${x} avec le nom de la dernière colonne.`,`${x} = ${L}.`],sol:`${x} se lit ${L} : ${x} = ${F0}.`};
-      if(r.P%P===0){const k=r.P/P;return {type:"num",cid:"d2f",q,ans:A,traps:[[r.N,`D'abord ${x} = ${F0}. Puis on divise le haut et le bas par ${k}.`]],hints:[`D'abord : ${x} = ${F0}.`,`${r.P} ÷ ${k} = ${P}. Même chose en haut : ${r.N} ÷ ${k}.`],sol:`${x} = ${F0} = ${FR(A,P)} (÷${k}).`};}
-      if(P%r.P===0){const k=P/r.P;return {type:"num",cid:"d2f",q,ans:A,traps:[[r.N,`D'abord ${x} = ${F0}. Puis × ${k} en haut et en bas.`]],hints:[`D'abord : ${x} = ${F0}.`,`${r.P} × ${k} = ${P}. Même chose en haut : ${r.N} × ${k}.`],sol:`${x} = ${F0} = ${FR(A,P)} (×${k}).`};}
+      if(P===r.P)return {type:"num",vis:{k:"t",d:P},cid:"d2f",q,ans:A,traps:[[r.N*10,`${r.P} : ${r.p} zéro${r.p>1?"s":""}, comme les ${r.p} chiffre${r.p>1?"s":""} après la virgule. Lis le nombre : ${L}.`],[r.N/10,`Lis le nombre : ${L}.`]],hints:[`Lis ${x} avec le nom de la dernière colonne.`,`${x} = ${L}.`],sol:`${x} se lit ${L} : ${x} = ${F0}.`};
+      if(r.P%P===0){const k=r.P/P;return {type:"num",vis:{k:"t",d:P},cid:"d2f",q,ans:A,traps:[[r.N,`D'abord ${x} = ${F0}. Puis on divise le haut et le bas par ${k}.`]],hints:[`D'abord : ${x} = ${F0}.`,`${r.P} ÷ ${k} = ${P}. Même chose en haut : ${r.N} ÷ ${k}.`],sol:`${x} = ${F0} = ${FR(A,P)} (÷${k}).`};}
+      if(P%r.P===0){const k=P/r.P;return {type:"num",vis:{k:"t",d:P},cid:"d2f",q,ans:A,traps:[[r.N,`D'abord ${x} = ${F0}. Puis × ${k} en haut et en bas.`]],hints:[`D'abord : ${x} = ${F0}.`,`${r.P} × ${k} = ${P}. Même chose en haut : ${r.N} × ${k}.`],sol:`${x} = ${F0} = ${FR(A,P)} (×${k}).`};}
       const a=r.N/g,b=r.P/g,k=P/b;
-      return {type:"num",cid:"d2f",q,ans:A,traps:[[r.N,`D'abord ${x} = ${F0}, puis on simplifie.`]],hints:[`D'abord : ${x} = ${F0} = ${FR(a,b)} (÷${g}).`,`${b} × ${k} = ${P}. Même chose en haut : ${a} × ${k}.`],sol:`${x} = ${F0} = ${FR(a,b)} (÷${g}) = ${FR(A,P)} (×${k}).`};}
+      return {type:"num",vis:{k:"t",d:P},cid:"d2f",q,ans:A,traps:[[r.N,`D'abord ${x} = ${F0}, puis on simplifie.`]],hints:[`D'abord : ${x} = ${F0} = ${FR(a,b)} (÷${g}).`,`${b} × ${k} = ${P}. Même chose en haut : ${a} × ${k}.`],sol:`${x} = ${F0} = ${FR(a,b)} (÷${g}) = ${FR(A,P)} (×${k}).`};}
     if(o.top){const a=o.top;if(!r.N)return "0 ne peut pas avoir un autre nombre que 0 en haut.";const B=a*r.P/r.N;
       if(!Number.isInteger(B))return `Pas de réponse entière : ${x} = ${a}/? ne tombe pas juste.`;
-      return {type:"num",cid:"d2f",q:`Complète : ${x} = ${fr(a,"?","in")}`,ans:B,traps:[],hints:[`D'abord : ${x} = ${F0}${g>1?` = ${FR(r.N/g,r.P/g)}`:""}.`,`Quel bas, avec ${a} en haut ?`],sol:`${x} = ${F0} = ${FR(a,B)}.`};}
+      return {type:"num",vis:{k:"b",n:a},cid:"d2f",q:`Complète : ${x} = ${fr(a,"?","in")}`,ans:B,traps:[],hints:[`D'abord : ${x} = ${F0}${g>1?` = ${FR(r.N/g,r.P/g)}`:""}.`,`Quel bas, avec ${a} en haut ?`],sol:`${x} = ${F0} = ${FR(a,B)}.`};}
     return {type:"frac",eq:1,cid:"d2f",q:`Écris ${x} sous forme de fraction.`,ans:[r.N,r.P],hints:[`Lis ${x} avec le nom de la dernière colonne.`,`${x} = ${L}.`],sol:`${x} = ${F0}${g>1?` = ${FR(r.N/g,r.P/g)}`:""}.`};},
   comparer(a,b,c,e){
     if(!b||!e)return "Le bas ne peut pas être 0.";
@@ -1697,7 +1756,7 @@ const MK={
     const h2=same?`On ajoute les hauts : ${a} + ${c}. On garde le bas.`:`${conv}. Puis ajoute les hauts.`;
     const solB=same?`On ajoute les hauts, on garde le bas : ${FR(a,b)} + ${FR(c,b)} = ${FR(T,L)}.`:`${conv}, donc ${FR(a,b)} + ${FR(c,e)} = ${FR(A,L)} + ${FR(C,L)} = ${FR(T,L)}.`;
     if(bot){const X=T*bot/L;if(!Number.isInteger(X))return `Pas de réponse entière : le résultat ne s'écrit pas avec ${bot} en bas.`;
-      return {type:"num",cid:"ajouter",q:`Complète : ${FR(a,b)} + ${FR(c,e)} = ${fr("?",bot,"in")}`,ans:X,traps:same?[]:[[a+c,"On ne peut ajouter que des parts de même taille : recoupe d'abord."]],hints:[h1,h2],sol:solB+(bot!==L?` Et ${FR(T,L)} = ${FR(X,bot)}.`:"")};}
+      return {type:"num",vis:{k:"t",d:bot},cid:"ajouter",q:`Complète : ${FR(a,b)} + ${FR(c,e)} = ${fr("?",bot,"in")}`,ans:X,traps:same?[]:[[a+c,"On ne peut ajouter que des parts de même taille : recoupe d'abord."]],hints:[h1,h2],sol:solB+(bot!==L?` Et ${FR(T,L)} = ${FR(X,bot)}.`:"")};}
     const g=gcd(T,L);
     return {type:"frac",eq:1,cid:"ajouter",q:`Calcule ${FR(a,b)} + ${FR(c,e)}.`,ans:[T,L],traps:[[a+c,b+e,same?`On n'additionne jamais les bas ! Des ${P} + des ${P} = des ${P}.`:"On n'additionne jamais les bas ! Recoupe d'abord pour avoir le même bas."]],hints:[h1,h2],sol:solB+(T&&g>1?` On peut simplifier : ${FR(T/g,L/g)}.`:"")};},
   /* point j/d sur une droite graduée : kind "frac" (quelle fraction ?) ou "choice" (quel point ?) */
@@ -1736,8 +1795,8 @@ const GENS={
     if(Math.random()<.6){const tr=[[Number(`${n}.${d}`),`${FR(n,d)} n'est pas ${n},${d} ! Pense à la monnaie.`],[Number(`0.${n}${d}`),`${FR(n,d)} n'est pas 0,${n}${d} : on ne colle pas le haut et le bas après la virgule.`]];
       if(n===1&&d===4)tr.push([.4,`${FR(1,4)} n'est pas 0,4 : un quart d'euro = 25 centimes.`]);
       if(n===1&&d===5)tr.push([.5,`${FR(1,5)} n'est pas 0,5 : 0,5 = un demi.`]);
-      return {type:"num",q:`${FR(n,d)} = ?`,ans:n/d,traps:tr,hints:[mo?`Pense à l'argent : ${FR(n,d)} d'euro.`:"Le bas doit devenir 10, 100 ou 1000.",`${FR(n,d)} = ${F}.`],sol:`${FR(n,d)} = ${dc}${mt?` (${mt})`:""}.`};}
-    return {type:"num",q:`${dc} = ${fr("?",d,"in")}`,ans:n,traps:[],hints:[`${dc} = ${F}.`,P10[r.p]===d?`Lis ${dc} : « ${r.N} ${COLN[r.p]} ».`:`Simplifie pour avoir ${d} en bas.`],sol:`${dc} = ${F}${P10[r.p]!==d?` = ${FR(n,d)}`:""}.`};},
+      return {type:"num",vis:{k:"v"},q:`${FR(n,d)} = ?`,ans:n/d,traps:tr,hints:[mo?`Pense à l'argent : ${FR(n,d)} d'euro.`:"Le bas doit devenir 10, 100 ou 1000.",`${FR(n,d)} = ${F}.`],sol:`${FR(n,d)} = ${dc}${mt?` (${mt})`:""}.`};}
+    return {type:"num",vis:{k:"t",d},q:`${dc} = ${fr("?",d,"in")}`,ans:n,traps:[],hints:[`${dc} = ${F}.`,P10[r.p]===d?`Lis ${dc} : « ${r.N} ${COLN[r.p]} ».`:`Simplifie pour avoir ${d} en bas.`],sol:`${dc} = ${F}${P10[r.p]!==d?` = ${FR(n,d)}`:""}.`};},
   droite(h){const d=h?pick([3,4,5,10]):pick([2,3,4]),max=d>=5?2:3,all=shuffle([...Array(max*d+1).keys()].slice(1).filter(j=>j%d!==0)).slice(0,3),k=rnd(0,2);
     return MK.droite(all[k],d,Math.random()<.5?"choice":"frac",{pts:all,max});},
   comparer(h){let a,b,c,e;const v=rnd(0,h?3:2);
@@ -1850,6 +1909,9 @@ function parseCalc(raw){
 /* --------- Élèves et progrès (sur l'appareil seulement) --------- */
 const PREP_KEY="fractions-prep-v1";
 let PREP={profiles:{},cur:null,updated:0};
+function cleanErr(e){if(!e||typeof e!=="object")return null;const seed=Number(e.seed);if(!Number.isInteger(seed)||seed<0)return null;
+  const src=String(e.src||"").slice(0,200),cid=String(e.cid||"").slice(0,20);if(!src&&!COMP[cid])return null;
+  const o={cid,seed,h:!!e.h,src,qt:String(e.qt||"").slice(0,300),ra:String(e.ra||"").slice(0,60),ga:String(e.ga||"").slice(0,60),n:clamp(int(e.n,1),1,99),d:num(e.d,0)};o.k=errKey(o);return o;}
 function cleanPrep(v){
   const out={profiles:{},cur:null,updated:num(v&&v.updated,0)},ids=COMPS.map(c=>c.id);
   Object.entries((v&&v.profiles)||{}).slice(0,40).forEach(([id,p])=>{
@@ -1857,7 +1919,8 @@ function cleanPrep(v){
     const inc=Array.isArray(p.inc)?ids.filter(x=>p.inc.includes(x)):COMPS.filter(c=>c.core).map(c=>c.id);
     const q={id:pid,name:String(p.name||"Élève").slice(0,40),inc:inc.length?inc:ids.slice(),res:{},last:{},sessions:[],note:String(p.note||"").slice(0,500)};
     COMPS.forEach(c=>{const r=p.res&&p.res[c.id];if(Array.isArray(r)&&r.length)q.res[c.id]=r.slice(-10).map(x=>x?1:0);const l=num(p.last&&p.last[c.id],0);if(l)q.last[c.id]=l;});
-    q.sessions=(Array.isArray(p.sessions)?p.sessions:[]).slice(-60).map(s=>({d:num(s&&s.d,0),t:["diag","train","exam","calc"].includes(s&&s.t)?s.t:"train",ok:num(s&&s.ok,0),n:num(s&&s.n,0),c:(Array.isArray(s&&s.c)?s.c:[]).filter(x=>COMP[x]).slice(0,20)}));
+    q.sessions=(Array.isArray(p.sessions)?p.sessions:[]).slice(-60).map(s=>({d:num(s&&s.d,0),t:["diag","train","exam","calc","day","err"].includes(s&&s.t)?s.t:"train",ok:num(s&&s.ok,0),n:num(s&&s.n,0),c:(Array.isArray(s&&s.c)?s.c:[]).filter(x=>COMP[x]).slice(0,20)}));
+    q.err=(Array.isArray(p.err)?p.err:[]).slice(-20).map(cleanErr).filter(Boolean);
     out.profiles[pid]=q;});
   out.cur=v&&out.profiles[v.cur]?v.cur:(Object.keys(out.profiles)[0]||null);
   return out;
@@ -1866,7 +1929,7 @@ try{const v=JSON.parse(localStorage.getItem(PREP_KEY)||"null");if(v)PREP=cleanPr
 function prepSave(){PREP.updated=Date.now();try{localStorage.setItem(PREP_KEY,JSON.stringify(PREP));}catch(e){}}
 function newProfile(name){const id="e"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);PREP.profiles[id]={id,name:(name||"Mon élève").slice(0,40),inc:COMPS.filter(c=>c.core).map(c=>c.id),res:{},last:{},sessions:[],note:""};PREP.cur=id;prepSave();return PREP.profiles[id];}
 const curProf=()=>PREP.profiles[PREP.cur]||newProfile("Mon élève");
-const lvl=r=>{if(!r||!r.length)return"gris";const l=r.slice(-5),k=l.reduce((a,b)=>a+b,0)/l.length;return l.length>=2&&k>=.8?"vert":k>=.5?"orange":"rouge";};
+const lvl=r=>{if(!r||!r.length)return"gris";const l=r.slice(-5),k=l.reduce((a,b)=>a+b,0)/l.length;return l.length>=3&&k>=.8?"vert":k>=.5?"orange":"rouge";};
 const LVLN={gris:"Pas encore travaillé",rouge:"À revoir",orange:"En cours",vert:"Acquis"};
 function record(cid,ok){if(!COMP[cid])return;const p=curProf();(p.res[cid]=p.res[cid]||[]).push(ok?1:0);p.res[cid]=p.res[cid].slice(-10);p.last[cid]=Date.now();prepSave();}
 /* --------- Séances --------- */
@@ -1881,23 +1944,74 @@ function pickCids(type,only,count){
     cs.forEach((c,i)=>{const k=Math.floor(n/cs.length)+(i<n%cs.length?1:0);for(let j=0;j<k;j++)l.push(c.id);});return l;}
   const N=count!=null?count:SET.exam,ids=inc.map(c=>c.id),l=[];for(let i=0;i<N;i++)l.push(ids[i%ids.length]);return shuffle(l);
 }
-function resetQ(){Object.assign(PS,{tries:0,hint:0,fb:null,given:null,answered:false,showSol:false,draft:["",""],def:null,alt:false});}
+function resetQ(){Object.assign(PS,{tries:0,hint:0,fb:null,given:null,first:null,answered:false,showSol:false,draft:["",""],def:null,alt:false,requeued:false});}
 /* Niveau : réglage de l'adulte, sinon automatique (plus dur quand c'est acquis ; contrôle blanc difficile) */
 const hardFor=(type,id,p)=>SET.level==="facile"?false:SET.level==="difficile"?true:type==="exam"||(type==="train"&&(L=>L==="vert"||(L==="orange"&&Math.random()<.5))(lvl(p.res[id])));
-const genItem=(cid,hard)=>({cid,it:finalize(GENS[cid](hard))});
+/* Graine : une question ratée peut être reposée à l'identique plus tard */
+function seeded(seed,fn){const R=Math.random;let a=seed>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};try{return fn();}finally{Math.random=R;}}
+const newSeed=()=>Math.floor(Math.random()*4294967296)>>>0;
+const genItem=(cid,hard,seed)=>{seed=seed==null?newSeed():seed>>>0;return {cid,it:seeded(seed,()=>finalize(GENS[cid](hard))),seed,hard:!!hard};};
+function calcItem(src,seed){seed=seed==null?newSeed():seed>>>0;const r=seeded(seed,()=>safeCalc(src));return r&&!r.err?{cid:r.cid,it:r.it,src,seed}:null;}
+/* Le texte d'une question ou d'une réponse (pour le bilan) */
+function qText(h){const t=document.createElement("div");t.innerHTML=String(h||"");t.querySelectorAll("svg").forEach(x=>x.remove());
+  t.querySelectorAll(".fr").forEach(f=>{const n=f.querySelector(".fn"),d=f.querySelector(".fd");f.replaceWith(document.createTextNode(n&&d?` ${n.textContent}/${d.textContent} `:f.textContent));});
+  return t.textContent.replace(/\s+/g," ").replace(/ ([,.])/g,"$1").trim();}
+const ansText=it=>it.type==="num"?nfmt(it.ans):it.type==="frac"?`${it.ans[0]}/${it.ans[1]}`:it.type==="mix"?`${it.ans[0]} + ${it.ans[1]}/${it.d}`:qText(it.choices[it.ans]);
+const givenText=(it,g)=>g==null?"":it.type==="num"?nfmt(g):it.type==="frac"||it.type==="mix"?(it.type==="mix"?`${g[0]} + ${g[1]}/${it.d}`:`${g[0]}/${g[1]}`):qText(it.choices[g]);
+/* Mes erreurs : les questions ratées, gardées sur cet appareil (20 au plus) */
+function errKey(x){return x.src?"c:"+x.src:x.cid+":"+x.seed;}
+function errAdd(item,g){if(!item||item.seed==null||(!item.src&&!GENS[item.cid]))return;const p=curProf(),k=errKey(item);p.err=p.err||[];let e=p.err.find(x=>x.k===k);
+  if(!e){e={k,cid:item.cid,seed:item.seed,h:!!item.hard,src:item.src||"",qt:(qText(item.it.q)+(item.it.fig?" (avec un dessin)":"")).slice(0,300),ra:ansText(item.it).slice(0,60),n:0};}
+  e.ga=g==null?"":givenText(item.it,g).slice(0,60);e.n++;e.d=Date.now();p.err=p.err.filter(x=>x.k!==k).concat(e).slice(-20);prepSave();}
+function errDone(item){const p=curProf();if(!p.err||!p.err.length)return;const k=errKey(item),n=p.err.length;p.err=p.err.filter(x=>x.k!==k);if(p.err.length!==n)prepSave();}
+function errItem(e){const x=e.src?calcItem(e.src,e.seed):GENS[e.cid]?genItem(e.cid,e.h,e.seed):null;if(x)x.fromErr=1;return x;}
+function redoItem(cur){const x=cur.src?calcItem(cur.src):GENS[cur.cid]?genItem(cur.cid,false):null;if(x){x.redo=1;x.ph=cur.ph;}return x;}
+/* Séance du jour : échauffement, erreurs d'avant, puis la notion à travailler */
+const dayFocus=p=>{const l=nextComps(p).filter(c=>c.id!=="parcoeur");return l.length?l[0].id:(incOf(p)[0]||{}).id||null;};
+function dayPlan(p){const inc=incOf(p).map(c=>c.id),out=[],focus=dayFocus(p);
+  if(inc.includes("parcoeur"))for(let i=0;i<2;i++)out.push(Object.assign(genItem("parcoeur",false),{ph:"Échauffement"}));
+  (p.err||[]).slice(0,3).map(errItem).filter(Boolean).forEach(x=>{x.ph="Tes erreurs d'avant";out.push(x);});
+  if(focus)for(let i=0;i<5;i++)out.push(Object.assign(genItem(focus,hardFor("train",focus,p)),{ph:"Notion du jour"}));
+  return out;}
+/* Correction en image : ta réponse et la bonne, côte à côte */
+function valOf(it,g){if(g==null)return null;
+  if(it.type==="frac")return g[1]>0?g[0]/g[1]:null;if(it.type==="mix")return g[0]+g[1]/it.d;
+  if(it.type!=="num"||!it.vis)return null;const v=it.vis;
+  return v.k==="v"?g:v.k==="t"?g/v.d:v.k==="b"?(g>0?v.n/g:null):v.k==="q"?g+v.r/v.d:v.k==="r"?v.q+g/v.d:null;}
+function visLab(it,g){if(it.type==="frac")return `${g[0]}/${g[1]}`;if(it.type==="mix")return `${g[0]} + ${g[1]}/${it.d}`;const v=it.vis,x=nfmt(g);
+  return v.k==="t"?`${x}/${v.d}`:v.k==="b"?`${v.n}/${x}`:v.k==="q"?`${x} + ${v.r}/${v.d}`:v.k==="r"?`${v.q} + ${x}/${v.d}`:x;}
+function visDen(it,g){if(it.type==="frac")return g[1];if(it.type==="mix")return it.d;const v=it.vis||{};return v.k==="t"?v.d:v.k==="b"?g:v.k==="q"||v.k==="r"?v.d:0;}
+function visHTML(it,g){const a=valOf(it,g),b=valOf(it,it.ans);
+  if(a==null||b==null||!Number.isFinite(a)||!Number.isFinite(b)||a<0||Math.abs(a-b)<1e-9)return "";
+  const M=Math.max(1,Math.ceil(Math.max(a,b)-1e-9));if(M>4)return "";
+  const X=16,W=368,uw=W/M,H=30;
+  const one=(y,v,d,cls,lab)=>{let o=S.rect(X,y,W,H,"pt");o+=S.rect(X,y,Math.min(v,M)*uw,H,cls);
+    if(Number.isInteger(d)&&d>1&&d<=12)for(let j=1;j<M*d;j++){if(j%d)o+=S.line(X+j*uw/d,y,X+j*uw/d,y+H,"cutold");}
+    for(let u=0;u<M;u++)o+=S.rect(X+u*uw,y,uw,H,"unit",' rx="3"');return o+S.text(X,y-7,lab,"cap vis-lab",' style="text-anchor:start"');};
+  let o=one(26,a,visDen(it,g),"vmine",`Ta réponse : ${visLab(it,g)}`)+one(92,b,visDen(it,it.ans),"pt on",`La bonne réponse : ${visLab(it,it.ans)}`);
+  for(let u=0;u<=M;u++)o+=S.text(X+u*uw,142,String(u),"cap c",' style="font-size:14px"');
+  const msg=a>b?"Ta barre est plus longue : ta réponse est <b>trop grande</b>.":"Ta barre est plus courte : ta réponse est <b>trop petite</b>.";
+  return `<div class="vis"><svg viewBox="0 0 400 150" role="img" aria-label="Ta réponse et la bonne réponse, dessinées en barres">${o}</svg><p class="small">${msg} Une barre entière = 1 unité.</p></div>`;}
+/* Les calculs voyagent dans un lien (…#calculs=…) : rien d'autre, aucune donnée d'élève */
+const b64e=t=>{const u=new TextEncoder().encode(t);let b="";u.forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");};
+const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)));
+const calcLink=()=>location.href.split("#")[0]+"#calculs="+b64e(calcLines().join("\n"));
+let INCALC=null;
 /* Les calculs du prof : une ligne = un exercice (refait à chaque séance : les dessins changent) */
 const calcLinesOf=t=>String(t||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,60);
 const calcLines=()=>calcLinesOf(SET.calc);
 const safeCalc=l=>{try{return parseCalc(l);}catch(e){return {err:"Cette ligne n'a pas pu être lue."};}};
-function calcFresh(){const out=[];calcLines().forEach(l=>{const r=safeCalc(l);if(r&&!r.err)out.push({cid:r.cid,it:r.it,src:l});});return out;}
+function calcFresh(){const out=[];calcLines().forEach(l=>{const x=calcItem(l);if(x)out.push(x);});return out;}
 function buildSession(type,only){
   const p=curProf();let items;
   if(type==="calc")items=calcFresh();
+  else if(type==="err")items=(p.err||[]).slice(-8).map(errItem).filter(Boolean);
+  else if(type==="day")items=dayPlan(p);
   else{const cal=type==="exam"&&SET.calcExam?calcFresh():[];
     items=pickCids(type,only,type==="exam"?Math.max(0,SET.exam-cal.length):null).map(cid=>genItem(cid,hardFor(type,cid,p)));
     if(cal.length)items=shuffle(items.concat(cal));}
-  if(!items.length){PS=null;prepUI.msg=type==="calc"?"Aucun calcul prêt : écris-en dans « Les calculs du prof ».":"Rien à tester : coche des compétences dans « Ce qui sera au contrôle ».";return;}
-  prepUI.msg="";PS={type,items,i:0,res:[],before:Object.fromEntries(COMPS.map(c=>[c.id,lvl(p.res[c.id])]))};resetQ();
+  if(!items.length){PS=null;prepUI.msg=type==="calc"?"Aucun calcul prêt : écris-en dans « Les calculs du prof ».":type==="err"?"Aucune erreur à refaire. Bravo !":"Rien à tester : coche des compétences dans « Ce qui sera au contrôle ».";return;}
+  prepUI.msg="";PS={type,items,i:0,res:[],redoN:0,before:Object.fromEntries(COMPS.map(c=>[c.id,lvl(p.res[c.id])]))};resetQ();
 }
 const parseNum=v=>{const s=String(v).trim().replace(/\s/g,"").replace(",",".").replace(/^\./,"0.");return /^-?\d*\.?\d+$/.test(s)?Number(s):NaN;};
 function prepAnswer(val){
@@ -1914,10 +2028,12 @@ function prepAnswer(val){
     ok=q===it.ans[0]&&r===it.ans[1];const same=q*it.d+r===it.ans[0]*it.d+it.ans[1],t=(it.traps||[]).find(([a,b])=>a===q&&b===r);
     msg=ok?"":same?"C'est égal, mais ce qui reste doit être plus petit que 1 : sors encore une unité entière.":t?t[2]:"Ce n'est pas ça.";PS.given=[q,r];PS.draft=["",""];PS.alt=false;}
   else if(it.type==="choice"){ok=val===it.ans;msg=ok?"":(it.wrong&&it.wrong[val])||"Ce n'est pas la bonne réponse.";PS.given=val;}
-  PS.tries++;
-  if(PS.type==="exam"){record(cur.cid,ok);PS.res.push({cid:cur.cid,ok,it});prepNext();return;}
+  PS.tries++;if(!ok&&PS.first==null)PS.first=PS.given;
+  if(PS.type==="exam"){record(cur.cid,ok);PS.res.push({cid:cur.cid,ok,it,g:PS.given});if(ok){if(cur.fromErr)errDone(cur);}else errAdd(cur,PS.given);prepNext();return;}
   const final=ok||PS.tries>=2||PS.type==="diag";
-  if(final&&!PS.answered){const good=ok&&PS.tries===1&&PS.hint===0;record(cur.cid,good);PS.res.push({cid:cur.cid,ok:good,it});PS.answered=true;}
+  if(final&&!PS.answered){const good=ok&&PS.tries===1&&PS.hint===0;record(cur.cid,good);PS.res.push({cid:cur.cid,ok:good,it,g:PS.first});PS.answered=true;
+    if(good){if(cur.fromErr)errDone(cur);}else{errAdd(cur,PS.first);
+      if(PS.type!=="diag"&&!cur.redo&&PS.redoN<3){const x=redoItem(cur);if(x){PS.items.push(x);PS.redoN++;PS.requeued=true;}}}}
   PS.fb={ok,msg};
 }
 function prepNext(){PS.i++;resetQ();
@@ -1935,16 +2051,23 @@ const DEFS=[
 const TERM_RE=new RegExp("(^|[^A-Za-zÀ-ÿ-])("+DEFS.map(d=>d[0]).join("|")+")(?![A-Za-zÀ-ÿ-])","gi");
 function termify(html){const used=new Set();return html.split(/(<[^>]+>)/).map(seg=>seg.charAt(0)==="<"?seg:seg.replace(TERM_RE,(m,pre,w)=>{const i=DEFS.findIndex(d=>d[0]===w.toLowerCase());if(i<0||used.has(i))return m;used.add(i);return `${pre}<button type="button" class="term" data-term="${i}">${w}</button>`;})).join("");}
 function prepFocus(){document.body.classList.toggle("prep-run",!!(PS&&!PS.done)&&location.hash==="#prep");}
-const TN={diag:"Test de départ",train:"Entraînement",exam:"Contrôle blanc",calc:"Les calculs du prof"};
+const TN={diag:"Test de départ",train:"Entraînement",exam:"Contrôle blanc",calc:"Les calculs du prof",day:"Séance du jour",err:"Mes erreurs à refaire"};
+const TRN=["train","calc","day","err"];
 const cn=c=>fmtText(c.name);
 function renderPrep(){
   const el=$("#prep");if(!el)return;const p=curProf();prepFocus();
   if(PS&&!PS.done){el.innerHTML=prepSessionHTML();const inp=$("#prep-ans");if(inp&&!PS.answered)setTimeout(()=>{const a=document.activeElement;if(a&&a!==inp&&el.contains(a)&&a.matches("input,textarea"))return;try{inp.focus({preventScroll:true});}catch(e){}},30);return;}
   if(PS&&PS.done){el.innerHTML=prepSummaryHTML();if(!PS.cheered){PS.cheered=true;const n=PS.res.length,ok=PS.res.filter(r=>r.ok).length;if(n&&ok/n>=.8)setTimeout(()=>cheer(el.querySelector(".ex .big")||el),120);}return;}
   const inc=incOf(p),tested=inc.filter(c=>p.res[c.id]&&p.res[c.id].length).length,lastExam=p.sessions.filter(s=>s.t==="exam").slice(-1)[0],profs=Object.values(PREP.profiles),cal=calcStats();
-  let h=`<div class="card prep-who"><div class="row"><label class="field" style="flex:1 1 220px">Élève<select class="sel" data-pp="sel" aria-label="Choisir l'élève">${profs.map(x=>`<option value="${esc(x.id)}"${x.id===p.id?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+  let h=INCALC?`<div class="card in-calc" role="status"><b>${INCALC.length} calcul${INCALC.length>1?"s":""} reçu${INCALC.length>1?"s":""} par un lien</b><ol class="in-list">${INCALC.slice(0,5).map(l=>`<li>${fxText(l)}</li>`).join("")}${INCALC.length>5?"<li>…</li>":""}</ol><div class="row"><button class="btn primary" data-pp="inadd">Les ajouter aux calculs du prof</button>${calcLines().length?`<button class="btn" data-pp="inrep">Remplacer les calculs déjà là</button>`:""}<button class="btn ghost" data-pp="inno">Non merci</button></div></div>`:prepUI.inMsg?`<p class="res ok" role="status">${prepUI.inMsg}</p>`:"";prepUI.inMsg="";
+  h+=`<div class="card prep-who"><div class="row"><label class="field" style="flex:1 1 220px">Élève<select class="sel" data-pp="sel" aria-label="Choisir l'élève">${profs.map(x=>`<option value="${esc(x.id)}"${x.id===p.id?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
     <div class="row teacher" style="align-self:flex-end">${prepUI.add||prepUI.ren?`<input class="ansin sm" data-pp="name" maxlength="40" placeholder="Prénom ou initiales" value="${prepUI.ren?esc(p.name):""}" aria-label="Prénom ou initiales"><button class="btn primary" data-pp="${prepUI.add?"addok":"renok"}">OK</button><button class="btn" data-pp="cancel">Annuler</button>`:`<button class="btn sm" data-pp="add">+ Ajouter un élève</button><button class="btn sm" data-pp="ren">Renommer</button>${profs.length>1?(prepUI.del?`<button class="btn sm danger" data-pp="delok">Oui, supprimer ${esc(p.name)}</button><button class="btn sm" data-pp="cancel">Non</button>`:`<button class="btn sm danger" data-pp="del">Supprimer</button>`):""}`}</div></div>
     <p class="small teacher" style="margin-top:8px">Un prénom ou des initiales suffisent. Tout reste sur cet appareil.</p></div>`;
+  {const foc=dayFocus(p),fc=foc&&COMP[foc],ne=(p.err||[]).length,pc=inc.some(c=>c.id==="parcoeur");
+  h+=`<div class="card day-card"><div class="day-main"><span class="day-ic" aria-hidden="true">★</span><div><b class="day-t">Séance du jour</b><p class="small">Environ 15 minutes. L'appli choisit tout, dans cet ordre :</p></div></div>
+    <ol class="day-plan">${pc?`<li><b>Échauffement</b> : 2 questions par cœur</li>`:""}${ne?`<li><b>Tes erreurs d'avant</b> : ${Math.min(3,ne)} question${Math.min(3,ne)>1?"s":""} ratée${Math.min(3,ne)>1?"s":""} les autres fois</li>`:""}${fc?`<li><b>Notion du jour</b> : ${cn(fc)} (5 questions)</li>`:""}</ol>
+    <div class="row"><button class="btn primary big-btn" data-pp="day">Commencer la séance</button>${fc&&(fc.lesson||fc.tab==="flash")?`<button class="btn" data-pp="lesson" data-c="${fc.id}">Revoir d'abord la leçon</button>`:""}${ne?`<button class="btn" data-pp="err">Refaire mes erreurs (${ne})</button>`:""}</div></div>
+  <h3 class="sec-h prep-or">Ou bien, au choix</h3>`;}
   h+=`<div class="prep-steps">
     <article class="card pstep"><span class="num">1</span><b>Test de départ</b><p class="small">Une question par compétence, sans indice. Environ 10 minutes.</p><p class="small"><b>${tested} sur ${inc.length}</b> compétences testées.</p><div><button class="btn primary" data-pp="diag">${tested===0?"Commencer le test":tested<inc.length?"Continuer le test":"Refaire le test"}</button></div></article>
     <article class="card pstep"><span class="num">2</span><b>Entraînement</b><p class="small">L'appli choisit ce qu'il faut travailler. Séries courtes, avec indices et corrections.</p><p class="small">Au programme : ${nextComps(p).map(c=>`<span class="lvl-chip"><i class="lvl ${lvl(p.res[c.id])}"></i>${cn(c)}</span>`).join(" ")}</p><div><button class="btn primary" data-pp="train">S'entraîner</button></div></article>
@@ -1955,7 +2078,9 @@ function renderPrep(){
     <p class="small" style="margin-top:6px">Recopie les calculs du cahier ou du prochain contrôle, <b>un par ligne</b>. Mets un <b>?</b> là où l'élève répond. L'appli en fait des exercices, avec indices et correction.</p>
     <div class="calc-grid"><textarea class="calc-ta" id="calc-ta" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Les calculs du prof, un par ligne" placeholder="1/2 = ?/10&#10;3/4 = ?&#10;0,75 = ?/?&#10;5/2 = ? + ?/2&#10;3/4 de 20">${esc(SET.calc)}</textarea><ol class="calc-prev" id="calc-prev" aria-label="Aperçu des exercices"></ol></div>
     <details class="calc-help" data-det="help"${prepUI.helpOpen?" open":""}><summary>Ce que l'appli comprend (touche un exemple pour l'ajouter)</summary><div class="row">${CALC_EX.map(x=>`<button type="button" class="btn sm chip-btn" data-calcex="${esc(x)}">${fxText(x)}</button>`).join("")}</div><p class="small" style="margin-top:8px">Question libre : la question, une barre |, puis la réponse. Exemple : <i>Combien de quarts dans 2 ? | 8</i>. QCM : les choix séparés par ; (le bon en premier). Après une 2e barre |, ta correction.</p></details>
-    <div class="calc-opts"><label class="chk"><input type="checkbox" data-set="calcExam"${SET.calcExam?" checked":""}> Les mettre aussi dans le contrôle blanc</label><label class="chk"><input type="checkbox" data-set="calcSheet"${SET.calcSheet?" checked":""}> Les mettre aussi dans la fiche papier</label></div></div>`;
+    <div class="calc-opts"><label class="chk"><input type="checkbox" data-set="calcExam"${SET.calcExam?" checked":""}> Les mettre aussi dans le contrôle blanc</label><label class="chk"><input type="checkbox" data-set="calcSheet"${SET.calcSheet?" checked":""}> Les mettre aussi dans la fiche papier</label></div>
+    <div class="calc-share"><button class="btn sm" type="button" data-pp="share">Envoyer ces calculs par un lien</button><span class="small" id="share-msg" role="status"></span></div>
+    <p class="small">Le lien contient seulement les calculs, aucune donnée d'élève. Ouvert sur la tablette de l'élève, il propose de les ajouter.</p></div>`;
   h+=`<div class="card paper-card teacher"><div><b>Sans écran</b><p class="small">Un contrôle blanc à imprimer, corrigé sur la dernière page. Nouveaux exercices à chaque fois.</p></div><div class="row"><button class="btn" data-pp="sheet">Créer la fiche papier</button><span class="small" id="sheet-msg" role="status"></span></div></div>`;
   h+=`<div class="card"><h3 class="sec-h">Où en est ${esc(p.name)} ?</h3><ul class="cmap">${inc.map(c=>{const L=lvl(p.res[c.id]),l5=(p.res[c.id]||[]).slice(-5);return `<li><i class="lvl ${L}" aria-hidden="true"></i><span class="cname">${cn(c)}<small>${LVLN[L]}${l5.length?` · ${l5.reduce((a,b)=>a+b,0)}/${l5.length} réussis`:""}</small></span><button class="btn sm" data-pp="one" data-c="${c.id}">S'entraîner</button><button class="btn sm ghost" data-pp="lesson" data-c="${c.id}">Leçon</button></li>`;}).join("")}</ul>
     <p class="small" style="margin-top:10px"><i class="lvl vert"></i> Acquis · <i class="lvl orange"></i> En cours · <i class="lvl rouge"></i> À revoir · <i class="lvl gris"></i> Pas encore travaillé</p></div>`;
@@ -1981,16 +2106,16 @@ function updateCalc(){
 }
 const plain=s=>String(s).replace(/\[(\d+)\/(\d+)\]/g,"$1/$2");
 function bilanText(p){
-  const g={vert:[],orange:[],rouge:[],gris:[]};incOf(p).forEach(c=>g[lvl(p.res[c.id])].push(plain(c.name)));
+  const er=(p.err||[]).slice(-8).reverse(),g={vert:[],orange:[],rouge:[],gris:[]};incOf(p).forEach(c=>g[lvl(p.res[c.id])].push(plain(c.name)));
   const ex=p.sessions.filter(s=>s.t==="exam").slice(-1)[0],day=d=>new Date(d).toLocaleDateString("fr-FR");
   const last=p.sessions.slice(-5).reverse().map(s=>`- ${day(s.d)} · ${TN[s.t]} · ${s.t==="exam"?Math.round(s.ok/Math.max(1,s.n)*20)+"/20":s.ok+"/"+s.n+" réussies"}`).join("\n");
-  return `Bilan de ${p.name} — Les fractions (5e) — ${day(Date.now())}\n\nAcquis : ${g.vert.join(", ")||"—"}\nEn cours : ${g.orange.join(", ")||"—"}\nÀ revoir : ${g.rouge.join(", ")||"—"}\nPas encore travaillé : ${g.gris.join(", ")||"—"}\n${ex?`\nDernier contrôle blanc : ${Math.round(ex.ok/Math.max(1,ex.n)*20)}/20 (le ${day(ex.d)})\n`:""}${last?`\nDernières séances :\n${last}\n`:""}${p.note?`\nRemarque : ${p.note}\n`:""}\nPréparé avec l'Atelier des fractions.`;
+  return `Bilan de ${p.name} — Les fractions (5e) — ${day(Date.now())}\n\nAcquis : ${g.vert.join(", ")||"—"}\nEn cours : ${g.orange.join(", ")||"—"}\nÀ revoir : ${g.rouge.join(", ")||"—"}\nPas encore travaillé : ${g.gris.join(", ")||"—"}\n${er.length?`\nÀ reprendre (erreurs récentes) :\n${er.map(e=>`- ${e.qt} → ${e.ga?`a répondu ${e.ga}`:"réussi avec un indice"} (bonne réponse : ${e.ra})`).join("\n")}\n`:""}${ex?`\nDernier contrôle blanc : ${Math.round(ex.ok/Math.max(1,ex.n)*20)}/20 (le ${day(ex.d)})\n`:""}${last?`\nDernières séances :\n${last}\n`:""}${p.note?`\nRemarque : ${p.note}\n`:""}\nPréparé avec l'Atelier des fractions.`;
 }
 const solOf=it=>/^Réponse :/.test(it.sol||"")?"":(it.sol||"");
 const ansHTML=it=>it.type==="num"?`<b>${nfmt(it.ans)}</b>`:it.type==="frac"?FR(it.ans[0],it.ans[1]):it.type==="mix"?`<b>${it.ans[0]}</b> + ${FR(it.ans[1],it.d)}`:`<b>${it.choices[it.ans]}</b>`;
 function prepSessionHTML(){
-  const cur=PS.items[PS.i],it=cur.it,c=compOf(cur.cid),n=PS.items.length,last=PS.i===n-1,tr=PS.type==="train"||PS.type==="calc";
-  let h=`<div class="card ex"><div class="ps-top"><span class="small"><b>${TN[PS.type]}</b> · question ${PS.i+1} sur ${n}</span><button class="btn sm" data-px="quit">Arrêter</button></div>
+  const cur=PS.items[PS.i],it=cur.it,c=compOf(cur.cid),n=PS.items.length,last=PS.i===n-1,tr=TRN.includes(PS.type);
+  let h=`<div class="card ex"><div class="ps-top"><span class="small"><b>${TN[PS.type]}</b>${cur.ph?` · ${cur.ph}`:""}${cur.redo?" · on la refait":""} · question ${PS.i+1} sur ${n}</span><button class="btn sm" data-px="quit">Arrêter</button></div>
     <div class="pbar" aria-hidden="true"><span style="width:${R2(PS.i/n*100)}%"></span></div>
     <div class="row"><span class="pill">${cn(c)}</span></div>
     ${it.fig?`<div class="stage exfig-wrap">${it.fig}</div>`:""}
@@ -2002,9 +2127,11 @@ function prepSessionHTML(){
   if(it.type==="frac"&&!PS.answered)h+=`<div class="ansrow"><span class="frin"><input id="prep-ans" class="ansin n" inputmode="numeric" autocomplete="off" aria-label="Le nombre du haut" value="${esc(PS.draft[0]||"")}"><hr><input id="prep-ans2" class="ansin d" inputmode="numeric" autocomplete="off" aria-label="Le nombre du bas" value="${esc(PS.draft[1]||"")}"></span><button class="btn primary" data-px="ok">Valider</button></div>`;
   if(it.type==="mix"&&!PS.answered)h+=`<div class="ansrow"><input id="prep-ans" class="ansin mixq" inputmode="numeric" autocomplete="off" aria-label="Le nombre d'unités entières" value="${esc(PS.draft[0]||"")}"><span class="plus" aria-hidden="true">+</span><span class="frin"><input id="prep-ans2" class="ansin n" inputmode="numeric" autocomplete="off" aria-label="Le nombre du haut" value="${esc(PS.draft[1]||"")}"><hr><span class="fixd">${it.d}</span></span><button class="btn primary" data-px="ok">Valider</button></div>`;
   if(it.type==="choice")h+=`<div class="choices${it.choices.some(x=>String(x).length>12)?" txt":""}">${it.choices.map((t,i)=>`<button class="btn choice${PS.answered&&i===it.ans?" good":""}${PS.given===i&&i!==it.ans&&PS.fb?" wrong":""}" data-ch="${i}"${PS.answered?" disabled":""}>${t}</button>`).join("")}</div>`;
-  if(PS.fb){if(PS.fb.ok)h+=`<p class="res ok">✓ ${PS.tries===1&&PS.hint===0?"Bravo !":"Juste !"}${PS.alt?` On pouvait aussi écrire ${FR(it.ans[0],it.ans[1])}.`:""}${PS.hint>0||PS.tries>1?" On la refera pour être sûr.":""}</p>`;
+  if(PS.fb){if(PS.fb.ok)h+=`<p class="res ok">✓ ${PS.tries===1&&PS.hint===0?"Bravo !":"Juste !"}${PS.alt?` On pouvait aussi écrire ${FR(it.ans[0],it.ans[1])}.`:""}${PS.requeued?" On en refera une pareille à la fin, pour être sûr.":""}</p>`;
     else h+=`<p class="res bad">${PS.fb.msg}${PS.answered?"":" Essaie encore."}</p>`;}
   if(PS.answered&&!PS.fb.ok&&it.type!=="choice")h+=`<p class="small">La bonne réponse : ${ansHTML(it)}.</p>`;
+  if(PS.answered&&PS.first!=null)h+=visHTML(it,PS.first);
+  if(PS.answered&&!PS.fb.ok&&PS.requeued)h+=`<p class="small">On en refera une pareille à la fin de la série.</p>`;
   if(PS.answered)h+=(PS.fb&&!PS.fb.ok)||PS.showSol?`<div class="sol"><b>Correction :</b> <span>${it.sol}</span></div>`:`<div><button class="btn sm ghost" data-px="sol">Voir la correction</button></div>`;
   h+=`<details class="card aesh teacher" data-det="adult"${(prepUI.adultOpen==null?tr:prepUI.adultOpen&&tr)?" open":""}><summary><b>Pour l'adulte</b></summary><p>${fmtText(c.tip)}</p>${c.lesson||c.tab==="flash"?`<p><button class="btn sm ghost" data-px="lesson">Revoir la leçon avec l'élève</button> <span class="small">(tu reviendras ici après)</span></p>`:""}</details>`;
   if(PS.answered)h+=`<div class="row"><button class="btn primary" data-px="next">${last?"Voir le résultat":"Question suivante"}</button></div>`;
@@ -2012,13 +2139,13 @@ function prepSessionHTML(){
 }
 function prepSummaryHTML(){
   const p=curProf(),n=PS.res.length,ok=PS.res.filter(r=>r.ok).length,ids=COMPS.map(c=>c.id).filter(id=>PS.res.some(r=>r.cid===id)),nm=id=>cn(COMP[id]).toLowerCase();
-  let h=`<div class="card ex"><h3 class="sec-h">${{diag:"Test de départ terminé",train:"Entraînement terminé",exam:"Contrôle blanc terminé",calc:"Calculs du prof terminés"}[PS.type]}</h3>`;
+  let h=`<div class="card ex"><h3 class="sec-h">${{diag:"Test de départ terminé",train:"Entraînement terminé",exam:"Contrôle blanc terminé",calc:"Calculs du prof terminés",day:"Séance du jour terminée",err:"Erreurs refaites"}[PS.type]}</h3>`;
   h+=PS.type==="exam"?`<p class="big">${Math.round(ok/Math.max(1,n)*20)}/20</p><p class="small">${ok} bonnes réponses sur ${n}.</p>`:`<p class="ro-main"><span class="big">${ok}/${n}</span><span>réussies du premier coup</span></p>`;
   const up=ids.filter(id=>PS.before[id]!=="vert"&&lvl(p.res[id])==="vert");
   if(up.length)h+=`<p class="res ok">Bravo ! Maintenant acquis : ${up.map(nm).join(", ")}.</p>`;
   const lib=PS.res.filter(r=>!COMP[r.cid]),lok=lib.filter(r=>r.ok).length;
   h+=`<ul class="cmap">${ids.map(id=>{const rr=PS.res.filter(r=>r.cid===id),L=lvl(p.res[id]);return `<li><i class="lvl ${L}"></i><span class="cname">${cn(COMP[id])}<small>${rr.filter(r=>r.ok).length}/${rr.length} · ${LVLN[L]}</small></span></li>`;}).join("")}${lib.length?`<li><i class="lvl ${lok===lib.length?"vert":lok*2>=lib.length?"orange":"rouge"}"></i><span class="cname">Questions libres du prof<small>${lok}/${lib.length}</small></span></li>`:""}</ul>`;
-  if(PS.type==="exam"){const bad=PS.res.filter(r=>!r.ok);if(bad.length)h+=`<h4 class="sec-h" style="margin-top:12px">Les corrections</h4>${bad.map(r=>`<div class="sol"><span class="pill">${cn(compOf(r.cid))}</span><div class="ex-q" style="font-size:1rem">${r.it.q}</div><p>Réponse : ${ansHTML(r.it)}</p>${solOf(r.it)?`<p>${solOf(r.it)}</p>`:""}</div>`).join("")}`;}
+  if(PS.type==="exam"){const bad=PS.res.filter(r=>!r.ok);if(bad.length)h+=`<h4 class="sec-h" style="margin-top:12px">Les corrections</h4>${bad.map(r=>`<div class="sol"><span class="pill">${cn(compOf(r.cid))}</span><div class="ex-q" style="font-size:1rem">${r.it.q}</div><p>Réponse : ${ansHTML(r.it)}</p>${r.g!=null?visHTML(r.it,r.g):""}${solOf(r.it)?`<p>${solOf(r.it)}</p>`:""}</div>`).join("")}`;}
   const weak=ids.filter(id=>lvl(p.res[id])!=="vert");
   h+=`<p class="note">${weak.length?`Prochaine étape : l'entraînement va reprendre ${weak.slice(0,3).map(nm).join(", ")}.`:"Tout ce qui a été travaillé ici est acquis. Bravo !"}</p>`;
   return h+`<div class="row"><button class="btn primary" data-px="home">Retour</button>${weak.length?'<button class="btn" data-px="again">S\'entraîner encore</button>':""}</div></div>`;
@@ -2060,9 +2187,16 @@ function bindPrep(){
     if(b.dataset.calcex!=null){const ta=$("#calc-ta");if(!ta)return;const v=ta.value.replace(/\s+$/,"");ta.value=(v?v+"\n":"")+b.dataset.calcex;SET.calc=ta.value.slice(0,6000);setSave(true);updateCalc();return;}
     const a=b.dataset.pp,x=b.dataset.px;
     if(a){const p=curProf();
-      if(a==="diag"||a==="train"||a==="exam"||a==="calc")buildSession(a);
+      if(["diag","train","exam","calc","day","err"].includes(a))buildSession(a);
       if(a==="one")buildSession("train",b.dataset.c);
       if(a==="lesson"){openLesson(b.dataset.c);return;}
+      if(a==="share"){const L=calcLines(),m=$("#share-msg");if(!L.length){if(m)m.textContent="Écris d'abord des calculs.";return;}const url=calcLink();
+        if(m)m.innerHTML=`<input class="ansin sm share-url" readonly value="${esc(url)}" aria-label="Le lien des calculs">`;const iu=m.querySelector("input");
+        const done=t=>{const p2=document.createElement("span");p2.textContent=" "+t;m.appendChild(p2);};
+        if(navigator.share){navigator.share({title:"Atelier des fractions",text:`${L.length} calcul${L.length>1?"s":""} à faire dans l'Atelier des fractions`,url}).catch(()=>{});return;}
+        if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(()=>done("Lien copié : colle-le dans un message.")).catch(()=>{if(iu){iu.focus();iu.select();}done("Copie ce lien.");});else{if(iu){iu.focus();iu.select();}done("Copie ce lien.");}return;}
+      if(a==="inadd"||a==="inrep"){const old=a==="inadd"?calcLines():[],add=(INCALC||[]).filter(l=>!old.includes(l));SET.calc=old.concat(add).join("\n").slice(0,6000);setSave(true);prepUI.msg="";INCALC=null;prepUI.inMsg=add.length?`${add.length} calcul${add.length>1?"s":""} ajouté${add.length>1?"s":""}. « Faire ces calculs » est prêt.`:"Ces calculs étaient déjà là. « Faire ces calculs » est prêt.";}
+      if(a==="inno")INCALC=null;
       if(a==="add"){prepUI.add=true;prepUI.ren=false;prepUI.del=false;}
       if(a==="ren"){prepUI.ren=true;prepUI.add=false;prepUI.del=false;}
       if(a==="cancel"){prepUI.add=prepUI.ren=prepUI.del=false;}
@@ -2072,7 +2206,7 @@ function bindPrep(){
       if(a==="bilan")prepUI.bilan=!prepUI.bilan;
       if(a==="copy"){const t=bilanText(p),m=$("#prep-msg");navigator.clipboard.writeText(t).then(()=>{if(m)m.textContent="Bilan copié.";}).catch(()=>{const ta=$("#prep-bilan");if(ta){ta.focus();ta.select();}if(m)m.textContent="Sélectionne le texte et copie-le.";});return;}
       if(a==="sheet"){const m=$("#sheet-msg");try{saveFile("controle-blanc-fractions.html",makeSheet(),"text/html");if(m)m.textContent="Fiche enregistrée : ouvre-la, puis « Imprimer ».";}catch(err){if(m)m.textContent="L'enregistrement n'a pas marché.";}return;}
-      renderPrep();if(PS&&["diag","train","exam","one","calc"].includes(a))goPrepTop();return;}
+      renderPrep();if(PS&&["diag","train","exam","one","calc","day","err"].includes(a))goPrepTop();return;}
     if(b.dataset.ch!=null&&PS&&!PS.answered){prepAnswer(Number(b.dataset.ch));renderPrep();return;}
     if(!x||!PS)return;
     if(x==="ok")prepAnswer(val());
@@ -2080,7 +2214,7 @@ function bindPrep(){
     if(x==="sol")PS.showSol=true;
     if(x==="next"){prepNext();goPrepTop();}
     if(x==="quit"||x==="home")PS=null;
-    if(x==="again")buildSession(PS&&PS.type==="calc"?"calc":"train");
+    if(x==="again"){const t=PS&&PS.type;buildSession(t==="calc"?"calc":t==="err"&&(curProf().err||[]).length?"err":"train");}
     if(x==="say"){const it=PS.items[PS.i].it;let t;if(PS.answered)t=(PS.fb&&!PS.fb.ok&&PS.fb.msg?speakHTML(PS.fb.msg)+". ":"")+"Correction : "+speakHTML(it.sol);else{t=speakHTML(it.q).replace(/\?/g," combien ");if(it.type==="choice")t+=". "+it.choices.map((c,i)=>"Réponse "+(i+1)+" : "+speakHTML(String(c))).join(". ");}say(t);return;}
     if(x==="lesson"){openLesson(PS.items[PS.i].cid);return;}
     renderPrep();
@@ -2160,7 +2294,8 @@ function buildPages(){
     if(id==="droite")h+=`<section class="mod" id="m-flash" hidden><div class="mod-head"><h2>Par cœur : les incontournables</h2><p>Ceux qu'on reconnaît d'un coup d'œil, comme les tables. La monnaie aide beaucoup.</p></div>
       <div class="card"><div class="h-row" style="margin-bottom:10px"><h3 class="sec-h" style="margin:0">Le tableau</h3><div class="row"><button class="btn sm" id="kt-hide" type="button">Cacher les décimaux</button>${canSpeak?'<button class="btn sm" id="kt-say" type="button">Écouter</button>':""}<button class="btn sm ghost teacher" id="kt-edit" type="button">Modifier la liste</button></div></div><div class="kt-ed teacher" id="kt-ed" hidden></div><div class="kt" id="kt"></div></div>
       <div class="card" id="pairs-card"><div class="h-row" style="margin-bottom:10px"><h3 class="sec-h" style="margin:0">Jeu des paires</h3><div class="row"><span class="seg" role="group"><button type="button" data-pm="dec" aria-pressed="true">Fraction ↔ décimal</button><button type="button" data-pm="img" aria-pressed="false">Dessin ↔ fraction</button></span><button class="btn sm" id="pairs-new" type="button">Rejouer</button></div></div><p class="small" style="margin-bottom:10px">Retourne deux cartes qui valent la même chose.</p><div class="pairs" id="pairs"></div><p id="pairs-msg" style="margin-top:10px"></p></div>
-      <div class="card"><h3 class="sec-h">Flash</h3><div id="flash-box" class="ro"></div></div></section>`;
+      <div class="card"><h3 class="sec-h">Flash</h3><div id="flash-box" class="ro"></div></div>
+      <div class="card" id="place-card"><h3 class="sec-h">Place-la sur la droite</h3><div id="place-box" class="ro"></div></div></section>`;
   });
   h+=`<section class="mod" id="m-lexique" hidden><div class="mod-head"><h2>Méthodes et mots</h2><p>Que faire face à un exercice : repère ce que tu vois, applique le réflexe.</p></div>
     <div class="card"><h3 class="sec-h">Méthodes : que faire face à un exercice ?</h3><div class="meth" id="meth"></div></div>
@@ -2423,7 +2558,7 @@ function importText(txt){
     Object.assign(SET,{exam:v.exam,train:v.train,level:v.level,hints:v.hints,calcExam:v.calcExam||SET.calcExam,calcSheet:v.calcSheet||SET.calcSheet});
     if(v.kt){SET.kt=v.kt;KT=v.kt;}
     if(add.length){SET.calc=((SET.calc.trim()?SET.calc.replace(/\s+$/,"")+"\n":"")+add.join("\n")).slice(0,6000);n+=add.length;}
-    setSave(true);ktOpen.clear();renderKT();newPairs();renderFlash();renderMemo();}
+    setSave(true);ktOpen.clear();renderKT();newPairs();renderFlash();PL.on=false;PL.res=[];renderPlace();renderMemo();}
   if(data&&data.eleves){const v=cleanPrep(data.eleves);Object.values(v.profiles).forEach(p=>{if(!PREP.profiles[p.id]){PREP.profiles[p.id]=p;n++;}});if(!PREP.cur)PREP.cur=v.cur;prepSave();}
   save();FIGS.forEach(id=>{renderMine(id);renderFree(id);if(!(LS.mod===id&&LS.edit))renderPS(id);});if(current==="prep"&&!PS)renderPrep();
   dmsg(n?`Importé : ${n} élément${n>1?"s":""} ajouté${n>1?"s":""}.`:"Rien de nouveau à importer.");$("#data-extra").innerHTML="";
@@ -2457,7 +2592,7 @@ renderMemo();
 $("#memo-print").addEventListener("click",()=>{try{window.print();}catch(e){}});
 if(location.protocol==="file:"||/^(blob|data):/.test(location.protocol))$("#memo-pdf").hidden=true;
 /* Par cœur */
-renderKT();newPairs();renderFlash();
+renderKT();newPairs();renderFlash();renderPlace();
 $("#kt-hide").addEventListener("click",()=>{ktHide=!ktHide;ktOpen.clear();renderKT();});
 $("#kt").addEventListener("click",e=>{const b=e.target.closest("[data-kt]");if(b){ktOpen.add(Number(b.dataset.kt));renderKT();}});
 {const ks=$("#kt-say");if(ks)ks.addEventListener("click",()=>say(KT.map(([n,d])=>`${frWords(n,d)} égale ${fdec(n,d)}`).join(". ")));}
@@ -2468,7 +2603,7 @@ const ktText=()=>KT.map(([n,d])=>`${n}/${d}`).join("  ");
 function ktEd(open){const el=$("#kt-ed");if(!el)return;el.hidden=!open;const b=$("#kt-edit");if(b)b.setAttribute("aria-expanded",open?"true":"false");if(!open){el.innerHTML="";return;}
   el.innerHTML=`<label class="field">Les fractions à connaître par cœur (4 à 12, séparées par des espaces)<input id="kt-in" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(ktText())}"></label><div class="row"><button class="btn sm primary" type="button" data-kta="ok">Enregistrer</button><button class="btn sm" type="button" data-kta="def">Remettre la liste de départ</button><button class="btn sm ghost" type="button" data-kta="no">Annuler</button></div><p class="small" id="kt-msg" role="status">Elles servent au tableau, au jeu des paires, au flash, au test « Par cœur » et à la fiche mémo imprimée.</p>`;
   const i=$("#kt-in");if(i)try{i.focus({preventScroll:true});}catch(e){}}
-function applyKT(list){SET.kt=list&&JSON.stringify(list)!==JSON.stringify(KT0)?list:null;KT=SET.kt||KT0;setSave(true);ktOpen.clear();renderKT();newPairs();Object.assign(FL,{on:false,res:[],q:null});renderFlash();renderMemo();}
+function applyKT(list){SET.kt=list&&JSON.stringify(list)!==JSON.stringify(KT0)?list:null;KT=SET.kt||KT0;setSave(true);ktOpen.clear();renderKT();newPairs();Object.assign(FL,{on:false,res:[],q:null});renderFlash();PL.on=false;PL.res=[];renderPlace();renderMemo();}
 function ktSave(){const i=$("#kt-in"),msg=$("#kt-msg");if(!i)return;const toks=i.value.split(/[\s;,]+/).filter(Boolean),list=[];
   for(const t of toks){const m=/^(\d+)\/(\d+)$/.exec(t);if(!m){if(msg){msg.textContent=`« ${t} » n'est pas une fraction : écris par exemple 3/4.`;msg.className="small free-msg bad";}return;}
     const f=[+m[1],+m[2]];if(!list.some(([a,b])=>a===f[0]&&b===f[1]))list.push(f);}
@@ -2478,6 +2613,13 @@ $("#kt-edit").addEventListener("click",()=>ktEd($("#kt-ed").hidden));
 $("#kt-ed").addEventListener("click",e=>{const b=e.target.closest("[data-kta]");if(!b)return;const a=b.dataset.kta;if(a==="ok")ktSave();if(a==="def"){applyKT(null);ktEd(false);}if(a==="no")ktEd(false);});
 $("#kt-ed").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="kt-in"){e.preventDefault();ktSave();}});
 $("#pairs-card").addEventListener("click",e=>{const b=e.target.closest("[data-pm]");if(!b)return;PAIRS.mode=b.dataset.pm;document.querySelectorAll("[data-pm]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));newPairs();});
+$("#place-box").addEventListener("pointerdown",placeTap);
+$("#place-box").addEventListener("click",e=>{const b=e.target.closest("[data-pl]");if(!b)return;const a=b.dataset.pl;
+  if(a==="go")Object.assign(PL,{on:true,i:0,list:placeList(),g:null,res:[]});
+  if(a==="stop")PL.on=false;
+  if(a==="next"){PL.i++;PL.g=null;if(PL.i>=PLN){PL.on=false;const st=PL.res.reduce((x,y)=>x+y,0);renderPlace();if(st>=PLN*3*.75)setTimeout(()=>cheer($("#place-box .res")),60);return;}}
+  if(a==="say"){const q=PL.list[PL.i];say(`Où est ${q.dec?fdec(q.n,q.d):frWords(q.n,q.d)} ? Touche la droite.`);return;}
+  renderPlace();});
 $("#flash-box").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.fl==="go"){Object.assign(FL,{on:true,i:0,res:[],q:null});flashQ();renderFlash();}
   if(b.dataset.fl==="stop"){FL.on=false;renderFlash();}
@@ -2492,6 +2634,10 @@ const gEl=$("#guess");gEl.checked=guess;
 gEl.addEventListener("change",()=>{guess=gEl.checked;try{localStorage.setItem("fr-guess",guess?"1":"0");}catch(e){}Object.values(ALL).forEach(m=>{m.revealed=false;m.render();});});
 const eEl=$("#eleve");eEl.checked=eleve;document.body.classList.toggle("eleve",eleve);
 eEl.addEventListener("change",()=>{eleve=eEl.checked;document.body.classList.toggle("eleve",eleve);try{localStorage.setItem("fr-eleve",eleve?"1":"0");}catch(e){}});
+function takeCalcLink(){const m=/^#calculs=([A-Za-z0-9_-]{1,12000})$/.exec(location.hash);if(!m)return false;
+  try{const L=calcLinesOf(b64d(m[1]));if(L.length)INCALC=L;}catch(e){}
+  try{history.replaceState(null,"",location.href.split("#")[0]+"#prep");}catch(e){}return true;}
+takeCalcLink();
 let current=null;
 function route(fromNav){
   let h=location.hash.replace("#","");if(!MODS.includes(h))h="sommaire";
@@ -2508,7 +2654,7 @@ function route(fromNav){
   if(lastDone&&lastDone.id!==h)lastDone=null;
   try{speechSynthesis.cancel();}catch(e){}
 }
-window.addEventListener("hashchange",()=>route(true));
+window.addEventListener("hashchange",()=>{if(takeCalcLink()&&location.hash!=="#prep"){location.hash="#prep";return;}route(true);});
 route(false);
 Object.values(ALL).forEach(m=>{if(m.id!==current)m.render();});
 /* Accueil */
@@ -2522,17 +2668,35 @@ Object.values(ALL).forEach(m=>{if(m.id!==current)m.render();});
   document.addEventListener("click",e=>{if(!pn.hidden&&!pn.contains(e.target)&&e.target!==b)set(false);});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pn.hidden){set(false);b.focus();}});
   addEventListener("resize",()=>{if(!pn.hidden)place();});addEventListener("scroll",()=>{if(!pn.hidden)set(false);},{passive:true});})();
+/* Minuteur visuel (comme un « Time Timer ») : le disque rouge fond avec le temps */
+(()=>{const box=$("#timer"),btn=$("#timer-btn"),K="fr-timer";let T=null,iv=null;
+  try{T=JSON.parse(localStorage.getItem(K)||"null");}catch(e){}
+  if(!T||!(T.dur>0)||(!T.pause&&Date.now()-T.end>30*60000))T=null;
+  const save=()=>{try{if(T)localStorage.setItem(K,JSON.stringify(T));else localStorage.removeItem(K);}catch(e){}};
+  const left=()=>T?Math.max(0,T.pause!=null?T.pause:T.end-Date.now()):0;
+  function draw(){document.querySelectorAll("[data-tm]").forEach(b=>b.setAttribute("aria-pressed",String(T?Number(b.dataset.tm)*60000===T.dur:b.dataset.tm==="0")));
+    box.hidden=!T;document.body.classList.toggle("has-timer",!!T);if(!T){clearInterval(iv);iv=null;return;}
+    const r=left(),f=r/T.dur,a=f*2*Math.PI,x=32+28*Math.sin(a),y=32-28*Math.cos(a),pie=box.querySelector(".tm-pie");
+    pie.setAttribute("d",f>=.999?"M32 4a28 28 0 1 1 0 56a28 28 0 1 1 0-56z":f<=0?"":`M32 32L32 4A28 28 0 ${f>.5?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z`);
+    const m=Math.ceil(r/60000);box.classList.toggle("over",r<=0);box.classList.toggle("paused",T.pause!=null&&r>0);
+    box.querySelector(".tm-txt").textContent=r<=0?"Pause !":T.pause!=null?"En pause":r<60000?`${Math.ceil(r/1000)} s`:`${m} min`;
+    btn.setAttribute("aria-label",r<=0?"Le temps est fini : c'est la pause. Toucher pour arrêter.":T.pause!=null?"Minuteur en pause : toucher pour reprendre":`Il reste ${m} minute${m>1?"s":""} : toucher pour mettre en pause`);}
+  function run(){clearInterval(iv);iv=setInterval(draw,1000);draw();}
+  document.querySelectorAll("[data-tm]").forEach(b=>b.addEventListener("click",()=>{const n=Number(b.dataset.tm);T=n?{dur:n*60000,end:Date.now()+n*60000,pause:null}:null;save();T?run():draw();}));
+  btn.addEventListener("click",()=>{if(!T)return;const r=left();if(r<=0){T=null;save();draw();return;}if(T.pause!=null){T.end=Date.now()+T.pause;T.pause=null;}else T.pause=r;save();draw();});
+  $("#timer-x").addEventListener("click",()=>{T=null;save();draw();});
+  if(T)run();else draw();})();
 /* Aide : au plus 3 bulles qui montrent les vrais boutons */
 const HELP={
   sommaire:[["#tabs","Les notions, dans l'ordre. Cette barre reste toujours en haut."],["#somm .prep-banner","Avant un contrôle : l'appli teste l'élève et choisit les exercices."],["#somm .tiles .lex","Touche une carte pour ouvrir la notion."]],
-  flash:[["#kt","Le tableau à connaître. « Cacher les décimaux » : l'élève devine, puis touche le « ? »."],["#pairs","Le jeu des paires : retourner une fraction et son nombre décimal."],["#flash-box","Flash : 10 questions rapides, sans chrono."]],
+  flash:[["#kt","Le tableau à connaître. « Cacher les décimaux » : l'élève devine, puis touche le « ? »."],["#pairs","Le jeu des paires : retourner une fraction et son nombre décimal."],["#place-box","Place-la : l'élève estime où se trouve le nombre sur la droite. 3 étoiles s'il tombe pile."]],
   lexique:[["#meth","Face à un exercice : ce que tu vois, et le réflexe à avoir."],["#prog","Le programme de 5e, avec un lien vers chaque notion."]],
   memo:[[".memo-actions","Pour télécharger ou imprimer la fiche."],["#memo","Tout le chapitre sur 2 pages A4."]]
 };
 function helpSteps(id){
   if(HELP[id])return HELP[id];
   if(id==="prep")return PS&&!PS.done?[["#prep .ex-q","La question. Les mots soulignés s'expliquent quand on les touche."],['#prep [data-px="hint"]',"Bloqué ? Un indice, puis un 2e."],["#prep .aesh","Pour l'adulte : l'erreur fréquente, et quoi dire."]]
-    :[["#prep .prep-steps","3 étapes : test de départ, entraînement, contrôle blanc."],["#prep .calc-card","Recopie ici les calculs du cahier ou du contrôle : l'appli en fait des exercices, avec indices et correction."],["#prep .cmap","La carte de l'élève. Vert : acquis. Orange : en cours. Rouge : à revoir."]];
+    :[["#prep .day-card","Le plus simple : la séance du jour. L'appli choisit tout : échauffement, erreurs d'avant, puis la notion à travailler."],["#prep .calc-card","Recopie ici les calculs du cahier ou du contrôle : l'appli en fait des exercices. « Envoyer par un lien » : pour les mettre sur la tablette de l'élève."],["#prep .cmap","La carte de l'élève. Vert : acquis. Orange : en cours. Rouge : à revoir."]];
   return [[`#m-${id} .cta-row`,"« Démarrer le pas à pas » : une étape à la fois, le dessin se règle tout seul."],[`#m-${id} .stage`,"Le dessin se manipule : touche-le, et utilise les boutons dessous. Fais d'abord deviner l'élève."],[`#m-${id} .free-row`,"Tape ta fraction (celle du cahier) : le dessin suit. « Garder » la range dans « Mes exemples »."],[`#m-${id} .ask`,"Pour l'adulte : les erreurs à surveiller et les questions à poser."]].slice(0,3);
 }
 let coach=null;
@@ -2565,7 +2729,7 @@ if(canSpeak)document.querySelectorAll(".retenir h3").forEach(h=>{const b=documen
   const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement),upd=()=>{b.textContent=on()?"Quitter le plein écran":"Plein écran";};
   b.addEventListener("click",()=>{try{if(on())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{b.hidden=true;});}}catch(e){b.hidden=true;}});
   d.addEventListener("fullscreenchange",upd);d.addEventListener("webkitfullscreenchange",upd);})();
-window.__fractions={ALL,GENS,COMPS,MK,f2dSteps,d2fSteps,toDec,fdec,parseCalc,finalize,applyFree,set:()=>SET,kt:()=>KT,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
+window.__fractions={ALL,GENS,COMPS,MK,f2dSteps,d2fSteps,toDec,fdec,parseCalc,finalize,applyFree,set:()=>SET,kt:()=>KT,cur:()=>PS&&!PS.done?PS.items[PS.i]:null,ps:()=>PS,prof:()=>curProf(),place:()=>PL,lvl,visHTML,qText};
 })();
 </script>
 <style>.upd-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:90;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);width:max-content;max-width:calc(100vw - 32px)}</style>
