@@ -708,7 +708,7 @@ const nfmt=x=>String(Math.round(x*10000)/10000).replace(".",",");
 /* Le bas devient 10, 100, 1000 ou 10 000 : par combien multiplier ? */
 function toPow10(d){for(const P of [10,100,1000,10000]){if(P%d===0)return{k:P/d,P};}return null;}
 const ZEROS={10:1,100:2,1000:3,10000:4};
-const COLN=["unités","dixièmes","centièmes","millièmes","dix-millièmes"];
+const COLN=["unités","dixièmes","centièmes","millièmes","dix-millièmes"],colN=(p,N)=>N===1?COLN[p].slice(0,-1):COLN[p];
 /* 10000 → « 10 000 » (lisible) ; les nombres plus petits restent collés, comme dans le cahier */
 const nb=x=>/^\d{5,}$/.test(String(x))?String(x).replace(/\B(?=(\d{3})+(?!\d))/g,"\u202f"):x;
 /* Écriture d'une fraction : haut orange, bas bleu, comme dans le cahier */
@@ -919,7 +919,7 @@ const parts=Mod("parts",{
   readout(s,m){
     const n=s.t.length,d=s.d,hid=m.hide(),N=hid?"?":n,D=hid?"?":d;
     let h=hid?`<p class="consigne">Quelle fraction est coloriée ? Compte d'abord <b class="kd">toutes</b> les parts, puis les parts <b class="kn">coloriées</b>.</p>`:"";
-    h+=`<div class="ro-main">${fr(N,D,"xl")}<div class="legend"><p><b class="kd">${D}</b> en bas : on coupe en <b class="kd">${D}</b> parts égales.</p><p><b class="kn">${N}</b> en haut : on en prend <b class="kn">${N}</b>.</p></div></div>`;
+    h+=`<div class="ro-main">${fr(N,D,"xl")}<div class="legend"><p><b class="kd">${D}</b> en bas : ${D>1?`on coupe en <b class="kd">${D}</b> parts égales`:"pas coupée, 1 seule part"}.</p><p><b class="kn">${N}</b> en haut : on en prend <b class="kn">${N}</b>.</p></div></div>`;
     if(!hid&&!s.bad){
       h+=`<p>On lit : <b>« ${frWords(n,d)} »</b>.${d>1&&partName(d)?` Chaque part = ${fr(1,d,"in")}, un ${partName(d)}.`:""}</p>`;
       if(n===d)h+=`<p class="res ok">Toutes les parts : ${fr(d,d,"in")} = 1. L'unité entière !</p>`;
@@ -1043,7 +1043,7 @@ const egales=Mod("egales",{
       const {N,D,g}=s,G=N?gcd(N,D):D;
       if(g<=1)return `<div class="ro-main">${fr(N,D,"xl")}</div><p class="res warn">Aucun nombre (à part 1) ne divise à la fois ${N} et ${D}. La fraction ne se simplifie pas : elle est <b>irréductible</b>.</p>`+revRow(m);
       h+=feq(N,D,hid?"?":N/g,hid?"?":D/g,"÷",g);
-      if(!hid){h+=`<ul class="lines"><li>On regroupe les parts par paquets de <b class="km">${g}</b>.</li><li>En bas : ${D} ÷ ${g} = <b class="kd">${D/g}</b> parts ${N>D?"dans chaque tablette":"en tout"}.</li><li>En haut : ${N} ÷ ${g} = <b class="kn">${N/g}</b> parts prises.</li><li>La quantité ne change pas.</li></ul>`;
+      if(!hid){h+=`<ul class="lines"><li>On regroupe les parts par paquets de <b class="km">${g}</b>.</li><li>En bas : ${D} ÷ ${g} = <b class="kd">${D/g}</b> part${D/g>1?"s":""} ${N>D?"dans chaque tablette":"en tout"}.</li><li>En haut : ${N} ÷ ${g} = <b class="kn">${N/g}</b> part${N/g>1?"s prises":" prise"}.</li><li>La quantité ne change pas.</li></ul>`;
         h+=gcd(N/g,D/g)===1?`<p class="res ok">Plus rien ne divise ${N/g} et ${D/g} : ${fr(N/g,D/g,"in")} est la fraction la plus simple (irréductible).</p>`:`<p class="note">On peut encore simplifier ${fr(N/g,D/g,"in")} ! Essaie ÷ ${G/g}${G!==g?` (ou directement ÷ ${G})`:""}.</p>`;}
       return h+revRow(m);
     }
@@ -1057,7 +1057,7 @@ const egales=Mod("egales",{
     h+=feq(a,b,hid?"?":a*k,P,"×",k,{tail});
     if(hid)h+=`<p class="consigne">Chaque part est recoupée en ${k}. Combien de parts coloriées maintenant ?</p>`;
     else if(k===1)h+=`<p class="note">Avec « Recouper en », coupe chaque part en plus petits morceaux.</p>`;
-    else{h+=`<ul class="lines"><li>Chaque part est recoupée en <b class="km">${k}</b> morceaux.</li><li>En bas : ${b} × ${k} = <b class="kd">${P}</b> parts ${a>b?"dans chaque tablette":"en tout"}.</li><li>En haut : ${a} × ${k} = <b class="kn">${a*k}</b> parts prises.</li><li>Le coloriage n'a pas bougé : c'est la même quantité.</li></ul>`;
+    else{h+=`<ul class="lines"><li>Chaque part est recoupée en <b class="km">${k}</b> morceaux.</li><li>En bas : ${b} × ${k} = <b class="kd">${P}</b> parts ${a>b?"dans chaque tablette":"en tout"}.</li><li>En haut : ${a} × ${k} = <b class="kn">${a*k}</b> part${a*k>1?"s prises":" prise"}.</li><li>Le coloriage n'a pas bougé : c'est la même quantité.</li></ul>`;
       if(tail)h+=`<p class="small">Le bas est ${P} : on peut écrire la fraction en nombre décimal (voir « Fraction ⇄ décimal »).</p>`;}
     return h+revRow(m);
   },
@@ -1178,7 +1178,7 @@ const carre=Mod("carre",{
       +T.grp("",(s.arr==="blocks"&&s.c?T.btn("arr","Ranger en colonnes","primary"):"")+(s.z?"":T.btn("lp",s.lp?"Fermer la loupe":"Loupe","",'',{pressed:s.lp}))+T.btn("clear","Effacer","ghost"));
   },
   act(m,a,v){const s=m.st;
-    if(a==="fr"){const [p,q]=v.split("/").map(Number),to=p*10000/q,whole=to%100===0;m.stop();Object.assign(s,{b:q,arr:BLK[q]?"blocks":"cols",c:0,z:0,lp:s.lp||!whole});m.revealed=false;m.render();
+    if(a==="fr"){const [p,q]=v.split("/").map(Number),to=p*10000/q,whole=to%100===0;m.stop();Object.assign(s,{b:q<=100?q:0,arr:BLK[q]?"blocks":"cols",c:0,z:0,lp:s.lp||!whole});m.revealed=false;m.render();
       m.animate(clamp(to/100*16,250,1300),t=>{const V=whole?Math.round(to/100*t)*100:Math.round(to*t);s.c=Math.floor(V/100);s.z=V%100;m.draw();m.readout();},()=>m.render(),true);}
     if(a==="c1")m.set({c:s.c+Number(v)});
     if(a==="c10")m.set({c:s.c+10*Number(v),arr:"cols"});
@@ -1209,7 +1209,7 @@ const carre=Mod("carre",{
 /* ======================================================= 5. FRACTION ⇄ DÉCIMAL : la méthode, étape par étape */
 /* Quand la table est trop longue à réciter : le fait à connaître */
 const AMIS={4:"4 pièces de 25 centimes = 1 €.",40:"Comme 4 × 25 = 100, avec un 0 de plus."};
-const WHY10=`<p class="small">Pourquoi ? Après la virgule, on n'écrit que des <b class="k10">dixièmes</b> (10), des <b class="k100">centièmes</b> (100), des <b class="k1000">millièmes</b> (1000), des <b class="k10000">dix-millièmes</b> (10 000)…</p>`;
+const WHY10=`<p class="small">Pourquoi ? Après la virgule, on n'écrit que des <b class="k10">dixièmes</b> (10), des <b class="k100">centièmes</b> (100), des <b class="k1000">millièmes</b> (1000), des <b class="k10000">dix-millièmes</b> (10 000)…</p>`;
 /* b = 2 × 2 × … × 5 × 5 … : p = chiffres après la virgule (rest = 1 seulement si l'écriture décimale s'arrête) */
 function f25(b){let a=0,c=0;while(b>1&&b%2===0){b/=2;a++;}while(b>1&&b%5===0){b/=5;c++;}return{a,c,rest:b,p:Math.max(a,c)};}
 const NBW=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize"];
@@ -1225,7 +1225,7 @@ function tryPow(b,Q){const L=ladder(b,Q),q=Math.floor(Q/b),W=nb(Q);
 const longDiv=(n,d)=>(Math.floor(n/d*1e5)/1e5).toFixed(5).replace(".",",");
 function f2dSteps(n,d){
   const out=[],push=(h,b,v)=>out.push({h,b,v});
-  push("La fraction",`<p>${fr(n,d,"lg")} : on coupe l'unité en <b class="kd">${d}</b> parts égales, on en prend <b class="kn">${n}</b>.</p>`,{a:n,b:d,grid:0});
+  push("La fraction",`<p>${fr(n,d,"lg")} : ${d===1?`le bas vaut 1, l'unité n'est pas coupée. On prend <b class="kn">${nb(n)}</b> unité${n>1?"s":""}.`:`on coupe l'unité en <b class="kd">${nb(d)}</b> parts égales, on en prend <b class="kn">${nb(n)}</b>.`}</p>`,{a:n,b:d,grid:0});
   if(n%d===0){push("C'est un nombre entier",`<p>${fr(n,d,"in")} = ${n} ÷ ${d} = <b>${n/d}</b>. Pas besoin de virgule !</p>`,{a:n,b:d,grid:0});return out;}
   let a=n,b=d,tp=toPow10(d);const g=gcd(n,d);
   if(!tp&&g>1&&toPow10(d/g)){a=n/g;b=d/g;tp=toPow10(b);push("D'abord, on simplifie",`${feq(n,d,a,b,"÷",g,{md:true})}<p>${f25(d).rest===1?`Avec ${b} en bas, ce sera plus court.`:`${d} ne peut jamais devenir 10, 100, 1000… Mais ${b}, oui !`}</p>`,{a,b,grid:0});}
@@ -1257,7 +1257,7 @@ function d2fSteps(x){
   if(!p){push("C'est un nombre entier",`<p>${x} = ${fr(N,1,"in")} = ${fr(N*2,2,"in")} = …</p>`,{a:N,b:1,grid:0});return out;}
   const gr=P>=100?100:10,ipn=Number(ip);
   push("Le nombre dans le tableau",`${tnum(N,p,{cols:Math.max(2,p)})}<p>Le dernier chiffre est dans la colonne des <b class="k${P}">${COLN[p]}</b>.</p>`,{a:N,b:P,grid:gr,place:true});
-  push("On le lit avec le nom de la dernière colonne",`<p>${x} se lit « <b>${nb(N)} ${COLN[p]}</b> ».</p>${ipn?`<p class="small">Car ${ip} unité${ipn>1?"s":""} = ${nb(ipn*P)} ${COLN[p]}, plus ${Number(fp)} : ${nb(ipn*P)} + ${Number(fp)} = ${nb(N)}.</p>`:""}`,{a:N,b:P,grid:gr,place:true});
+  push("On le lit avec le nom de la dernière colonne",`<p>${x} se lit « <b>${nb(N)} ${colN(p,N)}</b> ».</p>${ipn?`<p class="small">Car ${ip} unité${ipn>1?"s":""} = ${nb(ipn*P)} ${COLN[p]}, plus ${Number(fp)} : ${nb(ipn*P)} + ${Number(fp)} = ${nb(N)}.</p>`:""}`,{a:N,b:P,grid:gr,place:true});
   push("On l'écrit en fraction",`<div class="eqline"><span class="int">${x}</span><span>=</span>${fr(N,P)}</div><p>${p} chiffre${p>1?"s":""} après la virgule → ${p} zéro${p>1?"s":""} en bas : ${nb(P)}.</p>`,{a:N,b:P,grid:gr,orange:true});
   const g=gcd(N,P);
   if(g>1){const tip=g===25?" Pense aux pièces de 25 centimes.":g===50?" Pense aux pièces de 50 centimes.":g>=8&&g!==10&&g!==20?` Vérifie : ${g} × ${P/g} = ${nb(P)}.`:"";
@@ -1333,7 +1333,7 @@ function tabGeom(n,d){
   tabGeom.k=key;return(tabGeom.v={D,U,ruler,zoom,thou,tenk,X0,W,rowH,top,yb,yr,yz,yz2:yz+ZB2,TY:262+zb2});
 }
 const plu=(x,w)=>x>1?w+"s":w;
-const TBL_UT=[[[2,5],"5 × 2 = 10"],[[4,25],"25 × 4 = 100"],[[8,125],"125 × 8 = 1000"],[[16,625],"625 × 16 = 10 000",1]];
+const TBL_UT=[[[2,5],"5 × 2 = 10"],[[4,25],"25 × 4 = 100"],[[8,125],"125 × 8 = 1000"],[[16,625],"625 × 16 = 10 000",1]];
 function tabSteps(n,d){
   const key=n+"/"+d;if(tabSteps.k===key)return tabSteps.v;
   const out=[],push=(sh,h,b,q,v)=>out.push({sh,h,b,q,v}),{D}=tabGeom(n,d),{q,r,dig}=D;
@@ -1494,7 +1494,7 @@ const TP_DEF="3/5, 4/8, 13/4, 14/7, 9/6, 7/3";
 const PC={ink:"#172033",ink2:"#3d475e",muted:"#8A94AB",num:"#C94A0A",numf:"#F7B27E",den:"#1769BF",mul:"#6A44DB",d10:"#C0245B",d10f:"#F2A7C3",d100:"#23843A",d100f:"#9FD8AE",d1000:"#0F766E",d1000f:"#93C1BE",d10000:"#8A5A00",d10000f:"#E2C58E"};
 function tpParse(str){str=String(str||"");const fs=getFs(str);
   if(!fs.length)return "Écris des fractions séparées par des virgules, par exemple 3/5, 13/4.";
-  if(str.replace(/(\d{1,4})\s*\/\s*(\d{1,4})/g,"").replace(/[\s,;]+|\bet\b/g,"").length)return "Écris seulement des fractions, séparées par des virgules (par exemple 3/5, 13/4).";
+  if(str.replace(/(\d{1,5})\s*\/\s*(\d{1,5})/g,"").replace(/[\s,;]+|\bet\b/g,"").length)return "Écris seulement des fractions, séparées par des virgules (par exemple 3/5, 13/4).";
   if(fs.length>10)return "10 fractions au maximum sur une feuille.";
   for(const [n,d] of fs){if(d<2||d>16)return `${n}/${d} : pour le dessin, en bas de 2 à 16.`;if(n<1||n>4*d)return `${n}/${d} : pour le dessin, 4 tablettes au plus, donc en haut de 1 à ${4*d}.`;}
   return fs;}
@@ -1576,7 +1576,7 @@ function tpSheet(L){const aid=!!SET.tabAid,prof=!!SET.tabProf,TD=L.map(([n,d])=>
       +(th?`<li>Encore un bout ? Recoupe la petite case en 10 : → <span class="nw">colonne ${tfr(1,1000,PC.d1000)}.</span>${tk?` Encore un tout petit bout ? Une <b style="color:${PC.d1000}">2e loupe</b>, puis recoupe en 10 : → <span class="nw">colonne ${tfr(1,10000,PC.d10000)}.</span>`:""}</li>`:"")
       :`<li>Le morceau qui reste : combien de dixièmes ? Puis combien de centièmes ?${th?" Puis de millièmes ?":""}${tk?" Puis de dix-millièmes ?":""}</li>`)
     +(np>=0?`<li>Ça ne tombe jamais pile ? Écris « … » : les chiffres continuent sans fin.</li>`:"")
-    +`<li>Lis le tableau : la virgule est juste après les unités.</li></ol>${prof?`<p><b>Comme le prof :</b> le bas doit devenir 10, 100, 1000… Tables utiles : 5 × 2 = 10 · 25 × 4 = 100 · 125 × 8 = 1000${tk?" · 625 × 16 = 10 000":""}.${npq>=0?(([n,d],D)=>` Jamais pile : les tablettes pleines + le morceau, <span class="nw">${tfr(n,d)} = ${D.q} + ${tfr(D.r,d)}.</span>`)(L[npq],TD[npq]):""}</p>`:""}</div>`;
+    +`<li>Lis le tableau : la virgule est juste après les unités.</li></ol>${prof?`<p><b>Comme le prof :</b> le bas doit devenir 10, 100, 1000… Tables utiles : 5 × 2 = 10 · 25 × 4 = 100 · 125 × 8 = 1000${tk?" · 625 × 16 = 10 000":""}.${npq>=0?(([n,d],D)=>` Jamais pile : les tablettes pleines + le morceau, <span class="nw">${tfr(n,d)} = ${D.q} + ${tfr(D.r,d)}.</span>`)(L[npq],TD[npq]):""}</p>`:""}</div>`;
   return `<div class="tsheet"><style>${TP_CSS}</style><h1>Des tablettes au tableau</h1><p class="sub">Fractions et écritures décimales · 5e</p><p class="who"><span>Prénom : ……………………</span><span>Date : ……………</span></p>${rap}`
     +L.map((f,i)=>blk(f,i,false)).join("")+(SET.tabCorr?`<section class="corr"><h2>Corrigé (pour l'adulte)</h2>${L.map((f,i)=>blk(f,i,true)).join("")}</section>`:"")+`</div>`;}
 function tpFile(L){const fonts=[...document.querySelectorAll('link[rel="stylesheet"]')].filter(l=>/fonts\.googleapis/.test(l.href)).map(l=>`<link rel="stylesheet" href="${esc(l.href)}">`).join("");
@@ -1645,7 +1645,7 @@ const droite=Mod("droite",{
     if(hid){h+=`<p class="consigne">Où est ${fr(s.n,s.d,"in")} ? Touche la droite pour placer ton point.</p>`;
       if(s.g!=null)h+=`<p>Ton point : ${nfmt(s.g)}.</p>`;return h+revRow(m);}
     h+=`<div class="ro-main">${fr(s.n,s.d,"xl")}${dc?`<span class="big">=</span><span class="big">${dc}</span>`:""}</div>`;
-    h+=s.d>1?`<p>Chaque unité est coupée en <b class="kd">${s.d}</b> (les traits bleus). On fait <b class="kn">${s.n}</b> saut${s.n>1?"s":""} de ${fr(1,s.d,"in")} depuis 0.</p>`:`<p>${s.n} sauts de 1 depuis 0.</p>`;
+    h+=s.d>1?`<p>Chaque unité est coupée en <b class="kd">${s.d}</b> (les traits bleus). On fait <b class="kn">${s.n}</b> saut${s.n>1?"s":""} de ${fr(1,s.d,"in")} depuis 0.</p>`:`<p>${s.n} saut${s.n>1?"s":""} de 1 depuis 0.</p>`;
     if(dc&&s.n%s.d)h+=`<p class="small">${fr(s.n,s.d,"in")} et ${dc} : deux écritures, <b>le même point</b>.</p>`;
     if(!dc)h+=`<p class="small">${fr(s.n,s.d,"in")} ≈ ${longDiv(s.n,s.d)}… : zoome, le point tombe toujours entre deux graduations.</p>`;
     if(w<=.11&&w>.011)h+=`<p class="note">Loupe ×10 : entre deux traits <b class="k10">roses</b> (dixièmes), on voit 10 petits traits <b class="k100">verts</b> : les centièmes.</p>`;
@@ -1824,7 +1824,9 @@ const ajouter=Mod("ajouter",{
 });
 
 /* ======================================================= SAISIE LIBRE : on tape sa fraction, le dessin suit */
-const getF=s=>{const m=/^\s*(\d{1,4})\s*\/\s*(\d{1,4})\s*$/.exec(String(s));return m?[+m[1],+m[2]]:null;};
+const getF=s=>{const m=/^\s*(\d{1,5})\s*\/\s*(\d{1,5})\s*$/.exec(String(s));return m?[+m[1],+m[2]]:null;};
+/* Un nombre décimal trop long : on dit pourquoi (au lieu de « Écris une fraction… ») */
+const decLong=s=>{const m=/^\s*(\d+)(?:[.,](\d+))?\s*$/.exec(String(s));if(!m)return null;if(m[2]&&m[2].length>4)return "4 chiffres au plus après la virgule : on s'arrête aux dix-millièmes.";if(m[1].length>4)return "Nombre trop grand : 4 chiffres au plus avant la virgule.";return null;};
 const getFs=s=>[...String(s).matchAll(/(\d{1,5})\s*\/\s*(\d{1,5})/g)].map(m=>[+m[1],+m[2]]);
 const getD=s=>{const t=String(s).trim().replace(".",",");return /^\d{1,4}(,\d{1,4})?$/.test(t)?t:null;};
 const NO0="Le bas d'une fraction ne peut pas être 0.";
@@ -1838,7 +1840,7 @@ const FREEDEF={
       if(d<2||d>10)return "Pour le dessin : en bas, de 2 à 10.";if(n>4*d)return `Pour le dessin : 4 tablettes au maximum, donc ${4*d} en haut au plus.`;
       return {act:["ex",n+"/"+d]};}},
   egales:{lab:"Ta fraction ou ton égalité",ph:"ex. 1/2 = 5/10",expr:s=>s.sc==="div"?(s.g>1?`${s.N}/${s.D} = ${s.N/s.g}/${s.D/s.g}`:`${s.N}/${s.D}`):`${s.a}/${s.b} = ${s.a*s.k}/${s.b*s.k}`,
-    parse(str,s){const fs=getFs(str);if(!fs.length||fs.length>2)return "Écris une fraction (3/4) ou une égalité (1/2 = 5/10).";
+    parse(str,s){const fs=getFs(str);if(!fs.length||fs.length>2||/\d/.test(String(str).replace(/\d{1,5}\s*\/\s*\d{1,5}/g,"")))return "Écris une fraction (3/4) ou une égalité (1/2 = 5/10).";
       const [a,b]=fs[0];if(!b)return NO0;
       if(fs.length===2){const [c,d]=fs[1];if(!d)return NO0;if(a*d!==b*c)return `${a}/${b} et ${c}/${d} ne sont pas égales ! Regarde « Le piège ».`;
         if(d>=b){if(d%b)return "Ici, le bas de droite doit être dans la table du bas de gauche (ex. 1/2 = 5/10).";const k=d/b;
@@ -1855,24 +1857,24 @@ const FREEDEF={
       return {patch:{n,d,i:0,c:[]}};}},
   carre:{lab:"Ta fraction ou ton nombre",ph:"ex. 3/4, 0,35 ou 1/8",expr:s=>s.arr==="blocks"&&s.b>1&&!s.z&&s.c%(100/s.b)===0?`${s.c/(100/s.b)}/${s.b}`:fdec(carreV(s),10000),
     parse(str){const f=getF(str);
-      if(f){const [a,b]=f;if(!b)return NO0;if(10000%b)return "Avec la loupe, le carré va jusqu'aux dix-millièmes : en bas, il faut un nombre qui divise 10 000 (2, 4, 5, 8, 10, 16, 20, 25, 40, 50…).";if(a>b)return "Le carré = 1 unité : le haut ne dépasse pas le bas.";return {act:["fr",a+"/"+b]};}
+      if(f){const [a,b]=f;if(!b)return NO0;if(10000%b)return "Avec la loupe, le carré va jusqu'aux dix-millièmes : en bas, il faut un nombre qui divise 10 000 (2, 4, 5, 8, 10, 16, 20, 25, 40, 50…).";if(a>b)return "Le carré = 1 unité : le haut ne dépasse pas le bas.";return {act:["fr",a+"/"+b]};}
       const x=getD(str);if(x){const r=parseDec(x),V=r.N*10000/r.P;if(V>10000)return "Le carré = 1 unité : 1 au maximum.";return {patch:{c:Math.floor(V/100),z:V%100,arr:"cols"}};}
-      return "Écris une fraction (3/4) ou un nombre décimal (0,35).";}},
+      return decLong(str)||"Écris une fraction (3/4) ou un nombre décimal (0,35).";}},
   convert:{lab:"Ta fraction ou ton nombre",ph:"ex. 10/8 ou 1,25",expr:s=>s.dir==="d2f"?s.x:`${s.n}/${s.d}`,
     parse(str){const f=getF(str);
-      if(f){const [n,d]=f;if(!d)return NO0;if(d>10000)return "En bas : 10 000 au maximum.";if(n>3*d)return "Pour le dessin : 3 unités au maximum (le haut au plus 3 fois le bas).";return {patch:{dir:"f2d",n,d,i:0}};}
+      if(f){const [n,d]=f;if(!d)return NO0;if(d>10000)return "En bas : 10 000 au maximum.";if(n>3*d)return "Pour le dessin : 3 unités au maximum (le haut au plus 3 fois le bas).";return {patch:{dir:"f2d",n,d,i:0}};}
       const x=getD(str);if(x){const r=parseDec(x);if(r.N/r.P>3)return "Pour le dessin : 3 au maximum.";return {patch:{dir:"d2f",x,i:0}};}
-      return "Écris une fraction (10/8) ou un nombre décimal (1,25).";}},
+      return decLong(str)||"Écris une fraction (10/8) ou un nombre décimal (1,25).";}},
   droite:{lab:"Ton nombre",ph:"ex. 7/4 ou 2,5",expr:s=>`${s.n}/${s.d}`,
     parse(str){let f=getF(str);
       if(!f){const x=getD(str);if(x){const r=parseDec(x),g=gcd(r.N,r.P);f=[r.N/g,r.P/g];if(f[1]>10)return `${x} = ${f[0]}/${f[1]} : trop de parts pour la droite (10 au maximum par unité).`;}}
-      if(!f)return "Écris une fraction (7/4) ou un nombre décimal (2,5).";const [n,d]=f;if(!d)return NO0;if(d>10)return "Pour la droite : en bas, 10 au maximum.";if(n>4*d)return "Pour la droite : 4 au maximum.";
+      if(!f)return decLong(str)||"Écris une fraction (7/4) ou un nombre décimal (2,5).";const [n,d]=f;if(!d)return NO0;if(d>10)return "Pour la droite : en bas, 10 au maximum.";if(n>4*d)return "Pour la droite : 4 au maximum.";
       return {act:["fx",n+"/"+d]};}},
   comparer:{lab:"Tes deux fractions",ph:"ex. 3/4 et 5/8",expr:s=>`${s.a}/${s.b} et ${s.c}/${s.e}`,
     parse(str){const fs=getFs(str);if(fs.length!==2)return "Écris deux fractions, par exemple 3/4 et 5/8.";const [[a,b],[c,e]]=fs;if(!b||!e)return NO0;
       if(b>12||e>12)return "Pour le dessin : 12 au maximum en bas.";if(a>b||c>e)return "Pour le dessin : le haut ne dépasse pas le bas.";return {patch:{a,b,c,e,ans:null}};}},
   quantite:{lab:"Ton calcul",ph:"ex. 3/4 de 20",expr:s=>`${s.a}/${s.b} de ${s.q}`,
-    parse(str){const m=/(\d{1,3})\s*\/\s*(\d{1,3})\s*(?:de|d'|des|du|×|x|\*)?\s*(\d{1,4})/i.exec(String(str));if(!m)return "Écris par exemple 3/4 de 20.";const a=+m[1],b=+m[2],q=+m[3];
+    parse(str){const m=/^\s*(?:les?\s+)?(\d{1,3})\s*\/\s*(\d{1,3})(?:\s*(?:de|d'|des|du|×|x|\*)\s*|\s+)(\d{1,4})\s*(?:bonbons?)?\s*$/i.exec(String(str));if(!m)return "Écris par exemple 3/4 de 20.";const a=+m[1],b=+m[2],q=+m[3];
       if(!b)return NO0;if(b<2||b>10)return "Pour le dessin : partager en 2 à 10 parts.";if(a>b)return "Ici, le haut ne dépasse pas le bas.";if(!q||q%b)return `${q} ne se partage pas en ${b} parts égales.`;if(q/b>12)return `Pour le dessin : ${12*b} bonbons au maximum.`;
       return {act:["ex",`${a}/${b}/${q}`]};}},
   ajouter:{lab:"Ton addition",ph:"ex. 1/2 + 1/4",expr:s=>`${s.a}/${s.b} + ${s.c}/${s.e}`,
@@ -1916,7 +1918,7 @@ const SET0={exam:12,train:6,level:"auto",hints:true,kt:null,calc:"",calcExam:fal
 function ktProblem(list){
   if(!Array.isArray(list))return "Liste vide.";
   const ok=list.filter(f=>Array.isArray(f)&&Number.isInteger(f[0])&&Number.isInteger(f[1])&&f[0]>=1&&f[1]>=1&&f[0]<=30000&&f[1]<=10000);
-  if(ok.length!==list.length)return "Chaque fraction s'écrit avec deux nombres entiers, par exemple 3/4 (bas : 1 à 10 000).";
+  if(ok.length!==list.length)return "Chaque fraction s'écrit avec deux nombres entiers, par exemple 3/4 (bas : 1 à 10 000).";
   const bad=ok.find(([n,d])=>!toDec(n,d));if(bad)return f25(bad[1]/gcd(bad[0],bad[1])).rest===1?`${bad[0]}/${bad[1]} a plus de 4 chiffres après la virgule : retire-la.`:`${bad[0]}/${bad[1]} ne s'écrit pas exactement avec une virgule (${longDiv(bad[0],bad[1])}…) : retire-la.`;
   const vals=new Set(ok.map(([n,d])=>n/d));
   if(vals.size<4)return "Il faut au moins 4 fractions de valeurs différentes (pour le jeu des paires et le flash).";
@@ -2269,7 +2271,7 @@ const MK={
     if(P===100&&N<10)tr.push([N/10,`100 a 2 zéros : 2 chiffres après la virgule. ${FR(N,100)} = ${ds}.`]);
     if(P===10)tr.push([N/100,"10 a 1 seul zéro : 1 seul chiffre après la virgule."]);
     if(p>=3)tr.push([N/P10[p-1],`${nb(P)} a ${p} zéros : ${p} chiffres après la virgule.`]);
-    return {type:"num",vis:{k:"v"},cid:"dixcent",q:`Écris en nombre décimal : ${FR(N,P)} = ?`,ans,traps:tr,hints:[`${nb(P)} a ${p} zéro${p>1?"s":""} : ${p} chiffre${p>1?"s":""} après la virgule.`,`Le dernier chiffre de ${nb(N)} va dans la colonne des ${COLN[p]}.`],sol:`${FR(N,P)} = « ${nb(N)} ${COLN[p]} » = ${ds}${ds!==dc?` = ${dc}`:""}.`};},
+    return {type:"num",vis:{k:"v"},cid:"dixcent",q:`Écris en nombre décimal : ${FR(N,P)} = ?`,ans,traps:tr,hints:[`${nb(P)} a ${p} zéro${p>1?"s":""} : ${p} chiffre${p>1?"s":""} après la virgule.`,`Le dernier chiffre de ${nb(N)} va dans la colonne des ${COLN[p]}.`],sol:`${FR(N,P)} = « ${nb(N)} ${colN(p,N)} » = ${ds}${ds!==dc?` = ${dc}`:""}.`};},
   f2d(n,d){
     if(!d)return "Le bas ne peut pas être 0.";
     if(n%d===0)return MK.unite(n,d);
@@ -2287,7 +2289,7 @@ const MK={
   /* x (texte « 0,75 ») = fraction ; o.bot : bas imposé ; o.top : haut imposé */
   d2f(x,o){o=o||{};const r=parseDec(x);
     if(!r)return `Je ne lis pas le nombre ${x} : au plus 4 chiffres avant la virgule et 4 après.`;
-    const g=gcd(r.N,r.P),L=`« ${r.N} ${COLN[r.p]} »`,F0=FR(r.N,r.P);
+    const g=gcd(r.N,r.P),L=`« ${nb(r.N)} ${colN(r.p,r.N)} »`,F0=FR(r.N,r.P);
     if(!r.p){if(o.bot)return MK.entier(r.N,o.bot,"top");if(o.top)return MK.entier(r.N,o.top,"bot");return `${x} est un nombre entier : écris plutôt ${x} = ?/2, par exemple.`;}
     if(o.bot){const P=o.bot,A=r.N*P/r.P;
       if(!Number.isInteger(A))return `Pas de réponse entière : ${x} = ?/${P} ne tombe pas juste.`;
@@ -2337,7 +2339,7 @@ const GENS={
   lire(h){const d=h?rnd(5,10):rnd(2,8),n=rnd(1,d-1);return MK.lire(n,d,pick(["bar","pizza"]),h);},
   vocab(h){const d=rnd(3,9),n=rnd(1,d-1),v=rnd(0,h?3:2);
     if(v===0)return {type:"choice",q:`Dans ${FR(n,d)}, que veut dire le <b class="kd">${d}</b> ?`,choices:[`On coupe l'unité en ${d} parts égales.`,`On prend ${d} parts.`,`Il y a ${d} unités.`,`Il reste ${d} parts.`],ans:0,wrong:{1:"Le nombre de parts prises, c'est celui du haut.",2:"Il n'y a qu'une unité, coupée en morceaux.",3:"Le bas, c'est toutes les parts, pas celles qui restent."},hints:["Le nombre du bas, c'est le dénominateur.","Dé-NOM-inateur : il donne le nom des parts."],sol:`Le ${d} (en bas) dit qu'on coupe en ${d} parts égales : des ${partName(d,true)}.`};
-    if(v===1)return {type:"choice",q:`Dans ${FR(n,d)}, que veut dire le <b class="kn">${n}</b> ?`,choices:[`On prend ${n} part${n>1?"s":""}.`,`On coupe en ${n} parts égales.`,`Il y a ${n} unités.`],ans:0,wrong:{1:"Le nombre de parts en tout, c'est celui du bas.",2:"Il n'y a qu'une unité."},hints:["Le nombre du haut, c'est le numérateur.","Numér-ateur : il compte les parts prises."],sol:`Le ${n} (en haut) compte les parts prises.`};
+    if(v===1)return {type:"choice",q:`Dans ${FR(n,d)}, que veut dire le <b class="kn">${n}</b> ?`,choices:[`On prend ${n} part${n>1?"s":""}.`,`On coupe en ${n} part${n>1?"s égales":""}.`,`Il y a ${n} unité${n>1?"s":""}.`],ans:0,wrong:{1:"Le nombre de parts en tout, c'est celui du bas.",2:"Il n'y a qu'une unité."},hints:["Le nombre du haut, c'est le numérateur.","Numér-ateur : il compte les parts prises."],sol:`Le ${n} (en haut) compte les parts prises.`};
     if(v===2)return {type:"choice",q:`Comment se lit ${FR(n,d)} ?`,choices:shuffle([frWords(n,d),frWords(d,n),`${n} virgule ${d}`]),ansT:frWords(n,d),hints:["On dit d'abord le nombre du haut.","Puis le nom des parts, donné par le bas."],sol:`${FR(n,d)} se lit « ${frWords(n,d)} ».`};
     return {type:"choice",q:"Comment s'appelle le nombre <b>du bas</b> d'une fraction ?",choices:["Le dénominateur","Le numérateur","Le quotient"],ans:0,wrong:{1:"Le numérateur, c'est celui du haut.",2:"Le quotient, c'est le résultat de la division."},hints:["Il donne le NOM des parts."],sol:"Le nombre du bas est le dénominateur : il donne le nom des parts."};},
   unite(h){if(Math.random()<.4){const n=rnd(2,h?20:15);return MK.unite(n,n);}const d=h?rnd(3,9):rnd(2,5),q=rnd(2,h?9:5);return MK.unite(q*d,d);},
@@ -2360,7 +2362,7 @@ const GENS={
       if(n===1&&d===4)tr.push([.4,`${FR(1,4)} n'est pas 0,4 : un quart d'euro = 25 centimes.`]);
       if(n===1&&d===5)tr.push([.5,`${FR(1,5)} n'est pas 0,5 : 0,5 = un demi.`]);
       return {type:"num",vis:{k:"v"},q:`${FR(n,d)} = ?`,ans:n/d,traps:tr,hints:[mo?`Pense à l'argent : ${FR(n,d)} d'euro.`:"Le bas doit devenir 10, 100, 1000…",`${FR(n,d)} = ${F}.`],sol:`${FR(n,d)} = ${dc}${mt?` (${mt})`:""}.`};}
-    return {type:"num",vis:{k:"t",d},q:`${dc} = ${fr("?",d,"in")}`,ans:n,traps:[],hints:[`${dc} = ${F}.`,P10[r.p]===d?`Lis ${dc} : « ${r.N} ${COLN[r.p]} ».`:`Simplifie pour avoir ${d} en bas.`],sol:`${dc} = ${F}${P10[r.p]!==d?` = ${FR(n,d)}`:""}.`};},
+    return {type:"num",vis:{k:"t",d},q:`${dc} = ${fr("?",d,"in")}`,ans:n,traps:[],hints:[`${dc} = ${F}.`,P10[r.p]===d?`Lis ${dc} : « ${nb(r.N)} ${colN(r.p,r.N)} ».`:`Simplifie pour avoir ${d} en bas.`],sol:`${dc} = ${F}${P10[r.p]!==d?` = ${FR(n,d)}`:""}.`};},
   droite(h){const d=h?pick([3,4,5,10]):pick([2,3,4]),max=d>=5?2:3,all=shuffle([...Array(max*d+1).keys()].slice(1).filter(j=>j%d!==0)).slice(0,3),k=rnd(0,2);
     return MK.droite(all[k],d,Math.random()<.5?"choice":"frac",{pts:all,max});},
   comparer(h){let a,b,c,e;const v=rnd(0,h?3:2);
@@ -2426,7 +2428,7 @@ function calcSolve(L,R){
     }
     return CALC_HELP;}
   if(L.k==="n"){
-    if(L.int){if(R.k==="f"&&R.n==null&&R.d!=null)return MK.entier(L.v,R.d,"top");if(R.k==="f"&&R.d==null&&R.n!=null)return MK.entier(L.v,R.n,"bot");return CALC_HELP;}
+    if(L.int){if(R.k==="f"&&R.n==null&&R.d!=null)return MK.entier(L.v,R.d,"top");if(R.k==="f"&&R.d==null&&R.n!=null)return MK.entier(L.v,R.n,"bot");if(R.k==="f")return `${L.v} = ?/? a plein de réponses (${L.v*2}/2, ${L.v*4}/4…). Donne le bas : ${L.v} = ?/4.`;return CALC_HELP;}
     if(R.k==="q"||(R.k==="f"&&R.n==null&&R.d==null))return MK.d2f(L.x);
     if(R.k==="f"&&R.n==null)return MK.d2f(L.x,{bot:R.d});
     if(R.k==="f"&&R.d==null)return MK.d2f(L.x,{top:R.n});
@@ -2465,7 +2467,7 @@ function parseCalc(raw){
   if(hasQ(L)&&!hasQ(R))[L,R]=[R,L];
   if(hasQ(L))return {err:"Mets les ? d'un seul côté du signe =."};
   const all=nums(L).concat(nums(R));
-  if(big(all))return {err:"Nombres trop grands (100 000 au maximum)."};
+  if(big(all))return {err:"Nombres trop grands (100 000 au maximum)."};
   if([L,R,L.A,L.B,R.A,R.B].some(t=>t&&t.k==="f"&&t.d===0)||L.k==="de"&&!L.d)return {err:"Le bas d'une fraction ne peut pas être 0."};
   if(!hasQ(R))return out(calcVF(L,R));
   return out(calcSolve(L,R));
@@ -2814,7 +2816,7 @@ const SEC={
     tip:"Comme un billet de 10 € changé en 5 pièces de 2 € : plus de pièces, pas plus d'argent.",
     errs:["Multiplier seulement le bas (ou seulement le haut).","Ajouter au lieu de multiplier : [1/2] = [6/10] est faux.","Simplifier par un nombre qui ne divise qu'un des deux."],
     ask:["<q>Il y a plus de chocolat sur la tablette du bas ?</q>","<q>Si on recoupe chaque part en 3, combien de parts en tout ? Combien de coloriées ?</q>","<q>Pourquoi on ne peut pas multiplier seulement en bas ?</q> Montre « Le piège »."]},
-  tableau:{t:"Des tablettes au tableau",lead:"Colorie, puis range : unités, dixièmes, centièmes.",h:330,al:"Des tablettes coloriées, une règle coupée en dixièmes et le tableau c, d, u, dixièmes, centièmes",
+  tableau:{t:"Des tablettes au tableau",lead:"Colorie, puis range : unités, dixièmes, centièmes…",h:330,al:"Des tablettes coloriées, une règle coupée en dixièmes et le tableau c, d, u, dixièmes, centièmes",
     ret:["Tablettes **pleines** → les **unités**, avant la virgule", "Le morceau, avec la règle en 10 → les **dixièmes**", "Le bout qui dépasse, à la loupe → les **centièmes**", "Aucune tablette pleine → **0** : [3/5] = 0,6"],
     tip:"Comme le prof : le bas devient 10, 100, 1000… : 5 × 2 = 10 · 25 × 4 = 100 · 125 × 8 = 1000.",
     errs:["Écrire [3/5] = 3,5 : coller le haut et le bas avec une virgule.","Oublier le 0 des unités : écrire ,6 au lieu de 0,6.","Mettre le nombre de tablettes pleines après la virgule.","Pour [13/4], écrire 3,1 : le morceau [1/4] n'est pas 1 dixième (c'est 2 dixièmes et demi)."],
@@ -2826,7 +2828,7 @@ const SEC={
     ask:["<q>Combien de carreaux dans une colonne ? Dans tout le carré ?</q>","<q>0,3 et 0,30 : lequel est le plus grand ?</q> Les mêmes : 3 colonnes.","<q>Combien de centimes dans 0,75 € ?</q>","<q>[1/8] du carré : combien de carreaux ?</q> 12 et demi. Le 13e, à la « Loupe » : 5 millièmes → 0,125."]},
   convert:{t:"Fraction ⇄ nombre décimal",lead:"Choisis une fraction, puis « Étape suivante ».",h:260,al:"Le carré-unité qui change à chaque étape",
     ret:["Fraction → décimal : le bas devient **10, 100, 1000…**", "**Même ×** en haut : [3/4] = [75/100] = 0,75", "Autant de **zéros** en bas que de **chiffres** après la virgule", "Décimal → fraction : 0,75 = « 75 **centièmes** » = [75/100]"],
-    tip:"Les amis de 10, 100, 1000… : 2 × 5 = 10 · 4 × 25 = 100 · 20 × 5 = 100 · 8 × 125 = 1000 · 16 × 625 = 10 000.",
+    tip:"Les amis de 10, 100, 1000… : 2 × 5 = 10 · 4 × 25 = 100 · 20 × 5 = 100 · 8 × 125 = 1000 · 16 × 625 = 10 000.",
     errs:["Remplacer le trait par une virgule : [3/4] = 3,4.","Multiplier le bas mais pas le haut.","Mal placer les chiffres : [7/100] = 0,7."],
     ask:["<q>Par combien multiplier 4 pour tomber sur 100 ? Pense aux pièces de 25 centimes.</q>","<q>Combien de zéros dans 100 ? Donc combien de chiffres après la virgule ?</q>","<q>0,75 : c'est 75 quoi ?</q>"]},
   droite:{t:"La droite graduée et le zoom",lead:"Place la fraction en sautant depuis 0. Zoome pour voir plus fin.",h:200,al:"Une droite graduée",
@@ -3007,11 +3009,11 @@ const GENPS={
       const a=N/g,b=D/g,g2=gcd(a,b);
       return {name:`Avec ta fraction : ${PF(N,D)} = ${PF(a,b)}`,steps:[
         S_({sc:"div",N,D,g},`${PF(N,D)} : ${D} parts, ${N} prises. On regroupe les parts **${g} par ${g}**.`),
-        S_({sc:"div",N,D,g},"Combien de gros morceaux en tout ? Combien sont pris ?",`${D} ÷ ${g} = ${b} gros morceaux, ${N} ÷ ${g} = ${a} pris : ${PF(N,D)} = ${PF(a,b)}.`,true),
+        S_({sc:"div",N,D,g},"Combien de gros morceaux en tout ? Combien sont pris ?",`${D} ÷ ${g} = ${PS_(b,"gros morceau","x")}, ${N} ÷ ${g} = ${PS_(a,"pris","")} : ${PF(N,D)} = ${PF(a,b)}.`,true),
         S_({sc:"div",N,D,g},`On divise **en haut ET en bas** par ${g} : c'est **simplifier**. ${g2>1?`Et ${PF(a,b)} se simplifie encore (par ${g2}) !`:`${PF(a,b)} ne se simplifie plus : elle est **irréductible**.`}`)]};}
     const {a,b}=s,k=Math.max(2,s.k);if(!a)return "Choisis d'abord une fraction (le haut au moins 1).";
     return {name:`Avec ta fraction : ${PF(a,b)} = ${PF(a*k,b*k)}`,steps:[
-      S_({sc:"x",a,b,k:1},`${PF(a,b)} : ${b} parts, ${a} prise${a>1?"s":""}. En dessous, la même tablette.`),
+      S_({sc:"x",a,b,k:1},`${PF(a,b)} : ${PS_(b,"part")}, ${PS_(a,"prise")}. En dessous, la même tablette.`),
       S_({sc:"x",a,b,k},`On recoupe **chaque** part en ${k}. Regarde : le chocolat colorié n'a pas bougé !`),
       S_({sc:"x",a,b,k},"Combien de parts en tout maintenant ? Combien de coloriées ?",`${b} × ${k} = ${b*k} parts en tout, ${a} × ${k} = ${a*k} coloriées : ${PF(a,b)} = ${PF(a*k,b*k)}.`,true),
       S_({sc:"piege",a,b,k},`Le piège : multiplier **seulement en bas** donne ${PF(a,b*k)}. Beaucoup moins de chocolat : ce n'est plus la même fraction !`),
