@@ -1562,7 +1562,7 @@ const TN={diag:"Test de départ",train:"Entraînement",exam:"Contrôle blanc"};
 const cn=c=>fmtText(c.name);
 function renderPrep(){
   const el=$("#prep");if(!el)return;const p=curProf();prepFocus();
-  if(PS&&!PS.done){el.innerHTML=prepSessionHTML();const inp=$("#prep-ans");if(inp&&!PS.answered)setTimeout(()=>{try{inp.focus({preventScroll:true});}catch(e){}},30);return;}
+  if(PS&&!PS.done){el.innerHTML=prepSessionHTML();const inp=$("#prep-ans");if(inp&&!PS.answered)setTimeout(()=>{const a=document.activeElement;if(a&&a!==inp&&el.contains(a)&&a.matches("input,textarea"))return;try{inp.focus({preventScroll:true});}catch(e){}},30);return;}
   if(PS&&PS.done){el.innerHTML=prepSummaryHTML();return;}
   const inc=incOf(p),tested=inc.filter(c=>p.res[c.id]&&p.res[c.id].length).length,lastExam=p.sessions.filter(s=>s.t==="exam").slice(-1)[0],profs=Object.values(PREP.profiles);
   let h=`<div class="card prep-who"><div class="row"><label class="field" style="flex:1 1 220px">Élève<select class="sel" data-pp="sel" aria-label="Choisir l'élève">${profs.map(x=>`<option value="${esc(x.id)}"${x.id===p.id?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
