@@ -1,6 +1,7 @@
 // Vérifie l'Atelier des fractions : calculs, exercices générés, parcours, préparation au contrôle, tous les boutons,
 // calculs du prof, saisie libre, exemples gardés, liste par cœur, réglages, sauvegarde,
-// séance du jour, erreurs à refaire, correction en image, Place-la, lien des calculs, minuteur.
+// séance du jour, erreurs à refaire, correction en image, Place-la, lien des calculs, minuteur,
+// dix-millièmes (jusqu'à 10 000), loupe du carré, pas à pas avec ton exemple.
 // Lancer depuis source/fractions : node tests/check.js
 const {chromium}=require('playwright');
 const path=require('path');
@@ -204,7 +205,7 @@ if(/undefined|NaN|\[object/.test(sh2))bad('fiche papier avec calculs : undefined
 console.log('Calculs du prof et réglages : fait');
 
 // 8c. Saisie libre dans chaque notion
-const FREE=[["tableau","13/4","13/4","60/4"],["parts","3/8","3/8","3/20"],["entiers","10/8","10/8","50/8"],["egales","1/2 = 5/10","1/2 = 5/10","1/2 = 6/10"],["carre","0,35","0,35","0,355"],
+const FREE=[["tableau","13/4","13/4","60/4"],["parts","3/8","3/8","3/20"],["entiers","10/8","10/8","50/8"],["egales","1/2 = 5/10","1/2 = 5/10","1/2 = 6/10"],["carre","0,35","0,35","1/3"],["carre","1/8","0,125","1,5"],["carre","0,0625","0,0625","1/32"],
   ["convert","1,25","1,25","1/0"],["droite","2,5","5/2","1/30"],["comparer","3/4 et 5/8","3/4 et 5/8","3/4"],["quantite","3/5 de 15","3/5 de 15","3/4 de 10"],["ajouter","1/2 + 1/4","1/2 + 1/4","1/2 + 1/3"]];
 for(const [id,ok,expr,ko] of FREE){
   await p.evaluate(i=>location.hash='#'+i,id);await p.waitForTimeout(120);
@@ -339,20 +340,22 @@ console.log('Minuteur : fait');
 {
 const tb=await p.evaluate(()=>{const F=window.__fractions,r=[];
   // toutes les fractions possibles : le tableau donne la bonne écriture décimale
-  for(let d=2;d<=12;d++)for(let n=1;n<=4*d;n++){const D=F.tabDigits(n,d),dec=F.fdec(n,d),st=F.tabSteps(n,d);
+  for(let d=2;d<=16;d++)for(let n=1;n<=4*d;n++){const D=F.tabDigits(n,d),dec=F.fdec(n,d),st=F.tabSteps(n,d);
     if(dec){const got=D.r?`${D.q},${D.dig.join("")}`:String(D.q);if(got!==dec)r.push(`${n}/${d} : tableau ${got} au lieu de ${dec}`);}
     else if(D.exact)r.push(`${n}/${d} : dit exact alors qu'il ne l'est pas`);
     if(!dec&&!st.some(x=>x.sh==="Jamais pile"))r.push(`${n}/${d} : pas d'étape « jamais pile »`);
     if(dec&&D.r&&!st.some(x=>x.sh==="Lire"))r.push(`${n}/${d} : pas d'étape « lire le tableau »`);
     if(st[st.length-1].sh!=="Comme le prof"&&dec)r.push(`${n}/${d} : la dernière étape n'est pas « comme le prof »`);}
   // les exemples du cahier : nombre d'étapes et contenu de « comme le prof »
-  const L={"3/5":5,"4/8":5,"13/4":6,"14/7":3,"9/6":5,"7/3":5,"1/8":7};
+  const L={"3/5":5,"4/8":5,"13/4":6,"14/7":3,"9/6":5,"7/3":5,"1/8":7,"1/16":8,"2/16":7};
   for(const [k,n] of Object.entries(L)){const [a,b]=k.split("/").map(Number);const st=F.tabSteps(a,b);if(st.length!==n)r.push(`${k} : ${st.length} étapes au lieu de ${n}`);}
   const last=(a,b)=>{const st=F.tabSteps(a,b);return st[st.length-1].b;};
   if(!/325/.test(last(13,4))||!/65/.test(last(13,4)))r.push("13/4 : 325/100 ou 65/20 absent de « comme le prof »");
   if(!/Tables utiles/.test(last(3,5)))r.push("3/5 : tables utiles absentes");
   if(!/÷ 7 = <b>2/.test(last(14,7)))r.push("14/7 : 14 ÷ 7 = 2 absent");
   if(!/2,333/.test(last(7,3)))r.push("7/3 : 2,333… absent");
+  if(!/625/.test(last(1,16))||!/×5 ×5 ×5 ×5/.test(last(1,16)))r.push("1/16 : 625/10 000 ou ×5 ×5 ×5 ×5 absent de « comme le prof »");
+  if(F.tabSteps(1,16).map(x=>x.sh).join()!=="Colorier,Unités,Dixièmes,Centièmes,Millièmes,Dix-millièmes,Lire,Comme le prof")r.push("1/16 : étapes inattendues");
   if(!/\+/.test(last(9,6)))r.push("9/6 : 1 + 1/2 absent");
   return r;});
 tb.forEach(bad);
@@ -563,6 +566,71 @@ await p.evaluate(()=>location.hash='#ajouter');await p.waitForTimeout(150);
 await p.click('#tl-ajouter [data-act="ex"][data-v="1/2|3/8"]');await p.waitForTimeout(200);
 if(!/recoupée en huitièmes : 1\/2 = 4\/8/.test(await p.locator('#sv-ajouter').textContent()))bad('additionner : le recoupage n\'est pas écrit sous la tablette');
 console.log('Notions (lot E) : fait');
+
+/* 17. Jusqu'à 10 000 : dix-millièmes, loupe du carré, droite au millième */
+const big=await p.evaluate(()=>{const F=window.__fractions,r=[];
+  [[1,16,"0,0625"],[3,16,"0,1875"],[1,125,"0,008"],[1,2500,"0,0004"],[1,32,""],[7,8,"0,875"]].forEach(([n,d,e])=>{const g=F.fdec(n,d)||"";if(g!==e)r.push(`fdec(${n},${d})=${g} attendu ${e}`);});
+  const s16=JSON.stringify(F.f2dSteps(1,16));if(!/625/.test(s16)||!/10.?000/.test(s16))r.push("1/16 : 625/10000 absent des étapes");
+  const s32=JSON.stringify(F.f2dSteps(1,32));if(!/100.?000/.test(s32)||!/plus loin/.test(s32))r.push("1/32 : le cas « trop loin » n'est pas expliqué");
+  const d16=JSON.stringify(F.d2fSteps("0,0625").map(x=>x.v));if(!d16.includes('"a":625,"b":10000')||!d16.includes('"a":1,"b":16'))r.push("0,0625 → 625/10000 → 1/16 absent");
+  [[1,16],[3,16],[1,32],[2,64],[1,6],[5,80],[1,2500]].forEach(([n,d])=>{if(/undefined|NaN/.test(JSON.stringify(F.f2dSteps(n,d))))r.push(`f2dSteps(${n},${d}) : undefined/NaN`);});
+  ["0,0625","0,1875","12,5","1234,5678"].forEach(x=>{if(/undefined|NaN/.test(JSON.stringify(F.d2fSteps(x))))r.push(`d2fSteps(${x}) : undefined/NaN`);});
+  const pc=F.parseCalc("1/16 = ?/10000");if(!pc||pc.err)r.push("calcul du prof 1/16 = ?/10000 refusé");
+  return r;});
+big.forEach(bad);
+await p.evaluate(()=>location.hash='#carre');await p.waitForTimeout(200);
+await p.evaluate(()=>window.__fractions.ALL.carre.set({c:12,b:8,z:50}));await p.waitForTimeout(120);
+let lp=await p.evaluate(()=>({vb:document.querySelector('#sv-carre').getAttribute('viewBox'),t:document.querySelector('#sv-carre').textContent,ro:document.querySelector('#ro-carre').innerText,m:!!document.querySelector('#tl-carre [data-act="m01"]')}));
+if(lp.vb!=='0 0 400 448')bad('carré loupe : le dessin ne s\'agrandit pas → '+lp.vb);
+if(!/0,125/.test(lp.t)||!/millième/.test(lp.ro))bad('carré loupe : 1/8 = 0,125 et les millièmes absents');
+if(!lp.m)bad('carré loupe : pas de réglage des dix-millièmes');
+await p.click('#tl-carre [data-act="m01"][data-v="1"]');await p.waitForTimeout(100);
+if(!/0,1251/.test(await p.locator('#sv-carre').textContent()))bad('carré loupe : +1 dix-millième ne donne pas 0,1251');
+await p.click('#tl-carre [data-act="clear"]');await p.waitForTimeout(100);
+await p.evaluate(()=>window.__fractions.ALL.carre.set({lp:false}));await p.waitForTimeout(100);
+if(await p.locator('#sv-carre').getAttribute('viewBox')!=='0 0 400 260')bad('carré : sans loupe, le dessin ne reprend pas sa taille');
+await p.evaluate(()=>location.hash='#droite');await p.waitForTimeout(150);
+await p.evaluate(()=>window.__fractions.ALL.droite.set({n:1,d:16,lo:.062,hi:.063,jumps:false}));await p.waitForTimeout(150);
+let dr=await p.evaluate(()=>({tk:document.querySelectorAll('#sv-droite .tk10000').length,t:document.querySelector('#m-droite').innerText}));
+if(dr.tk<5)bad('droite : au zoom maximum, pas de traits des dix-millièmes');
+if(/undefined|NaN/.test(dr.t))bad('droite zoomée : undefined/NaN');
+console.log('Jusqu\'à 10 000 : fait');
+
+/* 18. « Pas à pas avec ton exemple » : fabriqué à partir du dessin, dans chaque notion à dessin */
+const gp=await p.evaluate(()=>{const F=window.__fractions,A=F.ALL,r=[];
+  const C={parts:[{d:8,t:[0,1,2]},{d:5,t:[0,1,2,3,4],shape:"pizza"}],entiers:[{d:4,n:11},{d:3,n:6},{d:5,n:3}],egales:[{sc:"x",a:2,b:3,k:4},{sc:"div",N:12,D:16,g:4},{sc:"piege",a:1,b:4,k:25}],
+    carre:[{c:75,b:4,z:0},{c:7,b:0,z:0},{c:12,b:8,z:50},{c:6,b:16,z:25}],droite:[{n:7,d:4},{n:1,d:3},{n:6,d:2},{n:1,d:16}],comparer:[{a:2,b:3,c:3,e:4},{a:1,b:4,c:1,e:8},{a:1,b:2,c:4,e:8},{a:2,b:5,c:3,e:7}],
+    quantite:[{q:24,a:5,b:6}],ajouter:[{a:1,b:3,c:1,e:6},{a:3,b:5,c:4,e:5}]};
+  for(const [id,L] of Object.entries(C))for(const st of L){const m=A[id];m.set(st);const g=F.GENPS[id](JSON.parse(JSON.stringify(m.st)));
+    if(!g||typeof g==="string"){r.push(`${id} ${JSON.stringify(st)} : pas de pas à pas → ${g}`);continue;}
+    const t=JSON.stringify(g);if(/undefined|NaN|null\b(?!,)/.test(t.replace(/"ans":null/g,'')))r.push(`${id} ${JSON.stringify(st)} : undefined/NaN/null`);
+    if(g.steps.length<3)r.push(`${id} ${JSON.stringify(st)} : seulement ${g.steps.length} étapes`);
+    if(!g.steps.some(x=>x.answer))r.push(`${id} ${JSON.stringify(st)} : aucune question à chercher`);}
+  const ad=JSON.stringify(F.GENPS.ajouter({a:1,b:3,c:1,e:6,trap:false}));if(!/simplifier/.test(ad)||!/\[1\/2\]/.test(ad))r.push("ajouter 1/3 + 1/6 : la simplification 3/6 = 1/2 manque");
+  if(typeof F.GENPS.parts({d:4,t:[],shape:"bar"})!=="string")r.push("couper et prendre sans part coloriée : pas de message");
+  if(typeof F.GENPS.carre({c:0,z:0,b:0})!=="string")r.push("carré vide : pas de message");
+  return r;});
+gp.forEach(bad);
+await p.evaluate(()=>location.hash='#parts');await p.waitForTimeout(150);
+await p.evaluate(()=>window.__fractions.ALL.parts.set({d:4,t:[],bad:false}));await p.waitForTimeout(60);
+await p.selectOption('#cta-parts [data-psel]','me');await p.click('#cta-parts [data-ps="start"]');await p.waitForTimeout(100);
+if(!/Coupe d'abord/.test(await p.locator('#cta-parts').innerText()))bad('pas à pas avec ton exemple : pas de message quand rien n\'est colorié');
+await p.evaluate(()=>window.__fractions.ALL.parts.set({d:5,t:[0,1]}));await p.waitForTimeout(60);
+const st0=await p.evaluate(()=>JSON.stringify(window.__fractions.ALL.parts.getState()));
+await p.selectOption('#cta-parts [data-psel]','me');await p.click('#cta-parts [data-ps="start"]');await p.waitForTimeout(150);
+if(await p.locator('#cta-parts .cta-msg').count())bad('pas à pas avec ton exemple : le vieux message reste');
+let me=await p.evaluate(()=>({n:document.querySelectorAll('#ps-parts .dots button').length,t:document.querySelector('#ps-parts').innerText}));
+if(me.n!==4||!/2\/5|25/.test(me.t.replace(/\s+/g,'')))bad('pas à pas avec 2/5 : '+me.n+' étapes → '+me.t.slice(0,80));
+await p.click('#ps-parts [data-ps="next"]');await p.waitForTimeout(80);await p.click('#ps-parts [data-ps="stop"]');await p.waitForTimeout(100);
+if(await p.evaluate(()=>JSON.stringify(window.__fractions.ALL.parts.getState()))!==st0)bad('pas à pas avec ton exemple : « Quitter » ne remet pas le dessin de l\'élève');
+await p.click('#cta-parts [data-ps="start"]');await p.waitForTimeout(150);await p.click('#ps-parts [data-ps="copy"]');await p.waitForTimeout(150);
+if(await p.inputValue('#ps-parts [data-f="name"]')!=='Pas à pas 2/5')bad('« Copier pour le modifier » : mauvais nom');
+await p.click('#ps-parts [data-ps="done"]');await p.waitForTimeout(60);await p.click('#ps-parts [data-ps="stop"]');await p.waitForTimeout(100);
+if(!(await p.$$eval('#cta-parts [data-psel] option',o=>o.map(x=>x.textContent).join('|'))).includes('Pas à pas 2/5 · 4 étapes'))bad('« Copier pour le modifier » : le pas à pas copié n\'est pas dans la liste');
+for(const id of ['entiers','egales','carre','droite','comparer','quantite','ajouter'])
+  if(!(await p.locator(`#cta-${id} [data-psel] option[value="me"]`).count()))bad(id+' : pas de choix « Avec ton exemple »');
+for(const id of ['convert','tableau'])if(await p.locator(`#cta-${id} [data-psel] option[value="me"]`).count())bad(id+' : « Avec ton exemple » en double');
+console.log('Pas à pas avec ton exemple : fait');
 
 }
 
