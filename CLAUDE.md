@@ -28,3 +28,7 @@ Fractions simples et écriture décimale (automatismes du cahier : [1/2] = [5/10
 - Publier : `bash source/fractions/publier.sh` (hors ligne, PDF 2 pages A4, app installable, copiés dans `fractions/`), puis commit et push sur `main`.
 - Les deux applis partagent le même site : chaque service worker ne vide que ses propres caches (`angles-…`, `fractions-…`), et celui des angles ignore `/fractions/`. Les clés de stockage local sont séparées (`angles-…` / `fr-…`, `fractions-…`).
 - Code couleur fixe : haut (numérateur) orange, bas (dénominateur) bleu, × et ÷ violet, dixièmes rose, centièmes vert, millièmes sarcelle.
+- Tout est paramétrable par l'adulte, sans toucher au code :
+  - « Les calculs du prof » (Préparer le contrôle) : un calcul par ligne, `?` là où l'élève répond (`1/2 = ?/10`, `5/2 = ? + ?/2`, `3/4 de 20`, `comparer 3/4 et 5/8`, question libre `… | réponse`). Lu par `parseCalc` ; ajouter un format = l'ajouter là, dans `CALC_EX` et dans `tests/check.js`.
+  - Saisie libre dans chaque notion (« Ta fraction ») + « Garder comme exemple » : `FREEDEF`, exemples dans `STORE[id].ex`.
+  - Réglages des exercices (longueur du contrôle blanc et de l'entraînement, niveau, indices) et liste « par cœur » modifiable : clé `fractions-reglages-v1`, exportée/importée avec la sauvegarde.

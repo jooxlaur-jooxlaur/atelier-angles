@@ -1,4 +1,5 @@
-// Vérifie l'Atelier des fractions : calculs, exercices générés, parcours, préparation au contrôle, tous les boutons.
+// Vérifie l'Atelier des fractions : calculs, exercices générés, parcours, préparation au contrôle, tous les boutons,
+// calculs du prof, saisie libre, exemples gardés, liste par cœur, réglages, sauvegarde.
 // Lancer depuis source/fractions : node tests/check.js
 const {chromium}=require('playwright');
 const path=require('path');
@@ -32,6 +33,8 @@ const gen=await p.evaluate(()=>{const F=window.__fractions,r=[],seen={};
     if(!it.q||!it.sol||!Array.isArray(it.hints)||it.hints.length<1){r.push(`${c.id} : question, correction ou indices manquants`);break;}
     if(it.type==="num"&&!(typeof it.ans==="number"&&isFinite(it.ans))){r.push(`${c.id} : réponse num invalide ${it.ans}`);break;}
     if(it.type==="frac"&&!(Array.isArray(it.ans)&&it.ans[1]>0&&Number.isInteger(it.ans[0])&&Number.isInteger(it.ans[1]))){r.push(`${c.id} : réponse frac invalide`);break;}
+    if(it.type==="mix"&&!(Array.isArray(it.ans)&&Number.isInteger(it.ans[0])&&Number.isInteger(it.ans[1])&&it.ans[1]>=0&&it.ans[1]<it.d&&it.d>1)){r.push(`${c.id} : réponse mix invalide ${txt.slice(0,200)}`);break;}
+    if(!["num","frac","choice","mix"].includes(it.type)){r.push(`${c.id} : type inconnu ${it.type}`);break;}
     if(it.type==="choice"){if(!(it.ans>=0&&it.ans<it.choices.length)){r.push(`${c.id} : bonne réponse absente des choix (${txt.slice(0,200)})`);break;}
       const s=it.choices.map(String);if(new Set(s).size!==s.length){r.push(`${c.id} : choix en double ${s.join(" | ")}`);break;}}
     seen[c.id]=(seen[c.id]||new Set()).add(JSON.stringify([it.q,it.fig||"",it.ans]));}});
@@ -79,7 +82,7 @@ async function answerAll(kind){
     if(!cur)break;const it=cur.it;
     const qtxt=await p.locator('#prep').innerText();if(/undefined|NaN|\[object/.test(qtxt))bad(`${kind} ${cur.cid} : undefined/NaN`);
     if(it.type==='num'){await p.fill('#prep-ans',String(it.ans).replace('.',','));await p.click('#prep [data-px="ok"]');}
-    else if(it.type==='frac'){await p.fill('#prep-ans',String(it.ans[0]));await p.fill('#prep-ans2',String(it.ans[1]));await p.click('#prep [data-px="ok"]');}
+    else if(it.type==='frac'||it.type==='mix'){await p.fill('#prep-ans',String(it.ans[0]));await p.fill('#prep-ans2',String(it.ans[1]));await p.click('#prep [data-px="ok"]');}
     else await p.click(`#prep [data-ch="${it.ans}"]`);
     await p.waitForTimeout(40);
     const fb=await p.evaluate(()=>document.querySelector('#prep .res.bad')?document.querySelector('#prep .res.bad').innerText:'');
@@ -103,8 +106,8 @@ await p.click('#prep [data-pp="train"]');
 for(let g=0;g<3;g++){const h=p.locator('#prep [data-px="hint"]');if(await h.count())await h.click();
   const c=await p.evaluate(()=>window.__fractions.cur());if(!c)break;
   if(c.it.type==='choice')await p.click(`#prep [data-ch="${(c.it.ans+1)%c.it.choices.length}"]`);
-  else{await p.fill('#prep-ans','999');if(c.it.type==='frac')await p.fill('#prep-ans2','7');await p.click('#prep [data-px="ok"]');
-    await p.fill('#prep-ans','998').catch(()=>{});if(c.it.type==='frac')await p.fill('#prep-ans2','5').catch(()=>{});await p.click('#prep [data-px="ok"]').catch(()=>{});}
+  else{await p.fill('#prep-ans','999');if(c.it.type==='frac'||c.it.type==='mix')await p.fill('#prep-ans2','1');await p.click('#prep [data-px="ok"]');
+    await p.fill('#prep-ans','998').catch(()=>{});if(c.it.type==='frac'||c.it.type==='mix')await p.fill('#prep-ans2','1').catch(()=>{});await p.click('#prep [data-px="ok"]').catch(()=>{});}
   const s=p.locator('#prep [data-px="sol"]');if(await s.count())await s.click();
   const nx=p.locator('#prep [data-px="next"]');if(await nx.count())await nx.click();}
 await p.click('#prep [data-px="quit"]').catch(()=>{});
@@ -127,6 +130,127 @@ for(const id of ['memo','lexique','sommaire']){await p.evaluate(i=>location.hash
 const exp=await p.evaluate(()=>{let t='';const o=URL.createObjectURL;URL.createObjectURL=bl=>{bl.text().then(x=>window.__exp=x);return o(bl);};document.querySelector('[data-dact="json"]').click();return 1;});
 await p.waitForTimeout(200);const ex=await p.evaluate(()=>window.__exp||'');
 try{const j=JSON.parse(ex);if(j.app!=='atelier-fractions')bad('export : mauvais format');}catch(e){bad('export : JSON invalide');}
+
+/* 8. Tout est paramétrable : calculs du prof, saisie libre, exemples gardés, liste par cœur, réglages */
+// 8a. Ce que l'appli comprend
+const parsed=await p.evaluate(()=>{const F=window.__fractions,r=[],txt=h=>{const t=document.createElement('div');t.innerHTML=h;return t.textContent.trim();};
+  const E=[["1/2 = ?/10","num",5],["3/4 = ?","num",0.75],["0,75 = ?/?","frac",0.75],["5/2 = ? + ?/2","mix",[2,1]],["10/8 = ?/1000","num",1250],["6/8 = ?/4","num",3],
+    ["3/4 de 20","num",15],["1/2 + 1/4 = ?/4","num",3],["1/4 + 2/4 = ?","frac",0.75],["comparer 3/4 et 5/8","choice",">"],["3/4 ? 5/8","choice",">"],["1/2 = 6/10","choice","Faux"],
+    ["8/8 = 1","choice","Vrai"],["1/2 = 0,5","choice","Vrai"],["0,5 = 1/?","num",2],["7/4 = 1 + ?/4","num",3],["3 = ?/4","num",12],["6/2 = ?","num",3],["14/14 = ?","num",1],
+    ["2 + 1/2 = ?/2","num",5],["simplifier 6/8","frac",0.75],["Combien de quarts dans 2 ? | 8","num",8],["Le plus grand ? | 3/4 ; 2/3 ; 1/2","choice","34"]];
+  E.forEach(([l,ty,want])=>{const x=F.parseCalc(l);if(!x||x.err){r.push(`calcul « ${l} » refusé : ${x&&x.err}`);return;}
+    const it=x.it;if(it.type==="choice"&&it.ansT!=null)it.ans=it.choices.indexOf(it.ansT);
+    if(it.type!==ty){r.push(`calcul « ${l} » : type ${it.type} au lieu de ${ty}`);return;}
+    if(/undefined|NaN|\[object/.test(JSON.stringify(it)))r.push(`calcul « ${l} » : undefined/NaN`);
+    if(!it.q||!it.sol||!Array.isArray(it.hints))r.push(`calcul « ${l} » : question, correction ou indices manquants`);
+    const got=ty==="num"?it.ans:ty==="frac"?it.ans[0]/it.ans[1]:ty==="mix"?it.ans:txt(it.choices[it.ans]);
+    if(JSON.stringify(got)!==JSON.stringify(want))r.push(`calcul « ${l} » : réponse ${JSON.stringify(got)} au lieu de ${JSON.stringify(want)}`);});
+  ["1/3 = ?","blabla","1/0 = ?","2/3 = ?/10",""].forEach(l=>{const x=F.parseCalc(l);if(l&&!(x&&x.err))r.push(`calcul « ${l} » accepté alors qu'il est impossible`);});
+  return r;});
+parsed.forEach(bad);console.log('Calculs du prof (lecture) :',parsed.length?'erreurs':'OK');
+
+// 8b. Calculs du prof dans l'appli : aperçu, séance, contrôle blanc, fiche papier
+await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(150);
+await p.click('#prep [data-px="home"]').catch(()=>{});
+await p.evaluate(()=>{document.querySelectorAll('#prep details').forEach(d=>d.open=true);});
+const CALCS=["1/2 = ?/10","3/4 = ?","0,75 = ?/?","5/2 = ? + ?/2","3/4 de 20","1/3 = ?","comparer 3/4 et 5/8","Combien de quarts dans 2 ? | 8","blabla"];
+await p.fill('#calc-ta',CALCS.join('\n'));await p.waitForTimeout(500);
+const cc=await p.locator('#calc-count').innerText();if(!/7 prêts/.test(cc)||!/2 à corriger/.test(cc))bad('aperçu des calculs : compteur → '+cc);
+if(await p.locator('#calc-prev li.bad').count()!==2)bad('aperçu des calculs : les 2 lignes impossibles ne sont pas signalées');
+if(await p.locator('#calc-step').isHidden())bad('la carte « Les calculs du prof » ne s\'affiche pas');
+await p.click('#prep [data-pp="calc"]');
+let first=await p.locator('#prep').innerText();if(!/sur 7/.test(first))bad('séance de calculs : pas 7 questions → '+first.slice(0,120));
+await answerAll('calculs du prof');
+sum=await p.locator('#prep').innerText();if(!/7\s*(sur|\/)\s*7/.test(sum))bad('séance de calculs tout juste : pas 7 sur 7 → '+sum.slice(0,200));
+await p.click('#prep [data-px="home"]').catch(()=>{});await p.waitForTimeout(100);
+// réglages : contrôle de 8 questions, entraînement de 4, sans indice, niveau difficile
+await p.evaluate(()=>{document.querySelectorAll('#prep details').forEach(d=>d.open=true);});
+await p.click('#prep [data-setv="exam"][data-v="-1"]');await p.click('#prep [data-setv="exam"][data-v="-1"]');
+await p.click('#prep [data-setv="train"][data-v="-1"]');await p.click('#prep [data-setv="train"][data-v="-1"]');
+await p.click('#prep [data-setlvl="difficile"]');
+await p.uncheck('#prep [data-set="hints"]');
+let st=await p.evaluate(()=>window.__fractions.set());
+if(st.exam!==8||st.train!==4||st.level!=='difficile'||st.hints!==false)bad('réglages non pris en compte : '+JSON.stringify(st));
+await p.click('#prep [data-pp="train"]');
+first=await p.locator('#prep').innerText();if(!/sur 4/.test(first))bad('entraînement : pas 4 questions → '+first.slice(0,120));
+if(await p.locator('#prep [data-px="hint"]').count())bad('bouton indice présent alors qu\'il est désactivé');
+await answerAll('entraînement réglé');
+await p.click('#prep [data-px="home"]').catch(()=>{});await p.waitForTimeout(100);
+await p.evaluate(()=>{document.querySelectorAll('#prep details').forEach(d=>d.open=true);});
+await p.check('#prep [data-set="calcExam"]');await p.check('#prep [data-set="calcSheet"]');
+await p.click('#prep [data-pp="exam"]');
+first=await p.locator('#prep').innerText();if(!/sur 8/.test(first))bad('contrôle blanc réglé : pas 8 questions → '+first.slice(0,120));
+const seen=new Set();
+for(let g=0;g<20;g++){const c=await p.evaluate(()=>window.__fractions.cur());if(!c)break;seen.add(c.cid);
+  const it=c.it;if(it.type==='num')await p.fill('#prep-ans',String(it.ans).replace('.',','));else if(it.type==='frac'||it.type==='mix'){await p.fill('#prep-ans',''+it.ans[0]);await p.fill('#prep-ans2',''+it.ans[1]);}
+  if(it.type==='choice')await p.click(`#prep [data-ch="${it.ans}"]`);else await p.click('#prep [data-px="ok"]');
+  const nx=p.locator('#prep [data-px="next"]');if(await nx.count())await nx.click();}
+if(![...seen].some(c=>/libre|f2d|dixcent|decomp|eq/.test(c))||!(await p.locator('#prep').innerText()).match(/20\s*sur\s*20|20\s*\/\s*20/))bad('contrôle blanc avec les calculs du prof : pas 20/20 ou calculs absents');
+await p.click('#prep [data-px="home"]').catch(()=>{});await p.waitForTimeout(100);
+await p.evaluate(()=>{window.__sheet='';const o=URL.createObjectURL;URL.createObjectURL=bl=>{bl.text().then(t=>window.__sheet=t);return o(bl);};document.querySelector('#prep [data-pp="sheet"]').click();});
+await p.waitForTimeout(300);
+const sh2=await p.evaluate(()=>window.__sheet||'');
+if(!sh2.includes('Combien de quarts dans 2'))bad('fiche papier : les calculs du prof sont absents');
+if(/undefined|NaN|\[object/.test(sh2))bad('fiche papier avec calculs : undefined/NaN');
+console.log('Calculs du prof et réglages : fait');
+
+// 8c. Saisie libre dans chaque notion
+const FREE=[["parts","3/8","3/8","3/20"],["entiers","10/8","10/8","50/8"],["egales","1/2 = 5/10","1/2 = 5/10","1/2 = 6/10"],["carre","0,35","0,35","0,355"],
+  ["convert","1,25","1,25","1/0"],["droite","2,5","5/2","1/30"],["comparer","3/4 et 5/8","3/4 et 5/8","3/4"],["quantite","3/5 de 15","3/5 de 15","3/4 de 10"],["ajouter","1/2 + 1/4","1/2 + 1/4","1/2 + 1/3"]];
+for(const [id,ok,expr,ko] of FREE){
+  await p.evaluate(i=>location.hash='#'+i,id);await p.waitForTimeout(120);
+  await p.fill(`#fi-${id}`,ko);await p.click(`#fx-${id} button[type=submit]`);await p.waitForTimeout(80);
+  if(!(await p.locator(`#fx-${id} .free-msg.bad`).count()))bad(`${id} : « ${ko} » accepté alors qu'il est impossible`);
+  await p.fill(`#fi-${id}`,ok);await p.click(`#fx-${id} button[type=submit]`);await p.waitForTimeout(1600);
+  if(await p.locator(`#fx-${id} .free-msg.bad`).count())bad(`${id} : « ${ok} » refusé → `+await p.locator(`#fx-${id} .free-msg`).innerText());
+  const got=await p.evaluate(i=>{const m=window.__fractions.ALL[i];return m.def.expr(m.st);},id);
+  if(got!==expr)bad(`${id} : « ${ok} » donne ${got} au lieu de ${expr}`);
+  const t=await p.locator(`#m-${id}`).innerText();if(/undefined|NaN|\[object/.test(t))bad(`${id} après saisie : undefined/NaN`);
+}
+// garder un exemple, il reste après rechargement, on peut le rejouer et le retirer
+await p.evaluate(()=>location.hash='#parts');await p.waitForTimeout(120);
+await p.fill('#fi-parts','5/12');await p.click('#fx-parts [data-keep]');await p.waitForTimeout(400);
+await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>location.hash='#parts');await p.waitForTimeout(150);
+if(await p.locator('#fx-parts [data-exi]').count()!==1)bad('exemple gardé : absent après rechargement');
+else{await p.fill('#fi-parts','1/2');await p.click('#fx-parts button[type=submit]');await p.waitForTimeout(300);await p.click('#fx-parts [data-exi="0"]');await p.waitForTimeout(300);
+  const g=await p.evaluate(()=>{const m=window.__fractions.ALL.parts;return m.def.expr(m.st);});if(g!=='5/12')bad('exemple gardé : rejoué en '+g);
+  await p.click('#fx-parts [data-exdel="0"]');await p.waitForTimeout(100);if(await p.locator('#fx-parts [data-exi]').count())bad('exemple gardé : × ne le retire pas');}
+console.log('Saisie libre et exemples : fait');
+
+// 8d. Liste « par cœur » modifiable
+await p.evaluate(()=>location.hash='#flash');await p.waitForTimeout(150);
+await p.click('#kt-edit');await p.fill('#kt-in','1/2 1/3');await p.click('#kt-ed [data-kta="ok"]');await p.waitForTimeout(100);
+if(!(await p.locator('#kt-msg.bad').count()))bad('liste par cœur : 1/3 accepté');
+await p.fill('#kt-in','1/2 1/4 3/4 7/20 3/8 6/4 9/3');await p.click('#kt-ed [data-kta="ok"]');await p.waitForTimeout(150);
+if(await p.locator('#kt > div').count()!==7)bad('liste par cœur : le tableau n\'a pas 7 cases');
+if(await p.locator('#pairs [data-pc]').count()!==12)bad('liste par cœur : le jeu des paires n\'a pas 12 cartes');
+await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>location.hash='#flash');await p.waitForTimeout(150);
+if((await p.evaluate(()=>window.__fractions.kt().length))!==7)bad('liste par cœur : pas gardée après rechargement');
+for(let g=0;g<12;g++){const c=p.locator('#pairs [data-pc]:not([disabled])');if(!(await c.count()))break;await c.nth(0).click();await c.nth(1).click().catch(()=>{});await p.waitForTimeout(900);}
+await p.click('#flash-box [data-fl="go"]');
+for(let g=0;g<10;g++){const c=p.locator('#flash-box [data-fc]');if(!(await c.count()))break;
+  const n=await c.count();if(n<2)bad('flash : moins de 2 choix');await c.nth(0).click();await p.waitForTimeout(950);const nx=p.locator('#flash-box [data-fl="next"]');if(await nx.count())await nx.click();}
+const pc=await p.evaluate(()=>{const F=window.__fractions,r=[];for(const h of [false,true])for(let i=0;i<200;i++){const it=F.finalize?F.finalize(F.GENS.parcoeur(h)):F.GENS.parcoeur(h);
+  if(typeof it==="string"){r.push('par cœur : '+it);break;}if(it.type==="choice"&&it.ansT!=null)it.ans=it.choices.indexOf(it.ansT);
+  const t=JSON.stringify(it);if(/undefined|NaN|\[object/.test(t)){r.push('par cœur (liste perso) : '+t.slice(0,200));break;}
+  if(it.type==="choice"&&!(it.ans>=0&&new Set(it.choices.map(String)).size===it.choices.length)){r.push('par cœur (liste perso) : choix faux '+t.slice(0,200));break;}}return r;});
+pc.forEach(bad);
+for(const id of ['flash','memo']){await p.evaluate(i=>location.hash='#'+i,id);await p.waitForTimeout(150);const t=await p.locator('#m-'+id).innerText();if(/undefined|NaN|\[object/.test(t))bad(id+' (liste perso) : undefined/NaN');}
+if(!(await p.locator('#m-memo').innerText()).includes('0,35'))bad('fiche mémo : la liste perso (7/20 = 0,35) n\'y est pas');
+console.log('Liste par cœur : fait');
+
+// 8e. Sauvegarde : les réglages partent dans le fichier et reviennent à l'import
+const exp2=await p.evaluate(()=>{window.__exp='';const o=URL.createObjectURL;URL.createObjectURL=bl=>{bl.text().then(x=>window.__exp=x);return o(bl);};document.querySelector('[data-dact="json"]').click();return 1;});
+await p.waitForTimeout(200);const ex2=await p.evaluate(()=>window.__exp||'');
+let J=null;try{J=JSON.parse(ex2);}catch(e){bad('export 2 : JSON invalide');}
+if(J&&!(J.reglages&&/quarts/.test(J.reglages.calc)&&Array.isArray(J.reglages.kt)&&J.reglages.exam===8))bad('export : réglages absents → '+JSON.stringify(J&&J.reglages).slice(0,200));
+await p.evaluate(()=>{localStorage.clear();localStorage.setItem('fr-intro','1');});await p.reload();await p.waitForTimeout(400);
+if((await p.evaluate(()=>window.__fractions.set().exam))!==12)bad('réglages pas remis à zéro');
+await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(100);
+await p.click('[data-dact="import"]');await p.fill('#imp-ta',ex2);await p.click('[data-dact="doimport"]');await p.waitForTimeout(400);
+st=await p.evaluate(()=>({s:window.__fractions.set(),k:window.__fractions.kt().length}));
+if(st.s.exam!==8||!/quarts/.test(st.s.calc)||st.k!==7)bad('import : réglages non retrouvés → '+JSON.stringify(st).slice(0,200));
+console.log('Sauvegarde des réglages : fait');
 
 errs.forEach(e=>bad('erreur JS : '+e));
 console.log(fails?`${fails} problème(s)`:'TOUT EST OK');
