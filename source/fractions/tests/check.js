@@ -44,7 +44,7 @@ const gen=await p.evaluate(()=>{const F=window.__fractions,r=[],seen={};
 gen.forEach(bad);console.log('Exercices générés :',gen.length?'erreurs':'OK');
 
 /* 3. Tous les boutons de chaque notion */
-const FIGS=["parts","entiers","egales","carre","convert","droite","comparer","quantite","ajouter"];
+const FIGS=["parts","entiers","egales","tableau","carre","convert","droite","comparer","quantite","ajouter"];
 for(const id of FIGS){
   await p.evaluate(i=>location.hash='#'+i,id);await p.waitForTimeout(150);
   const n=await p.locator(`#tl-${id} button`).count();
@@ -196,7 +196,7 @@ if(/undefined|NaN|\[object/.test(sh2))bad('fiche papier avec calculs : undefined
 console.log('Calculs du prof et réglages : fait');
 
 // 8c. Saisie libre dans chaque notion
-const FREE=[["parts","3/8","3/8","3/20"],["entiers","10/8","10/8","50/8"],["egales","1/2 = 5/10","1/2 = 5/10","1/2 = 6/10"],["carre","0,35","0,35","0,355"],
+const FREE=[["tableau","13/4","13/4","60/4"],["parts","3/8","3/8","3/20"],["entiers","10/8","10/8","50/8"],["egales","1/2 = 5/10","1/2 = 5/10","1/2 = 6/10"],["carre","0,35","0,35","0,355"],
   ["convert","1,25","1,25","1/0"],["droite","2,5","5/2","1/30"],["comparer","3/4 et 5/8","3/4 et 5/8","3/4"],["quantite","3/5 de 15","3/5 de 15","3/4 de 10"],["ajouter","1/2 + 1/4","1/2 + 1/4","1/2 + 1/3"]];
 for(const [id,ok,expr,ko] of FREE){
   await p.evaluate(i=>location.hash='#'+i,id);await p.waitForTimeout(120);
@@ -326,6 +326,61 @@ if(!(await p.locator('#timer').isVisible())||!/10 min/.test(await p.locator('.tm
 await p.click('#timer-btn');if(!/pause/i.test(await p.locator('.tm-txt').innerText()))bad('minuteur : pas de pause');
 await p.click('#timer-x');if(!(await p.locator('#timer').isHidden()))bad('minuteur : × ne l\'arrête pas');
 console.log('Minuteur : fait');
+
+/* 10. Des tablettes au tableau : du coloriage au tableau c | d | u , 1/10 | 1/100 */
+{
+const tb=await p.evaluate(()=>{const F=window.__fractions,r=[];
+  // toutes les fractions possibles : le tableau donne la bonne écriture décimale
+  for(let d=2;d<=12;d++)for(let n=1;n<=4*d;n++){const D=F.tabDigits(n,d),dec=F.fdec(n,d),st=F.tabSteps(n,d);
+    if(dec){const got=D.r?`${D.q},${D.dig.join("")}`:String(D.q);if(got!==dec)r.push(`${n}/${d} : tableau ${got} au lieu de ${dec}`);}
+    else if(D.exact)r.push(`${n}/${d} : dit exact alors qu'il ne l'est pas`);
+    if(!dec&&!st.some(x=>x.sh==="Jamais pile"))r.push(`${n}/${d} : pas d'étape « jamais pile »`);
+    if(dec&&D.r&&!st.some(x=>x.sh==="Lire"))r.push(`${n}/${d} : pas d'étape « lire le tableau »`);
+    if(st[st.length-1].sh!=="Comme le prof"&&dec)r.push(`${n}/${d} : la dernière étape n'est pas « comme le prof »`);}
+  // les exemples du cahier : nombre d'étapes et contenu de « comme le prof »
+  const L={"3/5":5,"4/8":5,"13/4":6,"14/7":3,"9/6":5,"7/3":5,"1/8":7};
+  for(const [k,n] of Object.entries(L)){const [a,b]=k.split("/").map(Number);const st=F.tabSteps(a,b);if(st.length!==n)r.push(`${k} : ${st.length} étapes au lieu de ${n}`);}
+  const last=(a,b)=>{const st=F.tabSteps(a,b);return st[st.length-1].b;};
+  if(!/325/.test(last(13,4))||!/65/.test(last(13,4)))r.push("13/4 : 325/100 ou 65/20 absent de « comme le prof »");
+  if(!/Tables utiles/.test(last(3,5)))r.push("3/5 : tables utiles absentes");
+  if(!/÷ 7 = <b>2/.test(last(14,7)))r.push("14/7 : 14 ÷ 7 = 2 absent");
+  if(!/2,333/.test(last(7,3)))r.push("7/3 : 2,333… absent");
+  if(!/\+/.test(last(9,6)))r.push("9/6 : 1 + 1/2 absent");
+  return r;});
+tb.forEach(bad);
+await p.evaluate(()=>location.hash='#tableau');await p.waitForTimeout(200);
+await p.click('#tl-tableau [data-act="ex"][data-v="13/4"]');await p.waitForTimeout(100);
+const hits=p.locator('#sv-tableau [data-hit^="p"]');
+if(await hits.count()!==16)bad('13/4 : il faut 4 tablettes de 4 parts');
+for(let k=0;k<13;k++)await hits.nth(k).click();
+if(!/Bravo/.test(await p.locator('#ro-tableau li.cur').innerText()))bad('13/4 : 13 parts coloriées sans « Bravo »');
+await hits.nth(14).click();
+if(!/trop/.test(await p.locator('#ro-tableau li.cur').innerText()))bad('13/4 : 14 parts sans « trop »');
+await hits.nth(14).click();
+const digits=async()=>p.evaluate(()=>[...document.querySelectorAll('#sv-tableau text.lbl')].filter(t=>/24px/.test(t.getAttribute('style')||'')).map(t=>t.textContent).join(''));
+const want=["","3","32","325","325","325"];
+for(let i=0;i<6;i++){const g=await digits();if(g!==want[i])bad(`13/4 étape ${i+1} : tableau « ${g} » au lieu de « ${want[i]} »`);if(i<5)await p.click('#ro-tableau [data-act="next"]');await p.waitForTimeout(80);}
+if(!/Une autre/.test(await p.locator('#ro-tableau .steps-nav').innerText()))bad('13/4 : pas de « Une autre » à la fin');
+await p.click('#ro-tableau .trail [data-v="2"]');await p.waitForTimeout(80);
+if(await p.evaluate(()=>window.__fractions.ALL.tableau.st.i)!==2)bad('frise : retour à l\'étape 3 impossible');
+await p.click('#ro-tableau [data-act="prev"]');await p.click('#ro-tableau [data-act="prev"]');await p.waitForTimeout(80);
+await p.click('#ro-tableau [data-act="auto"]').catch(()=>{});
+// « Une autre » : l'exemple suivant du cahier
+await p.evaluate(()=>window.__fractions.ALL.tableau.set({n:13,d:4,i:5,c:[]}));await p.click('#ro-tableau [data-act="again"]');await p.waitForTimeout(80);
+const nx=await p.evaluate(()=>{const s=window.__fractions.ALL.tableau.st;return s.n+'/'+s.d+'/'+s.i;});if(nx!=='14/7/0')bad('« Une autre » après 13/4 : '+nx+' au lieu de 14/7');
+// mode devinette : le nouveau chiffre est caché
+await p.evaluate(()=>{const g=document.querySelector('#guess');g.checked=true;g.dispatchEvent(new Event('change'));window.__fractions.ALL.tableau.set({n:3,d:5,i:2,c:[]});});
+const hq=await p.evaluate(()=>({q:[...document.querySelectorAll('#sv-tableau text')].some(t=>t.textContent==='?'),c:!!document.querySelector('#ro-tableau .consigne')}));
+if(!hq.q||!hq.c)bad('3/5 en devinette : le chiffre des dixièmes n\'est pas caché');
+await p.click('#ro-tableau [data-rev]');
+if(await p.evaluate(()=>[...document.querySelectorAll('#sv-tableau text')].some(t=>t.textContent==='?')))bad('3/5 : « Voir la réponse » ne montre pas le chiffre');
+await p.evaluate(()=>{const g=document.querySelector('#guess');g.checked=false;g.dispatchEvent(new Event('change'));});
+// le piège 13/4 = 3,1 a son message
+const tr=await p.evaluate(()=>{const it=window.__fractions.MK.f2d(13,4);const t=(it.traps||[]).find(([v])=>Math.abs(v-3.1)<1e-9);return t?t[1]:'';});
+if(!/tablettes au tableau/.test(tr))bad('13/4 = 3,1 : pas de message « Des tablettes au tableau »');
+const t=await p.locator('#m-tableau').innerText();if(/undefined|NaN|\[object/.test(t))bad('tablettes au tableau : undefined/NaN');
+console.log('Des tablettes au tableau :',tb.length?'erreurs':'OK');
+}
 
 errs.forEach(e=>bad('erreur JS : '+e));
 console.log(fails?`${fails} problème(s)`:'TOUT EST OK');
