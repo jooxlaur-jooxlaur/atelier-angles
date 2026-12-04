@@ -229,6 +229,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ps .row .sel{flex:1 1 100%}
 .arc.tapz{stroke:var(--line);stroke-width:1.5}
 .sel{font:inherit;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);flex:1 1 220px;min-width:0;max-width:100%}
+.consigne .ln,.answer .ln{display:block}.consigne .ln+.ln,.answer .ln+.ln{margin-top:.45em}
 .consigne{font-size:1.25rem;font-weight:500;line-height:1.45}
 .answer{background:color-mix(in srgb,var(--ok) 14%,transparent);padding:10px 12px;border-radius:12px;font-weight:500}
 .dots{display:flex;gap:6px;flex-wrap:wrap}
@@ -1130,8 +1131,14 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hat=s=>`<span class="hat">${s}</span>`;
 /* Texte avec ^AOB^ = angle avec chapeau */
-const fmtText=s=>{const p=String(s||"").split("^");return p.map((x,i)=>{const inside=i%2===1&&i<p.length-1;return inside&&x.length>0&&x.length<=6?hat(esc(x)):esc(inside?"^"+x+"^":x);}).join("").replace(/\n/g,"<br>");};
-const speakable=s=>String(s||"").replace(/\^([^^]{1,6})\^/g,(_,x)=>"l'angle "+x.split("").join(" "));
+const fmtText=s=>{const p=String(s||"").split("^");return p.map((x,i)=>{const inside=i%2===1&&i<p.length-1;return inside&&x.length>0&&x.length<=6?hat(esc(x)):esc(inside?"^"+x+"^":x);}).join("").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");};
+// Consigne d'un pas à pas : une phrase par ligne (lecture en coups), calcul jamais coupé en fin de ligne
+const SENT_RE=/([.?!…](?:\*\*)?)[ \t]+(?=(?:\*\*)?(?:[A-ZÀ-ÖØ-Þ0-9«\[(^]|[a-h] ))/g;
+function sentLines(s){s=String(s||"");let cut=0;return s.replace(SENT_RE,(m,p,off)=>{const end=off+p.length,seg=s.slice(cut,end);
+  if((s.slice(0,end).match(/\*\*/g)||[]).length%2||/^\s*\d+\.$/.test(seg.slice(seg.lastIndexOf("\n")+1)))return m;cut=end;return p+"\n";}).split("\n").filter(x=>x.trim());}
+const nbOps=h=>h.replace(/ (=|×|÷|\+|−|&lt;|&gt;|≈|→) /g," $1 ");
+const stepHTML=s=>sentLines(s).map(l=>`<span class="ln">${nbOps(fmtText(l))}</span>`).join("");
+const speakable=s=>String(s||"").replace(/\*\*/g,"").replace(/\^([^^]{1,6})\^/g,(_,x)=>"l'angle "+x.split("").join(" "));
 function inter(p,a,q,b){
   const ux=Math.cos(a*RAD),uy=-Math.sin(a*RAD),vx=Math.cos(b*RAD),vy=-Math.sin(b*RAD);
   const den=ux*vy-uy*vx;const t=((q.x-p.x)*vy-(q.y-p.y)*vx)/den;
@@ -2124,19 +2131,22 @@ const S_=(state,text,answer,hide)=>({state,text,answer:answer||"",hide:!!hide});
 const BUILTIN={
   nature:[
     {id:"b-nat1",name:"Découvrir les natures d'angle",steps:[
-      S_({th:40},"Voici un angle. Il a un sommet O et deux côtés [OA) et [OB). On le nomme ^AOB^ : le sommet est toujours au milieu."),
-      S_({th:40,len:100},"Les côtés sont plus courts. L'angle a-t-il changé ?","Non : il mesure toujours 40°. Seule l'ouverture compte, pas la longueur des côtés."),
+      S_({th:40},"Voici un angle. Le point O, où les deux traits se rejoignent, c'est le **sommet**."),
+      S_({th:40},"Les deux traits sont les **côtés** : [OA) et [OB). [OA) veut dire : ça part de O, ça passe par A, et ça continue sans fin."),
+      S_({th:40},"On nomme l'angle ^AOB^. Le sommet O est toujours **au milieu**."),
+      S_({th:40,len:100},"Les côtés sont plus courts. L'angle a-t-il changé ?","Non : il mesure toujours 40° (40 degrés). Seule l'ouverture compte, pas la longueur des côtés."),
       S_({th:90},"Voici un angle droit : 90°, le coin d'une feuille. On le code avec un petit carré. C'est notre repère."),
       S_({th:35},"Cet angle est plus fermé que le coin de feuille. Comment s'appelle-t-il ?","Aigu : entre 0° et 90°. Pointu comme une aiguille.",true),
       S_({th:140},"Celui-ci est plus ouvert que le coin de feuille, mais pas à plat. Son nom ?","Obtus : entre 90° et 180°.",true),
       S_({th:180},"Les deux côtés forment une ligne droite : c'est un angle plat. Il mesure 180°."),
       S_({th:0},"Les deux côtés sont collés : c'est un angle nul. Il mesure 0°."),
-      S_({th:115},"À toi : aigu, droit, obtus ou plat ? Et à peu près combien de degrés ?","Obtus. Il mesure 115°.",true)
+      S_({th:115},"À toi : aigu, droit, obtus ou plat ?","Obtus : plus ouvert que le coin de feuille, mais pas à plat. Il mesure 115°.",true)
     ]},
     {id:"b-nat2",name:"Mesurer et construire au rapporteur",steps:[
-      S_({th:125},"Avant de mesurer, estime : ^AOB^ est-il aigu ou obtus ? Environ combien ? Repères : le coin d'une feuille fait 90°, une ligne droite 180°.","Obtus, un peu plus ouvert que le coin d'une feuille : environ 120° ou 130°.",true),
-      S_({th:125,prot:true},"Pour mesurer : le centre du rapporteur sur le sommet O, la ligne du 0 sur le côté [OA)."),
-      S_({th:125,prot:true},"On lit la rangée de chiffres qui part du 0 posé sur [OA). Combien mesure ^AOB^ ?","125°. Piège : l'autre rangée dit 55°. Vérifie avec la nature : l'angle est obtus, donc plus de 90°.",true),
+      S_({th:125},"Avant de mesurer, on **estime** : on devine à l'œil. ^AOB^ est-il aigu ou obtus ?","Obtus : plus ouvert que le coin d'une feuille (90°).",true),
+      S_({th:125},"Environ combien ? Repères : le coin d'une feuille = 90°. Une ligne droite = 180°.","Entre les deux, plus près de 90° : environ 120° ou 130°.",true),
+      S_({th:125,prot:true},"Pour mesurer, 2 gestes. Le **centre** du rapporteur sur le sommet O. La **ligne du 0** sur le côté [OA)."),
+      S_({th:125,prot:true},"Le rapporteur a **deux rangées** de chiffres. On lit celle qui part du 0 posé sur [OA). Combien mesure ^AOB^ ?","125°. Piège : l'autre rangée dit 55°. Vérifie : l'angle est obtus, donc plus de 90°.",true),
       S_({th:60,build:1},"Pour construire un angle de 60° : trace d'abord une demi-droite [OA)."),
       S_({th:60,build:2},"Pose le rapporteur : centre sur O, ligne du 0 sur [OA)."),
       S_({th:60,build:3},"Repère 60° sur la rangée qui part de ce 0. Marque un point B."),
@@ -2147,16 +2157,17 @@ const BUILTIN={
     {id:"b-adj1",name:"Reconnaître des angles adjacents",steps:[
       S_({preset:"ok"},"Voici deux angles : ^AOB^ en orange et ^BOC^ en bleu. Ils ont le même sommet : O."),
       S_({preset:"ok"},"Ils ont un côté en commun : [OB), surligné en jaune. C'est le mur qu'ils partagent."),
-      S_({preset:"ok"},"Ils sont de part et d'autre de [OB) : ils ne se chevauchent pas. Les 3 conditions sont là : ils sont adjacents."),
+      S_({preset:"ok"},"Ils sont **chacun d'un côté** de [OB) : ils ne se chevauchent pas. Les 3 conditions sont là : ils sont **adjacents**."),
       S_({preset:"sommet"},"Et ici, sont-ils adjacents ?","Non : ils n'ont pas le même sommet (O et O'). Fais glisser O' sur O pour réparer.",true),
       S_({preset:"cote"},"Et ici ?","Non : même sommet, mais pas de côté commun. Colle [OB') sur [OB) pour réparer.",true),
-      S_({preset:"dedans"},"Et ici ?","Non : il y a un côté commun, mais l'angle bleu est dans l'orange. Ils se chevauchent.",true)
+      S_({preset:"dedans"},"Et ici ?","Non : il y a un côté commun, mais l'angle bleu est dans l'orange. Ils se chevauchent.",true),
+      S_({preset:"ok"},"À retenir. Adjacents = même sommet + un côté commun + pas l'un sur l'autre.")
     ]}
   ],
   complementaires:[
     {id:"b-com1",name:"Complémentaires et complément",steps:[
       S_({th:35},"^AOB^ est un angle droit : 90°. Le côté [OM) le partage en deux angles, ^AOM^ et ^MOB^."),
-      S_({th:35},"35° + 55° = 90°. Deux angles qui font 90° à eux deux sont complémentaires."),
+      S_({th:35},"35° + 55° = 90°. Ensemble, ils remplissent le coin de la feuille. Deux angles qui font 90° à eux deux sont **complémentaires**."),
       S_({th:60},"Bouge le rond. Les deux angles changent, mais leur somme reste toujours 90°."),
       S_({th:25},"Le complément de 25°, c'est combien ?","65°, car 90 − 25 = 65.",true),
       S_({th:40,sep:true},"On sépare les deux angles. Sont-ils encore complémentaires ?","Oui : 40° + 50° = 90°. Seule la somme compte, pas la position."),
@@ -2166,30 +2177,33 @@ const BUILTIN={
   supplementaires:[
     {id:"b-sup1",name:"Supplémentaires et supplément",steps:[
       S_({th:65},"^AOB^ est un angle plat : 180°, une ligne droite. Le côté [OM) le partage en deux angles."),
-      S_({th:65},"65° + 115° = 180°. Deux angles qui font 180° à eux deux sont supplémentaires."),
+      S_({th:65},"65° + 115° = 180°. Ensemble, ils font une ligne droite. Deux angles qui font 180° à eux deux sont **supplémentaires**."),
       S_({th:120},"Ici, 120° + 60°. Si l'un est obtus, l'autre est aigu."),
       S_({th:130},"Le supplément de 130°, c'est combien ?","50°, car 180 − 130 = 50.",true),
       S_({th:45,sep:true},"Séparés, sont-ils encore supplémentaires ?","Oui : 45° + 135° = 180°."),
       S_({th:90},"Cas spécial : 90° + 90°. Deux angles droits sont supplémentaires."),
+      S_({th:65},"Pour ne pas confondre : C vient avant S dans l'alphabet, comme 90 avant 180. **C**omplémentaires = 90°. **S**upplémentaires = 180°."),
       S_({th:110,redac:true},"Exercice : ^AOM^ = 110°. Calcule ^MOB^ et rédige.","^MOB^ = 180° − 110° = 70°.",true)
     ]}
   ],
   opposes:[
     {id:"b-opp1",name:"Opposés par le sommet",steps:[
-      S_({r:[25,80,205,260]},"Deux droites, (EG) et (FH), se croisent en O. Elles forment 4 angles : a, b, c et d."),
+      S_({r:[25,80,205,260]},"Deux droites, (EG) et (FH), se croisent en O. Avec des parenthèses, (EG) est une **droite** : sans fin des deux côtés."),
+      S_({r:[25,80,205,260]},"Elles forment 4 angles : a, b, c et d."),
       S_({r:[25,80,205,260]},"a et c sont face à face : ils sont opposés par le sommet. b et d aussi."),
       S_({r:[25,80,205,260]},"a = 55°. Combien mesure c ?","55° : deux angles opposés par le sommet ont la même mesure.",true),
       S_({r:[25,80,205,260],why:1},"Pourquoi ? a et b collés forment une ligne droite : a + b = 180°."),
       S_({r:[25,80,205,260],why:2},"b et c aussi forment une ligne droite : b + c = 180°."),
-      S_({r:[25,80,205,260],why:3},"a et c complètent tous les deux b pour faire 180°. Donc a = c."),
-      S_({r:[25,80,227,260],trap:true},"Piège : ici, [OE) et [OG) ne sont pas dans le prolongement. Ce ne sont pas deux droites, donc a et c ne sont pas opposés par le sommet."),
+      S_({r:[25,80,205,260],why:3},"a + b = 180° et c + b = 180°. a et c complètent le même b : ils sont égaux. a = c."),
+      S_({r:[25,80,227,260],trap:true},"Piège : ici, [OE) et [OG) ne forment pas une ligne droite. Il n'y a pas deux droites : a et c ne sont **pas** opposés par le sommet."),
       S_({r:[10,80,190,260]},"Exercice : a = 70°. Calcule b, c et d.","c = 70° (opposé à a). b = 180 − 70 = 110° (b et a sont supplémentaires). d = 110° (opposé à b).",true),
       S_({r:[10,80,190,260],redac:true},"Voici comment rédiger le calcul de c.")
     ]}
   ],
   bissectrice:[
     {id:"b-bis1",name:"Comprendre la bissectrice",steps:[
-      S_({dX:20,dY:120},"^AOB^ mesure 100°. La droite violette (OM) le partage en deux angles adjacents de même mesure : c'est sa bissectrice."),
+      S_({dX:20,dY:120},"^AOB^ mesure 100°. La droite violette (OM) le coupe en **deux moitiés égales**."),
+      S_({dX:20,dY:120},"Cette droite s'appelle la **bissectrice** de l'angle. Bi = deux, comme une bicyclette : elle coupe en deux."),
       S_({dX:20,dY:120},"Combien mesure chaque moitié ?","50°, car 100 ÷ 2 = 50.",true),
       S_({dX:20,dY:120,mode:"fold"},"On plie le long de (OM) : les deux côtés se superposent. La bissectrice est l'axe de symétrie de l'angle."),
       S_({dX:20,dY:120,redac:true},"Le même petit signe sur les deux moitiés veut dire : même mesure. Voici comment rédiger."),
@@ -2204,8 +2218,10 @@ const BUILTIN={
   ],
   paralleles:[
     {id:"b-par1",name:"Alternes-internes et correspondants",steps:[
-      S_({mode:"all"},"(d) et (d') sont parallèles. La sécante (∆) les coupe : ça fait 2 carrefours de 4 angles."),
-      S_({mode:"ai",idx:0},"^AEF^ et ^EFD^ sont alternes-internes : entre les deux droites, et de chaque côté de la sécante. Ils dessinent un Z."),
+      S_({mode:"all"},"(d) et (d') sont **parallèles** : elles ne se croisent jamais, comme des rails."),
+      S_({mode:"all"},"La droite (∆) les coupe toutes les deux : c'est la **sécante** (comme un sécateur, qui coupe). Ça fait 2 carrefours de 4 angles."),
+      S_({mode:"ai",idx:0},"^AEF^ et ^EFD^ sont **alternes-internes**. Ils dessinent un **Z** : regarde !"),
+      S_({mode:"ai",idx:0},"Internes : ils sont **entre** les deux droites. Alternes : **un de chaque côté** de la sécante."),
       S_({mode:"ai",idx:0},"Les droites sont parallèles et ^AEF^ = 62°. Combien mesure ^EFD^ ?","62° : avec des parallèles, les angles alternes-internes sont égaux.",true),
       S_({mode:"co",idx:0},"^BEM^ et ^EFD^ sont correspondants : même place dans chaque carrefour (en haut à droite). Ils dessinent un F."),
       S_({mode:"co",idx:0,psi:12},"(d') penche : les droites ne sont plus parallèles. Les angles correspondants ne sont plus égaux."),
@@ -2216,8 +2232,8 @@ const BUILTIN={
   triangle:[
     {id:"b-tri1",name:"Somme des angles d'un triangle",steps:[
       S_({V:TRI.q},"Un triangle a 3 angles : ^A^, ^B^ et ^C^."),
-      S_({V:TRI.q,torn:true},"On déchire les 3 coins et on les colle côte à côte : ils forment une ligne droite. Donc ^A^ + ^B^ + ^C^ = 180°."),
-      S_({V:TRI.r},"Triangle rectangle : un angle de 90°. Les deux autres font 90° à eux deux : ils sont complémentaires."),
+      S_({V:TRI.q,torn:true},"On déchire les 3 coins et on les colle côte à côte. Ils forment une ligne droite : un angle plat. Donc ^A^ + ^B^ + ^C^ = 180°."),
+      S_({V:TRI.r},"Triangle rectangle : un angle de 90°. Il reste 180 − 90 = 90° pour les deux autres : ils sont complémentaires."),
       S_({V:TRI.i},"Triangle isocèle : les deux angles à la base sont égaux."),
       S_({V:TRI.e},"Triangle équilatéral : 3 angles égaux. 180 ÷ 3 = 60°."),
       S_({V:TRI.q},"Exercice : ^A^ = 41° et ^B^ = 60°. Combien mesure ^C^ ?","180 − 41 − 60 = 79°.",true),
@@ -2241,7 +2257,8 @@ BUILTIN.lire=[
     S_({fig:"trois",mode:"quiz",target:["C","O","A"]},"Trois droites passent par O. Nomme l'angle orange."),
     S_({fig:"plat",mode:"explore",sel:["A","O","E"]},"^AOE^ : A, O et E sont alignés. C'est un angle plat : 180°."),
     S_({fig:"etoile",mode:"quiz",target:["A","F","B"]},"Plus dur, dans l'étoile : trouve d'abord le sommet, puis suis les deux côtés."),
-    S_({fig:"paral",mode:"explore",sel:["C","B","A"]},"Un angle peut avoir plusieurs noms. A et H sont sur le même côté [BA) : ^CBA^ = ^CBH^. Mais G est de l'autre côté de B : ^CBG^ est un autre angle."),
+    S_({fig:"paral",mode:"explore",sel:["C","B","A"]},"Un angle peut avoir **plusieurs noms**. A et H sont sur le même côté [BA) : ^CBA^ = ^CBH^."),
+    S_({fig:"paral",mode:"explore",sel:["C","B","A"]},"Mais G est **de l'autre côté** de B. ^CBG^ est un autre angle."),
     S_({fig:"trois",mode:"pair",pair:[["E","O","C"],["F","O","D"]]},"Ces deux angles : adjacents ? opposés par le sommet ? supplémentaires ? complémentaires ? Coche tout ce qui est vrai, puis vérifie."),
     S_({fig:"trois",mode:"pair",pair:[["C","O","A"],["A","O","F"]]},"Et ceux-là ? Attention, plusieurs réponses peuvent être vraies en même temps.")
   ]}
@@ -2249,15 +2266,15 @@ BUILTIN.lire=[
 BUILTIN.somme=[
   {id:"b-som1",name:"Additionner des angles, prouver un alignement",steps:[
     S_({d:[0,65,180]},"Deux angles collés (adjacents) forment un angle plus grand : on additionne. ^AOB^ + ^BOC^ = ^AOC^."),
-    S_({d:[0,34,124,180]},"Ici, 3 angles collés entre A et D. A, O et D sont alignés : la somme fait 180°."),
+    S_({d:[0,34,124,180]},"Ici, 3 angles collés entre A et D. A, O et D sont **alignés** : sur une même ligne droite. La somme fait donc 180°."),
     S_({d:[0,34,124,180]},"Il manque un angle. Calcule-le.","^AOB^ = 180 − 90 − 34 = 56°.",true),
-    S_({d:[0,31,62,121,180]},"Le même petit signe veut dire la même mesure : deux bissectrices ont coupé deux angles en deux."),
-    S_({d:[0,31,62,121,180],redac:true},"59 + 59 + 31 + 31 = 180°. Donc A, O et E sont alignés. Voici comment le rédiger."),
+    S_({d:[0,31,62,121,180]},"Deux bissectrices ont coupé deux angles en deux. Le même petit signe veut dire **la même mesure** : deux angles de 31°, deux de 59°."),
+    S_({d:[0,31,62,121,180],redac:true},"On additionne : 31 + 31 + 59 + 59 = 180°. Donc A, O et E sont alignés. Voici comment le rédiger."),
     S_({d:[0,128,179],ask:"sum"},"Piège : ça a l'air d'une droite. Additionne : les points sont-ils alignés ?","51 + 128 = 179°. Ce n'est pas 180° : A, O et C ne sont pas alignés.",true),
     S_({d:[0,38,90]},"Même méthode dans un angle droit : la somme fait 90°.")
   ]}
 ];
-BUILTIN.paralleles[0].steps.splice(4,0,S_({mode:"ai",idx:0,beta:24},"La même figure, penchée comme dans ton cours. Le Z est penché, mais c'est toujours un Z : cherche-le !"));
+BUILTIN.paralleles[0].steps.splice(6,0,S_({mode:"ai",idx:0,beta:24},"La même figure, penchée comme dans ton cours. Le Z est penché, mais c'est toujours un Z : cherche-le !"));
 BUILTIN.paralleles[0].steps.push(S_({mode:"all",beta:-18},"Avec les angles opposés par le sommet, les alternes-internes et les correspondants, on trouve tous les angles. Il n'y a que 2 mesures."));
 BUILTIN.paralleles.push({id:"b-par2",name:"Exercices : trouver les paires",steps:[
   S_({mode:"quiz",qk:"ai",qa:[0,2],rot:70},"Comme dans le livre : les droites (d) et (d') sont presque verticales. Repère la sécante (∆), puis touche l'angle alterne-interne à l'angle orange."),
@@ -2273,7 +2290,7 @@ BUILTIN.triangle.push({id:"b-tri3",name:"Construire un triangle (2 côtés, 1 an
   S_({V:TRI.k,build:3,bkind:"sas"},"Sur cette demi-droite, place C à 5,5 cm de A, à la règle ou au compas."),
   S_({V:TRI.k,build:4,bkind:"sas"},"Trace [BC] : le triangle est construit.")
 ]});
-BUILTIN.opposes[0].steps.splice(6,0,S_({r:[25,80,205,260]},"Ton cours le dit aussi : a et c sont symétriques par rapport à O. Appuie sur « Demi-tour » : a tourne d'un demi-tour et se pose pile sur c."));
+BUILTIN.opposes[0].steps.splice(7,0,S_({r:[25,80,205,260]},"Ton cours le dit aussi : a et c sont symétriques par rapport à O. Appuie sur « Demi-tour » : a tourne d'un demi-tour et se pose pile sur c."));
 
 /* ======================================================= SAUVEGARDE DES CRÉATIONS */
 const LS_KEY="angles-creations-v1";
@@ -2377,7 +2394,7 @@ function renderPS(id){
     el.innerHTML=`<div class="ps-top"><span class="small"><b>Modification</b> · étape ${i+1} sur ${n}</span><button class="btn sm primary" data-ps="done">Terminer</button></div>
       <label class="field">Nom du parcours<input data-f="name" maxlength="80" value="${esc(p.name)}"></label>
       ${dots}
-      <p class="note small">La figure de cette étape s'enregistre toute seule : règle-la avec les ronds et les boutons au-dessus. Écris ^AOB^ pour un angle avec chapeau.</p>
+      <p class="note small">La figure de cette étape s'enregistre toute seule : règle-la avec les ronds et les boutons au-dessus. Écris ^AOB^ pour un angle avec chapeau, **mot** pour du gras.</p>
       <label class="field">Consigne (ce que lit l'élève)<textarea data-f="text" rows="3" maxlength="1000">${esc(st.text)}</textarea></label>
       <label class="field">Réponse ou explication (cachée jusqu'au clic, facultatif)<textarea data-f="answer" rows="2" maxlength="1000">${esc(st.answer)}</textarea></label>
       <label class="chk"><input type="checkbox" data-f="hide"${st.hide?" checked":""}> Cacher les mesures à cette étape (l'élève devine)</label>
@@ -2388,9 +2405,9 @@ function renderPS(id){
   }
   el.innerHTML=`<div class="ps-top"><span class="small"><b>${esc(p.name)}</b> · étape ${i+1} sur ${n}</span><button class="btn sm" data-ps="stop">Quitter</button></div>
     ${dots}
-    <p class="consigne">${st.text?fmtText(st.text):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>
+    <p class="consigne">${st.text?stepHTML(st.text):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>
     <div class="row">${canSpeak&&st.text?'<button class="btn sm" data-ps="say">Lire à voix haute</button>':""}${st.answer?`<button class="btn sm" data-ps="ans">${LS.ans?"Cacher la réponse":"Voir la réponse"}</button>`:""}<button class="btn sm ghost" data-ps="restore">Remettre la figure</button></div>
-    ${LS.ans&&st.answer?`<p class="answer">${fmtText(st.answer)}</p>`:""}
+    ${LS.ans&&st.answer?`<p class="answer">${stepHTML(st.answer)}</p>`:""}
     <div class="row"><button class="btn" data-ps="prev"${i===0?" disabled":""}>Précédent</button>${i>=n-1?'<button class="btn primary" data-ps="finish">Terminer</button>':'<button class="btn primary" data-ps="next">Suivant</button>'}</div>
     <div class="row teacher">${own?'<button class="btn sm ghost" data-ps="edit">Modifier ce parcours</button>':'<button class="btn sm ghost" data-ps="copy">Copier pour le modifier</button>'}</div>`;
 }
@@ -3320,7 +3337,7 @@ async function prepCloudInit(){
     else if(!localEmpty)prepSave();
   }catch(e){prepDoc=null;}
 }
-window.__angles={GENS,COMPS,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
+window.__angles={GENS,COMPS,BUILTIN,sentLines,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
 
 /* ======================================================= DÉMARRAGE */
 [nature,lire,adj,compl,suppl,somme,opp,bis,par,tri].forEach(m=>{setup(m);if(m.init)m.init();bindPS(m.id);bindMine(m.id);});

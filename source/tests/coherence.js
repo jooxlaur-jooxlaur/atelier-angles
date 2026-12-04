@@ -13,4 +13,13 @@ for(const m of ['nature','lire','adjacents','complementaires','supplementaires',
       const nx=await p.$(`#ps-${m} [data-ps="next"]`);if(!nx)break;await nx.click();await p.waitForTimeout(20);}
     await p.evaluate(id=>{const b=document.querySelector(`#ps-${id} [data-ps="stop"],#ps-${id} [data-ps="finish"]`);if(b)b.click();},m);}
 }
+/* Cerveau fatigué : chaque étape est courte (32 mots, 4 phrases, 20 mots par phrase au plus) et s'affiche une phrase par ligne */
+await p.goto(url+'#nature');await p.waitForTimeout(80);
+issues.push(...await p.evaluate(()=>{const A=window.__angles,r=[],cl=s=>String(s||'').replace(/\^/g,'').replace(/\*\*/g,''),W=s=>cl(s).split(/\s+/).filter(w=>/[A-Za-zÀ-ÿ0-9]/.test(w)).length;
+  for(const L of Object.values(A.BUILTIN))for(const l of L)l.steps.forEach((s,i)=>{for(const x of [s.text,s.answer]){if(!x)continue;const S=A.sentLines(x),mx=Math.max(...S.map(W));
+    if(W(x)>32||S.length>4||mx>20)r.push(`${l.id} étape ${i+1} trop longue (${W(x)} mots, ${S.length} phrases) : ${cl(x).slice(0,70)}…`);}});
+  if(A.sentLines("a et c sont face à face. b et d aussi.").length!==2)r.push('sentLines : « b et d » pas coupé');
+  return r;}));
+await p.evaluate(()=>document.querySelector('#ps-nature [data-ps="start"]').click());
+const lns=await p.evaluate(()=>document.querySelectorAll('#ps-nature .consigne .ln').length);if(lns<2)issues.push(`consigne : une phrase par ligne attendue (${lns})`);
 console.log('étapes',n,'erreurs',errs);console.log(issues.join('\n')||'aucune incohérence');await b.close();})();

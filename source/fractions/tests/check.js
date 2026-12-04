@@ -346,17 +346,18 @@ const tb=await p.evaluate(()=>{const F=window.__fractions,r=[];
     else if(D.exact)r.push(`${n}/${d} : dit exact alors qu'il ne l'est pas`);
     if(!dec&&!st.some(x=>x.sh==="Jamais pile"))r.push(`${n}/${d} : pas d'étape « jamais pile »`);
     if(dec&&D.r&&!st.some(x=>x.sh==="Lire"))r.push(`${n}/${d} : pas d'étape « lire le tableau »`);
-    if(st[st.length-1].sh!=="Comme le prof"&&dec)r.push(`${n}/${d} : la dernière étape n'est pas « comme le prof »`);}
+    if(dec&&!["Comme le prof","Au tableau"].includes(st[st.length-1].sh))r.push(`${n}/${d} : la dernière étape n'est pas « comme le prof »`);
+    if(dec&&D.r&&D.q&&!st.some(x=>x.sh==="Pleines + morceau"))r.push(`${n}/${d} : pas d'étape « tablettes pleines + morceau »`);}
   // les exemples du cahier : nombre d'étapes et contenu de « comme le prof »
-  const L={"3/5":5,"4/8":5,"13/4":6,"14/7":3,"9/6":5,"7/3":5,"1/8":7,"1/16":8,"2/16":7};
+  const L={"3/5":5,"4/8":5,"13/4":8,"14/7":3,"9/6":6,"7/3":5,"1/8":8,"1/16":9,"2/16":8};
   for(const [k,n] of Object.entries(L)){const [a,b]=k.split("/").map(Number);const st=F.tabSteps(a,b);if(st.length!==n)r.push(`${k} : ${st.length} étapes au lieu de ${n}`);}
-  const last=(a,b)=>{const st=F.tabSteps(a,b);return st[st.length-1].b;};
+  const last=(a,b)=>{const st=F.tabSteps(a,b),i=st.findIndex(x=>["Pleines + morceau","Comme le prof"].includes(x.sh));return st.slice(i<0?st.length-1:i).map(x=>x.b).join(" ");};
   if(!/325/.test(last(13,4))||!/65/.test(last(13,4)))r.push("13/4 : 325/100 ou 65/20 absent de « comme le prof »");
   if(!/Tables utiles/.test(last(3,5)))r.push("3/5 : tables utiles absentes");
   if(!/÷ 7 = <b>2/.test(last(14,7)))r.push("14/7 : 14 ÷ 7 = 2 absent");
   if(!/2,333/.test(last(7,3)))r.push("7/3 : 2,333… absent");
-  if(!/625/.test(last(1,16))||!/×5 ×5 ×5 ×5/.test(last(1,16)))r.push("1/16 : 625/10 000 ou ×5 ×5 ×5 ×5 absent de « comme le prof »");
-  if(F.tabSteps(1,16).map(x=>x.sh).join()!=="Colorier,Unités,Dixièmes,Centièmes,Millièmes,Dix-millièmes,Lire,Comme le prof")r.push("1/16 : étapes inattendues");
+  if(!/625/.test(last(1,16))||!/×5 puis ×5 puis ×5 puis ×5/.test(last(1,16)))r.push("1/16 : 625/10 000 ou ×5 ×5 ×5 ×5 absent de « comme le prof »");
+  if(F.tabSteps(1,16).map(x=>x.sh).join()!=="Colorier,Unités,Dixièmes,Centièmes,Millièmes,Dix-millièmes,Lire,Comme le prof,Au tableau")r.push("1/16 : étapes inattendues");
   if(!/\+/.test(last(9,6)))r.push("9/6 : 1 + 1/2 absent");
   return r;});
 tb.forEach(bad);
@@ -370,15 +371,15 @@ await hits.nth(14).click();
 if(!/trop/.test(await p.locator('#ro-tableau li.cur').innerText()))bad('13/4 : 14 parts sans « trop »');
 await hits.nth(14).click();
 const digits=async()=>p.evaluate(()=>[...document.querySelectorAll('#sv-tableau text.lbl')].filter(t=>/24px/.test(t.getAttribute('style')||'')).map(t=>t.textContent).join(''));
-const want=["","3","32","325","325","325"];
-for(let i=0;i<6;i++){const g=await digits();if(g!==want[i])bad(`13/4 étape ${i+1} : tableau « ${g} » au lieu de « ${want[i]} »`);if(i<5)await p.click('#ro-tableau [data-act="next"]');await p.waitForTimeout(80);}
+const want=["","3","32","325","325","325","325","325"];
+for(let i=0;i<8;i++){const g=await digits();if(g!==want[i])bad(`13/4 étape ${i+1} : tableau « ${g} » au lieu de « ${want[i]} »`);if(i<7)await p.click('#ro-tableau [data-act="next"]');await p.waitForTimeout(80);}
 if(!/Une autre/.test(await p.locator('#ro-tableau .steps-nav').innerText()))bad('13/4 : pas de « Une autre » à la fin');
 await p.click('#ro-tableau .trail [data-v="2"]');await p.waitForTimeout(80);
 if(await p.evaluate(()=>window.__fractions.ALL.tableau.st.i)!==2)bad('frise : retour à l\'étape 3 impossible');
 await p.click('#ro-tableau [data-act="prev"]');await p.click('#ro-tableau [data-act="prev"]');await p.waitForTimeout(80);
 await p.click('#ro-tableau [data-act="auto"]').catch(()=>{});
 // « Une autre » : l'exemple suivant du cahier
-await p.evaluate(()=>window.__fractions.ALL.tableau.set({n:13,d:4,i:5,c:[]}));await p.click('#ro-tableau [data-act="again"]');await p.waitForTimeout(80);
+await p.evaluate(()=>window.__fractions.ALL.tableau.set({n:13,d:4,i:7,c:[]}));await p.click('#ro-tableau [data-act="again"]');await p.waitForTimeout(80);
 const nx=await p.evaluate(()=>{const s=window.__fractions.ALL.tableau.st;return s.n+'/'+s.d+'/'+s.i;});if(nx!=='14/7/0')bad('« Une autre » après 13/4 : '+nx+' au lieu de 14/7');
 // mode devinette : le nouveau chiffre est caché
 await p.evaluate(()=>{const g=document.querySelector('#guess');g.checked=true;g.dispatchEvent(new Event('change'));window.__fractions.ALL.tableau.set({n:3,d:5,i:2,c:[]});});
@@ -688,6 +689,42 @@ const ch6=await p.evaluate(()=>{const F=window.__fractions,A=F.ALL,r=[],t=h=>{co
   return r;});
 ch6.forEach(bad);
 console.log('Cahier de 6e : fait');
+
+/* 21. Cerveau fatigué : chaque étape de pas à pas est courte (une idée), affichée une phrase par ligne */
+const court=await p.evaluate(()=>{const F=window.__fractions,r=[];
+  const clean=s=>String(s||'').replace(/\[(\d+|\?)\/(\d+|\?)\]/g,'$1/$2').replace(/\*\*/g,'');
+  const words=s=>clean(s).split(/\s+/).filter(w=>/[A-Za-zÀ-ÿ0-9]/.test(w)).length;
+  /* prêts à l'emploi : 32 mots, 4 phrases, 20 mots par phrase au plus ; « avec ton exemple » : un peu de marge pour les nombres */
+  const chk=(where,s,W,N,M)=>{if(!s)return;const L=F.sentLines(s),w=words(s),mx=Math.max(...L.map(words));
+    if(w>W||L.length>N||mx>M)r.push(`${where} trop long (${w} mots, ${L.length} phrases, ${mx} mots dans une phrase) : ${clean(s).slice(0,70)}…`);
+    if(/undefined|NaN|\d\.\d/.test(clean(s)))r.push(`${where} : ${clean(s).slice(0,80)}`);};
+  for(const L of Object.values(F.BUILTIN))for(const l of L)l.steps.forEach((s,i)=>{chk(`${l.id} étape ${i+1}`,s.text,32,4,20);chk(`${l.id} étape ${i+1} (réponse)`,s.answer,32,4,20);});
+  const gcd=(x,y)=>y?gcd(y,x%y):x,run=(id,s)=>{const g=F.GENPS[id](Object.assign({},F.ALL[id].st,s));if(g&&g.steps)g.steps.forEach((x,i)=>{chk(`avec ton exemple ${id} ${JSON.stringify(s)} étape ${i+1}`,x.text,36,5,24);chk(`avec ton exemple ${id} ${JSON.stringify(s)} étape ${i+1} (réponse)`,x.answer,36,5,24);});};
+  for(let d=2;d<=16;d++)for(let n=1;n<=3*d;n++)run('entiers',{d,n});
+  for(let b=2;b<=12;b++)for(let a=1;a<b;a++)for(const k of [2,5,25])run('egales',{sc:'x',a,b,k});
+  for(let D=2;D<=24;D++)for(let N=1;N<D;N++)if(gcd(N,D)>1)run('egales',{sc:'div',N,D,g:gcd(N,D)});
+  for(const c of [0,5,12,25,50,75,99])for(const z of [0,25,50])run('carre',{c,b:0,arr:'cols',z,lp:!!z});
+  for(let d=1;d<=10;d++)for(let n=1;n<=3*d;n++)run('droite',{n,d,lo:0,hi:3});
+  for(let b=2;b<=12;b++)for(let e=2;e<=12;e++)for(const a of [1,3,7])for(const c of [1,4,9])if(a<=3*b&&c<=3*e)run('comparer',{a,b,c,e});
+  for(let b=2;b<=12;b++)for(let e=2;e<=12;e++)if(b%e===0||e%b===0)run('ajouter',{a:1,b,c:1,e});
+  /* 10/8 : le morceau 2/8 est simplifié avant (jamais « chaque part en 12,5 ») ; même bas : pas de « Bas différents » */
+  const e108=JSON.stringify(F.GENPS.entiers(Object.assign({},F.ALL.entiers.st,{d:8,n:10})));if(!/= \[1\/4\]/.test(e108)||!/4 × 25 = 100/.test(e108))r.push('10/8 avec ton exemple : 2/8 = 1/4 puis ×25 absent');
+  if(/Bas différents/.test(JSON.stringify(F.GENPS.comparer(Object.assign({},F.ALL.comparer.st,{a:3,b:7,c:5,e:7})))))r.push('comparer 3/7 et 5/7 : « Bas différents »');
+  /* l'affichage coupe en phrases sans casser « 1. On partage », le gras ni « 4 × ? = 10 » */
+  const S=x=>F.sentLines(x).length;
+  if(S("Et [6/2] ? 6 demis remplissent 3 tablettes. Donc [6/2] = 3.")!==3)r.push('sentLines : 3 phrases attendues');
+  if(S("1. On **partage** en 4 parts égales (le bas). 20 ÷ 4 = 5.")!==2)r.push('sentLines : « 1. » coupé');
+  if(S("4 × ? = 10 ne tombe pas juste. **Pourquoi ?** Après la virgule.")!==3)r.push('sentLines : « ? » au milieu d\'un calcul');
+  if(S("**Une. Deux** trois.")!==1)r.push('sentLines : le gras est coupé');
+  return r;});
+court.forEach(bad);
+const cl=await p.evaluate(async()=>{location.hash='#entiers';await new Promise(r=>setTimeout(r,300));const b=document.querySelector('#cta-entiers [data-ps="start"]');if(!b)return 'pas de bouton';
+  const s=document.querySelector('#cta-entiers [data-psel]');if(s){s.value='b-ent1';s.dispatchEvent(new Event('change',{bubbles:true}));}
+  document.querySelector('#cta-entiers [data-ps="start"]').click();await new Promise(r=>setTimeout(r,200));
+  const c=document.querySelector('#ps-entiers .consigne');return c?c.querySelectorAll('.ln').length:'pas de consigne';});
+if(!(cl>=2))bad(`consigne de pas à pas : une phrase par ligne attendue (${cl})`);
+await p.evaluate(()=>{const b=document.querySelector('#ps-entiers [data-ps="stop"]');if(b)b.click();});
+console.log('Étapes courtes : fait');
 
 }
 

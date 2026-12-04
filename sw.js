@@ -1,5 +1,5 @@
 /* Atelier des angles : garde l'appli sur l'appareil pour l'utiliser sans internet. */
-const V = "angles-d4120b4eb0";
+const V = "angles-de605e80cf";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./fiche-memo-angles.pdf"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

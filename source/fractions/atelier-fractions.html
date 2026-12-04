@@ -184,6 +184,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ps-head b{font-family:var(--font-display);font-size:1.12rem}
 .sel{font:inherit;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);flex:1 1 220px;min-width:0;max-width:100%}
 .ps .row .sel{flex:1 1 100%}
+.consigne .ln,.answer .ln{display:block}.consigne .ln+.ln,.answer .ln+.ln{margin-top:.45em}
 .consigne{font-size:1.25rem;font-weight:500;line-height:1.55}
 .answer{background:color-mix(in srgb,var(--ok) 14%,transparent);padding:10px 12px;border-radius:12px;font-weight:500;line-height:1.6}
 .dots{display:flex;gap:4px;margin:-4px 0}
@@ -718,6 +719,12 @@ const fr=(n,d,c="")=>`<span class="fr ${c}"><span class="fn">${nb(n)}</span><spa
 const HID='<span class="hid">?</span>';
 /* Dans les textes : [3/4] = fraction, **mot** = gras */
 const fmtText=s=>esc(s).replace(/\[(\d+|\?)\/(\d+|\?)\]/g,(_,n,d)=>fr(n,d,"in")).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+// Consigne d'un pas à pas : une phrase par ligne (lecture en coups), calcul jamais coupé en fin de ligne
+const SENT_RE=/([.?!…](?:\*\*)?)[ \t]+(?=(?:\*\*)?(?:[A-ZÀ-ÖØ-Þ0-9«\[(^]|[a-h] ))/g;
+function sentLines(s){s=String(s||"");let cut=0;return s.replace(SENT_RE,(m,p,off)=>{const end=off+p.length,seg=s.slice(cut,end);
+  if((s.slice(0,end).match(/\*\*/g)||[]).length%2||/^\s*\d+\.$/.test(seg.slice(seg.lastIndexOf("\n")+1)))return m;cut=end;return p+"\n";}).split("\n").filter(x=>x.trim());}
+const nbOps=h=>h.replace(/ (=|×|÷|\+|−|&lt;|&gt;|≈|→) /g," $1 ");
+const stepHTML=s=>sentLines(s).map(l=>`<span class="ln">${nbOps(fmtText(l))}</span>`).join("");
 const ORD={5:"cinquième",6:"sixième",7:"septième",8:"huitième",9:"neuvième",10:"dixième",11:"onzième",12:"douzième",13:"treizième",14:"quatorzième",15:"quinzième",16:"seizième",18:"dix-huitième",20:"vingtième",25:"vingt-cinquième",50:"cinquantième",100:"centième",1000:"millième"};
 function partName(d,pl){d=Number(d);if(d===1)return pl?"unités":"unité";if(d===2)return pl?"demis":"demi";if(d===3)return "tiers";if(d===4)return pl?"quarts":"quart";const o=ORD[d];return o?o+(pl?"s":""):null;}
 function frWords(n,d){const nm=partName(d,Number(n)>1);return nm?`${n} ${nm}`:`${n} sur ${d}`;}
@@ -1392,17 +1399,20 @@ function tabSteps(n,d){
   push("Lire","On lit le tableau",E(fr(n,d),eq,I(Ds))+`<p>${q} ${plu(q,"unité")}, ${dig.map((x,j)=>`<b class="k${P10[j+1]}">${x} ${plu(x,COLS1[j])}</b>`).join(", ")}.</p><p class="small">La virgule sépare les tablettes pleines (à gauche) des morceaux (à droite).</p>${mo?`<div>${mo}</div>`:""}`,
     "Lis le nombre écrit dans le tableau.",V({ten:true,hun:gz("zoom"),th:gz("thou"),tk:gz("tenk"),tab:dig.length,read:true}));
   const pow=d===10||d===100||d===1000||d===10000,g=pow?1:gcd(n,d),a=n/g,b=d/g,tp=toPow10(b),k=tp.k,P=tp.P,gr=gcd(r,d);
-  let pb="";
-  if(q)pb+=`<p class="small"><b>Avec les tablettes</b> (les pleines + le morceau) :</p>`+E(fr(n,d),eq,fr(q*d,d),pl,fr(r,d),eq,I(q),pl,fr(r,d),gr>1?eq+I(q)+pl+fr(r/gr,d/gr):"",eq,I(q),pl,I(fdec(r,d)),eq,I(Ds));
-  pb+=`<p class="small"><b>${q?"Ou en une fois":"En une fois"}</b> : le bas doit devenir 10, 100, 1000…</p>`;
+  /* La fin, une idée par étape : les tablettes pleines + le morceau, puis en une fois (×k et pourquoi), puis au tableau (×5, ×5…) */
+  const VP=V({ten:true,hun:gz("zoom"),th:gz("thou"),tk:gz("tenk"),tab:dig.length,read:true});
+  if(q)push("Pleines + morceau","Les tablettes pleines + le morceau",E(fr(n,d),eq,fr(q*d,d),pl,fr(r,d),eq,I(q),pl,fr(r,d),gr>1?eq+I(q)+pl+fr(r/gr,d/gr):"",eq,I(q),pl,I(fdec(r,d)),eq,I(Ds))
+    +`<p>${q} ${plu(q,"tablette")} ${plu(q,"pleine")} = ${fr(q*d,d,"in")} = ${q}. Le morceau = ${fr(r,d,"in")} = ${fdec(r,d)}.</p>`,"Écris-le avec les tablettes pleines + le morceau.",VP);
+  let pb=`<p>Le bas doit devenir 10, 100, 1000…</p>`;
   if(g>1)pb+=feq(n,d,a,b,"÷",g,{md:true})+`<p class="small">D'abord, on simplifie : c'est plus facile.</p>`;
   pb+=k>1?feq(a,b,a*k,P,"×",k,{md:true,tail:"= "+Ds}):E(fr(a,b),eq,I(Ds));
+  if(k>1)pb+=`<p>Pourquoi ×${nb(k)} ? On recoupe chaque part en <b class="km">${nb(k)}</b>. La tablette est alors coupée en <b>${nb(P)}</b> : des ${COLN[ZEROS[P]]}, ${P===10?"comme la règle":P===100?"comme la règle et la loupe":"comme la règle et les loupes"} !</p>`;
+  pb+=`<p class="small"><b>Tables utiles :</b> ${TBL_UT.filter(([ds,,x])=>!x||ds.includes(b)).map(([ds,t])=>ds.includes(b)?`<b class="km">${t}</b>`:t).join(" · ")}</p>`;
+  push("Comme le prof",q?"Comme le prof, en une fois":"Comme le prof",pb,"Comment l'écrire comme le prof ? Le bas doit devenir 10, 100, 1000…",VP);
   /* ×25, ×125, ×625 : au tableau, le prof multiplie par 5, puis encore par 5… */
   const n5=k===25?2:k===125?3:k===625?4:0;
-  if(n5)pb+=`<p class="small">Au tableau : ×5, ${n5} fois de suite : ${[...Array(n5+1)].map((_,i)=>fr(a*5**i,b*5**i,"in")).join(" = ")}. ${Array(n5).fill("×5").join(" ")}, c'est ×${k}.</p>`;
-  if(k>1)pb+=`<p>Pourquoi ×${nb(k)} ? On recoupe chaque part en <b class="km">${nb(k)}</b> : la tablette est alors coupée en <b>${nb(P)}</b>. Ce sont des ${COLN[ZEROS[P]]}, ${P===10?"comme la règle":P===100?"comme la règle et la loupe":"comme la règle et les loupes"} !</p>`;
-  pb+=`<p class="small"><b>Tables utiles :</b> ${TBL_UT.filter(([ds,,x])=>!x||ds.includes(b)).map(([ds,t])=>ds.includes(b)?`<b class="km">${t}</b>`:t).join(" · ")}</p>`;
-  push("Comme le prof","Comme le prof",pb,"Comment l'écrire comme le prof ? Le bas doit devenir 10, 100, 1000…",V({ten:true,hun:gz("zoom"),th:gz("thou"),tk:gz("tenk"),tab:dig.length,read:true}));
+  if(n5)push("Au tableau",`Au tableau : ×5, ${n5} fois de suite`,E([...Array(n5+1)].map((_,i)=>fr(a*5**i,b*5**i)).join(eq))
+    +`<p>${Array(n5).fill("×5").join(" puis ")} : c'est ×${nb(k)}. Le même résultat, en ${n5} petits pas.</p>`,`Au tableau, le prof multiplie par 5, ${n5} fois. Écris les étapes.`,VP);
   return(tabSteps.k=key,tabSteps.v=out);
 }
 function tabColorMsg(s){const k=s.c.length,n=s.n;
@@ -3146,105 +3156,128 @@ const BUILTIN={
     S_({d:1,t:[0],shape:"bar"},"Voici une tablette de chocolat entière. En maths, on l'appelle **l'unité** : c'est le tout."),
     S_({d:4,t:[],shape:"bar"},"On la coupe en **4 parts égales**. Ce 4 s'écrit **en bas** : c'est le **dénominateur**. Il donne le **nom** des parts : des quarts."),
     S_({d:4,t:[0,1,2],shape:"bar"},"On mange **3 parts**. Ce 3 s'écrit **en haut** : c'est le **numérateur**. On a mangé [3/4] : « 3 quarts »."),
-    S_({d:4,t:[0,1,2],shape:"pizza"},"Même chose avec une pizza coupée en 4 : 3 parts prises, c'est encore [3/4]."),
-    S_({d:4,t:[1,3],shape:"pizza"},"À toi : quelle fraction de la pizza est coloriée ?","2 parts sur 4 : [2/4]. Peu importe lesquelles !",true),
-    S_({d:4,t:[0],shape:"bar",bad:true},"Attention : ici les parts ne sont **pas égales**. Ce ne sont pas des quarts ! Une fraction, c'est toujours des parts **égales**."),
-    S_({d:8,t:[0],shape:"bar"},"Coupée en 8, une part devient **plus petite** : [1/8] est plus petit que [1/4]. Plus on coupe, plus c'est petit."),
-    S_({d:5,t:[0,1],shape:"bar"},"Dernier : écris la fraction coloriée, et lis-la à voix haute.","[2/5] : « 2 cinquièmes ».",true)]}],
+    S_({d:4,t:[0,1,2],shape:"pizza"},"Même chose avec une pizza coupée en 4. 3 parts prises : c'est encore [3/4]."),
+    S_({d:4,t:[1,3],shape:"pizza"},"À toi : quelle fraction de la pizza est coloriée ?","[2/4] : 2 parts sur 4. Peu importe lesquelles !",true),
+    S_({d:4,t:[0],shape:"bar",bad:true},"Attention : ici, les parts ne sont **pas égales**. Ce ne sont pas des quarts ! Une fraction, c'est toujours des parts **égales**."),
+    S_({d:8,t:[0],shape:"bar"},"Coupée en 8, chaque part est **plus petite**. [1/8] est plus petit que [1/4]. Plus on coupe, plus les parts sont petites."),
+    S_({d:5,t:[0,1],shape:"bar"},"Dernier : écris la fraction coloriée. Puis lis-la à voix haute.","[2/5] : « 2 cinquièmes ».",true)]}],
   entiers:[{id:"b-ent1",name:"[5/2] = 2 + [1/2] (comme dans le cahier)",steps:[
-    S_({d:2,n:2,packed:true},"Une tablette coupée en 2 : 2 demis. Les 2 parts ensemble font la tablette entière : [2/2] = 1."),
-    S_({d:2,n:5,packed:false},"Maintenant, 5 morceaux d'un demi : c'est [5/2]. Le haut (5) est plus grand que le bas (2) ! Une seule tablette ne suffit pas."),
-    S_({d:2,n:5,packed:true},"On range : 2 demis remplissent une tablette, 2 autres demis une 2e tablette, et il reste 1 demi. [5/2] = [2/2] + [2/2] + [1/2]."),
-    S_({d:2,n:5,packed:true},"Donc [5/2] = 1 + 1 + [1/2] = **2 + [1/2]** : 2 tablettes entières, et un demi."),
-    S_({d:2,n:5,packed:true},"Et avec une virgule ? Les 2 tablettes entières vont **avant** la virgule. Après la virgule, on n'écrit que des **dixièmes** : il faut changer le demi en dixièmes."),
-    S_({d:10,n:25,packed:true},"On recoupe chaque demi en 5 : chaque tablette est maintenant coupée en **10 dixièmes**. Le demi qui reste = **5 dixièmes** : [1/2] = [5/10]."),
-    S_({d:10,n:25,packed:true},"5 dixièmes s'écrit **0,5** (comme 50 centimes = 0,50 €). Alors [5/2] = 2 + 0,5 = ?","**2,5** : 2 tablettes entières avant la virgule, 5 dixièmes après.",true),
-    S_({d:2,n:6,packed:true},"Et [6/2] ? 6 demis remplissent pile 3 tablettes, sans reste. On a fait des paquets de 2 demis : combien de paquets de 2 dans 6 ? 6 ÷ 2 = 3. Donc [6/2] = 6 ÷ 2 = 3 : le trait de fraction veut dire « divisé par »."),
-    S_({d:3,n:6,packed:true},"[6/3] : 6 tiers, en paquets de 3 tiers (= 1 tablette). 6 ÷ 3 = 2 paquets : [6/3] = 2."),
-    S_({d:8,n:8,packed:true},"[8/8] : toutes les parts d'une tablette. Ça fait combien ?","[8/8] = 1. Pareil : [14/14] = 1.",true),
-    S_({d:4,n:7,packed:true},"À toi : [7/4] = ? + [?/4]","4 quarts font 1 tablette. 7 − 4 = 3 : il reste 3 quarts. [7/4] = 1 + [3/4].",true)]}],
+    S_({d:2,n:2,packed:true},"Une tablette coupée en 2 : chaque part est **un demi**. Les 2 demis ensemble font la tablette entière. [2/2] = 1."),
+    S_({d:2,n:5,packed:false},"Maintenant, **5 demis** : c'est [5/2]. Le haut (5) est plus grand que le bas (2). Une seule tablette ne suffit pas !"),
+    S_({d:2,n:5,packed:true},"On range les demis : **2 demis par tablette**. Regarde : 2 tablettes pleines, et 1 demi tout seul."),
+    S_({d:2,n:5,packed:true},"Une tablette pleine = 1. Donc [5/2] = 1 + 1 + [1/2]. [5/2] = **2 + [1/2]**."),
+    S_({d:2,n:5,packed:true},"Et avec une virgule ? Les **2 tablettes pleines** s'écrivent **avant** la virgule : 2,…"),
+    S_({d:2,n:5,packed:true},"Après la virgule, on écrit des **dixièmes**. Un dixième, c'est une part quand on coupe en **10**. Il faut changer le demi en dixièmes."),
+    S_({d:10,n:25,packed:true},"On recoupe chaque demi en 5 morceaux. Chaque tablette a maintenant **10 parts** : des dixièmes. Le demi tout seul = **5 dixièmes**."),
+    S_({d:10,n:25,packed:true},"5 dixièmes s'écrit **0,5**. Alors [5/2] = 2 + 0,5 = ?","**2,5**. Les 2 tablettes pleines avant la virgule, les 5 dixièmes après.",true),
+    S_({d:2,n:6,packed:true},"Et [6/2] ? On range encore 2 demis par tablette. Combien de tablettes pleines ?","**3** tablettes pleines, et rien ne reste. [6/2] = 3.",true),
+    S_({d:2,n:6,packed:true},"On a fait des **paquets de 2** dans 6 : c'est une division. 6 ÷ 2 = 3."),
+    S_({d:2,n:6,packed:true},"Donc [6/2] = 6 ÷ 2. Le trait de fraction veut dire **« divisé par »**."),
+    S_({d:3,n:6,packed:true},"[6/3] : des tiers, **3 par tablette**. Combien de tablettes pleines ?","**2** tablettes. 6 ÷ 3 = 2, donc [6/3] = 2.",true),
+    S_({d:8,n:8,packed:true},"[8/8] : toutes les parts d'une seule tablette. Ça fait combien ?","[8/8] = 1 : une tablette entière. Pareil : [14/14] = 1.",true),
+    S_({d:4,n:7,packed:true},"À toi : [7/4] = ? + [?/4]","Une tablette = 4 quarts. 7 − 4 = 3 : il reste 3 quarts. [7/4] = 1 + [3/4].",true)]}],
   egales:[{id:"b-eg1",name:"[1/2] = [5/10] : pourquoi ×5 en haut ET en bas",steps:[
     S_({sc:"x",a:1,b:2,k:1},"Une tablette coupée en 2, on en prend 1 : [1/2]. En dessous, la même tablette."),
     S_({sc:"x",a:1,b:2,k:5},"On recoupe **chaque** part en 5 morceaux. Regarde : le chocolat colorié n'a pas bougé !"),
-    S_({sc:"x",a:1,b:2,k:5},"Combien de parts en tout maintenant ? Combien de parts coloriées ?","10 parts en tout (2 × 5) et 5 coloriées (1 × 5). [1/2] = [5/10].",true),
-    S_({sc:"x",a:1,b:2,k:5},"C'est pour ça qu'on multiplie **en bas** (le nombre de parts) **ET en haut** (les parts prises) par le même nombre. Comme dans le cahier : ×5 et ×5."),
-    S_({sc:"piege",a:1,b:2,k:5},"Le piège : si on multiplie seulement en bas, on a [1/10]. Regarde : beaucoup moins de chocolat ! Ce n'est plus la même fraction."),
-    S_({sc:"x",a:1,b:4,k:1},"Avec [1/4] : on veut 100 parts en bas. 4 × ? = 100 → **25** (4 pièces de 25 centimes = 1 €)."),
-    S_({sc:"x",a:1,b:4,k:25},"On recoupe chaque part en 25 : 4 × 25 = 100 parts en tout, 1 × 25 = 25 prises. [1/4] = [25/100]."),
-    S_({sc:"x",a:1,b:4,k:25},"25 centièmes s'écrit **0,25** : 2 chiffres après la virgule, comme 25 centimes = 0,25 €. [1/4] = [25/100] = 0,25."),
-    S_({sc:"x",a:3,b:4,k:25},"À toi : [3/4] = [?/100]","On a recoupé chaque quart en 25 : 3 × 25 = 75. [3/4] = [75/100] = 75 centièmes = 0,75.",true)]},
+    S_({sc:"x",a:1,b:2,k:5},"Combien de parts en tout, maintenant ?","**10** : 2 parts, chacune coupée en 5. 2 × 5 = 10.",true),
+    S_({sc:"x",a:1,b:2,k:5},"Et combien de parts coloriées ?","**5** : 1 part, coupée en 5. 1 × 5 = 5. Donc [1/2] = [5/10].",true),
+    S_({sc:"x",a:1,b:2,k:5},"En bas, ×5 : 5 fois plus de parts. En haut, ×5 : 5 fois plus de parts prises. Le **même nombre en haut ET en bas**, comme dans le cahier."),
+    S_({sc:"piege",a:1,b:2,k:5},"Le piège : multiplier **seulement en bas**. On obtient [1/10]. Regarde : beaucoup moins de chocolat ! Ce n'est plus la même fraction."),
+    S_({sc:"x",a:1,b:4,k:1},"Avec [1/4], on veut des **centièmes** : 100 parts en bas. 4 × ? = 100","**25**. Comme 4 pièces de 25 centimes = 1 € = 100 centimes.",true),
+    S_({sc:"x",a:1,b:4,k:25},"On recoupe chaque quart en 25. En bas : 4 × 25 = 100 parts. En haut : 1 × 25 = 25 parts prises."),
+    S_({sc:"x",a:1,b:4,k:25},"[1/4] = [25/100] : 25 centièmes. Ça s'écrit **0,25**, comme 25 centimes = 0,25 €."),
+    S_({sc:"x",a:3,b:4,k:25},"À toi : [3/4] = [?/100]","**75**. Chaque quart est recoupé en 25 : 3 × 25 = 75. [3/4] = [75/100] = 0,75.",true)]},
    {id:"b-eg2",name:"Simplifier : regrouper les parts",steps:[
-    S_({sc:"div",N:6,D:8,g:2},"[6/8] : 8 parts, 6 prises. 6 et 8 sont tous les deux dans la table de 2 : on regroupe les parts 2 par 2. 4 gros morceaux, 3 pris : [6/8] = [3/4]."),
+    S_({sc:"div",N:6,D:8,g:1},"[6/8] : 8 parts, 6 prises. 6 et 8 sont tous les deux dans la **table de 2**."),
+    S_({sc:"div",N:6,D:8,g:2},"On regroupe les parts **2 par 2**. Regarde : 4 gros morceaux, 3 pris. [6/8] = [3/4]."),
     S_({sc:"div",N:6,D:8,g:2},"En bas : 8 ÷ 2 = 4. En haut : 6 ÷ 2 = 3. On divise **en haut ET en bas** par le même nombre : c'est **simplifier**."),
-    S_({sc:"div",N:5,D:10,g:5},"[5/10] : 5 et 10 sont tous les deux dans la table de 5. On regroupe par 5. Combien ça fait ?","10 ÷ 5 = 2 et 5 ÷ 5 = 1 : [5/10] = [1/2].",true),
-    S_({sc:"div",N:3,D:4,g:1},"[3/4] : aucun nombre ne divise à la fois 3 et 4. On ne peut plus simplifier : la fraction est **irréductible**.")]}],
+    S_({sc:"div",N:5,D:10,g:5},"[5/10] : 5 et 10 sont dans la **table de 5**. On regroupe par 5. Ça donne quoi ?","10 ÷ 5 = 2 en bas. 5 ÷ 5 = 1 en haut. [5/10] = [1/2].",true),
+    S_({sc:"div",N:3,D:4,g:1},"[3/4] : aucun nombre (à part 1) ne divise 3 **et** 4. On ne peut plus simplifier. On dit que la fraction est **irréductible**.")]}],
   carre:[{id:"b-car1",name:"Dixièmes et centièmes, avec la monnaie",steps:[
-    S_({c:0,b:0,arr:"cols"},"Ce carré, c'est **1 unité**. Comme **1 euro**. Il est fait de 100 petits carreaux : comme 100 centimes."),
-    S_({c:10,b:0,arr:"cols"},"Une colonne = 10 carreaux = **1 dixième** de l'unité. On écrit [1/10] ou **0,1**. Comme une pièce de 10 centimes : 0,10 €."),
-    S_({c:1,b:0,arr:"cols"},"Un seul carreau = **1 centième**. On écrit [1/100] ou **0,01**. Comme 1 centime : 0,01 €."),
-    S_({c:25,b:4,arr:"blocks"},"Le quart du carré : 25 carreaux sur 100. [1/4] = [25/100]. Un quart d'euro = 25 centimes."),
-    S_({c:25,b:0,arr:"cols"},"On range ces 25 carreaux en colonnes : 2 colonnes pleines (2 dixièmes) et 5 carreaux (5 centièmes). On écrit 0,25.","Le 2 va dans la colonne des dixièmes, le 5 dans celle des centièmes."),
-    S_({c:50,b:2,arr:"blocks"},"La moitié du carré : combien de carreaux ? Quel nombre décimal ?","50 carreaux = 5 colonnes : [1/2] = [50/100] = 0,50. Le 0 à la fin ne change rien (5 dixièmes, 0 centième) : 0,50 = 0,5. Comme 50 centimes.",true),
-    S_({c:75,b:4,arr:"blocks"},"Trois quarts du carré : combien de carreaux ? Quel nombre décimal ?","75 carreaux : [3/4] = [75/100] = 0,75. Comme 75 centimes.",true),
-    S_({c:7,b:0,arr:"cols"},"Piège : 7 carreaux, c'est [7/100]. Pas une colonne : 0 dixième, 7 centièmes. On écrit 0,07 (pas 0,7 !).")]},
+    S_({c:0,b:0,arr:"cols"},"Ce carré, c'est **1 unité**. Comme **1 euro**. Il a 100 petits carreaux, comme 100 centimes."),
+    S_({c:10,b:0,arr:"cols"},"Une colonne = 10 carreaux = **1 dixième** du carré. On écrit [1/10] ou **0,1**. Comme une pièce de 10 centimes."),
+    S_({c:1,b:0,arr:"cols"},"Un seul carreau = **1 centième**. On écrit [1/100] ou **0,01**. Comme 1 centime."),
+    S_({c:25,b:4,arr:"blocks"},"Le quart du carré = 25 carreaux sur 100. [1/4] = [25/100]. Comme un quart d'euro = 25 centimes."),
+    S_({c:25,b:0,arr:"cols"},"On range ces 25 carreaux en colonnes : **2 colonnes** pleines et **5 carreaux**. 2 dixièmes et 5 centièmes : on écrit **0,25**.","Le 2 va dans la colonne des dixièmes. Le 5 va dans celle des centièmes."),
+    S_({c:50,b:2,arr:"blocks"},"La moitié du carré : combien de carreaux ?","**50** carreaux = 5 colonnes. [1/2] = [50/100] = 0,50.",true),
+    S_({c:50,b:0,arr:"cols"},"0,50 ou 0,5 ? C'est pareil : 5 dixièmes, et 0 centième. Le 0 à la fin ne change rien."),
+    S_({c:75,b:4,arr:"blocks"},"Trois quarts du carré : combien de carreaux ? Quel nombre ?","**75** carreaux. [3/4] = [75/100] = 0,75. Comme 75 centimes.",true),
+    S_({c:7,b:0,arr:"cols"},"Piège : 7 carreaux, c'est [7/100]. Pas de colonne pleine : 0 dixième. On écrit **0,07** (pas 0,7 !).")]},
   {id:"b-car2",name:"La loupe : millièmes et dix-millièmes",steps:[
     S_({c:12,b:0,arr:"cols",z:0,lp:false},"12 carreaux = [12/100] = 0,12. Et pour colorier **un morceau** de carreau ?"),
-    S_({c:12,b:0,arr:"cols",z:0,lp:true},"La **loupe** : on coupe le carreau suivant en **10 millièmes**. 1 millième = [1/1000] = **0,001**."),
-    S_({c:12,b:8,arr:"cols",z:50,lp:true},"[1/8], c'est la moitié de [1/4]. Or [1/4] = 25 carreaux. La moitié de 25 : **12 carreaux et demi**."),
-    S_({c:12,b:8,arr:"cols",z:50,lp:true},"Le demi-carreau, à la loupe : le carreau est coupé en 10 millièmes, la moitié = **5 millièmes**. Quel nombre ?","12 carreaux = 1 colonne + 2 carreaux. 1 dixième, 2 centièmes, 5 millièmes : **0,125**. [1/8] = [125/1000] = 0,125.",true),
-    S_({c:0,b:0,arr:"cols",z:50,lp:true},"Piège : 5 millièmes tout seuls, c'est **0,005** (pas 0,5 !). Les colonnes vides du tableau s'écrivent 0."),
-    S_({c:6,b:0,arr:"cols",z:20,lp:true},"Encore plus fin : un millième recoupé en 10 → des **dix-millièmes**. 1 dix-millième = [1/10000] = **0,0001**."),
-    S_({c:6,b:16,arr:"cols",z:25,lp:true},"[1/16], c'est la moitié de [1/8]. La moitié de 12 carreaux et demi : **6 carreaux** et **un quart de carreau** (la moitié d'un demi)."),
-    S_({c:6,b:16,arr:"cols",z:25,lp:true},"Le quart de carreau, à la loupe : 1 carreau = 100 dix-millièmes, et 100 ÷ 4 = **25 dix-millièmes** = 2 millièmes + 5 dix-millièmes."),
-    S_({c:6,b:16,arr:"cols",z:25,lp:true},"Alors [1/16] = 6 carreaux + 2 millièmes + 5 dix-millièmes. Quel nombre ?","0 colonne (0 dixième), 6 carreaux (6 centièmes), 2 millièmes, 5 dix-millièmes : **0,0625**. [1/16] = [625/10000].",true)]}],
+    S_({c:12,b:0,arr:"cols",z:0,lp:true},"La **loupe** grossit le carreau suivant. On le coupe en 10 : ce sont des **millièmes**."),
+    S_({c:12,b:0,arr:"cols",z:0,lp:true},"Pourquoi « millième » ? 100 carreaux, coupés chacun en 10 : 100 × 10 = **1000** morceaux. 1 millième = [1/1000] = **0,001**."),
+    S_({c:12,b:8,arr:"cols",z:50,lp:true},"[1/8], c'est la moitié de [1/4]. [1/4] = 25 carreaux. La moitié de 25 = **12 carreaux et demi**."),
+    S_({c:12,b:8,arr:"cols",z:50,lp:true},"Le demi-carreau, à la loupe : la moitié de 10 millièmes = **5 millièmes**."),
+    S_({c:12,b:8,arr:"cols",z:50,lp:true},"12 carreaux = 1 colonne et 2 carreaux. Plus 5 millièmes. Quel nombre ?","1 dixième, 2 centièmes, 5 millièmes : **0,125**. [1/8] = 0,125.",true),
+    S_({c:0,b:0,arr:"cols",z:50,lp:true},"Piège : 5 millièmes tout seuls, c'est **0,005** (pas 0,5 !). Les colonnes vides s'écrivent 0 : 0 dixième, 0 centième."),
+    S_({c:6,b:0,arr:"cols",z:20,lp:true},"Encore plus fin : on recoupe un millième en 10. Ce sont des **dix-millièmes**. 1 dix-millième = [1/10000] = **0,0001**."),
+    S_({c:6,b:16,arr:"cols",z:25,lp:true},"[1/16], c'est la moitié de [1/8]. La moitié de 12 carreaux et demi = **6 carreaux** et **un quart de carreau**."),
+    S_({c:6,b:16,arr:"cols",z:25,lp:true},"Le quart de carreau, aux loupes : 1 carreau = 100 dix-millièmes. Un quart de 100 = **25 dix-millièmes**."),
+    S_({c:6,b:16,arr:"cols",z:25,lp:true},"25 dix-millièmes = **2 millièmes** et **5 dix-millièmes**. Comme 25 carreaux = 2 colonnes et 5 carreaux."),
+    S_({c:6,b:16,arr:"cols",z:25,lp:true},"[1/16] = 6 carreaux + 2 millièmes + 5 dix-millièmes. Quel nombre ?","0 dixième, 6 centièmes, 2 millièmes, 5 dix-millièmes : **0,0625**.",true)]}],
   convert:[{id:"b-conv1",name:"[3/4] → 0,75 : la méthode",steps:[
-    S_({dir:"f2d",n:3,d:4,i:0},"On veut écrire [3/4] avec une virgule. On regarde d'abord la fraction : 4 parts, 3 prises."),
-    S_({dir:"f2d",n:3,d:4,i:1},"Le bas doit devenir 10, 100, 1000… **Pourquoi ?** Après la virgule, on n'écrit que des dixièmes, des centièmes, des millièmes. Avec 4 : 4 × ? = 10 ne tombe pas juste (4 × 2 = 8, 4 × 3 = 12). 4 × 25 = 100 ✓. Comme 4 pièces de 25 centimes = 1 €."),
-    S_({dir:"f2d",n:3,d:4,i:2},"On multiplie aussi le haut par 25 : 3 × 25 = 75. On a recoupé chaque quart en 25 carreaux."),
-    S_({dir:"f2d",n:3,d:4,i:3},"On range dans le tableau : 100 a 2 zéros, donc 2 chiffres après la virgule. Regarde les carreaux se ranger en colonnes !"),
+    S_({dir:"f2d",n:3,d:4,i:0},"On veut écrire [3/4] avec une virgule. D'abord, la fraction : 4 parts, 3 prises."),
+    S_({dir:"f2d",n:3,d:4,i:1},"Après la virgule, on écrit des **dixièmes**, des **centièmes**, des **millièmes**. Donc le bas doit devenir **10, 100 ou 1000**."),
+    S_({dir:"f2d",n:3,d:4,i:1},"On essaie 10 : 4 × ? = 10. 4 × 2 = 8, 4 × 3 = 12 : on saute 10. **Raté.**"),
+    S_({dir:"f2d",n:3,d:4,i:1},"On essaie 100 : 4 × 25 = 100 ✓. Comme 4 pièces de 25 centimes = 1 €."),
+    S_({dir:"f2d",n:3,d:4,i:2},"On multiplie aussi le **haut** par 25 : 3 × 25 = 75. On a recoupé chaque quart en 25 carreaux."),
+    S_({dir:"f2d",n:3,d:4,i:3},"On range dans le tableau. 100 a **2 zéros** : **2 chiffres** après la virgule. Regarde les carreaux se ranger en colonnes !"),
     S_({dir:"f2d",n:3,d:4,i:4},"Résultat : [3/4] = [75/100] = 0,75. Comme 75 centimes."),
-    S_({dir:"f2d",n:1,d:2,i:0},"À toi, avec [1/2]. Par combien multiplier 2 pour avoir 10 ?","2 × 5 = 10. Donc 1 × 5 = 5 : [1/2] = [5/10] = 0,5.",true),
-    S_({dir:"f2d",n:10,d:8,i:1},"Plus dur, comme dans le cahier : [10/8]. 8 × ? = 10 ? Non. 8 × ? = 100 ? Non : 8 × 12 = 96, 8 × 13 = 104, on saute 100. 8 × 125 = **1000** ✓."),
-    S_({dir:"f2d",n:10,d:8,i:2},"On multiplie aussi le haut par 125 : 10 × 125 = 1250. [10/8] = [1250/1000] : 1250 millièmes."),
-    S_({dir:"f2d",n:10,d:8,i:3},"1000 millièmes font 1 unité. 1250 millièmes = 1 unité et 250 millièmes. Quel nombre ?","1 unité, 2 dixièmes, 5 centièmes, 0 millième : 1,250 = **1,25** (le 0 à la fin ne sert à rien).",true)]},
+    S_({dir:"f2d",n:1,d:2,i:0},"À toi, avec [1/2]. 2 × ? = 10","**5**. Donc en haut aussi : 1 × 5 = 5. [1/2] = [5/10] = 0,5.",true)]},
+   {id:"b-conv3",name:"[10/8] → 1,25 : plus dur, comme dans le cahier",steps:[
+    S_({dir:"f2d",n:10,d:8,i:0},"[10/8] : chaque unité est coupée en 8, et on prend 10 parts. Plus que 8 : plus d'une unité !"),
+    S_({dir:"f2d",n:10,d:8,i:1},"Le bas doit devenir 10, 100 ou 1000. On essaie 10 : 8 × 1 = 8, 8 × 2 = 16. **Raté.**"),
+    S_({dir:"f2d",n:10,d:8,i:1},"On essaie 100 : 8 × 12 = 96, 8 × 13 = 104. On saute 100 : **raté**."),
+    S_({dir:"f2d",n:10,d:8,i:1},"On essaie 1000 : 8 × 125 = **1000** ✓."),
+    S_({dir:"f2d",n:10,d:8,i:2},"En haut aussi, ×125 : 10 × 125 = 1250. [10/8] = [1250/1000] : **1250 millièmes**."),
+    S_({dir:"f2d",n:10,d:8,i:3},"1000 millièmes = **1 unité**. Donc 1250 millièmes = 1 unité et 250 millièmes."),
+    S_({dir:"f2d",n:10,d:8,i:4},"Quel nombre ?","1,250 = **1,25**. Le 0 à la fin ne sert à rien.",true)]},
    {id:"b-conv2",name:"0,75 → [3/4] : dans l'autre sens",steps:[
-    S_({dir:"d2f",x:"0,75",i:0},"On part du nombre 0,75. On le range dans le tableau : le dernier chiffre (5) est dans la colonne des centièmes."),
-    S_({dir:"d2f",x:"0,75",i:1},"On le lit avec le nom de la dernière colonne : « 75 centièmes »."),
+    S_({dir:"d2f",x:"0,75",i:0},"On part du nombre 0,75. On le range dans le tableau. Le dernier chiffre (5) est dans la colonne des **centièmes**."),
+    S_({dir:"d2f",x:"0,75",i:1},"On le lit avec le nom de cette dernière colonne : « 75 centièmes »."),
     S_({dir:"d2f",x:"0,75",i:2},"75 centièmes s'écrit [75/100]."),
-    S_({dir:"d2f",x:"0,75",i:3},"On simplifie par 25 : [75/100] = [3/4]. 75 centimes = 3 pièces de 25 c, et 1 € = 4 pièces."),
-    S_({dir:"d2f",x:"0,5",i:0},"À toi : 0,5 en fraction ?","0,5 = « 5 dixièmes » = [5/10] = [1/2].",true)]}],
+    S_({dir:"d2f",x:"0,75",i:3},"On simplifie. 75 et 100 sont dans la **table de 25** : 75 ÷ 25 = 3 et 100 ÷ 25 = 4. [75/100] = [3/4]."),
+    S_({dir:"d2f",x:"0,75",i:4},"Résultat : 0,75 = [3/4]. Comme 75 centimes = 3 pièces de 25 c."),
+    S_({dir:"d2f",x:"0,5",i:0},"À toi : 0,5 en fraction ?","0,5 se lit « 5 dixièmes » : [5/10]. On simplifie par 5 : [1/2].",true)]}],
   droite:[{id:"b-dr1",name:"Placer [5/2], puis zoomer",steps:[
-    S_({n:0,d:1,lo:0,hi:3,jumps:true},"Une droite graduée : 0, 1, 2, 3 sont régulièrement espacés. Entre deux nombres entiers : 1 unité."),
+    S_({n:0,d:1,lo:0,hi:3,jumps:true},"Une droite graduée : 0, 1, 2, 3 sont **régulièrement espacés**, comme sur une règle. D'un nombre entier au suivant : **1 unité**."),
     S_({n:0,d:2,lo:0,hi:3,jumps:true},"On coupe chaque unité en **2** (le bas de [5/2]) : les traits bleus. Chaque saut vaut [1/2]."),
-    S_({n:5,d:2,lo:0,hi:3,jumps:true},"On fait **5 sauts** de [1/2] depuis 0 (le haut de [5/2]). 2 sauts = 1 unité, 4 sauts = 2 unités, et 1 saut de plus = un demi. On tombe sur 2 + [1/2] = 2,5 (un demi = 5 dixièmes = 0,5). Appuie sur « Sauter depuis 0 » pour voir."),
-    S_({n:5,d:2,lo:2,hi:3,jumps:false},"Zoom sur l'intervalle de 2 à 3 : 10 petits traits roses, les dixièmes. 2,5 est pile au milieu."),
-    S_({n:5,d:4,lo:0,hi:2,jumps:true},"Avec [5/4] : chaque unité coupée en 4, 5 sauts d'un quart. 4 sauts = 1 unité, et 1 saut de plus : [5/4] = 1 + [1/4]."),
-    S_({n:5,d:4,lo:1,hi:2,jumps:false},"Un quart = 25 centièmes = 0,25 (un quart d'euro = 25 centimes). Donc [5/4] = 1 + 0,25 = **1,25** : entre 1,2 et 1,3."),
-    S_({n:5,d:4,lo:1.2,hi:1.3,jumps:false},"Zoom ×10 entre 1,2 et 1,3 : on voit les centièmes. 1,25 est pile au milieu."),
-    S_({n:3,d:4,lo:0,hi:1,jumps:true},"À toi : où est [3/4] ? Compte les sauts.","Unité coupée en 4, 3 sauts : [3/4] = 0,75.",true)]}],
+    S_({n:5,d:2,lo:0,hi:3,jumps:true},"On fait **5 sauts** de [1/2] depuis 0 (le haut de [5/2]). Appuie sur « Sauter depuis 0 » pour voir."),
+    S_({n:5,d:2,lo:0,hi:3,jumps:true},"2 sauts = 1 unité. 4 sauts = 2 unités. Et avec le 5e saut, on arrive où ?","Un demi après 2 : 2 + [1/2] = **2,5** (un demi = 0,5).",true),
+    S_({n:5,d:2,lo:2,hi:3,jumps:false},"On zoome entre 2 et 3 : 10 petits traits roses, les **dixièmes**. 2,5 est pile au milieu : 5 dixièmes après 2."),
+    S_({n:5,d:4,lo:0,hi:2,jumps:true},"Avec [5/4] : chaque unité coupée en **4**. On fait 5 sauts d'un quart."),
+    S_({n:5,d:4,lo:0,hi:2,jumps:true},"4 sauts = 1 unité. Le 5e saut ajoute un quart. [5/4] = 1 + [1/4]."),
+    S_({n:5,d:4,lo:1,hi:2,jumps:false},"Un quart = 0,25 (comme 25 centimes). Donc [5/4] = 1 + 0,25 = **1,25**. C'est entre 1,2 et 1,3."),
+    S_({n:5,d:4,lo:1.2,hi:1.3,jumps:false},"On zoome ×10 entre 1,2 et 1,3 : on voit les **centièmes**. 1,25 est pile au milieu."),
+    S_({n:3,d:4,lo:0,hi:1,jumps:true},"À toi : où est [3/4] ? Compte les sauts.","Unité coupée en 4, 3 sauts depuis 0 : [3/4] = 0,75.",true)]}],
   comparer:[{id:"b-cmp1",name:"Qui a le plus de chocolat ?",steps:[
-    S_({a:3,b:7,c:5,e:7},"Même bas : des septièmes des deux côtés. 3 parts contre 5 parts de même taille : [3/7] < [5/7]."),
-    S_({a:1,b:4,c:1,e:8},"Le piège : [1/4] et [1/8]. 8 est plus grand que 4… mais un huitième est plus **petit** qu'un quart ! [1/4] > [1/8]."),
-    S_({a:3,b:4,c:5,e:8},"Bas différents : [3/4] et [5/8]. On recoupe **chaque quart en 2** : ×2 en bas (4 × 2 = 8) et ×2 en haut (3 × 2 = 6). [3/4] = [6/8]. Maintenant, même taille de parts : 6 et 5.","6 > 5, donc [3/4] > [5/8].",true),
-    S_({a:1,b:2,c:4,e:8},"Et [1/2] et [4/8] ?","On recoupe chaque demi en 4 : ×4 en haut et en bas, [1/2] = [4/8]. Égales : même quantité de chocolat.",true),
-    S_({a:7,b:12,c:9,e:8},"Et [7/12] et [9/8] ? Pas besoin de recouper : **compare à 1**.","[7/12] < 1 (haut plus petit que le bas) et [9/8] > 1 (haut plus grand). Donc [7/12] < [9/8].",true)]}],
+    S_({a:3,b:7,c:5,e:7},"Même bas : des **septièmes** des deux côtés. Les parts ont la même taille. 3 parts contre 5 parts : [3/7] < [5/7]."),
+    S_({a:1,b:4,c:1,e:8},"Le piège : [1/4] et [1/8]. 8 est plus grand que 4… mais coupée en 8, chaque part est plus **petite** ! [1/4] > [1/8]."),
+    S_({a:3,b:4,c:5,e:8},"[3/4] et [5/8] : les parts n'ont pas la même taille. On ne peut pas comparer 3 et 5 tout de suite !"),
+    S_({a:3,b:4,c:5,e:8},"On recoupe **chaque quart en 2**. En bas : 4 × 2 = 8. En haut : 3 × 2 = 6. [3/4] = [6/8]."),
+    S_({a:3,b:4,c:5,e:8},"Maintenant, même taille de parts : 6 huitièmes contre 5 huitièmes. Qui a le plus ?","6 > 5, donc [3/4] > [5/8].",true),
+    S_({a:1,b:2,c:4,e:8},"Et [1/2] et [4/8] ?","On recoupe chaque demi en 4 : [1/2] = [4/8]. Égales : même quantité de chocolat.",true),
+    S_({a:7,b:12,c:9,e:8},"Et [7/12] et [9/8] ? Astuce : **compare à 1**.","[7/12] < 1 : le haut est plus petit que le bas. [9/8] > 1 : le haut est plus grand. Donc [7/12] < [9/8].",true)]}],
   quantite:[{id:"b-qte1",name:"[3/4] de 20 bonbons",steps:[
     S_({q:20,a:3,b:4,grouped:false},"20 bonbons. On veut en prendre les [3/4]."),
-    S_({q:20,a:0,b:4,grouped:true},"1. On **partage** en 4 parts égales (le bas) : 20 ÷ 4 = 5 bonbons par part."),
-    S_({q:20,a:3,b:4,grouped:true},"2. On **prend** 3 parts (le haut) : 3 × 5 = 15. [3/4] de 20 = 15."),
-    S_({q:12,a:2,b:3,grouped:true},"À toi : [2/3] de 12 ?","12 ÷ 3 = 4, puis 2 × 4 = 8.",true)]}],
+    S_({q:20,a:0,b:4,grouped:true},"1. On **partage** en 4 parts égales (le bas). 20 ÷ 4 = 5 bonbons par part."),
+    S_({q:20,a:3,b:4,grouped:true},"2. On **prend** 3 parts (le haut). 3 × 5 = 15. [3/4] de 20 = 15."),
+    S_({q:12,a:2,b:3,grouped:true},"À toi : [2/3] de 12 ?","12 ÷ 3 = 4 bonbons par part. On prend 2 parts : 2 × 4 = **8**.",true)]}],
   ajouter:[{id:"b-add1",name:"Ajouter des fractions",steps:[
-    S_({a:1,b:4,c:2,e:4},"[1/4] + [2/4] : des quarts + des quarts. 1 quart + 2 quarts = 3 quarts. [1/4] + [2/4] = [3/4]."),
-    S_({a:1,b:4,c:2,e:4,trap:true},"Le piège : additionner les bas donne [3/8]. Regarde, il y a moins de chocolat ! Faux."),
-    S_({a:1,b:2,c:1,e:4},"[1/2] + [1/4] : pas la même taille de parts. On recoupe **chaque demi en 2** : ×2 en haut et en bas, [1/2] = [2/4]. Puis 2 quarts + 1 quart = 3 quarts : [3/4]."),
-    S_({a:3,b:5,c:4,e:5},"À toi : [3/5] + [4/5] = ?","3 + 4 = 7 cinquièmes : [7/5]. 5 cinquièmes font 1 tablette, il reste 2 : [7/5] = 1 + [2/5]. Plus qu'une tablette !",true)]}]
+    S_({a:1,b:4,c:2,e:4},"[1/4] + [2/4] : des quarts + des quarts. 1 quart + 2 quarts = **3 quarts** : [3/4]. Comme 1 pomme + 2 pommes = 3 pommes."),
+    S_({a:1,b:4,c:2,e:4,trap:true},"Le piège : ajouter aussi les bas donne [3/8]. Regarde : il y a **moins** de chocolat ! Faux."),
+    S_({a:1,b:2,c:1,e:4},"[1/2] + [1/4] : pas la même taille de parts. On recoupe **chaque demi en 2** : [1/2] = [2/4]."),
+    S_({a:1,b:2,c:1,e:4},"Maintenant, des quarts + des quarts. 2 quarts + 1 quart = **3 quarts** : [3/4]."),
+    S_({a:3,b:5,c:4,e:5},"À toi : [3/5] + [4/5] = ?","3 + 4 = 7 cinquièmes : **[7/5]**.",true),
+    S_({a:3,b:5,c:4,e:5},"[7/5] : plus ou moins qu'une tablette ?","**Plus**. 5 cinquièmes = 1 tablette, il en reste 2. [7/5] = 1 + [2/5].",true)]}]
 };
 
 /* ======================================================= PAS À PAS AVEC TON EXEMPLE
    Généré à partir du dessin actuel (ou de la saisie libre) : la même méthode que les pas à pas prêts à l'emploi,
    avec les nombres de l'élève. Seulement là où il y a une vraie méthode (Fraction ⇄ décimal et Des tablettes au tableau
    le font déjà). Renvoie {name,steps}, ou un texte qui dit quoi faire d'abord. */
-const PF=(n,d)=>`[${n}/${d}]`,PN=(d,pl)=>partName(d,pl)||(pl?"parts":"part"),PS_=(n,w,x)=>`${n} ${w}${n>1?(x||"s"):""}`;
+const PF=(n,d)=>`[${n}/${d}]`,PN=(d,pl)=>partName(d,pl)||(pl?"parts":"part"),PS_=(n,w,x)=>`${n} ${w}${n>1?(x==null?"s":x):""}`,PNn=(n,d)=>`${n} ${PN(d,n>1)}`;
 const GENW={parts:"ta fraction",entiers:"ta fraction",egales:"tes fractions",carre:"ton nombre",droite:"ta fraction",comparer:"tes fractions",quantite:"ton calcul",ajouter:"ton addition"};
 const GENPS={
   parts(s){const {d,t,shape}=s,n=t.length,obj=shape==="pizza"?"pizza":"tablette";
@@ -3257,66 +3290,75 @@ const GENPS={
       S_({d,t,shape},"Quelle fraction est coloriée ? Lis-la à voix haute.",`${PF(n,d)} : « ${frWords(n,d)} ».${n===d?` Toutes les parts : ${PF(d,d)} = 1.`:""}`,true)]};},
   entiers(s){const {d,n}=s,q=Math.floor(n/d),r=n%d,dc=fdec(n,d);
     if(!n)return "Choisis d'abord un nombre de parts (« Nombre de parts »).";
-    const st=[S_({d,n:d,packed:true},`Une tablette coupée en ${d} : ${d} ${PN(d,true)}. Ensemble, ils font la tablette entière : ${PF(d,d)} = 1.`),
-      S_({d,n,packed:false},`Maintenant, **${n}** morceau${n>1?"x":""} d'un ${PN(d)} : c'est ${PF(n,d)}.${n>d?` Le haut (${n}) est plus grand que le bas (${d}) : une seule tablette ne suffit pas.`:""}`)];
+    const st=[S_({d,n:d,packed:true},`Une tablette coupée en ${d} : chaque part est **un ${PN(d)}**. Les ${d} ${PN(d,true)} ensemble font la tablette entière. ${PF(d,d)} = 1.`),
+      S_({d,n,packed:false},`Maintenant, **${PNn(n,d)}** : c'est ${PF(n,d)}.${n>d?` Le haut (${n}) est plus grand que le bas (${d}). Une seule tablette ne suffit pas !`:""}`)];
     if(n<d)st.push(S_({d,n,packed:true},`On range. ${PF(n,d)} est-il plus petit ou plus grand que 1 ?`,`Plus petit : moins d'une tablette. Le haut (${n}) est plus petit que le bas (${d}).${dc?` ${PF(n,d)} = ${dc}.`:""}`,true));
     else if(n===d)st.push(S_({d,n,packed:true},"On range. Combien de tablettes ?",`Pile une tablette : ${PF(n,d)} = ${n} ÷ ${d} = **1**.`,true));
-    else{st.push(S_({d,n,packed:true},`On range, ${d} morceaux par tablette. Combien de tablettes pleines ?${r?" Combien de morceaux en plus ?":""}`,
-        r?`${q} tablette${q>1?"s":""} pleine${q>1?"s":""} et ${PS_(r,PN(d))} : ${PF(n,d)} = ${q} + ${PF(r,d)}.`:`${q} tablettes pleines, rien en plus : ${PF(n,d)} = ${n} ÷ ${d} = ${q}.`,true));
-      if(r&&dc){const t=toDec(r,d),P=P10[t.p],k=P/d,see=P===10&&n*k<=40;
-        st.push(S_({d,n,packed:true},`Et avec une virgule ? ${q>1?`Les ${q} tablettes entières vont`:"La tablette entière va"} **avant** la virgule. Après la virgule, on n'écrit que des ${COLN[t.p]} : il faut changer ${PF(r,d)} en ${COLN[t.p]}.`));
-        const why=P>10?`${d} × ? = 10 ne tombe pas juste${P>100?`, ${d} × ? = 100 non plus`:""} ; ${d} × ${k} = ${nb(P)}. `:"";
-        st.push(S_(see?{d:10,n:n*k,packed:true}:{d,n,packed:true},`${why}On recoupe chaque part en ${k} : la tablette est coupée en ${nb(P)}. ${PF(r,d)} = ${PF(r*k,P)}, c'est-à-dire ${r*k} ${colN(t.p,r*k)}.`));
-        st.push(S_(see?{d:10,n:n*k,packed:true}:{d,n,packed:true},`${r*k} ${colN(t.p,r*k)} s'écrit ${fdec(r,d)}. Alors ${PF(n,d)} = ${q} + ${fdec(r,d)} = ?`,`**${dc}** : ${PS_(q,"tablette")} ${q>1?"entières":"entière"} avant la virgule, ${r*k} ${colN(t.p,r*k)} après.`,true));}
-      else if(r)st.push(S_({d,n,packed:true},`Et avec une virgule ? ${PF(r,d)} ne tombe jamais pile en dixièmes, centièmes, millièmes… (${d} × ? ne donne jamais 10, 100, 1000). On garde la fraction : ${PF(n,d)} = ${q} + ${PF(r,d)}.`));}
+    else{st.push(S_({d,n,packed:true},`On range : **${d} ${PN(d,true)} par tablette**. Combien de tablettes pleines ?`,
+        `**${q}** tablette${q>1?"s":""} pleine${q>1?"s":""}${r?`, et ${PNn(r,d)} en plus`:", et rien en plus"}.`,true));
+      st.push(S_({d,n,packed:true},r?`Une tablette pleine = 1. Donc ${PF(n,d)} = **${q} + ${PF(r,d)}**.`:`On a fait des paquets de ${d} : c'est une division. ${PF(n,d)} = ${n} ÷ ${d} = **${q}**.`));
+      if(r&&dc){/* le morceau simplifié d'abord (2/8 = 1/4) : sinon « chaque huitième en 12,5 » */
+        const g=gcd(r,d),R=r/g,B=d/g,S1={d:B,n:n/g,packed:true},t=toDec(R,B),P=P10[t.p],k=P/B,N=R*k,see=P===10&&n*10%d===0&&n*10/d<=40,un=colN(t.p,1),S2=see?{d:10,n:n*10/d,packed:true}:S1;
+        st.push(S_({d,n,packed:true},`Et avec une virgule ? ${q>1?`Les **${q} tablettes pleines** s'écrivent`:"La **tablette pleine** s'écrit"} **avant** la virgule : ${q},…`));
+        if(g>1)st.push(S_(S1,`D'abord, on simplifie le morceau : ${PF(r,d)} = ${PF(R,B)} (÷${g} en haut et en bas). Regarde : ${PNn(r,d)} = ${PNn(R,B)}.`));
+        st.push(S_(S1,`Après la virgule, on écrit des **${COLN[t.p]}**. Un ${un}, c'est une part quand on coupe en **${nb(P)}**. Il faut changer ${PF(R,B)} en ${COLN[t.p]}.`));
+        if(P>10)st.push(S_(S1,`Pourquoi ${nb(P)} ? ${B} × ? = 10 ne tombe pas juste${P>100?`, ${B} × ? = 100 non plus`:""}. Mais ${B} × ${k} = ${nb(P)} ✓.`));
+        st.push(S_(S2,`On recoupe chaque ${PN(B)} en ${k}. Chaque tablette a maintenant **${nb(P)} parts** : des ${COLN[t.p]}. ${PF(R,B)} = **${N} ${colN(t.p,N)}**.`));
+        st.push(S_(S2,`${N} ${colN(t.p,N)} s'écrit **${fdec(r,d)}**. Alors ${PF(n,d)} = ${q} + ${fdec(r,d)} = ?`,`**${dc}**. ${q>1?`Les ${q} tablettes pleines`:"La tablette pleine"} avant la virgule, les ${N} ${colN(t.p,N)} après.`,true));}
+      else if(r)st.push(S_({d,n,packed:true},`Et avec une virgule ? ${d} × ? ne donne jamais 10, 100, 1000… Donc ${PF(r,d)} ne tombe jamais pile en dixièmes, centièmes… On garde la fraction : ${PF(n,d)} = ${q} + ${PF(r,d)}.`));}
     return {name:`Avec ta fraction : ${PF(n,d)}`,steps:st};},
   egales(s){
     if(s.sc==="div"){const {N,D,g}=s;if(!N)return "Choisis d'abord une fraction à simplifier (le haut au moins 1).";
       if(g<2)return `${N}/${D} ne se simplifie pas : aucun nombre ne divise à la fois ${N} et ${D}.`;
       const a=N/g,b=D/g,g2=gcd(a,b);
       return {name:`Avec ta fraction : ${PF(N,D)} = ${PF(a,b)}`,steps:[
-        S_({sc:"div",N,D,g},`${PF(N,D)} : ${D} parts, ${N} prises. On regroupe les parts **${g} par ${g}**.`),
-        S_({sc:"div",N,D,g},"Combien de gros morceaux en tout ? Combien sont pris ?",`${D} ÷ ${g} = ${PS_(b,"gros morceau","x")}, ${N} ÷ ${g} = ${PS_(a,"pris","")} : ${PF(N,D)} = ${PF(a,b)}.`,true),
+        S_({sc:"div",N,D,g:1},`${PF(N,D)} : ${D} parts, ${N} prises. ${N} et ${D} sont tous les deux dans la **table de ${g}**.`),
+        S_({sc:"div",N,D,g},`On regroupe les parts **${g} par ${g}**. Combien de gros morceaux en tout ?`,`${D} ÷ ${g} = **${b}** gros morceau${b>1?"x":""}.`,true),
+        S_({sc:"div",N,D,g},"Et combien sont pris ?",`${N} ÷ ${g} = **${a}**. Donc ${PF(N,D)} = ${PF(a,b)}.`,true),
         S_({sc:"div",N,D,g},`On divise **en haut ET en bas** par ${g} : c'est **simplifier**. ${g2>1?`Et ${PF(a,b)} se simplifie encore (par ${g2}) !`:`${PF(a,b)} ne se simplifie plus : elle est **irréductible**.`}`)]};}
     const {a,b}=s,k=Math.max(2,s.k);if(!a)return "Choisis d'abord une fraction (le haut au moins 1).";
     return {name:`Avec ta fraction : ${PF(a,b)} = ${PF(a*k,b*k)}`,steps:[
       S_({sc:"x",a,b,k:1},`${PF(a,b)} : ${PS_(b,"part")}, ${PS_(a,"prise")}. En dessous, la même tablette.`),
       S_({sc:"x",a,b,k},`On recoupe **chaque** part en ${k}. Regarde : le chocolat colorié n'a pas bougé !`),
-      S_({sc:"x",a,b,k},"Combien de parts en tout maintenant ? Combien de coloriées ?",`${b} × ${k} = ${b*k} parts en tout, ${a} × ${k} = ${a*k} coloriées : ${PF(a,b)} = ${PF(a*k,b*k)}.`,true),
-      S_({sc:"piege",a,b,k},`Le piège : multiplier **seulement en bas** donne ${PF(a,b*k)}. Beaucoup moins de chocolat : ce n'est plus la même fraction !`),
-      S_({sc:"x",a,b,k},`Donc ×${k} **en haut ET en bas** : ${PF(a,b)} = ${PF(a*k,b*k)}.`)]};},
+      S_({sc:"x",a,b,k},"Combien de parts en tout, maintenant ?",`**${b*k}** : ${PS_(b,"part")}, chacune coupée en ${k}. ${b} × ${k} = ${b*k}.`,true),
+      S_({sc:"x",a,b,k},"Et combien de parts coloriées ?",`**${a*k}** : ${a} × ${k} = ${a*k}. Donc ${PF(a,b)} = ${PF(a*k,b*k)}.`,true),
+      S_({sc:"piege",a,b,k},`Le piège : multiplier **seulement en bas**. On obtient ${PF(a,b*k)}. Beaucoup moins de chocolat : ce n'est plus la même fraction !`),
+      S_({sc:"x",a,b,k},`Donc ×${k} **en haut ET en bas** : ${k} fois plus de parts, et ${k} fois plus de parts prises. ${PF(a,b)} = ${PF(a*k,b*k)}.`)]};},
   carre(s){const V=carreV(s),c=s.c,z=s.z,col=Math.floor(c/10),u=c%10,mf=Math.floor(z/10),r=z%10,dc=fdec(V,10000),[FN,FD]=carreF(s),k=carreK(s),G=gcd(V,10000);
     if(!V)return "Colorie d'abord des carreaux (ou choisis une fraction dans « Colorier »).";
     if(V>=10000)return "Tout le carré est colorié : c'est 1. Enlève des carreaux pour avoir un vrai pas à pas.";
-    const lp=!!z,st=[S_({c:0,b:0,arr:"cols",z:0,lp:false},"Le carré, c'est **1 unité**. Il est fait de 100 carreaux, comme 1 € = 100 centimes.")];
+    const lp=!!z,st=[S_({c:0,b:0,arr:"cols",z:0,lp:false},"Le carré, c'est **1 unité**. Il a 100 carreaux, comme 1 € = 100 centimes.")];
     if(k!=null&&BLK[s.b]&&!z)st.push(S_({c,b:s.b,arr:"blocks",z:0,lp:false},`${PF(k,s.b)} du carré : on le coupe en ${s.b}, on prend ${k} morceau${k>1?"x":""}. Ça fait **${c} carreaux** sur 100.`));
     else if(k!=null)st.push(S_({c,b:s.b,arr:"cols",z,lp},`${PF(k,s.b)} du carré : 100 carreaux ÷ ${s.b} ne tombe pas juste. Le dernier carreau n'est pas plein.`));
-    st.push(S_({c,b:0,arr:"cols",z,lp},`Rangé en colonnes : **${PS_(col,"colonne")}** (${PS_(col,"dixième")}) et **${PS_(u,"carreau","x")}** (${PS_(u,"centième")}).${z?` Le carreau suivant, à la **loupe** : ${PS_(mf,"millième")}${r?` et ${PS_(r,"dix-millième")}`:""}.`:""}`));
-    st.push(S_({c,b:0,arr:"cols",z,lp},"Quel nombre décimal ? Quelle fraction ?",`${dc} = ${PF(FN,FD)}${G>1&&10000/G<=100&&(V/G!==FN)?` = ${PF(V/G,10000/G)}`:""}.${!z&&c<100?` Comme ${c} centime${c>1?"s":""}.`:""}`,true));
+    st.push(S_({c,b:0,arr:"cols",z:0,lp:false},`On range les carreaux en colonnes. **${PS_(col,"colonne")}** pleine${col>1?"s":""} = ${PS_(col,"dixième")}. **${PS_(u,"carreau","x")}** en plus = ${PS_(u,"centième")}.`));
+    if(z)st.push(S_({c,b:0,arr:"cols",z,lp},`Le carreau suivant n'est pas plein. À la **loupe**, il est coupé en 10 millièmes. Ici : **${PS_(mf,"millième")}**${r?` et **${PS_(r,"dix-millième")}**`:""}.`));
+    st.push(S_({c,b:0,arr:"cols",z,lp},"Quel nombre décimal ?",`**${dc}**. En fraction : ${PF(FN,FD)}${G>1&&10000/G<=100&&(V/G!==FN)?` = ${PF(V/G,10000/G)}`:""}.${!z&&c<100?` Comme ${c} centime${c>1?"s":""}.`:""}`,true));
     if(!z&&u&&!col)st.push(S_({c,b:0,arr:"cols",z,lp},`Attention : ${PS_(u,"carreau","x")}, c'est ${dc}, pas 0,${u} ! Pas de colonne pleine : 0 dixième.`));
     return {name:`Avec ton nombre : ${dc}`,steps:st};},
   droite(s){const {n,d}=s,H=homeHi(s),v=n/d,dc=fdec(n,d);
     /* la réponse dit pourquoi : d sauts = 1 unité, puis le morceau qui reste en écriture décimale */
-    const drAns=(n,d)=>{const q=Math.floor(n/d),r=n%d,rd=r?fdec(r,d):null;let t=`${PS_(n,"saut")} de ${PF(1,d)} depuis 0`;
-      if(d>1&&n>=d)t+=` : ${d} sauts = 1 unité, donc ${PF(n,d)} = ${q}${r?` + ${PF(r,d)}`:""}${r&&rd?` = ${q} + ${rd} = ${dc}`:""}`;
-      else if(d>1)t+=` : ${PF(n,d)}${dc?` = ${dc}`:""}`;else t+=` : ${n}`;return t+".";};
+    const drAns=(n,d)=>{const q=Math.floor(n/d),r=n%d,rd=r?fdec(r,d):null;let t=`${PS_(n,"saut")} de ${PF(1,d)} depuis 0.`;
+      if(d>1&&n>=d)t+=` ${d} sauts = 1 unité. Donc ${PF(n,d)} = ${q}${r?` + ${PF(r,d)}`:""}${r&&rd?` = ${q} + ${rd} = **${dc}**`:""}.`;
+      else if(d>1)t+=dc?` ${PF(n,d)} = **${dc}**.`:"";else t+=` On arrive sur **${n}**.`;return t;};
     if(!n)return "Choisis d'abord une fraction (« Sauts » au moins 1).";
-    const st=[S_({n:0,d:1,lo:0,hi:H,jumps:true},`Une droite graduée : 0, 1${H>1?", 2…":""} régulièrement espacés. Entre deux nombres entiers : 1 unité.`)];
+    const st=[S_({n:0,d:1,lo:0,hi:H,jumps:true},`Une droite graduée : 0, 1${H>1?", 2…":""} sont **régulièrement espacés**, comme sur une règle. D'un nombre entier au suivant : **1 unité**.`)];
     if(d>1)st.push(S_({n:0,d,lo:0,hi:H,jumps:true},`On coupe chaque unité en **${d}** (le bas) : les traits bleus. Chaque saut vaut ${PF(1,d)}.`));
     st.push(S_({n,d,lo:0,hi:H,jumps:true},`On fait **${PS_(n,"saut")}** depuis 0 (le haut). Appuie sur « Sauter depuis 0 » pour les voir.`));
     st.push(S_({n,d,lo:0,hi:H,jumps:true},`À toi : où est ${PF(n,d)} ? Touche la droite.`,drAns(n,d),true));
     if(n%d){const r=toDec(n,d),p=r?Math.max(1,r.p):3,w=10**-(p-1),lo=Math.round(Math.floor(v/w+1e-9)*w*1e4)/1e4,hi=Math.round((lo+w)*1e4)/1e4;
-      st.push(S_({n,d,lo,hi,jumps:false},dc?`${p>1?"Zoom e":"E"}ntre ${nfmt(lo)} et ${nfmt(hi)} : on voit les ${COLN[p]}. ${dc} tombe pile sur une graduation.`:`Zoom : ${PF(n,d)} tombe toujours **entre** deux graduations (≈ ${longDiv(n,d)}…). Pas d'écriture décimale exacte.`));}
+      st.push(S_({n,d,lo,hi,jumps:false},dc?`${p>1?"On zoome e":"E"}ntre ${nfmt(lo)} et ${nfmt(hi)} : on voit les **${COLN[p]}**. ${dc} tombe pile sur une graduation.`:`Zoom : ${PF(n,d)} tombe toujours **entre** deux graduations (≈ ${longDiv(n,d)}…). Pas d'écriture décimale exacte.`));}
     return {name:`Avec ta fraction : ${PF(n,d)}`,steps:st};},
   comparer(s){const {a,b,c,e}=s,sg=a*e<c*b?"<":a*e>c*b?">":"=",L=lcm(b,e),mot=sg==="<"?"plus petit que":"plus grand que";
     if(!a&&!c)return "Colorie d'abord au moins une part dans une des tablettes.";
     const st=[S_({a,b,c,e,ans:null},`${PF(a,b)} et ${PF(c,e)} : devine d'abord, quel signe va entre les deux ?`,`${PF(a,b)} ${sg} ${PF(c,e)}.`,true)];
-    if((a<b&&c>e)||(a>b&&c<e)){const w=(n,d)=>`${PF(n,d)} ${n<d?"< 1":"> 1"} : le haut (${n}) est plus ${n<d?"petit":"grand"} que le bas (${d})`;st.push(S_({a,b,c,e,ans:null},`**Compare à 1** : ${w(a,b)}. Et ${w(c,e)}. Pas besoin de recouper !`));}
-    else if(b===e)st.push(S_({a,b,c,e,ans:null},`**Même bas** : des parts de même taille (des ${PN(b,true)}). On compare juste les hauts : ${a} ${sg} ${c}.`));
-    else if(a===c&&a>0)st.push(S_({a,b,c,e,ans:null},`**Même haut** : ${PS_(a,"part")} de chaque côté. Mais coupé en ${Math.max(b,e)}, chaque part est plus **petite** : plus on coupe, plus c'est petit.`));
-    else if(L<=12)st.push(S_({a:a*L/b,b:L,c:c*L/e,e:L,ans:null},`**Bas différents** : on recoupe pour avoir le même bas, ${L}.${L/b>1?` Chaque part de ${PF(a,b)} coupée en ${L/b} : ×${L/b} en haut et en bas, ${PF(a,b)} = ${PF(a*L/b,L)}.`:""}${L/e>1?` Chaque part de ${PF(c,e)} coupée en ${L/e} : ×${L/e} en haut et en bas, ${PF(c,e)} = ${PF(c*L/e,L)}.`:""} Même chocolat, coupé plus fin.`));
-    if(b!==e)st.push(S_({a:a*L/b,b:L,c:c*L/e,e:L,ans:null},`Maintenant, même taille de parts (des ${PN(L,true)}) : on compare les hauts. ${a*L/b} ${sg} ${c*L/e}.`));
-    else st.push(S_({a,b,c,e,ans:null},`**Bas différents** : même bas ${L}. ${PF(a,b)} = ${PF(a*L/b,L)} et ${PF(c,e)} = ${PF(c*L/e,L)}. On compare ${a*L/b} et ${c*L/e}.`));
+    const O={a,b,c,e,ans:null};
+    if((a<b&&c>e)||(a>b&&c<e)){const w=(n,d)=>`${PF(n,d)} ${n<d?"< 1":"> 1"} : le haut (${n}) est plus ${n<d?"petit":"grand"} que le bas (${d})`;st.push(S_(O,`**Compare à 1**. ${w(a,b)}. ${w(c,e)}. Pas besoin de recouper !`));}
+    else if(b===e)st.push(S_(O,`**Même bas** : des parts de même taille (des ${PN(b,true)}). On compare juste les hauts : ${a} ${sg} ${c}.`));
+    else if(a===c&&a>0)st.push(S_(O,`**Même haut** : ${PS_(a,"part")} de chaque côté. Mais coupée en ${Math.max(b,e)}, chaque part est plus **petite**. Plus on coupe, plus c'est petit.`));
+    else{const R=L<=12?{a:a*L/b,b:L,c:c*L/e,e:L,ans:null}:O,rc=(n,d)=>S_(R,`On recoupe chaque part de ${PF(n,d)} en ${L/d}. En bas : ${d} × ${L/d} = ${L}. En haut : ${n} × ${L/d} = ${n*L/d}. ${PF(n,d)} = ${PF(n*L/d,L)}.`);
+      st.push(S_(O,`**Bas différents** : les parts n'ont pas la même taille. On recoupe pour avoir le même bas : **${L}**.`));
+      if(L/b>1)st.push(rc(a,b));if(L/e>1)st.push(rc(c,e));
+      st.push(S_(R,`Maintenant, même taille de parts${partName(L,true)?` (des ${partName(L,true)})`:""}. On compare les hauts : ${a*L/b} et ${c*L/e}. Qui a le plus ?`,sg==="="?`${a*L/b} = ${c*L/e} : autant !`:`${a*L/b} ${sg} ${c*L/e}.`,true));}
     st.push(S_({a,b,c,e,ans:null},sg==="="?`Conclusion : ${PF(a,b)} = ${PF(c,e)}. Autant de chocolat : ce sont des fractions **égales**.`:`Conclusion : ${PF(a,b)} ${sg} ${PF(c,e)}. ${PF(a,b)} est ${mot} ${PF(c,e)}.`));
     return {name:`Avec tes fractions : ${PF(a,b)} et ${PF(c,e)}`,steps:st};},
   quantite(s){const {q,a,b}=s,per=q/b;if(!a)return "Choisis d'abord combien de parts prendre (le haut au moins 1).";
@@ -3407,9 +3449,9 @@ function renderPS(id){
       <div class="row"><button class="btn sm" data-ps="prev"${i===0?" disabled":""}>Étape précédente</button><button class="btn sm" data-ps="next"${i>=n-1?" disabled":""}>Étape suivante</button></div>
       <div class="row">${LS.confirm?`<span>Supprimer « ${esc(p.name)} » ?</span><button class="btn sm danger" data-ps="delp-yes">Oui, supprimer</button><button class="btn sm" data-ps="delp-no">Annuler</button>`:`<button class="btn sm danger" data-ps="delp">Supprimer ce parcours</button>`}</div>`;return;}
   el.innerHTML=`<div class="ps-top"><span class="ps-name">${fmtText(p.name)}</span><span class="ps-n" aria-label="Étape ${i+1} sur ${n}">${i+1} / ${n}</span><button class="btn sm ghost" data-ps="stop">Quitter</button></div>${dots}
-    <p class="consigne">${st.text?fmtText(st.text):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>
+    <p class="consigne">${st.text?stepHTML(st.text):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>
     ${st.answer||(canSpeak&&st.text)?`<div class="row">${st.answer?`<button class="btn sm${LS.ans?"":" primary"}" data-ps="ans">${LS.ans?"Cacher la réponse":"Voir la réponse"}</button>`:""}${canSpeak&&st.text?'<button class="btn sm" data-ps="say">Écouter</button>':""}</div>`:""}
-    ${LS.ans&&st.answer?`<p class="answer">${fmtText(st.answer)}</p>`:""}
+    ${LS.ans&&st.answer?`<p class="answer">${stepHTML(st.answer)}</p>`:""}
     <div class="row"><button class="btn" data-ps="prev"${i===0?" disabled":""}>← Précédent</button>${i>=n-1?'<button class="btn primary" data-ps="finish">Terminer ✓</button>':'<button class="btn primary" data-ps="next">Suivant →</button>'}</div>
     <div class="ps-foot"><button class="lnk" data-ps="restore">Remettre le dessin</button>${own?'<button class="lnk teacher" data-ps="edit">Modifier ce pas à pas</button>':'<button class="lnk teacher" data-ps="copy">Copier pour le modifier</button>'}</div>`;
 }
@@ -3705,6 +3747,6 @@ if(canSpeak)document.querySelectorAll(".retenir h3").forEach(h=>{const b=documen
   const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement),upd=()=>{b.textContent=on()?"Quitter le plein écran":"Plein écran";};
   b.addEventListener("click",()=>{try{if(on())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{b.hidden=true;});}}catch(e){b.hidden=true;}});
   d.addEventListener("fullscreenchange",upd);d.addEventListener("webkitfullscreenchange",upd);})();
-window.__fractions={BUILTIN,GENPS,CALC_EX,tabSteps,tabDigits,ALL,GENS,COMPS,MK,f2dSteps,d2fSteps,toDec,fdec,parseCalc,finalize,applyFree,set:()=>SET,kt:()=>KT,cur:()=>PS&&!PS.done?PS.items[PS.i]:null,ps:()=>PS,prof:()=>curProf(),place:()=>PL,flash:()=>FL,pairs:()=>PAIRS,lvl,visHTML,qText};
+window.__fractions={BUILTIN,GENPS,sentLines,CALC_EX,tabSteps,tabDigits,ALL,GENS,COMPS,MK,f2dSteps,d2fSteps,toDec,fdec,parseCalc,finalize,applyFree,set:()=>SET,kt:()=>KT,cur:()=>PS&&!PS.done?PS.items[PS.i]:null,ps:()=>PS,prof:()=>curProf(),place:()=>PL,flash:()=>FL,pairs:()=>PAIRS,lvl,visHTML,qText};
 })();
 </script>
