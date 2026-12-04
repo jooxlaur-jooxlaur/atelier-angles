@@ -575,6 +575,8 @@ body.prep-run #intro,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{
 .prep-or{margin:20px 0 10px;color:var(--ink-2);font-size:1rem}
 .vis{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--paper)}
 .vis svg{width:100%;max-width:460px;display:block;height:auto}
+.plv th{text-transform:none;letter-spacing:0;font-size:.68rem;max-width:5.4em;line-height:1.15;vertical-align:bottom}.plv td{font-size:1.4rem}
+.plv .on{box-shadow:inset 0 0 0 3px var(--ok);border-radius:8px}.plv .mine{background:color-mix(in srgb,var(--bad) 16%,transparent);border-radius:8px}
 .vmine{fill:color-mix(in srgb,var(--mul) 42%,var(--sheet))}
 .vis-lab{font-weight:700;font-size:16px}
 .place-q{font-size:1.4rem;font-weight:700;display:flex;align-items:center;gap:10px;margin:6px 0}
@@ -2494,7 +2496,7 @@ Object.assign(MK,{
         sol:`${dt} Le ${o.digit} est le chiffre des ${PLACE_PL[k+4]}.${k<0&&k>=-3?` Attention : ${PLACE_PL[k+4]} (après la virgule) ≠ ${PLACE_PL[-k+4]} (avant la virgule).`:""}`};}
     const k=o.k,c=(D.find(d=>d.k===k)||{c:0}).c,mir=k===0?-1:-k,cm=(D.find(d=>d.k===mir)||{}).c;
     if(k>D[0].k&&k>0)return `${X} n'a pas de chiffre des ${PLACE_PL[k+4]} : il vaut 0. Choisis un autre rang.`;
-    return {type:"num",cid:"dixcent",q:`Dans ${X}, quel est le chiffre des ${PLACE_PL[k+4]} ?`,ans:c,traps:cm!=null&&cm!==c?[[cm,`Ça, c'est le chiffre des ${PLACE_PL[mir+4]}. Les ${PLACE_PL[k+4]} sont ${k<0?"après":"avant"} la virgule.`]]:[],
+    return {type:"num",cid:"dixcent",vis:{k:"pl",D,r:k},q:`Dans ${X}, quel est le chiffre des ${PLACE_PL[k+4]} ?`,ans:c,traps:cm!=null&&cm!==c?[[cm,`Ça, c'est le chiffre des ${PLACE_PL[mir+4]}. Les ${PLACE_PL[k+4]} sont ${k<0?"après":"avant"} la virgule.`]]:[],
       hints:[k<0?`Les ${PLACE_PL[k+4]} : le ${-k}${-k===1?"er":"e"} chiffre après la virgule.`:`Les ${PLACE_PL[k+4]} : le ${k+1}${k?"e":"er"} chiffre avant la virgule.`],sol:`${dt} Le chiffre des ${PLACE_PL[k+4]} est ${c}.`};},
   /* écrire sans les zéros inutiles */
   zeros(x){const m=/^(\d{1,7})(?:,(\d{1,6}))?$/.exec(x);if(!m)return "Écris un nombre, par exemple 017,200.";
@@ -2794,7 +2796,14 @@ function barsSVG(rows,al){const M=Math.max(1,Math.ceil(Math.max(...rows.map(r=>r
   for(let u=0;u<=M;u++)o+=S.text(X+u*uw,142,String(u),"cap c",' style="font-size:14px"');
   return `<svg viewBox="0 0 400 150" role="img" aria-label="${al}">${o}</svg>`;}
 const barsMsg=(a,b)=>a>b?"Ta barre est plus longue : ta réponse est <b>trop grande</b>.":"Ta barre est plus courte : ta réponse est <b>trop petite</b>.";
-function visHTML(it,g){const a=valOf(it,g),b=valOf(it,it.ans);
+/* Rang d'un chiffre : le tableau de numération, la bonne colonne entourée, celle de l'élève en rouge */
+function placeVis(it,g){const {D,r}=it.vis,ks=D.map(d=>d.k),hi=Math.max(0,...ks),lo=Math.min(-1,r,...ks),cols=[];for(let j=hi;j>=lo;j--)cols.push(j);
+  const dg=j=>{const x=D.find(d=>d.k===j);return x?x.c:0;},M=D.filter(d=>d.c===g),mk=M.length===1&&M[0].k!==r?M[0].k:null,cl=j=>j<0?"c"+P10[-j]:"cu";
+  const th=j=>`<th class="${cl(j)}">${PLACE_PL[j+4].replace(/-/g,"-<wbr>")}</th>`,td=j=>`<td class="${cl(j)}${j===r?" on":j===mk?" mine":""}">${dg(j)}</td>`;
+  const row=f=>cols.map((j,i)=>f(j)+(j===0?`<${f===th?"th":"td"} class="vg">${f===th?"":","}</${f===th?"th":"td"}>`:"")).join("");
+  return `<div class="vis"><table class="tnum plv" aria-label="Tableau de numération"><thead><tr>${row(th)}</tr></thead><tbody><tr>${row(td)}</tr></tbody></table><p class="small">Le chiffre des ${PLACE_PL[r+4]} est <b>${dg(r)}</b> (colonne entourée).${mk!=null?` Ton ${g} est le chiffre des ${PLACE_PL[mk+4]}.`:""}</p></div>`;}
+function visHTML(it,g){if(it.vis&&it.vis.k==="pl")return g==null||g===it.ans?"":placeVis(it,g);
+  const a=valOf(it,g),b=valOf(it,it.ans);
   if(a==null||b==null||!Number.isFinite(a)||!Number.isFinite(b)||a<0||Math.abs(a-b)<1e-9)return "";
   const sv=barsSVG([{v:a,d:visDen(it,g),cls:"vmine",lab:`Ta réponse : ${visLab(it,g)}`},{v:b,d:visDen(it,it.ans),cls:"pt on",lab:`La bonne réponse : ${visLab(it,it.ans)}`}],"Ta réponse et la bonne réponse, dessinées en barres");
   return sv?`<div class="vis">${sv}<p class="small">${barsMsg(a,b)} Une barre entière = 1 unité.</p></div>`:"";}
