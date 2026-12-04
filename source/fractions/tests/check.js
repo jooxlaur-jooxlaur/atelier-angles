@@ -1,5 +1,6 @@
 // Vérifie l'Atelier des fractions : calculs, exercices générés, parcours, préparation au contrôle, tous les boutons,
-// calculs du prof, saisie libre, exemples gardés, liste par cœur, réglages, sauvegarde.
+// calculs du prof, saisie libre, exemples gardés, liste par cœur, réglages, sauvegarde,
+// séance du jour, erreurs à refaire, correction en image, Place-la, lien des calculs, minuteur.
 // Lancer depuis source/fractions : node tests/check.js
 const {chromium}=require('playwright');
 const path=require('path');
@@ -251,6 +252,80 @@ await p.click('[data-dact="import"]');await p.fill('#imp-ta',ex2);await p.click(
 st=await p.evaluate(()=>({s:window.__fractions.set(),k:window.__fractions.kt().length}));
 if(st.s.exam!==8||!/quarts/.test(st.s.calc)||st.k!==7)bad('import : réglages non retrouvés → '+JSON.stringify(st).slice(0,200));
 console.log('Sauvegarde des réglages : fait');
+
+/* 9. Pour mieux comprendre et pour gagner du temps */
+// 9a. « Acquis » seulement après 3 réponses
+const lv=await p.evaluate(()=>{const L=window.__fractions.lvl;return [L([1,1]),L([1,1,1]),L([1,0,1,1,1])];});
+if(lv[0]==='vert'||lv[1]!=='vert'||lv[2]!=='vert')bad('niveaux : '+lv.join(' '));
+// 9b. Correction en image : barres pour une réponse fausse, rien pour une bonne réponse ou un QCM
+const vz=await p.evaluate(()=>{const F=window.__fractions,r=[];
+  const eq=F.parseCalc('1/2 = ?/10').it;if(!/Ta réponse : 6\/10/.test(F.qText(F.visHTML(eq,6))))r.push('1/2 = ?/10 avec 6 : pas de barres « 6/10 »');
+  if(F.visHTML(eq,5))r.push('barres affichées pour une bonne réponse');
+  const mx=F.parseCalc('5/2 = ? + ?/2').it;if(!/trop grande/.test(F.visHTML(mx,[3,1])))r.push('5/2 avec 3 + 1/2 : pas « trop grande »');
+  const dc=F.parseCalc('3/4 = ?').it;if(!/trop petite/.test(F.visHTML(dc,0.34)))r.push('3/4 avec 0,34 : pas « trop petite »');
+  const ch=F.parseCalc('comparer 3/4 et 5/8').it;if(F.visHTML(ch,0))r.push('barres pour un QCM');
+  F.COMPS.forEach(c=>{for(let i=0;i<40;i++){const it=F.finalize(F.GENS[c.id](i%2===1));if(it.type==="num"&&it.cid!=="quantite"&&!it.vis&&c.id!=="quantite")r.push(c.id+' : réponse sans « vis »');
+    const g=it.type==="num"?it.ans+1:it.type==="frac"?[it.ans[0]+1,it.ans[1]]:it.type==="mix"?[it.ans[0]+1,it.ans[1]]:null;if(g==null)continue;
+    const h=F.visHTML(it,g);if(/NaN|undefined|Infinity/.test(h))r.push(c.id+' : barres NaN');}});
+  return [...new Set(r)];});
+vz.forEach(bad);
+// 9c. Séance du jour : échauffement, notion du jour ; les erreurs reviennent en fin de série, puis la fois d'après
+await p.evaluate(()=>{localStorage.clear();localStorage.setItem('fr-intro','1');});await p.reload();await p.waitForTimeout(400);
+await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(150);
+await p.click('#prep [data-pp="day"]');await p.waitForTimeout(100);
+const ph=[];let nWrong=0,visSeen=false;
+for(let g=0;g<30;g++){const c=await p.evaluate(()=>{const x=window.__fractions.cur();return x?{cid:x.cid,ph:x.ph,redo:x.redo,it:x.it}:null;});if(!c)break;const it=c.it;ph.push(c.ph+(c.redo?'*':''));
+  const wrong=(g===2||g===4)&&it.type!=='choice';if(wrong)nWrong++;
+  for(let t=0;t<(wrong?2:1);t++){
+    if(it.type==='num')await p.fill('#prep-ans',String(wrong?it.ans+1:it.ans).replace('.',','));
+    else if(it.type==='frac'||it.type==='mix'){await p.fill('#prep-ans',String(wrong?it.ans[0]+1:it.ans[0]));await p.fill('#prep-ans2',String(it.ans[1]));}
+    if(it.type==='choice')await p.click(`#prep [data-ch="${it.ans}"]`);else await p.click('#prep [data-px="ok"]');await p.waitForTimeout(40);if(!wrong)break;}
+  if(wrong&&await p.locator('#prep .vis').count())visSeen=true;
+  const txt=await p.locator('#prep').innerText();if(/undefined|NaN|\[object/.test(txt))bad('séance du jour : undefined/NaN');
+  const nx=p.locator('#prep [data-px="next"]');if(await nx.count())await nx.click();}
+if(ph[0]!=='Échauffement'||!ph.includes('Notion du jour'))bad('séance du jour : phases → '+ph.join(','));
+if(ph.filter(x=>x.endsWith('*')).length!==nWrong)bad(`séance du jour : ${nWrong} erreurs mais ${ph.filter(x=>x.endsWith('*')).length} questions refaites`);
+if(nWrong&&!visSeen)bad('correction en image absente après une erreur');
+let pr=await p.evaluate(()=>window.__fractions.prof());
+if((pr.err||[]).length!==nWrong)bad(`erreurs gardées : ${(pr.err||[]).length} au lieu de ${nWrong}`);
+await p.click('#prep [data-px="home"]').catch(()=>{});
+await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(150);
+const dc=await p.locator('.day-card').innerText();if(nWrong&&!/Tes erreurs d'avant/.test(dc))bad('séance du jour : les erreurs d\'avant ne sont pas proposées → '+dc);
+await p.click('#prep [data-pp="bilan"]');await p.waitForTimeout(100);
+const bil=await p.evaluate(()=>{const t=document.querySelector('#prep-bilan');return t?t.value:'';});
+if(nWrong&&!/À reprendre/.test(bil))bad('bilan : erreurs absentes');if(/undefined|NaN|\[object/.test(bil))bad('bilan : undefined/NaN');
+await p.click('#prep [data-pp="err"]');await p.waitForTimeout(100);
+first=await p.locator('#prep').innerText();if(!new RegExp('sur '+nWrong).test(first))bad('refaire mes erreurs : pas '+nWrong+' questions → '+first.slice(0,100));
+await answerAll('erreurs à refaire');
+pr=await p.evaluate(()=>window.__fractions.prof());if((pr.err||[]).length)bad('erreurs réussies mais encore gardées : '+pr.err.length);
+console.log('Séance du jour et erreurs à refaire : fait');
+// 9d. Place-la sur la droite : 8 nombres placés pile → 24 étoiles
+await p.evaluate(()=>location.hash='#flash');await p.waitForTimeout(150);
+await p.click('[data-pl="go"]');
+for(let g=0;g<8;g++){const q=await p.evaluate(()=>{const P=window.__fractions.place();return P.list[P.i];});const sv=p.locator('.place-svg');await sv.scrollIntoViewIfNeeded();const bx=await sv.boundingBox();
+  const x=30+q.n/q.d/q.hi*340;await p.mouse.click(bx.x+x/400*bx.width,bx.y+bx.height*.55);await p.waitForTimeout(40);
+  const t=await p.locator('#place-box').innerText();if(/undefined|NaN/.test(t))bad('place-la : undefined/NaN');
+  await p.click('[data-pl="next"]');}
+const pt=await p.locator('#place-box').innerText();if(!/24 étoiles sur 24/.test(pt))bad('place-la : pas 24 étoiles → '+pt.slice(0,80));
+console.log('Place-la sur la droite : fait');
+// 9e. Les calculs voyagent dans un lien, vers une autre tablette
+await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(150);
+await p.fill('#calc-ta','1/2 = ?/10\n5/2 = ? + ?/2\nComment se lit 3/4 ? | trois quarts ; trois quatre');await p.waitForTimeout(400);
+await p.evaluate(()=>Object.defineProperty(navigator,'share',{value:undefined,configurable:true}));
+await p.click('#prep [data-pp="share"]');await p.waitForTimeout(150);
+const url=await p.inputValue('#share-msg .share-url').catch(()=>'');if(!/#calculs=/.test(url))bad('lien des calculs absent');
+const ctx2=await b.newContext({viewport:{width:1024,height:768}}),q2=await ctx2.newPage();q2.on('pageerror',e=>errs.push('2e tablette : '+e.message));
+await q2.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());await q2.goto(FILE);await q2.evaluate(()=>localStorage.setItem('fr-intro','1'));await q2.goto(url);await q2.waitForTimeout(400);
+if(!(await q2.locator('.in-calc').count()))bad('lien ouvert : pas de proposition d\'ajout');
+else{await q2.click('[data-pp="inadd"]');await q2.waitForTimeout(150);const c2=await q2.evaluate(()=>window.__fractions.set().calc);if(c2.split('\n').length!==3||!/trois quarts/.test(c2))bad('lien ouvert : calculs pas ajoutés → '+c2);}
+await ctx2.close();
+console.log('Lien des calculs : fait');
+// 9f. Minuteur visuel
+await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(250);await p.click('#set-btn');await p.waitForTimeout(150);await p.click('[data-tm="10"]');await p.waitForTimeout(200);
+if(!(await p.locator('#timer').isVisible())||!/10 min/.test(await p.locator('.tm-txt').innerText()))bad('minuteur : pas affiché');
+await p.click('#timer-btn');if(!/pause/i.test(await p.locator('.tm-txt').innerText()))bad('minuteur : pas de pause');
+await p.click('#timer-x');if(!(await p.locator('#timer').isHidden()))bad('minuteur : × ne l\'arrête pas');
+console.log('Minuteur : fait');
 
 errs.forEach(e=>bad('erreur JS : '+e));
 console.log(fails?`${fails} problème(s)`:'TOUT EST OK');

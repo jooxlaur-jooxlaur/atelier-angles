@@ -32,3 +32,10 @@ Fractions simples et écriture décimale (automatismes du cahier : [1/2] = [5/10
   - « Les calculs du prof » (Préparer le contrôle) : un calcul par ligne, `?` là où l'élève répond (`1/2 = ?/10`, `5/2 = ? + ?/2`, `3/4 de 20`, `comparer 3/4 et 5/8`, question libre `… | réponse`). Lu par `parseCalc` ; ajouter un format = l'ajouter là, dans `CALC_EX` et dans `tests/check.js`.
   - Saisie libre dans chaque notion (« Ta fraction ») + « Garder comme exemple » : `FREEDEF`, exemples dans `STORE[id].ex`.
   - Réglages des exercices (longueur du contrôle blanc et de l'entraînement, niveau, indices) et liste « par cœur » modifiable : clé `fractions-reglages-v1`, exportée/importée avec la sauvegarde.
+  - Envoyer les calculs par un lien (`…#calculs=` + base64url) : seulement les calculs, jamais de donnée d'élève.
+- Aides à la compréhension et au suivi :
+  - « Séance du jour » (en tête de Préparer le contrôle) : échauffement par cœur, erreurs d'avant, notion la plus faible.
+  - Chaque question a une graine (`seed`) : une question ratée est gardée par élève (`p.err`, 20 max, en local) et reposée à l'identique. Une question ratée en séance revient (une nouvelle, du même type) en fin de série.
+  - Correction en image (`visHTML`) : barres « ta réponse / la bonne réponse ». Toute nouvelle question à réponse numérique doit avoir `vis` (voir les fabriques `MK`).
+  - Jeu « Place-la sur la droite » (page Par cœur) et minuteur visuel (Réglages, clé `fr-timer`).
+  - « Acquis » = au moins 3 réponses et 80 % de réussite sur les 5 dernières.
