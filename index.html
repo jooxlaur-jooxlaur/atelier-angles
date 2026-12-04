@@ -103,7 +103,7 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.65rem,4.6vw
   background-size:60px 60px,60px 60px,12px 12px,12px 12px;
   border:1.5px solid var(--line);border-radius:16px;overflow:hidden;
 }
-.stage svg{display:block;width:100%;height:auto;max-height:min(64vh,calc(100vh - 200px));touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.stage svg{display:block;width:100%;height:auto;max-height:min(64vh,calc(100vh - 200px));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 .btn{font:inherit;font-weight:500;font-size:.95rem;min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer;line-height:1.2}
 .btn:hover{border-color:var(--accent)}
@@ -352,6 +352,7 @@ svg text{font-family:var(--font-ui)}
 .tko{fill:var(--accent);font-size:9.5px;font-weight:600;text-anchor:middle;dominant-baseline:central}
 .tki{fill:var(--muted);font-size:8px;text-anchor:middle;dominant-baseline:central}
 .handle .knob{fill:var(--sheet);stroke:var(--accent);stroke-width:3}
+@media (pointer:coarse){.handle .knob{transform:scale(1.3);transform-box:fill-box;transform-origin:center}}
 .handle.on .knob{fill:var(--accent)}
 .pulse{fill:none;stroke:var(--accent);stroke-width:2.5;transform-box:fill-box;transform-origin:center;animation:pulse 1.5s ease-out infinite}
 @keyframes pulse{from{transform:scale(.7);opacity:.8}to{transform:scale(1.9);opacity:0}}
@@ -443,7 +444,7 @@ html.big body{line-height:1.6}
 .ps-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .pbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .pbar span{display:block;height:100%;background:var(--accent);border-radius:99px}
-.exfig-wrap svg{max-height:min(48vh,420px)}
+.exfig-wrap svg{max-height:min(48vh,420px);touch-action:manipulation}
 #prep .ex>.stage.exfig-wrap{order:0}
 .ex-q{font-size:1.15rem;font-weight:600;line-height:1.45}
 .ex-q .redac{font-weight:400;font-size:1rem}
@@ -1184,6 +1185,7 @@ function bind(m){
     m.touched=true;m.revealed=false;m.dragId=active;
     m.render();
   });
+  svg.addEventListener("touchmove",e=>{if(active)e.preventDefault();},{passive:false});
   svg.addEventListener("pointermove",e=>{
     if(!active)return;e.preventDefault();
     const p=toSvg(e);const h=m.handles().find(x=>x.id===active);if(!h)return;
