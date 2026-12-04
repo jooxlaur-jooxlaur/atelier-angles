@@ -380,6 +380,9 @@ svg text{font-family:var(--font-ui)}
 .mfoot{grid-column:1/-1;margin:0;font-size:.75rem;color:var(--muted);text-align:right}
 .nw{white-space:nowrap}
 /* ---------- Réglages, accueil, aide ---------- */
+.swipe-tip{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:80;width:max-content;max-width:calc(100vw - 32px);font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .35s}
+.swipe-tip.out{opacity:0}
+@media print{.swipe-tip{display:none!important}}
 .set-btn{align-self:center}
 .set-panel{position:fixed;z-index:60;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 36px rgba(0,0,0,.22)}
 .set-panel .switch{flex:none}
@@ -1165,14 +1168,21 @@ const MODS=["sommaire","prep","nature","lire","adjacents","complementaires","sup
 const tb=(m,act,on)=>{const b=m.tl&&m.tl.querySelector(`[data-act="${act}"]`);if(b)b.setAttribute("aria-pressed",on?"true":"false");};
 
 /* ---------- glisser-déposer ---------- */
+/* Sur écran tactile, la figure ne fait pas défiler la page : on le dit une fois, au moment où ça sert */
+let swipeTipShown=false;
+function swipeTip(){
+  if(swipeTipShown)return;swipeTipShown=true;
+  const t=document.createElement("div");t.className="card swipe-tip";t.setAttribute("role","status");
+  t.textContent="Pour faire défiler la page, glisse le doigt à côté de la figure.";document.body.appendChild(t);
+  setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),400);},3800);
+}
 function bind(m){
-  const svg=m.svg;let active=null,off=null;
+  const svg=m.svg;let active=null,off=null,sw=null;
   const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y};};
   svg.addEventListener("touchstart",e=>{
-    if(m.locked&&m.locked())return;
-    const t=e.touches&&e.touches[0];if(!t)return;
-    const p=toSvgPt(svg,t);
-    if(m.handles().some(h=>dist(h,p)<44)||(m.tapTargets&&m.tapTargets(p)))e.preventDefault();
+    const t=e.touches&&e.touches[0];sw=null;if(!t)return;
+    const p=toSvgPt(svg,t),near=!(m.locked&&m.locked())&&m.handles().some(h=>dist(h,p)<44);
+    if(near)e.preventDefault();else sw={x:t.clientX,y:t.clientY};
   },{passive:false});
   svg.addEventListener("pointerdown",e=>{
     if(m.locked&&m.locked())return;
@@ -1185,7 +1195,12 @@ function bind(m){
     m.touched=true;m.revealed=false;m.dragId=active;
     m.render();
   });
-  svg.addEventListener("touchmove",e=>{if(active)e.preventDefault();},{passive:false});
+  svg.addEventListener("touchmove",e=>{
+    if(active){e.preventDefault();return;}
+    const t=e.touches&&e.touches[0];if(!sw||!t)return;
+    const dx=t.clientX-sw.x,dy=t.clientY-sw.y;
+    if(Math.abs(dy)>40&&Math.abs(dy)>1.5*Math.abs(dx)){sw=null;swipeTip();}
+  },{passive:false});
   svg.addEventListener("pointermove",e=>{
     if(!active)return;e.preventDefault();
     const p=toSvg(e);const h=m.handles().find(x=>x.id===active);if(!h)return;
