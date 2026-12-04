@@ -1586,7 +1586,7 @@ function setupTabPrint(){
   const fx=$("#fx-tableau");if(!fx||$("#tprint"))return;
   const ck=(k,t)=>`<label class="chk"><input type="checkbox" data-tp="${k}"${SET[k]?" checked":""}> ${t}</label>`;
   fx.insertAdjacentHTML("afterend",`<details class="card tprint teacher" id="tprint"><summary>Feuille à imprimer : tablettes à colorier + tableau</summary><div class="tp-in">
-    <p class="small">Sur papier, comme la feuille du cahier : l'élève colorie, puis remplit le tableau <span class="nw">c | d | u , dixièmes, centièmes</span>.</p>
+    <p class="small">Sur papier, comme la feuille du cahier : l'élève colorie, puis remplit le tableau <span class="nw">c | d | u , dixièmes, centièmes…</span></p>
     <label class="tp-lab" for="tp-list">Les fractions de la feuille (10 au plus)</label>
     <div class="row"><input id="tp-list" class="ansin sm" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" value="${esc(SET.tabSheet)}"><button class="btn sm ghost" type="button" id="tp-def">Ceux du cahier</button></div>
     <div class="tp-opts">${ck("tabAid","La règle et la loupe sous les tablettes (aide)")}${ck("tabProf","La ligne « comme le prof » (×, ÷)")}${ck("tabCorr","Le corrigé, à la fin (pour l'adulte)")}</div>
