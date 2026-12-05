@@ -22,7 +22,7 @@ for(const [nm,vp] of [['phone',{width:390,height:844}],['tablette',{width:820,he
   // en dehors de la figure (texte) : la page doit défiler
   await p.goto('file://'+process.cwd()+'/test.html#nature');await p.waitForTimeout(200);await p.evaluate(()=>scrollTo(0,0));
   const t=await p.$eval('#m-nature .mod-head p',e=>{const r=e.getBoundingClientRect();return{x:r.x+20,y:r.y+8};});
-  const s0=await p.evaluate(()=>scrollY);await swipe(t.x,t.y+200,0,-200);out[nm].texteDefile=(await p.evaluate(()=>scrollY))!==s0;
+  const s0=await p.evaluate(()=>scrollY);await swipe(t.x,t.y,0,-200);out[nm].texteDefile=(await p.evaluate(()=>scrollY))!==s0;
   // figure fixe d'un exercice : la page doit défiler
   await p.goto('file://'+process.cwd()+'/test.html#prep');await p.waitForTimeout(200);await p.click('[data-pp="one"][data-c="supplement"]');await p.waitForTimeout(150);
   const f=await p.$('#prep .exfig');if(f){await p.evaluate(()=>scrollTo(0,0));const r=await f.boundingBox();const s1=await p.evaluate(()=>scrollY);await swipe(r.x+r.width/2,r.y+r.height/2,0,-200);out[nm].exerciceDefile=(await p.evaluate(()=>scrollY))!==s1;}

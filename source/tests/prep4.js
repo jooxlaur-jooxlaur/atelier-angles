@@ -78,7 +78,7 @@ const CUR=()=>{const c=window.__angles.cur();return c?{cid:c.cid,type:c.it.type,
     // lesson + back button
     await p.click('[data-pp="train"]');await p.waitForTimeout(60);
     await p.click('[data-px="lesson"]');await p.waitForTimeout(400);
-    out[name].afterLesson={hash:await p.evaluate(()=>location.hash),back:await p.isVisible('#prep-back'),lesson:await p.evaluate(()=>!!document.querySelector('.mod:not([hidden]) .in-lesson, .mod.in-lesson:not([hidden])'))};
+    out[name].afterLesson={hash:await p.evaluate(()=>location.hash),back:await p.isVisible('#prep-back'),lesson:await p.evaluate(()=>location.hash==='#lexique'/* le lexique n'a pas de pas à pas : il s'ouvre */||!!document.querySelector('.mod:not([hidden]) .in-lesson, .mod.in-lesson:not([hidden])'))};
     await p.screenshot({path:`P-${name}-11-lecon.png`});
     await p.click('#prep-back');await p.waitForTimeout(200);
     out[name].backOk=await p.evaluate(()=>location.hash==='#prep'&&!!window.__angles.cur());
