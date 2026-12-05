@@ -2431,8 +2431,8 @@ function fxLesson(m,M,giv,find){
   steps.push(S({known:[],q:null,hl:[],tap:plan.length>0},`Les mesures écrites sont données, les « ? » sont à trouver.${facts.length?" On sait aussi : "+facts.slice(0,2).join(" "):""} Par quel angle commencer ?`,
     plan.length?`Par ${fxN(M,plan[0])}. Indice : ${first.hint}.`:"",plan.length?{k:"tap",ok:now,plan:plan.slice(),can:[...K.keys()],giv:giv.slice()}:null));
   /* Deviner d'abord (à vue d'œil) : seulement si ça se voit bien (loin de 90°, ou pile 90°) */
-  const tg=find[0],tv=M.byId[tg].v;
-  if(tv===90||Math.abs(tv-90)>=15){const a=tv<90?0:tv===90?1:2;
+  const tg=find[0],tv=M.byId[tg].v,guess=tv===90||Math.abs(tv-90)>=15;
+  if(guess){const a=tv<90?0:tv===90?1:2;
     steps.push(S({known:[],q:null,hl:[tg]},`Avant de calculer, devine à vue d'œil : ${fxN(M,tg)} est-il aigu, droit ou obtus ?`,`${fxN(M,tg)} est ${["aigu : plus fermé","droit : comme","obtus : plus ouvert"][a]}${a===1?" le coin d'une feuille":" que le coin d'une feuille"}. On vérifiera avec le calcul.`,{k:"c",o:["Aigu (moins de 90°)","Droit (90°)","Obtus (plus de 90°)"],a}));}
   const known=[];let ord=null;
   plan.forEach(id=>{const t=fxText(M,id,K,find.includes(id)),d=K.get(id);
@@ -2442,7 +2442,7 @@ function fxLesson(m,M,giv,find){
   /* La rédaction comme au contrôle : les lignes dans l'ordre (la raison d'abord, puis le calcul) */
   if(ord)steps.push(S({known:known.slice(),q:null,hl:[ord.id]},`La rédaction de ${fxN(M,ord.id)}, comme au contrôle : la raison d'abord, puis le calcul.`,"",{k:"ord",o:ord.L,ask:`Remets la rédaction de ${fxN(M,ord.id)} dans l'ordre, comme au contrôle.`}));
   const res=find.map(id=>`${fxN(M,id)} = ${fxV(M,id)}`);
-  steps.push(S({known:known.slice(),q:null,hl:[]},`Bravo, tout est trouvé ✓. À chaque calcul, on a dit pourquoi.`,res.length>4?res.join(" ; ")+".":res.join(". ")+"."));
+  steps.push(S({known:known.slice(),q:null,hl:[]},`Bravo, tout est trouvé ✓. À chaque calcul, on a dit pourquoi.${guess?` ${fxN(M,tg)} = ${fxV(M,tg)} : il est ${tv<90?"aigu":tv===90?"droit":"obtus"}. Compare avec ta devinette.`:""}`,res.length>4?res.join(" ; ")+".":res.join(". ")+"."));
   return steps;
 }
 /* Un exercice au hasard sur la figure : 1 ou 2 données, 1 ou 2 angles à trouver, de préférence en 2 ou 3 calculs */
@@ -2853,11 +2853,11 @@ function tryAct(id,p,b){
   const tk=b.dataset.tk,el=document.getElementById("ps-"+id);
   if(tk==="c"){const k=+b.dataset.v;
     if(k===q.a){T.ok=true;T.msg="✓ Oui !";LS.ans=true;}
-    else{T.bad[k]=1;T.n++;const h=HINT[(q.o[k]||"").toLowerCase()];
+    else{T.bad[k]=1;T.n++;const h=HINT[(q.o[k]||"").toLowerCase()]||HINT[(q.o[k]||"").toLowerCase().split(" ")[0]];
       if(q.o.length===2||T.n>=2){T.end=true;LS.ans=true;T.msg=`C'est « ${q.o[q.a]} ». Lis pourquoi.`;}
       else T.msg=h?`Pas « ${q.o[k]} ». ${h}`:"Pas tout à fait. Regarde encore.";}}
   if(tk==="o"){const k=+b.dataset.v;if(!T.pick.includes(k)&&k>=0&&k<q.o.length)T.pick.push(k);T.msg="";T.bad={};}
-  if(tk==="ou"){T.pick.splice(+b.dataset.v);T.msg="";T.bad={};}
+  if(tk==="ou"){T.pick.splice(+b.dataset.v,1);T.msg="";T.bad={};}
   if(tk==="ov"){const j=T.pick.findIndex((k,i)=>k!==i);
     if(j<0){T.ok=true;LS.ans=true;T.msg="✓ Juste : la raison d'abord, puis le calcul.";}
     else{T.n++;T.bad={["o"+j]:1};T.msg=`La ligne ${j+1} n'est pas à sa place.${j===0?" On commence par ce qu'on voit sur la figure.":" Qu'est-ce qui vient juste après ?"}`;

@@ -123,7 +123,10 @@ const ok=await p.evaluate(()=>{const A=window.__angles,m=A.ALL.supplementaires;m
   const q=document.querySelector('#ps-supplementaires .consigne').innerText,pick=k=>document.querySelector(`#ps-supplementaires [data-tk="o"][data-v="${k}"]`).click();
   const L=document.querySelectorAll('#ps-supplementaires [data-tk="o"]').length;if(L<3)return 'rédaction : '+L+' lignes';
   pick(1);pick(0);for(let k=2;k<L;k++)pick(k);document.querySelector('#ps-supplementaires [data-tk="ov"]').click();const o1=document.querySelector('#ps-supplementaires .try-msg').innerText;
-  document.querySelector('#ps-supplementaires [data-tk="ou"][data-v="0"]').click();for(let k=0;k<L;k++)pick(k);document.querySelector('#ps-supplementaires [data-tk="ov"]').click();
+  /* enlever une ligne rangée n'enlève qu'elle */
+  const before=document.querySelectorAll('#ps-supplementaires [data-tk="ou"]').length;document.querySelector('#ps-supplementaires [data-tk="ou"][data-v="1"]').click();
+  const after=document.querySelectorAll('#ps-supplementaires [data-tk="ou"]').length;if(after!==before-1)return 'enlever une ligne : '+before+' → '+after;
+  while(document.querySelector('#ps-supplementaires [data-tk="ou"]'))document.querySelector('#ps-supplementaires [data-tk="ou"]').click();for(let k=0;k<L;k++)pick(k);document.querySelector('#ps-supplementaires [data-tk="ov"]').click();
   const o2=document.querySelector('#ps-supplementaires .try-msg').innerText,shown=document.querySelectorAll('#ps-supplementaires .ord-ok li').length;
   return {m1,m2,g,m3,c,r,q,o1,o2,shown,L};});
 if(typeof ok==='string')issues.push('figure : '+ok);

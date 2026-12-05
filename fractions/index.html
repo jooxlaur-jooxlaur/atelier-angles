@@ -1464,7 +1464,7 @@ const thf=(x,y,P,col)=>{const w=P>=10000?17:P>=1000?13:P>=100?10:7;return `<text
 function tabVal(s){const st=tabSteps(s.n,s.d),c=st[s.i];if(!c||!c.q||!s.i)return null;const {D}=tabGeom(s.n,s.d);
   if(c.v.nc===0)return {v:D.q,k:"u"};if(c.v.nc>0)return {v:D.dig[c.v.nc-1],k:c.v.nc};if(c.sh==="Lire")return {v:s.n/s.d,k:"lire",t:fdec(s.n,s.d)};return null;}
 const tabKey=s=>`${s.n}/${s.d}/${s.i}`;
-const tabAsk=(s,m)=>tryOn&&!m.revealed&&!LS.mod&&!!tabVal(s)&&!(m.tok&&m.tok[tabKey(s)]);
+const tabAsk=(s,m)=>tryOn&&!m.revealed&&LS.mod!==m.id&&!!tabVal(s)&&!(m.tok&&m.tok[tabKey(s)]);
 const tableau=Mod("tableau",{
   init:{n:3,d:5,i:0,c:[]},
   fix:s=>{s.d=clamp(int(s.d,5),2,16);s.n=clamp(int(s.n,3),1,4*s.d);const U=Math.max(1,Math.ceil(s.n/s.d));
@@ -2252,12 +2252,15 @@ const METH=[
   ["une fraction à placer sur une droite","L'unité coupée en (bas) parts. Compte (haut) sauts depuis 0.","[5/2] : sauts de [1/2], 5 sauts → 2,5.","droite"],
   ["deux fractions à comparer","Même bas : compare les hauts. Sinon, recoupe pour avoir le même bas.","[3/4] = [6/8] > [5/8].","comparer"],
   ["« [3/4] de 20 »","Partage par le bas (÷), puis prends avec le haut (×).","20 ÷ 4 = 5, puis 3 × 5 = 15.","quantite"],
-  ["une addition de fractions","Même bas : ajoute les hauts, garde le bas. Sinon, recoupe d'abord.","[1/2] + [1/4] = [2/4] + [1/4] = [3/4].","ajouter"]
+  ["une addition de fractions","Même bas : ajoute les hauts, garde le bas. Sinon, recoupe d'abord.","[1/2] + [1/4] = [2/4] + [1/4] = [3/4].","ajouter"],
+  ["un nombre × une fraction","Multiplie le haut, garde le bas. Puis rassemble en unités si tu peux.","4 × [2/3] = [8/3] = 2 + [2/3].","fois"],
+  ["« 5 × ? = 3 »","Le nombre cherché, c'est 3 ÷ 5 : la fraction [3/5].","5 × [3/5] = [15/5] = 3.","fois"]
 ];
 const PROG=[
   ["Lire et écrire une fraction : numérateur, dénominateur, parts égales.","parts"],
   ["Une fraction plus grande que 1. Décomposer : [5/2] = 2 + [1/2].","entiers"],
   ["Le quotient : [6/2] = 6 ÷ 2 = 3. [8/8] = 1.","entiers"],
+  ["La fraction et la multiplication : 5 × [3/5] = 3. Le nombre qui, multiplié par 5, donne 3, c'est [3/5].","fois"],
   ["Égalité de fractions : multiplier ou diviser le haut et le bas par le même nombre.","egales"],
   ["Simplifier une fraction.","egales"],
   ["Dixièmes, centièmes, millièmes. Le tableau de numération.","carre"],
@@ -2279,7 +2282,7 @@ const LEX=[
   ["tableau","tableau","Tableau de numération","c | d | u , [1/10] | [1/100] : chaque chiffre à sa place. Les unités juste avant la virgule."],
   ["convert","convert","Écriture décimale","Le même nombre écrit avec une virgule : [1/2] = 0,5."],
   ["droite","droite","Droite graduée","Une droite avec des graduations régulières, pour placer des nombres."],
-  ["entiers","entiers","Quotient","Le résultat d'une division. [6/2] est le quotient de 6 par 2 : 3."]
+  ["entiers","entiers","Quotient","Le résultat d'une division. [6/2] est le quotient de 6 par 2 : 3. [3/5] est le quotient de 3 par 5 : 5 × [3/5] = 3."]
 ];
 
 /* ======================================================= FICHE MÉMO (2 pages A4) */
@@ -3286,7 +3289,7 @@ const SEC={
     ask:["<q>Ce sont des parts de même taille ?</q>","<q>1 quart + 2 quarts, ça fait combien de quarts ?</q>"]},
   fois:{t:"La fraction et la multiplication",lead:"5 × [3/5] : 5 fois 3 cinquièmes. Et 5 × ? = 3 : le nombre caché.",h:290,al:"Des tablettes qu'on multiplie, puis qu'on rassemble",
     ret:["5 × [3/5] = **5 fois** 3 cinquièmes = [15/5] = 3", "On multiplie le **haut** : le bas ne change pas", "[3/5] est **le nombre qui, multiplié par 5, donne 3**", "5 × ? = 3 → ? = [3/5] (c'est 3 ÷ 5)"],
-    tip:"Comme des pièces : 4 fois 2 tiers = 8 tiers = 2 + [2/3].",
+    tip:"Comme 4 fois 2 pommes = 8 pommes : 4 fois 2 tiers = 8 tiers = 2 + [2/3].",
     errs:["Multiplier aussi le bas : 5 × [3/5] = [15/25].","Ajouter au lieu de multiplier : 4 × [2/3] = [6/3].","Inverser le haut et le bas : 5 × ? = 3 → ? = [5/3]."],
     ask:["<q>5 fois 3 cinquièmes, ça fait combien de cinquièmes ?</q>","<q>Combien de cinquièmes pour faire une tablette ?</q>","<q>Quel nombre, multiplié par 5, donne 3 ?</q>"]}
 };
@@ -3623,15 +3626,15 @@ const GENPS={
     const st=[
       S_(G(false),`${E}, c'est **${n} fois** ${PF(a,b)}.${rv?" Dans les deux sens, c'est pareil.":""} On dessine ${PS_(n,"tablette")}, avec ${PF(a,b)} dans chacune.`),
       Q_(S_(G(false),`Avant de calculer, devine : ça fait moins, pile, ou plus qu'une tablette ?`,`${["Moins d'une tablette","Pile une tablette","Plus d'une tablette"][N<b?0:N===b?1:2]}. On le vérifie en comptant les parts.`,true),
-        {k:"c",o:["Moins d'une tablette","Pile une tablette","Plus d'une tablette"],a:N<b?0:N===b?1:2}),
+        {k:"c",o:["Moins d'une tablette","Pile une tablette","Plus d'une tablette"],a:N<b?0:N===b?1:2,why:[0,1,2].map(()=>`Une tablette = ${b} parts. Ici, il y a ${n} fois ${PS_(a,"part")}.`)}),
       Q_(S_(G(false),`Chaque part est 1 ${PN(b)}. Combien de parts coloriées en tout ?`,`${n} × ${a} = **${N}** : ${PNn(N,b)}.`,true),
         {k:"n",v:N,lab:"Parts coloriées",traps:[n+a!==N&&[n+a,`On ne les ajoute pas : ${n} fois ${PS_(a,"part")}, c'est ${n} × ${a}.`],n>1&&[a,`${a}, c'est dans une seule tablette. Il y en a ${n}.`]].filter(Boolean),hints:[`${PS_(n,"tablette")}, ${PS_(a,"part")} dans chacune.`]}),
       Q_(S_(G(false),`Les parts gardent leur taille : le bas reste ${b}. Alors ${E} = ?`,`${PF(N,b)} : ${PNn(N,b)}. On multiplie le haut, pas le bas.`,true),
         {k:"f",n:N,d:b,eq:1,lab:E,traps:n>1?[[N,n*b,"On ne multiplie pas le bas : les parts gardent leur taille."]]:[],hints:[`En haut : le nombre de parts coloriées. En bas : ${b}.`]})];
-    if(N>=b)st.push(Q_(S_(G(true),`On rassemble : ${b} ${PN(b,true)} = 1 tablette. Combien de tablettes pleines ?`,`**${q}** : ${N} = ${q} × ${b}${r?` + ${r}`:""}.`,true),
+    if(N>=b)st.push(Q_(S_(G(true),`On rassemble : ${b} ${PN(b,true)} = 1 tablette. Combien de tablettes pleines ?`,`**${q}** : ${N} = ${q} × ${b}${r?` + ${r}`:""}. ${N===b?"Pile une tablette":"Plus d'une tablette"} : compare avec ta devinette.`,true),
       {k:"n",v:q,lab:"Tablettes pleines",traps:N!==q?[[N,`${N}, ce sont les parts. Range-les par ${b}.`]]:[],hints:[`Combien de fois ${b} dans ${N} ?`]}));
     const simp=g>1&&r?` On peut simplifier : ${PF(N,b)} = ${PF(N/g,b/g)}.`:"";
-    st.push(S_(G(true),N<b?`Moins de ${b} parts : pas de tablette pleine. ${E} = **${PF(N,b)}**.${simp}`
+    st.push(S_(G(true),N<b?`Moins de ${b} parts : pas de tablette pleine. ${E} = **${PF(N,b)}**.${simp}${simp?"":" Compare avec ta devinette."}`
       :r?`Il reste ${PNn(r,b)}. Donc ${E} = ${PF(N,b)} = **${q} + ${PF(r,b)}**.${simp}`
       :`Donc ${E} = ${PF(N,b)} = **${q}**.${n===b?` ${PF(a,b)} est le nombre qui, multiplié par ${b}, donne ${a}.`:""}`));
     return {name:`Avec ton calcul : ${E}`,steps:st};}
