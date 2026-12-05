@@ -343,6 +343,7 @@ svg text{font-family:var(--font-ui)}
 .radius{stroke:var(--pencil);stroke-width:1.5;stroke-dasharray:5 4}
 .bisray{stroke:var(--bis);stroke-width:3;stroke-linecap:round}
 .bisray.ext{opacity:.55}
+.prolong{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:8 6;stroke-linecap:round}
 .guessray{stroke:var(--accent);stroke-width:3;stroke-dasharray:9 6;stroke-linecap:round}
 .tri{fill:var(--grid);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
 .base{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:7 5}
@@ -956,7 +957,7 @@ html.big body{line-height:1.6}
     <section class="mod" id="m-paralleles" hidden>
       <div class="mod-head">
         <h2>Parallèles et sécante</h2>
-        <p>Tourne la sécante (∆) avec ses ronds. Penche (d') pour casser le parallélisme. « Tourner la figure » la présente comme dans le livre.</p>
+        <p>Tourne la sécante (∆) avec ses ronds. Penche (d') pour casser le parallélisme. « Tourner la figure » la présente comme dans le livre. « Dans un triangle » : prolonge les côtés pour voir le Z.</p>
       </div>
       <div class="grid">
         <div class="work">
@@ -966,6 +967,7 @@ html.big body{line-height:1.6}
             <button class="btn" data-act="co" aria-pressed="false">Correspondants</button>
             <button class="btn" data-act="all" aria-pressed="false">Tout voir</button>
             <button class="btn" data-act="quiz" aria-pressed="false">Exercice : trouve la paire</button>
+            <button class="btn" data-act="tri" aria-pressed="false">Dans un triangle</button>
             <button class="btn" data-act="next">Paire suivante</button>
             <button class="btn" data-act="par">Remettre parallèles</button>
             <button class="btn" data-act="turn" aria-pressed="false">Tourner la figure</button>
@@ -984,6 +986,7 @@ html.big body{line-height:1.6}
               <li><b>Correspondants</b> : du même côté de la sécante, l'un entre les droites, l'autre non. Autrement dit : même place dans chaque carrefour. Ils dessinent un <b>F</b>.</li><li>N'importe quelle droite de la figure peut jouer le rôle de sécante : repère d'abord les 2 droites et la sécante.</li>
               <li><b>Si les droites sont parallèles</b>, ces angles sont égaux.</li>
               <li><b>Et dans l'autre sens</b> : s'ils sont égaux, les droites sont parallèles. S'ils ne sont pas égaux, elles ne le sont pas.</li>
+              <li><b>Dans un triangle</b>, les côtés sont des segments : ils s'arrêtent. <b>Prolonge-les</b> en droites pour voir le Z. Le F, lui, est souvent déjà visible.</li>
             </ul>
             <ul class="mine" id="mr-paralleles" hidden></ul>
             <div class="addwrap teacher" id="ar-paralleles"></div>
@@ -995,6 +998,7 @@ html.big body{line-height:1.6}
               <li><q>Penche (d') : les angles sont encore égaux ?</q></li>
               <li><q>Dans le 2e carrefour, quel angle est à la même place que celui-ci ?</q></li>
               <li><q>Je tourne la figure : où est le Z maintenant ?</q> Les droites peuvent être presque verticales.</li>
+              <li><q>Ce côté du triangle, c'est un segment ou une droite ? Et si on le prolonge ?</q></li>
             </ul>
             <ul class="mine" id="mq-paralleles" hidden></ul>
             <div class="addwrap" id="aq-paralleles"></div>
@@ -1625,7 +1629,7 @@ const bis={id:"bissectrice",O:{x:200,y:245},dX:20,dY:120,mode:null,fold:0,step:0
 const PAIRS={ai:[[[0,2],[1,0]],[[0,3],[1,1]]],co:[[[0,0],[1,0]],[[0,1],[1,1]],[[0,2],[1,2]],[[0,3],[1,3]]]};
 const QN=[["BEM","MEA","AEF","FEB"],["EFD","EFC","CFN","NFD"]];
 function quad(L,phi,q){const st=[L,phi,L+180,phi+180],sp=[phi-L,180-phi+L];return{start:st[q],span:sp[q%2],line:q%2===0?st[q]:st[(q+1)%4],sec:q%2===0?st[q+1]:st[q]};}
-const par={id:"paralleles",phi:62,psi:0,rot:0,mode:"ai",idx:0,redac:false,qk:"ai",qa:[0,2],qt:null,qshow:false};
+const par={id:"paralleles",phi:62,psi:0,rot:0,mode:"ai",idx:0,redac:false,qk:"ai",qa:[0,2],qt:null,qshow:false,tA:55,dd:-2,ext:0,meth:null,qv:false};
 (m=>{
   /* Géométrie calculée « à plat » (parallèles horizontales), puis toute la figure tourne de m.rot autour de S. */
   const S={x:200,y:160},P1={x:200,y:105},Q2={x:200,y:215},ROTS=[0,25,70,115,155];
@@ -1638,17 +1642,26 @@ const par={id:"paralleles",phi:62,psi:0,rot:0,mode:"ai",idx:0,redac:false,qk:"ai
   const relOf=([k1,q1],[k2,q2])=>{if(k1===k2&&q1===q2)return"same";if(k1===k2)return Math.abs(q1-q2)===2?"opp":"adj";if(q1===q2)return"co";const i1=interior(k1,q1),i2=interior(k2,q2);if(side(q1)!==side(q2))return i1&&i2?"ai":!i1&&!i2?"ae":"mixte";return i1?"memeIn":"memeOut";};
   const partner=([k,q],kind)=>kind==="co"?[1-k,q]:(k===0&&q===2?[1,0]:k===0&&q===3?[1,1]:k===1&&q===0?[0,2]:k===1&&q===1?[0,3]:null);
   const newQuiz=kind=>{m.qk=kind||(Math.random()<.5?"ai":"co");const pool=m.qk==="ai"?[[0,2],[0,3],[1,0],[1,1]]:[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3]];const cur=JSON.stringify(m.qa);const c=pool.filter(x=>JSON.stringify(x)!==cur);m.qa=c[Math.floor(Math.random()*c.length)];m.qt=null;m.qshow=false;};
-  m.getState=()=>({phi:m.phi,psi:m.psi,rot:m.rot,mode:m.mode,idx:m.idx,redac:m.redac,qk:m.qk,qa:m.qa.slice()});
+  /* Mode « Dans un triangle » (comme l'exercice du livre) : triangle TAN, R au milieu de [AT], I sur [TN].
+     (RI) penche de dd degrés par rapport à (AN) : dd = 0, parallèles. ext : côtés prolongés (0 à 1). meth : "z" ou "f". */
+  const TA0={x:78,y:226},TN0={x:322,y:226},TH=150,TROTS=[0,15,180,345];
+  const triG=()=>{const A=TA0,T={x:A.x+TH/Math.tan(m.tA*RAD),y:A.y-TH},R=lerpP(A,T,.58),I=inter(R,m.dd,T,dirOf(T,TN0));return{A,N:TN0,T,R,I,O:pol(A,80,180)};};
+  const triV=()=>({tan:m.tA,ari:180-m.tA+m.dd,rao:180-m.tA,tri:m.tA-m.dd});
+  const extTo=v=>{const from=m.ext;if(from===v){m.render();return;}const tok=m.extTok=(m.extTok||0)+1;m.busy=true;tween(650,e=>{if(tok===m.extTok){m.ext=lerp(from,v,e);m.render();}},()=>{if(tok!==m.extTok)return;m.ext=v;m.busy=false;m.render();});};
+  m.getState=()=>{const s={phi:m.phi,psi:m.psi,rot:m.rot,mode:m.mode,idx:m.idx,redac:m.redac,qk:m.qk,qa:m.qa.slice()};if(m.mode==="tri")Object.assign(s,{tA:m.tA,dd:m.dd,ext:m.ext>=.5?1:0,meth:m.meth,qv:m.qv});return s;};
   m.setState=s=>{
-    const r=num(s.rot,NaN),b=num(s.beta,0);m.rot=ROTS.includes(r)?r:(b===24?25:b===-18?155:0);
+    const r=num(s.rot,NaN),b=num(s.beta,0);m.rot=(s.mode==="tri"?TROTS:ROTS).includes(r)?r:s.mode==="tri"?0:(b===24?25:b===-18?155:0);
     m.psi=clamp(Math.round(num(s.psi,0)),-22,22);
     const {lo,hi}=lim();m.phi=clamp(Math.round(num(s.phi,62)),lo,hi);
-    m.mode=["ai","co","all","quiz"].includes(s.mode)?s.mode:"ai";m.idx=m.mode==="ai"||m.mode==="co"?clamp(Math.round(num(s.idx,0)),0,PAIRS[m.mode].length-1):0;m.redac=!!s.redac;
+    m.mode=["ai","co","all","quiz","tri"].includes(s.mode)?s.mode:"ai";m.tA=clamp(Math.round(num(s.tA,55)),40,72);m.dd=clamp(Math.round(num(s.dd,-2)),-12,12);m.extTok=(m.extTok||0)+1;m.busy=false;m.ext=s.ext?1:0;m.meth=s.meth==="z"||s.meth==="f"?s.meth:null;m.qv=!!s.qv;m.idx=m.mode==="ai"||m.mode==="co"?clamp(Math.round(num(s.idx,0)),0,PAIRS[m.mode].length-1):0;m.redac=!!s.redac;
     m.qk=s.qk==="co"?"co":"ai";
     const qa=Array.isArray(s.qa)&&s.qa.length===2?[clamp(Math.round(num(s.qa[0],0)),0,1),clamp(Math.round(num(s.qa[1],2)),0,3)]:null;
     m.qa=qa&&partner(qa,m.qk)?qa:(m.qk==="ai"?[0,2]:[0,0]);m.qt=null;m.qshow=false;
   };
   m.handles=()=>{
+    if(m.mode==="tri"){if(m.busy)return[];const G=triG(),ti=rotP(G.I),tt=rotP(G.T);return[
+      {id:"I",x:ti.x,y:ti.y,move:q=>{const p=unrot(q);if(p.x<G.R.x+20)return;let a=Math.round(sd(dirOf(G.R,p),0));if(Math.abs(a)<=1)a=0;m.dd=clamp(a,-12,12);m.revealed=false;}},
+      {id:"T",x:tt.x,y:tt.y,move:q=>{const p=unrot(q);if(p.y>TA0.y-40)return;m.tA=clamp(Math.round(dirOf(TA0,p)),40,72);m.revealed=false;}}];}
     const s1=rotP(pol(S,128,m.phi)),s2=rotP(pol(S,128,m.phi+180)),t=rotP(pol(Q2,118,m.psi));
     return[
       {id:"S1",x:s1.x,y:s1.y,move:q=>{setPhi(dirOf(S,unrot(q)));m.qt=null;}},
@@ -1657,7 +1670,25 @@ const par={id:"paralleles",phi:62,psi:0,rot:0,mode:"ai",idx:0,redac:false,qk:"ai
     ];
   };
   const geo=()=>{const I1=inter(S,m.phi,P1,0),I2=inter(S,m.phi,Q2,m.psi);return[{I:I1,L:0},{I:I2,L:m.psi}];};
+  const drawTri=()=>{
+    const G=triG(),V=triV(),{A,T,R,I,O}=G,Nn=G.N,e=m.ext,k=m.meth,dd=m.dd,hideCalc=hid(m)&&!m.qv;
+    let g="",t="";const lab=(p,txt,c)=>{t+=D.text(inView(rotP(p)),txt,c);};
+    const P=p=>R2(p.x)+" "+R2(p.y);
+    if(k==="z"&&e>=1){const p1=pol(A,72,180),p2=pol(R,78,dd);g+=`<path class="shape" d="M${P(p1)}L${P(A)}L${P(R)}L${P(p2)}"/>`;}
+    if(k==="f"){const top=pol(R,42,m.tA),a1=pol(A,92,0),a2=pol(R,80,dd);g+=`<path class="shape" d="M${P(A)}L${P(top)}M${P(A)}L${P(a1)}M${P(R)}L${P(a2)}"/>`;}
+    g+=`<polygon class="tri" points="${[T,A,Nn].map(p=>R2(p.x)+","+R2(p.y)).join(" ")}"/>`;
+    const W=(o,st,sp,c,v)=>{g+=D.wedge(o,30,st,sp,"w "+c)+D.arc(o,30,st,sp,"arc "+c);lab(pol(o,sp<45?60:46,st+sp/2),v,"lbl "+c);};
+    W(A,0,V.tan,"k-a",fmt(V.tan));W(R,m.tA+180,V.ari,"k-b",fmt(V.ari));
+    if(k==="z"&&e>=1)W(A,m.tA,V.rao,"k-c",hideCalc?"?":fmt(V.rao));
+    if(k==="f")W(R,dd,V.tri,"k-c",hideCalc?"?":fmt(V.tri));
+    if(e>0)g+=D.line(A,pol(A,100*e,180),"prolong")+D.line(Nn,pol(Nn,48*e,0),"prolong")+D.line(A,pol(A,58*e,m.tA+180),"prolong")+D.line(T,pol(T,42*e,m.tA),"prolong")+D.line(R,pol(R,90*e,dd+180),"prolong")+D.line(I,pol(I,60*e,dd),"prolong");
+    g+=D.line(R,I)+[A,T,Nn,R,I].map(p=>D.dot(p)).join("");
+    if(e>=.6){g+=D.dot(O);lab({x:O.x,y:O.y+17},"O","pt");}
+    lab(pol(T,17,90),"T","pt");lab(pol(A,20,300),"A","pt");lab(pol(Nn,18,270),"N","pt");lab(pol(R,19,(m.tA+180+dd)/2),"R","pt");lab(pol(I,18,60),"I","pt");
+    return `<g transform="rotate(${-m.rot} ${S.x} ${S.y})">${g}</g>`+t;
+  };
   m.draw=()=>{
+    if(m.mode==="tri")return drawTri();
     const X=geo(),phi=m.phi,hide=hid(m),I1=X[0].I,I2=X[1].I,b2=m.psi;
     let g="",t="";
     const Q=(k,q)=>quad(X[k].L,phi,q);
@@ -1700,7 +1731,40 @@ const par={id:"paralleles",phi:62,psi:0,rot:0,mode:"ai",idx:0,redac:false,qk:"ai
     return `<g transform="rotate(${-m.rot} ${S.x} ${S.y})">${g}</g>`+t;
   };
   const NAMES={ai:"alternes-internes",co:"correspondants"};
+  const panelTri=()=>{
+    const V=triV(),hide=hid(m),hideCalc=hide&&!m.qv,par0=m.dd===0,k=m.meth,e=m.ext>=1,H=hat;
+    const btns=`<div class="row"><button class="btn${m.ext>=1?"":" primary"}" data-text>${m.ext>=1?"Revenir au triangle":"Prolonger les côtés"}</button><button class="btn" data-tz aria-pressed="${k==="z"}">Chercher le Z</button><button class="btn" data-tf aria-pressed="${k==="f"}">Chercher le F</button><button class="btn" data-tnew>Autre triangle</button></div>`;
+    let h=`<p><b>(RI) et (AN) sont-elles parallèles ?</b></p><div class="eq"><span>${H("TAN")}</span><span class="chip k-a">${fmt(V.tan)}</span><span>${H("ARI")}</span><span class="chip k-b">${fmt(V.ari)}</span></div>`;
+    if(!k){
+      h+=`<p>Ces deux angles sont du <b>même côté</b> de la sécante (AT) : ni Z, ni F.</p>`;
+      h+=e?`<p>Les côtés sont prolongés (pointillés) : ce sont maintenant des <b>droites</b>. O est sur (AN), de l'autre côté de A.</p>`:`<p class="small">Les côtés du triangle sont des <b>segments</b> : ils s'arrêtent. Pour voir un Z, il faut les <b>prolonger</b> en droites.</p>`;
+      return h+btns;
+    }
+    let a,b,va,vb,kind,cal;
+    if(k==="z"){
+      if(!e)return h+`<p>On prolonge d'abord les côtés…</p>`+btns;
+      h+=`<p>O, A et N sont alignés : ${H("RAO")} et ${H("TAN")} sont <b>supplémentaires</b> (180° à eux deux). ${H("TAN")} = ${H("RAN")}, car R est sur le côté [AT].</p>`;
+      a="RAO";va=V.rao;b="ARI";vb=V.ari;kind="alternes-internes";cal=`180° − ${fmt(V.tan)}`;
+    }else{
+      h+=`<p>T, R et A sont alignés : ${H("TRI")} et ${H("ARI")} sont <b>supplémentaires</b> (180° à eux deux).</p>`;
+      a="TRI";va=V.tri;b="TAN";vb=V.tan;kind="correspondants";cal=`180° − ${fmt(V.ari)}`;
+    }
+    h+=`<div class="eq"><span>${H(a)}</span><span>=</span><span class="nw">${cal} =</span><span class="chip k-c">${hideCalc?"?":fmt(va)}</span></div>`;
+    if(hideCalc)return h+revealBtn(m)+btns;
+    h+=`<p>${H(a)} et ${H(b)} dessinent un <b>${k==="z"?"Z":"F"}</b> : ils sont <b>${kind}</b>.${k==="f"?" Pas besoin de prolonger !":""}</p>`;
+    h+=`<div class="eq"><span>${H(a)}</span><span class="chip k-c">${fmt(va)}</span><span>${hide?"?":par0?"=":"≠"}</span><span>${H(b)}</span><span class="chip ${k==="z"?"k-b":"k-a"}">${fmt(vb)}</span></div>`;
+    if(hide)return h+`<p class="muted">Égaux ou pas ? Décide, puis révèle.</p>`+revealBtn(m)+btns;
+    h+=par0?`<div class="verdict ok">Égaux : (RI) et (AN) sont parallèles.</div>`:`<div class="verdict bad">Pas égaux : (RI) et (AN) ne sont pas parallèles.</div>`;
+    if(m.redac){
+      h+=k==="z"?redac(`Calculer ${H("RAO")}`,`O, A et N sont alignés et ${H("RAN")} = ${H("TAN")} = ${fmt(V.tan)}.`,`deux angles adjacents qui forment un angle plat sont supplémentaires.`,`${H("RAO")} = <span class="nw">180° − ${fmt(V.tan)} = ${fmt(V.rao)}</span>.`)
+        :redac(`Calculer ${H("TRI")}`,`T, R et A sont alignés et ${H("ARI")} = ${fmt(V.ari)}.`,`deux angles adjacents qui forment un angle plat sont supplémentaires.`,`${H("TRI")} = <span class="nw">180° − ${fmt(V.ari)} = ${fmt(V.tri)}</span>.`);
+      h+=par0?redac("Conclure",`${H(a)} et ${H(b)} sont ${kind} et ont la même mesure (${fmt(va)}).`,`si deux angles ${kind} ont la même mesure, alors les droites coupées par la sécante sont parallèles.`,`(RI) // (AN).`)
+        :redac("Conclure",`${H(a)} = ${fmt(va)} et ${H(b)} = ${fmt(vb)} : ces angles ${kind} n'ont pas la même mesure.`,`si (RI) et (AN) étaient parallèles, ces angles auraient la même mesure.`,`(RI) et (AN) ne sont pas parallèles.`);
+    }
+    return h+btns;
+  };
   m.panel=()=>{
+    if(m.mode==="tri")return panelTri();
     const X=geo(),phi=m.phi,parallel=m.psi===0,hide=hid(m),rel=phi;
     if(m.mode==="quiz"){
       const nm=kq=>hat(QN[kq[0]][kq[1]]),ans=partner(m.qa,m.qk),kind=NAMES[m.qk];
@@ -1736,11 +1800,14 @@ const par={id:"paralleles",phi:62,psi:0,rot:0,mode:"ai",idx:0,redac:false,qk:"ai
     return h;
   };
   m.act=a=>{
+    if((a==="ai"||a==="co"||a==="all"||a==="quiz")&&!ROTS.includes(m.rot))m.rot=0;
     if(a==="ai"||a==="co"||a==="all"){m.mode=a;m.idx=0;m.revealed=false;}
     if(a==="quiz"){m.mode="quiz";m.revealed=false;newQuiz(m.qk);}
+    if(a==="tri"){m.mode="tri";m.revealed=false;m.qv=false;if(!TROTS.includes(m.rot))m.rot=0;}
+    if(a==="par"&&m.mode==="tri"){const from=m.dd;tween(500,e=>{m.dd=Math.round(lerp(from,0,e));m.render();});return;}
     if(a==="next"&&(m.mode==="ai"||m.mode==="co")){m.idx=(m.idx+1)%PAIRS[m.mode].length;m.revealed=false;}
     if(a==="redac")m.redac=!m.redac;
-    if(a==="turn")m.rot=ROTS[(ROTS.indexOf(m.rot)+1)%ROTS.length];
+    if(a==="turn"){const L=m.mode==="tri"?TROTS:ROTS;m.rot=L[(L.indexOf(m.rot)+1)%L.length];}
     if(a==="par"){const from=m.psi;tween(500,e=>{m.psi=Math.round(lerp(from,0,e));m.render();});}
     m.render();
   };
@@ -1748,6 +1815,11 @@ const par={id:"paralleles",phi:62,psi:0,rot:0,mode:"ai",idx:0,redac:false,qk:"ai
     if(b.hasAttribute("data-qnew"))newQuiz(m.qk);
     if(b.hasAttribute("data-qkind"))newQuiz(m.qk==="ai"?"co":"ai");
     if(b.hasAttribute("data-qans"))m.qshow=!m.qshow;
+    if(m.busy)return;
+    if(b.hasAttribute("data-text")){const v=m.ext>=1?0:1;if(!v&&m.meth==="z")m.meth=null;m.revealed=false;extTo(v);return;}
+    if(b.hasAttribute("data-tz")){m.meth="z";m.revealed=false;extTo(1);return;}
+    if(b.hasAttribute("data-tf")){m.meth="f";m.revealed=false;}
+    if(b.hasAttribute("data-tnew")){m.tA=ri(42,68);m.dd=pk([0,0,-4,-3,-2,2,3,4]);m.meth=null;m.ext=0;m.revealed=false;m.qv=false;}
     m.render();
   };
   /* En mode exercice : toucher un angle de la figure */
@@ -1764,7 +1836,7 @@ const par={id:"paralleles",phi:62,psi:0,rot:0,mode:"ai",idx:0,redac:false,qk:"ai
       m.touched=true;m.render();
     });
   };
-  m.sync=()=>{tb(m,"ai",m.mode==="ai");tb(m,"co",m.mode==="co");tb(m,"all",m.mode==="all");tb(m,"quiz",m.mode==="quiz");tb(m,"redac",m.redac);tb(m,"turn",m.rot!==0);m.tl.querySelector('[data-act="redac"]').disabled=!(m.mode==="ai"||m.mode==="co");m.tl.querySelector('[data-act="next"]').disabled=!(m.mode==="ai"||m.mode==="co");m.tl.querySelector('[data-act="par"]').disabled=m.psi===0;};
+  m.sync=()=>{tb(m,"tri",m.mode==="tri");tb(m,"ai",m.mode==="ai");tb(m,"co",m.mode==="co");tb(m,"all",m.mode==="all");tb(m,"quiz",m.mode==="quiz");tb(m,"redac",m.redac);tb(m,"turn",m.rot!==0);m.tl.querySelector('[data-act="redac"]').disabled=!(m.mode==="ai"||m.mode==="co"||(m.mode==="tri"&&m.meth));m.tl.querySelector('[data-act="next"]').disabled=!(m.mode==="ai"||m.mode==="co");m.tl.querySelector('[data-act="par"]').disabled=m.mode==="tri"?m.dd===0:m.psi===0;};
 })(par);
 
 /* ======================================================= 8. TRIANGLE */
@@ -2284,6 +2356,19 @@ BUILTIN.paralleles.push({id:"b-par2",name:"Exercices : trouver les paires",steps
   S_({mode:"ai",idx:1,rot:70,redac:true},"Les droites sont parallèles : les angles alternes-internes ont la même mesure. Voici comment le rédiger.")
 ]});
 BUILTIN.paralleles[0].steps.push(S_({mode:"all"},"Exercice : un seul angle est donné. Trouve les 7 autres, puis révèle.","Il n'y a que 2 mesures : 62° et 118°. Opposés par le sommet : égaux. Deux voisins : 180°. Et les deux carrefours sont identiques.",true));
+BUILTIN.paralleles.push({id:"b-par3",name:"Dans un triangle : prolonger pour voir le Z",steps:[
+  S_({mode:"tri",rot:15,tA:55,dd:-2},"Exercice du livre. TAN est un triangle, R est sur [AT] et I sur [TN]. Les droites (RI) et (AN) sont-elles parallèles ?"),
+  S_({mode:"tri",rot:15,tA:55,dd:-2},"On connaît ^TAN^ = 55° et ^ARI^ = 123°. Ils sont du même côté de (AT) : ce n'est pas un Z. Il manque un angle."),
+  S_({mode:"tri",rot:15,tA:55,dd:-2},"D'abord, on repère. Les **deux droites** à comparer : (RI) et (AN). La **sécante**, qui coupe les deux : (AT)."),
+  S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1},"Le piège : les côtés sont des **segments**. Un segment s'arrête, comme un bout de ficelle. On les **prolonge** : ils deviennent des droites, sans fin."),
+  S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"z"},"On place O sur (AN), de l'autre côté de A. ^RAO^ et ^TAN^ sont collés sur cette droite. Combien mesure ^RAO^ ?","180 − 55 = 125°. Ils sont **supplémentaires** : à eux deux, 180°.",true),
+  S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"z"},"Regarde le **Z** : ^RAO^ et ^ARI^ sont **alternes-internes**. Entre les deux droites, un de chaque côté de la sécante."),
+  S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"z",qv:true},"Compare : ^RAO^ = 125° et ^ARI^ = 123°. Les droites (RI) et (AN) sont-elles parallèles ?","Non. 125° et 123°, ce n'est pas pareil. Alternes-internes pas égaux : (RI) et (AN) ne sont pas parallèles.",true),
+  S_({mode:"tri",rot:15,tA:55,dd:-2,meth:"f"},"Autre chemin, **sans prolonger** : cherche le **F**. ^TRI^ et ^TAN^ sont **correspondants** : même place à chaque carrefour."),
+  S_({mode:"tri",rot:15,tA:55,dd:-2,meth:"f"},"T, R et A sont alignés. Combien mesure ^TRI^ ?","180 − 123 = 57°. Or ^TAN^ = 55°. Pas égaux : pas parallèles. Même réponse !",true),
+  S_({mode:"tri",rot:15,tA:55,dd:0,ext:1,meth:"z"},"Et si ^ARI^ mesurait 125° ? Le Z aurait deux angles égaux. Alors (RI) et (AN) seraient parallèles. Penche (RI) avec le rond I."),
+  S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"z",redac:true},"Pour rédiger : d'abord le calcul de ^RAO^, puis la conclusion. Chaque fois : On sait que, Or, Donc.")
+]});
 BUILTIN.triangle.push({id:"b-tri3",name:"Construire un triangle (2 côtés, 1 angle)",steps:[
   S_({V:TRI.k,build:1,bkind:"sas"},"On veut un triangle ABC avec AB = 6 cm, AC = 5,5 cm et ^A^ = 50°. Trace d'abord [AB]."),
   S_({V:TRI.k,build:2,bkind:"sas"},"En A, construis un angle de 50° avec le rapporteur."),
@@ -2557,6 +2642,7 @@ const METH=[
   ["Plusieurs angles collés au même sommet","On additionne : ^AOD^ = ^AOB^ + ^BOC^ + ^COD^.","35° + 90° + 55° = 180°.","somme"],
   ["« Les points sont-ils alignés ? »","Additionne les angles collés. 180° pile : alignés. 179° : NON, même si ça en a l'air.","51° + 128° = 179° : pas alignés.","somme"],
   ["Deux droites et une sécante","1. Repère les deux droites et la sécante (celle qui coupe les deux). 2. Cherche le Z (alternes-internes) ou le F (correspondants), même penchés ou couchés. 3. Parallèles → angles égaux. Angles égaux → parallèles.","(d) // (d') et un angle de 62° : son alterne-interne fait 62°.","paralleles"],
+  ["Des parallèles dans un triangle","Les côtés sont des segments : prolonge-les en droites. Calcule le voisin (180 − …), puis compare les angles du Z. Ou cherche le F, souvent déjà là.","^TAN^ = 55° : ^RAO^ = 125°, à comparer avec ^ARI^.","paralleles"],
   ["Un triangle","Les 3 angles font 180°. Le 3e = 180 − les deux autres.","50° et 60° : le 3e fait 70°.","triangle"],
   ["« Justifier »","Toujours 3 étapes : On sait que (les données). Or (la règle du cours). Donc (la réponse).","dans chaque notion, le bouton « Rédiger » montre un modèle avec les vraies mesures.","prep"]
 ];
@@ -2582,7 +2668,7 @@ const MEMO=[
     {k:"tri",t:"Angles d'un triangle",l:["^A^ + ^B^ + ^C^ = <b>180°</b>.","3e angle = 180 − les deux autres.","Rectangle : les 2 autres sont complémentaires."]},
     {k:"iso",t:"Triangles particuliers",l:["Isocèle : 2 angles égaux à la base. Équilatéral : 3 × 60°.","Construire : 1 côté et 2 angles (somme < 180°), ou 2 côtés et l'angle entre eux."]},
     {k:"redac",t:"Rédiger une justification",w:"wide",l:["<b>On sait que</b> … (les données de l'énoncé). <b>Or</b> … (la règle du cours). <b>Donc</b> … (la réponse).","Exemple : <b>On sait que</b> A, O, B sont alignés, donc ^AOB^ = 180°, et que ^AOC^ = 48°. <b>Or</b> ^AOC^ + ^COB^ = ^AOB^ (angles adjacents). <b>Donc</b> ^COB^ = <span class=\"nw\">180° − 48° = 132°</span>."]},
-    {k:"exo",t:"Face à un exercice",w:"wide",l:["1. Je repère : des points alignés ? un angle droit codé ? deux droites qui se coupent ? une bissectrice ? des parallèles ?","2. J'écris la règle du cours qui va avec. 3. Je calcule. 4. Je rédige avec On sait que / Or / Donc."]}
+    {k:"exo",t:"Face à un exercice",w:"wide",l:["1. Je repère : des points alignés ? un angle droit codé ? deux droites qui se coupent ? une bissectrice ? des parallèles (dans un triangle : je prolonge les côtés) ?","2. J'écris la règle du cours qui va avec. 3. Je calcule. 4. Je rédige avec On sait que / Or / Donc."]}
   ]}
 ];
 function memoFig(k){
@@ -2701,7 +2787,7 @@ const COMPS=[
   {id:"bissectrice",name:"Calculer avec une bissectrice",tab:"bissectrice",lesson:"b-bis1",tip:"Erreur fréquente : multiplier au lieu de diviser, ou l'inverse. Demande : « on cherche la moitié, ou l'angle entier ? »"},
   {id:"paires",name:"Reconnaître alternes-internes et correspondants",tab:"paralleles",lesson:"b-par2",tip:"Fais d'abord repérer les 2 droites et la sécante. Puis : un Z = alternes-internes, un F = correspondants. Tourner la feuille aide."},
   {id:"parcalc",name:"Calculer un angle avec des parallèles",tab:"paralleles",lesson:"b-par1",tip:"Fais dire la raison avant le calcul : « les droites sont parallèles et les angles sont en Z (ou en F), donc égaux ». Sinon, deux voisins font 180°."},
-  {id:"parprouv",name:"Prouver que deux droites sont (ou non) parallèles",tab:"paralleles",lesson:"b-par1",tip:"On ne prouve jamais avec les yeux : seules les mesures comptent. Égaux : parallèles. Pas égaux : pas parallèles."},
+  {id:"parprouv",name:"Prouver que deux droites sont (ou non) parallèles",tab:"paralleles",lesson:"b-par1",tip:"On ne prouve jamais avec les yeux : seules les mesures comptent. Égaux : parallèles. Pas égaux : pas parallèles. Dans un triangle : fais prolonger les côtés pour voir le Z (onglet Parallèles, « Dans un triangle »). Souvent il faut d'abord le voisin : 180 − …"},
   {id:"triangle",name:"Angles d'un triangle",tab:"triangle",lesson:"b-tri1",tip:"Fais écrire 180 − … − … avant de calculer. Isocèle : les 2 angles à la base sont égaux. Rectangle : un angle de 90° à ne pas oublier."},
   {id:"constrtri",name:"Construire un triangle",tab:"triangle",lesson:"b-tri2",paper:true,tip:"Vérifie l'ordre : le côté d'abord, puis les angles (ou le 2e côté). Mesure ensuite ce que l'appli indique : c'est réussi si c'est proche."},
   {id:"rediger",name:"Rédiger une justification",tab:"lexique",lesson:null,tip:"Fais dire les 3 étapes à voix haute : On sait que (ce qu'on voit), Or (la règle du cours), Donc (le résultat). Les règles sont dans « À retenir »."},
@@ -3014,7 +3100,39 @@ const GENS={
       hints:["Les petits traits sont un codage, comme le petit carré.","Mêmes petits traits = même mesure."],sol:"Des petits traits pareils veulent dire : même mesure. Ici, les deux angles sont égaux."};
   },
   probleme:()=>{
-    const v=pk(["secantes","triangle","aligne"]);
+    const v=pk(["secantes","triangle","aligne","partri","parvoisin"]);
+    if(v==="partri"){
+      /* Comme l'exercice du livre : triangle, segment [RI], (AN) prolongée jusqu'à O */
+      const [T,A,N,R,I,O]=lets(6),tA=ri(44,66),par=Math.random()<.5,dd=par?0:pk([-4,-3,-2,2,3,4]),ari=180-tA+dd,rao=180-tA;
+      const PA={x:118,y:205},PN={x:352,y:205},PT={x:PA.x+150/Math.tan(tA*RAD),y:55},PR=lerpP(PA,PT,.58),PI=inter(PR,dd,PT,dirOf(PT,PN)),PO=pol(PA,84,180);
+      let s=`<polygon class="tri" points="${[PT,PA,PN].map(p=>R2(p.x)+","+R2(p.y)).join(" ")}"/>`+D.line(PA,pol(PA,100,180),"prolong")+D.line(PA,pol(PA,40,tA+180),"prolong");
+      s+=D.wedge(PA,26,0,tA,"w k-a")+D.arc(PA,26,0,tA,"arc k-a")+valLbl(pol(PA,46,tA/2),tA+"°","k-a");
+      s+=D.wedge(PR,26,tA+180,ari,"w k-b")+D.arc(PR,26,tA+180,ari,"arc k-b")+valLbl(pol(PR,46,tA+180+ari/2),ari+"°","k-b");
+      s+=D.line(PR,PI)+[PT,PA,PN,PR,PI,PO].map(p=>D.dot(p)).join("");
+      s+=ptl(pol(PT,16,90),T)+ptl(pol(PA,20,300),A)+ptl(pol(PN,18,270),N)+ptl(pol(PR,18,(tA+180+dd)/2),R)+ptl(pol(PI,17,60),I)+ptl({x:PO.x,y:PO.y+17},O);
+      const nTAN=hat(T+A+N),nARI=hat(A+R+I),nRAO=hat(R+A+O),L1=`(${R}${I})`,L2=`(${A}${N})`;
+      return{type:"multi",fig:exfig(s),intro:`${T}${A}${N} est un triangle. ${R} est sur [${A}${T}] et ${I} sur [${T}${N}]. On a prolongé ${L2} jusqu'au point ${O}. ${nTAN} = ${tA}° et ${nARI} = ${ari}°.`,parts:[
+        {type:"num",q:`a) Calcule ${nRAO}.`,ans:rao,traps:[TR(tA,`C'est ${nTAN}. ${nRAO} est son voisin : ${O}, ${A}, ${N} sont alignés, donc 180° à eux deux.`),TR(ari,`C'est ${nARI}, l'angle en ${R}. On cherche l'angle en ${A}, entre [${A}${R}) et [${A}${O}).`)],
+          hints:[`${O}, ${A} et ${N} sont alignés : ${nRAO} + ${nTAN} = 180°.`,`Calcule 180 − ${tA}.`],calc:["sub",180,tA],sol:`${O}, ${A}, ${N} sont alignés, donc ${nRAO} et ${nTAN} sont supplémentaires : ${nRAO} = 180° − ${tA}° = ${rao}°.`,done:`${nRAO} = ${rao}°`},
+        {type:"choice",q:`b) Les droites ${L1} et ${L2} sont-elles parallèles ?`,choices:[`Oui : ${nRAO} et ${nARI} sont alternes-internes et égaux.`,`Non : ${nRAO} et ${nARI} sont alternes-internes, mais pas égaux.`,"On ne peut pas savoir sans mesurer le dessin."],ans:par?0:1,
+          wrong:[par?"":`Compare bien : ${rao}° et ${ari}°, ce n'est pas pareil.`,par?`Compare bien : ${rao}° et ${ari}°, c'est pareil.`:"","On ne se fie jamais au dessin : les mesures suffisent pour conclure."],
+          hints:[`Cherche le Z : ${nRAO} et ${nARI} sont alternes-internes (sécante (${A}${T})).`,`Compare ${rao}° et ${ari}°. Égaux : parallèles. Pas égaux : pas parallèles.`],
+          sol:par?`<b>On sait que</b> ${nRAO} et ${nARI} sont alternes-internes et mesurent tous les deux ${rao}°. <b>Or</b> si deux angles alternes-internes ont la même mesure, alors les droites sont parallèles. <b>Donc</b> ${L1} // ${L2}.`:`<b>On sait que</b> ${nRAO} = ${rao}° et ${nARI} = ${ari}° : ces angles alternes-internes n'ont pas la même mesure. <b>Or</b> si ${L1} et ${L2} étaient parallèles, ils auraient la même mesure. <b>Donc</b> ${L1} et ${L2} ne sont pas parallèles.`}
+      ]};
+    }
+    if(v==="parvoisin"){
+      /* Le voisin d'abord (180 − …), puis le Z */
+      const par=Math.random()<.5,psi=par?0:pk([-5,-4,-3,3,4,5]),rot=pk([0,25,70,115,155]);let phi=ri(50,130);if(Math.abs(phi-90)<8)phi=pk([70,110]);
+      const a1=pk([[0,2],[0,3]]),a2=a1[1]===2?[1,0]:[1,1],nb=[1,pk([(a2[1]+1)%4,(a2[1]+3)%4])];
+      const v1=quad(0,phi,a1[1]).span,vn=quad(psi,phi,nb[1]).span,v2=180-vn;
+      return{type:"multi",fig:figPar(phi,psi,rot,[[...a1,"k-a",v1+"°"],[...nb,"k-b",vn+"°"],[...a2,"k-c"]]),intro:`Les droites (d) et (d') sont coupées par la sécante (∆). ${qnm(a1)} = ${v1}° et ${qnm(nb)} = ${vn}°.`,parts:[
+        {type:"num",q:`a) Calcule ${qnm(a2)} (en rose).`,ans:v2,traps:[TR(vn,`C'est l'angle donné. ${qnm(a2)} est son voisin, collé sur une droite : 180° à eux deux.`)],hints:[`${qnm(a2)} et ${qnm(nb)} sont collés sur une droite : ils sont supplémentaires.`,`Calcule 180 − ${vn}.`],calc:["sub",180,vn],sol:`${qnm(a2)} et ${qnm(nb)} sont supplémentaires : ${qnm(a2)} = 180° − ${vn}° = ${v2}°.`,done:`${qnm(a2)} = ${v2}°`},
+        {type:"choice",q:`b) Les droites (d) et (d') sont-elles parallèles ?`,choices:[`Oui : ${qnm(a1)} et ${qnm(a2)} sont alternes-internes et égaux.`,`Non : ${qnm(a1)} et ${qnm(a2)} sont alternes-internes, mais pas égaux.`,"On ne peut pas savoir sans mesurer le dessin."],ans:par?0:1,
+          wrong:[par?"":`Compare bien : ${v1}° et ${v2}°, ce n'est pas pareil.`,par?`Compare bien : ${v1}° et ${v2}°, c'est pareil.`:"","On ne se fie jamais au dessin : les mesures suffisent pour conclure."],
+          hints:[`Cherche le Z : ${qnm(a1)} et ${qnm(a2)} sont alternes-internes.`,`Compare ${v1}° et ${v2}°.`],
+          sol:par?`<b>On sait que</b> ${qnm(a1)} et ${qnm(a2)} sont alternes-internes et mesurent tous les deux ${v1}°. <b>Or</b> si deux angles alternes-internes ont la même mesure, alors les droites sont parallèles. <b>Donc</b> (d) // (d').`:`<b>On sait que</b> ${qnm(a1)} = ${v1}° et ${qnm(a2)} = ${v2}° : ces angles alternes-internes n'ont pas la même mesure. <b>Or</b> si (d) et (d') étaient parallèles, ils auraient la même mesure. <b>Donc</b> (d) et (d') ne sont pas parallèles.`}
+      ]};
+    }
     if(v==="secantes"){
       const [A,B,C,Dd,E,o]=lets(6);let x=2*ri(22,68);if(x===90)x=pk([84,96]);
       const h=x/2,d0=ri(-8,8),O={x:200,y:135},dA=d0+180,dB=d0,dC=d0+180-x,dD=d0-x,dE=d0-h;

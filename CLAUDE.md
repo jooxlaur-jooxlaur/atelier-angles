@@ -19,7 +19,8 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 - Notation du cours : (d), (d'), (∆) ; la bissectrice est une droite.
 - Aucune donnée d'élève ne quitte l'appareil (prénom ou initiales seulement, en local).
 - Nommer un angle : un point posé sur le même côté donne le même angle (^CBA^ = ^CBH^). « Lire un angle » liste tous les noms (`allNames` / `otherNames`) ; `GENS.nommer` a la variante « Quel autre nom lui va aussi ? » (pièges : point de l'autre côté du sommet, angle nul ou plat, sommet pas au milieu).
-- Mesurer : estimer d'abord (repères 45°, 90°, 135°, 180°) ; `GENS.mesurer` a la variante « à vue d'œil » (choix). Le PDF de la fiche mémo doit rester à 2 pages (vérifier avec `pdfinfo fiche-memo-angles.pdf`).
+- Mesurer : estimer d'abord (repères 45°, 90°, 135°, 180°) ; `GENS.mesurer` a la variante « à vue d'œil » (choix).
+- Parallèles cachées dans un triangle (exercice 52 p. 207) : mode `tri` de l'onglet Parallèles (bouton « Dans un triangle »). Triangle TAN, R sur [AT], I sur [TN] ; `tA` = ^TAN^, `dd` = pente de (RI) par rapport à (AN) (0 = parallèles), `ext` = côtés prolongés en pointillés (point O), `meth` = "z" (^RAO^ = 180 − ^TAN^, alternes-internes avec ^ARI^) ou "f" (^TRI^ = 180 − ^ARI^, correspondant à ^TAN^, sans prolonger), `qv` = ne cacher que la conclusion. Rotations propres `TROTS` (15° = comme le livre). Pas à pas `b-par3`. `GENS.probleme` a les variantes `partri` (type 52) et `parvoisin` (type 40 p. 206 : le voisin à 180° d'abord, puis le Z). Le PDF de la fiche mémo doit rester à 2 pages (vérifier avec `pdfinfo fiche-memo-angles.pdf`).
 
 # Atelier des fractions (5e) — appli séparée
 
