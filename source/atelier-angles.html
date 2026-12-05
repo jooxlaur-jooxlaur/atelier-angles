@@ -1272,7 +1272,7 @@ function setup(m){
     if(fxOn()){const g=m.geom();if(g&&g.msg)msg=g.msg;else if(g){M=fxModel(g);const ok=id=>!!M.byId[id];m.fx.giv=m.fx.giv.filter(ok);m.fx.find=m.fx.find.filter(ok);fxPaint(m,M);}}
     else if(hid(m))peekLabels(m);
     m.fxM=M;{const sec=document.getElementById("m-"+m.id);if(sec)sec.classList.toggle("fx-step",!!(m.fx&&m.fx.mode==="step"));}
-    const inL=LS.mod===m.id,canFx=m.geom&&!inL;
+    const inL=LS.mod===m.id,canFx=(m.geom||m.myLesson)&&!inL;
     const bar=`<div class="ro-bar">${hid(m)&&!m.fx?`<span class="small peek-tip">Touche un « ? » pour le voir.</span>`:""}<button class="minitog" data-guess aria-pressed="${guess}">Cacher les mesures</button>${canFx?`<button class="minitog" data-fxtog aria-pressed="${!!m.fx}">Exercice sur la figure</button>`:""}</div>`;
     m.ro.innerHTML=bar+(m.fx&&m.geom?(M?fxPanel(m,M):`<p><b>Exercice sur ta figure</b></p><p class="note">${msg}</p>`):m.panel());
     if(m.sync)m.sync();
@@ -1294,7 +1294,7 @@ function setup(m){
   });
   m.ro.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
     if(b.hasAttribute("data-guess")){const g=$("#guess");g.checked=!guess;g.dispatchEvent(new Event("change"));return;}
-    if(b.hasAttribute("data-fxtog")){if(m.busy)return;m.fx=m.fx?null:{mode:"pick",giv:[],find:[]};m.peek=new Set();m.render();return;}
+    if(b.hasAttribute("data-fxtog")){if(m.busy)return;if(!m.geom&&m.myLesson){myLessonGo(m);return;}m.fx=m.fx?null:{mode:"pick",giv:[],find:[]};m.peek=new Set();m.render();return;}
     if(m.fx&&fxRo(m,b))return;
     if(b.hasAttribute("data-reveal")){m.revealed=true;m.render();return;}if(m.roAct)m.roAct(b);});
   ALL[m.id]=m;
@@ -1328,6 +1328,24 @@ const nature={id:"nature",O:{x:200,y:240},th:50,len:180,prot:false,build:0,ch:nu
   ];
   m.getState=()=>({th:m.th,len:m.len,prot:m.prot,build:m.build});
   m.setState=s=>{m.th=clamp(Math.round(num(s.th,50)),0,180);m.len=num(s.len,180)===100?100:180;m.prot=!!s.prot;m.build=clamp(Math.round(num(s.build,0)),0,4);if(m.build&&(m.th<1||m.th>179))m.th=60;m.ch=null;m.res=null;};
+  /* « Exercice sur la figure » : un pas à pas fabriqué avec l'angle que l'élève a formé (comparer au coin de feuille, nature, estimer, mesurer) */
+  m.myLesson=()=>{
+    const th=m.th,c=CAT(th),len=m.len,st=x=>({th,len,...x}),N="^AOB^",out=[];
+    const nat=`${c[0].toUpperCase()+c.slice(1)} : ${DEF[c]}`;
+    if(th===0){out.push(S_(st({}),`Voici ton angle ${N}. Les deux côtés sont collés : A et B sont sur la même demi-droite. Combien mesure ${N} ?`,`0°. C'est un angle **nul**.`,true));out[0].q={k:"n",v:0,lab:N};}
+    else if(th===180){out.push(S_(st({}),`Voici ton angle ${N}. Les deux côtés forment une ligne droite. Quelle est sa nature ?`,nat,true));out[0].q={k:"c",o:NAT_,a:3};
+      out.push(S_(st({}),`A, O et B sont **alignés** : O ∈ (AB). Combien mesure ${N} ?`,`180° : un angle plat.`,true));out[1].q={k:"n",v:180,lab:N};}
+    else{
+      out.push(S_(st({}),`Voici ton angle ${N}. Compare-le au coin d'une feuille : 90°. Il est plus fermé, pile pareil, ou plus ouvert ?`,th<90?`Plus fermé : moins de 90°.`:th===90?`Pile pareil : 90°.`:`Plus ouvert : plus de 90°.`,true));
+      out[0].q={k:"c",o:["Plus fermé","Pile 90°","Plus ouvert"],a:th<90?0:th===90?1:2};
+      out.push(S_(st({}),`Alors, quelle est sa nature ?`,nat,true));out[1].q={k:"c",o:NAT_,a:NAT_.indexOf(c[0].toUpperCase()+c.slice(1))};
+      if(th!==90){out.push(S_(st({}),`Avant de mesurer, **estime** : devine à l'œil. Repères : 45°, 90°, 135°, 180°. Environ combien ?`,`Il mesure ${th}°. À 20° près, c'est une bonne estimation.`,true));out[out.length-1].q={k:"n",v:th,tol:20,est:1,lab:"Environ"};}
+      const o=180-th,q={k:"n",v:th,lab:N};if(o!==th)q.traps={[o]:`C'est l'autre rangée du rapporteur. Prends celle qui part du 0 posé sur [OA).`};
+      out.push(S_(st({prot:true}),`Mesure avec le rapporteur. Centre sur O, ligne du 0 sur [OA). Combien mesure ${N} ?`,`${th}°.${o!==th?` Piège : l'autre rangée dit ${o}°.`:""}`,true));out[out.length-1].q=q;
+    }
+    out.push(S_(st({}),`Bravo ✓. ${N} mesure ${th}°. C'est un angle **${c}**.`));
+    return out;
+  };
   m.handles=()=>{const p=pol(m.O,m.len-28,m.th);return[{id:"B",x:p.x,y:p.y,move:q=>{let a=Math.round(upDir(m.O,q));if(Math.abs(a-90)<=1)a=90;if(a>=179)a=180;if(a<=1)a=0;if(m.build)a=clamp(a,1,179);m.th=a;m.res=null;}}];};
   m.draw=()=>{
     const O=m.O,th=m.th,c=CAT(th),k="k-"+c,hide=hid(m),L=m.len,b=m.build;
@@ -2492,6 +2510,7 @@ function fxCycle(m,M,id){
   m.render();
 }
 const TMPP={};
+function myLessonGo(m){const origin=m.getState(),steps=m.myLesson();if(!steps||!steps.length)return;TMPP[m.id]={id:"fx-"+m.id,name:"Exercice sur ta figure",steps,origin};startLesson(m.id,TMPP[m.id].id,false);goFigure(m.id);}
 function fxRo(m,b){
   const M=m.fxM;if(!M)return false;
   if(b.dataset.fxc!=null){fxCycle(m,M,b.dataset.fxc);return true;}
@@ -2797,7 +2816,7 @@ function tryReset(){LS.tr={r:false,ok:false,end:false,n:0,msg:"",vals:{},bad:{}}
 function tqWhy(q,x,n){
   if(q.k==="ns")return n>1&&q.hint?`Les cases en rouge sont fausses. Indice : ${q.hint}.`:"Les cases en rouge sont fausses. Regarde encore.";
   if(q.traps&&q.traps[tqKey(x)]!=null)return q.traps[tqKey(x)];
-  if(q.est){if(q.v>90&&x<=90)return"Il est plus ouvert que le coin d'une feuille : plus de 90°.";if(x>=180)return"Il n'est pas à plat : moins de 180°.";return x<q.v?"Un peu plus ouvert que ça.":"Un peu moins ouvert que ça.";}
+  if(q.est){if(q.v>90&&x<=90)return"Il est plus ouvert que le coin d'une feuille : plus de 90°.";if(q.v<90&&x>=90)return"Il est plus fermé que le coin d'une feuille : moins de 90°.";if(x>=180)return"Il n'est pas à plat : moins de 180°.";return x<q.v?"Un peu plus ouvert que ça.":"Un peu moins ouvert que ça.";}
   if(q.tot!=null&&q.kn){const sm=q.kn.reduce((a,b)=>a+b,0);
     if(tqSame(x,q.tot+sm))return`Tu as ajouté. ${fmt(q.tot)}, c'est le total : on enlève ce qu'on connaît.`;
     if(tqSame(x,q.tot))return`${fmt(q.tot)}, c'est le total. On enlève ce qu'on connaît.`;
@@ -2895,7 +2914,8 @@ function renderPS(id){
     const opt=p=>`<option value="${esc(p.id)}"${p.id===cur?" selected":""}>${esc(p.name)} (${p.steps.length} étapes)${DONE[p.id]?" ✓ fait":""}</option>`;
     const seq=MODS.filter(x=>x!=="sommaire"&&x!=="prep"),nx=seq[seq.indexOf(id)+1];
     const fin=lastDone&&lastDone.id===id?`<div class="fin"><b>Bravo, parcours terminé ✓</b><div class="row"><button class="btn sm" data-ps="again">Recommencer</button>${nx?`<a class="btn sm primary" href="#${nx}">Notion suivante : ${TABN[nx]} →</a>`:""}</div></div>`:"";
-    el.innerHTML=fin+`<div class="ps-head"><b>Pas à pas</b><span class="small">La notion expliquée une étape à la fois.</span></div>
+    const rs=LS.resume&&LS.resume.id===id&&findP(id,LS.resume.pid)?`<div class="row"><button class="btn primary" data-ps="resume">← Reprendre « ${esc(findP(id,LS.resume.pid).name)} », étape ${LS.resume.i+1}</button></div>`:"";
+    el.innerHTML=fin+rs+`<div class="ps-head"><b>Pas à pas</b><span class="small">La notion expliquée une étape à la fois.</span></div>
       <div class="row">${(B.length||mine.length)?`<select class="sel" data-psel aria-label="Choisir un parcours">${B.length?`<optgroup label="Prêts à l'emploi">${B.map(opt).join("")}</optgroup>`:""}${team.length?`<optgroup label="Partagés avec toi">${team.map(opt).join("")}</optgroup>`:""}${mine.length?`<optgroup label="Mes parcours">${mine.map(opt).join("")}</optgroup>`:""}</select><button class="btn primary" data-ps="start">Démarrer</button>`:""}</div>
       <div class="row teacher"><button class="btn ghost" data-ps="new">+ Créer mon parcours</button><span class="small">À partir de la figure telle qu'elle est.</span></div>`;
     return;
@@ -2926,6 +2946,7 @@ function renderPS(id){
     <div class="row">${canSpeak&&st.text?'<button class="btn sm" data-ps="say">Lire à voix haute</button>':""}${st.answer?`<button class="btn sm" data-ps="ans">${LS.ans?"Cacher la réponse":"Voir la réponse"}</button>`:""}<button class="btn sm ghost" data-ps="restore">Remettre la figure</button></div>
     ${LS.ans&&st.answer&&!psHide?`<p class="answer">${stepHTML(st.answer)}</p>`:""}
     <div class="row"><button class="btn" data-ps="prev"${i===0?" disabled":""}>Précédent</button>${i>=n-1?'<button class="btn primary" data-ps="finish">Terminer</button>':'<button class="btn primary" data-ps="next">Suivant</button>'}</div>
+    ${(ALL[id].geom||ALL[id].myLesson)&&!(TMPP[id]&&TMPP[id].id===p.id)?`<div class="row"><button class="btn sm" data-ps="myfig">Exercice sur cette figure</button><span class="small">On reprend ici après.</span></div>`:""}
     <div class="row teacher">${own?'<button class="btn sm ghost" data-ps="edit">Modifier ce parcours</button>':'<button class="btn sm ghost" data-ps="copy">Copier pour le modifier</button>'}</div>`;
 }
 function focusText(id){setTimeout(()=>{const t=document.querySelector(`#ps-${id} textarea[data-f="text"]`);if(t)t.focus();},30);}
@@ -2934,7 +2955,8 @@ function psClick(id,b){
   if(b.dataset.go!=null&&LS.mod===id){LS.i=Number(b.dataset.go);applyStep();return;}
   const a=b.dataset.ps;if(!a)return;
   if(a==="again"&&lastDone){const pid=lastDone.pid;lastDone=null;startLesson(id,pid,false);return;}
-  if(a==="start"){lastDone=null;const s=document.querySelector(`#ps-${id} [data-psel]`);const pid=s?s.value:"";if(pid)startLesson(id,pid,false);return;}
+  if(a==="resume"&&LS.resume&&LS.mod!==id){const R0=LS.resume;LS.resume=null;lastDone=null;m.fx=null;startLesson(id,R0.pid,false);LS.i=R0.i;applyStep();goFigure(id);return;}
+  if(a==="start"){lastDone=null;LS.resume=null;const s=document.querySelector(`#ps-${id} [data-psel]`);const pid=s?s.value:"";if(pid)startLesson(id,pid,false);return;}
   if(a==="new"){if(LS.mod)stopLesson();const np={id:uid(),name:"Mon parcours "+(ms.parcours.length+1),steps:[{state:m.getState(),text:"",answer:"",hide:false}]};ms.parcours.push(np);save(id);startLesson(id,np.id,true);focusText(id);return;}
   if(LS.mod!==id)return;
   const p=findP(id,LS.pid);if(!p)return;
@@ -2949,6 +2971,8 @@ function psClick(id,b){
     case "restore":applyStep();break;
     case "say":{const st=p.steps[LS.i],t=tryOn&&st.q&&st.q.ask?st.q.ask:st.text;say(t+(LS.ans&&st.answer?". "+st.answer:""));break;}
     case "tr":tryAct(id,p,b);break;
+    case "myfig":{const st=m.getState();delete st.fx;LS.resume={id,pid:p.id,i:LS.i};stopLesson();m.setState(st);
+      if(m.geom){m.fx={mode:"pick",giv:[],find:[]};m.render();renderPS(id);setTimeout(()=>{const r=document.getElementById("ro-"+id);if(r)r.scrollIntoView({block:"nearest",behavior:reduceMotion?"auto":"smooth"});},30);}else myLessonGo(m);break;}
     case "qdel":if(own){delete p.steps[LS.i].q;save(id);renderPS(id);}break;
     case "edit":if(own){LS.edit=true;renderPS(id);}break;
     case "copy":{const np={id:uid(),name:("Copie de "+p.name).slice(0,80),steps:clone(p.steps)};ms.parcours.push(np);sel[id]=np.id;save(id);LS.pid=np.id;LS.edit=true;applyStep();break;}

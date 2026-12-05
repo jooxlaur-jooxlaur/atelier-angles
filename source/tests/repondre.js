@@ -52,6 +52,17 @@ const r=await p.evaluate(()=>{const A=window.__angles,out=[],cl=s=>String(s||'')
         if(q.tot!=null){const tw=A.tqWhy(q,q.tot+q.kn.reduce((a,b)=>a+b,0),1);if(!/ajouté/.test(tw)||/°°/.test(tw))out.push(`${w} : « tu as ajouté » non reconnu : ${tw}`);}
       });
     }}
+  /* Nature : l'exercice fabriqué avec l'angle de l'élève, pour chaque mesure de 0° à 180° */
+  {const m=A.ALL.nature,cat=t=>t===0?'nul':t<90?'aigu':t===90?'droit':t<180?'obtus':'plat';
+    for(let th=0;th<=180;th++){m.setState({th});const st=m.myLesson(),w='nature '+th+'°';
+      st.forEach((s,i)=>{court(s.text,w+' étape '+(i+1));court(s.answer,w+' réponse '+(i+1));if(s.state.th!==th)out.push(w+' : la figure change');
+        const q=s.q;if(!q)return;
+        if(q.k==='c'){const o=q.o[q.a].toLowerCase();if(q.o.length===4&&o!==cat(th))out.push(`${w} : nature « ${o} » ≠ ${cat(th)}`);
+          if(q.o.length===3&&q.a!==(th<90?0:th===90?1:2))out.push(w+' : comparaison au coin de feuille fausse');}
+        if(q.k==='n'){if(q.v!==th)out.push(`${w} : mesure ${q.v}`);for(const k of Object.keys(q.traps||{}))if(+k!==180-th||+k===th)out.push(w+' : piège rapporteur faux');}
+        if(q.est)for(const x of [th-25,th+25,th>90?60:120])if(x>=0&&x<=180)court(A.tqWhy(q,x,1),w+' estimer');
+      });
+      if(!/Bravo/.test(st[st.length-1].text)||!new RegExp('mesure '+th+'°').test(st[st.length-1].text))out.push(w+' : bilan faux');}}
   /* sauvegarde : une question bien formée passe, une mal formée est enlevée */
   if(!A.cleanQ({k:'n',v:42}).q||A.cleanQ({k:'n',v:'42'}).q||A.cleanQ({k:'c',o:['a'],a:3}).q||!A.cleanQ({k:'c',o:['Oui','Non'],a:1}).q)out.push('cleanQ : mauvais tri');
   return{out,nb,nf};});
@@ -102,6 +113,20 @@ const ok=await p.evaluate(()=>{const A=window.__angles,m=A.ALL.supplementaires;m
 if(typeof ok==='string')issues.push('figure : '+ok);
 else{if(!/donné/.test(ok.m1))issues.push('toucher l\'angle donné : '+ok.m1);if(!/Oui/.test(ok.m2))issues.push('toucher le bon angle : '+ok.m2);
   if(/alignés/.test(ok.c))issues.push('la raison est déjà écrite avant de la choisir : '+ok.c);if(!ok.r)issues.push('choix « Points alignés » absent');}
+
+/* 3 bis. « Exercice sur cette figure » pendant un pas à pas, puis reprendre à la même étape ; Nature fabrique son exercice */
+await step('adjacents','b-adj1',2);
+await p.click('#ps-adjacents [data-ps="myfig"]');
+const rs=await p.evaluate(()=>{const m=window.__angles.ALL.adjacents;return{pick:!!(m.fx&&m.fx.mode==='pick'),btn:document.querySelector('#ps-adjacents [data-ps="resume"]')?.innerText||''};});
+if(!rs.pick)issues.push('pendant un pas à pas : l\'exercice sur la figure ne s\'ouvre pas');if(!/étape 3/.test(rs.btn))issues.push('bouton reprendre : '+rs.btn);
+await p.click('#ps-adjacents [data-ps="resume"]');
+const back=await p.evaluate(()=>{const A=window.__angles;return A.LS.mod==='adjacents'&&A.LS.pid==='b-adj1'&&A.LS.i===2&&!A.ALL.adjacents.fx;});if(!back)issues.push('reprendre : pas revenu à l\'étape 3');
+await p.goto(url+'#nature');await p.waitForTimeout(150);
+const nat=await p.evaluate(()=>{const m=window.__angles.ALL.nature;m.setState({th:118});m.render();const b=document.querySelector('#ro-nature [data-fxtog]');if(!b)return 'pas de bouton';b.click();const A=window.__angles;return A.LS.mod==='nature'&&/Exercice/.test(document.querySelector('#ps-nature .ps-top').innerText)?'ok':'pas lancé';});
+if(nat!=='ok')issues.push('Nature : '+nat);
+await p.click('#ps-nature [data-tk="c"][data-v="2"]');if(!/Oui/.test(await txt('nature')))issues.push('Nature : comparer au coin de feuille');
+await p.evaluate(()=>document.querySelector('#ps-nature [data-ps="stop"]').click());
+if(await p.evaluate(()=>window.__angles.ALL.nature.th)!==118)issues.push('Nature : l\'angle de l\'élève est perdu');
 
 /* 4. Réglage « L'élève répond dans l'appli » éteint : plus de case, le texte complet revient */
 await step('complementaires','b-com1',5);
