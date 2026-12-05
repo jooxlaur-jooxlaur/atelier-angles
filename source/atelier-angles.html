@@ -240,6 +240,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .try-n{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.try-f{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .try-f input{width:5.2em;font:inherit;font-size:1.15rem;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);text-align:center}
 .try-f input.bad{border-color:var(--bad)}.try-f input:disabled{border-color:var(--ok);color:var(--ok);opacity:1}
+.ord-ok,.ord-pick{margin:4px 0;padding-left:1.6em;display:flex;flex-direction:column;gap:6px}.ord-ok li{font-weight:600}.ord-pick .btn{text-align:left;white-space:normal;height:auto;min-height:40px}.try-opts.col .btn{text-align:left;white-space:normal;height:auto}
 .try-msg{margin:0;font-weight:600;color:var(--bad)}.try-msg.ok{color:var(--ok)}.try-why{margin:0;color:var(--ok);font-weight:600}
 .dots{display:flex;gap:6px;flex-wrap:wrap}
 .dots button{width:20px;height:20px;border-radius:50%;border:2px solid var(--accent);background:transparent;padding:0;cursor:pointer}
@@ -2429,10 +2430,17 @@ function fxLesson(m,M,giv,find){
   const now=plan.filter(id=>{const d=K.get(id);return d.by==="code"||d.from.every(f=>giv.includes(f)||K.get(f).by==="code");});
   steps.push(S({known:[],q:null,hl:[],tap:plan.length>0},`Les mesures écrites sont données, les « ? » sont à trouver.${facts.length?" On sait aussi : "+facts.slice(0,2).join(" "):""} Par quel angle commencer ?`,
     plan.length?`Par ${fxN(M,plan[0])}. Indice : ${first.hint}.`:"",plan.length?{k:"tap",ok:now,plan:plan.slice(),can:[...K.keys()],giv:giv.slice()}:null));
-  const known=[];
+  /* Deviner d'abord (à vue d'œil) : seulement si ça se voit bien (loin de 90°, ou pile 90°) */
+  const tg=find[0],tv=M.byId[tg].v;
+  if(tv===90||Math.abs(tv-90)>=15){const a=tv<90?0:tv===90?1:2;
+    steps.push(S({known:[],q:null,hl:[tg]},`Avant de calculer, devine à vue d'œil : ${fxN(M,tg)} est-il aigu, droit ou obtus ?`,`${fxN(M,tg)} est ${["aigu : plus fermé","droit : comme","obtus : plus ouvert"][a]}${a===1?" le coin d'une feuille":" que le coin d'une feuille"}. On vérifiera avec le calcul.`,{k:"c",o:["Aigu (moins de 90°)","Droit (90°)","Obtus (plus de 90°)"],a}));}
+  const known=[];let ord=null;
   plan.forEach(id=>{const t=fxText(M,id,K,find.includes(id)),d=K.get(id);
+    if(find.includes(id)&&["plat","tri","opp","z","f","bis","sum"].includes(t.r)){const L=[...sentLines(t.why),...sentLines(t.answer)];if(L.length>=3&&L.length<=6)ord={id,L};}
     const q={k:"n",v:M.byId[id].v,lab:fxN(M,id),ask:t.ask,why:t.why,r:t.r,hint:t.hint,help:t.help};for(const k of ["tot","kn","traps"])if(t[k]!=null)q[k]=t[k];
     steps.push(S({known:known.slice(),q:id,hl:d.by==="rel"?d.rel.terms.map(x=>x[0]):[id]},t.text,t.answer,q));known.push(id);});
+  /* La rédaction comme au contrôle : les lignes dans l'ordre (la raison d'abord, puis le calcul) */
+  if(ord)steps.push(S({known:known.slice(),q:null,hl:[ord.id]},`La rédaction de ${fxN(M,ord.id)}, comme au contrôle : la raison d'abord, puis le calcul.`,"",{k:"ord",o:ord.L,ask:`Remets la rédaction de ${fxN(M,ord.id)} dans l'ordre, comme au contrôle.`}));
   const res=find.map(id=>`${fxN(M,id)} = ${fxV(M,id)}`);
   steps.push(S({known:known.slice(),q:null,hl:[]},`Bravo, tout est trouvé ✓. À chaque calcul, on a dit pourquoi.`,res.length>4?res.join(" ; ")+".":res.join(". ")+"."));
   return steps;
@@ -2730,6 +2738,7 @@ function cleanQ(q){
     if(q.traps&&typeof q.traps==="object"){o.traps={};for(const [a,b] of Object.entries(q.traps).slice(0,6))if(typeof b==="string")o.traps[String(a).slice(0,10)]=b.slice(0,200);}return{q:o};}
   if(q.k==="ns"&&Array.isArray(q.f)&&q.f.length&&q.f.length<=6&&q.f.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&n(x[1])))return{q:{k:"ns",f:q.f.map(x=>[x[0].slice(0,20),x[1]]),...(S(q.hint)?{hint:S(q.hint)}:{})}};
   if(q.k==="c"&&Array.isArray(q.o)&&q.o.length>=2&&q.o.length<=6&&q.o.every(x=>typeof x==="string")&&Number.isInteger(q.a)&&q.a>=0&&q.a<q.o.length)return{q:{k:"c",o:q.o.map(x=>x.slice(0,60)),a:q.a}};
+  if(q.k==="ord"&&Array.isArray(q.o)&&q.o.length>=2&&q.o.length<=6&&q.o.every(x=>typeof x==="string"&&x))return{q:{k:"ord",o:q.o.map(x=>x.slice(0,200)),...(S(q.ask)?{ask:S(q.ask)}:{})}};
   if(q.k==="tap"){const o={k:"tap",ok:ids(q.ok),plan:ids(q.plan),can:ids(q.can),giv:ids(q.giv)};return o.ok.length&&o.plan.length?{q:o}:{};}
   return{};
 }
@@ -2811,7 +2820,10 @@ const rOpts=(r,seed)=>{const o=[r,...RALT[r]],k=seed%3;return [...o.slice(k),...
 const tqNum=x=>{const t=String(x==null?"":x).replace(/[°\s]/g,"").replace(",",".");return /^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):NaN;};
 const tqSame=(a,b,t)=>Math.abs(a-b)<=(t||0.001);
 const tqKey=x=>String(Math.round(x*100)/100);
-function tryReset(){LS.tr={r:false,ok:false,end:false,n:0,msg:"",vals:{},bad:{}};}
+function tryReset(){LS.tr={r:false,ok:false,end:false,n:0,msg:"",vals:{},bad:{},pick:[]};}
+/* l'ordre de départ des lignes à ranger : mélangé, toujours le même pour une étape, jamais déjà rangé */
+function ordMix(o){const h=x=>[...x].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7);let k=o.map((_,i)=>i).sort((a,b)=>h(o[a]+a)-h(o[b]+b));if(k.every((x,i)=>x===i))k.reverse();return k;}
+const ordList=o=>`<ol class="ord-ok">${o.map(l=>`<li>${fmtText(l)}</li>`).join("")}</ol>`;
 /* un indice qui dit ce qui cloche dans la réponse */
 function tqWhy(q,x,n){
   if(q.k==="ns")return n>1&&q.hint?`Les cases en rouge sont fausses. Indice : ${q.hint}.`:"Les cases en rouge sont fausses. Regarde encore.";
@@ -2829,6 +2841,8 @@ function tqWhy(q,x,n){
 function tryHTML(q,i){
   const T=LS.tr,fb=T.msg?`<p class="try-msg${T.ok?" ok":""}" role="status">${stepHTML(T.msg)}</p>`:"";
   if(q.k==="tap")return `<div class="try"><p class="try-q"><b>À toi :</b> touche sur la figure l'angle par lequel commencer.</p>${fb}</div>`;
+  if(q.k==="ord"){if(T.ok||T.end)return `<div class="try">${fb}${ordList(q.o)}</div>`;const P=T.pick,rest=ordMix(q.o).filter(k=>!P.includes(k));
+    return `<div class="try"><p class="try-q"><b>À toi :</b> touche la 1re ligne, puis la suivante… Touche une ligne rangée pour l'enlever.</p>${P.length?`<ol class="ord-pick">${P.map((k,j)=>`<li><button class="btn sm${T.bad["o"+j]?" bad":""}" data-ps="tr" data-tk="ou" data-v="${j}">${fmtText(q.o[k])}</button></li>`).join("")}</ol>`:""}<div class="try-opts col">${rest.map(k=>`<button class="btn" data-ps="tr" data-tk="o" data-v="${k}">${fmtText(q.o[k])}</button>`).join("")}</div>${rest.length?"":`<div class="row"><button class="btn sm primary" data-ps="tr" data-tk="ov">Vérifier</button></div>`}${fb}</div>`;}
   if(q.k==="c")return `<div class="try"><div class="try-opts">${q.o.map((o,k)=>`<button class="btn${(T.ok||T.end)&&k===q.a?" good":T.bad[k]?" bad":""}" data-ps="tr" data-tk="c" data-v="${k}"${T.ok||T.end?" disabled":""}>${esc(o)}</button>`).join("")}</div>${fb}</div>`;
   if(q.r&&!T.r)return `<div class="try"><p class="try-q"><b>Quelle règle ?</b> Choisis la raison.</p><div class="try-opts col">${rOpts(q.r,i).map(k=>`<button class="btn${T.bad["r"+k]?" bad":""}" data-ps="tr" data-tk="r" data-v="${k}"${T.bad["r"+k]?" disabled":""}>${esc(RSN[k][0])}</button>`).join("")}</div>${fb}</div>`;
   const F=q.k==="ns"?q.f:[[q.lab||"",q.v]];
@@ -2842,6 +2856,12 @@ function tryAct(id,p,b){
     else{T.bad[k]=1;T.n++;const h=HINT[(q.o[k]||"").toLowerCase()];
       if(q.o.length===2||T.n>=2){T.end=true;LS.ans=true;T.msg=`C'est « ${q.o[q.a]} ». Lis pourquoi.`;}
       else T.msg=h?`Pas « ${q.o[k]} ». ${h}`:"Pas tout à fait. Regarde encore.";}}
+  if(tk==="o"){const k=+b.dataset.v;if(!T.pick.includes(k)&&k>=0&&k<q.o.length)T.pick.push(k);T.msg="";T.bad={};}
+  if(tk==="ou"){T.pick.splice(+b.dataset.v);T.msg="";T.bad={};}
+  if(tk==="ov"){const j=T.pick.findIndex((k,i)=>k!==i);
+    if(j<0){T.ok=true;LS.ans=true;T.msg="✓ Juste : la raison d'abord, puis le calcul.";}
+    else{T.n++;T.bad={["o"+j]:1};T.msg=`La ligne ${j+1} n'est pas à sa place.${j===0?" On commence par ce qu'on voit sur la figure.":" Qu'est-ce qui vient juste après ?"}`;
+      if(T.n>=3){T.end=true;LS.ans=true;T.msg="Voici le bon ordre. Relis-le.";}}}
   if(tk==="r"){const k=b.dataset.v;if(k===q.r){T.r=true;T.msg="";}else{T.bad["r"+k]=1;T.msg=`Pas ici. ${RSN[k][1]}`;}}
   if(tk==="n"){
     const F=q.k==="ns"?q.f:[[q.lab,q.v]],vals=F.map((_,k)=>{const x=el&&el.querySelector(`[data-trin="${k}"]`);return x?x.value:"";});
@@ -2942,7 +2962,7 @@ function renderPS(id){
   el.innerHTML=`<div class="ps-top"><span class="small"><b>${esc(p.name)}</b> · étape ${i+1} sur ${n}</span><span class="row"><button class="btn sm" data-ps="hidetxt" aria-pressed="${psHide}">${psHide?"Montrer le texte":"Cacher le texte"}</button><button class="btn sm" data-ps="stop">Quitter</button></span></div>
     ${dots}
     ${psHide?'<p class="consigne txt-hidden" aria-label="Texte caché">Texte caché : l\'élève cherche sur la figure.</p>':`<p class="consigne">${shown?stepHTML(shown):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>`}
-    ${tq?tryHTML(tq,i):""}
+    ${tq?tryHTML(tq,i):st.q&&st.q.k==="ord"&&!psHide?ordList(st.q.o):""}
     <div class="row">${canSpeak&&st.text?'<button class="btn sm" data-ps="say">Lire à voix haute</button>':""}${st.answer?`<button class="btn sm" data-ps="ans">${LS.ans?"Cacher la réponse":"Voir la réponse"}</button>`:""}<button class="btn sm ghost" data-ps="restore">Remettre la figure</button></div>
     ${LS.ans&&st.answer&&!psHide?`<p class="answer">${stepHTML(st.answer)}</p>`:""}
     <div class="row"><button class="btn" data-ps="prev"${i===0?" disabled":""}>Précédent</button>${i>=n-1?'<button class="btn primary" data-ps="finish">Terminer</button>':'<button class="btn primary" data-ps="next">Suivant</button>'}</div>

@@ -23,7 +23,7 @@ const r=await p.evaluate(()=>{const A=window.__angles,out=[],cl=s=>String(s||'')
   });
   for(const [k,[t,n]] of Object.entries(A.RSN)){court(t,'raison '+k);court(n,'raison '+k);}
   /* exercices sur la figure : la question de chaque étape = l'angle cherché, la bonne raison, le bon calcul */
-  const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let nf=0;
+  const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let nf=0,nord=0;
   const CASES={lire:()=>({fig:["deux","trois","plat","paral","etoile"][R(0,4)]}),adjacents:()=>({preset:["ok","sommet","cote","dedans"][R(0,3)]}),
     complementaires:()=>({th:R(5,85)}),supplementaires:()=>({th:R(5,175)}),somme:()=>({preset:["p2","p3","p4","droit","trap"][R(0,4)]}),
     opposes:()=>{const a=R(0,170),k=R(20,160);return{r:[a,a+k,a+180,a+180+k].map(x=>x%360)};},
@@ -35,7 +35,13 @@ const r=await p.evaluate(()=>{const A=window.__angles,out=[],cl=s=>String(s||'')
     for(let k=0;k<5;k++){const x=A.fxRandom(M);if(!x)break;const st=A.fxLesson(m,M,x.giv,x.find);if(!st)continue;const K=A.fxSolve(M,x.giv);
       const q0=st[0].q;if(!q0||q0.k!=='tap'||!q0.ok.includes(q0.plan[0])||!st[0].state.fx.tap)out.push(`${id} : 1re étape sans « touche l'angle »`);
       else for(const o of q0.ok){const d=K.get(o);if(!(d.by==='code'||d.from.every(f=>x.giv.includes(f)||K.get(f).by==='code')))out.push(`${id} : ${M.byId[o].name} accepté pour commencer mais pas calculable tout de suite`);}
-      st.slice(1,-1).forEach((s,i)=>{nf++;const q=s.q,a=M.byId[s.state.fx.q],w=`${id} étape ${i+2}`,d=K.get(a.id);
+      /* deviner : la nature annoncée est celle de la vraie mesure ; ranger : les lignes = la raison puis le calcul de l'angle cherché */
+      for(const s of st){const q=s.q;if(!q)continue;
+        if(q.k==='c'){const v=M.byId[x.find[0]].v,want=v<90?0:v===90?1:2;if(q.a!==want)out.push(`${id} : devine ${q.o[q.a]} pour ${v}°`);if(Math.abs(v-90)<15&&v!==90)out.push(`${id} : devine trop serré (${v}°)`);}
+        if(q.k==='ord'){const t=s.state.fx.hl[0],a=M.byId[t];if(!x.find.includes(t))out.push(`${id} : rédaction d'un angle pas cherché`);
+          const last=q.o[q.o.length-1].match(/= (\d+(?:,\d+)?)°\.$/);if(!last||Math.abs(parseFloat(last[1].replace(',','.'))-a.v)>0.01)out.push(`${id} : rédaction finit sur ${last&&last[1]} ≠ ${a.v}`);
+          if(q.o.length<3||q.o.length>6)out.push(`${id} : rédaction de ${q.o.length} lignes`);for(const l of q.o)court(l,id+' rédaction');nord++;}}
+      st.slice(1,-1).filter(s=>!(s.q&&(s.q.k==='ord'||s.q.k==='c'))).forEach((s,i)=>{nf++;const q=s.q,a=M.byId[s.state.fx.q],w=`${id} étape ${i+2}`,d=K.get(a.id);
         if(!q||q.k!=='n'){out.push(`${w} : pas de question`);return;}
         if(Math.abs(q.v-a.v)>0.001)out.push(`${w} : question ${q.v} ≠ ${a.name} = ${a.v}`);
         if(d.by==='code'){if(q.r!=='droit'||q.v!==90)out.push(`${w} : angle codé mal demandé`);}
@@ -65,7 +71,7 @@ const r=await p.evaluate(()=>{const A=window.__angles,out=[],cl=s=>String(s||'')
       if(!/Bravo/.test(st[st.length-1].text)||!new RegExp('mesure '+th+'°').test(st[st.length-1].text))out.push(w+' : bilan faux');}}
   /* sauvegarde : une question bien formée passe, une mal formée est enlevée */
   if(!A.cleanQ({k:'n',v:42}).q||A.cleanQ({k:'n',v:'42'}).q||A.cleanQ({k:'c',o:['a'],a:3}).q||!A.cleanQ({k:'c',o:['Oui','Non'],a:1}).q)out.push('cleanQ : mauvais tri');
-  return{out,nb,nf};});
+  if(nord<20)out.push(`seulement ${nord} rédactions à ranger`);return{out,nb,nf,nord};});
 issues.push(...r.out);console.log('questions des parcours prêts',r.nb,'· étapes d\'exercices vérifiées',r.nf);
 
 /* 2. Écran : choix, raison puis nombre, aide ciblée */
@@ -108,11 +114,23 @@ const ok=await p.evaluate(()=>{const A=window.__angles,m=A.ALL.supplementaires;m
   tap(giv.id).dispatchEvent(new MouseEvent('click',{bubbles:true}));const m1=document.querySelector('#ps-supplementaires .try-msg').innerText;
   tap(fnd.id).dispatchEvent(new MouseEvent('click',{bubbles:true}));const m2=document.querySelector('#ps-supplementaires .try-msg').innerText;
   document.querySelector('#ps-supplementaires [data-ps="next"]').click();
+  /* devine d'abord : 50°, c'est aigu */
+  const g=document.querySelector('#ps-supplementaires .consigne').innerText;document.querySelector('#ps-supplementaires [data-tk="c"][data-v="0"]').click();const m3=document.querySelector('#ps-supplementaires .try-msg').innerText;
+  document.querySelector('#ps-supplementaires [data-ps="next"]').click();
   const c=document.querySelector('#ps-supplementaires .consigne').innerText,r=!!document.querySelector('#ps-supplementaires [data-tk="r"][data-v="plat"]');
-  return {m1,m2,c,r};});
+  /* la rédaction dans l'ordre : avant-dernière étape */
+  const P=A.LS,dots=document.querySelectorAll('#ps-supplementaires .dots [data-go]');dots[dots.length-2].click();
+  const q=document.querySelector('#ps-supplementaires .consigne').innerText,pick=k=>document.querySelector(`#ps-supplementaires [data-tk="o"][data-v="${k}"]`).click();
+  const L=document.querySelectorAll('#ps-supplementaires [data-tk="o"]').length;if(L<3)return 'rédaction : '+L+' lignes';
+  pick(1);pick(0);for(let k=2;k<L;k++)pick(k);document.querySelector('#ps-supplementaires [data-tk="ov"]').click();const o1=document.querySelector('#ps-supplementaires .try-msg').innerText;
+  document.querySelector('#ps-supplementaires [data-tk="ou"][data-v="0"]').click();for(let k=0;k<L;k++)pick(k);document.querySelector('#ps-supplementaires [data-tk="ov"]').click();
+  const o2=document.querySelector('#ps-supplementaires .try-msg').innerText,shown=document.querySelectorAll('#ps-supplementaires .ord-ok li').length;
+  return {m1,m2,g,m3,c,r,q,o1,o2,shown,L};});
 if(typeof ok==='string')issues.push('figure : '+ok);
 else{if(!/donné/.test(ok.m1))issues.push('toucher l\'angle donné : '+ok.m1);if(!/Oui/.test(ok.m2))issues.push('toucher le bon angle : '+ok.m2);
-  if(/alignés/.test(ok.c))issues.push('la raison est déjà écrite avant de la choisir : '+ok.c);if(!ok.r)issues.push('choix « Points alignés » absent');}
+  if(/alignés/.test(ok.c))issues.push('la raison est déjà écrite avant de la choisir : '+ok.c);if(!ok.r)issues.push('choix « Points alignés » absent');
+  if(!/devine/i.test(ok.g)||!/Oui/.test(ok.m3))issues.push('devine : '+ok.g+' / '+ok.m3);
+  if(!/dans l'ordre/.test(ok.q))issues.push('rédaction : consigne '+ok.q);if(!/ligne 1/.test(ok.o1))issues.push('rédaction mal rangée : '+ok.o1);if(!/Juste/.test(ok.o2)||ok.shown!==ok.L)issues.push('rédaction rangée : '+ok.o2);}
 
 /* 3 bis. « Exercice sur cette figure » pendant un pas à pas, puis reprendre à la même étape ; Nature fabrique son exercice */
 await step('adjacents','b-adj1',2);

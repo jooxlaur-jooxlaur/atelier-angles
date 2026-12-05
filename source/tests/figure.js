@@ -21,7 +21,7 @@ const r=await p.evaluate(()=>{const A=window.__angles,out=[],cl=s=>String(s||'')
       st.forEach((s,i)=>{for(const z of [s.text,s.answer]){if(!z)continue;if(/undefined|NaN|null|\[object/.test(z))out.push(`${id} étape ${i+1} texte cassé : ${z}`);
         const S=A.sentLines(z),mx=Math.max(...S.map(W));if(W(z)>32||S.length>4||mx>20)out.push(`${id} étape ${i+1} trop longue (${W(z)} mots, ${S.length} phrases) : ${cl(z)}`);}});
       /* chaque calcul de la réponse tombe juste : « … = 125°. » final = valeur de l'angle */
-      st.slice(1,-1).forEach((s,i)=>{const q=s.state.fx.q,a=M.byId[q];if(!a){out.push(`${id} étape ${i+2} sans angle cherché`);return;}
+      st.slice(1,-1).filter(s=>!(s.q&&(s.q.k==='ord'||s.q.k==='c'))).forEach((s,i)=>{const q=s.state.fx.q,a=M.byId[q];if(!a){out.push(`${id} étape ${i+2} sans angle cherché`);return;}
         const last=(s.answer.match(/= (\d+(?:,\d+)?)°\.$/)||[])[1];if(last==null||Math.abs(parseFloat(last.replace(',','.'))-a.v)>0.01)out.push(`${id} étape ${i+2} : réponse ${last} ≠ ${a.name} = ${a.v} (${s.answer})`);});
       const done=new Set([...x.giv,...st[st.length-1].state.fx.known]);x.find.forEach(f=>{if(!done.has(f))out.push(`${id} : ${M.byId[f].name} jamais trouvé`);});
     }}
