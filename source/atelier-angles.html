@@ -2357,15 +2357,15 @@ BUILTIN.paralleles.push({id:"b-par2",name:"Exercices : trouver les paires",steps
 ]});
 BUILTIN.paralleles[0].steps.push(S_({mode:"all"},"Exercice : un seul angle est donné. Trouve les 7 autres, puis révèle.","Il n'y a que 2 mesures : 62° et 118°. Opposés par le sommet : égaux. Deux voisins : 180°. Et les deux carrefours sont identiques.",true));
 BUILTIN.paralleles.push({id:"b-par3",name:"Dans un triangle : prolonger pour voir le Z",steps:[
-  S_({mode:"tri",rot:15,tA:55,dd:-2},"Exercice du livre. TAN est un triangle, R est sur [AT] et I sur [TN]. Les droites (RI) et (AN) sont-elles parallèles ?"),
+  S_({mode:"tri",rot:15,tA:55,dd:-2},"Exercice du livre. TAN est un triangle. R est sur le côté [AT], I sur le côté [TN]. Les droites (RI) et (AN) sont-elles parallèles ?"),
   S_({mode:"tri",rot:15,tA:55,dd:-2},"On connaît ^TAN^ = 55° et ^ARI^ = 123°. Ils sont du même côté de (AT) : ce n'est pas un Z. Il manque un angle."),
   S_({mode:"tri",rot:15,tA:55,dd:-2},"D'abord, on repère. Les **deux droites** à comparer : (RI) et (AN). La **sécante**, qui coupe les deux : (AT)."),
   S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1},"Le piège : les côtés sont des **segments**. Un segment s'arrête, comme un bout de ficelle. On les **prolonge** : ils deviennent des droites, sans fin."),
-  S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"z"},"On place O sur (AN), de l'autre côté de A. ^RAO^ et ^TAN^ sont collés sur cette droite. Combien mesure ^RAO^ ?","180 − 55 = 125°. Ils sont **supplémentaires** : à eux deux, 180°.",true),
+  S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"z"},"On place O sur (AN), de l'autre côté de A : O, A et N sont **alignés**. ^RAO^ et ^TAN^ sont collés sur cette droite. Combien mesure ^RAO^ ?","180 − 55 = 125°. Ils sont **supplémentaires** : à eux deux, 180°.",true),
   S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"z"},"Regarde le **Z** : ^RAO^ et ^ARI^ sont **alternes-internes**. Entre les deux droites, un de chaque côté de la sécante."),
   S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"z",qv:true},"Compare : ^RAO^ = 125° et ^ARI^ = 123°. Les droites (RI) et (AN) sont-elles parallèles ?","Non. 125° et 123°, ce n'est pas pareil. Alternes-internes pas égaux : (RI) et (AN) ne sont pas parallèles.",true),
   S_({mode:"tri",rot:15,tA:55,dd:-2,meth:"f"},"Autre chemin, **sans prolonger** : cherche le **F**. ^TRI^ et ^TAN^ sont **correspondants** : même place à chaque carrefour."),
-  S_({mode:"tri",rot:15,tA:55,dd:-2,meth:"f"},"T, R et A sont alignés. Combien mesure ^TRI^ ?","180 − 123 = 57°. Or ^TAN^ = 55°. Pas égaux : pas parallèles. Même réponse !",true),
+  S_({mode:"tri",rot:15,tA:55,dd:-2,meth:"f"},"T, R et A sont **alignés** : sur une même ligne droite. Combien mesure ^TRI^ ?","180 − 123 = 57°. Or ^TAN^ = 55°. Pas égaux : pas parallèles. Même réponse !",true),
   S_({mode:"tri",rot:15,tA:55,dd:0,ext:1,meth:"z"},"Et si ^ARI^ mesurait 125° ? Le Z aurait deux angles égaux. Alors (RI) et (AN) seraient parallèles. Penche (RI) avec le rond I."),
   S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"z",redac:true},"Pour rédiger : d'abord le calcul de ^RAO^, puis la conclusion. Chaque fois : On sait que, Or, Donc.")
 ]});
@@ -2705,7 +2705,7 @@ setTimeout(()=>{
 const PARTS=[
   ["Partie 1","Nommer et mesurer",[["nature","prot","Aigu, droit, obtus, plat, nul. Mesurer et construire au rapporteur."],["lire","nom","Trouver le sommet et les côtés d'un angle dans une figure chargée."]]],
   ["Partie 2","Les couples d'angles",[["adjacents","adj","Même sommet, un côté commun, de part et d'autre."],["complementaires","compl","Deux angles qui font 90°. Le complément."],["supplementaires","suppl","Deux angles qui font 180°. Le supplément."],["somme","somme","Additionner des angles collés. 180° pile : points alignés."],["opposes","opp","Deux droites qui se croisent : les angles face à face sont égaux."],["bissectrice","bis","La droite qui partage un angle en deux angles égaux."]]],
-  ["Partie 3","Angles et parallèles",[["paralleles","ai","Alternes-internes (Z), correspondants (F). Prouver que deux droites sont parallèles."]]],
+  ["Partie 3","Angles et parallèles",[["paralleles","ai","Alternes-internes (Z), correspondants (F). Prouver que deux droites sont parallèles, même cachées dans un triangle."]]],
   ["Partie 4","Le triangle",[["triangle","tri","Somme des angles = 180°. Construire un triangle."]]],
   ["Exercices","Méthodes et vocabulaire",[["lexique","co","Les notations de base. Que faire face à un exercice ? Le programme, le lexique."],["memo","nom","Tout le chapitre sur 2 pages A4, à télécharger ou imprimer."]]]
 ];
@@ -3100,7 +3100,11 @@ const GENS={
       hints:["Les petits traits sont un codage, comme le petit carré.","Mêmes petits traits = même mesure."],sol:"Des petits traits pareils veulent dire : même mesure. Ici, les deux angles sont égaux."};
   },
   probleme:()=>{
-    const v=pk(["secantes","triangle","aligne","partri","parvoisin"]);
+    /* Seulement des variantes dont les notions sont « au contrôle » (case cochée pour l'élève) */
+    const NEED={secantes:["opposes","bissectrice"],triangle:["triangle","supplement"],aligne:["supplement","bissectrice"],partri:["parprouv","supplement"],parvoisin:["parprouv","supplement"]};
+    let inc=null;try{const pr=PREP.profiles[PREP.cur];if(pr&&Array.isArray(pr.inc))inc=pr.inc;}catch(e){}
+    const VS=Object.keys(NEED).filter(k=>!inc||NEED[k].every(c=>inc.includes(c)));
+    const v=pk(VS.length?VS:Object.keys(NEED));
     if(v==="partri"){
       /* Comme l'exercice du livre : triangle, segment [RI], (AN) prolongée jusqu'à O */
       const [T,A,N,R,I,O]=lets(6),tA=ri(44,66),par=Math.random()<.5,dd=par?0:pk([-4,-3,-2,2,3,4]),ari=180-tA+dd,rao=180-tA;
