@@ -38,6 +38,18 @@ const r=await p.evaluate(()=>{const A=window.__fractions,out=[],cl=s=>String(s||
   {const q=BQ('b-conv2',5);if(q.n*10!==5*q.d)out.push('0,5 en fraction faux');}
   {const q=BQ('b-cmp1',6);if(!(7/12<9/8)||q.a!==0)out.push('7/12 < 9/8 faux');}
   {const q=BQ('b-cmp1',5);if(1*8!==4*2||q.a!==1)out.push('1/2 = 4/8 faux');}
+  /* multiplication : n × a/b = na/b, n × ? = m → m/n (calculs refaits) */
+  {const q=BQ('b-fois1',2);if(q.v!==5*3)out.push('5 × 3/5 : 15 cinquièmes faux');}
+  {const q=BQ('b-fois1',3);if(q.v*5!==5*3)out.push('15/5 = 3 faux');}
+  {const q=BQ('b-fois1',5);if(q.n*3!==4*2*q.d)out.push('4 × 2/3 faux');}
+  {const q=BQ('b-fois1',6);if((q.q*q.d+q.r)*3!==4*2*q.d||q.r>=q.d)out.push('8/3 = 2 + 2/3 faux');}
+  {const q=BQ('b-fois2',3);if(q.v!==3)out.push('part d\'un enfant faux');}
+  {const q=BQ('b-fois2',5);if(4*q.n!==3*q.d)out.push('4 × ? = 3 faux');}
+  /* le texte final dit le bon résultat */
+  for(let n=1;n<=10;n++)for(let b=2;b<=12;b++)for(let a=1;a<=b;a++){const g=A.GENPS.fois({sc:'x',n,a,b,rv:false}),z=cl(g.steps[g.steps.length-1].text),N=n*a,k=Math.floor(N/b),r=N%b;
+    const want=N<b?`= ${N}/${b}`:r?`= ${N}/${b} = ${k} + ${r}/${b}`:`= ${N}/${b} = ${k}`;if(!z.includes(want))out.push(`fois ${n}×${a}/${b} : « ${want} » absent de ${z}`);
+    const gg=gcd(N,b);if(r&&gg>1&&!z.includes(`${N}/${b} = ${N/gg}/${b/gg}`))out.push(`fois ${n}×${a}/${b} : simplification absente`);}
+  for(let n=2;n<=12;n++)for(let M=1;M<=10;M++){const g=A.GENPS.fois({sc:'q',n,m:M}),z=cl(g.steps[g.steps.length-1].text);if(!z.includes(`${n} × ${M}/${n} = ${n*M}/${n} = ${M}`))out.push(`fois ${n}×?=${M} : vérification absente`);}
   /* pas à pas « avec ton exemple » : sur beaucoup de dessins, chaque question refaite en fractions exactes */
   const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let ng=0;
   const GEN={parts:()=>{const d=R(2,12);return{d,t:[...Array(d).keys()].filter(()=>Math.random()<.5),shape:['bar','pizza','grid'][R(0,2)]};},
@@ -47,7 +59,8 @@ const r=await p.evaluate(()=>{const A=window.__fractions,out=[],cl=s=>String(s||
     droite:()=>{const d=R(1,10);return{n:R(1,4*d),d};},
     comparer:()=>({a:R(0,12),b:R(1,12),c:R(0,12),e:R(1,12)}),
     quantite:()=>{const b=R(2,10);return{q:b*R(1,12),a:R(1,b),b};},
-    ajouter:()=>{const b=R(2,12),k=[1,2,3][R(0,2)],e=Math.random()<.5?b:Math.min(12,b*k);return{a:R(0,b),b,c:R(0,e),e};}};
+    ajouter:()=>{const b=R(2,12),k=[1,2,3][R(0,2)],e=Math.random()<.5?b:Math.min(12,b*k);return{a:R(0,b),b,c:R(0,e),e};},
+    fois:()=>{if(Math.random()<.5){const b=R(2,12);return{sc:'x',n:R(1,10),a:R(1,b),b,rv:Math.random()<.3};}return{sc:'q',n:R(2,12),m:R(1,10)};}};
   for(const id of Object.keys(GEN))for(let t=0;t<120;t++){const m=A.ALL[id];m.setState(GEN[id]());const s=m.getState(),g=A.GENPS[id](JSON.parse(JSON.stringify(s)));if(!g||typeof g==='string')continue;
     g.steps.forEach((st,i)=>{const q=st.q,w=`${id} ${JSON.stringify(s)} étape ${i+1}`;court(st.text,w);court(st.answer,w);if(!q)return;ng++;chkQ(q,w);
       if(id==='parts'){const n=s.t.length;if(q.k==='paint'&&(q.n!==n||q.d!==s.d))out.push(w+' : colorier faux');if(q.k==='f'&&(q.n!==n||q.d!==s.d))out.push(w+' : lecture fausse');}
@@ -58,6 +71,9 @@ const r=await p.evaluate(()=>{const A=window.__fractions,out=[],cl=s=>String(s||
       if(id==='comparer'){const L=s.a*s.e,Rr=s.c*s.b,sg=L<Rr?0:L===Rr?1:2;if(q.a!==sg)out.push(w+' : signe faux');}
       if(id==='quantite'){const per=s.q/s.b;if(![per,s.a*per].includes(q.v))out.push(w+' : quantité fausse');}
       if(id==='ajouter'){if(q.n*s.b*s.e!==(s.a*s.e+s.c*s.b)*q.d)out.push(w+` : addition fausse ${q.n}/${q.d}`);}
+      if(id==='fois'&&s.sc==='x'){const N=s.n*s.a;if(q.k==='n'&&q.lab==='Parts coloriées'&&q.v!==N)out.push(w+' : parts fausses');if(q.k==='n'&&q.lab==='Tablettes pleines'&&q.v!==Math.floor(N/s.b))out.push(w+' : tablettes fausses');
+        if(q.k==='f'&&(q.n!==N||q.d!==s.b))out.push(w+` : produit faux ${q.n}/${q.d}`);if(q.k==='n'&&!['Parts coloriées','Tablettes pleines'].includes(q.lab))out.push(w+' : question inconnue');}
+      if(id==='fois'&&s.sc==='q'){const {n,m:M}=s;if(q.k==='f'&&(q.n!==M||q.d!==n||M%n===0))out.push(w+' : quotient faux');if(q.k==='n'&&q.v!==M&&q.v*n!==M)out.push(w+' : nombre faux');if(q.k==='n'&&q.v!==M&&!/cherché/.test(st.text))out.push(w+' : question mal placée');}
     });}
   /* Explique-moi : la question et le pas à pas parlent des mêmes nombres */
   let nx=0,nok=0;
@@ -69,6 +85,7 @@ const r=await p.evaluate(()=>{const A=window.__fractions,out=[],cl=s=>String(s||
     if(tab==='comparer'&&it.type==='choice'){const L=st.a*st.e,Rr=st.c*st.b,sg=L<Rr?'<':L===Rr?'=':'>';if(!String(it.choices[it.ans]).includes(sg))out.push(w+' : pas le même signe');}
     if(tab==='egales'&&st.sc==='x'&&it.type==='num'&&![st.a*st.k,st.b*st.k].includes(it.ans))out.push(w+` : ${it.ans} pas dans ${st.a}/${st.b} ×${st.k}`);
     if(tab==='egales'&&st.sc==='div'&&it.type==='num'&&![st.N/st.g,st.D/st.g].includes(it.ans))out.push(w+` : ${it.ans} pas dans ${st.N}/${st.D} ÷${st.g}`);
+    if(tab==='fois'){const v=it.type==='frac'?it.ans[0]/it.ans[1]:it.vis&&it.vis.k==='t'?it.ans/it.vis.d:it.ans,want=st.sc==='x'?st.n*st.a/st.b:st.m/st.n;if(typeof v!=='number'||Math.abs(v-want)>1e-9)out.push(w+` : réponse ${JSON.stringify(it.ans)} ≠ ${want}`);}
     if(tab==='entiers'&&it.type==='num'&&it.cid==='unite'&&Math.abs(it.ans-st.n/st.d)>1e-9)out.push(w+' : pas la même division');
   }
   if(!A.cleanQ({k:'f',n:3,d:4}).q||A.cleanQ({k:'f',n:3,d:0}).q||!A.cleanQ({k:'paint',n:2,d:5}).q||A.cleanQ({k:'paint',n:6,d:5}).q)out.push('cleanQ : mauvais tri');

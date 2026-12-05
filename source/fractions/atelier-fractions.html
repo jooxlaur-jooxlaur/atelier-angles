@@ -1887,6 +1887,64 @@ const ajouter=Mod("ajouter",{
   }
 });
 
+/* ======================================================= 11. LA FRACTION ET LA MULTIPLICATION
+   sc "x" : n × a/b = n tablettes, a parts sur b dans chacune ; on rassemble les parts en tablettes pleines (n × a/b = na/b).
+   sc "q" : n × ? = m : m tablettes partagées entre n ; la part d'un seul = 1/n de chaque tablette = m/n (le quotient de m par n). */
+const pnm=(d,pl)=>partName(d,pl)||"parts";
+function foisFig(rows,a,b,t,head,hid){
+  /* à gauche : rows tablettes, a parts prises dans chacune ; à droite : les mêmes parts rangées par b (tablettes pleines) */
+  const N=rows*a,U=Math.max(1,Math.ceil(N/b)),gap=rows>6?6:10,H=Math.min(40,(246-(rows-1)*gap)/rows),W=140,X0=30,X1=212,pw=W/b,top=34+(246-(rows*H+(rows-1)*gap))/2;
+  const P=j=>({x:X0+(j%a)*pw,y:top+Math.floor(j/a)*(H+gap)}),Q=j=>({x:X1+(j%b)*pw,y:top+Math.floor(j/b)*(H+gap)});
+  let o=S.text(200,18,head,"cap c b");const tab=(x,y,op)=>{let r=`<g style="opacity:${R2(op)}">`+S.rect(x,y,W,H,"pt");for(let i=1;i<b;i++)r+=S.line(x+i*pw,y,x+i*pw,y+H,"cutold");return r+S.rect(x,y,W,H,"unit",' rx="3"')+"</g>";};
+  for(let u=0;u<rows;u++){const y=top+u*(H+gap);o+=tab(X0,y,1-.55*t)+S.text(X0-14,y+H/2+1,String(u+1),"cap c",' style="font-size:12px"');}
+  if(t>0)for(let u=0;u<U;u++)o+=tab(X1,top+u*(H+gap),t);
+  for(let j=0;j<N;j++){const p=P(j),q=Q(j),x=lerp(p.x,q.x,t),y=lerp(p.y,q.y,t);o+=S.rect(x,y,pw,H,"pt on")+S.rect(x,y,pw,H,"pc");if(pw>=30&&H>=30)o+=sfr(x+pw/2,y+H/2,1,b,Math.min(14,H*.34));}
+  if(t>=1&&!hid)for(let u=0;u<U;u++){const y=top+u*(H+gap)+H/2,k=Math.min(b,N-u*b);o+=k>=b?S.text(X1+W+24,y+1,"1","lbl",' style="font-size:18px"'):sfr(X1+W+24,y,k,b,Math.min(15,H*.4));}
+  return o;}
+const fois=Mod("fois",{
+  init:{sc:"x",n:5,a:3,b:5,m:3,rv:false,grouped:false},
+  fix:s=>{s.sc=s.sc==="q"?"q":"x";const q=s.sc==="q";s.b=clamp(int(s.b,5),2,12);s.a=clamp(int(s.a,3),1,s.b);s.n=clamp(int(s.n,5),q?2:1,q?12:10);s.m=clamp(int(s.m,3),1,10);s.rv=!!s.rv&&!q;s.grouped=!!s.grouped;},
+  draw(s,m){const t=m.at!=null?m.at:(s.grouped?1:0),hid=m.hide();
+    if(s.sc==="q"){const {n,m:M}=s;return foisFig(M,1,n,t,t>=1?`La part d'un seul : 1 ${pnm(n)} de chaque tablette`:`${M} tablette${M>1?"s":""} pour ${n} : chacune coupée en ${n}`,hid);}
+    const {n,a,b}=s;return foisFig(n,a,b,t,t>=1?`On rassemble : ${b} ${pnm(b,true)} = 1 tablette`:`${n} fois ${frWords(a,b)}`,hid);},
+  readout(s,m){const hid=m.hide(),H=x=>hid?HID:x;
+    if(s.sc==="q"){const {n,m:M}=s,k=M%n===0?M/n:null;
+      let h=`<div class="eqline"><span>${n} ×</span><span class="int">?</span><span>= ${M}</span></div><div class="ro-main"><span>? =</span>${H(fr(M,n,"lg"))}${k!=null&&!hid?`<span>= ${k}</span>`:""}</div>`;
+      h+=`<ol class="chain"><li><b class="h">Partager</b><p>${M} tablette${M>1?"s":""} pour <b class="kd">${n}</b> : chaque tablette est coupée en ${n}. Un seul prend 1 ${pnm(n)} dans chaque tablette : ${H(`<b class="kn">${M}</b> ${pnm(n,M>1)}`)}.</p></li>`
+        +`<li><b class="h">Vérifier</b><p>${n} × ${H(fr(M,n,"in"))} = ${H(fr(n*M,n,"in"))} = ${M}.</p></li></ol>`;
+      if(!hid)h+=`<p class="res ok">${fr(M,n,"in")} est le nombre qui, multiplié par ${n}, donne ${M}. C'est le quotient de ${M} par ${n} : ${M} ÷ ${n}.</p>`;
+      return h+revRow(m);}
+    const {n,a,b,rv}=s,N=n*a,q=Math.floor(N/b),r=N%b,g=gcd(N,b),E=rv?`${fr(a,b,"lg")}<span>× ${n} =</span>`:`<span>${n} ×</span>${fr(a,b,"lg")}<span>=</span>`;
+    let h=`<div class="ro-main">${E}${H(fr(N,b,"lg"))}</div>`;
+    const res=r===0?`${fr(N,b,"in")} = ${N} ÷ ${b} = <b>${q}</b>`:q?`${fr(N,b,"in")} = <b>${q}</b> + ${fr(r,b,"in")}`:`${fr(N,b,"in")} : moins d'une tablette`;
+    h+=`<ol class="chain"><li><b class="h">Multiplier le haut</b><p>${n} fois <b class="kn">${a}</b> ${pnm(b,a>1)} : ${n} × ${a} = ${H(`<b>${N}</b>`)} ${pnm(b,true)}. Le bas ne change pas : les parts gardent leur taille.</p></li>`
+      +`<li><b class="h">Rassembler</b><p><b class="kd">${b}</b> ${pnm(b,true)} = 1 tablette. ${H(res)}.</p></li></ol>`;
+    if(!hid){if(n===b)h+=`<p class="res ok">${fr(a,b,"in")} est le nombre qui, multiplié par ${b}, donne ${a} : ${b} × ${fr(a,b,"in")} = ${a}.</p>`;
+      if(g>1&&r)h+=`<p class="small">On peut simplifier : ${fr(N,b,"in")} = ${fr(N/g,b/g,"in")}.</p>`;
+      const dc=r?fdec(N,b):null;if(dc)h+=`<p class="small">En écriture décimale : ${fr(N,b,"in")} = <span class="dec">${dc}</span>.</p>`;
+      if(rv)h+=`<p class="small">Dans l'autre sens, même résultat : ${fr(a,b,"in")} × ${n} = ${n} × ${fr(a,b,"in")}.</p>`;}
+    return h+revRow(m);},
+  tools(s){const sc=T.grp("",T.seg("sc",[["x","n × fraction"],["q","n × ? = nombre"]],s.sc));
+    if(s.sc==="q")return sc+T.grp("",T.step("n","Multiplié par",s.n,2,12,"k-den")+T.step("m","Résultat",s.m,1,10,"k-num"))
+      +T.grp("",T.btn("grp",s.grouped?"Défaire":"Rassembler la part d'un seul",s.grouped?"":"primary"))
+      +T.grp("Exemples",[[5,3],[4,3],[3,2],[2,5],[3,6]].map(([n,m])=>T.btn("ex",`${n} × ? = ${m}`,"sm chip-btn",`q/${n}/${m}`)).join(""));
+    return sc+T.grp("",T.step("n","Combien de fois",s.n,1,10,"")+T.step("b","Couper en",s.b,2,12,"k-den")+T.step("a","Parts prises",s.a,1,s.b,"k-num"))
+      +T.grp("",T.btn("grp",s.grouped?"Défaire":"On rassemble les morceaux",s.grouped?"":"primary"))
+      +T.grp("Exemples",[[5,3,5],[4,2,3],[3,1,4],[2,3,4],[6,1,2],[3,2,5]].map(([n,a,b])=>T.btn("ex",`${n} × ${fr(a,b,"in plain")}`,"sm chip-btn",`x/${n}/${a}/${b}`)).join(""));},
+  act(m,a,v){const s=m.st;
+    if(a==="sc"&&v!==s.sc)m.set({sc:v,grouped:false});
+    if(a==="n")m.set({n:s.n+Number(v)});
+    if(a==="b"){const b=clamp(s.b+Number(v),2,12);m.set({b,a:Math.min(s.a,b)});}
+    if(a==="a")m.set({a:s.a+Number(v)});
+    if(a==="m")m.set({m:s.m+Number(v)});
+    if(a==="grp")regroup(m,!s.grouped);
+    if(a==="ex"){const p=v.split("/");if(p[0]==="q")m.set({sc:"q",n:+p[1],m:+p[2],grouped:false});else m.set({sc:"x",n:+p[1],a:+p[2],b:+p[3],rv:p[4]==="r",grouped:false});
+      setTimeout(()=>{if(!m.st.grouped)regroup(m,true);},700);}
+  },
+  onStep(m,prev){if(m.st.grouped&&prev&&prev.grouped===false)regroup(m,true);}
+});
+function regroup(m,to){m.stop();m.st.grouped=to;m.at=to?0:1;m.render();m.animate(reduceMotion?300:1100,t=>{m.at=to?t:1-t;m.draw();},()=>{m.at=null;m.render();});}
+
 /* ======================================================= SAISIE LIBRE : on tape sa fraction, le dessin suit */
 const getF=s=>{const m=/^\s*(\d{1,5})\s*\/\s*(\d{1,5})\s*$/.exec(String(s));return m?[+m[1],+m[2]]:null;};
 /* Un nombre décimal trop long : on dit pourquoi (au lieu de « Écris une fraction… ») */
@@ -1944,7 +2002,18 @@ const FREEDEF={
   ajouter:{lab:"Ton addition",ph:"ex. 1/2 + 1/4",expr:s=>`${s.a}/${s.b} + ${s.c}/${s.e}`,
     parse(str){const fs=getFs(str);if(fs.length!==2)return "Écris deux fractions, par exemple 1/2 + 1/4.";const [[a,b],[c,e]]=fs;if(!b||!e)return NO0;
       if(b>12||e>12)return "Pour le dessin : 12 au maximum en bas.";if(a>b||c>e)return "Pour le dessin : le haut ne dépasse pas le bas.";if(!okPair(b,e))return "Ici, un des bas doit être dans la table de l'autre (ex. 1/2 + 1/4).";
-      return {act:["ex",`${a}/${b}|${c}/${e}`]};}}
+      return {act:["ex",`${a}/${b}|${c}/${e}`]};}},
+  fois:{lab:"Ton calcul",ph:"ex. 4 × 2/3 ou 5 × ? = 3",expr:s=>s.sc==="q"?`${s.n} × ? = ${s.m}`:s.rv?`${s.a}/${s.b} × ${s.n}`:`${s.n} × ${s.a}/${s.b}`,
+    parse(str){const t=String(str).toLowerCase().replace(/\bfois\b/g,"×").replace(/[x*·]/g,"×").replace(/\s+/g,"").replace(/=\?$/,""),D="(\\d{1,4})";let r;
+      const X=(n,a,b,rv)=>{if(!b)return NO0;if(b<2||b>12)return "Pour le dessin : 2 à 12 parts en bas.";if(a>b)return "Pour le dessin : le haut ne dépasse pas le bas.";if(a<1)return "0 part prise : le résultat est 0. Prends au moins 1 part.";
+        if(n<1)return "Multiplie par 1 au moins.";if(n>10)return "10 tablettes au plus pour le dessin.";return {act:["ex",`x/${n}/${a}/${b}${rv?"/r":""}`]};};
+      const Q=(n,m)=>{if(n<2)return n===1?`1 × ? = ${m} : le nombre cherché est ${m}.`:"0 × ? donne toujours 0 : pas de nombre à trouver.";if(n>12)return "Pour le dessin : multiplié par 12 au plus.";
+        if(m<1)return `${n} × 0 = 0 : le nombre cherché est 0.`;if(m>10)return "10 tablettes au plus pour le dessin.";return {act:["ex",`q/${n}/${m}`]};};
+      if(r=new RegExp(`^${D}×${D}/${D}$`).exec(t))return X(+r[1],+r[2],+r[3],false);
+      if(r=new RegExp(`^${D}/${D}×${D}$`).exec(t))return X(+r[3],+r[1],+r[2],true);
+      if((r=new RegExp(`^${D}×\\?=${D}$`).exec(t))||(r=new RegExp(`^\\?×${D}=${D}$`).exec(t)))return Q(+r[1],+r[2]);
+      if(r=new RegExp(`^${D}×\\?/${D}=${D}$`).exec(t)){const n=+r[1],b=+r[2],m=+r[3];if(!b)return NO0;if(b!==n)return `Pour le dessin, écris ${n} × ? = ${m} : on trouve ${m}/${n}.${m*b%n===0?` Puis ${m}/${n} = ${m*b/n}/${b} : ici, ? = ${m*b/n}.`:` Avec ${b} en bas, ça ne tombe pas juste.`}`;return Q(n,m);}
+      return "Écris par exemple 4 × 2/3, 2/3 × 4 ou 5 × ? = 3.";}}
 };
 Object.entries(FREEDEF).forEach(([id,o])=>Object.assign(ALL[id].def,o));
 const exprHTML=s=>esc(s).replace(/(\d+)\s*\/\s*(\d+)/g,(_,n,d)=>fr(n,d,"in plain"));
@@ -1968,6 +2037,7 @@ function mini(k){
   if(k==="flash")return V(`<rect x="10" y="16" width="44" height="52" rx="8" class="pt sk" style="fill:var(--accent)"/><rect x="64" y="16" width="44" height="52" rx="8" class="pt sk"/>`+S.text(86,43,"0,5","lbl",' style="font-size:16px"'));
   if(k==="comparer")return V(bar({x:8,y:14,w:104,h:24,d:3,take:2})+bar({x:8,y:48,w:104,h:24,d:5,take:2,onCls:"on2"})+S.line(77.3,8,77.3,78,"guide n")+S.line(49.6,8,49.6,78,"guide t"));
   if(k==="quantite"){let s="";for(let g=0;g<4;g++){s+=`<rect x="${6+g*28}" y="14" width="24" height="56" rx="6" class="gbox${g<3?" on":""}"/>`;for(let j=0;j<3;j++)s+=S.circ(18+g*28,26+j*16,5.5,"candy"+(g<3?" on":""));}return V(s);}
+  if(k==="fois")return V(bar({x:6,y:8,w:52,h:16,d:3,take:2})+bar({x:6,y:30,w:52,h:16,d:3,take:2})+bar({x:6,y:52,w:52,h:16,d:3,take:2})+S.text(72,40,"→","lbl",' style="font-size:16px"')+bar({x:84,y:19,w:30,h:16,d:3,take:3})+bar({x:84,y:41,w:30,h:16,d:3,take:3}));
   if(k==="ajouter")return V(bar({x:8,y:6,w:104,h:18,d:4,take:1})+bar({x:8,y:32,w:104,h:18,d:4,take:2,onCls:"on2"})+bar({x:8,y:60,w:104,h:18,d:4,take:3,onCls:i=>i<1?"on":"on2"}));
   if(k==="lexique")return V(sfr(60,42,"3","4",26)+S.text(84,24,"haut","cap",' style="font-size:11px;fill:var(--num);text-anchor:start"')+S.text(84,68,"bas","cap",' style="font-size:11px;fill:var(--den);text-anchor:start"'));
   if(k==="memo")return V(`<rect x="34" y="6" width="52" height="72" rx="6" class="pt sk"/>`+bar({x:42,y:16,w:36,h:12,d:4,take:3})+[38,48,58,68].map(y=>S.line(42,y,78,y,"gridl",' style="opacity:.8;stroke-width:2"')).join(""));
@@ -2259,7 +2329,7 @@ const COMPS=[
   {id:"droite",name:"Sur une droite graduée",tab:"droite",lesson:"b-dr1",core:1,tip:"Fais d'abord trouver en combien de parts l'unité est coupée. Puis compter les sauts depuis 0 (pas les traits !)."},
   {id:"comparer",name:"Comparer deux fractions",tab:"comparer",lesson:"b-cmp1",core:0,tip:"Même bas : la plus grande a le plus grand haut. Même haut : PLUS on coupe, plus les parts sont PETITES. Erreur fréquente : croire que [1/8] > [1/4] car 8 > 4."},
   {id:"quantite",name:"Fraction d'une quantité",tab:"quantite",lesson:"b-qte1",core:0,tip:"Toujours 2 étapes : partager (÷ par le bas), puis prendre (× par le haut). [3/4] de 20 : 20 ÷ 4 = 5, puis 3 × 5 = 15. Avec de vrais objets si possible."},
-  {id:"quotient",name:"La fraction et la multiplication",tab:"entiers",lesson:null,core:0,tip:"La phrase clé du cours : [3/5], c'est le nombre qui, multiplié par 5, donne 3. Donc 5 × [3/5] = 3. Fais dire : « 5 fois 3 cinquièmes = 15 cinquièmes = 3 »."},
+  {id:"quotient",name:"La fraction et la multiplication",tab:"fois",lesson:"b-fois1",core:0,tip:"La phrase clé du cours : [3/5], c'est le nombre qui, multiplié par 5, donne 3. Donc 5 × [3/5] = 3. Fais dire : « 5 fois 3 cinquièmes = 15 cinquièmes = 3 »."},
   {id:"ajouter",name:"Additionner, soustraire des fractions",tab:"ajouter",lesson:"b-add1",core:0,tip:"Erreur fréquente : additionner les bas ([1/4] + [2/4] = [3/8]). Rappel : des quarts + des quarts = des quarts, comme des pommes + des pommes = des pommes."}
 ];
 const COMP=Object.fromEntries(COMPS.map(c=>[c.id,c]));
@@ -2639,7 +2709,10 @@ const EXF={
   simpl:(N,D)=>{const g=gcd(N,D);return g>1?{tab:"egales",st:{sc:"div",N,D,g}}:null;},
   f2d:(n,d)=>({tab:"convert",st:{dir:"f2d",n,d,i:0}}),d2f:x=>({tab:"convert",st:{dir:"d2f",x,i:0}}),
   comparer:(a,b,c,e)=>({tab:"comparer",st:{a,b,c,e,ans:null}}),quantite:(a,b,q)=>({tab:"quantite",st:{q,a,b,grouped:false}}),
-  ajouter:(a,b,c,e)=>({tab:"ajouter",st:{a,b,c,e,trap:false}}),droite:(j,d)=>({tab:"droite",st:{n:j,d,lo:0,hi:Math.max(1,Math.ceil(j/d-1e-9)),jumps:true}})};
+  ajouter:(a,b,c,e)=>({tab:"ajouter",st:{a,b,c,e,trap:false}}),
+  fois:(n,a,b)=>a>=1&&a<=b&&n>=1&&n<=10&&b>=2&&b<=12?{tab:"fois",st:{sc:"x",n,a,b,rv:false,grouped:false}}:null,
+  foisQ:(P,v)=>{const isI=t=>t.k==="n"&&t.int,I=isI(P.A)?P.A.v:isI(P.B)?P.B.v:null,O=isI(P.A)?P.B:P.A;
+    return I!=null&&v[1]===1&&I>=2&&I<=12&&v[0]>=1&&v[0]<=10&&(O.k==="q"||O.k==="f"&&O.n==null&&O.d===I)?{tab:"fois",st:{sc:"q",n:I,m:v[0],grouped:false}}:null;},droite:(j,d)=>({tab:"droite",st:{n:j,d,lo:0,hi:Math.max(1,Math.ceil(j/d-1e-9)),jumps:true}})};
 for(const [k,f] of Object.entries(EXF)){const g0=MK[k];MK[k]=(...a)=>{const it=g0(...a);if(it&&typeof it==="object"){try{const x=f(...a);if(x)it.ex=x;}catch(e){}}return it;};}
 /* le dessin accepte-t-il exactement ces nombres ? (sinon, pas de bouton : on n'explique jamais autre chose) */
 function exOK(ex){const m=ex&&ALL[ex.tab];if(!m||!(GENPS[ex.tab]||ex.tab==="convert"))return false;const keep=clone(m.st);let ok=false;
@@ -3169,11 +3242,16 @@ const SEC={
     ret:["**Même bas** : on ajoute les hauts, on **garde** le bas", "[1/4] + [2/4] = [3/4] : 1 quart + 2 quarts = 3 quarts", "**Bas différents** : on recoupe d'abord. [1/2] = [2/4]", "**Jamais** on n'ajoute les bas"],
     tip:"Le bas, c'est le nom des parts : 1 pomme + 2 pommes = 3 pommes.",
     errs:["Additionner les dénominateurs (montre « Le piège »).","Ajouter sans mettre au même dénominateur."],
-    ask:["<q>Ce sont des parts de même taille ?</q>","<q>1 quart + 2 quarts, ça fait combien de quarts ?</q>"]}
+    ask:["<q>Ce sont des parts de même taille ?</q>","<q>1 quart + 2 quarts, ça fait combien de quarts ?</q>"]},
+  fois:{t:"La fraction et la multiplication",lead:"5 × [3/5] : 5 fois 3 cinquièmes. Et 5 × ? = 3 : le nombre caché.",h:290,al:"Des tablettes qu'on multiplie, puis qu'on rassemble",
+    ret:["5 × [3/5] = **5 fois** 3 cinquièmes = [15/5] = 3", "On multiplie le **haut** : le bas ne change pas", "[3/5] est **le nombre qui, multiplié par 5, donne 3**", "5 × ? = 3 → ? = [3/5] (c'est 3 ÷ 5)"],
+    tip:"Comme des pièces : 4 fois 2 tiers = 8 tiers = 2 + [2/3].",
+    errs:["Multiplier aussi le bas : 5 × [3/5] = [15/25].","Ajouter au lieu de multiplier : 4 × [2/3] = [6/3].","Inverser le haut et le bas : 5 × ? = 3 → ? = [5/3]."],
+    ask:["<q>5 fois 3 cinquièmes, ça fait combien de cinquièmes ?</q>","<q>Combien de cinquièmes pour faire une tablette ?</q>","<q>Quel nombre, multiplié par 5, donne 3 ?</q>"]}
 };
-const MODS=["sommaire","prep","parts","entiers","egales","tableau","carre","convert","droite","flash","comparer","quantite","ajouter","lexique","memo"];
-const TABN={sommaire:"Sommaire",prep:"Préparer le contrôle",parts:"Couper et prendre",entiers:"Plus grand que 1",egales:"Fractions égales",tableau:"Des tablettes au tableau",carre:"Carré de 100",convert:"Fraction ⇄ décimal",droite:"Droite et zoom",flash:"Par cœur",comparer:"Comparer",quantite:"Fraction d'une quantité",ajouter:"Additionner",lexique:"Méthodes et mots",memo:"Fiche mémo"};
-const FIGS=["parts","entiers","egales","tableau","carre","convert","droite","comparer","quantite","ajouter"];
+const MODS=["sommaire","prep","parts","entiers","egales","tableau","carre","convert","droite","flash","comparer","quantite","ajouter","fois","lexique","memo"];
+const TABN={sommaire:"Sommaire",prep:"Préparer le contrôle",parts:"Couper et prendre",entiers:"Plus grand que 1",egales:"Fractions égales",tableau:"Des tablettes au tableau",carre:"Carré de 100",convert:"Fraction ⇄ décimal",droite:"Droite et zoom",flash:"Par cœur",comparer:"Comparer",quantite:"Fraction d'une quantité",ajouter:"Additionner",fois:"Multiplier",lexique:"Méthodes et mots",memo:"Fiche mémo"};
+const FIGS=["parts","entiers","egales","tableau","carre","convert","droite","comparer","quantite","ajouter","fois"];
 /* Les compétences à travailler depuis une notion (bouton « S'entraîner ») */
 const trainOf=id=>id==="tableau"?"f2d":COMPS.filter(c=>c.tab===id).map(c=>c.id).join(",");
 function buildPages(){
@@ -3205,7 +3283,7 @@ const PARTS=[
   ["Partie 1","Comprendre une fraction",[["parts","Numérateur, dénominateur : on coupe en parts égales, on en prend."],["entiers","[5/2] = 2 + [1/2]. [8/8] = 1. Le trait veut dire « divisé par »."],["egales","Recouper les parts : ×5 en haut ET en bas. Simplifier."]]],
   ["Partie 2","Fractions et nombres décimaux",[["tableau","Du coloriage au tableau : tablettes pleines → unités, le reste → dixièmes. [13/4] = 3,25."],["carre","Une colonne = 0,1. Un carreau = 0,01. Comme les centimes."],["convert","La méthode, étape par étape : [3/4] = [75/100] = 0,75."],["droite","Placer une fraction en sautant depuis 0. Zoomer ×10, ×100."]]],
   ["Partie 3","Par cœur",[["flash","[1/2] = 0,5 · [1/4] = 0,25 · [3/4] = 0,75… Jeu des paires et quiz flash."]]],
-  ["Pour la suite","La suite du chapitre",[["comparer","Même bas, même haut, bas différents."],["quantite","[3/4] de 20 : partager, puis prendre."],["ajouter","Des quarts + des quarts = des quarts."]]],
+  ["Pour la suite","La suite du chapitre",[["comparer","Même bas, même haut, bas différents."],["quantite","[3/4] de 20 : partager, puis prendre."],["ajouter","Des quarts + des quarts = des quarts."],["fois","5 × [3/5] = 3 : on multiplie le haut, le bas reste."]]],
   ["Pour réviser","Méthodes et fiche",[["lexique","Que faire face à un exercice ? Le programme, les mots."],["memo","Tout le chapitre sur 2 pages A4, à télécharger ou imprimer."]]]
 ];
 
@@ -3330,7 +3408,22 @@ const BUILTIN={
     S_({a:1,b:2,c:1,e:4},"[1/2] + [1/4] : pas la même taille de parts. On recoupe **chaque demi en 2** : ×2 en haut et en bas. [1/2] = [2/4]."),
     S_({a:1,b:2,c:1,e:4},"Maintenant, des quarts + des quarts. 2 quarts + 1 quart = **3 quarts** : [3/4]."),
     S_({a:3,b:5,c:4,e:5},"À toi : [3/5] + [4/5] = ?","3 + 4 = 7 cinquièmes : **[7/5]**.",true),
-    S_({a:3,b:5,c:4,e:5},"[7/5] : plus ou moins qu'une tablette ?","**Plus**. 5 cinquièmes = 1 tablette, il en reste 2. [7/5] = 1 + [2/5].",true)]}]
+    S_({a:3,b:5,c:4,e:5},"[7/5] : plus ou moins qu'une tablette ?","**Plus**. 5 cinquièmes = 1 tablette, il en reste 2. [7/5] = 1 + [2/5].",true)]}],
+  fois:[{id:"b-fois1",name:"5 × [3/5] = 3",steps:[
+    S_({sc:"x",n:1,a:3,b:5,grouped:false},"Voici [3/5] : une tablette coupée en 5. On prend 3 parts."),
+    S_({sc:"x",n:5,a:3,b:5,grouped:false},"5 × [3/5], c'est **5 fois** [3/5]. On dessine 5 tablettes, avec [3/5] dans chacune."),
+    S_({sc:"x",n:5,a:3,b:5,grouped:false},"Combien de cinquièmes coloriés en tout ?","5 × 3 = **15** cinquièmes. Les parts gardent leur taille : le bas reste 5. 5 × [3/5] = [15/5].",true),
+    S_({sc:"x",n:5,a:3,b:5,grouped:true},"On rassemble : 5 cinquièmes = 1 tablette. Combien de tablettes pleines ?","**3** : 15 ÷ 5 = 3. Donc 5 × [3/5] = [15/5] = 3.",true),
+    S_({sc:"x",n:5,a:3,b:5,grouped:true},"La phrase du cours : [3/5] est **le nombre qui, multiplié par 5, donne 3**. On dit : le **quotient** de 3 par 5."),
+    S_({sc:"x",n:4,a:2,b:3,grouped:false},"À toi : 4 × [2/3] = ?","4 fois 2 tiers = 8 tiers : 4 × [2/3] = [8/3]. Le bas reste 3.",true),
+    S_({sc:"x",n:4,a:2,b:3,grouped:true},"On rassemble par 3. Écris [8/3] = ? + [?/3]","2 tablettes pleines et 2 tiers : [8/3] = **2 + [2/3]**.",true)]},
+  {id:"b-fois2",name:"5 × ? = 3 : le nombre caché",steps:[
+    S_({sc:"q",n:5,m:3,grouped:false},"5 × ? = 3. Dans la table de 5 : 5 × 0 = 0, 5 × 1 = 5. Aucun nombre entier ne donne 3."),
+    S_({sc:"q",n:5,m:3,grouped:false},"Imagine 5 enfants qui se partagent **3 tablettes**. Chacun a la même part. 5 × une part = 3 tablettes."),
+    S_({sc:"q",n:5,m:3,grouped:false},"On coupe chaque tablette en 5. Chaque enfant prend **1 cinquième** dans chaque tablette."),
+    S_({sc:"q",n:5,m:3,grouped:true},"On rassemble la part d'un enfant. Combien de cinquièmes ?","**3** cinquièmes : un dans chaque tablette. Sa part, c'est [3/5].",true),
+    S_({sc:"q",n:5,m:3,grouped:true},"Le nombre cherché est [3/5]. On vérifie : 5 × [3/5] = [15/5] = 3. Juste !"),
+    S_({sc:"q",n:4,m:3,grouped:false},"À toi : 4 × ? = 3","4 enfants, 3 tablettes : chacun a 3 quarts. Le nombre cherché est [3/4]. On vérifie : 4 × [3/4] = [12/4] = 3.",true)]}]
 };
 
 /* ======================================================= PAS À PAS AVEC TON EXEMPLE
@@ -3360,12 +3453,18 @@ const QSF={
   "b-dr1":{3:{k:"n",v:2.5,traps:[[5,"5 sauts de [1/2] : ce n'est pas 5 unités. 2 sauts = 1 unité."],[2.2,"Un demi, c'est 0,5."]]},9:{k:"line",v:0.75}},
   "b-cmp1":{4:{k:"c",o:["6 huitièmes","Autant","5 huitièmes"],a:0},5:{k:"c",o:SIG3("[1/2]","[4/8]"),a:1},6:{k:"c",o:SIG3("[7/12]","[9/8]"),a:0}},
   "b-qte1":{3:{k:"n",v:8,lab:"[2/3] de 12",traps:[[4,"4 bonbons, c'est une seule part. On en prend 2."],[6,"On partage en 3 (le bas), pas en 2."]],hints:["Partage 12 en 3 parts égales.","Prends 2 de ces parts."]}},
+  "b-fois1":{2:{k:"n",v:15,lab:"Cinquièmes coloriés",traps:[[8,"On ne les ajoute pas : 5 fois 3 parts, c'est 5 × 3."],[3,"3, c'est dans une seule tablette. Il y a 5 tablettes."]],hints:["5 tablettes, 3 parts dans chacune."]},
+    3:{k:"n",v:3,lab:"Tablettes pleines",traps:[[15,"15, ce sont les parts. Range-les par 5."]],hints:["Combien de fois 5 dans 15 ?"]},
+    5:{k:"f",n:8,d:3,eq:1,lab:"4 × [2/3]",traps:[[8,12,"On ne multiplie pas le bas : les parts gardent leur taille."],[6,3,"On multiplie : 4 fois 2 parts, c'est 4 × 2."]],hints:["4 fois 2 tiers : combien de tiers ?"]},
+    6:{k:"mix",q:2,r:2,d:3,lab:"[8/3]",hints:["3 tiers = 1 tablette. Combien de fois 3 dans 8 ?"]}},
+  "b-fois2":{3:{k:"n",v:3,lab:"Cinquièmes",traps:[[5,"5, c'est le nombre d'enfants. Compte les parts d'un seul."],[15,"Compte seulement la part d'un enfant."]],hints:["1 cinquième dans chaque tablette."]},
+    5:{k:"f",n:3,d:4,eq:1,traps:[[4,3,"C'est à l'envers : en bas, le nombre d'enfants (4)."]],hints:["3 tablettes pour 4 enfants : chacun a 1 quart de chaque tablette."]}},
   "b-add1":{4:{k:"f",n:7,d:5,eq:1,traps:[[7,10,"On n'ajoute pas les bas : la taille des parts ne change pas."]],hints:["Des cinquièmes + des cinquièmes : on garde le bas."]},5:{k:"c",o:["Plus","Moins","Pile 1"],a:0}}
 };
 for(const ps of Object.values(BUILTIN))for(const P of ps){const Q=QSF[P.id];if(Q)for(const [i,q] of Object.entries(Q))if(P.steps[i])P.steps[i].q=q;}
 const Q_=(st,q)=>(st.q=q,st);
 const PF=(n,d)=>`[${n}/${d}]`,PN=(d,pl)=>partName(d,pl)||(pl?"parts":"part"),PS_=(n,w,x)=>`${n} ${w}${n>1?(x==null?"s":x):""}`,PNn=(n,d)=>`${n} ${PN(d,n>1)}`;
-const GENW={parts:"ta fraction",entiers:"ta fraction",egales:"tes fractions",carre:"ton nombre",droite:"ta fraction",comparer:"tes fractions",quantite:"ton calcul",ajouter:"ton addition"};
+const GENW={parts:"ta fraction",entiers:"ta fraction",egales:"tes fractions",carre:"ton nombre",droite:"ta fraction",comparer:"tes fractions",quantite:"ton calcul",ajouter:"ton addition",fois:"ton calcul"};
 const GENPS={
   parts(s){const {d,t,shape}=s,n=t.length,obj=shape==="pizza"?"pizza":"tablette";
     if(s.bad)return "Les parts ne sont pas égales : ce n'est pas une fraction. Choisis des parts égales d'abord.";
@@ -3466,7 +3565,33 @@ const GENPS={
     return {name:`Avec ton addition : ${PF(a,b)} + ${PF(c,e)}`,steps:[
       S_({a,b,c,e,trap:false},`${PF(a,b)} + ${PF(c,e)} : des ${PN(b,true)} et des ${PN(e,true)}. Pas la même taille de parts : on ne peut pas encore ajouter.`),
       S_({a,b,c,e,trap:false},`On recoupe ${PF(sn,sd)} : chaque part en ${k}. ${PF(sn,sd)} = ${PF(sk,D)} (×${k} en haut et en bas).`),
-      Q_(S_({a,b,c,e,trap:false},`Maintenant, des ${PN(D,true)} + des ${PN(D,true)} : combien en tout ?`,`${PF(A,D)} + ${PF(C,D)} = ${res}.`,true),{k:"f",n:T,d:D,eq:1,lab:`${PF(a,b)} + ${PF(c,e)}`,traps:[[a+c,b+e,"On n'ajoute pas les bas : on recoupe pour avoir le même bas."]],hints:[`Même bas : ${D}. On ajoute les hauts : ${A} + ${C}.`]})]};}
+      Q_(S_({a,b,c,e,trap:false},`Maintenant, des ${PN(D,true)} + des ${PN(D,true)} : combien en tout ?`,`${PF(A,D)} + ${PF(C,D)} = ${res}.`,true),{k:"f",n:T,d:D,eq:1,lab:`${PF(a,b)} + ${PF(c,e)}`,traps:[[a+c,b+e,"On n'ajoute pas les bas : on recoupe pour avoir le même bas."]],hints:[`Même bas : ${D}. On ajoute les hauts : ${A} + ${C}.`]})]};},
+  fois(s){
+    if(s.sc==="q"){const {n,m:M}=s,O={sc:"q",n,m:M},k=M%n===0?M/n:null,R=k!=null?`${PF(M,n)} = ${k}`:PF(M,n),tb=PS_(M,"tablette");
+      return {name:`Avec ton calcul : ${n} × ? = ${M}`,steps:[
+        S_(Object.assign({grouped:false},O),`${n} × ? = ${M} : quel nombre, multiplié par ${n}, donne ${M} ?`),
+        S_(Object.assign({grouped:false},O),`Imagine ${n} enfants qui se partagent ${tb}. Chacun a la même part. ${n} × une part = ${tb}.`),
+        S_(Object.assign({grouped:false},O),`On coupe chaque tablette en ${n}. Chaque enfant prend **1 ${PN(n)}** dans chaque tablette.`),
+        Q_(S_(Object.assign({grouped:true},O),`On rassemble la part d'un enfant. Combien de ${PN(n,true)} ?`,`**${M}** ${PN(n,M>1)} : un dans chaque tablette. Sa part, c'est ${PF(M,n)}.`,true),
+          {k:"n",v:M,lab:PN(n,true).replace(/^./,c=>c.toUpperCase()),traps:n!==M?[[n,`${n}, c'est le nombre d'enfants. Compte les parts d'un seul.`]]:[],hints:[`1 ${PN(n)} dans chaque tablette.`]}),
+        Q_(S_(Object.assign({grouped:true},O),`Alors, quel est le nombre cherché ?`,`${R} : c'est ${M} ÷ ${n}.`,true),
+          k!=null?{k:"n",v:k,traps:[[M,`${M}, c'est le résultat. Le nombre cherché, multiplié par ${n}, donne ${M}.`]],hints:[`${n} × ? = ${M} : dans la table de ${n}.`]}
+            :{k:"f",n:M,d:n,eq:1,traps:[[n,M,`C'est à l'envers : en bas, le nombre d'enfants (${n}).`]],hints:[`${M} ${PN(n,M>1)}.`]}),
+        S_(Object.assign({grouped:true},O),`On vérifie : ${n} × ${PF(M,n)} = ${PF(n*M,n)} = ${M}. ${PF(M,n)} est le nombre qui, multiplié par ${n}, donne ${M}.`)]};}
+    const {n,a,b,rv}=s,N=n*a,q=Math.floor(N/b),r=N%b,g=gcd(N,b),E=rv?`${PF(a,b)} × ${n}`:`${n} × ${PF(a,b)}`,O={sc:"x",n,a,b,rv},G=t=>Object.assign({grouped:t},O);
+    const st=[
+      S_(G(false),`${E}, c'est **${n} fois** ${PF(a,b)}.${rv?" Dans les deux sens, c'est pareil.":""} On dessine ${PS_(n,"tablette")}, avec ${PF(a,b)} dans chacune.`),
+      Q_(S_(G(false),`Chaque part est 1 ${PN(b)}. Combien de parts coloriées en tout ?`,`${n} × ${a} = **${N}** : ${PNn(N,b)}.`,true),
+        {k:"n",v:N,lab:"Parts coloriées",traps:[n+a!==N&&[n+a,`On ne les ajoute pas : ${n} fois ${PS_(a,"part")}, c'est ${n} × ${a}.`],n>1&&[a,`${a}, c'est dans une seule tablette. Il y en a ${n}.`]].filter(Boolean),hints:[`${PS_(n,"tablette")}, ${PS_(a,"part")} dans chacune.`]}),
+      Q_(S_(G(false),`Les parts gardent leur taille : le bas reste ${b}. Alors ${E} = ?`,`${PF(N,b)} : ${PNn(N,b)}. On multiplie le haut, pas le bas.`,true),
+        {k:"f",n:N,d:b,eq:1,lab:E,traps:n>1?[[N,n*b,"On ne multiplie pas le bas : les parts gardent leur taille."]]:[],hints:[`En haut : le nombre de parts coloriées. En bas : ${b}.`]})];
+    if(N>=b)st.push(Q_(S_(G(true),`On rassemble : ${b} ${PN(b,true)} = 1 tablette. Combien de tablettes pleines ?`,`**${q}** : ${N} = ${q} × ${b}${r?` + ${r}`:""}.`,true),
+      {k:"n",v:q,lab:"Tablettes pleines",traps:N!==q?[[N,`${N}, ce sont les parts. Range-les par ${b}.`]]:[],hints:[`Combien de fois ${b} dans ${N} ?`]}));
+    const simp=g>1&&r?` On peut simplifier : ${PF(N,b)} = ${PF(N/g,b/g)}.`:"";
+    st.push(S_(G(true),N<b?`Moins de ${b} parts : pas de tablette pleine. ${E} = **${PF(N,b)}**.${simp}`
+      :r?`Il reste ${PNn(r,b)}. Donc ${E} = ${PF(N,b)} = **${q} + ${PF(r,b)}**.${simp}`
+      :`Donc ${E} = ${PF(N,b)} = **${q}**.${n===b?` ${PF(a,b)} est le nombre qui, multiplié par ${b}, donne ${a}.`:""}`));
+    return {name:`Avec ton calcul : ${E}`,steps:st};}
 };
 const TMPP={};
 /* ======================================================= SAUVEGARDE DES CRÉATIONS (parcours, remarques, questions) */

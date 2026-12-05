@@ -707,6 +707,8 @@ const court=await p.evaluate(()=>{const F=window.__fractions,r=[];
   for(let d=1;d<=10;d++)for(let n=1;n<=3*d;n++)run('droite',{n,d,lo:0,hi:3});
   for(let b=2;b<=12;b++)for(let e=2;e<=12;e++)for(const a of [1,3,7])for(const c of [1,4,9])if(a<=3*b&&c<=3*e)run('comparer',{a,b,c,e});
   for(let b=2;b<=12;b++)for(let e=2;e<=12;e++)if(b%e===0||e%b===0)run('ajouter',{a:1,b,c:1,e});
+  for(let n=1;n<=10;n++)for(let b=2;b<=12;b++)for(let a=1;a<=b;a++)run('fois',{sc:'x',n,a,b,rv:n%2===0});
+  for(let n=2;n<=12;n++)for(let m=1;m<=10;m++)run('fois',{sc:'q',n,m});
   /* 10/8 : le morceau 2/8 est simplifié avant (jamais « chaque part en 12,5 ») ; même bas : pas de « Bas différents » */
   const e108=JSON.stringify(F.GENPS.entiers(Object.assign({},F.ALL.entiers.st,{d:8,n:10})));if(!/= \[1\/4\]/.test(e108)||!/4 × 25 = 100/.test(e108))r.push('10/8 avec ton exemple : 2/8 = 1/4 puis ×25 absent');
   if(/Bas différents/.test(JSON.stringify(F.GENPS.comparer(Object.assign({},F.ALL.comparer.st,{a:3,b:7,c:5,e:7})))))r.push('comparer 3/7 et 5/7 : « Bas différents »');
