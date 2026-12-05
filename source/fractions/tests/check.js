@@ -622,13 +622,13 @@ const st0=await p.evaluate(()=>JSON.stringify(window.__fractions.ALL.parts.getSt
 await p.selectOption('#cta-parts [data-psel]','me');await p.click('#cta-parts [data-ps="start"]');await p.waitForTimeout(150);
 if(await p.locator('#cta-parts .cta-msg').count())bad('pas à pas avec ton exemple : le vieux message reste');
 let me=await p.evaluate(()=>({n:document.querySelectorAll('#ps-parts .dots button').length,t:document.querySelector('#ps-parts').innerText}));
-if(me.n!==4||!/2\/5|25/.test(me.t.replace(/\s+/g,'')))bad('pas à pas avec 2/5 : '+me.n+' étapes → '+me.t.slice(0,80));
+if(me.n!==5||!/2\/5|25/.test(me.t.replace(/\s+/g,'')))bad('pas à pas avec 2/5 : '+me.n+' étapes → '+me.t.slice(0,80));
 await p.click('#ps-parts [data-ps="next"]');await p.waitForTimeout(80);await p.click('#ps-parts [data-ps="stop"]');await p.waitForTimeout(100);
 if(await p.evaluate(()=>JSON.stringify(window.__fractions.ALL.parts.getState()))!==st0)bad('pas à pas avec ton exemple : « Quitter » ne remet pas le dessin de l\'élève');
 await p.click('#cta-parts [data-ps="start"]');await p.waitForTimeout(150);await p.click('#ps-parts [data-ps="copy"]');await p.waitForTimeout(150);
 if(await p.inputValue('#ps-parts [data-f="name"]')!=='Pas à pas 2/5')bad('« Copier pour le modifier » : mauvais nom');
 await p.click('#ps-parts [data-ps="done"]');await p.waitForTimeout(60);await p.click('#ps-parts [data-ps="stop"]');await p.waitForTimeout(100);
-if(!(await p.$$eval('#cta-parts [data-psel] option',o=>o.map(x=>x.textContent).join('|'))).includes('Pas à pas 2/5 · 4 étapes'))bad('« Copier pour le modifier » : le pas à pas copié n\'est pas dans la liste');
+if(!(await p.$$eval('#cta-parts [data-psel] option',o=>o.map(x=>x.textContent).join('|'))).includes('Pas à pas 2/5 · 5 étapes'))bad('« Copier pour le modifier » : le pas à pas copié n\'est pas dans la liste');
 for(const id of ['entiers','egales','carre','droite','comparer','quantite','ajouter'])
   if(!(await p.locator(`#cta-${id} [data-psel] option[value="me"]`).count()))bad(id+' : pas de choix « Avec ton exemple »');
 for(const id of ['convert','tableau'])if(await p.locator(`#cta-${id} [data-psel] option[value="me"]`).count())bad(id+' : « Avec ton exemple » en double');
