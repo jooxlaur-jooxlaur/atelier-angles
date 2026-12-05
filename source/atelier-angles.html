@@ -335,8 +335,11 @@ svg text{font-family:var(--font-ui)}
 .lbl{fill:var(--k,var(--ink));font-size:16px;font-weight:700;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sheet);stroke-width:5px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
 .lbl.sm{font-size:13px}
 .fx-hit{fill:transparent;cursor:pointer;pointer-events:all}
+.fx-hit.fx-band{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke}
+.handle .pulse{pointer-events:none}
 .arc.fx-big{stroke-width:3.5}
 .fx-dim{opacity:.32}
+.fx-step .tools{opacity:.45;pointer-events:none}
 .lbl.fx-q{font-size:19px}
 .peek-ring{fill:transparent;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:3 3;cursor:pointer;pointer-events:all}
 text[data-pk]{cursor:pointer}
@@ -1202,16 +1205,19 @@ function swipeTip(){
   t.textContent="Pour faire défiler la page, glisse le doigt à côté de la figure.";document.body.appendChild(t);
   setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),400);},3800);
 }
+/* un angle à toucher (exercice) ou un « ? » à montrer passe avant le rond le plus proche ; le rond lui-même reste attrapable */
+const onTap=e=>{const t=e.target;return !!(t&&t.closest&&t.closest("[data-fx],[data-pk]"))&&!(t.closest&&t.closest(".handle"));};
 function bind(m){
   const svg=m.svg;let active=null,off=null,sw=null;
   const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y};};
   svg.addEventListener("touchstart",e=>{
     const t=e.touches&&e.touches[0];sw=null;if(!t)return;
-    const p=toSvgPt(svg,t),near=!(m.locked&&m.locked())&&m.handles().some(h=>dist(h,p)<44);
+    const p=toSvgPt(svg,t),near=!onTap(e)&&!(m.locked&&m.locked())&&m.handles().some(h=>dist(h,p)<44);
     if(near)e.preventDefault();else sw={x:t.clientX,y:t.clientY};
   },{passive:false});
   svg.addEventListener("pointerdown",e=>{
     if(m.locked&&m.locked())return;
+    if(onTap(e))return;
     const p=toSvg(e);let best=null,bd=44;
     for(const h of m.handles()){const d=dist(h,p);if(d<bd){bd=d;best=h;}}
     if(!best)return;
@@ -1253,7 +1259,7 @@ function setup(m){
     let M=null,msg="";
     if(fxOn()){const g=m.geom();if(g&&g.msg)msg=g.msg;else if(g){M=fxModel(g);const ok=id=>!!M.byId[id];m.fx.giv=m.fx.giv.filter(ok);m.fx.find=m.fx.find.filter(ok);fxPaint(m,M);}}
     else if(hid(m))peekLabels(m);
-    m.fxM=M;
+    m.fxM=M;{const sec=document.getElementById("m-"+m.id);if(sec)sec.classList.toggle("fx-step",!!(m.fx&&m.fx.mode==="step"));}
     const inL=LS.mod===m.id,canFx=m.geom&&!inL;
     const bar=`<div class="ro-bar">${hid(m)&&!m.fx?`<span class="small peek-tip">Touche un « ? » pour le voir.</span>`:""}<button class="minitog" data-guess aria-pressed="${guess}">Cacher les mesures</button>${canFx?`<button class="minitog" data-fxtog aria-pressed="${!!m.fx}">Exercice sur la figure</button>`:""}</div>`;
     m.ro.innerHTML=bar+(m.fx&&m.geom?(M?fxPanel(m,M):`<p><b>Exercice sur ta figure</b></p><p class="note">${msg}</p>`):m.panel());
@@ -2417,7 +2423,7 @@ function fxPaint(m,M){
   const fx=m.fx,svg=m.svg,step=fx.mode==="step",K=step?null:fxSolve(M,fx.giv);
   svg.querySelectorAll("path.w,path.arc,text.lbl,.shape,.marker,.rmark,.tick,.base,.guessray,.pencil,.radius,.pdot").forEach(e=>e.remove());
   const known=new Set([...fx.giv,...(fx.known||[])]),find=new Set(fx.find),hl=new Set(fx.hl||[]),dim=step&&hl.size>0;
-  const rads={};for(const v of new Set(M.angles.map(a=>a.V))){const P=M.g.pts[v];let mn=1e9;for(const a of M.angles)if(a.V===v)for(const r of [a.r1,a.r2])for(const n of r.pts)mn=Math.min(mn,dist(P,M.g.pts[n]));rads[v]=clamp(mn*.3,20,38);}
+  const rads={},near={};for(const v of new Set(M.angles.map(a=>a.V))){const P=M.g.pts[v];let mn=1e9;for(const n of Object.keys(M.g.pts))if(n!==v)mn=Math.min(mn,dist(P,M.g.pts[n]));near[v]=mn;rads[v]=clamp(mn*.3,20,38);}
   let back="",front="";const lv={};
   const sorted=M.angles.slice().sort((a,b)=>(a.atom?0:1)-(b.atom?0:1)||a.span-b.span);
   for(const a of sorted){
@@ -2437,7 +2443,9 @@ function fxPaint(m,M){
       const peeked=m.peek&&m.peek.has(pk2);
       front+=`<g class="${dimC.trim()}">`+(hide?`<circle class="peek-ring" data-pk="${esc(pk2)}" cx="${R2(lp.x)}" cy="${R2(lp.y)}" r="14"/>`:"")+`<text class="lbl ${cls}${hide&&peeked?" peeked":""}"${hide?` data-pk="${esc(pk2)}"`:""} x="${R2(lp.x)}" y="${R2(lp.y)}">${hide&&!peeked?"?":val}</text></g>`;
     }
-    if(!step){const hr=a.atom?Math.max(r0+30,46):r+10;front+=`<path class="fx-hit" data-fx="${esc(a.id)}" d="M${R2(P.x)} ${R2(P.y)}L${R2(pol(P,hr,a.start).x)} ${R2(pol(P,hr,a.start).y)}A${hr} ${hr} 0 0 0 ${R2(pol(P,hr,a.start+a.span).x)} ${R2(pol(P,hr,a.start+a.span).y)}Z"/>`;}
+    if(!step){if(a.atom){const hr=Math.max(r0+8,Math.min(Math.max(r0+30,46),near[a.V]*.5));front+=`<path class="fx-hit" data-fx="${esc(a.id)}" d="M${R2(P.x)} ${R2(P.y)}L${R2(pol(P,hr,a.start).x)} ${R2(pol(P,hr,a.start).y)}A${hr} ${hr} 0 0 0 ${R2(pol(P,hr,a.start+a.span).x)} ${R2(pol(P,hr,a.start+a.span).y)}Z"/>`;}
+      /* un grand angle se touche sur son arc seulement : les petits angles dedans restent touchables */
+      else front+=D.arc(P,r,a.start,a.span,"fx-hit fx-band").replace("<path ",`<path data-fx="${esc(a.id)}" `);}
   }
   for(const r of M.rels)if(r.t==="bis"){const x=M.byId[r.x],y=M.byId[r.y];for(const a of [x,y])front+=D.code(M.g.pts[a.V],rads[a.V],a.start+a.span/2,"k-bis");}
   svg.insertAdjacentHTML("afterbegin",back);
@@ -2486,14 +2494,11 @@ function peekLabels(m){
   const r=m.revealed;m.revealed=true;let full="";try{full=m.draw();}finally{m.revealed=r;}
   const tmp=document.createElementNS("http://www.w3.org/2000/svg","svg");tmp.innerHTML=full;
   const ref={};tmp.querySelectorAll("text.lbl").forEach(t=>{ref[t.getAttribute("x")+","+t.getAttribute("y")]=t.textContent;});
-  let ring="";
   m.svg.querySelectorAll("text.lbl").forEach(t=>{
     if(t.textContent.trim()!=="?")return;const k=t.getAttribute("x")+","+t.getAttribute("y"),v=ref[k];if(!v||v.trim()==="?")return;
     t.dataset.pk=k;if(m.peek.has(k)){t.textContent=v;t.classList.add("peeked");}
-    ring+=`<circle class="peek-ring" data-pk="${esc(k)}" cx="${t.getAttribute("x")}" cy="${t.getAttribute("y")}" r="15"/>`;
+    t.insertAdjacentHTML("beforebegin",`<circle class="peek-ring" data-pk="${esc(k)}" cx="${t.getAttribute("x")}" cy="${t.getAttribute("y")}" r="15"/>`);
   });
-  if(ring){const h=m.svg.querySelector(".handle");if(h)h.insertAdjacentHTML("beforebegin",ring);else m.svg.insertAdjacentHTML("beforeend",ring);
-    m.svg.querySelectorAll("text[data-pk]").forEach(t=>m.svg.appendChild(t));const hs=[...m.svg.querySelectorAll(".handle")];hs.forEach(x=>m.svg.appendChild(x));}
 }
 
 /* ======================================================= PARCOURS PRÊTS À L'EMPLOI */

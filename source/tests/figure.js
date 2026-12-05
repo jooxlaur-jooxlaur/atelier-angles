@@ -54,6 +54,21 @@ for(const id of ['lire','adjacents','complementaires','supplementaires','somme',
   await p.evaluate(id=>document.querySelector(`#ro-${id} [data-fxtog]`).click(),id);
   const off=await p.evaluate(id=>!window.__angles.ALL[id].fx&&!document.querySelector(`#sv-${id} .fx-hit`),id);if(!off)issues.push(`${id} : l'exercice ne se ferme pas`);
 }
+/* 2 bis. Vrai toucher (souris et doigt) : chaque angle se choisit, même près d'un rond qu'on peut tirer */
+for(const dev of ['mouse','touch']){
+  const c=await b.newContext(dev==='touch'?{viewport:{width:810,height:1080},hasTouch:true,isMobile:true}:{viewport:{width:1200,height:900}});const q=await c.newPage();q.on('pageerror',e=>errs.push(e.message));
+  const CASES=[['triangle',{}],['paralleles',{}],['paralleles',{mode:'tri',rot:15,tA:55,dd:0,ext:1}],['lire',{fig:'trois'}],['lire',{fig:'etoile'}],['somme',{preset:'p4'}],['bissectrice',{}],['complementaires',{}],['opposes',{}],['adjacents',{}],['supplementaires',{}]];
+  for(const [id,st] of CASES){await q.goto(url+'#'+id);await q.waitForTimeout(150);
+    await q.evaluate(([id,st])=>{const m=window.__angles.ALL[id];m.setState(st);m.render();document.querySelector(`#ro-${id} [data-fxtog]`).click();},[id,st]);
+    const keys=await q.evaluate(id=>[...document.querySelectorAll(`#sv-${id} .fx-hit`)].map(h=>h.dataset.fx),id);const bad=[];
+    for(const k of keys){const pos=await q.evaluate(([id,k])=>{const h=document.querySelector(`#sv-${id} .fx-hit[data-fx="${CSS.escape(k)}"]`);h.scrollIntoView({block:'center'});
+        const M=h.getScreenCTM();if(h.classList.contains('fx-band')){const L=h.getTotalLength(),q=h.getPointAtLength(L/2),pt=new DOMPoint(q.x,q.y).matrixTransform(M);return{x:pt.x,y:pt.y};}
+        /* au milieu de l'angle, aux 3/4 du rayon (le rond qu'on tire est au sommet) */
+        const d=h.getAttribute('d').match(/M([\d.-]+) ([\d.-]+)/),vx=+d[1],vy=+d[2],L=h.getTotalLength(),mq=h.getPointAtLength(L/2);const pt=new DOMPoint(vx+(mq.x-vx)*.75,vy+(mq.y-vy)*.75).matrixTransform(M);return{x:pt.x,y:pt.y};},[id,k]);
+      if(dev==='touch')await q.touchscreen.tap(pos.x,pos.y);else await q.mouse.click(pos.x,pos.y);await q.waitForTimeout(30);
+      const got=await q.evaluate(([id,k])=>{const m=window.__angles.ALL[id];const r=m.fx.giv.includes(k)||m.fx.find.includes(k);m.fx.giv=[];m.fx.find=[];m.render();return r;},[id,k]);if(!got)bad.push(k);}
+    if(bad.length)issues.push(`${dev} ${id} ${JSON.stringify(st)} : angles impossibles à toucher : ${bad.join(' ')}`);}
+  await c.close();}
 /* 3. Copier le pas à pas de l'exercice : il se rejoue tel quel (figure + angles) */
 await p.goto(url+'#paralleles');await p.waitForTimeout(120);
 const cp=await p.evaluate(()=>{const id='paralleles';document.querySelector(`#ro-${id} [data-fxtog]`).click();document.querySelector(`#ro-${id} [data-fxrnd]`).click();document.querySelector(`#ro-${id} [data-fxgo]`).click();
