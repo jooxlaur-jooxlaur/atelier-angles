@@ -186,6 +186,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ps .row .sel{flex:1 1 100%}
 .consigne .ln,.answer .ln{display:block}.consigne .ln+.ln,.answer .ln+.ln{margin-top:.45em}
 .consigne{font-size:1.25rem;font-weight:500;line-height:1.55}
+.consigne.txt-hidden{font-size:1rem;color:var(--ink-2);background:var(--paper);border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px}
 .answer{background:color-mix(in srgb,var(--ok) 14%,transparent);padding:10px 12px;border-radius:12px;font-weight:500;line-height:1.6}
 .dots{display:flex;gap:4px;margin:-4px 0}
 .dots button{flex:1 1 0;min-width:10px;max-width:56px;height:24px;border:0;background:none;padding:9px 0;cursor:pointer}
@@ -331,6 +332,11 @@ svg text{font-family:var(--font-ui)}
 .thd{fill:var(--ink);font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central}
 .thb{stroke-width:1.3}
 .nohit{pointer-events:none}
+.pk{cursor:pointer;pointer-events:all}
+span.pk{outline:2px dashed var(--accent);outline-offset:2px;border-radius:6px}
+text.pk{text-decoration:underline dotted}
+.pk.peeked{outline-style:solid}
+.peek-tip{align-self:center;color:var(--ink-2)}
 .tprint summary{cursor:pointer;font-family:var(--font-display);font-weight:700;font-size:1.05rem;min-height:32px}
 .tprint[open] summary{margin-bottom:8px}
 .tp-in{display:flex;flex-direction:column;gap:10px}.tp-in p{margin:0}
@@ -867,15 +873,15 @@ const ALL={};
 let guess=false,eleve=false;
 try{guess=localStorage.getItem("fr-guess")==="1";eleve=localStorage.getItem("fr-eleve")==="1";}catch(e){}
 function Mod(id,def){
-  const m={id,def,st:clone(def.init),revealed:false,stepHide:false,anim:null,fresh:{}};
+  const m={id,def,st:clone(def.init),revealed:false,stepHide:false,anim:null,fresh:{},peek:new Set()};
   m.getState=()=>clone(m.st);
-  m.setState=s=>{m.stop();m.st=Object.assign(clone(def.init),clone(s||{}));if(def.fix)def.fix(m.st);m.fresh={};};
+  m.setState=s=>{m.stop();m.st=Object.assign(clone(def.init),clone(s||{}));if(def.fix)def.fix(m.st);m.fresh={};m.peek=new Set();};
   m.hide=()=>(guess||m.stepHide||m.cache)&&!m.revealed;
   m.stop=()=>{if(m.anim){m.anim.stop();m.anim=null;}m.at=null;if(def.onStop)def.onStop(m);};
   m.draw=()=>{if(m.svg&&def.draw){if(def.vh)m.svg.setAttribute("viewBox",`0 0 400 ${def.vh(m.st,m)}`);m.svg.innerHTML=def.draw(m.st,m);}};
   m.readout=()=>{if(m.ro&&def.readout)m.ro.innerHTML=def.readout(m.st,m);};
-  m.render=()=>{if(!m.svg)return;m.draw();m.readout();renderTools(m);m.fresh={};};
-  m.set=p=>{m.stop();Object.assign(m.st,p);if(def.fix)def.fix(m.st);m.revealed=false;m.render();captureStep(m);};
+  m.render=()=>{if(!m.svg)return;m.draw();m.readout();if(m.hide())peekFr(m);renderTools(m);m.fresh={};};
+  m.set=p=>{m.stop();m.peek=new Set();Object.assign(m.st,p);if(def.fix)def.fix(m.st);m.revealed=false;m.render();captureStep(m);};
   m.animate=(ms,frame,done,linear)=>{m.anim=tween(ms,t=>{frame(t);},()=>{m.anim=null;if(done)done();captureStep(m);},linear);};
   ALL[id]=m;return m;
 }
@@ -893,13 +899,34 @@ function renderTools(m){
   tl.innerHTML=m.def.tools(m.st,m)+(guess?"":`<div class="grp hide-grp"><button type="button" class="btn sm ghost" data-act="__hide" data-key="__hide" aria-pressed="${!!m.cache}">${m.cache?"Montrer les résultats":"Cacher les résultats"}</button></div>`);
   if(key){const b=[...tl.querySelectorAll("[data-key]")].find(x=>x.dataset.key===key);if(b&&!b.disabled){try{b.focus({preventScroll:true});}catch(e){}}}
 }
+/* Résultats cachés : chaque « ? » du dessin et du résultat se montre d'un toucher. On compare avec la version dévoilée :
+   même place dans le dessin (x, y), même place dans le bloc .ro-main. */
+function peekFr(m){
+  const def=m.def,r=m.revealed;let sv="",ro="";m.revealed=true;
+  try{if(def.draw&&m.svg)sv=def.draw(m.st,m);if(def.readout&&m.ro)ro=def.readout(m.st,m);}catch(e){sv="";ro="";}finally{m.revealed=r;}
+  let n=0;const mark=(el,key,val)=>{el.dataset.pk=key;el.classList.add("pk");n++;if(m.peek.has(key)){el.innerHTML=val;el.classList.add("peeked");}};
+  if(sv){const t=document.createElementNS("http://www.w3.org/2000/svg","svg");t.innerHTML=sv;const ref={};
+    t.querySelectorAll("text").forEach(x=>{const k=x.getAttribute("x")+","+x.getAttribute("y");if(!(k in ref))ref[k]=x.textContent;});
+    m.svg.querySelectorAll("text").forEach(x=>{if(x.textContent.trim()!=="?")return;const k=x.getAttribute("x")+","+x.getAttribute("y"),v=ref[k];if(v==null||!v.trim()||v.trim()==="?")return;mark(x,"s"+k,esc(v));});}
+  if(ro){const d=document.createElement("div");d.innerHTML=ro;
+    for(const sel of [".ro-main",".eqline",".chain"]){const F=[...d.querySelectorAll(sel)];
+      [...m.ro.querySelectorAll(sel)].forEach((h,i)=>{const walk=(a,b,path)=>{if(!b)return;
+        const q=a.textContent.trim()==="?",leaf=!a.children.length?a:a.children.length===1&&a.children[0].classList.contains("hid")?a.children[0]:null;
+        if(q&&leaf){let v=b.innerHTML;if(a.parentElement===h&&!a.nextElementSibling&&b.nextElementSibling){v=b.outerHTML;for(let x=b.nextElementSibling;x;x=x.nextElementSibling)v+=" "+x.outerHTML;}
+          const t=b.textContent.trim();if(t&&t!=="?"&&!/\?/.test(t))mark(leaf,path,v);return;}
+        [...a.children].forEach((c,j)=>walk(c,b.children[j],path+"."+j));};walk(h,F[i],sel+i);});}}
+  if(n){const rb=m.ro&&m.ro.querySelector("[data-rev]");if(rb)rb.insertAdjacentHTML("afterend",'<span class="small peek-tip">ou touche un « ? »</span>');}
+}
 const revRow=(m,extra="")=>`<div class="row noread">${m.hide()?'<button class="btn sm primary" data-rev>Voir la réponse</button>':""}${canSpeak&&!m.hide()?'<button class="btn sm" data-say>Écouter</button>':""}${extra}</div>`;
 function setupMod(m){
   m.svg=document.getElementById("sv-"+m.id);m.ro=document.getElementById("ro-"+m.id);m.tl=document.getElementById("tl-"+m.id);
   if(m.tl)m.tl.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
-    if(b.dataset.act==="__hide"){m.cache=!m.cache;m.revealed=false;m.render();return;}
+    if(b.dataset.act==="__hide"){m.cache=!m.cache;m.revealed=false;m.peek=new Set();m.render();return;}
     m.def.act(m,b.dataset.act,b.dataset.v,b);});
-  if(m.ro)m.ro.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
+  /* un « ? » se montre d'un toucher (et se recache) : on teste l'élève résultat par résultat */
+  const pkTap=e=>{const t=e.target.closest&&e.target.closest("[data-pk]");if(!t)return false;const k=t.dataset.pk;if(m.peek.has(k))m.peek.delete(k);else m.peek.add(k);m.render();return true;};
+  if(m.svg)m.svg.addEventListener("click",pkTap);
+  if(m.ro)m.ro.addEventListener("click",e=>{if(pkTap(e))return;const b=e.target.closest("button");if(!b||b.disabled)return;
     if(b.dataset.rev!=null){m.revealed=true;m.render();return;}
     if(b.dataset.say!=null){say(speakHTML(m.ro.innerHTML));return;}
     if(b.dataset.act&&m.def.act)m.def.act(m,b.dataset.act,b.dataset.v,b);});
@@ -3397,6 +3424,9 @@ function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setIt
 
 /* ======================================================= MOTEUR DU PAS À PAS */
 const LS={mod:null,pid:null,i:0,edit:false,ans:false,confirm:false};
+/* « Cacher le texte » du pas à pas : l'élève ne lit pas l'explication. Le choix reste d'une étape à l'autre. */
+let psHide=false;try{psHide=localStorage.getItem("fr-pshide")==="1";}catch(e){}
+function setPsHide(v){psHide=!!v;try{localStorage.setItem("fr-pshide",psHide?"1":"0");}catch(e){}}
 let DONE={};try{DONE=JSON.parse(localStorage.getItem("fractions-done")||"{}")||{};}catch(e){DONE={};}
 let lastDone=null;const sel={};
 function markDone(pid){DONE[pid]=1;try{localStorage.setItem("fractions-done",JSON.stringify(DONE));}catch(e){}}
@@ -3448,10 +3478,10 @@ function renderPS(id){
       <div class="row"><button class="btn primary" data-ps="add">+ Ajouter une étape</button><button class="btn sm" data-ps="dup">Dupliquer l'étape</button><button class="btn sm" data-ps="up"${i===0?" disabled":""}>Monter</button><button class="btn sm" data-ps="down"${i>=n-1?" disabled":""}>Descendre</button><button class="btn sm danger" data-ps="delstep"${n<=1?" disabled":""}>Supprimer l'étape</button></div>
       <div class="row"><button class="btn sm" data-ps="prev"${i===0?" disabled":""}>Étape précédente</button><button class="btn sm" data-ps="next"${i>=n-1?" disabled":""}>Étape suivante</button></div>
       <div class="row">${LS.confirm?`<span>Supprimer « ${esc(p.name)} » ?</span><button class="btn sm danger" data-ps="delp-yes">Oui, supprimer</button><button class="btn sm" data-ps="delp-no">Annuler</button>`:`<button class="btn sm danger" data-ps="delp">Supprimer ce parcours</button>`}</div>`;return;}
-  el.innerHTML=`<div class="ps-top"><span class="ps-name">${fmtText(p.name)}</span><span class="ps-n" aria-label="Étape ${i+1} sur ${n}">${i+1} / ${n}</span><button class="btn sm ghost" data-ps="stop">Quitter</button></div>${dots}
-    <p class="consigne">${st.text?stepHTML(st.text):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>
+  el.innerHTML=`<div class="ps-top"><span class="ps-name">${fmtText(p.name)}</span><span class="ps-n" aria-label="Étape ${i+1} sur ${n}">${i+1} / ${n}</span><button class="btn sm ghost" data-ps="hidetxt" aria-pressed="${psHide}">${psHide?"Montrer le texte":"Cacher le texte"}</button><button class="btn sm ghost" data-ps="stop">Quitter</button></div>${dots}
+    ${psHide?'<p class="consigne txt-hidden">Texte caché : l\'élève cherche sur le dessin.</p>':`<p class="consigne">${st.text?stepHTML(st.text):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>`}
     ${st.answer||(canSpeak&&st.text)?`<div class="row">${st.answer?`<button class="btn sm${LS.ans?"":" primary"}" data-ps="ans">${LS.ans?"Cacher la réponse":"Voir la réponse"}</button>`:""}${canSpeak&&st.text?'<button class="btn sm" data-ps="say">Écouter</button>':""}</div>`:""}
-    ${LS.ans&&st.answer?`<p class="answer">${stepHTML(st.answer)}</p>`:""}
+    ${LS.ans&&st.answer&&!psHide?`<p class="answer">${stepHTML(st.answer)}</p>`:""}
     <div class="row"><button class="btn" data-ps="prev"${i===0?" disabled":""}>← Précédent</button>${i>=n-1?'<button class="btn primary" data-ps="finish">Terminer ✓</button>':'<button class="btn primary" data-ps="next">Suivant →</button>'}</div>
     <div class="ps-foot"><button class="lnk" data-ps="restore">Remettre le dessin</button>${own?'<button class="lnk teacher" data-ps="edit">Modifier ce pas à pas</button>':'<button class="lnk teacher" data-ps="copy">Copier pour le modifier</button>'}</div>`;
 }
@@ -3474,7 +3504,8 @@ function psClick(id,b){
     case "finish":if(p.id!=="me")markDone(p.id);lastDone={id,pid:p.id};stopLesson();renderBadges();break;
     case "prev":LS.i--;applyStep();break;
     case "next":LS.i++;applyStep();break;
-    case "ans":LS.ans=!LS.ans;if(LS.ans){m.revealed=true;m.render();}renderPS(id);break;
+    case "ans":LS.ans=!LS.ans;if(LS.ans){m.revealed=true;m.render();if(psHide)setPsHide(false);}renderPS(id);break;
+    case "hidetxt":setPsHide(!psHide);renderPS(id);break;
     case "restore":applyStep();break;
     case "say":{const st=p.steps[LS.i];say(speakText(st.text+(LS.ans&&st.answer?". "+st.answer:"")));break;}
     case "edit":if(own){LS.edit=true;renderPS(id);}break;

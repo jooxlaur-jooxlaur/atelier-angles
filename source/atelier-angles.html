@@ -231,6 +231,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sel{font:inherit;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);flex:1 1 220px;min-width:0;max-width:100%}
 .consigne .ln,.answer .ln{display:block}.consigne .ln+.ln,.answer .ln+.ln{margin-top:.45em}
 .consigne{font-size:1.25rem;font-weight:500;line-height:1.45}
+.consigne.txt-hidden{font-size:1rem;color:var(--ink-2);background:var(--paper);border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px}
 .answer{background:color-mix(in srgb,var(--ok) 14%,transparent);padding:10px 12px;border-radius:12px;font-weight:500}
 .dots{display:flex;gap:6px;flex-wrap:wrap}
 .dots button{width:20px;height:20px;border-radius:50%;border:2px solid var(--accent);background:transparent;padding:0;cursor:pointer}
@@ -333,6 +334,20 @@ svg text{font-family:var(--font-ui)}
 .tick{stroke:var(--k);stroke-width:2.2;stroke-linecap:round}
 .lbl{fill:var(--k,var(--ink));font-size:16px;font-weight:700;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sheet);stroke-width:5px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
 .lbl.sm{font-size:13px}
+.fx-hit{fill:transparent;cursor:pointer;pointer-events:all}
+.arc.fx-big{stroke-width:3.5}
+.fx-dim{opacity:.32}
+.lbl.fx-q{font-size:19px}
+.peek-ring{fill:transparent;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:3 3;cursor:pointer;pointer-events:all}
+text[data-pk]{cursor:pointer}
+.lbl.peeked{text-decoration:underline}
+.ro-bar{gap:6px;flex-wrap:wrap;align-items:center}
+.peek-tip{margin-right:auto;color:var(--ink-2)}
+.fx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fx-chip{font:inherit;font-weight:600;min-height:40px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.fx-chip.giv{background:var(--a-fill);border-color:var(--a);color:var(--a)}
+.fx-chip.find{background:var(--b-fill);border-color:var(--b);color:var(--b)}
+.fx-sum{line-height:1.6}
 .pt{fill:var(--ink-2);font-size:14px;font-weight:600;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sheet);stroke-width:4px;stroke-linejoin:round}
 .dot{fill:var(--ink)}
 .pdot{fill:var(--pencil)}
@@ -511,7 +526,7 @@ html.big body{line-height:1.6}
     <div class="switches">
       <label class="switch" for="guess">
         <input type="checkbox" id="guess">
-        <span><b>Mode devinette</b><small>Cache les mesures : on estime d'abord.</small></span>
+        <span><b>Cacher les mesures</b><small>Les résultats deviennent « ? ». Touche un « ? » pour le montrer.</small></span>
       </label>
       <button class="btn set-btn" id="set-btn" type="button" aria-expanded="false" aria-controls="set-panel">Réglages</button>
     </div>
@@ -1224,20 +1239,45 @@ function setup(m){
   m.svg=document.getElementById("sv-"+m.id);
   m.ro=document.getElementById("ro-"+m.id);
   m.tl=document.getElementById("tl-"+m.id);
-  m.stepHide=false;m.revealed=false;m.touched=false;
+  m.stepHide=false;m.revealed=false;m.touched=false;m.fx=null;m.peek=new Set();
+  /* « Exercice sur la figure » : l'état de l'exercice (fx) voyage avec l'état de la figure (pas à pas, copies) */
+  const gs0=m.getState,ss0=m.setState,lk0=m.locked;
+  m.getState=()=>{const s=gs0();if(m.fx)s.fx=clone(m.fx);return s;};
+  m.setState=s=>{ss0(s||{});m.fx=fxClean(s&&s.fx);m.peek=new Set();};
+  m.locked=()=>!!(m.fx&&m.fx.mode==="step")||(lk0?lk0():false);
+  const fxOn=()=>!!(m.geom&&m.fx);
   m.render=()=>{
     let s=m.draw();
     if(!(m.locked&&m.locked())){const pid=m.pulseId?m.pulseId():null;for(const h of m.handles())s+=D.handle(h,m.dragId===h.id,!m.touched||h.id===pid);}
-    m.svg.innerHTML=s;m.ro.innerHTML=`<div class="ro-bar"><button class="minitog" data-guess aria-pressed="${guess}">Mode devinette</button></div>`+m.panel();if(m.sync)m.sync();
+    m.svg.innerHTML=s;
+    let M=null,msg="";
+    if(fxOn()){const g=m.geom();if(g&&g.msg)msg=g.msg;else if(g){M=fxModel(g);const ok=id=>!!M.byId[id];m.fx.giv=m.fx.giv.filter(ok);m.fx.find=m.fx.find.filter(ok);fxPaint(m,M);}}
+    else if(hid(m))peekLabels(m);
+    m.fxM=M;
+    const inL=LS.mod===m.id,canFx=m.geom&&!inL;
+    const bar=`<div class="ro-bar">${hid(m)&&!m.fx?`<span class="small peek-tip">Touche un « ? » pour le voir.</span>`:""}<button class="minitog" data-guess aria-pressed="${guess}">Cacher les mesures</button>${canFx?`<button class="minitog" data-fxtog aria-pressed="${!!m.fx}">Exercice sur la figure</button>`:""}</div>`;
+    m.ro.innerHTML=bar+(m.fx&&m.geom?(M?fxPanel(m,M):`<p><b>Exercice sur ta figure</b></p><p class="note">${msg}</p>`):m.panel());
+    if(m.sync)m.sync();
     captureStep(m);
   };
   bind(m);
   if(m.tl)m.tl.addEventListener("click",e=>{
     const b=e.target.closest("button");if(!b||b.disabled)return;
+    if(m.fx&&m.fx.mode==="step")return;
     if(b.dataset.act==="reset"){if(m.busy)return;m.setState({});m.revealed=false;m.render();return;}
     m.act(b.dataset.act,b);
   });
-  m.ro.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-guess")){const g=$("#guess");g.checked=!guess;g.dispatchEvent(new Event("change"));return;}if(b.hasAttribute("data-reveal")){m.revealed=true;m.render();return;}if(m.roAct)m.roAct(b);});
+  /* toucher un angle (exercice) ou un « ? » (le voir, puis le recacher) */
+  m.svg.addEventListener("click",e=>{
+    const t=e.target.closest&&e.target.closest("[data-fx],[data-pk]");if(!t)return;
+    if(t.dataset.pk!=null){const k=t.dataset.pk;if(m.peek.has(k))m.peek.delete(k);else m.peek.add(k);m.render();return;}
+    if(m.fx&&m.fx.mode==="pick"&&m.fxM)fxCycle(m,m.fxM,t.dataset.fx);
+  });
+  m.ro.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
+    if(b.hasAttribute("data-guess")){const g=$("#guess");g.checked=!guess;g.dispatchEvent(new Event("change"));return;}
+    if(b.hasAttribute("data-fxtog")){if(m.busy)return;m.fx=m.fx?null:{mode:"pick",giv:[],find:[]};m.peek=new Set();m.render();return;}
+    if(m.fx&&fxRo(m,b))return;
+    if(b.hasAttribute("data-reveal")){m.revealed=true;m.render();return;}if(m.roAct)m.roAct(b);});
   ALL[m.id]=m;
 }
 
@@ -1384,6 +1424,10 @@ const adj={id:"adjacents",O:{x:200,y:235}};
     return h;
   };
   m.act=a=>{if(P[a]){m.set(a);m.touched=false;m.render();}};
+  m.geom=()=>{const O=m.O,L=160,s1=same(),c2=common(),pts={O,A:pol(O,L,m.dA),B:pol(O,L,m.dB)},lines=[{p:["O","A"],k:"ray"},{p:["O","B"],k:"ray"}];
+    if(c2){pts.C=pol(O,L,m.dC);lines.push({p:["O","C"],k:"ray"});}
+    else{const o2=s1?"O":"O'";if(!s1)pts["O'"]=m.O2;pts["B'"]=pol(m.O2,L,m.dB2);pts.C=pol(m.O2,L,m.dC);lines.push({p:[o2,"B'"],k:"ray"},{p:[o2,"C"],k:"ray"});}
+    return{pts,lines};};
   m.sync=()=>{for(const k in P)tb(m,k,m.preset===k);};
 })(adj);
 
@@ -1424,7 +1468,9 @@ function makeSum(id,total){
     h+=revealBtn(m);
     if(m.sep&&m.t===1)h+=`<p class="note">Même séparés, ils restent ${adjw} : seule la somme compte.</p>`;
     else if(!hide)h+=`<p class="small">${hat("AOM")} et ${hat("MOB")} sont ${adjw}${big?" et adjacents : [OA) et [OB) forment une droite.":" et adjacents : ensemble, ils forment l'angle droit "+hat("AOB")+"."}</p>`;
-    if(m.redac)h+=redac("Rédiger le calcul",`${hat("AOM")} = ${a}° et que ${hat("AOM")} et ${hat("MOB")} sont ${adjw}.`,`la somme de deux angles ${adjw} est égale à ${total}°.`,`${hat("MOB")} = ${total}° − ${a}° = ${hide?"?":b+"°"}.`);
+    if(m.redac)h+=m.sep?redac("Rédiger le calcul",`${hat("AOM")} = ${a}° et que ${hat("AOM")} et ${hat("MOB")} sont ${adjw}.`,`la somme de deux angles ${adjw} est égale à ${total}°.`,`${hat("MOB")} = ${total}° − ${a}° = ${hide?"?":b+"°"}.`)
+      :big?redac("Rédiger le calcul",`A, O et B sont alignés (O ∈ (AB)) : ${hat("AOB")} est un angle plat, 180°. Et ${hat("AOM")} = ${a}°.`,`${hat("AOM")} + ${hat("MOB")} = ${hat("AOB")}, car ces angles sont adjacents.`,`${hat("AOM")} + ${hat("MOB")} = 180°, donc ${hat("MOB")} = 180° − ${a}° = ${hide?"?":b+"°"}.`)
+      :redac("Rédiger le calcul",`le petit carré code un angle droit : ${hat("AOB")} = 90°. Et ${hat("AOM")} = ${a}°.`,`${hat("AOM")} + ${hat("MOB")} = ${hat("AOB")}, car ces angles sont adjacents.`,`${hat("AOM")} + ${hat("MOB")} = 90°, donc ${hat("MOB")} = 90° − ${a}° = ${hide?"?":b+"°"}.`);
     return h;
   };
   m.act=a=>{
@@ -1434,6 +1480,8 @@ function makeSum(id,total){
     tween(900,e=>{m.t=lerp(from,to,e);m.render();},()=>{m.t=to;m.busy=false;m.render();});
     m.render();
   };
+  m.geom=()=>{if(m.t>0||m.busy)return{msg:"Recolle d'abord les deux angles : touche « Séparer les angles »."};const pts={O,A:pol(O,L,0),M:pol(O,L,m.th),B:pol(O,L,total)};
+    return big?{pts,lines:[{p:["A","O","B"],k:"line"},{p:["O","M"],k:"ray"}]}:{pts,lines:[{p:["O","A"],k:"ray"},{p:["O","B"],k:"ray"},{p:["O","M"],k:"ray"}],right:[["A","O","B"]]};};
   m.sync=()=>{tb(m,"sep",m.sep);tb(m,"redac",m.redac);};
   return m;
 }
@@ -1517,6 +1565,9 @@ const opp={id:"opposes",O:{x:200,y:150},r:OPP_DEF.slice(),trap:false,why:0,busy:
     m.render();
   };
   m.roAct=b=>{if(b.hasAttribute("data-why")){m.why=m.why>=3?1:m.why+1;m.render();}};
+  m.geom=()=>{if(m.busy||m.spin>0)return{msg:"Attends la fin de l'animation."};const O=m.O,pts={O},lines=[];PT.split("").forEach((n,i)=>pts[n]=pol(O,L,m.r[i]));
+    [0,1].forEach(i=>{if(Math.abs(sd(m.r[i+2],m.r[i]+180))<0.5)lines.push({p:[PT[i],"O",PT[i+2]],k:"line"});else lines.push({p:["O",PT[i]],k:"ray"},{p:["O",PT[i+2]],k:"ray"});});
+    return{pts,lines};};
   m.sync=()=>{tb(m,"why",!!m.why&&!m.trap);tb(m,"trap",m.trap);tb(m,"redac",m.redac);m.tl.querySelector('[data-act="redac"]').disabled=m.trap;};
 })(opp);
 
@@ -1622,6 +1673,10 @@ const bis={id:"bissectrice",O:{x:200,y:245},dX:20,dY:120,mode:null,fold:0,step:0
     if(b.hasAttribute("data-gagain")){m.checked=false;const {lo,ang}=geo();m.g=Math.round(lo+ang*(Math.random()<.5?0.25:0.75));}
     m.render();
   };
+  m.geom=()=>{if(m.mode==="guess"||m.fold>0||m.busy)return{msg:"Quitte d'abord « Plier » ou « À toi de la placer »."};const O=m.O,{lo,hi,b}=geo(),lN=m.dX<=m.dY?"A":"B",hN=lN==="A"?"B":"A";
+    const pts={O,[lN]:pol(O,175,lo),[hN]:pol(O,175,hi)},lines=[{p:["O",lN],k:"ray"},{p:["O",hN],k:"ray"}];
+    if(m.mode==="compass"&&m.step<4)return{pts,lines,step:.5};
+    pts.M=pol(O,187,b);lines.push({p:["O","M"],k:"ray"});return{pts,lines,bis:[["A","O","B","M"]],step:.5};};
   m.sync=()=>{tb(m,"fold",m.mode==="fold");tb(m,"compass",m.mode==="compass");tb(m,"guess",m.mode==="guess");tb(m,"redac",m.redac);m.tl.querySelector('[data-act="redac"]').disabled=m.mode==="guess";};
 })(bis);
 
@@ -1823,9 +1878,17 @@ const par={id:"paralleles",phi:62,psi:0,rot:0,mode:"ai",idx:0,redac:false,qk:"ai
     m.render();
   };
   /* En mode exercice : toucher un angle de la figure */
+  m.geom=()=>{
+    if(m.busy)return{msg:"Attends la fin de l'animation."};
+    if(m.mode==="tri"){const G=triG(),P={T:G.T,A:G.A,N:G.N,R:G.R,I:G.I},e=m.ext>=.6;if(e)P.O=G.O;for(const k in P)P[k]=rotP(P[k]);
+      return{pts:P,lines:[{p:["A","R","T"],k:"seg"},{p:["T","I","N"],k:"seg"},{p:e?["O","A","N"]:["A","N"],k:e?"line":"seg",nm:"(AN)"},{p:["R","I"],k:"seg",nm:"(RI)"}],tri:[["T","A","N"],["T","R","I"]],par:m.dd===0?[[2,3]]:[],aux:["O"]};}
+    const X=geo(),phi=m.phi,b2=m.psi,P={A:pol(P1,96,180),B:pol(P1,104,0),C:pol(Q2,96,b2+180),D:pol(Q2,92,b2),M:pol(S,140,phi),N:pol(S,140,phi+180),E:X[0].I,F:X[1].I};
+    for(const k in P)P[k]=rotP(P[k]);
+    return{pts:P,lines:[{p:["A","E","B"],k:"line",nm:"(d)"},{p:["C","F","D"],k:"line",nm:"(d')"},{p:["M","E","F","N"],k:"line",nm:"(∆)"}],par:m.psi===0?[[0,1]]:[]};
+  };
   m.init=()=>{
     m.svg.addEventListener("pointerdown",e=>{
-      if(m.mode!=="quiz"||(m.locked&&m.locked()))return;
+      if(m.mode!=="quiz"||m.fx||(m.locked&&m.locked()))return;
       const p=toSvgPt(m.svg,e);
       if(m.handles().some(h=>dist(h,p)<44))return;
       const lp=unrot(p),X=geo();let best=null;
@@ -1913,6 +1976,7 @@ const cm=px=>(Math.round(px/4)/10).toFixed(1).replace(".",",");
     if(t===1)s+=D.text({x:T.x+120,y:T.y-12},"180°","lbl sm");
     return s;
   };
+  m.geom=()=>{if(m.t>0||m.build||m.busy)return{msg:"Reviens au triangle de départ (sans construction ni découpage)."};const [a,b,c]=m.V;return{pts:{A:a,B:b,C:c},lines:[{p:["A","B"],k:"seg"},{p:["B","C"],k:"seg"},{p:["C","A"],k:"seg"}],tri:[["A","B","C"]]};};
   m.panel=()=>{
     const v=vals(),hide=hid(m);
     let h=`<div class="eq"><span class="chip k-a">${hat("A")} ${v[0]}°</span><span>+</span><span class="chip k-b">${hat("B")} ${v[1]}°</span><span>+</span><span class="chip k-c">${hat("C")} ${hide?"?":v[2]+"°"}</span><span>=</span><span>180°</span></div>`;
@@ -2051,6 +2115,7 @@ const lire={id:"lire",fig:"deux",mode:"explore",sel:[],target:null,pair:null,pic
   };
   m.setState({});
   m.handles=()=>[];
+  m.geom=()=>({pts:m.F.pts,lines:m.F.lines.map(l=>({p:l.p.slice(),k:l.k})),right:m.F.right,par:m.fig==="paral"?[[0,1]]:[]});
   m.tap=name=>{
     if(m.mode==="pair")return;
     if(m.sel.length>=3){m.sel=[];m.qres=null;}
@@ -2131,7 +2196,7 @@ const lire={id:"lire",fig:"deux",mode:"explore",sel:[],target:null,pair:null,pic
   };
   m.sync=()=>{["explore","quiz","pair"].forEach(k=>tb(m,k,m.mode===k));document.querySelectorAll("#tf-lire [data-fig]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fig===m.fig?"true":"false"));};
   m.init=()=>{
-    m.svg.addEventListener("pointerdown",e=>{const p=toSvgPt(m.svg,e);let best=null,bd=30;for(const [k,P] of Object.entries(m.F.pts)){const d=dist(P,p);if(d<bd){bd=d;best=k;}}if(best){e.preventDefault();m.tap(best);}});
+    m.svg.addEventListener("pointerdown",e=>{if(m.fx)return;const p=toSvgPt(m.svg,e);let best=null,bd=30;for(const [k,P] of Object.entries(m.F.pts)){const d=dist(P,p);if(d<bd){bd=d;best=k;}}if(best){e.preventDefault();m.tap(best);}});
     $("#tf-lire").addEventListener("click",e=>{const b=e.target.closest("[data-fig]");if(!b)return;loadFig(b.dataset.fig);m.sel=[];m.qres=null;m.showAns=false;if(m.mode==="quiz")newTarget();if(m.mode==="pair")newPair();m.render();});
   };
 })(lire);
@@ -2182,7 +2247,7 @@ const somme={id:"somme",O:{x:200,y:232},d:SUMP.p3.slice(),preset:"p3",ask:"part"
       const names=order.map(j=>hat(pn(j))).join(" + "),vals=order.map(j=>P[j]+"°").join(" + ");
       if(m.ask==="part"&&(hp||total===90)){
         const others=order.filter(j=>j!==n-2).map(j=>P[j]+"°").join(" − ");
-        h+=redac("Calculer l'angle manquant",total===180?`${first}, O et ${last} sont alignés : ${hat(tn)} est un angle plat, il mesure 180°.`:`${hat(tn)} est un angle droit : il mesure 90°.`,`${names} = ${hat(tn)}, car ces angles sont adjacents.`,`${hat(pn(n-2))} = ${total}° − ${others} = ${hp?"?":P[n-2]+"°"}.`);
+        h+=redac("Calculer l'angle manquant",total===180?`${first}, O et ${last} sont alignés (O ∈ (${first}${last})) : ${hat(tn)} est un angle plat, il mesure 180°.`:`${hat(tn)} est un angle droit : il mesure 90°.`,`${names} = ${hat(tn)}, car ces angles sont adjacents.`,`${hat(pn(n-2))} = ${total}° − ${others} = ${hp?"?":P[n-2]+"°"}.`);
       }else{
         h+=redac("Prouver un alignement",`ces angles sont adjacents, donc ${hat(tn)} = ${names} = ${vals} = ${hs?"?":total+"°"}.`,`trois points ${first}, O, ${last} sont alignés seulement si ${hat(tn)} est un angle plat : 180° pile.`,hs?`… à toi de conclure !`:total===180?`${hat(tn)} = 180° : ${first}, O et ${last} sont alignés.`:`${hat(tn)} = ${total}°, pas 180° : ${first}, O et ${last} ne sont pas alignés.`);
       }
@@ -2195,8 +2260,241 @@ const somme={id:"somme",O:{x:200,y:232},d:SUMP.p3.slice(),preset:"p3",ask:"part"
     if(a==="redac")m.redac=!m.redac;
     m.render();
   };
+  m.geom=()=>{const O=m.O,d=m.d,n=d.length,pts={O},lines=[],flat=d[n-1]-d[0]===180;d.forEach((a,i)=>pts[nm(i)]=pol(O,L,a));
+    d.forEach((a,i)=>{if(!(flat&&(i===0||i===n-1)))lines.push({p:["O",nm(i)],k:"ray"});});if(flat)lines.push({p:[nm(0),"O",nm(n-1)],k:"line"});return{pts,lines};};
   m.sync=()=>{for(const k in SUMP)tb(m,k,m.preset===k);tb(m,"ask",m.ask==="sum");tb(m,"redac",m.redac);};
 })(somme);
+
+/* ======================================================= TA FIGURE : un exercice fabriqué à partir de la figure */
+/* Chaque notion donne m.geom() : {pts:{A:{x,y}…}, lines:[{p:["A","O","B"],k:"line"|"ray"|"seg",nm:"(d)"}], right:[["A","O","B"]],
+   par:[[i,j]] (droites parallèles, indices de lines), tri:[["A","B","C"]], bis:[["A","O","B","M"]], step:1} ou {msg:"…"}.
+   Le moteur en tire les angles (une valeur par angle, directions arrondies : les relations tombent juste), les relations
+   (angle plat, angle droit codé, angles collés, opposés, parallèles, triangle, bissectrice), puis résout de proche en proche. */
+const FXH="Touche un angle : 1 fois = donné, 2 fois = à trouver, 3 fois = rien.";
+function fxModel(g){
+  const st=g.step||1,rd=a=>n360(Math.round(a/st)*st),pts=g.pts,M={angles:[],byId:{},rels:[],lines:[],facts:[],g};
+  const L=g.lines.filter(l=>l.p.every(n=>pts[n])&&l.p.length>=2).map((l,i)=>{
+    const P0=pts[l.p[0]],P1=pts[l.p[l.p.length-1]],d=rd(dirOf(P0,P1)),u=pol({x:0,y:0},1,d),t=n=>(pts[n].x-P0.x)*u.x+(pts[n].y-P0.y)*u.y;
+    const ord=l.p.slice().sort((a,b)=>t(a)-t(b));return{...l,i,d,ord,t,nm:l.nm||`(${[ord[0],ord[ord.length-1]].sort().join("")})`};});
+  M.lines=L;
+  /* demi-droites en chaque point : vers les points plus loin sur la même ligne (le plus loin donne le nom) */
+  const V={};
+  for(const l of L)l.ord.forEach((n,k)=>{
+    const add=(d,list)=>{if(!list.length)return;const R=(V[n]=V[n]||[]);if(R.some(r=>Math.abs(sd(r.d,d))<0.01))return;const ok=list.filter(n=>!(g.aux||[]).includes(n));R.push({d:n360(d),rep:(ok.length?ok:list)[(ok.length?ok:list).length-1],pts:list,line:l.i});};
+    add(l.d,l.ord.slice(k+1));add(l.d+180,l.ord.slice(0,k).reverse());
+  });
+  const aid=(v,r1,r2)=>[r1.rep,r2.rep].sort().join("")===r1.rep+r2.rep?r1.rep+"|"+v+"|"+r2.rep:r2.rep+"|"+v+"|"+r1.rep;
+  const add=a=>{if(!M.byId[a.id]){M.byId[a.id]=a;M.angles.push(a);}return M.byId[a.id];};
+  for(const v of Object.keys(V)){
+    const R=V[v].sort((a,b)=>a.d-b.d);if(R.length<2)continue;
+    for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){
+      let r1=R[i],r2=R[j],k=n360(r2.d-r1.d);if(Math.abs(k-180)<0.01||k<0.01)continue;if(k>180){[r1,r2]=[r2,r1];k=360-k;}
+      const inside=R.filter(r=>r!==r1&&r!==r2&&n360(r.d-r1.d)>0.01&&n360(r.d-r1.d)<k-0.01);
+      add({id:aid(v,r1,r2),V:v,r1,r2,start:r1.d,span:k,v:Math.round(k*100)/100,name:[r1.rep,r2.rep].sort().join(v),atom:!inside.length,inside});
+    }
+  }
+  const find=(v,r1,r2)=>{if(!r1||!r2)return null;const k=n360(r2.d-r1.d);if(k<0.01||Math.abs(k-180)<0.01)return null;return M.byId[aid(v,r1,r2)]||null;};
+  const rayTo=(v,n)=>(V[v]||[]).find(r=>r.pts.includes(n));
+  const R=(t,terms,K,info)=>M.rels.push({t,terms,K,...info});
+  /* angle droit codé (le petit carré) */
+  for(const [X,Y,Z] of g.right||[]){const a=find(Y,rayTo(Y,X),rayTo(Y,Z));if(a){a.code=true;M.facts.push(`Le petit carré en ${Y} code un angle droit.`);}}
+  /* bissectrice (donnée) */
+  for(const [X,O,Z,Mm] of g.bis||[]){const rX=rayTo(O,X),rZ=rayTo(O,Z),rM=rayTo(O,Mm),W=find(O,rX,rZ),x=find(O,rX,rM),y=find(O,rM,rZ);
+    if(W&&x&&y){R("bis",[[x.id,1],[y.id,-1]],0,{W:W.id,x:x.id,y:y.id,b:`(${O}${Mm})`});R("bis2",[[W.id,1],[x.id,-2]],0,{W:W.id,h:x.id,o:y.id,b:`(${O}${Mm})`});R("bis2",[[W.id,1],[y.id,-2]],0,{W:W.id,h:y.id,o:x.id,b:`(${O}${Mm})`});
+      M.facts.push(`(${O}${Mm}) est la bissectrice de ^${W.name}^.`);}}
+  /* parallèles (donné) : correspondants (F) et alternes-internes (Z) sur chaque sécante */
+  for(const [i,j] of g.par||[]){const li=L[i],lj=L[j];if(!li||!lj)continue;M.facts.push(`${li.nm} et ${lj.nm} sont parallèles.`);
+    for(const T of L){if(T===li||T===lj)continue;const P1=T.ord.find(n=>li.p.includes(n)),P2=T.ord.find(n=>lj.p.includes(n));if(!P1||!P2||P1===P2)continue;
+      const dT=rd(dirOf(pts[P1],pts[P2]));
+      for(const a of M.angles){if(a.V!==P1||!a.atom)continue;const rs=[a.r1,a.r2];if(!rs.some(r=>r.line===li.i)||!rs.some(r=>r.line===T.i))continue;
+        const R2s=V[P2]||[],same=d=>R2s.find(r=>Math.abs(sd(r.d,d))<0.01);
+        const co=find(P2,same(a.r1.d),same(a.r2.d));
+        if(co&&co.atom&&co.V===P2)R("par",[[a.id,1],[co.id,-1]],0,{a:a.id,b:co.id,kind:"co",li:li.nm,lj:lj.nm});
+        const tr=rs.find(r=>r.line===T.i);
+        if(Math.abs(sd(tr.d,dT))<0.01){const ai=find(P2,same(a.r1.d+180),same(a.r2.d+180));if(ai&&ai.atom)R("par",[[a.id,1],[ai.id,-1]],0,{a:a.id,b:ai.id,kind:"ai",li:li.nm,lj:lj.nm});}
+      }}}
+  /* triangle (somme 180°) */
+  for(const T of g.tri||[]){const ids=T.map((P,k)=>find(P,rayTo(P,T[(k+1)%3]),rayTo(P,T[(k+2)%3]))||find(P,rayTo(P,T[(k+2)%3]),rayTo(P,T[(k+1)%3])));
+    if(ids.every(Boolean)&&new Set(ids.map(a=>a.id)).size===3)R("tri",ids.map(a=>[a.id,1]),180,{T:T.join(""),ids:ids.map(a=>a.id)});}
+  /* opposés par le sommet : deux vraies droites qui se coupent */
+  for(const a of M.angles){const R0=V[a.V],o1=R0.find(r=>Math.abs(sd(r.d,a.r1.d+180))<0.01&&r.line===a.r1.line),o2=R0.find(r=>Math.abs(sd(r.d,a.r2.d+180))<0.01&&r.line===a.r2.line);
+    const b=find(a.V,o1,o2);if(b&&a.id<b.id&&a.r1.line!==a.r2.line)R("opp",[[a.id,1],[b.id,-1]],0,{a:a.id,b:b.id,V:a.V,l1:L[a.r1.line].nm,l2:L[a.r2.line].nm});}
+  /* angle plat : points alignés sur une droite qui passe par le sommet */
+  for(const v of Object.keys(V)){const Rv=V[v];
+    for(const r1 of Rv)for(const r2 of Rv){if(r1.line!==r2.line||Math.abs(sd(r2.d,r1.d+180))>0.01)continue;
+      const mids=Rv.filter(r=>r!==r1&&r!==r2&&n360(r.d-r1.d)>0.01&&n360(r.d-r1.d)<179.99).sort((p,q)=>n360(p.d-r1.d)-n360(q.d-r1.d));if(!mids.length)continue;
+      const chain=[r1,...mids,r2],parts=chain.slice(0,-1).map((r,k)=>find(v,r,chain[k+1]));
+      const [X,Y]=[r1.rep,r2.rep].sort(),info={V:v,X,Y,line:L[r1.line].nm};
+      if(parts.length>2&&parts.every(Boolean))R("plat",parts.map(p=>[p.id,1]),180,{...info,parts:parts.map(p=>p.id)});
+      for(const r of mids){const p=[find(v,r1,r),find(v,r,r2)];if(p.every(Boolean))R("plat",p.map(x=>[x.id,1]),180,{...info,parts:p.map(x=>x.id)});}
+    }}
+  /* angles collés (adjacents) : le grand angle = la somme des petits */
+  for(const W of M.angles){if(W.atom)continue;
+    const chain=[W.r1,...W.inside.slice().sort((p,q)=>n360(p.d-W.r1.d)-n360(q.d-W.r1.d)),W.r2],parts=chain.slice(0,-1).map((r,k)=>find(W.V,r,chain[k+1]));
+    if(parts.length>2&&parts.every(Boolean))R("sum",[[W.id,1],...parts.map(p=>[p.id,-1])],0,{W:W.id,parts:parts.map(p=>p.id)});
+    for(const r of W.inside){const p=[find(W.V,W.r1,r),find(W.V,r,W.r2)];if(p.every(Boolean))R("sum",[[W.id,1],...p.map(x=>[x.id,-1])],0,{W:W.id,parts:p.map(x=>x.id)});}
+  }
+  const ORD={opp:0,par:1,bis:2,tri:3,plat:4,sum:5,bis2:6};M.rels.sort((a,b)=>ORD[a.t]-ORD[b.t]);
+  return M;
+}
+/* De proche en proche : une relation où il ne manque qu'un angle le donne. Le premier tour gagne (chemin le plus court). */
+function fxSolve(M,giv){
+  const K=new Map();for(const id of giv)if(M.byId[id])K.set(id,{by:"giv",round:0});
+  for(const a of M.angles)if(a.code&&!K.has(a.id))K.set(a.id,{by:"code",round:0});
+  for(let round=1;round<30;round++){const add=new Map();
+    for(const r of M.rels){const unk=r.terms.filter(([id])=>!K.has(id));if(unk.length!==1||add.has(unk[0][0]))continue;add.set(unk[0][0],{by:"rel",rel:r,round,from:r.terms.map(t=>t[0]).filter(x=>x!==unk[0][0])});}
+    if(!add.size)break;for(const [id,d] of add)K.set(id,d);
+  }
+  return K;
+}
+/* Les calculs utiles pour les angles cherchés, dans l'ordre (ce qui sert d'abord) */
+function fxPlan(M,K,find){
+  const out=[],seen=new Set();
+  const visit=id=>{if(seen.has(id))return;seen.add(id);const d=K.get(id);if(!d)return;if(d.by==="rel")d.from.forEach(visit);if(d.by==="rel"||(d.by==="code"&&find.includes(id)))out.push(id);};
+  find.slice().sort((a,b)=>(K.get(a)||{round:99}).round-(K.get(b)||{round:99}).round).forEach(visit);
+  return out;
+}
+const fxN=(M,id)=>"^"+M.byId[id].name+"^",fxV=(M,id)=>fmt(M.byId[id].v);
+/* Les phrases d'une étape, comme dans les corrections du prof : on dit pourquoi (alignés, ∈, codage, parallèles…) */
+function fxText(M,id,K,isTarget){
+  const d=K.get(id),N=x=>fxN(M,x),Vv=x=>fxV(M,x),q=`Combien mesure ${N(id)} ?`,pre=isTarget?"":`D'abord ${N(id)} : il va servir. `;
+  if(d.by==="code")return{text:pre+`Regarde le petit carré en ${M.byId[id].V}. Il code un angle droit. ${q}`,answer:`${N(id)} = 90°.`,hint:"cherche le petit carré"};
+  const r=d.rel,others=d.from;
+  const eqLine=(parts,tot)=>{const s1=parts.map(N).join(" + ")+` = ${tot}°.`,s2=parts.map(p=>p===id?N(id):Vv(p)).join(" + ")+` = ${tot}°.`,s3=`${N(id)} = ${tot}° − ${parts.filter(p=>p!==id).map(Vv).join(" − ")} = ${Vv(id)}.`;return s1+" "+s2+" "+s3;};
+  switch(r.t){
+    case "plat":return{text:pre+`${r.X}, ${r.V} et ${r.Y} sont alignés : ${r.V} ∈ ${r.line}. Donc ^${r.X}${r.V}${r.Y}^ est un angle plat : 180°. ${q}`,answer:eqLine(r.parts,180),hint:"cherche des points alignés"};
+    case "tri":{const [A,B,C]=r.T.split("");return{text:pre+`${r.ids.map(N).join(", ").replace(/, ([^,]*)$/," et $1")} sont les 3 angles du triangle ${A}${B}${C}. Leur somme fait 180°. ${q}`,answer:eqLine(r.ids,180),hint:"cherche un triangle"};}
+    case "opp":{const o=r.a===id?r.b:r.a;return{text:pre+`${r.l1} et ${r.l2} se coupent en ${r.V}. ${N(id)} et ${N(o)} sont opposés par le sommet (face à face) : même mesure. ${q}`,answer:`${N(id)} = ${N(o)} = ${Vv(o)}.`,hint:"cherche deux droites qui se croisent"};}
+    case "par":{const o=r.a===id?r.b:r.a,z=r.kind==="ai";return{text:pre+`${r.li} et ${r.lj} sont parallèles. ${N(id)} et ${N(o)} forment un ${z?"Z : alternes-internes":"F : correspondants"}, donc même mesure. ${q}`,answer:`${N(id)} = ${N(o)} = ${Vv(o)}.`,hint:"cherche un Z ou un F"};}
+    case "bis":{const o=r.x===id?r.y:r.x;return{text:pre+`${r.b} est la bissectrice de ${N(r.W)} : un pli pile au milieu. Les deux moitiés sont égales. ${q}`,answer:`${N(id)} = ${N(o)} = ${Vv(o)}.`,hint:"cherche la bissectrice"};}
+    case "bis2":{const half=id===r.h;return{text:pre+`${r.b} est la bissectrice de ${N(r.W)} : un pli pile au milieu. ${half?`${N(id)} est une moitié de ${N(r.W)}.`:`${N(r.h)} en est une moitié.`} ${q}`,answer:half?`${N(id)} = ${N(r.W)} ÷ 2 = ${Vv(r.W)} ÷ 2 = ${Vv(id)}.`:`${N(id)} = 2 × ${N(r.h)} = 2 × ${Vv(r.h)} = ${Vv(id)}.`,hint:"cherche la bissectrice"};}
+    case "sum":{const W=r.W,parts=r.parts,glue=parts.map(N).join(" et ").replace(/ et (?=.* et )/g,", ");
+      if(id===W)return{text:pre+`${glue} sont adjacents : collés, avec un côté commun. Ensemble, ils forment ${N(W)}. ${q}`,answer:`${N(W)} = ${parts.map(N).join(" + ")}. ${N(W)} = ${parts.map(Vv).join(" + ")} = ${Vv(W)}.`,hint:"cherche des angles collés"};
+      const code=M.byId[W].code,tot=code?90:null;
+      if(code)return{text:pre+`Le petit carré code un angle droit : ${N(W)} = 90°. ${glue} le forment ensemble. ${q}`,answer:eqLine(parts,90),hint:"cherche le petit carré"};
+      return{text:pre+`${glue} sont adjacents : ensemble, ils forment ${N(W)}. On connaît ${N(W)} = ${Vv(W)}. ${q}`,answer:`${parts.map(N).join(" + ")} = ${N(W)}. ${parts.map(p=>p===id?N(id):Vv(p)).join(" + ")} = ${Vv(W)}. ${N(id)} = ${Vv(W)} − ${parts.filter(p=>p!==id).map(Vv).join(" − ")} = ${Vv(id)}.`,hint:"cherche des angles collés"};}
+  }
+  return{text:q,answer:`${N(id)} = ${Vv(id)}.`,hint:""};
+}
+/* Les étapes du pas à pas : énoncé, un calcul par étape (une seule question), bilan */
+function fxLesson(m,M,giv,find){
+  const K=fxSolve(M,giv);if(find.some(id=>!K.has(id)))return null;
+  const plan=fxPlan(M,K,find),base=m.getState();delete base.fx;
+  const S=(fx,text,answer)=>({state:{...clone(base),fx:{mode:"step",giv:giv.slice(),find:find.slice(),...fx}},text,answer:answer||"",hide:false});
+  const steps=[],facts=M.facts.filter(f=>!/petit carré/.test(f));
+  const first=plan.length?fxText(M,plan[0],K,find.includes(plan[0])):null;
+  steps.push(S({known:[],q:null,hl:[]},`Les mesures écrites sont données, les « ? » sont à trouver.${facts.length?" On sait aussi : "+facts.slice(0,2).join(" "):""} Par quel angle commencer ?`,
+    plan.length?`Par ${fxN(M,plan[0])}. Indice : ${first.hint}.`:""));
+  const known=[];
+  plan.forEach(id=>{const t=fxText(M,id,K,find.includes(id)),d=K.get(id);
+    steps.push(S({known:known.slice(),q:id,hl:d.by==="rel"?d.rel.terms.map(x=>x[0]):[id]},t.text,t.answer));known.push(id);});
+  const res=find.map(id=>`${fxN(M,id)} = ${fxV(M,id)}`);
+  steps.push(S({known:known.slice(),q:null,hl:[]},`Bravo, tout est trouvé ✓. À chaque calcul, on a dit pourquoi.`,res.length>4?res.join(" ; ")+".":res.join(". ")+"."));
+  return steps;
+}
+/* Un exercice au hasard sur la figure : 1 ou 2 données, 1 ou 2 angles à trouver, de préférence en 2 ou 3 calculs */
+function fxRandom(M){
+  const atoms=M.angles.filter(a=>a.atom&&!a.code),all=M.angles.filter(a=>!a.code);if(!atoms.length||all.length<2)return null;
+  let best=null;
+  for(let t=0;t<40;t++){
+    const pool=Math.random()<.3?all:atoms,giv=shuffle(pool).slice(0,Math.random()<.45?1:2).map(a=>a.id),K=fxSolve(M,giv);
+    const cand=all.filter(a=>!giv.includes(a.id)&&K.has(a.id)&&K.get(a.id).by==="rel");if(!cand.length)continue;
+    cand.sort((a,b)=>K.get(b.id).round-K.get(a.id).round);
+    const find=[cand[0].id];if(cand.length>2&&Math.random()<.6)find.push(pk(cand.slice(1)).id);
+    const need=giv.filter(g=>{const K2=fxSolve(M,giv.filter(x=>x!==g));return find.some(f=>!K2.has(f));});
+    const steps=fxPlan(M,K,find).length,score=Math.min(steps,3)+Math.random()*.8;
+    if(!best||score>best.score)best={score,giv:need.length?need:giv,find};
+  }
+  return best&&{giv:best.giv,find:best.find};
+}
+/* Il manque une donnée : quels angles débloqueraient le calcul ? */
+function fxMissing(M,giv,find){
+  const out=[];for(const a of M.angles){if(!a.atom||a.code||giv.includes(a.id)||find.includes(a.id))continue;const K=fxSolve(M,[...giv,a.id]);if(find.every(f=>K.has(f)))out.push(a.id);}
+  return out.slice(0,3);
+}
+/* Le dessin de l'exercice : on enlève les mesures de la notion, on redessine seulement ce qui est donné, trouvé ou cherché */
+function fxPaint(m,M){
+  const fx=m.fx,svg=m.svg,step=fx.mode==="step",K=step?null:fxSolve(M,fx.giv);
+  svg.querySelectorAll("path.w,path.arc,text.lbl,.shape,.marker,.rmark,.tick,.base,.guessray,.pencil,.radius,.pdot").forEach(e=>e.remove());
+  const known=new Set([...fx.giv,...(fx.known||[])]),find=new Set(fx.find),hl=new Set(fx.hl||[]),dim=step&&hl.size>0;
+  const rads={};for(const v of new Set(M.angles.map(a=>a.V))){const P=M.g.pts[v];let mn=1e9;for(const a of M.angles)if(a.V===v)for(const r of [a.r1,a.r2])for(const n of r.pts)mn=Math.min(mn,dist(P,M.g.pts[n]));rads[v]=clamp(mn*.3,20,38);}
+  let back="",front="";const lv={};
+  const sorted=M.angles.slice().sort((a,b)=>(a.atom?0:1)-(b.atom?0:1)||a.span-b.span);
+  for(const a of sorted){
+    const P=M.g.pts[a.V],r0=rads[a.V],isG=fx.giv.includes(a.id),isF=find.has(a.id),isK=known.has(a.id),isQ=step&&fx.q===a.id;
+    const show=isG||isF||isK||isQ||(a.code)||hl.has(a.id);
+    if(!a.atom&&!show)continue;
+    let r=r0;if(!a.atom){lv[a.V]=(lv[a.V]||0)+1;r=r0+22+12*lv[a.V];}
+    const dimC=dim&&!hl.has(a.id)?" fx-dim":"",cls=isQ?"k-b fx-q":isG?"k-a":isK?"k-c":isF?"k-b":"faint";
+    if(!show&&!step){back+=D.wedge(P,r0,a.start,a.span,"w faint")+D.arc(P,r0,a.start,a.span,"arc tapz");}
+    else if(show){
+      if(a.atom)back+=`<g class="${dimC.trim()}">${D.wedge(P,r,a.start,a.span,"w "+cls)}${D.arc(P,r,a.start,a.span,"arc "+cls)}</g>`;
+      else front+=`<g class="${dimC.trim()}">${D.arc(P,r,a.start,a.span,"arc fx-big "+cls)}</g>`;
+    }
+    if(a.code)front+=`<g class="${dimC.trim()}">${D.right(P,a.start,a.start+90,11,"rmark")}</g>`;
+    if(show&&!(a.code&&!isG&&!isF&&!isK&&!isQ)){
+      const val=fmt(a.v),hide=isQ||(isF&&!isK&&!isG)||(isK&&!isG&&hid(m)),lp=pol(P,a.atom?(a.span<32?r+30:r+18):r+16,a.start+a.span/2),pk2="fx:"+a.id;
+      const peeked=m.peek&&m.peek.has(pk2);
+      front+=`<g class="${dimC.trim()}">`+(hide?`<circle class="peek-ring" data-pk="${esc(pk2)}" cx="${R2(lp.x)}" cy="${R2(lp.y)}" r="14"/>`:"")+`<text class="lbl ${cls}${hide&&peeked?" peeked":""}"${hide?` data-pk="${esc(pk2)}"`:""} x="${R2(lp.x)}" y="${R2(lp.y)}">${hide&&!peeked?"?":val}</text></g>`;
+    }
+    if(!step){const hr=a.atom?Math.max(r0+30,46):r+10;front+=`<path class="fx-hit" data-fx="${esc(a.id)}" d="M${R2(P.x)} ${R2(P.y)}L${R2(pol(P,hr,a.start).x)} ${R2(pol(P,hr,a.start).y)}A${hr} ${hr} 0 0 0 ${R2(pol(P,hr,a.start+a.span).x)} ${R2(pol(P,hr,a.start+a.span).y)}Z"/>`;}
+  }
+  for(const r of M.rels)if(r.t==="bis"){const x=M.byId[r.x],y=M.byId[r.y];for(const a of [x,y])front+=D.code(M.g.pts[a.V],rads[a.V],a.start+a.span/2,"k-bis");}
+  svg.insertAdjacentHTML("afterbegin",back);
+  const h=svg.querySelector(".handle");if(h)h.insertAdjacentHTML("beforebegin",front);else svg.insertAdjacentHTML("beforeend",front);
+}
+const fxStatus=(M,id,fx)=>fx.giv.includes(id)?"giv":fx.find.includes(id)?"find":"";
+function fxPanel(m,M){
+  const fx=m.fx,N=id=>`^${M.byId[id].name}^`;
+  if(fx.mode==="step")return `<p class="small"><span class="chip k-a">donné</span> <span class="chip k-c">trouvé</span> <span class="chip k-b">? à trouver</span></p><p class="small">Touche un « ? » pour voir la mesure. Touche encore pour la recacher.</p>`;
+  const K=fxSolve(M,fx.giv),bad=fx.find.filter(id=>!K.has(id)),comp=M.angles.filter(a=>!a.atom);
+  let h=`<p><b>Exercice sur ta figure</b></p><p class="small">${FXH}</p>`;
+  if(M.facts.length)h+=`<p class="small">Sur la figure : ${M.facts.map(fmtText).join(" ")}</p>`;
+  if(comp.length)h+=`<p class="small">Angles qui en regroupent plusieurs :</p><div class="fx-chips">${comp.map(a=>{const s=fxStatus(M,a.id,fx);return `<button class="fx-chip${s?" "+s:""}" data-fxc="${esc(a.id)}">${hat(esc(a.name))}${s==="giv"?" = "+fmt(a.v):s==="find"?" ?":""}</button>`;}).join("")}</div>`;
+  const G=fx.giv.map(id=>`${fmtText(N(id))} = ${fmt(M.byId[id].v)}`),F=fx.find.map(id=>fmtText(N(id)));
+  h+=`<p class="fx-sum">${G.length?`<b>Donnés :</b> ${G.join(", ")}`:"Aucun angle donné."}<br>${F.length?`<b>À trouver :</b> ${F.join(", ")}`:"Aucun angle à trouver."}</p>`;
+  if(bad.length){const miss=fxMissing(M,fx.giv,fx.find);h+=`<p class="note">Impossible de trouver ${bad.map(id=>fmtText(N(id))).join(", ")} avec ces données.${miss.length?` Donne aussi ${miss.map(id=>fmtText(N(id))).join(" ou ")}.`:""}</p>`;}
+  h+=`<div class="row"><button class="btn primary" data-fxgo${!fx.find.length||bad.length?" disabled":""}>▶ Pas à pas</button><button class="btn" data-fxrnd>Au hasard</button><button class="btn sm ghost" data-fxclr>Tout effacer</button></div>`;
+  return h;
+}
+function fxCycle(m,M,id){
+  const fx=m.fx,a=M.byId[id];if(!a)return;const g=fx.giv.indexOf(id),f=fx.find.indexOf(id);
+  if(g>=0){fx.giv.splice(g,1);fx.find.push(id);}else if(f>=0)fx.find.splice(f,1);else if(a.code)fx.find.push(id);else fx.giv.push(id);
+  m.render();
+}
+const TMPP={};
+function fxRo(m,b){
+  const M=m.fxM;if(!M)return false;
+  if(b.dataset.fxc!=null){fxCycle(m,M,b.dataset.fxc);return true;}
+  if(b.hasAttribute("data-fxclr")){m.fx.giv=[];m.fx.find=[];m.render();return true;}
+  if(b.hasAttribute("data-fxrnd")){const r=fxRandom(M);if(r){m.fx.giv=r.giv;m.fx.find=r.find;}m.render();return true;}
+  if(b.hasAttribute("data-fxgo")){
+    const steps=fxLesson(m,M,m.fx.giv,m.fx.find);if(!steps)return true;
+    const origin=m.getState();TMPP[m.id]={id:"fx-"+m.id,name:"Exercice sur ta figure",steps,origin};
+    startLesson(m.id,TMPP[m.id].id,false);goFigure(m.id);return true;
+  }
+  return false;
+}
+function fxClean(f){
+  if(!f||typeof f!=="object")return null;const L=a=>Array.isArray(a)?a.filter(x=>typeof x==="string"&&x.length<40).slice(0,60):[];
+  const mode=f.mode==="step"?"step":"pick",o={mode,giv:L(f.giv),find:L(f.find)};
+  if(mode==="step"){o.known=L(f.known);o.hl=L(f.hl);o.q=typeof f.q==="string"?f.q:null;}
+  return o;
+}
+/* Cacher les mesures : chaque « ? » de la figure se montre d'un toucher (on compare avec la figure dévoilée, au même endroit) */
+function peekLabels(m){
+  const r=m.revealed;m.revealed=true;let full="";try{full=m.draw();}finally{m.revealed=r;}
+  const tmp=document.createElementNS("http://www.w3.org/2000/svg","svg");tmp.innerHTML=full;
+  const ref={};tmp.querySelectorAll("text.lbl").forEach(t=>{ref[t.getAttribute("x")+","+t.getAttribute("y")]=t.textContent;});
+  let ring="";
+  m.svg.querySelectorAll("text.lbl").forEach(t=>{
+    if(t.textContent.trim()!=="?")return;const k=t.getAttribute("x")+","+t.getAttribute("y"),v=ref[k];if(!v||v.trim()==="?")return;
+    t.dataset.pk=k;if(m.peek.has(k)){t.textContent=v;t.classList.add("peeked");}
+    ring+=`<circle class="peek-ring" data-pk="${esc(k)}" cx="${t.getAttribute("x")}" cy="${t.getAttribute("y")}" r="15"/>`;
+  });
+  if(ring){const h=m.svg.querySelector(".handle");if(h)h.insertAdjacentHTML("beforebegin",ring);else m.svg.insertAdjacentHTML("beforeend",ring);
+    m.svg.querySelectorAll("text[data-pk]").forEach(t=>m.svg.appendChild(t));const hs=[...m.svg.querySelectorAll(".handle")];hs.forEach(x=>m.svg.appendChild(x));}
+}
 
 /* ======================================================= PARCOURS PRÊTS À L'EMPLOI */
 const S_=(state,text,answer,hide)=>({state,text,answer:answer||"",hide:!!hide});
@@ -2255,7 +2553,7 @@ const BUILTIN={
       S_({th:45,sep:true},"Séparés, sont-ils encore supplémentaires ?","Oui : 45° + 135° = 180°."),
       S_({th:90},"Cas spécial : 90° + 90°. Deux angles droits sont supplémentaires."),
       S_({th:65},"Pour ne pas confondre : C vient avant S dans l'alphabet, comme 90 avant 180. **C**omplémentaires = 90°. **S**upplémentaires = 180°."),
-      S_({th:110,redac:true},"Exercice : ^AOM^ = 110°. Calcule ^MOB^ et rédige.","^MOB^ = 180° − 110° = 70°.",true)
+      S_({th:110,redac:true},"Exercice : ^AOM^ = 110°. Calcule ^MOB^ et rédige.","A, O et B sont alignés : O ∈ (AB). Donc ^AOB^ est plat : 180°. ^MOB^ = 180° − 110° = 70°.",true)
     ]}
   ],
   opposes:[
@@ -2268,7 +2566,7 @@ const BUILTIN={
       S_({r:[25,80,205,260],why:2},"b et c aussi forment une ligne droite : b + c = 180°."),
       S_({r:[25,80,205,260],why:3},"a + b = 180° et c + b = 180°. a et c complètent le même b : ils sont égaux. a = c."),
       S_({r:[25,80,227,260],trap:true},"Piège : ici, [OE) et [OG) ne forment pas une ligne droite. Il n'y a pas deux droites : a et c ne sont **pas** opposés par le sommet."),
-      S_({r:[10,80,190,260]},"Exercice : a = 70°. Calcule b, c et d.","c = 70° (opposé à a). b = 180 − 70 = 110° (b et a sont supplémentaires). d = 110° (opposé à b).",true),
+      S_({r:[10,80,190,260]},"Exercice : a = 70°. Calcule b, c et d.","c = 70° (opposé à a). E, O et G sont alignés : a + b = 180°, donc b = 180 − 70 = 110°. d = 110° (opposé à b).",true),
       S_({r:[10,80,190,260],redac:true},"Voici comment rédiger le calcul de c.")
     ]}
   ],
@@ -2339,7 +2637,7 @@ BUILTIN.somme=[
   {id:"b-som1",name:"Additionner des angles, prouver un alignement",steps:[
     S_({d:[0,65,180]},"Deux angles collés (adjacents) forment un angle plus grand : on additionne. ^AOB^ + ^BOC^ = ^AOC^."),
     S_({d:[0,34,124,180]},"Ici, 3 angles collés entre A et D. A, O et D sont **alignés** : sur une même ligne droite. La somme fait donc 180°."),
-    S_({d:[0,34,124,180]},"Il manque un angle. Calcule-le.","^AOB^ = 180 − 90 − 34 = 56°.",true),
+    S_({d:[0,34,124,180]},"Il manque un angle. Calcule-le.","D, O et A sont alignés : O ∈ (AD). Donc ^DOA^ est plat : 180°. ^AOB^ = 180 − 90 − 34 = 56°.",true),
     S_({d:[0,31,62,121,180]},"Deux bissectrices ont coupé deux angles en deux. Le même petit signe veut dire **la même mesure** : deux angles de 31°, deux de 59°."),
     S_({d:[0,31,62,121,180],redac:true},"On additionne : 31 + 31 + 59 + 59 = 180°. Donc A, O et E sont alignés. Voici comment le rédiger."),
     S_({d:[0,128,179],ask:"sum"},"Piège : ça a l'air d'une droite. Additionne : les points sont-ils alignés ?","51 + 128 = 179°. Ce n'est pas 180° : A, O et C ne sont pas alignés.",true),
@@ -2420,13 +2718,16 @@ function setSync(t){const el=$("#sync");if(el)el.textContent=t;}
 
 /* ======================================================= PAS À PAS */
 const LS={mod:null,pid:null,i:0,edit:false,ans:false,confirm:false};
+/* « Cacher le texte » du pas à pas : l'élève ne lit pas l'explication. Le choix reste d'une étape à l'autre. */
+let psHide=false;try{psHide=localStorage.getItem("angles-pshide")==="1";}catch(e){}
+function setPsHide(v){psHide=!!v;try{localStorage.setItem("angles-pshide",psHide?"1":"0");}catch(e){}}
 let DONE={};try{DONE=JSON.parse(localStorage.getItem("angles-done")||"{}")||{};}catch(e){DONE={};}
 let lastDone=null;
 function markDone(pid){DONE[pid]=1;try{localStorage.setItem("angles-done",JSON.stringify(DONE));}catch(e){}}
 function renderBadges(){document.querySelectorAll("#somm a.lex").forEach(a=>{const id=a.getAttribute("href").slice(1),n=(BUILTIN[id]||[]).filter(p=>DONE[p.id]).length;let b=a.querySelector(".done-badge");if(!n){if(b)b.remove();return;}if(!b){b=document.createElement("span");b.className="done-badge";a.querySelector("div").appendChild(b);}b.textContent=`✓ ${n} parcours fait${n>1?"s":""}`;});}
 function goFigure(id){const nav=$("#tabs"),st=document.querySelector("#m-"+id+" .stage");if(!st)return;const y=st.getBoundingClientRect().top+window.scrollY-nav.offsetHeight-8;window.scrollTo({top:Math.max(0,y),behavior:reduceMotion?"auto":"smooth"});}
 const sel={};
-const allParcours=id=>[...(BUILTIN[id]||[]),...((teamMod(id)||{}).parcours||[]),...modStore(id).parcours];
+const allParcours=id=>[...(TMPP[id]?[TMPP[id]]:[]),...(BUILTIN[id]||[]),...((teamMod(id)||{}).parcours||[]),...modStore(id).parcours];
 const findP=(id,pid)=>allParcours(id).find(p=>p.id===pid);
 const isMine=(id,pid)=>modStore(id).parcours.some(p=>p.id===pid);
 function captureStep(m){
@@ -2445,7 +2746,7 @@ function applyStep(){
   m.setState(clone(st.state||{}));m.stepHide=!!st.hide;m.revealed=false;LS.ans=false;
   m.render();renderPS(m.id);
 }
-function stopLesson(){const id=LS.mod,m=ALL[id];LS.mod=null;LS.edit=false;LS.confirm=false;try{speechSynthesis.cancel();}catch(e){}if(m){m.stepHide=false;m.revealed=false;m.render();renderPS(id);}}
+function stopLesson(){const id=LS.mod,m=ALL[id],tp=TMPP[id]&&LS.pid===TMPP[id].id;LS.mod=null;LS.edit=false;LS.confirm=false;try{speechSynthesis.cancel();}catch(e){}if(m){if(tp)m.setState(clone(TMPP[id].origin));m.stepHide=false;m.revealed=false;m.render();renderPS(id);}}
 const canSpeak=typeof window.speechSynthesis!=="undefined"&&typeof window.SpeechSynthesisUtterance!=="undefined";
 function say(text){
   if(!canSpeak)return;
@@ -2488,11 +2789,11 @@ function renderPS(id){
       <div class="row">${LS.confirm?`<span>Supprimer « ${esc(p.name)} » ?</span><button class="btn sm danger" data-ps="delp-yes">Oui, supprimer</button><button class="btn sm" data-ps="delp-no">Annuler</button>`:`<button class="btn sm danger" data-ps="delp">Supprimer ce parcours</button>`}</div>`;
     return;
   }
-  el.innerHTML=`<div class="ps-top"><span class="small"><b>${esc(p.name)}</b> · étape ${i+1} sur ${n}</span><button class="btn sm" data-ps="stop">Quitter</button></div>
+  el.innerHTML=`<div class="ps-top"><span class="small"><b>${esc(p.name)}</b> · étape ${i+1} sur ${n}</span><span class="row"><button class="btn sm" data-ps="hidetxt" aria-pressed="${psHide}">${psHide?"Montrer le texte":"Cacher le texte"}</button><button class="btn sm" data-ps="stop">Quitter</button></span></div>
     ${dots}
-    <p class="consigne">${st.text?stepHTML(st.text):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>
+    ${psHide?'<p class="consigne txt-hidden" aria-label="Texte caché">Texte caché : l\'élève cherche sur la figure.</p>':`<p class="consigne">${st.text?stepHTML(st.text):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>`}
     <div class="row">${canSpeak&&st.text?'<button class="btn sm" data-ps="say">Lire à voix haute</button>':""}${st.answer?`<button class="btn sm" data-ps="ans">${LS.ans?"Cacher la réponse":"Voir la réponse"}</button>`:""}<button class="btn sm ghost" data-ps="restore">Remettre la figure</button></div>
-    ${LS.ans&&st.answer?`<p class="answer">${stepHTML(st.answer)}</p>`:""}
+    ${LS.ans&&st.answer&&!psHide?`<p class="answer">${stepHTML(st.answer)}</p>`:""}
     <div class="row"><button class="btn" data-ps="prev"${i===0?" disabled":""}>Précédent</button>${i>=n-1?'<button class="btn primary" data-ps="finish">Terminer</button>':'<button class="btn primary" data-ps="next">Suivant</button>'}</div>
     <div class="row teacher">${own?'<button class="btn sm ghost" data-ps="edit">Modifier ce parcours</button>':'<button class="btn sm ghost" data-ps="copy">Copier pour le modifier</button>'}</div>`;
 }
@@ -2509,10 +2810,11 @@ function psClick(id,b){
   const own=isMine(id,p.id);
   switch(a){
     case "stop":stopLesson();break;
-    case "finish":markDone(p.id);lastDone={id,pid:p.id};stopLesson();renderBadges();break;
+    case "finish":if(!TMPP[id]||TMPP[id].id!==p.id)markDone(p.id);lastDone={id,pid:p.id};stopLesson();renderBadges();break;
     case "prev":LS.i--;applyStep();break;
     case "next":LS.i++;applyStep();break;
-    case "ans":LS.ans=!LS.ans;renderPS(id);break;
+    case "ans":LS.ans=!LS.ans;if(LS.ans&&psHide)setPsHide(false);renderPS(id);break;
+    case "hidetxt":setPsHide(!psHide);renderPS(id);break;
     case "restore":applyStep();break;
     case "say":{const st=p.steps[LS.i];say(st.text+(LS.ans&&st.answer?". "+st.answer:""));break;}
     case "edit":if(own){LS.edit=true;renderPS(id);}break;
@@ -2943,7 +3245,7 @@ const GENS={
     let s=D.wedge(O,48,r,x,"w k-a")+D.wedge(O,48,0,r,"w k-b")+D.arc(O,48,r,x,"arc k-a")+D.arc(O,48,0,r,"arc k-b")+D.ray(O,0,175)+D.ray(O,180,175)+D.ray(O,r,170)+D.dot(O);
     s+=ptl({x:O.x,y:O.y+18},o)+ptl(pol(O,188,180),A)+ptl(pol(O,188,0),B)+ptl(pol(O,184,r),C)+valLbl(pol(O,x<22?106:78,r+x/2),x+"°","k-a")+valLbl(pol(O,r<22?106:78,r/2),"?","k-b");
     return{type:"num",fig:exfig(s),q:`Les points ${A}, ${o} et ${B} sont alignés et ${hat(A+o+C)} = ${x}°. Calcule ${hat(C+o+B)}.`,ans:r,traps,hints,calc:["sub",180,x],
-      sol:`<b>On sait que</b> ${A}, ${o}, ${B} sont alignés, donc ${hat(A+o+B)} = 180°, et que ${hat(A+o+C)} = ${x}°. <b>Or</b> ${hat(A+o+C)} + ${hat(C+o+B)} = ${hat(A+o+B)} (angles adjacents). <b>Donc</b> ${hat(C+o+B)} = 180° − ${x}° = ${r}°.`};
+      sol:`<b>On sait que</b> ${A}, ${o} et ${B} sont alignés (${o} ∈ (${A}${B})) : ${hat(A+o+B)} est un angle plat, il mesure 180°. Et ${hat(A+o+C)} = ${x}°. <b>Or</b> ${hat(A+o+C)} + ${hat(C+o+B)} = ${hat(A+o+B)} (angles adjacents). <b>Donc</b> ${hat(C+o+B)} = 180° − ${x}° = ${r}°.`};
   },
   somme:hard=>{
     const [A,B,C,Dd,o]=lets(5),O={x:200,y:215},p1=ri(25,70),p2=ri(25,70);
@@ -2962,7 +3264,7 @@ const GENS={
     return{type:"num",fig:draw(180,p3,lab,q2),q:`Les points ${A}, ${o} et ${Dd} sont alignés. ${hat(names[given[0]])} = ${vals[given[0]]}° et ${hat(names[given[1]])} = ${vals[given[1]]}°. Calcule ${hat(names[which])}.`,
       calc:["sub2",180,vals[given[0]],vals[given[1]]],ans:vals[which],traps:[TR(vals[given[0]]+vals[given[1]],"Tu as additionné les deux angles donnés. Il faut ensuite faire 180 − cette somme.")],
       hints:["Les points sont alignés : les trois angles collés font 180° ensemble.",`Calcule 180 − ${vals[given[0]]} − ${vals[given[1]]}.`],
-      sol:`${A}, ${o}, ${Dd} alignés : les trois angles font 180°. ${hat(names[which])} = 180° − ${vals[given[0]]}° − ${vals[given[1]]}° = ${vals[which]}°.`};
+      sol:`${A}, ${o} et ${Dd} sont alignés : ${o} ∈ (${A}${Dd}). Donc ${hat(A+o+Dd)} est un angle plat : les trois angles font 180°. ${hat(names[which])} = 180° − ${vals[given[0]]}° − ${vals[given[1]]}° = ${vals[which]}°.`};
   },
   opposes:hard=>{
     const [A,B,C,Dd,o]=lets(5),O={x:200,y:135},d1=ri(10,40),x=pk([ri(40,84),ri(96,140)]),d2=d1+x,asked=(hard||Math.random()<.5)?"voisin":"oppose";
@@ -3117,7 +3419,7 @@ const GENS={
       const nTAN=hat(T+A+N),nARI=hat(A+R+I),nRAO=hat(R+A+O),L1=`(${R}${I})`,L2=`(${A}${N})`;
       return{type:"multi",fig:exfig(s),intro:`${T}${A}${N} est un triangle. ${R} est sur [${A}${T}] et ${I} sur [${T}${N}]. On a prolongé ${L2} jusqu'au point ${O}. ${nTAN} = ${tA}° et ${nARI} = ${ari}°.`,parts:[
         {type:"num",q:`a) Calcule ${nRAO}.`,ans:rao,traps:[TR(tA,`C'est ${nTAN}. ${nRAO} est son voisin : ${O}, ${A}, ${N} sont alignés, donc 180° à eux deux.`),TR(ari,`C'est ${nARI}, l'angle en ${R}. On cherche l'angle en ${A}, entre [${A}${R}) et [${A}${O}).`)],
-          hints:[`${O}, ${A} et ${N} sont alignés : ${nRAO} + ${nTAN} = 180°.`,`Calcule 180 − ${tA}.`],calc:["sub",180,tA],sol:`${O}, ${A}, ${N} sont alignés, donc ${nRAO} et ${nTAN} sont supplémentaires : ${nRAO} = 180° − ${tA}° = ${rao}°.`,done:`${nRAO} = ${rao}°`},
+          hints:[`${O}, ${A} et ${N} sont alignés : ${nRAO} + ${nTAN} = 180°.`,`Calcule 180 − ${tA}.`],calc:["sub",180,tA],sol:`${O}, ${A} et ${N} sont alignés : ${A} ∈ (${O}${N}), ${hat(O+A+N)} est un angle plat. Donc ${nRAO} et ${nTAN} sont supplémentaires (180° à eux deux) : ${nRAO} = 180° − ${tA}° = ${rao}°.`,done:`${nRAO} = ${rao}°`},
         {type:"choice",q:`b) Les droites ${L1} et ${L2} sont-elles parallèles ?`,choices:[`Oui : ${nRAO} et ${nARI} sont alternes-internes et égaux.`,`Non : ${nRAO} et ${nARI} sont alternes-internes, mais pas égaux.`,"On ne peut pas savoir sans mesurer le dessin."],ans:par?0:1,
           wrong:[par?"":`Compare bien : ${rao}° et ${ari}°, ce n'est pas pareil.`,par?`Compare bien : ${rao}° et ${ari}°, c'est pareil.`:"","On ne se fie jamais au dessin : les mesures suffisent pour conclure."],
           hints:[`Cherche le Z : ${nRAO} et ${nARI} sont alternes-internes (sécante (${A}${T})).`,`Compare ${rao}° et ${ari}°. Égaux : parallèles. Pas égaux : pas parallèles.`],
@@ -3128,9 +3430,9 @@ const GENS={
       /* Le voisin d'abord (180 − …), puis le Z */
       const par=Math.random()<.5,psi=par?0:pk([-5,-4,-3,3,4,5]),rot=pk([0,25,70,115,155]);let phi=ri(50,130);if(Math.abs(phi-90)<8)phi=pk([70,110]);
       const a1=pk([[0,2],[0,3]]),a2=a1[1]===2?[1,0]:[1,1],nb=[1,pk([(a2[1]+1)%4,(a2[1]+3)%4])];
-      const v1=quad(0,phi,a1[1]).span,vn=quad(psi,phi,nb[1]).span,v2=180-vn;
+      const v1=quad(0,phi,a1[1]).span,vn=quad(psi,phi,nb[1]).span,v2=180-vn,vLn=(((nb[1]+1)%4===a2[1]?nb[1]:a2[1])%2===0)?"(d')":"(∆)";
       return{type:"multi",fig:figPar(phi,psi,rot,[[...a1,"k-a",v1+"°"],[...nb,"k-b",vn+"°"],[...a2,"k-c"]]),intro:`Les droites (d) et (d') sont coupées par la sécante (∆). ${qnm(a1)} = ${v1}° et ${qnm(nb)} = ${vn}°.`,parts:[
-        {type:"num",q:`a) Calcule ${qnm(a2)} (en rose).`,ans:v2,traps:[TR(vn,`C'est l'angle donné. ${qnm(a2)} est son voisin, collé sur une droite : 180° à eux deux.`)],hints:[`${qnm(a2)} et ${qnm(nb)} sont collés sur une droite : ils sont supplémentaires.`,`Calcule 180 − ${vn}.`],calc:["sub",180,vn],sol:`${qnm(a2)} et ${qnm(nb)} sont supplémentaires : ${qnm(a2)} = 180° − ${vn}° = ${v2}°.`,done:`${qnm(a2)} = ${v2}°`},
+        {type:"num",q:`a) Calcule ${qnm(a2)} (en rose).`,ans:v2,traps:[TR(vn,`C'est l'angle donné. ${qnm(a2)} est son voisin, collé sur une droite : 180° à eux deux.`)],hints:[`${qnm(a2)} et ${qnm(nb)} sont collés sur une droite : ils sont supplémentaires.`,`Calcule 180 − ${vn}.`],calc:["sub",180,vn],sol:`${qnm(a2)} et ${qnm(nb)} sont collés le long de ${vLn}, et F ∈ ${vLn} : ensemble, ils forment un angle plat. Donc ils sont supplémentaires : ${qnm(a2)} = 180° − ${vn}° = ${v2}°.`,done:`${qnm(a2)} = ${v2}°`},
         {type:"choice",q:`b) Les droites (d) et (d') sont-elles parallèles ?`,choices:[`Oui : ${qnm(a1)} et ${qnm(a2)} sont alternes-internes et égaux.`,`Non : ${qnm(a1)} et ${qnm(a2)} sont alternes-internes, mais pas égaux.`,"On ne peut pas savoir sans mesurer le dessin."],ans:par?0:1,
           wrong:[par?"":`Compare bien : ${v1}° et ${v2}°, ce n'est pas pareil.`,par?`Compare bien : ${v1}° et ${v2}°, c'est pareil.`:"","On ne se fie jamais au dessin : les mesures suffisent pour conclure."],
           hints:[`Cherche le Z : ${qnm(a1)} et ${qnm(a2)} sont alternes-internes.`,`Compare ${v1}° et ${v2}°.`],
@@ -3147,7 +3449,7 @@ const GENS={
       return{type:"multi",fig:exfig(s,270),intro:`Les droites (${A}${B}) et (${C}${Dd}) se coupent en ${o}. ${nAOC} = ${x}°. La droite (${o}${E}) est la bissectrice de ${nBOD}.`,parts:[
         {type:"num",q:`a) Calcule ${nBOD}.`,ans:x,traps:[TR(180-x,"Ces deux angles sont face à face : opposés par le sommet, donc égaux.")],hints:[`Quel angle est face à ${nAOC} ?`,"Deux angles opposés par le sommet ont la même mesure."],sol:`${nBOD} et ${nAOC} sont opposés par le sommet, donc ${nBOD} = ${nAOC} = ${x}°.`,done:`${nBOD} = ${x}°`},
         {type:"num",q:`b) Calcule ${nBOE}.`,ans:h,traps:[TR(x,"C'est l'angle entier. La bissectrice le coupe en deux."),TR(2*x,"On cherche la moitié : il faut diviser par 2.")],hints:[`(${o}${E}) coupe ${nBOD} en deux angles égaux.`,`Calcule ${x} ÷ 2.`],calc:["half",x],sol:`(${o}${E}) est la bissectrice de ${nBOD}, donc ${nBOE} = ${x}° ÷ 2 = ${h}°.`,done:`${nBOE} = ${h}°`},
-        {type:"num",q:`c) Calcule ${nAOE}.`,ans:180-h,traps:[TR(h,`C'est ${nBOE}. On cherche l'angle qui va de ${A} à ${E}.`),TR(180-x,`Attention : on va de ${A} jusqu'à la bissectrice (${o}${E}), pas jusqu'à ${Dd}.`)],hints:[`${A}, ${o} et ${B} sont alignés : ${nAOE} et ${nBOE} sont collés sur une droite.`,`Calcule 180 − ${h}.`],calc:["sub",180,h],sol:`${A}, ${o}, ${B} sont alignés, donc ${nAOE} + ${nBOE} = 180°. ${nAOE} = 180° − ${h}° = ${180-h}°.`,done:`${nAOE} = ${180-h}°`}
+        {type:"num",q:`c) Calcule ${nAOE}.`,ans:180-h,traps:[TR(h,`C'est ${nBOE}. On cherche l'angle qui va de ${A} à ${E}.`),TR(180-x,`Attention : on va de ${A} jusqu'à la bissectrice (${o}${E}), pas jusqu'à ${Dd}.`)],hints:[`${A}, ${o} et ${B} sont alignés : ${nAOE} et ${nBOE} sont collés sur une droite.`,`Calcule 180 − ${h}.`],calc:["sub",180,h],sol:`${A}, ${o} et ${B} sont alignés : ${o} ∈ (${A}${B}), ${hat(A+o+B)} est un angle plat. Donc ${nAOE} + ${nBOE} = 180°. ${nAOE} = 180° − ${h}° = ${180-h}°.`,done:`${nAOE} = ${180-h}°`}
       ]};
     }
     if(v==="triangle"){
@@ -3166,7 +3468,7 @@ const GENS={
       const nACB=hat(A+C+B),nBAC=hat(B+A+C),nABC=hat(A+B+C),nACD=hat(A+C+Dd),T=A+B+C,ans=kind.startsWith("iso")?0:kind.startsWith("rect")?1:2;
       const sol={isoA:`${nABC} = ${nACB} = ${b}° : deux angles égaux, donc ${T} est isocèle en ${A}.`,isoB:`${nBAC} = ${nACB} = ${aA}° : deux angles égaux, donc ${T} est isocèle en ${B}.`,rectA:`${nBAC} = 90°, donc ${T} est rectangle en ${A}.`,rectC:`${nACB} = 90°, donc ${T} est rectangle en ${C}.`,none:`Ses angles mesurent ${b}°, ${cC}° et ${aA}° : aucun n'est égal à un autre, aucun ne fait 90°.`}[kind];
       return{type:"multi",fig:exfig(s),intro:`Les points ${B}, ${C} et ${Dd} sont alignés. ${nABC} = ${b}° et ${nACD} = ${e}°.`,parts:[
-        {type:"num",q:`a) Calcule ${nACB}.`,ans:cC,traps:[TR(e,`C'est l'angle donné. ${B}, ${C}, ${Dd} sont alignés : les deux angles collés en ${C} font 180°.`)],hints:[`${B}, ${C} et ${Dd} sont alignés : ${nACB} + ${nACD} = 180°.`,`Calcule 180 − ${e}.`],calc:["sub",180,e],sol:`${B}, ${C}, ${Dd} sont alignés, donc ${nACB} = 180° − ${e}° = ${cC}°.`,done:`${nACB} = ${cC}°`},
+        {type:"num",q:`a) Calcule ${nACB}.`,ans:cC,traps:[TR(e,`C'est l'angle donné. ${B}, ${C}, ${Dd} sont alignés : les deux angles collés en ${C} font 180°.`)],hints:[`${B}, ${C} et ${Dd} sont alignés : ${nACB} + ${nACD} = 180°.`,`Calcule 180 − ${e}.`],calc:["sub",180,e],sol:`${B}, ${C} et ${Dd} sont alignés : ${C} ∈ (${B}${Dd}), ${hat(B+C+Dd)} est un angle plat. Donc ${nACB} = 180° − ${e}° = ${cC}°.`,done:`${nACB} = ${cC}°`},
         {type:"num",q:`b) Calcule ${nBAC}.`,ans:aA,traps:[TR(b+cC,"Tu as additionné les deux angles. Il faut ensuite faire 180 − cette somme.")],hints:["La somme des angles d'un triangle fait 180°.",`Calcule 180 − ${b} − ${cC}.`],calc:["sub2",180,b,cC],sol:`Dans le triangle ${T}, la somme des angles fait 180°. ${nBAC} = 180° − ${b}° − ${cC}° = ${aA}°.`,done:`${nBAC} = ${aA}°`},
         {type:"choice",q:`c) Le triangle ${T} est-il particulier ?`,choices:["Oui, il est isocèle.","Oui, il est rectangle.","Non, ni isocèle, ni rectangle."],ans,
           wrong:[0,1,2].map(i=>i===ans?"":i===0?"Pour être isocèle, il faut deux angles égaux.":i===1?"Pour être rectangle, il faut un angle de 90°.":ans===0?"Regarde bien : deux angles sont égaux.":"Regarde bien : un angle fait 90°."),
@@ -3180,7 +3482,7 @@ const GENS={
     s+=ptl(pol(O,188,180),A)+ptl(pol(O,188,0),B)+ptl(pol(O,180,y),C)+ptl(pol(O,184,h),Dd)+ptl({x:O.x-14,y:O.y+18},o);
     const nAOC=hat(A+o+C),nCOB=hat(C+o+B),nCOD=hat(C+o+Dd),nAOD=hat(A+o+Dd);
     return{type:"multi",fig:exfig(s),intro:`Les points ${A}, ${o} et ${B} sont alignés. ${nAOC} = ${x}°. La droite (${o}${Dd}) est la bissectrice de ${nCOB}.`,parts:[
-      {type:"num",q:`a) Calcule ${nCOB}.`,ans:y,traps:[TR(x,`C'est l'angle donné. ${A}, ${o}, ${B} sont alignés : les deux angles collés font 180°.`)],hints:[`${A}, ${o} et ${B} sont alignés : ${nAOC} + ${nCOB} = 180°.`,`Calcule 180 − ${x}.`],calc:["sub",180,x],sol:`${A}, ${o}, ${B} sont alignés, donc ${nCOB} = 180° − ${x}° = ${y}°.`,done:`${nCOB} = ${y}°`},
+      {type:"num",q:`a) Calcule ${nCOB}.`,ans:y,traps:[TR(x,`C'est l'angle donné. ${A}, ${o}, ${B} sont alignés : les deux angles collés font 180°.`)],hints:[`${A}, ${o} et ${B} sont alignés : ${nAOC} + ${nCOB} = 180°.`,`Calcule 180 − ${x}.`],calc:["sub",180,x],sol:`${A}, ${o} et ${B} sont alignés : ${o} ∈ (${A}${B}), ${hat(A+o+B)} est un angle plat. Donc ${nCOB} = 180° − ${x}° = ${y}°.`,done:`${nCOB} = ${y}°`},
       {type:"num",q:`b) Calcule ${nCOD}.`,ans:h,traps:[TR(y,"C'est l'angle entier. La bissectrice le coupe en deux."),TR(2*y,"On cherche la moitié : il faut diviser par 2.")],hints:[`(${o}${Dd}) coupe ${nCOB} en deux angles égaux.`,`Calcule ${y} ÷ 2.`],calc:["half",y],sol:`(${o}${Dd}) est la bissectrice de ${nCOB}, donc ${nCOD} = ${y}° ÷ 2 = ${h}°.`,done:`${nCOD} = ${h}°`},
       {type:"num",q:`c) Calcule ${nAOD}.`,ans:x+h,traps:[TR(h,`C'est ${nCOD}. On cherche l'angle qui va de ${A} à ${Dd}.`),TR(x,`C'est ${nAOC}. Il faut lui ajouter ${nCOD}.`)],hints:[`${nAOD} = ${nAOC} + ${nCOD} (angles adjacents).`,`Calcule ${x} + ${h}.`],calc:["add",x,h],sol:`${nAOC} et ${nCOD} sont adjacents, donc ${nAOD} = ${x}° + ${h}° = ${x+h}°.`,done:`${nAOD} = ${x+h}°`}
     ]};
@@ -3459,7 +3761,7 @@ async function prepCloudInit(){
     else if(!localEmpty)prepSave();
   }catch(e){prepDoc=null;}
 }
-window.__angles={GENS,COMPS,BUILTIN,sentLines,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
+window.__angles={GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
 
 /* ======================================================= DÉMARRAGE */
 [nature,lire,adj,compl,suppl,somme,opp,bis,par,tri].forEach(m=>{setup(m);if(m.init)m.init();bindPS(m.id);bindMine(m.id);});
@@ -3574,7 +3876,7 @@ function helpSteps(id){
   if(HELP[id])return HELP[id];
   if(id==="prep")return PS&&!PS.done?[["#prep .ex-q","La question. Les mots soulignés en pointillés s'expliquent quand on les touche."],['#prep [data-px="hint"]',"Bloqué ? Un indice, puis un 2e. Pour un calcul, une aide pas à pas."],["#prep .aesh","Pour l'adulte : l'erreur fréquente, et quoi dire à l'élève."]]
     :[["#prep .prep-steps","3 étapes, dans l'ordre : test de départ, entraînement, contrôle blanc. L'appli choisit les exercices."],["#prep .cmap","La carte de l'élève. Vert : acquis. Orange : en cours. Rouge : à revoir."],["#prep .paper-card","Sans écran : un contrôle blanc à imprimer, avec le corrigé."]];
-  return [[`#m-${id} .cta-row`,"« Démarrer le pas à pas » : une étape à la fois, la figure se règle toute seule."],[`#m-${id} .stage`,"Bouge les ronds bleus : les mesures changent en direct. Fais d'abord deviner l'élève : « À ton avis, ça devient quoi ? »"],[`#m-${id} .ask`,"Pour l'adulte : les erreurs à surveiller et les questions à poser."],[`#m-${id} .retenir`,"La règle à retenir. « Écouter » la lit à voix haute."]];
+  return [[`#m-${id} .cta-row`,"« Démarrer le pas à pas » : une étape à la fois, la figure se règle toute seule."],[`#m-${id} .stage`,"Bouge les ronds bleus : les mesures changent en direct. Fais d'abord deviner l'élève : « À ton avis, ça devient quoi ? »"],[`#ro-${id} [data-fxtog]`,"« Exercice sur la figure » : touche les angles donnés, puis ceux à trouver. L'appli fait le pas à pas des calculs, avec les raisons."],[`#m-${id} .ask`,"Pour l'adulte : les erreurs à surveiller et les questions à poser."],[`#m-${id} .retenir`,"La règle à retenir. « Écouter » la lit à voix haute."]];
 }
 let coach=null;
 function coachOpen(id){
