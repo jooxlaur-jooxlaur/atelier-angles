@@ -484,6 +484,7 @@ html.big body{line-height:1.6}
 .aesh summary{cursor:pointer;min-height:28px}
 .aesh p{margin-top:8px}
 .pill{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;font-weight:600;background:var(--mul-soft);color:var(--mul)}
+.me-prof{display:flex;flex-direction:column;gap:8px}.me-prof #me-q{flex:1 1 180px;min-width:0}.me-prof #me-a{flex:0 1 130px;min-width:0}
 .paper-card{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .paper-card>div:first-child{flex:1 1 280px}
 .paper-card b{font-family:var(--font-display);font-size:1.05rem}
@@ -1459,6 +1460,11 @@ function tabColorMsg(s){const k=s.c.length,n=s.n;
   return `<p class="res ok">Bravo : ${n} parts coloriées, c'est ${fr(n,s.d,"in")}.</p>`;}
 /* Petite fraction de titre de colonne (1/10, 1/100…) dans la couleur de la colonne */
 const thf=(x,y,P,col)=>{const w=P>=10000?17:P>=1000?13:P>=100?10:7;return `<text x="${R2(x)}" y="${R2(y-7)}" class="thd" style="fill:${col}">1</text>${S.line(x-w,y,x+w,y,"thb",` style="stroke:${col}"`)}<text x="${R2(x)}" y="${R2(y+7.5)}" class="thd" style="fill:${col}${P>=10000?";font-size:11px":""}">${P}</text>`;};
+/* Le tableau à remplir (réglage « L'élève répond dans l'appli ») : la valeur attendue à l'étape i (un chiffre, ou le nombre lu) */
+function tabVal(s){const st=tabSteps(s.n,s.d),c=st[s.i];if(!c||!c.q||!s.i)return null;const {D}=tabGeom(s.n,s.d);
+  if(c.v.nc===0)return {v:D.q,k:"u"};if(c.v.nc>0)return {v:D.dig[c.v.nc-1],k:c.v.nc};if(c.sh==="Lire")return {v:s.n/s.d,k:"lire",t:fdec(s.n,s.d)};return null;}
+const tabKey=s=>`${s.n}/${s.d}/${s.i}`;
+const tabAsk=(s,m)=>tryOn&&!m.revealed&&!LS.mod&&!!tabVal(s)&&!(m.tok&&m.tok[tabKey(s)]);
 const tableau=Mod("tableau",{
   init:{n:3,d:5,i:0,c:[]},
   fix:s=>{s.d=clamp(int(s.d,5),2,16);s.n=clamp(int(s.n,3),1,4*s.d);const U=Math.max(1,Math.ceil(s.n/s.d));
@@ -1467,7 +1473,7 @@ const tableau=Mod("tableau",{
   vh:s=>330+(tabGeom(s.n,s.d).tenk?ZB2:0),
   draw(s,m){
     const G=tabGeom(s.n,s.d),st=tabSteps(s.n,s.d),v=(st[s.i]||st[0]).v,pv=s.i>0?st[s.i-1].v:null,{D,U,X0,W,rowH,yb,yr,yz,yz2}=G,{q,r,dig}=D,d=s.d,nw=!!m.fresh.step;
-    const hid=m.hide()&&s.i>0&&!!st[s.i].q,fa=(on,was)=>nw&&on&&!was?" fadein":"";
+    const hid=(m.hide()||tabAsk(s,m))&&s.i>0&&!!st[s.i].q,fa=(on,was)=>nw&&on&&!was?" fadein":"";
     let o=S.text(200,G.top+12,"1 tablette = 1 unité","cap c");
     const C=new Set(s.c);
     for(let u=0;u<U;u++){const y=yb(u);
@@ -1518,10 +1524,12 @@ const tableau=Mod("tableau",{
     return o;
   },
   readout(s,m){
-    const st=tabSteps(s.n,s.d),cur=st[s.i],hid=m.hide()&&s.i>0&&!!cur.q;
+    const st=tabSteps(s.n,s.d),cur=st[s.i],ask=tabAsk(s,m),hid=(m.hide()||ask)&&s.i>0&&!!cur.q,T=m.tq&&m.tq.key===tabKey(s)?m.tq:{n:0,msg:"",val:""};
     /* La frise des étapes (passées ✓, en cours, à venir) ; seule l'étape en cours est ouverte : le dessin reste à l'écran */
     let h=`<div class="trail noread" role="group" aria-label="Les étapes">${st.map((x,j)=>`<button type="button" class="${j<s.i?"done":j===s.i?"cur":""}" data-act="go" data-v="${j}"${j>s.i?" disabled":""}${j===s.i?' aria-current="step"':""}>${j<s.i?"✓ ":""}${j+1}. ${x.sh}</button>`).join("")}</div>`;
-    h+=`<ol class="chain" style="counter-reset:st ${s.i}"><li class="cur${m.fresh.step?" new":""}"><b class="h">${cur.h}</b>${hid?`<p class="consigne">À toi : ${cur.q} ${HID}</p>`:cur.b+(s.i===0?tabColorMsg(s):"")}</li></ol>`;
+    const okMsg=m.tq&&m.tq.key===tabKey(s)&&m.tq.ok?`<p class="try-msg ok" role="status">${esc(m.tq.msg)}</p>`:"";
+    const box=ask?`<div class="try"><div class="ansrow"><span>${tabVal(s).k==="lire"?"Le nombre :":"Le chiffre :"}</span><input class="ansin" data-tin inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Ta réponse" value="${esc(T.val)}"><button class="btn sm primary" data-act="tchk">Vérifier</button></div>${T.msg?`<p class="try-msg" role="status">${esc(T.msg)}</p>`:""}</div>`:"";
+    h+=`<ol class="chain" style="counter-reset:st ${s.i}"><li class="cur${m.fresh.step?" new":""}"><b class="h">${cur.h}</b>${hid?`<p class="consigne">À toi : ${cur.q} ${HID}</p>${box}`:okMsg+cur.b+(s.i===0?tabColorMsg(s):"")}</li></ol>`;
     const last=s.i>=st.length-1;
     h+=`<div class="row steps-nav noread">${s.i>0?'<button class="btn" data-act="prev">Étape précédente</button>':""}${s.i===0&&s.c.length!==s.n?'<button class="btn" data-act="auto">Colorier pour moi</button>':""}${last?'<button class="btn primary" data-act="again">Une autre</button>':'<button class="btn primary" data-act="next">Étape suivante</button>'}<span class="small">Étape ${s.i+1} sur ${st.length}</span></div>`;
     return h+`<div class="row noread">${hid?'<button class="btn sm primary" data-rev>Voir la réponse</button>':""}${canSpeak&&!hid?'<button class="btn sm" data-say>Écouter</button>':""}</div>`;
@@ -1540,9 +1548,17 @@ const tableau=Mod("tableau",{
     if(a==="auto")m.set({c:[...Array(s.n).keys()]});
     if(a==="prev"||a==="go"){m.set({i:a==="go"?Number(v):s.i-1});tabShow(m);}
     if(a==="again"){const j=TAB_EX.findIndex(([n,d])=>n===s.n&&d===s.d);if(j>=0&&j<TAB_EX.length-1){const [n,d]=TAB_EX[j+1];m.set({n,d,i:0,c:[]});}else m.def.act(m,"rand");}
+    if(a==="tchk"){const V=tabVal(s),key=tabKey(s),el=m.ro&&m.ro.querySelector("[data-tin]"),raw=el?el.value:"",x=parseNum(raw);if(!V)return;
+      const T=m.tq&&m.tq.key===key?m.tq:(m.tq={key,n:0,msg:"",val:""});T.val=raw;
+      if(!Number.isFinite(x)){T.msg=V.k==="lire"?"Écris un nombre, par exemple 3,25.":"Écris un chiffre, de 0 à 9.";m.render();return;}
+      if(Math.abs(x-V.v)<1e-9){m.tok=m.tok||{};m.tok[key]=1;T.ok=true;T.msg=V.k==="lire"?`✓ Juste : ${s.n}/${s.d} = ${V.t}.`:"✓ Juste ! Le chiffre va dans le tableau.";m.render();return;}
+      T.n++;const tl=V.k==="u"?(x===s.n?"Tu as compté les parts. On compte les tablettes pleines.":"Compte les tablettes pleines, et seulement elles."):V.k==="lire"?"Lis le tableau : les unités, la virgule, puis chaque colonne.":"Compte les cases pleines sur le dessin. Le petit bout qui dépasse ne compte pas.";
+      T.msg=`Pas encore. ${tl}`;if(T.n>=3){m.tok=m.tok||{};m.tok[key]=1;T.ok=true;T.msg=`La réponse : ${V.k==="lire"?V.t:V.v}. Regarde le dessin pour comprendre.`;}
+      m.render();if(!T.ok){const e=m.ro.querySelector("[data-tin]");if(e)e.focus();}return;}
     if(a==="next"){const st=tabSteps(s.n,s.d);if(s.i>=st.length-1)return;m.stop();s.i++;m.revealed=false;m.fresh.step=true;m.render();captureStep(m);tabShow(m);}
   }
 });
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.matches&&e.target.matches("#ro-tableau [data-tin]")){e.preventDefault();tableau.def.act(tableau,"tchk");}});
 /* Sur une colonne (téléphone, tablette debout) : après un changement d'étape, on remonte au dessin, l'étape est juste dessous */
 function tabShow(m){try{if(innerWidth>860||LS.mod===m.id)return;const nav=$("#tabs"),st=m.svg.closest(".stage"),r=st.getBoundingClientRect(),top=nav.offsetHeight+8;
   if(r.top<top-2||r.top>innerHeight*.4)window.scrollTo({top:Math.max(0,r.top+scrollY-top),behavior:reduceMotion?"auto":"smooth"});}catch(e){}}
@@ -2879,7 +2895,29 @@ const lvl=r=>{if(!r||!r.length)return"gris";const l=r.slice(-5),k=l.reduce((a,b)
 const LVLN={gris:"Pas encore travaillé",rouge:"À revoir",orange:"En cours",vert:"Acquis"};
 function record(cid,ok){if(!COMP[cid])return;const p=curProf();(p.res[cid]=p.res[cid]||[]).push(ok?1:0);p.res[cid]=p.res[cid].slice(-10);p.last[cid]=Date.now();prepSave();}
 /* --------- Séances --------- */
-let PS=null;const prepUI={add:false,ren:false,del:false,bilan:false};
+let PS=null;const prepUI={add:false,ren:false,del:false,bilan:false,me:{q:"",a:"",r:null}};
+/* À toi d'être le prof : l'élève invente un calcul et donne sa réponse ; l'appli refait le calcul (rien n'est gardé) */
+function meJudge(src,raw){src=String(src||"").trim();const t=String(raw||"").trim();
+  if(!src)return {msg:"Écris d'abord ton calcul, avec un ? là où on répond."};
+  if(/[|;]/.test(src))return {msg:"Ici, l'appli doit pouvoir faire le calcul elle-même : pas de barre | ni de ;."};
+  const r=parseCalc(src);if(!r||r.err)return {msg:r&&r.err?r.err:"Je ne comprends pas ce calcul. Exemple : 3/4 = ?/100."};
+  const it=r.it;if(!t)return {msg:"Écris aussi ta réponse : c'est toi le prof !"};
+  const mixV=/^(\d+)\s*\+\s*(\d+)\s*\/\s*(\d+)$/.exec(t);let ok=false,eqv=false;
+  if(it.type==="num"){const x=parseNum(t);if(!Number.isFinite(x))return {msg:"Ta réponse doit être un nombre, par exemple 15 ou 0,75."};ok=Math.abs(x-it.ans)<1e-9;}
+  else if(it.type==="frac"){const f=getF(t),x=parseNum(t),v=f||(mixV?[+mixV[1]*+mixV[3]+ +mixV[2],+mixV[3]]:Number.isInteger(x)?[x,1]:null);
+    if(!v||!v[1])return {msg:"Ta réponse doit être une fraction, par exemple 3/4."};ok=v[0]===it.ans[0]&&v[1]===it.ans[1];eqv=!ok&&v[0]*it.ans[1]===v[1]*it.ans[0];if(eqv&&it.eq)ok=true;}
+  else if(it.type==="mix"){if(!mixV)return {msg:`Écris ta réponse comme 2 + 1/${it.d}.`};ok=+mixV[1]===it.ans[0]&&+mixV[2]===it.ans[1]&&+mixV[3]===it.d;}
+  else if(it.type==="choice"){const N=z=>qText(z).replace(/\s+/g,"").toLowerCase();ok=N(it.choices[it.ans])===N(esc(t));if(!ok&&!it.choices.some(c=>N(c)===N(esc(t))))return {msg:`Choisis une des réponses : ${it.choices.map(c=>qText(c)).join(" ; ")}.`};}
+  else return {msg:"Ce calcul-là, l'appli le vérifie seulement dans « Les calculs du prof »."};
+  return {ok,eqv,it};}
+function meHTML(){const M=prepUI.me,R=M.r;let h=`<div class="card me-prof"><b>À toi d'être le prof</b><p class="small">Invente un calcul avec un <b>?</b>, puis écris ta réponse. L'appli refait le calcul et te dit si c'est juste.</p>
+  <div class="row"><input class="ansin" id="me-q" maxlength="80" autocomplete="off" placeholder="ex. 3/4 = ?/100" aria-label="Ton calcul" value="${esc(M.q)}"><input class="ansin" id="me-a" maxlength="30" autocomplete="off" inputmode="text" placeholder="Ta réponse" aria-label="Ta réponse" value="${esc(M.a)}"><button class="btn primary" data-pp="me">Vérifier</button></div>`;
+  if(R){if(R.msg)h+=`<p class="res bad" role="status">${esc(R.msg)}</p>`;
+    else{h+=`<p class="small">L'appli a compris : ${R.it.q}</p>`;
+      h+=R.ok?`<p class="res ok" role="status">✓ Bravo, prof ! Ta réponse est juste${R.eqv?` (c'est égal à ${esc(ansText(R.it))})`:""}. Tu peux la poser à quelqu'un.</p>`
+        :`<p class="res bad" role="status">Ta question est bien posée, mais la réponse est ${esc(ansText(R.it))}.${R.eqv?" Ta fraction est égale, mais ce n'est pas l'écriture demandée.":""}</p><p>${R.it.sol||""}</p>`;
+      if(R.it.ex&&exOK(R.it.ex))h+=`<div class="row"><button class="btn sm" data-pp="meex">Explique-moi avec ces nombres</button></div>`;}}
+  return h+`</div>`;}
 const PRI={rouge:0,orange:1,gris:2,vert:3};
 const incOf=p=>COMPS.filter(c=>p.inc.includes(c.id));
 const nextComps=p=>incOf(p).sort((a,b)=>PRI[lvl(p.res[a.id])]-PRI[lvl(p.res[b.id])]||(p.last[a.id]||0)-(p.last[b.id]||0)).slice(0,3);
@@ -3032,7 +3070,7 @@ function renderPrep(){
     <article class="card pstep"><span class="num">2</span><b>Entraînement</b><p class="small">L'appli choisit ce qu'il faut travailler. Séries courtes, avec indices et corrections.</p><p class="small">Au programme : ${nextComps(p).map(c=>`<span class="lvl-chip"><i class="lvl ${lvl(p.res[c.id])}"></i>${cn(c)}</span>`).join(" ")}</p><div><button class="btn primary" data-pp="train">S'entraîner</button></div></article>
     <article class="card pstep"><span class="num">3</span><b>Contrôle blanc</b><p class="small">${SET.exam} questions mélangées, comme le jour J. Pas d'indice. Note sur 20 et corrections à la fin.</p><p class="small">${lastExam?`Dernier : <b>${Math.round(lastExam.ok/Math.max(1,lastExam.n)*20)}/20</b> le ${new Date(lastExam.d).toLocaleDateString("fr-FR")}`:"Pas encore fait."}</p><div><button class="btn primary" data-pp="exam">Lancer le contrôle blanc</button></div></article>
     <article class="card pstep" id="calc-step"${cal.ok?"":" hidden"}><span class="num">4</span><b>Les calculs du prof</b><p class="small">Les calculs recopiés du cahier ou du contrôle. Avec indices et corrections.</p><p class="small"><b id="calc-n">${cal.ok}</b> calcul(s) prêt(s).</p><div><button class="btn primary" data-pp="calc">Faire ces calculs</button></div></article>
-  </div>${prepUI.msg?`<p class="res bad" role="status">${prepUI.msg}</p>`:""}`;
+  </div>${prepUI.msg?`<p class="res bad" role="status">${prepUI.msg}</p>`:""}`+meHTML();
   h+=`<details class="card teacher calc-card" data-det="calc"${prepUI.calcOpen?" open":""}><summary class="sec-h" style="cursor:pointer;margin:0">Les calculs du prof <span class="small" id="calc-count" role="status"></span></summary>
     <p class="small" style="margin-top:8px"><b>Un calcul par ligne.</b> Mets un <b>?</b> là où l'élève répond.</p>
     <div class="calc-grid"><textarea class="calc-ta" id="calc-ta" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Les calculs du prof, un par ligne" placeholder="1/2 = ?/10&#10;3/4 = ?&#10;0,75 = ?/?&#10;5/2 = ? + ?/2&#10;3/4 de 20">${esc(SET.calc)}</textarea><ol class="calc-prev" id="calc-prev" aria-label="Aperçu des exercices"></ol></div>
@@ -3151,6 +3189,8 @@ function bindPrep(){
       if(["diag","train","exam","calc","day","err"].includes(a))buildSession(a);
       if(a==="one")buildSession("train",b.dataset.c);
       if(a==="lesson"){openLesson(b.dataset.c);return;}
+      if(a==="me"){const M=prepUI.me,q=el.querySelector("#me-q"),r=el.querySelector("#me-a");M.q=q?q.value:"";M.a=r?r.value:"";M.r=meJudge(M.q,M.a);renderPrep();const f=el.querySelector(M.r&&M.r.msg&&!M.q.trim()?"#me-q":"#me-a");if(f&&M.r&&(M.r.msg||!M.r.ok)){try{f.focus({preventScroll:true});}catch(err){}}return;}
+      if(a==="meex"){const R=prepUI.me.r;if(R&&R.it&&R.it.ex)explain(R.it.ex);return;}
       if(a==="share"){const L=calcLines(),m=$("#share-msg");if(!L.length){if(m)m.textContent="Écris d'abord des calculs.";return;}const url=calcLink();
         if(m)m.innerHTML=`<input class="ansin sm share-url" readonly value="${esc(url)}" aria-label="Le lien des calculs">`;const iu=m.querySelector("input");
         const done=t=>{const p2=document.createElement("span");p2.textContent=" "+t;m.appendChild(p2);};
@@ -3182,7 +3222,8 @@ function bindPrep(){
     renderPrep();
   });
   el.addEventListener("toggle",e=>{const t=e.target;if(t.dataset&&t.dataset.det==="inc")prepUI.incOpen=t.open;if(t.dataset&&t.dataset.det==="set")prepUI.setOpen=t.open;if(t.dataset&&t.dataset.det==="help")prepUI.helpOpen=t.open;if(t.dataset&&t.dataset.det==="calc")prepUI.calcOpen=t.open;if(t.dataset&&t.dataset.det==="adult"&&PS&&PS.type==="train")prepUI.adultOpen=t.open;},true);
-  el.addEventListener("keydown",e=>{if(e.key!=="Enter"||!PS||PS.answered)return;if(e.target.id==="prep-ans"&&["frac","mix","enc"].includes(PS.items[PS.i].it.type)){e.preventDefault();const b2=$("#prep-ans2");if(b2)b2.focus();return;}if(e.target.id==="prep-ans"||e.target.id==="prep-ans2"){e.preventDefault();prepAnswer(val());renderPrep();}});
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="me-q"||e.target.id==="me-a")){e.preventDefault();if(e.target.id==="me-q"){const r=el.querySelector("#me-a");if(r)r.focus();}else{const b=el.querySelector('[data-pp="me"]');if(b)b.click();}return;}
+    if(e.key!=="Enter"||!PS||PS.answered)return;if(e.target.id==="prep-ans"&&["frac","mix","enc"].includes(PS.items[PS.i].it.type)){e.preventDefault();const b2=$("#prep-ans2");if(b2)b2.focus();return;}if(e.target.id==="prep-ans"||e.target.id==="prep-ans2"){e.preventDefault();prepAnswer(val());renderPrep();}});
   el.addEventListener("input",e=>{if(e.target.id==="calc-ta"){SET.calc=e.target.value.slice(0,6000);setSave();updateCalc();return;}if(e.target.matches('[data-pp="note"]')){const p=curProf();p.note=e.target.value.slice(0,500);prepSave();const ta=$("#prep-bilan");if(ta)ta.value=bilanText(p);}});
   el.addEventListener("change",e=>{
     if(e.target.matches('[data-pp="sel"]')){PREP.cur=e.target.value;PS=null;prepSave();renderPrep();}
@@ -3581,6 +3622,8 @@ const GENPS={
     const {n,a,b,rv}=s,N=n*a,q=Math.floor(N/b),r=N%b,g=gcd(N,b),E=rv?`${PF(a,b)} × ${n}`:`${n} × ${PF(a,b)}`,O={sc:"x",n,a,b,rv},G=t=>Object.assign({grouped:t},O);
     const st=[
       S_(G(false),`${E}, c'est **${n} fois** ${PF(a,b)}.${rv?" Dans les deux sens, c'est pareil.":""} On dessine ${PS_(n,"tablette")}, avec ${PF(a,b)} dans chacune.`),
+      Q_(S_(G(false),`Avant de calculer, devine : ça fait moins, pile, ou plus qu'une tablette ?`,`${["Moins d'une tablette","Pile une tablette","Plus d'une tablette"][N<b?0:N===b?1:2]}. On le vérifie en comptant les parts.`,true),
+        {k:"c",o:["Moins d'une tablette","Pile une tablette","Plus d'une tablette"],a:N<b?0:N===b?1:2}),
       Q_(S_(G(false),`Chaque part est 1 ${PN(b)}. Combien de parts coloriées en tout ?`,`${n} × ${a} = **${N}** : ${PNn(N,b)}.`,true),
         {k:"n",v:N,lab:"Parts coloriées",traps:[n+a!==N&&[n+a,`On ne les ajoute pas : ${n} fois ${PS_(a,"part")}, c'est ${n} × ${a}.`],n>1&&[a,`${a}, c'est dans une seule tablette. Il y en a ${n}.`]].filter(Boolean),hints:[`${PS_(n,"tablette")}, ${PS_(a,"part")} dans chacune.`]}),
       Q_(S_(G(false),`Les parts gardent leur taille : le bas reste ${b}. Alors ${E} = ?`,`${PF(N,b)} : ${PNn(N,b)}. On multiplie le haut, pas le bas.`,true),
