@@ -2132,7 +2132,7 @@ const BUILTIN={
   nature:[
     {id:"b-nat1",name:"Découvrir les natures d'angle",steps:[
       S_({th:40},"Voici un angle. Le point O, où les deux traits se rejoignent, c'est le **sommet**."),
-      S_({th:40},"Les deux traits sont les **côtés** : [OA) et [OB). [OA) veut dire : ça part de O, ça passe par A, et ça continue sans fin."),
+      S_({th:40},"Les deux traits sont les **côtés** : [OA) et [OB). [OA) est une **demi-droite** : elle part de O, passe par A, et continue sans fin."),
       S_({th:40},"On nomme l'angle ^AOB^. Le sommet O est toujours **au milieu**."),
       S_({th:40,len:100},"Les côtés sont plus courts. L'angle a-t-il changé ?","Non : il mesure toujours 40° (40 degrés). Seule l'ouverture compte, pas la longueur des côtés."),
       S_({th:90},"Voici un angle droit : 90°, le coin d'une feuille. On le code avec un petit carré. C'est notre repère."),
@@ -2169,7 +2169,7 @@ const BUILTIN={
       S_({th:35},"^AOB^ est un angle droit : 90°. Le côté [OM) le partage en deux angles, ^AOM^ et ^MOB^."),
       S_({th:35},"35° + 55° = 90°. Ensemble, ils remplissent le coin de la feuille. Deux angles qui font 90° à eux deux sont **complémentaires**."),
       S_({th:60},"Bouge le rond. Les deux angles changent, mais leur somme reste toujours 90°."),
-      S_({th:25},"Le complément de 25°, c'est combien ?","65°, car 90 − 25 = 65.",true),
+      S_({th:25},"Le **complément** de 25°, c'est ce qu'il manque pour arriver à 90°. Combien ?","65°, car 90 − 25 = 65.",true),
       S_({th:40,sep:true},"On sépare les deux angles. Sont-ils encore complémentaires ?","Oui : 40° + 50° = 90°. Seule la somme compte, pas la position."),
       S_({th:70,redac:true},"Exercice : ^AOM^ = 70°. Calcule ^MOB^ et rédige.","^MOB^ = 90° − 70° = 20°.",true)
     ]}
@@ -2179,7 +2179,7 @@ const BUILTIN={
       S_({th:65},"^AOB^ est un angle plat : 180°, une ligne droite. Le côté [OM) le partage en deux angles."),
       S_({th:65},"65° + 115° = 180°. Ensemble, ils font une ligne droite. Deux angles qui font 180° à eux deux sont **supplémentaires**."),
       S_({th:120},"Ici, 120° + 60°. Si l'un est obtus, l'autre est aigu."),
-      S_({th:130},"Le supplément de 130°, c'est combien ?","50°, car 180 − 130 = 50.",true),
+      S_({th:130},"Le **supplément** de 130°, c'est ce qu'il manque pour arriver à 180°. Combien ?","50°, car 180 − 130 = 50.",true),
       S_({th:45,sep:true},"Séparés, sont-ils encore supplémentaires ?","Oui : 45° + 135° = 180°."),
       S_({th:90},"Cas spécial : 90° + 90°. Deux angles droits sont supplémentaires."),
       S_({th:65},"Pour ne pas confondre : C vient avant S dans l'alphabet, comme 90 avant 180. **C**omplémentaires = 90°. **S**upplémentaires = 180°."),
@@ -2205,13 +2205,13 @@ const BUILTIN={
       S_({dX:20,dY:120},"^AOB^ mesure 100°. La droite violette (OM) le coupe en **deux moitiés égales**."),
       S_({dX:20,dY:120},"Cette droite s'appelle la **bissectrice** de l'angle. Bi = deux, comme une bicyclette : elle coupe en deux."),
       S_({dX:20,dY:120},"Combien mesure chaque moitié ?","50°, car 100 ÷ 2 = 50.",true),
-      S_({dX:20,dY:120,mode:"fold"},"On plie le long de (OM) : les deux côtés se superposent. La bissectrice est l'axe de symétrie de l'angle."),
+      S_({dX:20,dY:120,mode:"fold"},"On plie le long de (OM) : les deux côtés se superposent. La bissectrice est l'**axe de symétrie** de l'angle : la ligne de pliage."),
       S_({dX:20,dY:120,redac:true},"Le même petit signe sur les deux moitiés veut dire : même mesure. Voici comment rédiger."),
       S_({dX:30,dY:110,mode:"guess"},"À toi : place la bissectrice à l'œil avec le rond qui clignote, puis appuie sur « Vérifier ».")
     ]},
     {id:"b-bis2",name:"Construire au compas",steps:[
       S_({dX:20,dY:120,mode:"compass",step:1},"Pique le compas sur le sommet O. Trace un arc qui coupe les deux côtés : ça donne E et F."),
-      S_({dX:20,dY:120,mode:"compass",step:2},"Pique sur E. Prends un bon écartement. Trace un petit arc à l'intérieur de l'angle."),
+      S_({dX:20,dY:120,mode:"compass",step:2},"Pique sur E. Écarte le compas à peu près de E à F. Trace un petit arc à l'intérieur de l'angle."),
       S_({dX:20,dY:120,mode:"compass",step:3},"Pique sur F, sans changer l'écartement. Trace un 2e arc : il coupe le 1er en P."),
       S_({dX:20,dY:120,mode:"compass",step:4},"Trace la droite (OP) à la règle : c'est la bissectrice.")
     ]}
@@ -2234,8 +2234,8 @@ const BUILTIN={
       S_({V:TRI.q},"Un triangle a 3 angles : ^A^, ^B^ et ^C^."),
       S_({V:TRI.q,torn:true},"On déchire les 3 coins et on les colle côte à côte. Ils forment une ligne droite : un angle plat. Donc ^A^ + ^B^ + ^C^ = 180°."),
       S_({V:TRI.r},"Triangle rectangle : un angle de 90°. Il reste 180 − 90 = 90° pour les deux autres : ils sont complémentaires."),
-      S_({V:TRI.i},"Triangle isocèle : les deux angles à la base sont égaux."),
-      S_({V:TRI.e},"Triangle équilatéral : 3 angles égaux. 180 ÷ 3 = 60°."),
+      S_({V:TRI.i},"Triangle **isocèle** : 2 côtés de même longueur. Les deux angles à la base sont égaux."),
+      S_({V:TRI.e},"Triangle **équilatéral** : 3 côtés de même longueur. Ses 3 angles sont égaux : 180 ÷ 3 = 60°."),
       S_({V:TRI.q},"Exercice : ^A^ = 41° et ^B^ = 60°. Combien mesure ^C^ ?","180 − 41 − 60 = 79°.",true),
       S_({V:TRI.q,redac:true},"Voici comment rédiger ce calcul.")
     ]},
