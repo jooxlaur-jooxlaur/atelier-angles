@@ -372,7 +372,10 @@ if(!/trop/.test(await p.locator('#ro-tableau li.cur').innerText()))bad('13/4 : 1
 await hits.nth(14).click();
 const digits=async()=>p.evaluate(()=>[...document.querySelectorAll('#sv-tableau text.lbl')].filter(t=>/24px/.test(t.getAttribute('style')||'')).map(t=>t.textContent).join(''));
 const want=["","3","32","325","325","325","325","325"];
-for(let i=0;i<8;i++){const g=await digits();if(g!==want[i])bad(`13/4 étape ${i+1} : tableau « ${g} » au lieu de « ${want[i]} »`);if(i<7)await p.click('#ro-tableau [data-act="next"]');await p.waitForTimeout(80);}
+const tans=[null,"3","2","5","3,25"];
+for(let i=0;i<8;i++){if(tans[i]){if(!(await p.$('#ro-tableau [data-tin]')))bad(`13/4 étape ${i+1} : pas de case à remplir`);else{if(i<4&&(await digits())!==want[i-1]+"?")bad(`13/4 étape ${i+1} : le chiffre se voit avant la réponse`);
+    await p.fill('#ro-tableau [data-tin]',tans[i]);await p.click('#ro-tableau [data-act="tchk"]');await p.waitForTimeout(60);}}
+  const g=await digits();if(g!==want[i])bad(`13/4 étape ${i+1} : tableau « ${g} » au lieu de « ${want[i]} »`);if(i<7)await p.click('#ro-tableau [data-act="next"]');await p.waitForTimeout(80);}
 if(!/Une autre/.test(await p.locator('#ro-tableau .steps-nav').innerText()))bad('13/4 : pas de « Une autre » à la fin');
 await p.click('#ro-tableau .trail [data-v="2"]');await p.waitForTimeout(80);
 if(await p.evaluate(()=>window.__fractions.ALL.tableau.st.i)!==2)bad('frise : retour à l\'étape 3 impossible');

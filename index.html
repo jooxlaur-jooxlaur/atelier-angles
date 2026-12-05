@@ -229,10 +229,19 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ps .row .sel{flex:1 1 100%}
 .arc.tapz{stroke:var(--line);stroke-width:1.5}
 .sel{font:inherit;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);flex:1 1 220px;min-width:0;max-width:100%}
-.consigne .ln,.answer .ln{display:block}.consigne .ln+.ln,.answer .ln+.ln{margin-top:.45em}
+.consigne .ln,.answer .ln,.try-msg .ln,.try-why .ln{display:block}.consigne .ln+.ln,.answer .ln+.ln,.try-msg .ln+.ln,.try-why .ln+.ln{margin-top:.45em}
 .consigne{font-size:1.25rem;font-weight:500;line-height:1.45}
 .consigne.txt-hidden{font-size:1rem;color:var(--ink-2);background:var(--paper);border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px}
 .answer{background:color-mix(in srgb,var(--ok) 14%,transparent);padding:10px 12px;border-radius:12px;font-weight:500}
+/* L'élève répond dans l'étape */
+.try{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:var(--paper)}
+.try-q{margin:0}.try-opts{display:flex;flex-wrap:wrap;gap:8px}.try-opts.col{flex-direction:column;align-items:stretch}.try-opts.col .btn{text-align:left;justify-content:flex-start}
+.try .btn.bad{border-color:var(--bad);color:var(--bad);text-decoration:line-through}.try .btn.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.try-n{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.try-f{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.try-f input{width:5.2em;font:inherit;font-size:1.15rem;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);text-align:center}
+.try-f input.bad{border-color:var(--bad)}.try-f input:disabled{border-color:var(--ok);color:var(--ok);opacity:1}
+.ord-ok,.ord-pick{margin:4px 0;padding-left:1.6em;display:flex;flex-direction:column;gap:6px}.ord-ok li{font-weight:600}.ord-pick .btn{text-align:left;white-space:normal;height:auto;min-height:40px}.try-opts.col .btn{text-align:left;white-space:normal;height:auto}
+.try-msg{margin:0;font-weight:600;color:var(--bad)}.try-msg.ok{color:var(--ok)}.try-why{margin:0;color:var(--ok);font-weight:600}
 .dots{display:flex;gap:6px;flex-wrap:wrap}
 .dots button{width:20px;height:20px;border-radius:50%;border:2px solid var(--accent);background:transparent;padding:0;cursor:pointer}
 .dots button.done{background:var(--accent-soft)}
@@ -541,6 +550,10 @@ html.big body{line-height:1.6}
       <label class="switch" for="bigtxt">
         <input type="checkbox" id="bigtxt">
         <span><b>Texte plus grand</b><small>Pour lire plus facilement.</small></span>
+      </label>
+      <label class="switch" for="tryon">
+        <input type="checkbox" id="tryon">
+        <span><b>L'élève répond dans l'appli</b><small>Pas à pas : une case ou des choix, l'appli vérifie et donne un indice.</small></span>
       </label>
       <button class="btn fs-btn" id="fs-btn" hidden>Plein écran</button>
     </div>
@@ -1260,7 +1273,7 @@ function setup(m){
     if(fxOn()){const g=m.geom();if(g&&g.msg)msg=g.msg;else if(g){M=fxModel(g);const ok=id=>!!M.byId[id];m.fx.giv=m.fx.giv.filter(ok);m.fx.find=m.fx.find.filter(ok);fxPaint(m,M);}}
     else if(hid(m))peekLabels(m);
     m.fxM=M;{const sec=document.getElementById("m-"+m.id);if(sec)sec.classList.toggle("fx-step",!!(m.fx&&m.fx.mode==="step"));}
-    const inL=LS.mod===m.id,canFx=m.geom&&!inL;
+    const inL=LS.mod===m.id,canFx=(m.geom||m.myLesson)&&!inL;
     const bar=`<div class="ro-bar">${hid(m)&&!m.fx?`<span class="small peek-tip">Touche un « ? » pour le voir.</span>`:""}<button class="minitog" data-guess aria-pressed="${guess}">Cacher les mesures</button>${canFx?`<button class="minitog" data-fxtog aria-pressed="${!!m.fx}">Exercice sur la figure</button>`:""}</div>`;
     m.ro.innerHTML=bar+(m.fx&&m.geom?(M?fxPanel(m,M):`<p><b>Exercice sur ta figure</b></p><p class="note">${msg}</p>`):m.panel());
     if(m.sync)m.sync();
@@ -1278,10 +1291,11 @@ function setup(m){
     const t=e.target.closest&&e.target.closest("[data-fx],[data-pk]");if(!t)return;
     if(t.dataset.pk!=null){const k=t.dataset.pk;if(m.peek.has(k))m.peek.delete(k);else m.peek.add(k);m.render();return;}
     if(m.fx&&m.fx.mode==="pick"&&m.fxM)fxCycle(m,m.fxM,t.dataset.fx);
+    else if(m.fx&&m.fx.tap&&t.dataset.fx!=null)tryTap(m,t.dataset.fx);
   });
   m.ro.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
     if(b.hasAttribute("data-guess")){const g=$("#guess");g.checked=!guess;g.dispatchEvent(new Event("change"));return;}
-    if(b.hasAttribute("data-fxtog")){if(m.busy)return;m.fx=m.fx?null:{mode:"pick",giv:[],find:[]};m.peek=new Set();m.render();return;}
+    if(b.hasAttribute("data-fxtog")){if(m.busy)return;if(!m.geom&&m.myLesson){myLessonGo(m);return;}m.fx=m.fx?null:{mode:"pick",giv:[],find:[]};m.peek=new Set();m.render();return;}
     if(m.fx&&fxRo(m,b))return;
     if(b.hasAttribute("data-reveal")){m.revealed=true;m.render();return;}if(m.roAct)m.roAct(b);});
   ALL[m.id]=m;
@@ -1315,6 +1329,24 @@ const nature={id:"nature",O:{x:200,y:240},th:50,len:180,prot:false,build:0,ch:nu
   ];
   m.getState=()=>({th:m.th,len:m.len,prot:m.prot,build:m.build});
   m.setState=s=>{m.th=clamp(Math.round(num(s.th,50)),0,180);m.len=num(s.len,180)===100?100:180;m.prot=!!s.prot;m.build=clamp(Math.round(num(s.build,0)),0,4);if(m.build&&(m.th<1||m.th>179))m.th=60;m.ch=null;m.res=null;};
+  /* « Exercice sur la figure » : un pas à pas fabriqué avec l'angle que l'élève a formé (comparer au coin de feuille, nature, estimer, mesurer) */
+  m.myLesson=()=>{
+    const th=m.th,c=CAT(th),len=m.len,st=x=>({th,len,...x}),N="^AOB^",out=[];
+    const nat=`${c[0].toUpperCase()+c.slice(1)} : ${DEF[c]}`;
+    if(th===0){out.push(S_(st({}),`Voici ton angle ${N}. Les deux côtés sont collés : A et B sont sur la même demi-droite. Combien mesure ${N} ?`,`0°. C'est un angle **nul**.`,true));out[0].q={k:"n",v:0,lab:N};}
+    else if(th===180){out.push(S_(st({}),`Voici ton angle ${N}. Les deux côtés forment une ligne droite. Quelle est sa nature ?`,nat,true));out[0].q={k:"c",o:NAT_,a:3};
+      out.push(S_(st({}),`A, O et B sont **alignés** : O ∈ (AB). Combien mesure ${N} ?`,`180° : un angle plat.`,true));out[1].q={k:"n",v:180,lab:N};}
+    else{
+      out.push(S_(st({}),`Voici ton angle ${N}. Compare-le au coin d'une feuille : 90°. Il est plus fermé, pile pareil, ou plus ouvert ?`,th<90?`Plus fermé : moins de 90°.`:th===90?`Pile pareil : 90°.`:`Plus ouvert : plus de 90°.`,true));
+      out[0].q={k:"c",o:["Plus fermé","Pile 90°","Plus ouvert"],a:th<90?0:th===90?1:2};
+      out.push(S_(st({}),`Alors, quelle est sa nature ?`,nat,true));out[1].q={k:"c",o:NAT_,a:NAT_.indexOf(c[0].toUpperCase()+c.slice(1))};
+      if(th!==90){out.push(S_(st({}),`Avant de mesurer, **estime** : devine à l'œil. Repères : 45°, 90°, 135°, 180°. Environ combien ?`,`Il mesure ${th}°. À 20° près, c'est une bonne estimation.`,true));out[out.length-1].q={k:"n",v:th,tol:20,est:1,lab:"Environ"};}
+      const o=180-th,q={k:"n",v:th,lab:N};if(o!==th)q.traps={[o]:`C'est l'autre rangée du rapporteur. Prends celle qui part du 0 posé sur [OA).`};
+      out.push(S_(st({prot:true}),`Mesure avec le rapporteur. Centre sur O, ligne du 0 sur [OA). Combien mesure ${N} ?`,`${th}°.${o!==th?` Piège : l'autre rangée dit ${o}°.`:""}`,true));out[out.length-1].q=q;
+    }
+    out.push(S_(st({}),`Bravo ✓. ${N} mesure ${th}°. C'est un angle **${c}**.`));
+    return out;
+  };
   m.handles=()=>{const p=pol(m.O,m.len-28,m.th);return[{id:"B",x:p.x,y:p.y,move:q=>{let a=Math.round(upDir(m.O,q));if(Math.abs(a-90)<=1)a=90;if(a>=179)a=180;if(a<=1)a=0;if(m.build)a=clamp(a,1,179);m.th=a;m.res=null;}}];};
   m.draw=()=>{
     const O=m.O,th=m.th,c=CAT(th),k="k-"+c,hide=hid(m),L=m.len,b=m.build;
@@ -2363,37 +2395,52 @@ function fxPlan(M,K,find){
 const fxN=(M,id)=>"^"+M.byId[id].name+"^",fxV=(M,id)=>fmt(M.byId[id].v);
 /* Les phrases d'une étape, comme dans les corrections du prof : on dit pourquoi (alignés, ∈, codage, parallèles…) */
 function fxText(M,id,K,isTarget){
-  const d=K.get(id),N=x=>fxN(M,x),Vv=x=>fxV(M,x),q=`Combien mesure ${N(id)} ?`,pre=isTarget?"":`D'abord ${N(id)} : il va servir. `;
-  if(d.by==="code")return{text:pre+`Regarde le petit carré en ${M.byId[id].V}. Il code un angle droit. ${q}`,answer:`${N(id)} = 90°.`,hint:"cherche le petit carré"};
-  const r=d.rel,others=d.from;
+  const d=K.get(id),N=x=>fxN(M,x),Vv=x=>fxV(M,x),v=x=>M.byId[x].v,q=`Combien mesure ${N(id)} ?`,pre=isTarget?"":`D'abord ${N(id)} : il va servir. `;
+  const O=(why,answer,hint,r,x)=>({text:pre+why+" "+q,ask:pre+q,why,answer,hint,r,...x});
+  const eqT=o=>{const t=Math.round((180-v(o))*100)/100;return t!==v(o)?{[t]:`C'est le voisin : 180° − ${Vv(o)}. Ici, les deux angles sont égaux.`}:{};};
+  if(d.by==="code")return O(`Regarde le petit carré en ${M.byId[id].V}. Il code un angle droit.`,`${N(id)} = 90°.`,"cherche le petit carré","droit",{help:"Le petit carré veut dire 90°."});
+  const r=d.rel;
   const eqLine=(parts,tot)=>{const s1=parts.map(N).join(" + ")+` = ${tot}°.`,s2=parts.map(p=>p===id?N(id):Vv(p)).join(" + ")+` = ${tot}°.`,s3=`${N(id)} = ${tot}° − ${parts.filter(p=>p!==id).map(Vv).join(" − ")} = ${Vv(id)}.`;return s1+" "+s2+" "+s3;};
+  const help2=(parts,tot)=>parts.map(p=>p===id?N(id):Vv(p)).join(" + ")+` = ${tot}°.`,kn=parts=>parts.filter(p=>p!==id).map(v);
   switch(r.t){
-    case "plat":return{text:pre+`${r.X}, ${r.V} et ${r.Y} sont alignés : ${r.V} ∈ ${r.line}. Donc ^${r.X}${r.V}${r.Y}^ est un angle plat : 180°. ${q}`,answer:eqLine(r.parts,180),hint:"cherche des points alignés"};
-    case "tri":{const [A,B,C]=r.T.split("");return{text:pre+`${r.ids.map(N).join(", ").replace(/, ([^,]*)$/," et $1")} sont les 3 angles du triangle ${A}${B}${C}. Leur somme fait 180°. ${q}`,answer:eqLine(r.ids,180),hint:"cherche un triangle"};}
-    case "opp":{const o=r.a===id?r.b:r.a;return{text:pre+`${r.l1} et ${r.l2} se coupent en ${r.V}. ${N(id)} et ${N(o)} sont opposés par le sommet (face à face) : même mesure. ${q}`,answer:`${N(id)} = ${N(o)} = ${Vv(o)}.`,hint:"cherche deux droites qui se croisent"};}
-    case "par":{const o=r.a===id?r.b:r.a,z=r.kind==="ai";return{text:pre+`${r.li} et ${r.lj} sont parallèles. ${N(id)} et ${N(o)} forment un ${z?"Z : alternes-internes":"F : correspondants"}, donc même mesure. ${q}`,answer:`${N(id)} = ${N(o)} = ${Vv(o)}.`,hint:"cherche un Z ou un F"};}
-    case "bis":{const o=r.x===id?r.y:r.x;return{text:pre+`${r.b} est la bissectrice de ${N(r.W)} : un pli pile au milieu. Les deux moitiés sont égales. ${q}`,answer:`${N(id)} = ${N(o)} = ${Vv(o)}.`,hint:"cherche la bissectrice"};}
-    case "bis2":{const half=id===r.h;return{text:pre+`${r.b} est la bissectrice de ${N(r.W)} : un pli pile au milieu. ${half?`${N(id)} est une moitié de ${N(r.W)}.`:`${N(r.h)} en est une moitié.`} ${q}`,answer:half?`${N(id)} = ${N(r.W)} ÷ 2 = ${Vv(r.W)} ÷ 2 = ${Vv(id)}.`:`${N(id)} = 2 × ${N(r.h)} = 2 × ${Vv(r.h)} = ${Vv(id)}.`,hint:"cherche la bissectrice"};}
+    case "plat":return O(`${r.X}, ${r.V} et ${r.Y} sont alignés : ${r.V} ∈ ${r.line}. Donc ^${r.X}${r.V}${r.Y}^ est un angle plat : 180°.`,eqLine(r.parts,180),"cherche des points alignés","plat",{help:help2(r.parts,180),tot:180,kn:kn(r.parts)});
+    case "tri":{const [A,B,C]=r.T.split("");return O(`${r.ids.map(N).join(", ").replace(/, ([^,]*)$/," et $1")} sont les 3 angles du triangle ${A}${B}${C}. Leur somme fait 180°.`,eqLine(r.ids,180),"cherche un triangle","tri",{help:help2(r.ids,180),tot:180,kn:kn(r.ids)});}
+    case "opp":{const o=r.a===id?r.b:r.a;return O(`${r.l1} et ${r.l2} se coupent en ${r.V}. ${N(id)} et ${N(o)} sont opposés par le sommet (face à face) : même mesure.`,`${N(id)} = ${N(o)} = ${Vv(o)}.`,"cherche deux droites qui se croisent","opp",{help:`${N(id)} = ${N(o)}.`,traps:eqT(o)});}
+    case "par":{const o=r.a===id?r.b:r.a,z=r.kind==="ai";return O(`${r.li} et ${r.lj} sont parallèles. ${N(id)} et ${N(o)} forment un ${z?"Z : alternes-internes":"F : correspondants"}, donc même mesure.`,`${N(id)} = ${N(o)} = ${Vv(o)}.`,"cherche un Z ou un F",z?"z":"f",{help:`${N(id)} = ${N(o)}.`,traps:eqT(o)});}
+    case "bis":{const o=r.x===id?r.y:r.x;return O(`${r.b} est la bissectrice de ${N(r.W)} : un pli pile au milieu. Les deux moitiés sont égales.`,`${N(id)} = ${N(o)} = ${Vv(o)}.`,"cherche la bissectrice","bis",{help:`${N(id)} = ${N(o)}.`,traps:eqT(o)});}
+    case "bis2":{const half=id===r.h;
+      return O(`${r.b} est la bissectrice de ${N(r.W)} : un pli pile au milieu. ${half?`${N(id)} est une moitié de ${N(r.W)}.`:`${N(r.h)} en est une moitié.`}`,
+        half?`${N(id)} = ${N(r.W)} ÷ 2 = ${Vv(r.W)} ÷ 2 = ${Vv(id)}.`:`${N(id)} = 2 × ${N(r.h)} = 2 × ${Vv(r.h)} = ${Vv(id)}.`,"cherche la bissectrice","bis",
+        half?{help:`${N(id)} = ${N(r.W)} ÷ 2.`,traps:{[v(r.W)]:"C'est l'angle entier. On veut la moitié : ÷ 2."}}:{help:`${N(id)} = 2 × ${N(r.h)}.`,traps:{[v(r.h)]:"C'est une moitié. L'angle entier, c'est 2 fois plus."}});}
     case "sum":{const W=r.W,parts=r.parts,glue=parts.map(N).join(" et ").replace(/ et (?=.* et )/g,", ");
-      if(id===W)return{text:pre+`${glue} sont adjacents : collés, avec un côté commun. Ensemble, ils forment ${N(W)}. ${q}`,answer:`${N(W)} = ${parts.map(N).join(" + ")}. ${N(W)} = ${parts.map(Vv).join(" + ")} = ${Vv(W)}.`,hint:"cherche des angles collés"};
-      const code=M.byId[W].code,tot=code?90:null;
-      if(code)return{text:pre+`Le petit carré code un angle droit : ${N(W)} = 90°. ${glue} le forment ensemble. ${q}`,answer:eqLine(parts,90),hint:"cherche le petit carré"};
-      return{text:pre+`${glue} sont adjacents : ensemble, ils forment ${N(W)}. On connaît ${N(W)} = ${Vv(W)}. ${q}`,answer:`${parts.map(N).join(" + ")} = ${N(W)}. ${parts.map(p=>p===id?N(id):Vv(p)).join(" + ")} = ${Vv(W)}. ${N(id)} = ${Vv(W)} − ${parts.filter(p=>p!==id).map(Vv).join(" − ")} = ${Vv(id)}.`,hint:"cherche des angles collés"};}
+      if(id===W)return O(`${glue} sont adjacents : collés, avec un côté commun. Ensemble, ils forment ${N(W)}.`,`${N(W)} = ${parts.map(N).join(" + ")}. ${N(W)} = ${parts.map(Vv).join(" + ")} = ${Vv(W)}.`,"cherche des angles collés","sum",{help:`${N(W)} = ${parts.map(N).join(" + ")}.`});
+      if(M.byId[W].code)return O(`Le petit carré code un angle droit : ${N(W)} = 90°. ${glue} le forment ensemble.`,eqLine(parts,90),"cherche le petit carré","droit",{help:help2(parts,90),tot:90,kn:kn(parts)});
+      return O(`${glue} sont adjacents : ensemble, ils forment ${N(W)}. On connaît ${N(W)} = ${Vv(W)}.`,`${parts.map(N).join(" + ")} = ${N(W)}. ${parts.map(p=>p===id?N(id):Vv(p)).join(" + ")} = ${Vv(W)}. ${N(id)} = ${Vv(W)} − ${parts.filter(p=>p!==id).map(Vv).join(" − ")} = ${Vv(id)}.`,"cherche des angles collés","sum",{help:parts.map(p=>p===id?N(id):Vv(p)).join(" + ")+` = ${Vv(W)}.`,tot:v(W),kn:kn(parts)});}
   }
-  return{text:q,answer:`${N(id)} = ${Vv(id)}.`,hint:""};
+  return{text:q,ask:q,answer:`${N(id)} = ${Vv(id)}.`,hint:""};
 }
 /* Les étapes du pas à pas : énoncé, un calcul par étape (une seule question), bilan */
 function fxLesson(m,M,giv,find){
   const K=fxSolve(M,giv);if(find.some(id=>!K.has(id)))return null;
   const plan=fxPlan(M,K,find),base=m.getState();delete base.fx;
-  const S=(fx,text,answer)=>({state:{...clone(base),fx:{mode:"step",giv:giv.slice(),find:find.slice(),...fx}},text,answer:answer||"",hide:false});
+  const S=(fx,text,answer,q)=>({state:{...clone(base),fx:{mode:"step",giv:giv.slice(),find:find.slice(),...fx}},text,answer:answer||"",hide:false,...(q?{q}:{})});
   const steps=[],facts=M.facts.filter(f=>!/petit carré/.test(f));
   const first=plan.length?fxText(M,plan[0],K,find.includes(plan[0])):null;
-  steps.push(S({known:[],q:null,hl:[]},`Les mesures écrites sont données, les « ? » sont à trouver.${facts.length?" On sait aussi : "+facts.slice(0,2).join(" "):""} Par quel angle commencer ?`,
-    plan.length?`Par ${fxN(M,plan[0])}. Indice : ${first.hint}.`:""));
-  const known=[];
+  /* « Par quel angle commencer ? » : l'élève le touche sur la figure (tout angle calculable tout de suite est juste) */
+  const now=plan.filter(id=>{const d=K.get(id);return d.by==="code"||d.from.every(f=>giv.includes(f)||K.get(f).by==="code");});
+  steps.push(S({known:[],q:null,hl:[],tap:plan.length>0},`Les mesures écrites sont données, les « ? » sont à trouver.${facts.length?" On sait aussi : "+facts.slice(0,2).join(" "):""} Par quel angle commencer ?`,
+    plan.length?`Par ${fxN(M,plan[0])}. Indice : ${first.hint}.`:"",plan.length?{k:"tap",ok:now,plan:plan.slice(),can:[...K.keys()],giv:giv.slice()}:null));
+  /* Deviner d'abord (à vue d'œil) : seulement si ça se voit bien (loin de 90°, ou pile 90°) */
+  const tg=find[0],tv=M.byId[tg].v;
+  if(tv===90||Math.abs(tv-90)>=15){const a=tv<90?0:tv===90?1:2;
+    steps.push(S({known:[],q:null,hl:[tg]},`Avant de calculer, devine à vue d'œil : ${fxN(M,tg)} est-il aigu, droit ou obtus ?`,`${fxN(M,tg)} est ${["aigu : plus fermé","droit : comme","obtus : plus ouvert"][a]}${a===1?" le coin d'une feuille":" que le coin d'une feuille"}. On vérifiera avec le calcul.`,{k:"c",o:["Aigu (moins de 90°)","Droit (90°)","Obtus (plus de 90°)"],a}));}
+  const known=[];let ord=null;
   plan.forEach(id=>{const t=fxText(M,id,K,find.includes(id)),d=K.get(id);
-    steps.push(S({known:known.slice(),q:id,hl:d.by==="rel"?d.rel.terms.map(x=>x[0]):[id]},t.text,t.answer));known.push(id);});
+    if(find.includes(id)&&["plat","tri","opp","z","f","bis","sum"].includes(t.r)){const L=[...sentLines(t.why),...sentLines(t.answer)];if(L.length>=3&&L.length<=6)ord={id,L};}
+    const q={k:"n",v:M.byId[id].v,lab:fxN(M,id),ask:t.ask,why:t.why,r:t.r,hint:t.hint,help:t.help};for(const k of ["tot","kn","traps"])if(t[k]!=null)q[k]=t[k];
+    steps.push(S({known:known.slice(),q:id,hl:d.by==="rel"?d.rel.terms.map(x=>x[0]):[id]},t.text,t.answer,q));known.push(id);});
+  /* La rédaction comme au contrôle : les lignes dans l'ordre (la raison d'abord, puis le calcul) */
+  if(ord)steps.push(S({known:known.slice(),q:null,hl:[ord.id]},`La rédaction de ${fxN(M,ord.id)}, comme au contrôle : la raison d'abord, puis le calcul.`,"",{k:"ord",o:ord.L,ask:`Remets la rédaction de ${fxN(M,ord.id)} dans l'ordre, comme au contrôle.`}));
   const res=find.map(id=>`${fxN(M,id)} = ${fxV(M,id)}`);
   steps.push(S({known:known.slice(),q:null,hl:[]},`Bravo, tout est trouvé ✓. À chaque calcul, on a dit pourquoi.`,res.length>4?res.join(" ; ")+".":res.join(". ")+"."));
   return steps;
@@ -2420,7 +2467,7 @@ function fxMissing(M,giv,find){
 }
 /* Le dessin de l'exercice : on enlève les mesures de la notion, on redessine seulement ce qui est donné, trouvé ou cherché */
 function fxPaint(m,M){
-  const fx=m.fx,svg=m.svg,step=fx.mode==="step",K=step?null:fxSolve(M,fx.giv);
+  const fx=m.fx,svg=m.svg,step=fx.mode==="step",K=step?null:fxSolve(M,fx.giv),tapM=step&&fx.tap&&tryOn&&LS.mod===m.id;
   svg.querySelectorAll("path.w,path.arc,text.lbl,.shape,.marker,.rmark,.tick,.base,.guessray,.pencil,.radius,.pdot").forEach(e=>e.remove());
   const known=new Set([...fx.giv,...(fx.known||[])]),find=new Set(fx.find),hl=new Set(fx.hl||[]),dim=step&&hl.size>0;
   const rads={},near={};for(const v of new Set(M.angles.map(a=>a.V))){const P=M.g.pts[v];let mn=1e9;for(const n of Object.keys(M.g.pts))if(n!==v)mn=Math.min(mn,dist(P,M.g.pts[n]));near[v]=mn;rads[v]=clamp(mn*.3,20,38);}
@@ -2429,7 +2476,7 @@ function fxPaint(m,M){
   for(const a of sorted){
     const P=M.g.pts[a.V],r0=rads[a.V],isG=fx.giv.includes(a.id),isF=find.has(a.id),isK=known.has(a.id),isQ=step&&fx.q===a.id;
     const show=isG||isF||isK||isQ||(a.code)||hl.has(a.id);
-    if(!a.atom&&!show)continue;
+    if(!a.atom&&!show&&!tapM)continue;
     let r=r0;if(!a.atom){lv[a.V]=(lv[a.V]||0)+1;r=r0+22+12*lv[a.V];}
     const dimC=dim&&!hl.has(a.id)?" fx-dim":"",cls=isQ?"k-b fx-q":isG?"k-a":isK?"k-c":isF?"k-b":"faint";
     if(!show&&!step){back+=D.wedge(P,r0,a.start,a.span,"w faint")+D.arc(P,r0,a.start,a.span,"arc tapz");}
@@ -2443,7 +2490,7 @@ function fxPaint(m,M){
       const peeked=m.peek&&m.peek.has(pk2);
       front+=`<g class="${dimC.trim()}">`+(hide?`<circle class="peek-ring" data-pk="${esc(pk2)}" cx="${R2(lp.x)}" cy="${R2(lp.y)}" r="14"/>`:"")+`<text class="lbl ${cls}${hide&&peeked?" peeked":""}"${hide?` data-pk="${esc(pk2)}"`:""} x="${R2(lp.x)}" y="${R2(lp.y)}">${hide&&!peeked?"?":val}</text></g>`;
     }
-    if(!step){if(a.atom){const hr=Math.max(r0+8,Math.min(Math.max(r0+30,46),near[a.V]*.5));front+=`<path class="fx-hit" data-fx="${esc(a.id)}" d="M${R2(P.x)} ${R2(P.y)}L${R2(pol(P,hr,a.start).x)} ${R2(pol(P,hr,a.start).y)}A${hr} ${hr} 0 0 0 ${R2(pol(P,hr,a.start+a.span).x)} ${R2(pol(P,hr,a.start+a.span).y)}Z"/>`;}
+    if(!step||tapM){if(a.atom){const hr=Math.max(r0+8,Math.min(Math.max(r0+30,46),near[a.V]*.5));front+=`<path class="fx-hit" data-fx="${esc(a.id)}" d="M${R2(P.x)} ${R2(P.y)}L${R2(pol(P,hr,a.start).x)} ${R2(pol(P,hr,a.start).y)}A${hr} ${hr} 0 0 0 ${R2(pol(P,hr,a.start+a.span).x)} ${R2(pol(P,hr,a.start+a.span).y)}Z"/>`;}
       /* un grand angle se touche sur son arc seulement : les petits angles dedans restent touchables */
       else front+=D.arc(P,r,a.start,a.span,"fx-hit fx-band").replace("<path ",`<path data-fx="${esc(a.id)}" `);}
   }
@@ -2471,6 +2518,7 @@ function fxCycle(m,M,id){
   m.render();
 }
 const TMPP={};
+function myLessonGo(m){const origin=m.getState(),steps=m.myLesson();if(!steps||!steps.length)return;TMPP[m.id]={id:"fx-"+m.id,name:"Exercice sur ta figure",steps,origin};startLesson(m.id,TMPP[m.id].id,false);goFigure(m.id);}
 function fxRo(m,b){
   const M=m.fxM;if(!M)return false;
   if(b.dataset.fxc!=null){fxCycle(m,M,b.dataset.fxc);return true;}
@@ -2486,7 +2534,7 @@ function fxRo(m,b){
 function fxClean(f){
   if(!f||typeof f!=="object")return null;const L=a=>Array.isArray(a)?a.filter(x=>typeof x==="string"&&x.length<40).slice(0,60):[];
   const mode=f.mode==="step"?"step":"pick",o={mode,giv:L(f.giv),find:L(f.find)};
-  if(mode==="step"){o.known=L(f.known);o.hl=L(f.hl);o.q=typeof f.q==="string"?f.q:null;}
+  if(mode==="step"){o.known=L(f.known);o.hl=L(f.hl);o.q=typeof f.q==="string"?f.q:null;if(f.tap)o.tap=true;}
   return o;
 }
 /* Cacher les mesures : chaque « ? » de la figure se montre d'un toucher (on compare avec la figure dévoilée, au même endroit) */
@@ -2681,6 +2729,19 @@ BUILTIN.triangle.push({id:"b-tri3",name:"Construire un triangle (2 côtés, 1 an
 BUILTIN.opposes[0].steps.splice(7,0,S_({r:[25,80,205,260]},"Ton cours le dit aussi : a et c sont symétriques par rapport à O. Appuie sur « Demi-tour » : a tourne d'un demi-tour et se pose pile sur c."));
 
 /* ======================================================= SAUVEGARDE DES CRÉATIONS */
+/* question vérifiée d'une étape (sauvegarde, partage) : on ne garde que ce qui a la bonne forme */
+function cleanQ(q){
+  if(!q||typeof q!=="object")return{};
+  const n=x=>typeof x==="number"&&isFinite(x)&&Math.abs(x)<=1e4,S=x=>typeof x==="string"&&x?x.slice(0,300):null,ids=a=>Array.isArray(a)?a.filter(x=>typeof x==="string"&&x.length<40).slice(0,60):[];
+  if(q.k==="n"&&n(q.v)){const o={k:"n",v:q.v};for(const k of ["lab","ask","why","hint","help"])if(S(q[k]))o[k]=S(q[k]);if(n(q.tol))o.tol=q.tol;if(q.est)o.est=1;if(n(q.tot))o.tot=q.tot;
+    if(Array.isArray(q.kn)&&q.kn.length<=6&&q.kn.every(n))o.kn=q.kn.slice();if(["plat","droit","opp","z","f","tri","bis","sum"].includes(q.r))o.r=q.r;
+    if(q.traps&&typeof q.traps==="object"){o.traps={};for(const [a,b] of Object.entries(q.traps).slice(0,6))if(typeof b==="string")o.traps[String(a).slice(0,10)]=b.slice(0,200);}return{q:o};}
+  if(q.k==="ns"&&Array.isArray(q.f)&&q.f.length&&q.f.length<=6&&q.f.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&n(x[1])))return{q:{k:"ns",f:q.f.map(x=>[x[0].slice(0,20),x[1]]),...(S(q.hint)?{hint:S(q.hint)}:{})}};
+  if(q.k==="c"&&Array.isArray(q.o)&&q.o.length>=2&&q.o.length<=6&&q.o.every(x=>typeof x==="string")&&Number.isInteger(q.a)&&q.a>=0&&q.a<q.o.length)return{q:{k:"c",o:q.o.map(x=>x.slice(0,60)),a:q.a}};
+  if(q.k==="ord"&&Array.isArray(q.o)&&q.o.length>=2&&q.o.length<=6&&q.o.every(x=>typeof x==="string"&&x))return{q:{k:"ord",o:q.o.map(x=>x.slice(0,200)),...(S(q.ask)?{ask:S(q.ask)}:{})}};
+  if(q.k==="tap"){const o={k:"tap",ok:ids(q.ok),plan:ids(q.plan),can:ids(q.can),giv:ids(q.giv)};return o.ok.length&&o.plan.length?{q:o}:{};}
+  return{};
+}
 const LS_KEY="angles-creations-v1";
 let STORE={};
 try{STORE=JSON.parse(localStorage.getItem(LS_KEY)||"null")||{};}catch(e){STORE={};}
@@ -2689,7 +2750,7 @@ const cleanMod=v=>{
   const o=v&&typeof v==="object"?v:{};
   const str=(x,n)=>String(x==null?"":x).slice(0,n);
   return{
-    parcours:(Array.isArray(o.parcours)?o.parcours:[]).slice(0,60).map(p=>({id:str(p&&p.id,40)||uid(),name:str(p&&p.name,80)||"Parcours",steps:(Array.isArray(p&&p.steps)?p.steps:[]).slice(0,80).map(s=>({state:s&&typeof s.state==="object"&&s.state?s.state:{},text:str(s&&s.text,1000),answer:str(s&&s.answer,1000),hide:!!(s&&s.hide)})).filter((s,i,a)=>a.length)})).filter(p=>p.steps.length),
+    parcours:(Array.isArray(o.parcours)?o.parcours:[]).slice(0,60).map(p=>({id:str(p&&p.id,40)||uid(),name:str(p&&p.name,80)||"Parcours",steps:(Array.isArray(p&&p.steps)?p.steps:[]).slice(0,80).map(s=>({state:s&&typeof s.state==="object"&&s.state?s.state:{},text:str(s&&s.text,1000),answer:str(s&&s.answer,1000),hide:!!(s&&s.hide),...cleanQ(s&&s.q)})).filter((s,i,a)=>a.length)})).filter(p=>p.steps.length),
     retenir:(Array.isArray(o.retenir)?o.retenir:[]).slice(0,100).map(x=>str(x,300)),
     questions:(Array.isArray(o.questions)?o.questions:[]).slice(0,100).map(x=>str(x,300))
   };
@@ -2722,8 +2783,108 @@ async function flush(){
 function setSync(t){const el=$("#sync");if(el)el.textContent=t;}
 
 /* ======================================================= PAS À PAS */
-const LS={mod:null,pid:null,i:0,edit:false,ans:false,confirm:false};
+const LS={mod:null,pid:null,i:0,edit:false,ans:false,confirm:false,tr:null};
 /* « Cacher le texte » du pas à pas : l'élève ne lit pas l'explication. Le choix reste d'une étape à l'autre. */
+/* ======================================================= L'ÉLÈVE RÉPOND DANS L'ÉTAPE
+   q = la question vérifiée par l'appli :
+   {k:"n",v,lab,tol,est,tot,kn,traps,r,why,ask,hint,help} un nombre (r = la raison à choisir d'abord) ;
+   {k:"ns",f:[[nom,valeur]…]} plusieurs nombres ; {k:"c",o:[choix],a} un choix ; {k:"tap",ok,plan,can,giv} toucher un angle. */
+const ON_=["Oui","Non"],NAT_=["Aigu","Droit","Obtus","Plat"];
+const QS={
+  "b-nat1":{3:{k:"c",o:ON_,a:1},5:{k:"c",o:NAT_,a:0},6:{k:"c",o:NAT_,a:2},9:{k:"c",o:NAT_,a:2}},
+  "b-nat2":{0:{k:"c",o:["Aigu","Obtus"],a:1},1:{k:"n",v:125,tol:20,est:1,lab:"Environ"},3:{k:"n",v:125,lab:"^AOB^",traps:{55:"C'est l'autre rangée du rapporteur. L'angle est obtus : plus de 90°."}}},
+  "b-adj1":{3:{k:"c",o:ON_,a:1},4:{k:"c",o:ON_,a:1},5:{k:"c",o:ON_,a:1}},
+  "b-com1":{3:{k:"n",v:65,tot:90,kn:[25],lab:"Le complément"},4:{k:"c",o:ON_,a:0},5:{k:"n",v:20,tot:90,kn:[70],lab:"^MOB^",r:"droit",why:"Le petit carré code un angle droit : ^AOB^ = 90°.",help:"^AOM^ + ^MOB^ = 90°."}},
+  "b-sup1":{3:{k:"n",v:50,tot:180,kn:[130],lab:"Le supplément"},4:{k:"c",o:ON_,a:0},7:{k:"n",v:70,tot:180,kn:[110],lab:"^MOB^",r:"plat",why:"A, O et B sont alignés : O ∈ (AB). Donc ^AOB^ est plat : 180°.",help:"110° + ^MOB^ = 180°."}},
+  "b-opp1":{3:{k:"n",v:55,lab:"c",r:"opp",why:"a et c sont opposés par le sommet (face à face) : même mesure.",traps:{125:"125°, c'est le voisin de a. c est en face de a."}},9:{k:"ns",f:[["c",70],["b",110],["d",110]],hint:"c est en face de a. a et b forment une ligne droite"}},
+  "b-bis1":{2:{k:"n",v:50,lab:"Une moitié",traps:{200:"Tu as doublé. Une moitié, c'est ÷ 2."}}},
+  "b-par1":{4:{k:"n",v:62,lab:"^EFD^",r:"z",why:"^AEF^ et ^EFD^ forment un Z : alternes-internes. Avec des parallèles, ils sont égaux.",traps:{118:"118°, c'est le voisin : 180° − 62°. Ici, le Z donne la même mesure."}}},
+  "b-par3":{4:{k:"n",v:125,tot:180,kn:[55],lab:"^RAO^"},6:{k:"c",o:ON_,a:1},8:{k:"n",v:57,tot:180,kn:[123],lab:"^TRI^"}},
+  "b-tri1":{5:{k:"n",v:79,tot:180,kn:[41,60],lab:"^C^",r:"tri",why:"^A^, ^B^ et ^C^ sont les 3 angles du triangle ABC. Leur somme fait 180°.",help:"41° + 60° + ^C^ = 180°."}},
+  "b-tri2":{3:{k:"n",v:70,tot:180,kn:[50,60],lab:"^C^",r:"tri",why:"^A^, ^B^ et ^C^ sont les 3 angles du triangle ABC. Leur somme fait 180°.",help:"50° + 60° + ^C^ = 180°."}},
+  "b-som1":{2:{k:"n",v:56,tot:180,kn:[90,34],lab:"^AOB^",r:"plat",why:"D, O et A sont alignés : O ∈ (AD). Donc ^DOA^ est plat : 180°.",help:"90° + 34° + ^AOB^ = 180°."},5:{k:"c",o:ON_,a:1}}
+};
+for(const ps of Object.values(BUILTIN))for(const P of ps){const Q=QS[P.id];if(Q)for(const [i,q] of Object.entries(Q))if(P.steps[i])P.steps[i].q=q;}
+let tryOn=true;try{tryOn=localStorage.getItem("angles-try")!=="0";}catch(e){}
+/* les raisons, comme dans le cours : [ce qu'on choisit, ce qu'il faut voir sur la figure pour l'utiliser] */
+const RSN={plat:["Points alignés : angle plat, 180°","Il faut 3 points alignés, le sommet au milieu."],
+  droit:["Petit carré : angle droit, 90°","Il faut un petit carré codé sur la figure."],
+  opp:["Opposés par le sommet : égaux","Il faut deux droites qui se croisent. Les angles sont face à face."],
+  z:["Un Z (alternes-internes) : égaux","Il faut deux parallèles et un Z."],
+  f:["Un F (correspondants) : égaux","Il faut deux parallèles et un F."],
+  tri:["Triangle : la somme fait 180°","Il faut les 3 angles d'un même triangle."],
+  bis:["Bissectrice : deux moitiés égales","Il faut une bissectrice : un pli pile au milieu."],
+  sum:["Angles collés : les mesures s'ajoutent","Il faut des angles collés qui forment un plus grand angle."]};
+const RALT={plat:["tri","opp"],droit:["plat","sum"],opp:["plat","z"],z:["f","opp"],f:["z","opp"],tri:["plat","sum"],bis:["sum","opp"],sum:["plat","bis"]};
+const rOpts=(r,seed)=>{const o=[r,...RALT[r]],k=seed%3;return [...o.slice(k),...o.slice(0,k)];};
+const tqNum=x=>{const t=String(x==null?"":x).replace(/[°\s]/g,"").replace(",",".");return /^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):NaN;};
+const tqSame=(a,b,t)=>Math.abs(a-b)<=(t||0.001);
+const tqKey=x=>String(Math.round(x*100)/100);
+function tryReset(){LS.tr={r:false,ok:false,end:false,n:0,msg:"",vals:{},bad:{},pick:[]};}
+/* l'ordre de départ des lignes à ranger : mélangé, toujours le même pour une étape, jamais déjà rangé */
+function ordMix(o){const h=x=>[...x].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7);let k=o.map((_,i)=>i).sort((a,b)=>h(o[a]+a)-h(o[b]+b));if(k.every((x,i)=>x===i))k.reverse();return k;}
+const ordList=o=>`<ol class="ord-ok">${o.map(l=>`<li>${fmtText(l)}</li>`).join("")}</ol>`;
+/* un indice qui dit ce qui cloche dans la réponse */
+function tqWhy(q,x,n){
+  if(q.k==="ns")return n>1&&q.hint?`Les cases en rouge sont fausses. Indice : ${q.hint}.`:"Les cases en rouge sont fausses. Regarde encore.";
+  if(q.traps&&q.traps[tqKey(x)]!=null)return q.traps[tqKey(x)];
+  if(q.est){if(q.v>90&&x<=90)return"Il est plus ouvert que le coin d'une feuille : plus de 90°.";if(q.v<90&&x>=90)return"Il est plus fermé que le coin d'une feuille : moins de 90°.";if(x>=180)return"Il n'est pas à plat : moins de 180°.";return x<q.v?"Un peu plus ouvert que ça.":"Un peu moins ouvert que ça.";}
+  if(q.tot!=null&&q.kn){const sm=q.kn.reduce((a,b)=>a+b,0);
+    if(tqSame(x,q.tot+sm))return`Tu as ajouté. ${fmt(q.tot)}, c'est le total : on enlève ce qu'on connaît.`;
+    if(tqSame(x,q.tot))return`${fmt(q.tot)}, c'est le total. On enlève ce qu'on connaît.`;
+    if(q.kn.some(k=>tqSame(x,k)))return"C'est la mesure d'un angle connu. On cherche l'autre.";}
+  if(x<0)return"Une mesure d'angle n'est jamais négative.";
+  if(x>180)return"Ici, aucun angle ne dépasse 180°.";
+  if(n<=1)return q.hint?`Pas encore. Indice : ${q.hint}.`:"Pas encore. Regarde bien la figure.";
+  return q.help?`Pas encore. Aide : ${q.help}`:"Pas encore. Essaie encore, ou touche « Voir la réponse ».";
+}
+function tryHTML(q,i){
+  const T=LS.tr,fb=T.msg?`<p class="try-msg${T.ok?" ok":""}" role="status">${stepHTML(T.msg)}</p>`:"";
+  if(q.k==="tap")return `<div class="try"><p class="try-q"><b>À toi :</b> touche sur la figure l'angle par lequel commencer.</p>${fb}</div>`;
+  if(q.k==="ord"){if(T.ok||T.end)return `<div class="try">${fb}${ordList(q.o)}</div>`;const P=T.pick,rest=ordMix(q.o).filter(k=>!P.includes(k));
+    return `<div class="try"><p class="try-q"><b>À toi :</b> touche la 1re ligne, puis la suivante… Touche une ligne rangée pour l'enlever.</p>${P.length?`<ol class="ord-pick">${P.map((k,j)=>`<li><button class="btn sm${T.bad["o"+j]?" bad":""}" data-ps="tr" data-tk="ou" data-v="${j}">${fmtText(q.o[k])}</button></li>`).join("")}</ol>`:""}<div class="try-opts col">${rest.map(k=>`<button class="btn" data-ps="tr" data-tk="o" data-v="${k}">${fmtText(q.o[k])}</button>`).join("")}</div>${rest.length?"":`<div class="row"><button class="btn sm primary" data-ps="tr" data-tk="ov">Vérifier</button></div>`}${fb}</div>`;}
+  if(q.k==="c")return `<div class="try"><div class="try-opts">${q.o.map((o,k)=>`<button class="btn${(T.ok||T.end)&&k===q.a?" good":T.bad[k]?" bad":""}" data-ps="tr" data-tk="c" data-v="${k}"${T.ok||T.end?" disabled":""}>${esc(o)}</button>`).join("")}</div>${fb}</div>`;
+  if(q.r&&!T.r)return `<div class="try"><p class="try-q"><b>Quelle règle ?</b> Choisis la raison.</p><div class="try-opts col">${rOpts(q.r,i).map(k=>`<button class="btn${T.bad["r"+k]?" bad":""}" data-ps="tr" data-tk="r" data-v="${k}"${T.bad["r"+k]?" disabled":""}>${esc(RSN[k][0])}</button>`).join("")}</div>${fb}</div>`;
+  const F=q.k==="ns"?q.f:[[q.lab||"",q.v]];
+  return `<div class="try">${q.r&&q.why?`<p class="try-why">${stepHTML("✓ "+q.why)}</p>`:""}<div class="try-n">${F.map(([l],k)=>`<label class="try-f"><span>${l?fmtText(l)+" =":"Ta réponse :"}</span><input data-trin="${k}" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${esc(T.vals[k]||"")}" aria-label="${esc((l||"Ta réponse").replace(/\^/g,""))}"${T.ok?" disabled":""}${T.bad[k]?' class="bad"':""}><span>°</span></label>`).join("")}${T.ok?"":`<button class="btn sm primary" data-ps="tr" data-tk="n">Vérifier</button>`}</div>${fb}</div>`;
+}
+function tryAct(id,p,b){
+  const st=p.steps[LS.i],q=st&&st.q,T=LS.tr;if(!q||T.ok||T.end)return;
+  const tk=b.dataset.tk,el=document.getElementById("ps-"+id);
+  if(tk==="c"){const k=+b.dataset.v;
+    if(k===q.a){T.ok=true;T.msg="✓ Oui !";LS.ans=true;}
+    else{T.bad[k]=1;T.n++;const h=HINT[(q.o[k]||"").toLowerCase()];
+      if(q.o.length===2||T.n>=2){T.end=true;LS.ans=true;T.msg=`C'est « ${q.o[q.a]} ». Lis pourquoi.`;}
+      else T.msg=h?`Pas « ${q.o[k]} ». ${h}`:"Pas tout à fait. Regarde encore.";}}
+  if(tk==="o"){const k=+b.dataset.v;if(!T.pick.includes(k)&&k>=0&&k<q.o.length)T.pick.push(k);T.msg="";T.bad={};}
+  if(tk==="ou"){T.pick.splice(+b.dataset.v);T.msg="";T.bad={};}
+  if(tk==="ov"){const j=T.pick.findIndex((k,i)=>k!==i);
+    if(j<0){T.ok=true;LS.ans=true;T.msg="✓ Juste : la raison d'abord, puis le calcul.";}
+    else{T.n++;T.bad={["o"+j]:1};T.msg=`La ligne ${j+1} n'est pas à sa place.${j===0?" On commence par ce qu'on voit sur la figure.":" Qu'est-ce qui vient juste après ?"}`;
+      if(T.n>=3){T.end=true;LS.ans=true;T.msg="Voici le bon ordre. Relis-le.";}}}
+  if(tk==="r"){const k=b.dataset.v;if(k===q.r){T.r=true;T.msg="";}else{T.bad["r"+k]=1;T.msg=`Pas ici. ${RSN[k][1]}`;}}
+  if(tk==="n"){
+    const F=q.k==="ns"?q.f:[[q.lab,q.v]],vals=F.map((_,k)=>{const x=el&&el.querySelector(`[data-trin="${k}"]`);return x?x.value:"";});
+    vals.forEach((v,k)=>T.vals[k]=v);const xs=vals.map(tqNum);
+    if(xs.some(isNaN)){T.msg=F.length>1?"Écris un nombre dans chaque case.":"Écris un nombre.";renderPS(id);return;}
+    T.bad={};F.forEach(([,v],k)=>{if(!tqSame(xs[k],v,q.tol))T.bad[k]=1;});
+    if(!Object.keys(T.bad).length){T.ok=true;T.msg=q.est?"✓ Bonne estimation !":"✓ Juste !";LS.ans=true;}
+    else{T.n++;const k0=+Object.keys(T.bad)[0];T.msg=tqWhy(q,xs[k0],T.n);if(T.n>=3&&!LS.ans){LS.ans=true;T.msg+=" La réponse est en dessous. Lis-la, puis écris-la.";}}
+  }
+  if(LS.ans&&psHide)setPsHide(false);
+  renderPS(id);
+  if(tk==="n"&&!T.ok){const x=document.querySelector(`#ps-${id} input[data-trin].bad`)||document.querySelector(`#ps-${id} input[data-trin]`);if(x)x.focus();}
+}
+/* « Par quel angle commencer ? » : l'élève touche un angle sur la figure */
+function tryTap(m,aid){
+  if(LS.mod!==m.id||!tryOn)return;const p=findP(m.id,LS.pid),st=p&&p.steps[LS.i],q=st&&st.q,T=LS.tr;if(!q||q.k!=="tap"||T.ok)return;
+  const M=m.fxM,N=x=>M&&M.byId[x]?`^${M.byId[x].name}^`:"cet angle";
+  if(q.ok.includes(aid)){T.ok=true;LS.ans=true;T.msg=`✓ Oui : ${N(aid)} se calcule tout de suite.`+(aid!==q.plan[0]?` On commence par ${N(q.plan[0])}.`:"");}
+  else{T.n++;T.msg=q.giv.includes(aid)?"Celui-là est donné : sa mesure est écrite.":q.plan.includes(aid)?"Pas encore : il faut d'abord trouver un autre angle.":q.can.includes(aid)?"On peut le trouver, mais il ne sert pas ici.":"Avec ces données, on ne peut pas le trouver.";
+    if(T.n>=3)LS.ans=true;}
+  if(LS.ans&&psHide)setPsHide(false);
+  renderPS(m.id);
+}
 let psHide=false;try{psHide=localStorage.getItem("angles-pshide")==="1";}catch(e){}
 function setPsHide(v){psHide=!!v;try{localStorage.setItem("angles-pshide",psHide?"1":"0");}catch(e){}}
 let DONE={};try{DONE=JSON.parse(localStorage.getItem("angles-done")||"{}")||{};}catch(e){DONE={};}
@@ -2740,7 +2901,7 @@ function captureStep(m){
   const p=findP(m.id,LS.pid);if(!p||!isMine(m.id,p.id))return;
   const st=p.steps[LS.i];if(!st)return;
   const js=JSON.stringify(m.getState());
-  if(js!==JSON.stringify(st.state)){st.state=JSON.parse(js);save(m.id);}
+  if(js!==JSON.stringify(st.state)){st.state=JSON.parse(js);if(st.q&&st.q.k!=="n")delete st.q;else if(st.q&&(st.q.r||st.q.tot!=null))st.q={k:"n",v:st.q.v};save(m.id);}
 }
 function startLesson(id,pid,edit){LS.mod=id;LS.pid=pid;LS.i=0;LS.edit=!!edit;LS.ans=false;LS.confirm=false;sel[id]=pid;applyStep();}
 function applyStep(){
@@ -2748,7 +2909,7 @@ function applyStep(){
   if(!m||!p||!p.steps.length){stopLesson();return;}
   LS.i=clamp(LS.i,0,p.steps.length-1);
   const st=p.steps[LS.i];
-  m.setState(clone(st.state||{}));m.stepHide=!!st.hide;m.revealed=false;LS.ans=false;
+  m.setState(clone(st.state||{}));m.stepHide=!!st.hide;m.revealed=false;LS.ans=false;tryReset();
   m.render();renderPS(m.id);
 }
 function stopLesson(){const id=LS.mod,m=ALL[id],tp=TMPP[id]&&LS.pid===TMPP[id].id;LS.mod=null;LS.edit=false;LS.confirm=false;try{speechSynthesis.cancel();}catch(e){}if(m){if(tp)m.setState(clone(TMPP[id].origin));m.stepHide=false;m.revealed=false;m.render();renderPS(id);}}
@@ -2773,7 +2934,8 @@ function renderPS(id){
     const opt=p=>`<option value="${esc(p.id)}"${p.id===cur?" selected":""}>${esc(p.name)} (${p.steps.length} étapes)${DONE[p.id]?" ✓ fait":""}</option>`;
     const seq=MODS.filter(x=>x!=="sommaire"&&x!=="prep"),nx=seq[seq.indexOf(id)+1];
     const fin=lastDone&&lastDone.id===id?`<div class="fin"><b>Bravo, parcours terminé ✓</b><div class="row"><button class="btn sm" data-ps="again">Recommencer</button>${nx?`<a class="btn sm primary" href="#${nx}">Notion suivante : ${TABN[nx]} →</a>`:""}</div></div>`:"";
-    el.innerHTML=fin+`<div class="ps-head"><b>Pas à pas</b><span class="small">La notion expliquée une étape à la fois.</span></div>
+    const rs=LS.resume&&LS.resume.id===id&&findP(id,LS.resume.pid)?`<div class="row"><button class="btn primary" data-ps="resume">← Reprendre « ${esc(findP(id,LS.resume.pid).name)} », étape ${LS.resume.i+1}</button></div>`:"";
+    el.innerHTML=fin+rs+`<div class="ps-head"><b>Pas à pas</b><span class="small">La notion expliquée une étape à la fois.</span></div>
       <div class="row">${(B.length||mine.length)?`<select class="sel" data-psel aria-label="Choisir un parcours">${B.length?`<optgroup label="Prêts à l'emploi">${B.map(opt).join("")}</optgroup>`:""}${team.length?`<optgroup label="Partagés avec toi">${team.map(opt).join("")}</optgroup>`:""}${mine.length?`<optgroup label="Mes parcours">${mine.map(opt).join("")}</optgroup>`:""}</select><button class="btn primary" data-ps="start">Démarrer</button>`:""}</div>
       <div class="row teacher"><button class="btn ghost" data-ps="new">+ Créer mon parcours</button><span class="small">À partir de la figure telle qu'elle est.</span></div>`;
     return;
@@ -2788,18 +2950,23 @@ function renderPS(id){
       <p class="note small">La figure de cette étape s'enregistre toute seule : règle-la avec les ronds et les boutons au-dessus. Écris ^AOB^ pour un angle avec chapeau, **mot** pour du gras.</p>
       <label class="field">Consigne (ce que lit l'élève)<textarea data-f="text" rows="3" maxlength="1000">${esc(st.text)}</textarea></label>
       <label class="field">Réponse ou explication (cachée jusqu'au clic, facultatif)<textarea data-f="answer" rows="2" maxlength="1000">${esc(st.answer)}</textarea></label>
+      ${st.q&&st.q.k!=="n"?`<p class="small">Cette étape a une question vérifiée par l'appli (${st.q.k==="c"?"choix":st.q.k==="tap"?"toucher un angle":"plusieurs nombres"}). <button class="btn sm ghost" data-ps="qdel">L'enlever</button></p>`:`<label class="field">Réponse vérifiée par l'appli (un nombre, facultatif)<input data-f="qv" inputmode="decimal" maxlength="8" value="${st.q?esc(fmt(st.q.v)):""}" placeholder="ex. 65"></label>`}
       <label class="chk"><input type="checkbox" data-f="hide"${st.hide?" checked":""}> Cacher les mesures à cette étape (l'élève devine)</label>
       <div class="row"><button class="btn primary" data-ps="add">+ Ajouter une étape</button><button class="btn sm" data-ps="dup">Dupliquer l'étape</button><button class="btn sm" data-ps="up"${i===0?" disabled":""}>Monter</button><button class="btn sm" data-ps="down"${i>=n-1?" disabled":""}>Descendre</button><button class="btn sm danger" data-ps="delstep"${n<=1?" disabled":""}>Supprimer l'étape</button></div>
       <div class="row"><button class="btn sm" data-ps="prev"${i===0?" disabled":""}>Étape précédente</button><button class="btn sm" data-ps="next"${i>=n-1?" disabled":""}>Étape suivante</button></div>
       <div class="row">${LS.confirm?`<span>Supprimer « ${esc(p.name)} » ?</span><button class="btn sm danger" data-ps="delp-yes">Oui, supprimer</button><button class="btn sm" data-ps="delp-no">Annuler</button>`:`<button class="btn sm danger" data-ps="delp">Supprimer ce parcours</button>`}</div>`;
     return;
   }
+  if(!LS.tr)tryReset();
+  const tq=tryOn&&st.q?st.q:null,shown=tq&&tq.ask?tq.ask:st.text;
   el.innerHTML=`<div class="ps-top"><span class="small"><b>${esc(p.name)}</b> · étape ${i+1} sur ${n}</span><span class="row"><button class="btn sm" data-ps="hidetxt" aria-pressed="${psHide}">${psHide?"Montrer le texte":"Cacher le texte"}</button><button class="btn sm" data-ps="stop">Quitter</button></span></div>
     ${dots}
-    ${psHide?'<p class="consigne txt-hidden" aria-label="Texte caché">Texte caché : l\'élève cherche sur la figure.</p>':`<p class="consigne">${st.text?stepHTML(st.text):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>`}
+    ${psHide?'<p class="consigne txt-hidden" aria-label="Texte caché">Texte caché : l\'élève cherche sur la figure.</p>':`<p class="consigne">${shown?stepHTML(shown):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>`}
+    ${tq?tryHTML(tq,i):st.q&&st.q.k==="ord"&&!psHide?ordList(st.q.o):""}
     <div class="row">${canSpeak&&st.text?'<button class="btn sm" data-ps="say">Lire à voix haute</button>':""}${st.answer?`<button class="btn sm" data-ps="ans">${LS.ans?"Cacher la réponse":"Voir la réponse"}</button>`:""}<button class="btn sm ghost" data-ps="restore">Remettre la figure</button></div>
     ${LS.ans&&st.answer&&!psHide?`<p class="answer">${stepHTML(st.answer)}</p>`:""}
     <div class="row"><button class="btn" data-ps="prev"${i===0?" disabled":""}>Précédent</button>${i>=n-1?'<button class="btn primary" data-ps="finish">Terminer</button>':'<button class="btn primary" data-ps="next">Suivant</button>'}</div>
+    ${(ALL[id].geom||ALL[id].myLesson)&&!(TMPP[id]&&TMPP[id].id===p.id)?`<div class="row"><button class="btn sm" data-ps="myfig">Exercice sur cette figure</button><span class="small">On reprend ici après.</span></div>`:""}
     <div class="row teacher">${own?'<button class="btn sm ghost" data-ps="edit">Modifier ce parcours</button>':'<button class="btn sm ghost" data-ps="copy">Copier pour le modifier</button>'}</div>`;
 }
 function focusText(id){setTimeout(()=>{const t=document.querySelector(`#ps-${id} textarea[data-f="text"]`);if(t)t.focus();},30);}
@@ -2808,7 +2975,8 @@ function psClick(id,b){
   if(b.dataset.go!=null&&LS.mod===id){LS.i=Number(b.dataset.go);applyStep();return;}
   const a=b.dataset.ps;if(!a)return;
   if(a==="again"&&lastDone){const pid=lastDone.pid;lastDone=null;startLesson(id,pid,false);return;}
-  if(a==="start"){lastDone=null;const s=document.querySelector(`#ps-${id} [data-psel]`);const pid=s?s.value:"";if(pid)startLesson(id,pid,false);return;}
+  if(a==="resume"&&LS.resume&&LS.mod!==id){const R0=LS.resume;LS.resume=null;lastDone=null;m.fx=null;startLesson(id,R0.pid,false);LS.i=R0.i;applyStep();goFigure(id);return;}
+  if(a==="start"){lastDone=null;LS.resume=null;const s=document.querySelector(`#ps-${id} [data-psel]`);const pid=s?s.value:"";if(pid)startLesson(id,pid,false);return;}
   if(a==="new"){if(LS.mod)stopLesson();const np={id:uid(),name:"Mon parcours "+(ms.parcours.length+1),steps:[{state:m.getState(),text:"",answer:"",hide:false}]};ms.parcours.push(np);save(id);startLesson(id,np.id,true);focusText(id);return;}
   if(LS.mod!==id)return;
   const p=findP(id,LS.pid);if(!p)return;
@@ -2821,7 +2989,11 @@ function psClick(id,b){
     case "ans":LS.ans=!LS.ans;if(LS.ans&&psHide)setPsHide(false);renderPS(id);break;
     case "hidetxt":setPsHide(!psHide);renderPS(id);break;
     case "restore":applyStep();break;
-    case "say":{const st=p.steps[LS.i];say(st.text+(LS.ans&&st.answer?". "+st.answer:""));break;}
+    case "say":{const st=p.steps[LS.i],t=tryOn&&st.q&&st.q.ask?st.q.ask:st.text;say(t+(LS.ans&&st.answer?". "+st.answer:""));break;}
+    case "tr":tryAct(id,p,b);break;
+    case "myfig":{const st=m.getState();delete st.fx;LS.resume={id,pid:p.id,i:LS.i};stopLesson();m.setState(st);
+      if(m.geom){m.fx={mode:"pick",giv:[],find:[]};m.render();renderPS(id);setTimeout(()=>{const r=document.getElementById("ro-"+id);if(r)r.scrollIntoView({block:"nearest",behavior:reduceMotion?"auto":"smooth"});},30);}else myLessonGo(m);break;}
+    case "qdel":if(own){delete p.steps[LS.i].q;save(id);renderPS(id);}break;
     case "edit":if(own){LS.edit=true;renderPS(id);}break;
     case "copy":{const np={id:uid(),name:("Copie de "+p.name).slice(0,80),steps:clone(p.steps)};ms.parcours.push(np);sel[id]=np.id;save(id);LS.pid=np.id;LS.edit=true;applyStep();break;}
     case "done":LS.edit=false;LS.confirm=false;renderPS(id);break;
@@ -2840,6 +3012,7 @@ function psClick(id,b){
 function bindPS(id){
   const el=document.getElementById("ps-"+id);if(!el)return;
   el.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)psClick(id,b);});
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[data-trin]")){e.preventDefault();const b=el.querySelector('[data-tk="n"]');if(b)psClick(id,b);}});
   el.addEventListener("change",e=>{
     if(e.target.matches("[data-psel]")){sel[id]=e.target.value;return;}
     if(e.target.dataset.f==="hide"&&LS.mod===id&&LS.edit){const p=findP(id,LS.pid);if(!p||!isMine(id,p.id))return;p.steps[LS.i].hide=e.target.checked;const m=ALL[id];m.stepHide=e.target.checked;m.revealed=false;m.render();save(id);}
@@ -2848,6 +3021,7 @@ function bindPS(id){
     const f=e.target.dataset.f;if(!f||f==="hide"||LS.mod!==id||!LS.edit)return;
     const p=findP(id,LS.pid);if(!p||!isMine(id,p.id))return;
     if(f==="name")p.name=e.target.value.slice(0,80);else if(f==="text"||f==="answer")p.steps[LS.i][f]=e.target.value.slice(0,1000);
+    else if(f==="qv"){const x=tqNum(e.target.value),st=p.steps[LS.i];if(isNaN(x)||x<0||x>360)delete st.q;else st.q={k:"n",v:x};}
     save(id);
   });
 }
@@ -3766,7 +3940,7 @@ async function prepCloudInit(){
     else if(!localEmpty)prepSave();
   }catch(e){prepDoc=null;}
 }
-window.__angles={GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
+window.__angles={GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
 
 /* ======================================================= DÉMARRAGE */
 [nature,lire,adj,compl,suppl,somme,opp,bis,par,tri].forEach(m=>{setup(m);if(m.init)m.init();bindPS(m.id);bindMine(m.id);});
@@ -3791,6 +3965,7 @@ bindPrep();
     const w=document.createElement("div");w.innerHTML=`${tips?`<p class="ask-h">À surveiller</p><ul class="errs">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>`:""}<p class="ask-h">Questions à poser</p>`;d.insertBefore(w,ul);});})();
 const gEl=$("#guess");gEl.checked=guess;
 gEl.addEventListener("change",()=>{guess=gEl.checked;try{localStorage.setItem("angles-guess",guess?"1":"0");}catch(e){}Object.values(ALL).forEach(m=>{m.revealed=false;m.render();});});
+const tEl=$("#tryon");tEl.checked=tryOn;tEl.addEventListener("change",()=>{tryOn=tEl.checked;try{localStorage.setItem("angles-try",tryOn?"1":"0");}catch(e){}if(LS.mod){tryReset();ALL[LS.mod].render();renderPS(LS.mod);}});
 const eEl=$("#eleve");eEl.checked=eleve;document.body.classList.toggle("eleve",eleve);
 eEl.addEventListener("change",()=>{eleve=eEl.checked;document.body.classList.toggle("eleve",eleve);try{localStorage.setItem("angles-eleve",eleve?"1":"0");}catch(e){}});
 let current=null;
