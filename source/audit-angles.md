@@ -1,0 +1,179 @@
+# Audit de l'Atelier des angles — décembre 2026
+
+Point de départ : ton PDF (10 écrans, parcours dans l'ordre du sommaire).
+Méthode :
+- toutes les pages passées au robot (Playwright), en écran d'ordinateur (1280 px) et de téléphone (414 px) ;
+- les 13 pas à pas relus étape par étape (137 étapes) ;
+- le moteur « Exercice sur la figure » lu ligne à ligne ;
+- 200 exercices « Au hasard » par figure, pour voir quelles règles ils utilisent.
+
+Légende :
+- 🔴 bloque ou décourage l'élève ;
+- 🟠 gêne, embrouille ;
+- 🟢 confort.
+
+---
+
+## 1. Tes 9 constats : cause trouvée et correction proposée
+
+### 1.1 🔴 Le rond cache la mesure du rapporteur (Nature, étape « Mesure avec le rapporteur »)
+- **Reproduit.** Le rond bleu (la poignée qui fait tourner [OB)) est posé pile sur la graduation, au rayon du rapporteur.
+- **Cause.** La poignée reste à la même place, rapporteur affiché ou non.
+- **Correction.**
+  - Rapporteur affiché : la poignée sort du rapporteur, au bout de [OB), au-delà des chiffres.
+  - Le rond devient un anneau creux et fin, pour qu'on voie au travers.
+- Même vérification pour « Construire au rapporteur ».
+
+### 1.2 🟠 « Lire un angle » : pas moyen de changer les mesures
+- **Constat.** Les 5 figures (2 droites, 3 droites, angle plat partagé, parallèles, étoile) sont figées. Aucune poignée.
+- **Proposition (choix à faire, question A).**
+  - Un bouton « Nouvelles mesures » : les demi-droites tournent au hasard, en mesures rondes (de 5° en 5°), sans jamais créer d'angle trop petit à lire.
+  - Ou des points qu'on fait glisser à la main.
+
+### 1.3 🔴 « Impossible de trouver ^AOB^, ^COD^ avec ces données », sans aide
+- **Reproduit** sur « Angle plat partagé » : on donne ^BOC^ = 54° et ^DOE^ = 28°.
+- **Cause.** 2 inconnues dans la même égalité : ^AOB^ + 54° + ^COD^ + 28° = 180°.
+  - Image : une balance avec 2 paquets inconnus. On connaît leur total (98°), pas le poids de chacun.
+  - La fonction qui propose quoi ajouter (`fxMissing`) ne regarde que les petits angles qui ne sont ni donnés ni cherchés. Ici, il n'en reste aucun, donc elle ne propose rien.
+- **Correction.**
+  - Dire pourquoi : « ^AOB^ et ^COD^ sont dans la même égalité. Une égalité ne donne qu'un seul nombre. »
+  - Montrer l'égalité avec ses 2 « ? ».
+  - Proposer : « Donne aussi ^AOB^ » (un des cherchés devient donné), ou un grand angle (« Donne ^AOC^ »).
+  - Un bouton qui le fait d'un toucher.
+
+### 1.4 🟠 Les pastilles « Angles qui en regroupent plusieurs » embrouillent
+- **Constat.** Sur l'angle plat partagé : 5 pastilles (^COE^ ^BOE^ ^BOD^ ^AOD^ ^AOC^). Sur l'étoile : bien plus. Sans dessin, l'élève ne sait pas où elles sont.
+- **Correction.**
+  - Les cacher par défaut, derrière « + Angles plus grands ».
+  - Quand on survole ou touche une pastille, son arc s'allume sur la figure.
+  - Les cacher tout à fait pour les figures où ils ne servent à rien.
+
+### 1.5 🔴 Des règles pas encore vues (« Lire un angle » est en Partie 1)
+- **Mesuré.** Sur 200 exercices « Au hasard » par figure de « Lire un angle » :
+  - opposés par le sommet (pas encore vu) ;
+  - angle plat partagé, angles collés qui s'additionnent (Partie 2) ;
+  - Z / F des parallèles (Partie 3).
+- **Aussi en avance.**
+  - Les « mauvaises » raisons proposées au choix (« Un Z », « Triangle : 180° ») ne sont pas encore vues non plus.
+  - Le pas à pas « Lire un angle », étapes 10 et 11, demande « adjacents ? opposés ? supplémentaires ? complémentaires ? » : ce sont les 4 notions de la Partie 2.
+  - Le pas à pas « Somme et alignement », étapes 4 et 5, parle de **bissectrice** : elle n'arrive que 2 notions plus loin.
+- **Correction (question B).**
+  - Chaque notion connaît ses règles « déjà vues » : celles de sa notion et des notions d'avant, dans l'ordre du sommaire.
+  - L'exercice au hasard n'utilise qu'elles.
+  - Les raisons proposées au choix aussi.
+  - Les étapes 10-11 de « Lire un angle » partent dans la Partie 2, à la fin d'« Opposés ».
+  - « Somme » ne dit plus « bissectrice » : « deux angles coupés en deux parts égales (codées pareil) ».
+
+### 1.6 🔴 Message d'erreur obscur : « Pas ici. Il faut deux droites qui se croisent. Les angles sont face à face. »
+- **Cause.** Le message récite la condition de la règle. Il ne dit pas ce qui manque **sur cette figure**.
+- **Correction.** Des messages qui parlent de la figure :
+  - « Opposés ? Non : ^AOB^ n'a pas de partenaire face à face, parce que [OB) n'est pas prolongée. »
+  - « Ici, A, O et E sont alignés : regarde la ligne droite. »
+- Phrase courte. Le mot-clé en gras. Un seul conseil.
+
+### 1.7 🔴 « 180-52-54-28 » ou « 120-49 » → « Écris un nombre »
+- **Reproduit** dans les étapes (pas à pas et exercice sur la figure).
+- **Plus grave dans « Préparer le contrôle ».** « 120-49 » est lu comme **120** : la réponse est comptée fausse, sans un mot.
+  - Le programme enlève tout ce qui n'est pas un chiffre puis lit le début, et s'arrête au signe −.
+- **Correction (les deux endroits).**
+  - Accepter un calcul : + − × ÷ ( ), avec x, *, / et : acceptés aussi.
+  - L'appli calcule et répond, par exemple :
+    - « 180 − 52 − 54 − 28 = 46 ✓ » ;
+    - « Ton calcul fait 74. Il manque un angle : 28° ».
+  - Repérer les pièges dans le calcul : « Tu as utilisé 90 au lieu de 180 » ; un nombre qui n'est pas sur la figure.
+
+### 1.8 🟠 « Remets la rédaction dans l'ordre » : présentation pas assez « contrôle »
+- **Constat.** Les lignes sont rangées en liste numérotée. Les lignes « opposés » disent « (face à face) » : ce n'est pas le style du prof.
+- **Correction.**
+  - Trois cases fixes, comme dans « Préparer le contrôle » : **On sait que** / **Or** / **Donc**. L'élève y range les phrases.
+  - On sait que : les données de la figure (A, O, E alignés ; ^BOC^ = 54°…).
+  - Or : la règle du cours, la phrase officielle (« Un angle plat mesure 180°. »).
+  - Donc : l'égalité, puis le calcul.
+  - Supprimer « (face à face) » des rédactions. Il reste dans les explications, pas dans ce qu'on copie.
+- **Où s'entraîner (tu le demandais).**
+  - Un mode « Rédiger » dans « Exercice sur la figure » : « Au hasard » → directement la rédaction à ranger. Sur la figure de la notion ou sur la figure que l'adulte a construite.
+  - Dans « Préparer le contrôle », la compétence « Rédiger » prend une figure, au lieu d'un texte seul.
+
+### 1.9 🔴 « Touche l'angle par lequel commencer » : toucher le point O compte comme un angle
+- **Cause.** Les zones à toucher sont des parts de tarte qui partent du sommet. Le sommet appartient à toutes les parts.
+- **Correction.**
+  - Zones en anneau : on ne compte pas un toucher à moins de 10-12 px du sommet ni d'un point nommé.
+  - Un toucher près du sommet affiche : « Touche à l'intérieur de l'angle, pas sur le point. »
+- **Message « On peut le trouver, mais il ne sert pas ici » :** pas clair. Il devient : « ^BOD^, on peut le calculer, mais il n'aide pas à trouver ^AOB^. Cherche un angle qui est dans la même égalité que ^AOB^. »
+- **Autre petit défaut.** Si l'élève touche un autre angle juste, on répond « On commence par… » et on part sur un autre. C'est déroutant. Il faut suivre l'angle qu'il a choisi quand il est juste.
+
+### 1.10 🔴 Étoile : les mesures se chevauchent au centre (« 108°108°… »)
+- **Reproduit.** Quand on donne beaucoup d'angles : **17 chevauchements**. Les 5 « 108° » sont au centre, les étiquettes couvrent les lettres H, F, D.
+- **Correction.**
+  - Un placement d'étiquettes qui évite les autres étiquettes, les lettres et les traits : il essaie plusieurs distances et plusieurs côtés.
+  - Si ça ne rentre pas : une étiquette plus petite avec un petit trait de rappel.
+  - Un test automatique « aucune étiquette ne se chevauche » sur toutes les figures, pour que ça ne revienne pas.
+
+### 1.11 🔴 Adjacents, pas à pas : « Et ici, sont-ils adjacents ? » ne tient pas compte de la figure modifiée
+- **Cause.** La réponse est écrite à l'avance (« Non »). Or la page invite à réparer (« bouge le rond qui clignote pour rendre les angles adjacents »). L'élève fait ce qu'on lui demande, et l'appli le corrige à tort.
+- **Correction.**
+  - La réponse se recalcule sur la figure telle qu'elle est maintenant.
+  - Si l'élève a réparé : « ✓ Tu l'as réparée : maintenant ils sont adjacents. Sur la figure de départ, ils ne l'étaient pas, parce que… »
+  - Règle générale : toute question oui/non sur une figure qu'on peut bouger est recalculée. Sinon, la figure est bloquée pendant la question, avec un cadenas visible.
+- **Autre défaut ici.** Les 3 questions « Et ici ? » ont toutes la réponse « Non ». L'élève apprend vite à toujours dire Non. Il faut au moins un « Oui », dans un ordre mélangé.
+
+---
+
+## 2. Autres problèmes trouvés
+
+### 2.1 🔴 Sur téléphone, la figure disparaît pendant le pas à pas
+- La carte de l'étape est **sous** la figure. À l'étape 10 de « Lire un angle », la figure est hors de l'écran : l'élève lit une question sur un dessin qu'il ne voit pas.
+- **Correction.** Sur téléphone, la figure reste collée en haut (réduite), l'étape défile dessous. C'est déjà fait dans l'appli fractions pour « Des tablettes au tableau ».
+
+### 2.2 🔴 Trop de boutons à la fois (règle « un écran = une action principale »)
+- Carte d'étape : 8 commandes (Cacher le texte, Quitter, Lire à voix haute, Remettre la figure, Précédent, Suivant, Exercice sur cette figure, Copier pour le modifier) + 11 pastilles.
+- Barre d'outils : Parallèles **11 boutons**, Triangle 10, Somme 8, Opposés 7.
+- « Démarrer le pas à pas » est en haut **et** dans la carte « Pas à pas » (choix + Démarrer + Créer mon parcours). C'est le même geste à deux endroits.
+- « Cacher les mesures » est dans l'en-tête **et** au-dessus du résultat. C'est le même réglage, mais on croit qu'il y en a deux.
+- **Correction.**
+  - Carte d'étape : Précédent / **Suivant** visibles. Le reste dans un menu « ⋯ ». Les outils de l'adulte (Copier pour modifier, Exercice sur cette figure) dans « Pour l'adulte ».
+  - Barres d'outils : 3 ou 4 boutons de figure visibles, le reste dans « Plus de figures ».
+  - Une seule entrée vers le pas à pas.
+
+### 2.3 🟠 Ordre du sommaire
+- « Nature et mesure » passe avant « Lire un angle ». Or « Nature » emploie déjà ^AOB^, sommet, côtés.
+- **Proposition.** « Lire un angle » en premier. Son pas à pas commence déjà au tout début (« un angle se nomme avec 3 lettres »).
+
+### 2.4 🟠 Parallèles : « Égaux : (d) et (d') sont parallèles »
+- Sur une figure où on **sait** que les droites sont parallèles, la phrase met la conséquence à l'envers. C'est la réciproque, la règle qui sert à prouver qu'elles sont parallèles.
+- **Correction.**
+  - Parallèles données : « (d) // (d') : les angles alternes-internes sont égaux. »
+  - La réciproque seulement quand la figure ne dit pas si elles sont parallèles.
+
+### 2.5 🟠 Messages « Pas encore » sans contenu
+- Après une mauvaise réponse : « Pas encore. Regarde bien la figure. », ou « Ce n'est pas ça. » (Préparer le contrôle).
+- **Correction.** Toujours une piste liée à la réponse donnée. Avec le calcul tapé (1.7), on peut dire exactement ce qui cloche.
+
+### 2.6 🟠 Opposés : lettres a, b, c, d et noms à 3 lettres mélangés
+- « a = EOF, b = FOG… » : deux façons de nommer en même temps.
+- **Proposition.** Garder a, b, c, d dans le pas à pas de découverte, et passer aux noms à 3 lettres dès l'exercice et la rédaction, comme au contrôle.
+
+### 2.7 🟢 Petites choses
+- Le rond (poignée) de (∆) couvre en partie son nom « (∆) » et le point M.
+- La fiche mémo a la même petite image que « Lire un angle » sur le sommaire.
+- « Mon élève » est le nom par défaut : inviter à mettre des initiales au premier test.
+
+---
+
+## 3. Plan proposé (par lots, tests à chaque lot)
+
+| Lot | Contenu | Pourquoi d'abord |
+|---|---|---|
+| 1 | Bugs bloquants : calcul tapé (étapes + Préparer le contrôle), toucher le sommet, rond du rapporteur, étiquettes de l'étoile (+ test anti-chevauchement), question Adjacents recalculée, 3 « Non » | Ce qui fait abandonner tout de suite |
+| 2 | Prérequis : règles « déjà vues » par notion, étapes déplacées (Lire 10-11, Somme 4-5), ordre du sommaire | Ne jamais demander ce qui n'a pas été appris |
+| 3 | Messages : erreurs liées à la figure, « impossible » expliqué avec bouton, pastilles des grands angles repliées | L'élève comprend pourquoi |
+| 4 | Rédaction On sait que / Or / Donc + mode « Rédiger » sur n'importe quelle figure + Préparer le contrôle avec figure | Ce que tu as aimé, en mieux |
+| 5 | Allègement : carte d'étape, barres d'outils, figure collée sur téléphone | Un écran = une action |
+| 6 | « Lire un angle » : nouvelles mesures | Variété |
+| Ensuite | Même audit sur l'appli fractions | Tu l'as demandé dans l'ordre |
+
+## 4. Tes réponses (décisions)
+- **Appareil** : tous (PC, tablette, téléphone), selon ce qu'on a sous la main → mise en page qui s'adapte. Écran étroit (téléphone, tablette en portrait) : la figure reste visible pendant le pas à pas.
+- **Règles dans l'exercice sur la figure** : toutes, mais une règle nouvelle s'explique en une étape quand elle arrive (« mini-leçon »), avec « tu la verras en détail dans l'atelier X ». Réorganiser les étapes des pas à pas si nécessaire.
+- **Changer les mesures dans « Lire un angle »** : le plus efficace au quotidien → bouton « Nouvelles mesures » (un toucher, mesures rondes, toujours lisibles). Faire glisser des points demande de la précision au doigt et donne des mesures « tordues » : pas retenu.
+- **Ordre** : lot par lot, testé, publié sur main à chaque lot.

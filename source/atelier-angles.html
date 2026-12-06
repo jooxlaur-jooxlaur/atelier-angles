@@ -238,7 +238,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .try-q{margin:0}.try-opts{display:flex;flex-wrap:wrap;gap:8px}.try-opts.col{flex-direction:column;align-items:stretch}.try-opts.col .btn{text-align:left;justify-content:flex-start}
 .try .btn.bad{border-color:var(--bad);color:var(--bad);text-decoration:line-through}.try .btn.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
 .try-n{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.try-f{display:inline-flex;align-items:center;gap:6px;font-weight:600}
-.try-f input{width:5.2em;font:inherit;font-size:1.15rem;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);text-align:center}
+.opks{display:inline-flex;gap:4px}.opk{font:inherit;font-size:1.1rem;font-weight:700;min-width:40px;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink-2);cursor:pointer}
+.try-f input{width:7.5em;font:inherit;font-size:1.15rem;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);text-align:center}
 .try-f input.bad{border-color:var(--bad)}.try-f input:disabled{border-color:var(--ok);color:var(--ok);opacity:1}
 .ord-ok,.ord-pick{margin:4px 0;padding-left:1.6em;display:flex;flex-direction:column;gap:6px}.ord-ok li{font-weight:600}.ord-pick .btn{text-align:left;white-space:normal;height:auto;min-height:40px}.try-opts.col .btn{text-align:left;white-space:normal;height:auto}
 .try-msg{margin:0;font-weight:600;color:var(--bad)}.try-msg.ok{color:var(--ok)}.try-why{margin:0;color:var(--ok);font-weight:600}
@@ -301,6 +302,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     linear-gradient(to top right,transparent calc(50% - .055em),currentColor calc(50% - .055em),currentColor calc(50% + .055em),transparent calc(50% + .055em)) right/50% 100% no-repeat}
 
 .selring{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5}
+.lbl.fx-sm{font-size:13px}
 .ptL{fill:var(--ink);font-size:16px;font-weight:700;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sheet);stroke-width:5px;stroke-linejoin:round}
 .ptL.on{fill:var(--accent)}
 .tapchip{display:inline-block;padding:4px 10px;border-radius:9px;border:1.5px dashed var(--line);color:var(--ink-2);font-size:.9rem}
@@ -481,7 +483,7 @@ html.big body{line-height:1.6}
 .ex-q{font-size:1.15rem;font-weight:600;line-height:1.45}
 .ex-q .redac{font-weight:400;font-size:1rem}
 .ansrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ansin{font:inherit;font-size:1.3rem;font-weight:700;width:6.5em;min-height:48px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums;min-width:0}
+.ansin{font:inherit;font-size:1.3rem;font-weight:700;width:8.5em;min-height:48px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums;min-width:0}
 .ansin:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
 .ansin.sm{font-size:1rem;font-weight:500;width:13em;min-height:38px;max-width:100%}
 .deg{font-size:1.3rem;font-weight:700;margin:0 6px 0 -2px}
@@ -1290,6 +1292,8 @@ function setup(m){
   m.svg.addEventListener("click",e=>{
     const t=e.target.closest&&e.target.closest("[data-fx],[data-pk]");if(!t)return;
     if(t.dataset.pk!=null){const k=t.dataset.pk;if(m.peek.has(k))m.peek.delete(k);else m.peek.add(k);m.render();return;}
+    /* un toucher sur un point (le sommet) n'est pas un angle : il faut toucher à l'intérieur */
+    if(t.dataset.fx!=null&&m.fxM){const q=toSvgPt(m.svg,e),P=Object.values(m.fxM.g.pts);if(P.some(p=>dist(p,q)<13)){if(m.fx&&m.fx.tap&&LS.mod===m.id&&LS.tr&&!LS.tr.ok){LS.tr.msg="Là, c'est un point. Touche à l'intérieur d'un angle, un peu plus loin du point.";renderPS(m.id);}return;}}
     if(m.fx&&m.fx.mode==="pick"&&m.fxM)fxCycle(m,m.fxM,t.dataset.fx);
     else if(m.fx&&m.fx.tap&&t.dataset.fx!=null)tryTap(m,t.dataset.fx);
   });
@@ -1347,7 +1351,8 @@ const nature={id:"nature",O:{x:200,y:240},th:50,len:180,prot:false,build:0,ch:nu
     out.push(S_(st({}),`Bravo ✓. ${N} mesure ${th}°. C'est un angle **${c}**.`));
     return out;
   };
-  m.handles=()=>{const p=pol(m.O,m.len-28,m.th);return[{id:"B",x:p.x,y:p.y,move:q=>{let a=Math.round(upDir(m.O,q));if(Math.abs(a-90)<=1)a=90;if(a>=179)a=180;if(a<=1)a=0;if(m.build)a=clamp(a,1,179);m.th=a;m.res=null;}}];};
+  /* rapporteur posé : le rond descend sur [OB), sous les chiffres, pour ne rien cacher */
+  m.handles=()=>{const p=pol(m.O,m.prot?Math.min(82,m.len-28):m.len-28,m.th);return[{id:"B",x:p.x,y:p.y,move:q=>{let a=Math.round(upDir(m.O,q));if(Math.abs(a-90)<=1)a=90;if(a>=179)a=180;if(a<=1)a=0;if(m.build)a=clamp(a,1,179);m.th=a;m.res=null;}}];};
   m.draw=()=>{
     const O=m.O,th=m.th,c=CAT(th),k="k-"+c,hide=hid(m),L=m.len,b=m.build;
     let s="";
@@ -1423,6 +1428,9 @@ const adj={id:"adjacents",O:{x:200,y:235}};
   const common=()=>same()&&m.dB2===m.dB;
   const okAll=()=>common()&&((m.dA-m.dB)*(m.dC-m.dB)<0);
   m.pulseId=()=>m.key&&!okAll()?m.key:null;
+  /* « Sont-ils adjacents ? » : la réponse suit la figure telle qu'elle est (l'élève a pu la réparer) */
+  m.qAns=()=>{const ok=okAll();
+    return{a:ok?0:1,why:ok?"Oui : même sommet, un côté commun, et un angle de chaque côté.":!same()?"Non : ils n'ont pas le même sommet (O et O').":!common()?"Non : même sommet, mais pas de côté commun.":"Non : ils sont du même côté de [OB) : l'un est dans l'autre."};};
   m.handles=()=>{
     const L=[],O=m.O,O2=m.O2;
     if(m.hs.includes("A")){const p=pol(O,140,m.dA);L.push({id:"A",x:p.x,y:p.y,move:q=>{m.dA=Math.round(upDir(O,q));}});}
@@ -2471,7 +2479,7 @@ function fxPaint(m,M){
   svg.querySelectorAll("path.w,path.arc,text.lbl,.shape,.marker,.rmark,.tick,.base,.guessray,.pencil,.radius,.pdot").forEach(e=>e.remove());
   const known=new Set([...fx.giv,...(fx.known||[])]),find=new Set(fx.find),hl=new Set(fx.hl||[]),dim=step&&hl.size>0;
   const rads={},near={};for(const v of new Set(M.angles.map(a=>a.V))){const P=M.g.pts[v];let mn=1e9;for(const n of Object.keys(M.g.pts))if(n!==v)mn=Math.min(mn,dist(P,M.g.pts[n]));near[v]=mn;rads[v]=clamp(mn*.3,20,38);}
-  let back="",front="";const lv={};
+  let back="",front="";const lv={},labs=[];
   const sorted=M.angles.slice().sort((a,b)=>(a.atom?0:1)-(b.atom?0:1)||a.span-b.span);
   for(const a of sorted){
     const P=M.g.pts[a.V],r0=rads[a.V],isG=fx.giv.includes(a.id),isF=find.has(a.id),isK=known.has(a.id),isQ=step&&fx.q===a.id;
@@ -2486,17 +2494,45 @@ function fxPaint(m,M){
     }
     if(a.code)front+=`<g class="${dimC.trim()}">${D.right(P,a.start,a.start+90,11,"rmark")}</g>`;
     if(show&&!(a.code&&!isG&&!isF&&!isK&&!isQ)){
-      const val=fmt(a.v),hide=isQ||(isF&&!isK&&!isG)||(isK&&!isG&&hid(m)),lp=pol(P,a.atom?(a.span<32?r+30:r+18):r+16,a.start+a.span/2),pk2="fx:"+a.id;
-      const peeked=m.peek&&m.peek.has(pk2);
-      front+=`<g class="${dimC.trim()}">`+(hide?`<circle class="peek-ring" data-pk="${esc(pk2)}" cx="${R2(lp.x)}" cy="${R2(lp.y)}" r="14"/>`:"")+`<text class="lbl ${cls}${hide&&peeked?" peeked":""}"${hide?` data-pk="${esc(pk2)}"`:""} x="${R2(lp.x)}" y="${R2(lp.y)}">${hide&&!peeked?"?":val}</text></g>`;
+      const val=fmt(a.v),hide=isQ||(isF&&!isK&&!isG)||(isK&&!isG&&hid(m)),pk2="fx:"+a.id;
+      labs.push({a,P,r:a.atom?(a.span<32?r+30:r+18):r+16,val,hide,pk2,cls,dimC,prio:isQ?3:isG?2:isF?1:0});
     }
     if(!step||tapM){if(a.atom){const hr=Math.max(r0+8,Math.min(Math.max(r0+30,46),near[a.V]*.5));front+=`<path class="fx-hit" data-fx="${esc(a.id)}" d="M${R2(P.x)} ${R2(P.y)}L${R2(pol(P,hr,a.start).x)} ${R2(pol(P,hr,a.start).y)}A${hr} ${hr} 0 0 0 ${R2(pol(P,hr,a.start+a.span).x)} ${R2(pol(P,hr,a.start+a.span).y)}Z"/>`;}
       /* un grand angle se touche sur son arc seulement : les petits angles dedans restent touchables */
       else front+=D.arc(P,r,a.start,a.span,"fx-hit fx-band").replace("<path ",`<path data-fx="${esc(a.id)}" `);}
   }
+  front+=fxLabels(svg,M,labs,m);
   for(const r of M.rels)if(r.t==="bis"){const x=M.byId[r.x],y=M.byId[r.y];for(const a of [x,y])front+=D.code(M.g.pts[a.V],rads[a.V],a.start+a.span/2,"k-bis");}
   svg.insertAdjacentHTML("afterbegin",back);
   const h=svg.querySelector(".handle");if(h)h.insertAdjacentHTML("beforebegin",front);else svg.insertAdjacentHTML("beforeend",front);
+}
+/* Les mesures de l'exercice : chacune cherche une place libre (pas sur une autre mesure, ni sur un point ou sa lettre), de préférence dans son angle */
+function fxLabels(svg,M,labs,m){
+  const vb=svg.viewBox.baseVal,W=vb&&vb.width||400,H=vb&&vb.height||300,obst=[];
+  svg.querySelectorAll("text").forEach(t=>{if(t.classList.contains("lbl"))return;const x=+t.getAttribute("x"),y=+t.getAttribute("y");if(Number.isFinite(x)&&Number.isFinite(y))obst.push({x,y,w:16,h:18});});
+  for(const P of Object.values(M.g.pts))obst.push({x:P.x,y:P.y,w:10,h:10});
+  /* les traits de la figure aussi : une mesure ne se pose pas dessus */
+  svg.querySelectorAll("line").forEach(l=>{if(/\btk|grid/.test(l.getAttribute("class")||""))return;const x1=+l.getAttribute("x1"),y1=+l.getAttribute("y1"),x2=+l.getAttribute("x2"),y2=+l.getAttribute("y2");if(![x1,y1,x2,y2].every(Number.isFinite))return;
+    const n=Math.ceil(Math.hypot(x2-x1,y2-y1)/5);for(let k=0;k<=n;k++)obst.push({x:x1+(x2-x1)*k/n,y:y1+(y2-y1)*k/n,w:3,h:3,ln:1});});
+  const free=(b,ln)=>b.x-b.w/2>=4&&b.x+b.w/2<=W-4&&b.y-b.h/2>=4&&b.y+b.h/2<=H-4&&!obst.some(o=>(ln||!o.ln)&&Math.abs(o.x-b.x)*2<o.w+b.w&&Math.abs(o.y-b.y)*2<o.h+b.h);
+  let out="";
+  labs.sort((x,y)=>y.prio-x.prio);
+  for(const L of labs){const a=L.a,mid=a.start+a.span/2;
+    let best=null,sm=false,w,h;
+    /* dans l'angle, à l'écart des traits ; puis plus petit ; puis sur un trait (le contour blanc le laisse lisible) ; puis juste à côté de l'angle */
+    for(const [scale,strict,lines,rs] of [[1,true,true,[0,-8,10,-14,20]],[.8,true,true,[0,-8,-14,10,-20]],[1,true,false,[0,-8,10,-14,20]],[.8,true,false,[0,-8,-14,-20,10,20]],[.8,false,false,[0,10,-10,20,30]]]){
+      w=Math.max(L.hide?28:0,(L.val.length*9+4)*scale);h=L.hide?28:18*scale;
+      const offs=a.atom?(strict?[0,.2,-.2,.34,-.34]:[0,.6,-.6,.8,-.8,1,-1,1.3,-1.3]):[0,.15,-.15];
+      for(const dr of rs){const r=L.r+dr;if(r<16)continue;for(const f of offs){const d=mid+f*a.span;
+        if(strict&&a.atom){const half=Math.atan2(Math.max(w,h)/2,r)/RAD;if(d-half<a.start-3||d+half>a.start+a.span+3)continue;}
+        const p=pol(L.P,r,d);if(free({x:p.x,y:p.y,w,h},lines)){best=p;sm=scale<1;break;}}if(best)break;}
+      if(best)break;}
+    if(!best){best=pol(L.P,L.r,mid);w=(L.val.length*9+4)*.8;h=15;sm=true;}
+    obst.push({x:best.x,y:best.y,w,h});
+    const peeked=m.peek&&m.peek.has(L.pk2),cls=L.cls+(sm?" fx-sm":""),ln="";
+    out+=`<g class="${L.dimC.trim()}">`+ln+(L.hide?`<circle class="peek-ring" data-pk="${esc(L.pk2)}" cx="${R2(best.x)}" cy="${R2(best.y)}" r="14"/>`:"")+`<text class="lbl ${cls}${L.hide&&peeked?" peeked":""}"${L.hide?` data-pk="${esc(L.pk2)}"`:""} x="${R2(best.x)}" y="${R2(best.y)}">${L.hide&&!peeked?"?":L.val}</text></g>`;
+  }
+  return out;
 }
 const fxStatus=(M,id,fx)=>fx.giv.includes(id)?"giv":fx.find.includes(id)?"find":"";
 function fxPanel(m,M){
@@ -2582,6 +2618,7 @@ const BUILTIN={
       S_({preset:"ok"},"Ils ont un côté en commun : [OB), surligné en jaune. C'est le mur qu'ils partagent."),
       S_({preset:"ok"},"Ils sont **chacun d'un côté** de [OB) : ils ne se chevauchent pas. Les 3 conditions sont là : ils sont **adjacents**."),
       S_({preset:"sommet"},"Et ici, sont-ils adjacents ?","Non : ils n'ont pas le même sommet (O et O'). Fais glisser O' sur O pour réparer.",true),
+      S_({preset:"ok",dA:20,dB:80,dB2:80,dC:120},"Et ici ?","Oui : même sommet O, un côté commun [OB), et un angle de chaque côté.",true),
       S_({preset:"cote"},"Et ici ?","Non : même sommet, mais pas de côté commun. Colle [OB') sur [OB) pour réparer.",true),
       S_({preset:"dedans"},"Et ici ?","Non : il y a un côté commun, mais l'angle bleu est dans l'orange. Ils se chevauchent.",true),
       S_({preset:"ok"},"À retenir. Adjacents = même sommet + un côté commun + pas l'un sur l'autre.")
@@ -2793,7 +2830,7 @@ const ON_=["Oui","Non"],NAT_=["Aigu","Droit","Obtus","Plat"];
 const QS={
   "b-nat1":{3:{k:"c",o:ON_,a:1},5:{k:"c",o:NAT_,a:0},6:{k:"c",o:NAT_,a:2},9:{k:"c",o:NAT_,a:2}},
   "b-nat2":{0:{k:"c",o:["Aigu","Obtus"],a:1},1:{k:"n",v:125,tol:20,est:1,lab:"Environ"},3:{k:"n",v:125,lab:"^AOB^",traps:{55:"C'est l'autre rangée du rapporteur. L'angle est obtus : plus de 90°."}}},
-  "b-adj1":{3:{k:"c",o:ON_,a:1},4:{k:"c",o:ON_,a:1},5:{k:"c",o:ON_,a:1}},
+  "b-adj1":{3:{k:"c",o:ON_,a:1,live:1},4:{k:"c",o:ON_,a:0,live:1},5:{k:"c",o:ON_,a:1,live:1},6:{k:"c",o:ON_,a:1,live:1}},
   "b-com1":{3:{k:"n",v:65,tot:90,kn:[25],lab:"Le complément"},4:{k:"c",o:ON_,a:0},5:{k:"n",v:20,tot:90,kn:[70],lab:"^MOB^",r:"droit",why:"Le petit carré code un angle droit : ^AOB^ = 90°.",help:"^AOM^ + ^MOB^ = 90°."}},
   "b-sup1":{3:{k:"n",v:50,tot:180,kn:[130],lab:"Le supplément"},4:{k:"c",o:ON_,a:0},7:{k:"n",v:70,tot:180,kn:[110],lab:"^MOB^",r:"plat",why:"A, O et B sont alignés : O ∈ (AB). Donc ^AOB^ est plat : 180°.",help:"110° + ^MOB^ = 180°."}},
   "b-opp1":{3:{k:"n",v:55,lab:"c",r:"opp",why:"a et c sont opposés par le sommet (face à face) : même mesure.",traps:{125:"125°, c'est le voisin de a. c est en face de a."}},9:{k:"ns",f:[["c",70],["b",110],["d",110]],hint:"c est en face de a. a et b forment une ligne droite"}},
@@ -2817,9 +2854,47 @@ const RSN={plat:["Points alignés : angle plat, 180°","Il faut 3 points aligné
   sum:["Angles collés : les mesures s'ajoutent","Il faut des angles collés qui forment un plus grand angle."]};
 const RALT={plat:["tri","opp"],droit:["plat","sum"],opp:["plat","z"],z:["f","opp"],f:["z","opp"],tri:["plat","sum"],bis:["sum","opp"],sum:["plat","bis"]};
 const rOpts=(r,seed)=>{const o=[r,...RALT[r]],k=seed%3;return [...o.slice(k),...o.slice(0,k)];};
-const tqNum=x=>{const t=String(x==null?"":x).replace(/[°\s]/g,"").replace(",",".");return /^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):NaN;};
+/* Un nombre ou un calcul tapé (180-52-54-28, 120 − 49, 2×31, (180-40):2) : l'appli le calcule. null si ce n'est ni l'un ni l'autre. */
+function calcParse(x){
+  const t=String(x==null?"":x).replace(/°/g,"").replace(/\s+/g,"").replace(/[−–—]/g,"-").replace(/[×xX*]/g,"*").replace(/[÷:\/]/g,"/").replace(/,/g,".");
+  if(!t||!/^[\d.+\-*/()]+$/.test(t))return null;
+  let i=0;const pk=()=>t[i];
+  const num=()=>{const m=/^\d+(\.\d+)?/.exec(t.slice(i));if(!m)throw 0;i+=m[0].length;return parseFloat(m[0]);};
+  const fac=()=>{if(pk()==="-"){i++;return -fac();}if(pk()==="("){i++;const v=sum();if(pk()!==")")throw 0;i++;return v;}return num();};
+  const prod=()=>{let v=fac();while(pk()==="*"||pk()==="/"){const o=t[i++],w=fac();if(o==="/"&&w===0)throw 0;v=o==="*"?v*w:v/w;}return v;};
+  const sum=()=>{let v=prod();while(pk()==="+"||pk()==="-"){const o=t[i++],w=prod();v=o==="+"?v+w:v-w;}return v;};
+  let v;try{v=sum();}catch(e){return null;}
+  if(i!==t.length||!Number.isFinite(v))return null;
+  const op=/[+*/()]|\d-/.test(t),pretty=t.replace(/\*/g," × ").replace(/\//g," ÷ ").replace(/\+/g," + ").replace(/([\d)])-/g,"$1 − ").replace(/\./g,",");
+  return{v:Math.round(v*1e6)/1e6,op,pretty,nums:(t.match(/\d+(\.\d+)?/g)||[]).map(Number)};
+}
+/* Les touches − + × ÷ : le clavier chiffré des téléphones n'a pas de signe moins */
+const opKeys=()=>`<span class="opks" aria-label="Signes de calcul">${["−","+","×","÷"].map(o=>`<button type="button" class="opk" data-opk="${o}" tabindex="-1" aria-label="${{"−":"moins","+":"plus","×":"fois","÷":"divisé par"}[o]}">${o}</button>`).join("")}</span>`;
+let lastNumIn=null;
+document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("input[data-trin],#prep-ans"))lastNumIn=e.target;});
+document.addEventListener("pointerdown",e=>{const k=e.target.closest&&e.target.closest("[data-opk]");if(!k)return;e.preventDefault();
+  const box=k.closest(".try,.ansrow"),inp=lastNumIn&&box&&box.contains(lastNumIn)?lastNumIn:box&&box.querySelector("input");if(!inp||inp.disabled)return;
+  const a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??a,o=k.dataset.opk;inp.value=inp.value.slice(0,a)+o+inp.value.slice(b);inp.focus();try{inp.setSelectionRange(a+1,a+1);}catch(_){}inp.dispatchEvent(new Event("input",{bubbles:true}));});
+const tqNum=x=>{const c=calcParse(x);return c?c.v:NaN;};
+/* Ce que dit le calcul tapé : « Ton calcul : 180 − 52 = 128. » puis ce qui cloche (total, mesure oubliée, nombre étranger) */
+function calcDiag(q,c){
+  if(!c||!c.op||!q||q.tot==null||!q.kn)return "";
+  const tot=q.tot,other=tot===180?90:180,miss=q.kn.filter(k=>!c.nums.some(n=>tqSame(n,k)));
+  if(!c.nums.some(n=>tqSame(n,tot))&&c.nums.some(n=>tqSame(n,other)))return `Le total ici, c'est ${tot}°, pas ${other}°.`;
+  const odd=c.nums.filter(n=>!tqSame(n,tot)&&!q.kn.some(k=>tqSame(n,k)));
+  if(odd.length)return `${odd.map(n=>fmt(n)).join(", ")} : ${odd.length>1?"ces nombres ne sont pas":"ce nombre n'est pas"} dans les données.`;
+  if(miss.length)return `Il manque ${miss.map(n=>fmt(n)).join(" et ")}.`;
+  return "";
+}
+function calcSays(q,c,ok){
+  if(!c||!c.op)return "";
+  const h=`Ton calcul : ${c.pretty} = ${fmt(c.v).replace("°","")}.`,d=ok?"":calcDiag(q,c);
+  return d?h+" "+d:h;
+}
 const tqSame=(a,b,t)=>Math.abs(a-b)<=(t||0.001);
 const tqKey=x=>String(Math.round(x*100)/100);
+/* une question oui/non sur une figure qu'on peut bouger : la réponse se recalcule sur la figure actuelle */
+function liveQ(id,q){const m=ALL[id];if(!(q&&q.live&&m&&m.qAns))return null;const r=m.qAns();r.changed=LS.mod===id&&!!LS.base&&JSON.stringify(m.getState())!==LS.base;return r;}
 function tryReset(){LS.tr={r:false,ok:false,end:false,n:0,msg:"",vals:{},bad:{},pick:[]};}
 /* l'ordre de départ des lignes à ranger : mélangé, toujours le même pour une étape, jamais déjà rangé */
 function ordMix(o){const h=x=>[...x].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7);let k=o.map((_,i)=>i).sort((a,b)=>h(o[a]+a)-h(o[b]+b));if(k.every((x,i)=>x===i))k.reverse();return k;}
@@ -2843,18 +2918,18 @@ function tryHTML(q,i){
   if(q.k==="tap")return `<div class="try"><p class="try-q"><b>À toi :</b> touche sur la figure l'angle par lequel commencer.</p>${fb}</div>`;
   if(q.k==="ord"){if(T.ok||T.end)return `<div class="try">${fb}${ordList(q.o)}</div>`;const P=T.pick,rest=ordMix(q.o).filter(k=>!P.includes(k));
     return `<div class="try"><p class="try-q"><b>À toi :</b> touche la 1re ligne, puis la suivante… Touche une ligne rangée pour l'enlever.</p>${P.length?`<ol class="ord-pick">${P.map((k,j)=>`<li><button class="btn sm${T.bad["o"+j]?" bad":""}" data-ps="tr" data-tk="ou" data-v="${j}">${fmtText(q.o[k])}</button></li>`).join("")}</ol>`:""}<div class="try-opts col">${rest.map(k=>`<button class="btn" data-ps="tr" data-tk="o" data-v="${k}">${fmtText(q.o[k])}</button>`).join("")}</div>${rest.length?"":`<div class="row"><button class="btn sm primary" data-ps="tr" data-tk="ov">Vérifier</button></div>`}${fb}</div>`;}
-  if(q.k==="c")return `<div class="try"><div class="try-opts">${q.o.map((o,k)=>`<button class="btn${(T.ok||T.end)&&k===q.a?" good":T.bad[k]?" bad":""}" data-ps="tr" data-tk="c" data-v="${k}"${T.ok||T.end?" disabled":""}>${esc(o)}</button>`).join("")}</div>${fb}</div>`;
+  if(q.k==="c")return `<div class="try"><div class="try-opts">${q.o.map((o,k)=>`<button class="btn${(T.ok||T.end)&&k===(T.a!=null?T.a:q.a)?" good":T.bad[k]?" bad":""}" data-ps="tr" data-tk="c" data-v="${k}"${T.ok||T.end?" disabled":""}>${esc(o)}</button>`).join("")}</div>${fb}</div>`;
   if(q.r&&!T.r)return `<div class="try"><p class="try-q"><b>Quelle règle ?</b> Choisis la raison.</p><div class="try-opts col">${rOpts(q.r,i).map(k=>`<button class="btn${T.bad["r"+k]?" bad":""}" data-ps="tr" data-tk="r" data-v="${k}"${T.bad["r"+k]?" disabled":""}>${esc(RSN[k][0])}</button>`).join("")}</div>${fb}</div>`;
   const F=q.k==="ns"?q.f:[[q.lab||"",q.v]];
-  return `<div class="try">${q.r&&q.why?`<p class="try-why">${stepHTML("✓ "+q.why)}</p>`:""}<div class="try-n">${F.map(([l],k)=>`<label class="try-f"><span>${l?fmtText(l)+" =":"Ta réponse :"}</span><input data-trin="${k}" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${esc(T.vals[k]||"")}" aria-label="${esc((l||"Ta réponse").replace(/\^/g,""))}"${T.ok?" disabled":""}${T.bad[k]?' class="bad"':""}><span>°</span></label>`).join("")}${T.ok?"":`<button class="btn sm primary" data-ps="tr" data-tk="n">Vérifier</button>`}</div>${fb}</div>`;
+  return `<div class="try">${q.r&&q.why?`<p class="try-why">${stepHTML("✓ "+q.why)}</p>`:""}<div class="try-n">${F.map(([l],k)=>`<label class="try-f"><span>${l?fmtText(l)+" =":"Ta réponse :"}</span><input data-trin="${k}" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${esc(T.vals[k]||"")}" aria-label="${esc((l||"Ta réponse").replace(/\^/g,""))}"${T.ok?" disabled":""}${T.bad[k]?' class="bad"':""}><span>°</span></label>`).join("")}${T.ok?"":opKeys()+`<button class="btn sm primary" data-ps="tr" data-tk="n">Vérifier</button>`}</div>${fb}</div>`;
 }
 function tryAct(id,p,b){
   const st=p.steps[LS.i],q=st&&st.q,T=LS.tr;if(!q||T.ok||T.end)return;
   const tk=b.dataset.tk,el=document.getElementById("ps-"+id);
-  if(tk==="c"){const k=+b.dataset.v;
-    if(k===q.a){T.ok=true;T.msg="✓ Oui !";LS.ans=true;}
+  if(tk==="c"){const k=+b.dataset.v,Lv=liveQ(id,q),A=Lv?Lv.a:q.a;T.a=A;
+    if(k===A){T.ok=true;T.msg=Lv&&Lv.changed?`✓ Tu as changé la figure. ${Lv.why}`:"✓ Oui !";LS.ans=true;}
     else{T.bad[k]=1;T.n++;const h=HINT[(q.o[k]||"").toLowerCase()]||HINT[(q.o[k]||"").toLowerCase().split(" ")[0]];
-      if(q.o.length===2||T.n>=2){T.end=true;LS.ans=true;T.msg=`C'est « ${q.o[q.a]} ». Lis pourquoi.`;}
+      if(q.o.length===2||T.n>=2){T.end=true;LS.ans=true;T.msg=Lv&&Lv.changed?`Sur ta figure : ${Lv.why}`:`C'est « ${q.o[A]} ». Lis pourquoi.`;}
       else T.msg=h?`Pas « ${q.o[k]} ». ${h}`:"Pas tout à fait. Regarde encore.";}}
   if(tk==="o"){const k=+b.dataset.v;if(!T.pick.includes(k)&&k>=0&&k<q.o.length)T.pick.push(k);T.msg="";T.bad={};}
   if(tk==="ou"){T.pick.splice(+b.dataset.v,1);T.msg="";T.bad={};}
@@ -2866,10 +2941,11 @@ function tryAct(id,p,b){
   if(tk==="n"){
     const F=q.k==="ns"?q.f:[[q.lab,q.v]],vals=F.map((_,k)=>{const x=el&&el.querySelector(`[data-trin="${k}"]`);return x?x.value:"";});
     vals.forEach((v,k)=>T.vals[k]=v);const xs=vals.map(tqNum);
-    if(xs.some(isNaN)){T.msg=F.length>1?"Écris un nombre dans chaque case.":"Écris un nombre.";renderPS(id);return;}
+    if(xs.some(isNaN)){T.msg=F.length>1?"Écris un nombre ou un calcul dans chaque case (par exemple 180 − 52).":"Écris un nombre ou un calcul (par exemple 180 − 52).";renderPS(id);return;}
     T.bad={};F.forEach(([,v],k)=>{if(!tqSame(xs[k],v,q.tol))T.bad[k]=1;});
-    if(!Object.keys(T.bad).length){T.ok=true;T.msg=q.est?"✓ Bonne estimation !":"✓ Juste !";LS.ans=true;}
-    else{T.n++;const k0=+Object.keys(T.bad)[0];T.msg=tqWhy(q,xs[k0],T.n);if(T.n>=3&&!LS.ans){LS.ans=true;T.msg+=" La réponse est en dessous. Lis-la, puis écris-la.";}}
+    const cs=vals.map(calcParse);
+    if(!Object.keys(T.bad).length){T.ok=true;T.msg=(q.est?"✓ Bonne estimation !":"✓ Juste !")+(cs.some(c=>c&&c.op)?" "+cs.filter(c=>c&&c.op).map(c=>calcSays(q,c,true)).join(" "):"");LS.ans=true;}
+    else{T.n++;const k0=+Object.keys(T.bad)[0],said=calcSays(q,cs[k0],false);T.msg=calcDiag(q,cs[k0])?said:(said?said+" ":"")+tqWhy(q,xs[k0],T.n);if(T.n>=3&&!LS.ans){LS.ans=true;T.msg+=" La réponse est en dessous. Lis-la, puis écris-la.";}}
   }
   if(LS.ans&&psHide)setPsHide(false);
   renderPS(id);
@@ -2880,7 +2956,8 @@ function tryTap(m,aid){
   if(LS.mod!==m.id||!tryOn)return;const p=findP(m.id,LS.pid),st=p&&p.steps[LS.i],q=st&&st.q,T=LS.tr;if(!q||q.k!=="tap"||T.ok)return;
   const M=m.fxM,N=x=>M&&M.byId[x]?`^${M.byId[x].name}^`:"cet angle";
   if(q.ok.includes(aid)){T.ok=true;LS.ans=true;T.msg=`✓ Oui : ${N(aid)} se calcule tout de suite.`+(aid!==q.plan[0]?` On commence par ${N(q.plan[0])}.`:"");}
-  else{T.n++;T.msg=q.giv.includes(aid)?"Celui-là est donné : sa mesure est écrite.":q.plan.includes(aid)?"Pas encore : il faut d'abord trouver un autre angle.":q.can.includes(aid)?"On peut le trouver, mais il ne sert pas ici.":"Avec ces données, on ne peut pas le trouver.";
+  else{T.n++;const tg=q.plan[q.plan.length-1],TG=N(tg);
+    T.msg=q.giv.includes(aid)?`${N(aid)} est donné : sa mesure est déjà écrite. Touche un angle qu'on peut calculer avec.`:q.plan.includes(aid)?`${N(aid)} sert, mais pas en premier : pour le calculer, il manque encore un angle.`:q.can.includes(aid)?`${N(aid)}, on peut le calculer, mais il n'aide pas à trouver ${TG}. Cherche un angle qu'on calcule avec les mesures données.`:`${N(aid)} : avec ces données, on ne peut pas le calculer.`;
     if(T.n>=3)LS.ans=true;}
   if(LS.ans&&psHide)setPsHide(false);
   renderPS(m.id);
@@ -2909,7 +2986,7 @@ function applyStep(){
   if(!m||!p||!p.steps.length){stopLesson();return;}
   LS.i=clamp(LS.i,0,p.steps.length-1);
   const st=p.steps[LS.i];
-  m.setState(clone(st.state||{}));m.stepHide=!!st.hide;m.revealed=false;LS.ans=false;tryReset();
+  m.setState(clone(st.state||{}));m.stepHide=!!st.hide;m.revealed=false;LS.ans=false;tryReset();LS.base=JSON.stringify(m.getState());
   m.render();renderPS(m.id);
 }
 function stopLesson(){const id=LS.mod,m=ALL[id],tp=TMPP[id]&&LS.pid===TMPP[id].id;LS.mod=null;LS.edit=false;LS.confirm=false;try{speechSynthesis.cancel();}catch(e){}if(m){if(tp)m.setState(clone(TMPP[id].origin));m.stepHide=false;m.revealed=false;m.render();renderPS(id);}}
@@ -2964,7 +3041,7 @@ function renderPS(id){
     ${psHide?'<p class="consigne txt-hidden" aria-label="Texte caché">Texte caché : l\'élève cherche sur la figure.</p>':`<p class="consigne">${shown?stepHTML(shown):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>`}
     ${tq?tryHTML(tq,i):st.q&&st.q.k==="ord"&&!psHide?ordList(st.q.o):""}
     <div class="row">${canSpeak&&st.text?'<button class="btn sm" data-ps="say">Lire à voix haute</button>':""}${st.answer?`<button class="btn sm" data-ps="ans">${LS.ans?"Cacher la réponse":"Voir la réponse"}</button>`:""}<button class="btn sm ghost" data-ps="restore">Remettre la figure</button></div>
-    ${LS.ans&&st.answer&&!psHide?`<p class="answer">${stepHTML(st.answer)}</p>`:""}
+    ${LS.ans&&st.answer&&!psHide?(()=>{const Lv=liveQ(id,st.q);return Lv&&Lv.changed?`<p class="answer">${stepHTML("Sur ta figure : "+Lv.why)}</p><p class="small">Sur la figure de départ : ${stepHTML(st.answer)}</p>`:`<p class="answer">${stepHTML(st.answer)}</p>`;})():""}
     <div class="row"><button class="btn" data-ps="prev"${i===0?" disabled":""}>Précédent</button>${i>=n-1?'<button class="btn primary" data-ps="finish">Terminer</button>':'<button class="btn primary" data-ps="next">Suivant</button>'}</div>
     ${(ALL[id].geom||ALL[id].myLesson)&&!(TMPP[id]&&TMPP[id].id===p.id)?`<div class="row"><button class="btn sm" data-ps="myfig">Exercice sur cette figure</button><span class="small">On reprend ici après.</span></div>`:""}
     <div class="row teacher">${own?'<button class="btn sm ghost" data-ps="edit">Modifier ce parcours</button>':'<button class="btn sm ghost" data-ps="copy">Copier pour le modifier</button>'}</div>`;
@@ -3738,8 +3815,9 @@ function buildSession(type,only){
 const ORD_MSG=["« On sait que » reprend ce que dit l'énoncé. La règle du cours vient après, avec « Or ».","« Donc » donne le résultat : il vient à la fin.","Le début est bon. « Or » donne la règle du cours, « Donc » le résultat."];
 function prepAnswer(val){
   const cur=PS.items[PS.i],it=cur.it;let ok=false,msg="";
-  if(it.type==="num"){const x=parseFloat(String(val).replace(",",".").replace(/[^\d.\-]/g,""));if(!Number.isFinite(x)){PS.fb={ok:false,msg:"Écris un nombre, par exemple 47."};return;}
-    ok=Math.abs(x-it.ans)<=(it.tol||0)+1e-9;const t=(it.traps||[]).find(([v])=>Math.abs(v-x)<=(it.tol||0)+1e-9);msg=ok?"":t?t[1]:"Ce n'est pas ça.";PS.given=x;PS.draft="";}
+  let calc="";
+  if(it.type==="num"){const c=calcParse(val);if(!c){PS.fb={ok:false,msg:"Écris un nombre ou un calcul, par exemple 47 ou 180 − 133."};return;}const x=c.v;calc=calcSays(null,c,true);
+    ok=Math.abs(x-it.ans)<=(it.tol||0)+1e-9;const t=(it.traps||[]).find(([v])=>Math.abs(v-x)<=(it.tol||0)+1e-9);msg=ok?"":t?t[1]:x<0?"Une mesure d'angle n'est jamais négative.":"Ce n'est pas ça. Relis l'indice ou la figure.";PS.given=x;PS.draft="";}
   else if(it.type==="choice"){ok=val===it.ans;msg=ok?"":(it.wrong&&it.wrong[val])||"Ce n'est pas la bonne réponse.";PS.given=val;}
   else if(it.type==="order"){ok=val.join()==="0,1,2";msg=ok?"":val[0]===1?ORD_MSG[0]:val[0]===2?ORD_MSG[1]:ORD_MSG[2];PS.given=val.slice();}
   else ok=val===1;
@@ -3748,7 +3826,7 @@ function prepAnswer(val){
   const final=ok||PS.tries>=2||PS.type==="diag"||it.type==="paper";
   if(final&&!PS.answered){const good=ok&&PS.tries===1&&PS.hint===0;record(cur.cid,good);PS.res.push({cid:cur.cid,ok:good,it,part:cur.part});PS.answered=true;}
   if(!final&&it.type==="order")PS.ord=[];
-  PS.fb={ok,msg};
+  PS.fb={ok,msg,calc};
 }
 function prepNext(){PS.i++;resetQ();
   if(PS.i>=PS.items.length){PS.done=true;const p=curProf(),ok=PS.res.filter(r=>r.ok).length;p.sessions.push({d:Date.now(),t:PS.type,ok,n:PS.res.length,c:[...new Set(PS.res.map(r=>r.cid))]});p.sessions=p.sessions.slice(-60);prepSave();}}
@@ -3813,7 +3891,7 @@ function prepSessionHTML(){
     ${PS.def!=null&&DEFS[PS.def]?`<p class="def"><b>${DEFS[PS.def][1]} :</b> ${DEFS[PS.def][2]}</p>`:""}
     <div class="row">${canSpeak?`<button class="btn sm" data-px="say">${PS.answered?"Écouter la correction":"Écouter"}</button>`:""}${tr&&!PS.answered?`<button class="btn sm" data-px="hint"${PS.hint>=it.hints.length?" disabled":""}>${!PS.hint?"Un indice":PS.hint===2&&it.calc?"Aide au calcul":"Encore un indice"}</button>`:""}</div>`;
   h+=it.hints.slice(0,tr?PS.hint:0).map((x,i)=>`<p class="note"><b>${i===2&&it.calc?"Aide au calcul":"Indice "+(i+1)} :</b> ${nw(x)}</p>`).join("");
-  if(it.type==="num"&&!PS.answered)h+=`<div class="ansrow"><input id="prep-ans" class="ansin" inputmode="decimal" autocomplete="off" aria-label="Ta réponse, en degrés" value="${esc(PS.draft||"")}"><span class="deg">°</span><button class="btn primary" data-px="ok">Valider</button></div>`;
+  if(it.type==="num"&&!PS.answered)h+=`<div class="ansrow"><input id="prep-ans" class="ansin" inputmode="decimal" autocomplete="off" aria-label="Ta réponse, en degrés" value="${esc(PS.draft||"")}"><span class="deg">°</span>${opKeys()}<button class="btn primary" data-px="ok">Valider</button></div>`;
   if(it.type==="choice")h+=`<div class="choices">${it.choices.map((t,i)=>`<button class="btn choice${PS.answered&&i===it.ans?" good":""}${PS.given===i&&i!==it.ans&&PS.fb?" wrong":""}" data-ch="${i}"${PS.answered?" disabled":""}>${nw(t)}</button>`).join("")}</div>`;
   if(it.type==="order"){const o=PS.answered?[0,1,2]:PS.ord;
     h+=`<div class="redac order${PS.answered?" done":""}">${["On sait que","Or","Donc"].map((k,j)=>`<p><span class="rk">${k}</span> ${o[j]!=null?nw(it.items[o[j]]):`<span class="slot">${j===o.length?"← touche une phrase":"…"}</span>`}</p>`).join("")}</div>`;
@@ -3823,6 +3901,7 @@ function prepSessionHTML(){
     else if(!PS.answered)h+=`<p class="note"><b>Pour vérifier :</b> ${it.check}</p><div class="row"><button class="btn primary" data-px="pok">Réussi</button><button class="btn" data-px="pko">À revoir</button></div>`;
   }
   if(PS.fb){
+    if(PS.fb.calc)h+=`<p class="small calc-said">${nw(PS.fb.calc)}</p>`;
     if(PS.fb.ok)h+=`<p class="res ok">✓ ${PS.tries===1&&PS.hint===0?"Bravo !":"Juste !"}${PS.hint>0||PS.tries>1?" On le refera pour être sûr.":""}</p>`;
     else if(it.type!=="paper")h+=`<p class="res bad">${nw(PS.fb.msg)}${PS.answered?"":" Essaie encore."}</p>`;
     else h+=`<p class="res bad">À revoir : on la refera.</p>`;
@@ -3940,7 +4019,7 @@ async function prepCloudInit(){
     else if(!localEmpty)prepSave();
   }catch(e){prepDoc=null;}
 }
-window.__angles={GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
+window.__angles={calcParse,calcSays,GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
 
 /* ======================================================= DÉMARRAGE */
 [nature,lire,adj,compl,suppl,somme,opp,bis,par,tri].forEach(m=>{setup(m);if(m.init)m.init();bindPS(m.id);bindMine(m.id);});

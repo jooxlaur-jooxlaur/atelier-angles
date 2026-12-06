@@ -9,7 +9,7 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 
 ## Reconstruire et publier
 1. Modifier `source/atelier-angles.html`.
-2. Tester depuis `source/` : `node tests/prep1.js` (crée test.html et vérifie les exercices), puis `node tests/prep9.js`, `node tests/prep4.js`, `node tests/touch.js`, `node tests/check3.js` (après `publier.sh` : il lit la version hors ligne), `node tests/coherence.js`, `node tests/figure.js` (exercice sur la figure), `node tests/repondre.js` (l'élève répond dans l'étape : réponses refaites, pièges, écran).
+2. Tester depuis `source/` : `node tests/prep1.js` (crée test.html et vérifie les exercices), puis `node tests/prep9.js`, `node tests/prep4.js`, `node tests/touch.js`, `node tests/check3.js` (après `publier.sh` : il lit la version hors ligne), `node tests/coherence.js`, `node tests/figure.js` (exercice sur la figure), `node tests/repondre.js` (l'élève répond dans l'étape : réponses refaites, pièges, écran). Puis `node tests/lot1.js` (audit : calcul tapé, toucher un point, rond du rapporteur, réponse « adjacents » qui suit la figure, mesures qui ne se chevauchent pas).
 3. `bash source/publier.sh` : version hors ligne, PDF (2 pages A4), app installable, copiés à la racine.
 4. Commit et push sur `main` : GitHub Pages publie en 1 à 2 minutes. Les tablettes prennent la nouvelle version à leur prochaine ouverture avec internet.
 
@@ -17,6 +17,10 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 - Tout doit rester épuré et clair, pour l'adulte comme pour l'élève : un écran = une action principale.
 - Pas à pas « cerveau fatigué » (les deux applis) : une étape = une idée, 4 phrases et 32 mots au plus (20 mots par phrase). Affichage une phrase par ligne (`sentLines` / `stepHTML`), calcul jamais coupé en fin de ligne. Un mot nouveau s'explique quand il arrive, avec une image concrète ([OA), sécante, alignés, dixième…). Une seule question à la fois. **mot** = gras. Vérifié par `tests/coherence.js` (angles) et `tests/check.js` section 21 (fractions).
 - Notation du cours : (d), (d'), (∆) ; la bissectrice est une droite.
+- Audit de décembre 2026 : `source/audit-angles.md` (constats, décisions de l'utilisateur, plan en lots). Le relire avant de toucher à l'ergonomie.
+- Réponse tapée = un nombre **ou un calcul** (`calcParse` : + − × ÷ ( ), x * / : acceptés ; « Ton calcul : … = … », `calcDiag` dit ce qui cloche : total, mesure oubliée, nombre étranger). Dans les étapes et dans Préparer le contrôle. Touches − + × ÷ à côté de la case (`opKeys`) : le clavier chiffré des téléphones n'a pas de signe moins.
+- Mesures de l'exercice sur la figure : placées par `fxLabels` (jamais sur une autre mesure, un point, sa lettre ; de préférence dans l'angle et hors des traits ; sinon plus petites). Un toucher à moins de 13 unités d'un point n'est pas un angle.
+- Question oui/non sur une figure qu'on peut bouger : `live:1` + `m.qAns()` (la réponse suit la figure ; `LS.base` = la figure de départ de l'étape). Mélanger les « Oui » et les « Non ».
 - Aucune donnée d'élève ne quitte l'appareil (prénom ou initiales seulement, en local).
 - Nommer un angle : un point posé sur le même côté donne le même angle (^CBA^ = ^CBH^). « Lire un angle » liste tous les noms (`allNames` / `otherNames`) ; `GENS.nommer` a la variante « Quel autre nom lui va aussi ? » (pièges : point de l'autre côté du sommet, angle nul ou plat, sommet pas au milieu).
 - Mesurer : estimer d'abord (repères 45°, 90°, 135°, 180°) ; `GENS.mesurer` a la variante « à vue d'œil » (choix).
