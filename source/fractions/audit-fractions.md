@@ -4,6 +4,7 @@ Ce fichier sert à **reprendre le travail dans n'importe quelle conversation**. 
 
 ## 0. Où on en est (à tenir à jour à chaque étape)
 - **Fait** : état des lieux ci-dessous (section 2), mesuré dans le code le 6 décembre 2026, après le lot 8 des angles.
+- **Fait aussi** : les 2 pages d'automatismes du prof recopiées (section 3 bis).
 - **Prochaine étape** : l'audit lui-même (section 3, étapes A à D), puis les questions à l'utilisateur, puis les lots.
 - **Décisions de l'utilisateur** : section 5 (à remplir au fur et à mesure).
 - **Avancement des lots** : section 6.
@@ -66,8 +67,34 @@ Cacher les mesures / résultats (`peekFr`), cacher le texte du pas à pas, l'él
 - **C. Écrire les constats** dans ce fichier, section 7, comme `source/audit-angles.md` : 🔴 bloque ou fait se sentir nul / 🟠 gêne / 🟢 détail ; pour chacun : constat, cause, proposition.
 - **D. Plan en lots** (section 6) : d'abord les 🔴, puis ce que l'utilisateur a aimé. Poser les questions de la section 4 **avant** de coder ce qui en dépend. La règle n° 1 et les écrans (2.1, 2.2) sont déjà décidés : pas besoin de redemander.
 
+## 3 bis. Ce que le prof écrit (recopié de ses 2 pages d'automatismes, photos du 6 décembre 2026)
+Pas encore de cours complet du prof (réponse de l'utilisateur : « il commence à voir avec eux » ; le cours viendra). Les photos ne sont pas dans le dépôt (public) : voici leur contenu exact.
+
+**Page 1 — « Automatismes · Fractions simples et écriture décimale »** (cahier à carreaux)
+- [1/2] avec un rectangle coupé en 2, une part coloriée.
+- [5/2] : trois rectangles coupés en 2 (2 pleins, notés 1 et 2, puis un demi noté [1/2]) ; puis [5/2] = [4/2] + [1/2] = 2 + [1/2].
+- [1/2] = [5/10] = 0,5 avec une flèche « ×5 » en haut et une en bas.
+- En rouge : [1/4] = [25/100] = 0,25 ; [6/2] = 3 ; [3/4] = [75/100] = 0,75 ; [6/3] = 2 ; [8/8] = 1 ; [14/14] = 1 ; [10/8] = [1250/1000] = 1,250 (le prof écrit **1,250**, avec le zéro).
+
+**Page 2 — « Fractions et écritures »** (cahier à lignes)
+- [3/5] = [30/50] = [6/10] = 0,6 : flèches « ×10 » (3 → 30, 5 → 50) et « ×2 » (3 → 6, 5 → 10), en haut **et** en bas.
+- [13/4] = [65/20] = [325/100] = 3,25 : « ×5 » écrit en petit à côté du haut et du bas, deux fois (4 × 5 = 20, 20 × 5 = 100).
+- [9/6] = [6/6] + [3/6] = 1 + [3/6] = 1 + [1/2] = 1,5 (il simplifie le reste avant d'écrire le décimal).
+- [4/8] = [1/2] = 0,5 = [5/10].
+- [14/7] = 14 : 7 = 2 (le prof écrit la division avec **« : »**).
+- [7/3] = [6/3] + [1/3] = 2 + [1/3] (pas d'écriture décimale exacte : on s'arrête là).
+- Bulle « Tables utiles » : 5 × 2 = 10 ; 25 × 4 = 100 ; 125 × 8 = 1000.
+- Tableau de numération : c | d | u , [1/10] | [1/100] (double trait pour la virgule), lignes « 0 , 6 » et « 3 , 2 5 ».
+
+**À vérifier pendant l'audit** (l'appli les fait-elle comme le prof ?) :
+- La division : l'appli écrit « ÷ » partout (91 fois), le prof « : ». Proposer d'accepter les deux et de montrer celui du prof ?
+- 1,250 : le prof garde le zéro de [1250/1000] ; l'appli écrit 1,25 (et a une notion « zéros inutiles »). Montrer le lien : 1,250 = 1,25.
+- Deux chemins pour [3/5] (×10 puis… ou ×2 direct) et ×5 puis ×5 pour [13/4] : l'appli accepte-t-elle chaque chemin juste (« ✓ Ça marche aussi ») ?
+- [9/6] : décomposer, **puis simplifier le reste**, puis le décimal : le pas à pas le fait-il dans cet ordre ?
+- Flèches « ×k » en haut et en bas, comme sur le cahier : la rédaction « à recopier » doit les montrer (lot 7 des angles : ce qui s'écrit sur la copie ≠ ce qui aide).
+
 ## 4. Questions pour l'utilisateur
-1. **Le prof de fractions** : as-tu son cours et ses corrections (comme le PDF des angles) ? Sans eux, la rédaction « comme le prof » ne peut pas être copiée sur la sienne. Seul le cahier Sésamath 6e (« Comprendre les nombres ») a servi jusqu'ici.
+1. ~~Le cours du prof de fractions~~ → **réponse** : pas encore, seulement ses 2 pages d'automatismes (section 3 bis). Redemander le cours quand il arrivera.
 2. **Les documents du prof ne sont pas dans le dépôt** : il est public (GitHub Pages publie tout). Une nouvelle conversation ne les a pas : il faut les renvoyer dans la conversation quand on en a besoin. Ce qui en a été tiré est écrit dans `CLAUDE.md` et les fichiers d'audit.
 3. **Artifact claude.ai pour les fractions** : les angles en ont un (même lien à chaque version). Faut-il en créer un pour les fractions aussi ?
 4. (Après l'audit) les choix que les constats feront apparaître.
