@@ -148,6 +148,11 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.65rem,4.6vw
 .redac{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-radius:12px;border:1.5px dashed var(--line)}
 .redac h4{margin:0;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
 .redac .rk{color:var(--accent);font-weight:700}
+.redac p{margin:0}
+.redac .aide{margin:-3px 0 2px 1em;padding:3px 0 3px 9px;border-left:3px dotted var(--ink-2);color:var(--ink-2);font-style:italic;font-size:.9em}
+.redac-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:4px;padding-top:7px;border-top:1px solid var(--line);font-size:.8rem;color:var(--ink-2)}
+.redac-key .k-aide{font-style:italic}
+body.copy-only .redac .aide,body.copy-only .redac-key .k-aide{display:none}
 
 /* Navigation toujours visible */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
@@ -249,7 +254,7 @@ body.eleve .ps.quiet{display:none}
 .ps .row .sel{flex:1 1 100%}
 .arc.tapz{stroke:var(--line);stroke-width:1.5}
 .sel{font:inherit;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);flex:1 1 220px;min-width:0;max-width:100%}
-.consigne .ln,.answer .ln,.try-msg .ln,.try-why .ln{display:block}.consigne .ln+.ln,.answer .ln+.ln,.try-msg .ln+.ln,.try-why .ln+.ln{margin-top:.45em}
+.consigne .ln,.answer .ln,.try-msg .ln,.try-why .ln{display:block}.ln.aide{border-left:3px dotted var(--ink-2);padding-left:9px;color:var(--ink-2);font-style:italic;font-size:.92em}.consigne .ln+.ln,.answer .ln+.ln,.try-msg .ln+.ln,.try-why .ln+.ln{margin-top:.45em}
 .consigne{font-size:1.25rem;font-weight:500;line-height:1.45}
 .consigne.txt-hidden{font-size:1rem;color:var(--ink-2);background:var(--paper);border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px}
 .answer{background:color-mix(in srgb,var(--ok) 14%,transparent);padding:10px 12px;border-radius:12px;font-weight:500}
@@ -1192,12 +1197,12 @@ const hat=s=>`<span class="hat">${s}</span>`;
 /* Texte avec ^AOB^ = angle avec chapeau */
 const fmtText=s=>{const p=String(s||"").split("^");return p.map((x,i)=>{const inside=i%2===1&&i<p.length-1;return inside&&x.length>0&&x.length<=6?hat(esc(x)):esc(inside?"^"+x+"^":x);}).join("").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");};
 // Consigne d'un pas à pas : une phrase par ligne (lecture en coups), calcul jamais coupé en fin de ligne
-const SENT_RE=/([.?!…](?:\*\*)?)[ \t]+(?=(?:\*\*)?(?:[A-ZÀ-ÖØ-Þ0-9«\[(^]|[a-h] ))/g;
+const SENT_RE=/([.?!…](?:\*\*)?)[ \t]+(?=(?:\*\*)?(?:[A-ZÀ-ÖØ-Þ0-9«\[(^]|[a-h] |💡))/g;
 function sentLines(s){s=String(s||"");let cut=0;return s.replace(SENT_RE,(m,p,off)=>{const end=off+p.length,seg=s.slice(cut,end);
   if((s.slice(0,end).match(/\*\*/g)||[]).length%2||/^\s*\d+\.$/.test(seg.slice(seg.lastIndexOf("\n")+1)))return m;cut=end;return p+"\n";}).split("\n").filter(x=>x.trim());}
 const nbOps=h=>h.replace(/ (=|×|÷|\+|−|&lt;|&gt;|≈|→) /g," $1 ");
-const stepHTML=s=>sentLines(s).map(l=>`<span class="ln">${nbOps(fmtText(l))}</span>`).join("");
-const speakable=s=>String(s||"").replace(/\*\*/g,"").replace(/\^([^^]{1,6})\^/g,(_,x)=>"l'angle "+x.split("").join(" "));
+const stepHTML=s=>sentLines(s).map(l=>`<span class="ln${/^\s*💡/.test(l)?" aide":""}">${nbOps(fmtText(l))}</span>`).join("");
+const speakable=s=>String(s||"").replace(/💡/g,"").replace(/\*\*/g,"").replace(/\^([^^]{1,6})\^/g,(_,x)=>"l'angle "+x.split("").join(" "));
 function inter(p,a,q,b){
   const ux=Math.cos(a*RAD),uy=-Math.sin(a*RAD),vx=Math.cos(b*RAD),vy=-Math.sin(b*RAD);
   const den=ux*vy-uy*vx;const t=((q.x-p.x)*vy-(q.y-p.y)*vx)/den;
@@ -1222,7 +1227,17 @@ const D={
   handle:(h,on,pulse)=>`<g class="handle${on?" on":""}" transform="translate(${R2(h.x)} ${R2(h.y)})">${pulse?'<circle class="pulse" r="12"/>':""}<circle class="knob" r="11"/></g>`
 };
 const inView=p=>({x:clamp(p.x,12,388),y:clamp(p.y,12,288)});
-const redac=(title,a,b,c)=>`<div class="redac">${title?`<h4>${title}</h4>`:""}<p><span class="rk">On sait que</span> ${a}</p><p><span class="rk">Or</span> ${b}</p><p><span class="rk">Donc</span> ${c}</p></div>`;
+/* Modèle de rédaction. Chaque ligne : un texte (ce qu'on écrit sur la copie) ou [texte, aide] : l'aide (💡) explique,
+   elle ne se recopie pas. « Seulement ce que j'écris » cache les aides (clé angles-copie). */
+let copyOnly=false;try{copyOnly=localStorage.getItem("angles-copie")==="1";}catch(e){}
+document.body.classList.toggle("copy-only",copyOnly);
+const redLine=(k,x)=>{const [t,h]=Array.isArray(x)?x:[x,""];return `<p><span class="rk">${k}</span> ${t}</p>${h?`<p class="aide"><span aria-hidden="true">💡</span> ${h}</p>`:""}`;};
+const redac=(title,a,b,c)=>{const ai=[a,b,c].some(x=>Array.isArray(x)&&x[1]);
+  return `<div class="redac">${title?`<h4>${title}</h4>`:""}${redLine("On sait que",a)}${redLine("Or",b)}${redLine("Donc",c)}`
+  +(ai?`<div class="redac-key"><span>✏️ <b>À recopier</b> : les lignes On sait que, Or, Donc.</span><span class="k-aide">💡 <b>Pour comprendre</b> : pas besoin de l'écrire.</span><button class="minitog" data-copyonly aria-pressed="${copyOnly}">Seulement ce que j'écris</button></div>`
+     :`<div class="redac-key"><span>✏️ Tout ceci s'écrit sur ta copie.</span></div>`)+`</div>`;};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-copyonly]");if(!b)return;copyOnly=!copyOnly;try{localStorage.setItem("angles-copie",copyOnly?"1":"0");}catch(er){}
+  document.body.classList.toggle("copy-only",copyOnly);document.querySelectorAll("[data-copyonly]").forEach(x=>x.setAttribute("aria-pressed",String(copyOnly)));});
 
 /* ---------- état global ---------- */
 let guess=false,eleve=false;
@@ -1539,7 +1554,7 @@ function makeSum(id,total){
     else if(!hide)h+=`<p class="small">${hat("AOM")} et ${hat("MOB")} sont ${adjw}${big?" et adjacents : [OA) et [OB) forment une droite.":" et adjacents : ensemble, ils forment l'angle droit "+hat("AOB")+"."}</p>`;
     if(m.redac)h+=m.sep?redac("Rédiger le calcul",`${hat("AOM")} = ${a}° et que ${hat("AOM")} et ${hat("MOB")} sont ${adjw}.`,`la somme de deux angles ${adjw} est égale à ${total}°.`,`${hat("MOB")} = ${total}° − ${a}° = ${hide?"?":b+"°"}.`)
       :big?redac("Rédiger le calcul",`A, O et B sont alignés (O ∈ (AB)) : ${hat("AOB")} est un angle plat, 180°. Et ${hat("AOM")} = ${a}°.`,`${hat("AOM")} + ${hat("MOB")} = ${hat("AOB")}, car ces angles sont adjacents.`,`${hat("AOM")} + ${hat("MOB")} = 180°, donc ${hat("MOB")} = 180° − ${a}° = ${hide?"?":b+"°"}.`)
-      :redac("Rédiger le calcul",`le petit carré code un angle droit : ${hat("AOB")} = 90°. Et ${hat("AOM")} = ${a}°.`,`${hat("AOM")} + ${hat("MOB")} = ${hat("AOB")}, car ces angles sont adjacents.`,`${hat("AOM")} + ${hat("MOB")} = 90°, donc ${hat("MOB")} = 90° − ${a}° = ${hide?"?":b+"°"}.`);
+      :redac("Rédiger le calcul",[`${hat("AOB")} est un angle droit et ${hat("AOM")} = ${a}°.`,`Le petit carré sur la figure code un angle droit : c'est comme ça qu'on sait que ${hat("AOB")} = 90°.`],`${hat("AOM")} + ${hat("MOB")} = ${hat("AOB")}, car ces angles sont adjacents.`,`${hat("AOM")} + ${hat("MOB")} = 90°, donc ${hat("MOB")} = 90° − ${a}° = ${hide?"?":b+"°"}.`);
     return h;
   };
   m.act=a=>{
@@ -2320,6 +2335,7 @@ const somme={id:"somme",O:{x:200,y:232},d:SUMP.p3.slice(),preset:"p3",ask:"part"
     let s="";
     if(!hs&&total!==180&&total>150)s+=D.ray(O,180,L,"base");
     P.forEach((sp,j)=>{const c=KS[(n-2-j)%4];s+=D.wedge(O,50,d[j],sp,"w "+c)+D.arc(O,50,d[j],sp,"arc "+c);if(sp===90)s+=D.right(O,d[j],d[j]+90,14,"rmark "+c);});
+    if(total===90&&!hs)s+=D.right(O,d[0],90,14,"rmark");
     let pairNo=0;
     for(let j=0;j<P.length-1;j++)if(P[j]===P[j+1]){const c=KS[(n-2-j)%4];pairNo++;
       if(pairNo%2)s+=D.code(O,50,d[j]+P[j]/2,c)+D.code(O,50,d[j+1]+P[j+1]/2,c);
@@ -2347,9 +2363,9 @@ const somme={id:"somme",O:{x:200,y:232},d:SUMP.p3.slice(),preset:"p3",ask:"part"
       const names=order.map(j=>hat(pn(j))).join(" + "),vals=order.map(j=>P[j]+"°").join(" + ");
       if(m.ask==="part"&&(hp||total===90)){
         const others=order.filter(j=>j!==n-2).map(j=>P[j]+"°").join(" − ");
-        h+=redac("Calculer l'angle manquant",total===180?`${first}, O et ${last} sont alignés (O ∈ (${first}${last})) : ${hat(tn)} est un angle plat, il mesure 180°.`:`${hat(tn)} est un angle droit : il mesure 90°.`,`${names} = ${hat(tn)}, car ces angles sont adjacents.`,`${hat(pn(n-2))} = ${total}° − ${others} = ${hp?"?":P[n-2]+"°"}.`);
+        h+=redac("Calculer l'angle manquant",total===180?`${first}, O et ${last} sont alignés (O ∈ (${first}${last})) : ${hat(tn)} est un angle plat, il mesure 180°.`:[`${hat(tn)} est un angle droit : il mesure 90°.`,`Le petit carré sur la figure code un angle droit.`],`${names} = ${hat(tn)}, car ces angles sont adjacents.`,`${hat(pn(n-2))} = ${total}° − ${others} = ${hp?"?":P[n-2]+"°"}.`);
       }else{
-        h+=redac("Prouver un alignement",`ces angles sont adjacents, donc ${hat(tn)} = ${names} = ${vals} = ${hs?"?":total+"°"}.`,`trois points ${first}, O, ${last} sont alignés seulement si ${hat(tn)} est un angle plat : 180° pile.`,hs?`… à toi de conclure !`:total===180?`${hat(tn)} = 180° : ${first}, O et ${last} sont alignés.`:`${hat(tn)} = ${total}°, pas 180° : ${first}, O et ${last} ne sont pas alignés.`);
+        h+=redac("Prouver un alignement",`ces angles sont adjacents, donc ${hat(tn)} = ${names} = ${vals} = ${hs?"?":total+"°"}.`,[`trois points ${first}, O, ${last} sont alignés si ${hat(tn)} est un angle plat (180°).`,`Il faut 180° pile : avec 179° ou 181°, les points ne sont pas alignés, même si la figure en a l'air.`],hs?["…","À toi de conclure : alignés ou pas ?"]:total===180?`${hat(tn)} = 180° : ${first}, O et ${last} sont alignés.`:`${hat(tn)} = ${total}°, pas 180° : ${first}, O et ${last} ne sont pas alignés.`);
       }
     }
     return h;
@@ -2464,7 +2480,8 @@ function fxText(M,id,K,isTarget){
   const r=d.rel;
   const eqL=(parts,tot)=>[parts.map(N).join(" + ")+` = ${tot}°.`,parts.map(p=>p===id?N(id):Vv(p)).join(" + ")+` = ${tot}°.`,`${N(id)} = ${tot}° − ${parts.filter(p=>p!==id).map(Vv).join(" − ")} = ${Vv(id)}.`],eqLine=(parts,tot)=>eqL(parts,tot).join(" ");
   /* la rédaction du prof : On sait que (la figure) / Or (la règle du cours) / Donc (l'égalité, puis le calcul) */
-  const RD=(s1,o,d)=>({red:{s:s1,o,d:Array.isArray(d)?d:[d]}});
+  /* h : une aide pour comprendre (💡), montrée avec la rédaction mais pas à recopier */
+  const RD=(s1,o,d,h)=>({red:{s:s1,o,d:Array.isArray(d)?d:[d],...(h?{h}:{})}});
   const help2=(parts,tot)=>parts.map(p=>p===id?N(id):Vv(p)).join(" + ")+` = ${tot}°.`,kn=parts=>parts.filter(p=>p!==id).map(v);
   switch(r.t){
     case "plat":return O(`${r.X}, ${r.V} et ${r.Y} sont alignés : ${r.V} ∈ ${r.line}. Donc ^${r.X}${r.V}${r.Y}^ est un angle plat : 180°.`,eqLine(r.parts,180),"cherche des points alignés","plat",{help:help2(r.parts,180),tot:180,kn:kn(r.parts),...RD(`${r.X}, ${r.V} et ${r.Y} sont alignés : ${r.V} ∈ ${r.line}.`,"Un angle plat mesure 180°.",eqL(r.parts,180))});
@@ -2480,7 +2497,7 @@ function fxText(M,id,K,isTarget){
     case "sum":{const W=r.W,parts=r.parts,glue=parts.map(N).join(" et ").replace(/ et (?=.* et )/g,", ");
       const SUMR="Quand des angles adjacents forment un angle, leurs mesures s'additionnent.",adjS=`${glue} sont adjacents et forment ${N(W)}.`;
       if(id===W)return O(`${glue} sont adjacents : collés, avec un côté commun. Ensemble, ils forment ${N(W)}.`,`${N(W)} = ${parts.map(N).join(" + ")}. ${N(W)} = ${parts.map(Vv).join(" + ")} = ${Vv(W)}.`,"cherche des angles collés","sum",{help:`${N(W)} = ${parts.map(N).join(" + ")}.`,...RD(adjS,SUMR,[`${N(W)} = ${parts.map(N).join(" + ")}.`,`${N(W)} = ${parts.map(Vv).join(" + ")} = ${Vv(W)}.`])});
-      if(M.byId[W].code)return O(`Le petit carré code un angle droit : ${N(W)} = 90°. ${glue} le forment ensemble.`,eqLine(parts,90),"cherche le petit carré","droit",{help:help2(parts,90),tot:90,kn:kn(parts),...RD(`Le petit carré code un angle droit : ${N(W)} = 90°.`,SUMR,eqL(parts,90))});
+      if(M.byId[W].code)return O(`Le petit carré code un angle droit : ${N(W)} = 90°. ${glue} le forment ensemble.`,eqLine(parts,90),"cherche le petit carré","droit",{help:help2(parts,90),tot:90,kn:kn(parts),...RD(`${N(W)} est un angle droit.`,SUMR,eqL(parts,90),`Le petit carré code un angle droit : ${N(W)} = 90°.`)});
       const L3=[`${parts.map(N).join(" + ")} = ${N(W)}.`,`${parts.map(p=>p===id?N(id):Vv(p)).join(" + ")} = ${Vv(W)}.`,`${N(id)} = ${Vv(W)} − ${parts.filter(p=>p!==id).map(Vv).join(" − ")} = ${Vv(id)}.`];
       return O(`${glue} sont adjacents : ensemble, ils forment ${N(W)}. On connaît ${N(W)} = ${Vv(W)}.`,L3.join(" "),"cherche des angles collés","sum",{help:parts.map(p=>p===id?N(id):Vv(p)).join(" + ")+` = ${Vv(W)}.`,tot:v(W),kn:kn(parts),...RD(adjS,SUMR,L3)});}
   }
@@ -2524,11 +2541,11 @@ function fxLesson(m,M,giv,find,opt){
   order.forEach(id=>{const t=fxText(M,id,K,find.includes(id)),d=K.get(id);
     /* une règle pas encore vue dans le sommaire : une étape l'explique d'abord, sur la figure */
     if(t.r&&!ruleSeen(m.id,t.r)&&!intro.has(t.r)&&RULE_INTRO[t.r]){intro.add(t.r);steps.push({...S({known:known.slice(),q:null,hl:d.by==="rel"?d.rel.terms.map(x=>x[0]):[id]},RULE_INTRO[t.r],""),rule:t.r});}
-    if(find.includes(id)&&t.red){const L=[t.red.s,t.red.o,...t.red.d];if(L.length<=6&&new Set(L).size===L.length)ord={id,L,sl:[0,1,...t.red.d.map(()=>2)]};}
+    if(find.includes(id)&&t.red){const L=[t.red.s,t.red.o,...t.red.d];if(L.length<=6&&new Set(L).size===L.length)ord={id,L,sl:[0,1,...t.red.d.map(()=>2)],h:t.red.h};}
     const q={k:"n",v:M.byId[id].v,lab:fxN(M,id),ask:t.ask,why:t.why,r:t.r,hint:t.hint,help:t.help};if(t.r){q.ro=rOptsIn(m.id,t.r,steps.length,intro);const kw=new Set([...giv,...known,...[...K.entries()].filter(([,v])=>v.by==="code").map(([x])=>x)]),o=fxOtherReasons(M,id,kw,q.ro,t.r);q.rw=o.rw;if(o.alt.length)q.alt=o.alt;}for(const k of ["tot","kn","traps"])if(t[k]!=null)q[k]=t[k];
     steps.push(S({known:known.slice(),q:id,hl:d.by==="rel"?d.rel.terms.map(x=>x[0]):[id]},t.text,t.answer,q));known.push(id);});
   /* La rédaction comme au contrôle : les lignes dans l'ordre (la raison d'abord, puis le calcul) */
-  if(ord)steps.push(S({known:known.slice(),q:null,hl:[ord.id]},`La rédaction de ${fxN(M,ord.id)}, comme au contrôle : **On sait que** (la figure), **Or** (la règle du cours), **Donc** (le calcul).`,"",{k:"ord",o:ord.L,sl:ord.sl,ask:`Range la rédaction de ${fxN(M,ord.id)} comme au contrôle : On sait que, Or, Donc.`}));
+  if(ord)steps.push(S({known:known.slice(),q:null,hl:[ord.id]},`La rédaction de ${fxN(M,ord.id)}, comme au contrôle : **On sait que** (la figure), **Or** (la règle du cours), **Donc** (le calcul).${ord.h?" 💡 "+ord.h:""}`,"",{k:"ord",o:ord.L,sl:ord.sl,ask:`Range la rédaction de ${fxN(M,ord.id)} comme au contrôle : On sait que, Or, Donc.${ord.h?" 💡 "+ord.h:""}`}));
   const res=find.map(id=>`${fxN(M,id)} = ${fxV(M,id)}`);
   steps.push(S({known:known.slice(),q:null,hl:[]},`Bravo, tout est trouvé ✓. À chaque calcul, on a dit pourquoi.${guess?` ${fxN(M,tg)} = ${fxV(M,tg)} : il est ${tv<90?"aigu":tv===90?"droit":"obtus"}. Compare avec ta devinette.`:""}`,res.length>4?res.join(" ; ")+".":res.join(". ")+"."));
   return steps;
@@ -2547,7 +2564,7 @@ function fxRedLesson(m,M,giv,find){
   const S=(fx,text,answer,q)=>({state:{...clone(base),fx:{mode:"step",giv:giv.slice(),find:find.slice(),known:[],q:null,...fx}},text,answer:answer||"",hide:false,...(q?{q}:{})});
   const L=[t.red.s,t.red.o,...t.red.d],steps=[];
   if(t.r&&!ruleSeen(m.id,t.r)&&RULE_INTRO[t.r])steps.push({...S({hl},RULE_INTRO[t.r],""),rule:t.r});
-  steps.push(S({hl},`Rédige le calcul de ${fxN(M,id)} comme au contrôle : **On sait que** (la figure), **Or** (la règle du cours), **Donc** (le calcul).`,"",{k:"ord",o:L,sl:[0,1,...t.red.d.map(()=>2)],ask:`Range la rédaction de ${fxN(M,id)} : On sait que, Or, Donc.`}));
+  steps.push(S({hl},`Rédige le calcul de ${fxN(M,id)} comme au contrôle : **On sait que** (la figure), **Or** (la règle du cours), **Donc** (le calcul).${t.red.h?" 💡 "+t.red.h:""}`,"",{k:"ord",o:L,sl:[0,1,...t.red.d.map(()=>2)],ask:`Range la rédaction de ${fxN(M,id)} : On sait que, Or, Donc.${t.red.h?" 💡 "+t.red.h:""}`}));
   steps.push(S({known:[id],hl:[]},`Bravo ✓. Recopie-la sur ta feuille : c'est ce que le prof attend.`,`${fxN(M,id)} = ${fxV(M,id)}.`));
   return steps;
 }
@@ -4239,7 +4256,7 @@ async function prepCloudInit(){
     else if(!localEmpty)prepSave();
   }catch(e){prepDoc=null;}
 }
-window.__angles={lireV,lireGood,LIRE_FIGS,LIRE_V,fitInput,psIntoView,fxRedPick,fxRedLesson,fxText,tryTap,fxStuck,fxMissing,relR,PSget:()=>PS,HINT,RLOOK,fxOtherReasons,calcParse,calcSays,RULE_INTRO,ruleSeen,rOptsIn,NOTION_ORDER,GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
+window.__angles={stepHTML,speakable,lireV,lireGood,LIRE_FIGS,LIRE_V,fitInput,psIntoView,fxRedPick,fxRedLesson,fxText,tryTap,fxStuck,fxMissing,relR,PSget:()=>PS,HINT,RLOOK,fxOtherReasons,calcParse,calcSays,RULE_INTRO,ruleSeen,rOptsIn,NOTION_ORDER,GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
 
 /* ======================================================= DÉMARRAGE */
 [nature,lire,adj,compl,suppl,somme,opp,bis,par,tri].forEach(m=>{setup(m);if(m.init)m.init();bindPS(m.id);bindMine(m.id);});

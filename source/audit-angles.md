@@ -177,6 +177,12 @@ Légende :
 - **Lot 1 fait** (publié) : calcul tapé, toucher un point, rond du rapporteur, mesures sans chevauchement, question « adjacents » qui suit la figure + Oui/Non mélangés. Test : `tests/lot1.js`.
 - **Lot 2 fait** (publié) : étape « Règle nouvelle » avant une règle pas encore vue, raisons proposées déjà vues (2 choix au début du sommaire), étapes « Quelle relation ? » retirées de Lire, « bissectrice » retirée de Somme. Test : `tests/lot2.js`.
   - Ordre du sommaire gardé (Nature avant Lire) : Nature explique déjà sommet, côtés et nom AOB à sa 1re étape ; Lire travaille les figures chargées.
+- **Lot 7 fait** (publié) : rédaction, **à recopier** et **pour comprendre** séparés.
+  - Lignes On sait que / Or / Donc = seulement ce qui s'écrit sur la copie. Ce qui aide passe dans une bulle 💡 en italique, en dessous (trait pointillé).
+  - Légende en bas de chaque modèle : « ✏️ À recopier » / « 💡 Pour comprendre : pas besoin de l'écrire ». Bouton « Seulement ce que j'écris » (gardé : `angles-copie`).
+  - Complémentaires : « ^AOB^ est un angle droit » sur la copie, « le petit carré code un angle droit » en bulle. Somme : idem quand le total fait 90° (le petit carré est maintenant dessiné). Alignement : « 180° pile, pas 179° » en bulle.
+  - Exercices sur la figure : la bulle accompagne la consigne « Range la rédaction… », jamais une ligne à ranger.
+  - Test : `tests/lot7.js`.
 - **Lot 6 fait** (publié) : « Lire un angle » → bouton **« Nouvelles mesures »**. Test : `tests/lot6.js`.
   - Les 5 figures (2 droites, 3 droites, angle plat partagé, parallèles, étoile) prennent d'autres ouvertures d'un toucher. Mêmes lettres, même exercice : « Je nomme », « Trouve le nom », « Quelle relation ? » et l'exercice sur la figure suivent.
   - Mesures rondes (de 5° en 5° ; étoile : sommets de 10° en 10° sur un cercle, donc des angles de 5° en 5°). Jamais d'angle de moins de 20°, jamais de « presque droit » (80° à 100°) sans le petit carré : on ne confond pas « ça a l'air droit » et « c'est droit ». Avec 3 droites, une fois sur deux, un vrai angle droit codé.
