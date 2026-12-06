@@ -40,7 +40,7 @@ const r=await p.evaluate(()=>{const A=window.__angles,out=[],cl=s=>String(s||'')
         if(q.k==='c'){const v=M.byId[x.find[0]].v,want=v<90?0:v===90?1:2;if(q.a!==want)out.push(`${id} : devine ${q.o[q.a]} pour ${v}°`);if(Math.abs(v-90)<15&&v!==90)out.push(`${id} : devine trop serré (${v}°)`);}
         if(q.k==='ord'){const t=s.state.fx.hl[0],a=M.byId[t];if(!x.find.includes(t))out.push(`${id} : rédaction d'un angle pas cherché`);
           const last=q.o[q.o.length-1].match(/= (\d+(?:,\d+)?)°\.$/);if(!last||Math.abs(parseFloat(last[1].replace(',','.'))-a.v)>0.01)out.push(`${id} : rédaction finit sur ${last&&last[1]} ≠ ${a.v}`);
-          if(q.o.length<3||q.o.length>6)out.push(`${id} : rédaction de ${q.o.length} lignes`);for(const l of q.o)court(l,id+' rédaction');nord++;}}
+          if(q.o.length<3||q.o.length>6)out.push(`${id} : rédaction de ${q.o.length} lignes`);if(!q.sl||q.sl[0]!==0||q.sl[1]!==1||q.sl.slice(2).some(x=>x!==2))out.push(`${id} : cases On sait que / Or / Donc ${q.sl}`);if(q.o.some(l=>/face à face/.test(l)))out.push(`${id} : « face à face » dans la rédaction`);for(const l of q.o)court(l,id+' rédaction');nord++;}}
       st.slice(1,-1).filter(s=>!(s.q&&(s.q.k==='ord'||s.q.k==='c'))&&!s.rule).forEach((s,i)=>{nf++;const q=s.q,a=M.byId[s.state.fx.q],w=`${id} étape ${i+2}`,d=K.get(a.id);
         if(!q||q.k!=='n'){out.push(`${w} : pas de question`);return;}
         if(Math.abs(q.v-a.v)>0.001)out.push(`${w} : question ${q.v} ≠ ${a.name} = ${a.v}`);
@@ -122,18 +122,15 @@ const ok=await p.evaluate(()=>{const A=window.__angles,m=A.ALL.supplementaires;m
   const P=A.LS,dots=document.querySelectorAll('#ps-supplementaires .dots [data-go]');dots[dots.length-2].click();
   const q=document.querySelector('#ps-supplementaires .consigne').innerText,pick=k=>document.querySelector(`#ps-supplementaires [data-tk="o"][data-v="${k}"]`).click();
   const L=document.querySelectorAll('#ps-supplementaires [data-tk="o"]').length;if(L<3)return 'rédaction : '+L+' lignes';
-  pick(1);pick(0);for(let k=2;k<L;k++)pick(k);document.querySelector('#ps-supplementaires [data-tk="ov"]').click();const o1=document.querySelector('#ps-supplementaires .try-msg').innerText;
-  /* enlever une ligne rangée n'enlève qu'elle */
-  const before=document.querySelectorAll('#ps-supplementaires [data-tk="ou"]').length;document.querySelector('#ps-supplementaires [data-tk="ou"][data-v="1"]').click();
-  const after=document.querySelectorAll('#ps-supplementaires [data-tk="ou"]').length;if(after!==before-1)return 'enlever une ligne : '+before+' → '+after;
-  while(document.querySelector('#ps-supplementaires [data-tk="ou"]'))document.querySelector('#ps-supplementaires [data-tk="ou"]').click();for(let k=0;k<L;k++)pick(k);document.querySelector('#ps-supplementaires [data-tk="ov"]').click();
-  const o2=document.querySelector('#ps-supplementaires .try-msg').innerText,shown=document.querySelectorAll('#ps-supplementaires .ord-ok li').length;
+  pick(1);const o1=document.querySelector('#ps-supplementaires .try-msg').innerText;
+  for(let k=0;k<L;k++)if(document.querySelector(`#ps-supplementaires [data-tk="o"][data-v="${k}"]`))pick(k);
+  const o2=document.querySelector('#ps-supplementaires .try-msg').innerText,shown=document.querySelectorAll('#ps-supplementaires .redac.order.done').length?L:0;
   return {m1,m2,g,m3,c,r,q,o1,o2,shown,L};});
 if(typeof ok==='string')issues.push('figure : '+ok);
 else{if(!/donné/.test(ok.m1))issues.push('toucher l\'angle donné : '+ok.m1);if(!/Oui/.test(ok.m2))issues.push('toucher le bon angle : '+ok.m2);
   if(/alignés/.test(ok.c))issues.push('la raison est déjà écrite avant de la choisir : '+ok.c);if(!ok.r)issues.push('choix « Points alignés » absent');
   if(!/devine/i.test(ok.g)||!/Oui/.test(ok.m3))issues.push('devine : '+ok.g+' / '+ok.m3);
-  if(!/dans l'ordre/.test(ok.q))issues.push('rédaction : consigne '+ok.q);if(!/ligne 1/.test(ok.o1))issues.push('rédaction mal rangée : '+ok.o1);if(!/Juste/.test(ok.o2)||ok.shown!==ok.L)issues.push('rédaction rangée : '+ok.o2);}
+  if(!/On sait que, Or, Donc/.test(ok.q))issues.push('rédaction : consigne '+ok.q);if(!/règle du cours/.test(ok.o1)||!/On sait que/.test(ok.o1))issues.push('rédaction mal rangée : '+ok.o1);if(!/complète/.test(ok.o2)||ok.shown!==ok.L)issues.push('rédaction rangée : '+ok.o2);}
 
 /* 3 bis. « Exercice sur cette figure » pendant un pas à pas, puis reprendre à la même étape ; Nature fabrique son exercice */
 await step('adjacents','b-adj1',2);

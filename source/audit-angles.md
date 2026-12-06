@@ -176,6 +176,12 @@ Légende :
 - **Lot 1 fait** (publié) : calcul tapé, toucher un point, rond du rapporteur, mesures sans chevauchement, question « adjacents » qui suit la figure + Oui/Non mélangés. Test : `tests/lot1.js`.
 - **Lot 2 fait** (publié) : étape « Règle nouvelle » avant une règle pas encore vue, raisons proposées déjà vues (2 choix au début du sommaire), étapes « Quelle relation ? » retirées de Lire, « bissectrice » retirée de Somme. Test : `tests/lot2.js`.
   - Ordre du sommaire gardé (Nature avant Lire) : Nature explique déjà sommet, côtés et nom AOB à sa 1re étape ; Lire travaille les figures chargées.
+- **Lot 4 fait** (publié) : la rédaction comme au contrôle. Test : `tests/lot4.js`.
+  - Rédaction à ranger dans 3 cases **On sait que / Or / Donc** ; « Or » = la phrase officielle du cours ; plus de « (face à face) ».
+  - Chaque ligne est vérifiée tout de suite : « C'est la règle du cours : elle va après « Or ». D'abord « On sait que » : ce qu'on voit sur la figure. » 2 erreurs → « Ce n'est pas grave », la ligne est rangée pour l'élève, il continue.
+  - Bouton **« Rédiger »** dans l'exercice sur la figure (toutes les notions à figure, et la figure construite par l'adulte) : un calcul, la règle de l'onglet d'abord ; « Un autre exercice » en redonne une.
+  - Préparer le contrôle : les questions « Rédiger » ont toutes une figure (7 cas).
+  - Règle n° 1 appliquée au style : une réponse pas encore juste n'est plus barrée ni en rouge, juste entourée en orange.
 - **Lot 3 fait** (publié) : « l'élève n'est jamais perdu ni nul ». Test : `tests/lot3.js`.
   - Aides graduées dans une étape : 1re erreur = le calcul à compléter, 2e = « Presque. Il reste ce calcul : … », 3e = « Ce n'est pas grave, ça arrive » + la réponse à recopier.
   - Raison : une **autre règle juste** est acceptée (« ✓ Ça marche aussi ! »), vérifiée par le calcul. Chaque mauvaise raison dit pourquoi (« n'est pas dans un Z… », « il manque encore ^x^ ») et où regarder.
