@@ -5,7 +5,10 @@ Ce fichier sert à **reprendre le travail dans n'importe quelle conversation**. 
 ## 0. Où on en est (à tenir à jour à chaque étape)
 - **Fait** : état des lieux ci-dessous (section 2), mesuré dans le code le 6 décembre 2026, après le lot 8 des angles.
 - **Fait aussi** : les 2 pages d'automatismes du prof recopiées (section 3 bis).
-- **Prochaine étape** : l'audit lui-même (section 3, étapes A à D), puis les questions à l'utilisateur, puis les lots.
+- **Fait (6 décembre 2026)** : l'audit, étapes A à C. Constats en section 7, plan en lots en section 6.
+  - A : 48 captures (16 onglets × 320, 414, 1024 px, page entière) + les 119 étapes des 15 pas à pas prêts à 414 px, regardées. Mesures : débordements, boutons visibles, part du dessin visible à chaque étape.
+  - B : chaque étape relue ; chaque question d'étape ratée exprès 3 fois ; test de départ (11 questions) et entraînement joués avec des erreurs ; 200 questions générées par compétence (variété) ; exemples du prof refaits dans « Des tablettes au tableau » (3/5, 13/4, 9/6, 10/8, 14/7, 7/3, 4/8).
+- **Prochaine étape** : les réponses aux questions (section 4, questions 5 et 6), puis le lot 1.
 - **Décisions de l'utilisateur** : section 5 (à remplir au fur et à mesure).
 - **Avancement des lots** : section 6.
 
@@ -97,15 +100,94 @@ Pas encore de cours complet du prof (réponse de l'utilisateur : « il commence 
 1. ~~Le cours du prof de fractions~~ → **réponse** : pas encore, seulement ses 2 pages d'automatismes (section 3 bis). Redemander le cours quand il arrivera.
 2. **Les documents du prof ne sont pas dans le dépôt** : il est public (GitHub Pages publie tout). Une nouvelle conversation ne les a pas : il faut les renvoyer dans la conversation quand on en a besoin. Ce qui en a été tiré est écrit dans `CLAUDE.md` et les fichiers d'audit.
 3. **Artifact claude.ai pour les fractions** : les angles en ont un (même lien à chaque version). Faut-il en créer un pour les fractions aussi ?
-4. (Après l'audit) les choix que les constats feront apparaître.
+4. (Après l'audit) les choix que les constats feront apparaître : questions 5 et 6.
+5. **La division** : le prof écrit [14/7] = 14 : 7 = 2 ; l'appli écrit « ÷ » partout. Montrer « : » comme le prof (et accepter les deux quand l'élève tape) ?
+6. **[10/8] « Comme le prof »** : l'étape de l'appli simplifie d'abord ([5/4] = [125/100] = 1,25) ; le prof fait ×125 tout de suite ([1250/1000] = 1,250). Montrer le chemin du prof dans cette étape (avec « 1,250 = 1,25 : le 0 à la fin ne change rien »), et garder « simplifier d'abord » comme une autre façon juste ?
 
 ## 5. Décisions de l'utilisateur
 - Règle n° 1 : pour les 2 applis, toute nouveauté (déjà décidé).
 - Pas encore d'intégration aux angles : aucun lien depuis l'appli angles (déjà décidé).
 - Méthode : audit d'abord, puis lot par lot, testé, publié sur `main` à chaque lot, puis une vérification « va au-delà » (comme pour les angles).
 
-## 6. Avancement (un point par lot, comme `source/audit-angles.md` section 4)
-- (rien encore)
+## 6. Plan en lots et avancement (un point par lot, comme `source/audit-angles.md` section 4)
+Ordre : d'abord les 🔴 (règle n° 1), puis les écrans, puis le « comme le prof ». Chaque lot : test `tests/lotN.js` qui attrape le bug, toute la batterie, captures 320 et 414, publié sur `main`, puis vérification.
 
-## 7. Constats de l'audit
-- (à écrire pendant l'étape C)
+| Lot | Contenu | Constats |
+|---|---|---|
+| 1 | Erreurs expliquées et aides graduées : Préparer (plus de « Ce n'est pas ça. » seul, la réponse de l'élève reste dans la case, 3 paliers) et étapes (piste → « Presque… » → « Ce n'est pas grave » + réponse) ; orange au lieu de rouge, jamais barré ; garde-fou `tests/regle1.js` | 7.1, 7.2, 7.3 |
+| 2 | « Je ne l'ai pas encore appris » dans le test de départ ; bilan « ⭐ Du premier coup / Avec un coup de pouce » en fin de pas à pas ; pas deux fois la même question de suite | 7.4, 7.5, 7.12 |
+| 3 | Réponse tapée = un nombre **ou un calcul** (+ touches − + × ÷) ; une autre écriture juste acceptée (0,75 ↔ [3/4] ↔ [75/100]) et dite « ✓ Ça marche aussi » | 7.6 |
+| 4 | Téléphone : dessin collé pendant le pas à pas, clavier, « Reprendre à l'étape N », « ⋯ Plus » ; test sur 6 tailles d'écran ; débordements à 320 px ; `frP` | 7.7, 7.8, 7.11 |
+| 5 | Un seul chemin à l'écran : deux « pas à pas » sur la même page (Fraction ⇄ décimal, Tablettes, Droite), deux réglages « cacher », page Préparer (70 boutons) repliée | 7.9, 7.10 |
+| 6 | Comme le prof : « : » (question 5), [10/8] = [1250/1000] = 1,250 (question 6), ce qui s'écrit sur la copie ≠ l'aide 💡 | 7.13 |
+
+- (aucun lot fait)
+
+## 7. Constats de l'audit (6 décembre 2026)
+Légende : 🔴 bloque ou fait se sentir nul · 🟠 gêne · 🟢 détail.
+
+### 7.1 🔴 Préparer le contrôle : « Ce n'est pas ça. Essaie encore. », en rouge, et la réponse effacée
+- **Vu** (entraînement, 414 px) : l'élève tape une fraction fausse → bandeau rouge « Ce n'est pas ça. Essaie encore. », et ses deux cases se vident.
+- **Mesuré** : 8 questions ratées sur 8 dans l'entraînement, 9 sur 11 dans le test de départ → « Ce n'est pas ça. » ou « Ce n'est pas la bonne réponse. ». Les pièges (`traps`) n'attrapent que quelques erreurs prévues ; une erreur d'un cran (6/6 au lieu de 5/6, 1,02 au lieu de 0,02) n'en fait pas partie.
+- **Cause** : repli `"Ce n'est pas ça."` dans `prepAnswer` (num, frac, mix) et `"Ce n'est pas la bonne réponse."` (choice) ; `PS.draft=["",""]` vide les cases ; style `.fb` rouge.
+- **Ce qui marche déjà** : après la 2e erreur, la correction en image (`visHTML` : « Ta barre est plus longue : ta réponse est trop grande ») est très parlante. Elle arrive trop tard.
+- **Proposition** : dès la 1re erreur, un message tiré de la réponse (« Ta réponse : [6/6], c'est toute la pizza. Compte les parts coloriées. » ; écart, haut et bas inversés, virgule mal placée, trop grand / trop petit avec la barre) ; la réponse reste dans les cases ; 3 paliers comme les angles ; orange, jamais rouge.
+
+### 7.2 🔴 Questions dans les étapes : le même indice 3 fois, sans lien avec la réponse
+- **Mesuré** (les 33 questions des pas à pas prêts, ratées exprès) : « Pas encore. Indice : … » répète **le même indice** aux 3 essais quand la question n'en a qu'un (presque toutes), puis « La réponse est en dessous. ». Choix : « Pas tout à fait. Regarde encore le dessin. ».
+- **Cause** : `tryAct`, `wrong()` : `q.hints[min(n, longueur) − 1]`, repli « Pas encore. Regarde bien le dessin. ».
+- **Proposition** : les 3 paliers des angles (piste → « Presque, il reste… » avec le calcul de l'élève refait → « Ce n'est pas grave » + la réponse à recopier) ; chaque mauvais choix explique le sien (`q.why`).
+
+### 7.3 🔴 Rouge vif et réponses barrées
+- `.try .btn.bad` : rouge et **barré** ; `.btn.choice.wrong` rouge ; bandeau `.fb` rouge. Règle (les 2 applis) : contour orange, jamais barré ni rouge vif.
+- `placeVis` (rang d'un chiffre) entoure la colonne de l'élève « en rouge » : à passer en orange aussi.
+
+### 7.4 🔴 Test de départ : pas de « Je ne l'ai pas encore appris »
+- Le test pose 11 compétences, dont la droite graduée, les décimaux, « par cœur », qui arrivent en Partie 2 et 3. Un élève qui ne les a pas vues enchaîne les « Ce n'est pas ça. ».
+- **Proposition** : le bouton des angles, même logique (rien d'enregistré, « 8/8 réussies · 3 pas encore appris », `p.todo`, « Voir la leçon d'abord »).
+
+### 7.5 🟠 Fin de pas à pas : « Bravo, pas à pas terminé ✓ » sans bilan
+- Les questions répondues ne servent pas au bilan. **Proposition** : « ⭐ Du premier coup : N · Avec un coup de pouce : M » (jamais « raté »).
+
+### 7.6 🟠 Une seule écriture acceptée, pas de calcul
+- `parseNum` : un nombre seulement. « 20 ÷ 4 × 3 » ou « 3 × 25 » → « Écris un nombre ». Une case « nombre décimal » refuse [3/4], une case fraction refuse 0,75.
+- **Proposition** : `calcParse` des angles (« Ton calcul : 3 × 25 = 75 ✓ »), touches − + × ÷ à côté de la case ; écriture égale acceptée et dite « ✓ Ça marche aussi » quand la question ne demande pas une forme précise.
+
+### 7.7 🔴 Téléphone : le dessin sort de l'écran pendant le pas à pas
+- **Mesuré** (414 × 896, 119 étapes) : après « Suivant », moins de la moitié du dessin est visible dans 70 étapes sur 119 ; quand l'élève lit la carte d'étape (sous le dessin), le dessin est **entièrement** hors de l'écran à toutes les étapes. Exemple : Carré de 100, « La loupe », étape 5 : 6 % du dessin visible.
+- Même défaut que les angles avant leur lot 5. **Proposition** : le report décidé (section 2.2).
+
+### 7.8 🟠 Débordements à 320 px
+- Fiche mémo : le bouton « S'entraîner » sort de l'écran (jusqu'à 351 px), et le titre de la carte s'écrase sur 4 lignes (« Le / nom / des / parts »).
+- Méthodes et mots : les cartes dépassent de 3 px.
+- Fiche mémo : « : [8/8] = 1 » commence une ligne par « : » (pas de `frP`).
+
+### 7.9 🟠 Deux « pas à pas » sur la même page
+- Fraction ⇄ décimal (et Tablettes au tableau, Droite) : « ▶ Pas à pas » en haut **et** la carte de méthode « Étape précédente / Étape suivante · Étape 1 sur 5 » à côté du dessin. Deux boutons « suivant », deux numéros d'étape : on ne sait pas lequel suivre.
+- **Proposition** : la carte de méthode devient le contenu du pas à pas (ou se cache pendant le pas à pas) : un seul « Suivant ».
+
+### 7.10 🟠 Trop de boutons, deux réglages « cacher »
+- **Mesuré** (414 px, boutons visibles) : Préparer 70, Fraction ⇄ décimal 35, Tablettes 31, Fiche mémo 30, Carré 28, les autres notions 19 à 27.
+- « Mode devinette » (en-tête, « cache les résultats ») et « Cacher les résultats » (sous chaque dessin) : le même réglage, on croit qu'il y en a deux (même constat que « Cacher les mesures » aux angles).
+- Préparer : séance du jour, 3 parcours, « À toi d'être le prof », calculs du prof, « Sans écran », « Où en est » (11 compétences × 2 boutons), sauvegarde… sur une seule page. **Proposition** : en vue élève, la séance du jour d'abord, le reste replié.
+- Carte d'étape : Cacher le texte, Quitter, Écouter, Voir la réponse, Précédent, Suivant, Remettre le dessin, Copier pour le modifier, + 8 à 14 pastilles : « ⋯ Plus » comme les angles.
+
+### 7.11 🟢 Petites choses vues sur les captures
+- Tablettes au tableau : la carte adulte « Feuille à imprimer » est entre le titre et le dessin (l'œil tombe dessus en premier).
+- Couper et prendre, étape 2 : la carte résultat affiche « [0/4] · 0 en haut : on en prend 0 » pendant qu'on explique le bas : correct, mais vide.
+
+### 7.12 🟢 La même question deux fois de suite
+- **Mesuré** (200 questions par compétence) : peu de variété pour « Fraction → décimal » (16 questions différentes), « par cœur » (24), « Fractions égales à un entier » (30) ; la même question sort deux fois de suite 11 à 16 fois sur 200. Vu en entraînement : « [14/14] = ? » deux fois d'affilée.
+- **Proposition** : ne jamais tirer deux fois de suite la même question (ni la même que la question ratée qu'on refait).
+
+### 7.13 🟠 « Comme le prof » ne fait pas toujours comme le prof
+- [10/8] : l'étape « Comme le prof, en une fois » simplifie d'abord ([5/4] × 25 = [125/100] = 1,25). Le prof écrit [10/8] = [1250/1000] = 1,250 (×125, la table utile 125 × 8 = 1000). Question 6.
+- [14/7] : l'appli écrit 14 ÷ 7, le prof 14 : 7. Question 5.
+- ✅ Comme le prof : [9/6] = [6/6] + [3/6] = 1 + [3/6] = 1 + [1/2] = 1,5 (décomposer, simplifier le reste, puis le décimal) ; [13/4] ×5 puis ×5 (« Au tableau ») ; [3/5] = [6/10] = 0,6 ; [7/3] = 2 + [1/3] sans décimal ; tables utiles.
+- Pas encore de « à recopier » / 💡 séparés : à faire avec le cours du prof quand il arrivera (question 1).
+
+### 7.14 ✅ Ce qui va bien (à garder)
+- Les 119 étapes respectent « cerveau fatigué » ; chaque mot nouveau s'explique sur place (unité, dénominateur, dixième, centième « comme les centimes », irréductible, quotient, < et >). Pas de notion d'un atelier plus loin sans explication dans les pas à pas prêts.
+- Calculs refaits : tous justes (les 7 exemples du prof, les étapes des pas à pas).
+- Correction en image (barres « ta réponse / la bonne réponse »), « Explique-moi avec ces nombres », pièges reconnus quand ils sont prévus (« 2, c'est le nombre de demis dans les unités pleines »).
+- Dessins lisibles à 320 px, code couleur haut / bas constant.
