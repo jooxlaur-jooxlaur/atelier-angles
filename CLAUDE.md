@@ -5,7 +5,22 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 ## Où est quoi
 - `source/atelier-angles.html` : LE fichier source (HTML, CSS et JS dans un seul fichier). C'est le seul à modifier.
 - Racine du dépôt (`index.html`, `sw.js`, `manifest.webmanifest`, icônes, `fiche-memo-angles.pdf`) : fichiers générés, publiés par GitHub Pages. Ne pas les modifier à la main.
+- Fichiers d'audit (la mémoire du travail) : `source/audit-angles.md` (angles, lots 1 à 8 faits) et `source/fractions/audit-fractions.md` (fractions : plan de transfert, audit à faire).
 - La même appli est aussi publiée comme artifact claude.ai : https://claude.ai/artifact/BnXbfbiffG1fWMC371cFCg (republier `source/atelier-angles.html` avec l'outil Artifact, même URL).
+
+## Comment on travaille (les 2 applis) — à lire en premier dans une nouvelle conversation
+- **Reprendre où on en est** : `source/fractions/audit-fractions.md` (fractions, section 0 « Où on en est ») et `source/audit-angles.md` (angles, section 4 « Avancement »). Les tenir à jour à chaque étape : c'est la mémoire du projet d'une conversation à l'autre.
+- **Méthode** (suivie pour les 8 lots des angles, à suivre pour les fractions) :
+  1. Audit : parcours **visuel** de chaque notion (captures à 320, 414 = iPhone XR, 1024 px, en **regardant** les images) et **contenu** (chaque étape, message, indice, correction, calcul refait).
+  2. Constats écrits dans le fichier d'audit : 🔴 bloque ou fait se sentir nul / 🟠 gêne / 🟢 détail ; constat, cause, proposition.
+  3. Questions à l'utilisateur, seulement sur ce qui n'est pas déjà décidé (règle n° 1 et règles marquées « les 2 applis » = déjà décidées). Ses réponses vont dans la section « Décisions » du fichier d'audit.
+  4. Lot par lot. Pour chaque lot : coder ; un test `tests/lotN.js` qui vérifie le lot (et qui attrape vraiment le bug : le vérifier en remettant le bug une fois) ; toute la batterie de tests ; captures regardées à 320 et 414 px ; règle ajoutée dans ce fichier + « Lot N fait » dans le fichier d'audit ; publier (ci-dessous).
+  5. Puis une **vérification après le lot** : relire tout ce qui a changé, chercher oublis, incohérences, mot d'une notion pas encore vue, code mort, et aller au-delà de la demande. Noter « Vérification après le lot N » dans le fichier d'audit.
+- **Une nouveauté dans une appli** : se demander si l'autre en a besoin. Si oui, l'écrire dans le fichier d'audit de l'autre (fractions : section 2 ; « dans l'autre sens » : section 2.5). Une règle qui vaut pour les deux est marquée « (les 2 applis) » ici.
+- **Documents du prof** (cours et corrections des angles, cahier Sésamath 6e pour les fractions) : **pas dans le dépôt**, il est public (GitHub Pages publie tout). Ce qui en a été tiré est écrit ici et dans les fichiers d'audit. Pour en relire un, le demander à l'utilisateur (il le renvoie dans la conversation).
+- **Tests** : Playwright est installé globalement : lancer depuis `source/` (ou `source/fractions/`) avec `NODE_PATH=$(npm root -g) node tests/….js`. Après chaque modification des angles, `node tests/prep1.js` refait `test.html` (les autres tests le lisent).
+- **Publier** : `bash source/publier.sh` (angles) ou `bash source/fractions/publier.sh`, puis commit et push sur `main`. Angles : republier aussi l'artifact (même lien, il est public) avec 3 fichiers : `index.html` ← `source/atelier-angles.html`, `atelier-angles-hors-ligne.html` ← `index.html` (racine), `fiche-memo-angles.pdf` ← `fiche-memo-angles.pdf` (racine). Fractions : pas d'artifact pour l'instant.
+- **Compte rendu à l'utilisateur** : en français, court, avec un exemple concret de ce que l'élève voit ; dire ce qui a été vérifié et comment.
 
 ## Règle n° 1 (les 2 applis, toute nouveauté) : l'élève ne se sent jamais nul ni perdu
 Sinon il décroche et abandonne l'appli. À vérifier pour **chaque** écran, question, message ou exercice ajouté ou modifié :
@@ -56,6 +71,7 @@ Sinon il décroche et abandonne l'appli. À vérifier pour **chaque** écran, qu
 
 Fractions simples et écriture décimale (automatismes du cahier : [1/2] = [5/10] = 0,5 ; [5/2] = 2 + [1/2] ; [10/8] = [1250/1000] = 1,25…). Mêmes outils prof / AESH / élève que les angles.
 
+- **Audit en cours** : `source/fractions/audit-fractions.md` = ce qu'il faut reporter depuis les angles (règle n° 1, écrans, rédaction), l'état actuel mesuré dans le code, la méthode, les questions et l'avancement. Le lire avant de toucher à l'appli fractions.
 - La **règle n° 1** (l'élève ne se sent jamais nul ni perdu, en haut de ce fichier) s'applique aussi ici, à toute nouveauté.
 - **Pas encore intégrée à l'Atelier des angles** (choix de l'utilisateur) : aucun lien depuis l'appli angles. Elle vit à part, à l'adresse `…/atelier-angles/fractions/`. L'intégrer seulement quand l'utilisateur le demandera.
 - `source/fractions/atelier-fractions.html` : LE fichier source. Dossier `fractions/` à la racine : fichiers générés, ne pas les modifier à la main.
