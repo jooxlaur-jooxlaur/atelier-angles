@@ -32,7 +32,7 @@ const r=await p.evaluate(()=>{const A=window.__angles,out=[],cl=s=>String(s||'')
     triangle:()=>({V:[{x:R(40,150),y:R(150,215)},{x:R(250,370),y:R(150,215)},{x:R(120,280),y:R(30,110)}]})};
   const RT={plat:['plat'],tri:['tri'],opp:['opp'],bis:['bis'],bis2:['bis'],par:['z','f'],sum:['sum','droit']};
   for(const id of Object.keys(CASES))for(let t=0;t<25;t++){const m=A.ALL[id];m.setState(CASES[id]());const g=m.geom();if(g.msg)continue;const M=A.fxModel(g);
-    for(let k=0;k<5;k++){const x=A.fxRandom(M);if(!x)break;const st=A.fxLesson(m,M,x.giv,x.find);if(!st)continue;const K=A.fxSolve(M,x.giv);
+    for(let k=0;k<5;k++){const x=A.fxRandom(M);if(!x)break;const st0=A.fxLesson(m,M,x.giv,x.find),st=st0&&st0.filter(s=>!s.rule);if(!st)continue;const K=A.fxSolve(M,x.giv);
       const q0=st[0].q;if(!q0||q0.k!=='tap'||!q0.ok.includes(q0.plan[0])||!st[0].state.fx.tap)out.push(`${id} : 1re étape sans « touche l'angle »`);
       else for(const o of q0.ok){const d=K.get(o);if(!(d.by==='code'||d.from.every(f=>x.giv.includes(f)||K.get(f).by==='code')))out.push(`${id} : ${M.byId[o].name} accepté pour commencer mais pas calculable tout de suite`);}
       /* deviner : la nature annoncée est celle de la vraie mesure ; ranger : les lignes = la raison puis le calcul de l'angle cherché */
@@ -41,7 +41,7 @@ const r=await p.evaluate(()=>{const A=window.__angles,out=[],cl=s=>String(s||'')
         if(q.k==='ord'){const t=s.state.fx.hl[0],a=M.byId[t];if(!x.find.includes(t))out.push(`${id} : rédaction d'un angle pas cherché`);
           const last=q.o[q.o.length-1].match(/= (\d+(?:,\d+)?)°\.$/);if(!last||Math.abs(parseFloat(last[1].replace(',','.'))-a.v)>0.01)out.push(`${id} : rédaction finit sur ${last&&last[1]} ≠ ${a.v}`);
           if(q.o.length<3||q.o.length>6)out.push(`${id} : rédaction de ${q.o.length} lignes`);for(const l of q.o)court(l,id+' rédaction');nord++;}}
-      st.slice(1,-1).filter(s=>!(s.q&&(s.q.k==='ord'||s.q.k==='c'))).forEach((s,i)=>{nf++;const q=s.q,a=M.byId[s.state.fx.q],w=`${id} étape ${i+2}`,d=K.get(a.id);
+      st.slice(1,-1).filter(s=>!(s.q&&(s.q.k==='ord'||s.q.k==='c'))&&!s.rule).forEach((s,i)=>{nf++;const q=s.q,a=M.byId[s.state.fx.q],w=`${id} étape ${i+2}`,d=K.get(a.id);
         if(!q||q.k!=='n'){out.push(`${w} : pas de question`);return;}
         if(Math.abs(q.v-a.v)>0.001)out.push(`${w} : question ${q.v} ≠ ${a.name} = ${a.v}`);
         if(d.by==='code'){if(q.r!=='droit'||q.v!==90)out.push(`${w} : angle codé mal demandé`);}

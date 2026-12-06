@@ -2219,7 +2219,7 @@ const lire={id:"lire",fig:"deux",mode:"explore",sel:[],target:null,pair:null,pic
     }
     if(!m.pair)return `<p>Pas de paire possible sur cette figure : choisis « 3 droites » ou « Angle plat partagé ».</p>`;
     const [a,b]=m.pair;
-    let h=`<p>Les angles <span class="chip k-a">${hat(esc(a.join("")))}</span> et <span class="chip k-b">${hat(esc(b.join("")))}</span> sont… <span class="small">(coche tout ce qui est vrai)</span></p><div class="row">${PROPS.map(([k,t])=>`<button class="btn sm" data-pick="${k}" aria-pressed="${m.picks[k]?"true":"false"}">${t}</button>`).join("")}</div>`;
+    let h=`<p class="note small">Révision de la Partie 2 : à faire après les ateliers Adjacents, Complémentaires, Supplémentaires et Opposés.</p><p>Les angles <span class="chip k-a">${hat(esc(a.join("")))}</span> et <span class="chip k-b">${hat(esc(b.join("")))}</span> sont… <span class="small">(coche tout ce qui est vrai)</span></p><div class="row">${PROPS.map(([k,t])=>`<button class="btn sm" data-pick="${k}" aria-pressed="${m.picks[k]?"true":"false"}">${t}</button>`).join("")}</div>`;
     if(m.pres){
       const A=angleXYZ(F,...a),B=angleXYZ(F,...b),f=flags(A,B),sum=Math.round(A.span)+Math.round(B.span);
       const why={adj:f.adj?"Même sommet, un côté commun, de part et d'autre.":"Il manque une condition (même sommet, côté commun, de part et d'autre).",opp:f.opp?"Les côtés de l'un prolongent les côtés de l'autre.":"Leurs côtés ne se prolongent pas.",sup:`${Math.round(A.span)} + ${Math.round(B.span)} = ${sum}°${f.sup?"":", pas 180°"}.`,com:`${Math.round(A.span)} + ${Math.round(B.span)} = ${sum}°${f.com?"":", pas 90°"}.`};
@@ -2435,6 +2435,9 @@ function fxLesson(m,M,giv,find){
   const steps=[],facts=M.facts.filter(f=>!/petit carré/.test(f));
   const first=plan.length?fxText(M,plan[0],K,find.includes(plan[0])):null;
   /* « Par quel angle commencer ? » : l'élève le touche sur la figure (tout angle calculable tout de suite est juste) */
+  /* la règle du 1er calcul est nouvelle : on l'explique avant de demander par où commencer */
+  const intro=new Set();
+  if(first&&first.r&&!ruleSeen(m.id,first.r)&&RULE_INTRO[first.r]){const d0=K.get(plan[0]);intro.add(first.r);steps.push({...S({known:[],q:null,hl:d0.by==="rel"?d0.rel.terms.map(x=>x[0]):[plan[0]]},RULE_INTRO[first.r],""),rule:first.r});}
   const now=plan.filter(id=>{const d=K.get(id);return d.by==="code"||d.from.every(f=>giv.includes(f)||K.get(f).by==="code");});
   steps.push(S({known:[],q:null,hl:[],tap:plan.length>0},`Les mesures écrites sont données, les « ? » sont à trouver.${facts.length?" On sait aussi : "+facts.slice(0,2).join(" "):""} Par quel angle commencer ?`,
     plan.length?`Par ${fxN(M,plan[0])}. Indice : ${first.hint}.`:"",plan.length?{k:"tap",ok:now,plan:plan.slice(),can:[...K.keys()],giv:giv.slice()}:null));
@@ -2444,8 +2447,10 @@ function fxLesson(m,M,giv,find){
     steps.push(S({known:[],q:null,hl:[tg]},`Avant de calculer, devine à vue d'œil : ${fxN(M,tg)} est-il aigu, droit ou obtus ?`,`${fxN(M,tg)} est ${["aigu : plus fermé","droit : comme","obtus : plus ouvert"][a]}${a===1?" le coin d'une feuille":" que le coin d'une feuille"}. On vérifiera avec le calcul.`,{k:"c",o:["Aigu (moins de 90°)","Droit (90°)","Obtus (plus de 90°)"],a}));}
   const known=[];let ord=null;
   plan.forEach(id=>{const t=fxText(M,id,K,find.includes(id)),d=K.get(id);
+    /* une règle pas encore vue dans le sommaire : une étape l'explique d'abord, sur la figure */
+    if(t.r&&!ruleSeen(m.id,t.r)&&!intro.has(t.r)&&RULE_INTRO[t.r]){intro.add(t.r);steps.push({...S({known:known.slice(),q:null,hl:d.by==="rel"?d.rel.terms.map(x=>x[0]):[id]},RULE_INTRO[t.r],""),rule:t.r});}
     if(find.includes(id)&&["plat","tri","opp","z","f","bis","sum"].includes(t.r)){const L=[...sentLines(t.why),...sentLines(t.answer)];if(L.length>=3&&L.length<=6)ord={id,L};}
-    const q={k:"n",v:M.byId[id].v,lab:fxN(M,id),ask:t.ask,why:t.why,r:t.r,hint:t.hint,help:t.help};for(const k of ["tot","kn","traps"])if(t[k]!=null)q[k]=t[k];
+    const q={k:"n",v:M.byId[id].v,lab:fxN(M,id),ask:t.ask,why:t.why,r:t.r,hint:t.hint,help:t.help};if(t.r)q.ro=rOptsIn(m.id,t.r,steps.length,intro);for(const k of ["tot","kn","traps"])if(t[k]!=null)q[k]=t[k];
     steps.push(S({known:known.slice(),q:id,hl:d.by==="rel"?d.rel.terms.map(x=>x[0]):[id]},t.text,t.answer,q));known.push(id);});
   /* La rédaction comme au contrôle : les lignes dans l'ordre (la raison d'abord, puis le calcul) */
   if(ord)steps.push(S({known:known.slice(),q:null,hl:[ord.id]},`La rédaction de ${fxN(M,ord.id)}, comme au contrôle : la raison d'abord, puis le calcul.`,"",{k:"ord",o:ord.L,ask:`Remets la rédaction de ${fxN(M,ord.id)} dans l'ordre, comme au contrôle.`}));
@@ -2718,17 +2723,15 @@ BUILTIN.lire=[
     S_({fig:"plat",mode:"explore",sel:["A","O","E"]},"^AOE^ : A, O et E sont alignés. C'est un angle plat : 180°."),
     S_({fig:"etoile",mode:"quiz",target:["A","F","B"]},"Plus dur, dans l'étoile : trouve d'abord le sommet, puis suis les deux côtés."),
     S_({fig:"paral",mode:"explore",sel:["C","B","A"]},"Un angle peut avoir **plusieurs noms**. A et H sont sur le même côté [BA) : ^CBA^ = ^CBH^."),
-    S_({fig:"paral",mode:"explore",sel:["C","B","A"]},"Mais G est **de l'autre côté** de B. ^CBG^ est un autre angle."),
-    S_({fig:"trois",mode:"pair",pair:[["E","O","C"],["F","O","D"]]},"Ces deux angles : adjacents ? opposés par le sommet ? supplémentaires ? complémentaires ? Coche tout ce qui est vrai, puis vérifie."),
-    S_({fig:"trois",mode:"pair",pair:[["C","O","A"],["A","O","F"]]},"Et ceux-là ? Attention, plusieurs réponses peuvent être vraies en même temps.")
+    S_({fig:"paral",mode:"explore",sel:["C","B","A"]},"Mais G est **de l'autre côté** de B. ^CBG^ est un autre angle.")
   ]}
 ];
 BUILTIN.somme=[
   {id:"b-som1",name:"Additionner des angles, prouver un alignement",steps:[
     S_({d:[0,65,180]},"Deux angles collés (adjacents) forment un angle plus grand : on additionne. ^AOB^ + ^BOC^ = ^AOC^."),
     S_({d:[0,34,124,180]},"Ici, 3 angles collés entre A et D. A, O et D sont **alignés** : sur une même ligne droite. La somme fait donc 180°."),
-    S_({d:[0,34,124,180]},"Il manque un angle. Calcule-le.","D, O et A sont alignés : O ∈ (AD). Donc ^DOA^ est plat : 180°. ^AOB^ = 180 − 90 − 34 = 56°.",true),
-    S_({d:[0,31,62,121,180]},"Deux bissectrices ont coupé deux angles en deux. Le même petit signe veut dire **la même mesure** : deux angles de 31°, deux de 59°."),
+    S_({d:[0,34,124,180]},"Il manque un angle. Calcule-le.","D, O et A sont alignés : O ∈ (AD). Donc ^DOA^ est plat : 180°. ^AOB^ = 180° − 90° − 34° = 56°.",true),
+    S_({d:[0,31,62,121,180]},"Deux angles sont coupés en deux parts égales. Le même petit signe veut dire **la même mesure** : deux angles de 31°, deux de 59°."),
     S_({d:[0,31,62,121,180],redac:true},"On additionne : 31 + 31 + 59 + 59 = 180°. Donc A, O et E sont alignés. Voici comment le rédiger."),
     S_({d:[0,128,179],ask:"sum"},"Piège : ça a l'air d'une droite. Additionne : les points sont-ils alignés ?","51 + 128 = 179°. Ce n'est pas 180° : A, O et C ne sont pas alignés.",true),
     S_({d:[0,38,90]},"Même méthode dans un angle droit : la somme fait 90°.")
@@ -2771,10 +2774,10 @@ function cleanQ(q){
   if(!q||typeof q!=="object")return{};
   const n=x=>typeof x==="number"&&isFinite(x)&&Math.abs(x)<=1e4,S=x=>typeof x==="string"&&x?x.slice(0,300):null,ids=a=>Array.isArray(a)?a.filter(x=>typeof x==="string"&&x.length<40).slice(0,60):[];
   if(q.k==="n"&&n(q.v)){const o={k:"n",v:q.v};for(const k of ["lab","ask","why","hint","help"])if(S(q[k]))o[k]=S(q[k]);if(n(q.tol))o.tol=q.tol;if(q.est)o.est=1;if(n(q.tot))o.tot=q.tot;
-    if(Array.isArray(q.kn)&&q.kn.length<=6&&q.kn.every(n))o.kn=q.kn.slice();if(["plat","droit","opp","z","f","tri","bis","sum"].includes(q.r))o.r=q.r;
+    if(Array.isArray(q.kn)&&q.kn.length<=6&&q.kn.every(n))o.kn=q.kn.slice();if(["plat","droit","opp","z","f","tri","bis","sum"].includes(q.r))o.r=q.r;if(o.r&&Array.isArray(q.ro)&&q.ro.length>=2&&q.ro.length<=3&&q.ro.includes(o.r)&&q.ro.every(x=>RSN[x]))o.ro=q.ro.slice();
     if(q.traps&&typeof q.traps==="object"){o.traps={};for(const [a,b] of Object.entries(q.traps).slice(0,6))if(typeof b==="string")o.traps[String(a).slice(0,10)]=b.slice(0,200);}return{q:o};}
   if(q.k==="ns"&&Array.isArray(q.f)&&q.f.length&&q.f.length<=6&&q.f.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&n(x[1])))return{q:{k:"ns",f:q.f.map(x=>[x[0].slice(0,20),x[1]]),...(S(q.hint)?{hint:S(q.hint)}:{})}};
-  if(q.k==="c"&&Array.isArray(q.o)&&q.o.length>=2&&q.o.length<=6&&q.o.every(x=>typeof x==="string")&&Number.isInteger(q.a)&&q.a>=0&&q.a<q.o.length)return{q:{k:"c",o:q.o.map(x=>x.slice(0,60)),a:q.a}};
+  if(q.k==="c"&&Array.isArray(q.o)&&q.o.length>=2&&q.o.length<=6&&q.o.every(x=>typeof x==="string")&&Number.isInteger(q.a)&&q.a>=0&&q.a<q.o.length)return{q:{k:"c",o:q.o.map(x=>x.slice(0,60)),a:q.a,...(q.live?{live:1}:{})}};
   if(q.k==="ord"&&Array.isArray(q.o)&&q.o.length>=2&&q.o.length<=6&&q.o.every(x=>typeof x==="string"&&x))return{q:{k:"ord",o:q.o.map(x=>x.slice(0,200)),...(S(q.ask)?{ask:S(q.ask)}:{})}};
   if(q.k==="tap"){const o={k:"tap",ok:ids(q.ok),plan:ids(q.plan),can:ids(q.can),giv:ids(q.giv)};return o.ok.length&&o.plan.length?{q:o}:{};}
   return{};
@@ -2853,7 +2856,26 @@ const RSN={plat:["Points alignés : angle plat, 180°","Il faut 3 points aligné
   bis:["Bissectrice : deux moitiés égales","Il faut une bissectrice : un pli pile au milieu."],
   sum:["Angles collés : les mesures s'ajoutent","Il faut des angles collés qui forment un plus grand angle."]};
 const RALT={plat:["tri","opp"],droit:["plat","sum"],opp:["plat","z"],z:["f","opp"],f:["z","opp"],tri:["plat","sum"],bis:["sum","opp"],sum:["plat","bis"]};
-const rOpts=(r,seed)=>{const o=[r,...RALT[r]],k=seed%3;return [...o.slice(k),...o.slice(0,k)];};
+/* Où chaque règle est apprise, dans l'ordre du sommaire. Une règle d'un atelier plus loin est « nouvelle » : on l'explique avant de s'en servir. */
+const RULE_HOME={plat:"nature",droit:"nature",sum:"adjacents",opp:"opposes",z:"paralleles",f:"paralleles",tri:"triangle",bis:"bissectrice"};
+const NOTION_ORDER=["nature","lire","adjacents","complementaires","supplementaires","somme","opposes","bissectrice","paralleles","triangle"];
+const ruleSeen=(mod,r)=>{const i=NOTION_ORDER.indexOf(mod),j=NOTION_ORDER.indexOf(RULE_HOME[r]);return i<0||j<0||j<=i;};
+const RULE_INTRO={
+  sum:"**Règle nouvelle** : des angles **collés** (même sommet, un côté commun) s'additionnent. Ensemble, les petits angles font le grand. Tu la verras dans l'atelier « Adjacents ».",
+  opp:"**Règle nouvelle** : deux droites qui se croisent font 4 angles. Deux angles face à face sont **opposés par le sommet** : ils ont la même mesure. Tu la verras dans l'atelier « Opposés ».",
+  z:"**Règle nouvelle** : deux droites parallèles sont coupées par une troisième. Deux angles qui forment un **Z** (alternes-internes) ont la même mesure. Tu la verras dans l'atelier « Parallèles ».",
+  f:"**Règle nouvelle** : deux droites parallèles sont coupées par une troisième. Deux angles qui forment un **F** (correspondants) ont la même mesure. Tu la verras dans l'atelier « Parallèles ».",
+  tri:"**Règle nouvelle** : dans un triangle, les 3 angles font 180° à eux trois. Tu la verras dans l'atelier « Triangle ».",
+  bis:"**Règle nouvelle** : la **bissectrice** coupe un angle en deux angles égaux, comme un pli pile au milieu. Tu la verras dans l'atelier « Bissectrice »."
+};
+/* Les 3 raisons proposées : la bonne + 2 autres, prises parmi les règles déjà vues (ou expliquées juste avant) */
+function rOptsIn(mod,r,seed,intro){
+  const ok=x=>x===r||ruleSeen(mod,x)||(intro&&intro.has(x));
+  const alt=RALT[r].filter(x=>ok(x));
+  for(const x of Object.keys(RSN))if(alt.length<2&&x!==r&&!alt.includes(x)&&ok(x))alt.push(x);
+  /* pas assez de règles connues (début du sommaire) : 2 choix seulement, plutôt qu'une règle jamais vue */
+  const o=[r,...alt.slice(0,2)],k=seed%o.length;return [...o.slice(k),...o.slice(0,k)];
+}
 /* Un nombre ou un calcul tapé (180-52-54-28, 120 − 49, 2×31, (180-40):2) : l'appli le calcule. null si ce n'est ni l'un ni l'autre. */
 function calcParse(x){
   const t=String(x==null?"":x).replace(/°/g,"").replace(/\s+/g,"").replace(/[−–—]/g,"-").replace(/[×xX*]/g,"*").replace(/[÷:\/]/g,"/").replace(/,/g,".");
@@ -2919,7 +2941,7 @@ function tryHTML(q,i){
   if(q.k==="ord"){if(T.ok||T.end)return `<div class="try">${fb}${ordList(q.o)}</div>`;const P=T.pick,rest=ordMix(q.o).filter(k=>!P.includes(k));
     return `<div class="try"><p class="try-q"><b>À toi :</b> touche la 1re ligne, puis la suivante… Touche une ligne rangée pour l'enlever.</p>${P.length?`<ol class="ord-pick">${P.map((k,j)=>`<li><button class="btn sm${T.bad["o"+j]?" bad":""}" data-ps="tr" data-tk="ou" data-v="${j}">${fmtText(q.o[k])}</button></li>`).join("")}</ol>`:""}<div class="try-opts col">${rest.map(k=>`<button class="btn" data-ps="tr" data-tk="o" data-v="${k}">${fmtText(q.o[k])}</button>`).join("")}</div>${rest.length?"":`<div class="row"><button class="btn sm primary" data-ps="tr" data-tk="ov">Vérifier</button></div>`}${fb}</div>`;}
   if(q.k==="c")return `<div class="try"><div class="try-opts">${q.o.map((o,k)=>`<button class="btn${(T.ok||T.end)&&k===(T.a!=null?T.a:q.a)?" good":T.bad[k]?" bad":""}" data-ps="tr" data-tk="c" data-v="${k}"${T.ok||T.end?" disabled":""}>${esc(o)}</button>`).join("")}</div>${fb}</div>`;
-  if(q.r&&!T.r)return `<div class="try"><p class="try-q"><b>Quelle règle ?</b> Choisis la raison.</p><div class="try-opts col">${rOpts(q.r,i).map(k=>`<button class="btn${T.bad["r"+k]?" bad":""}" data-ps="tr" data-tk="r" data-v="${k}"${T.bad["r"+k]?" disabled":""}>${esc(RSN[k][0])}</button>`).join("")}</div>${fb}</div>`;
+  if(q.r&&!T.r)return `<div class="try"><p class="try-q"><b>Quelle règle ?</b> Choisis la raison.</p><div class="try-opts col">${(Array.isArray(q.ro)&&q.ro.includes(q.r)&&q.ro.length>1?q.ro:rOptsIn(LS.mod,q.r,i)).map(k=>`<button class="btn${T.bad["r"+k]?" bad":""}" data-ps="tr" data-tk="r" data-v="${k}"${T.bad["r"+k]?" disabled":""}>${esc(RSN[k][0])}</button>`).join("")}</div>${fb}</div>`;
   const F=q.k==="ns"?q.f:[[q.lab||"",q.v]];
   return `<div class="try">${q.r&&q.why?`<p class="try-why">${stepHTML("✓ "+q.why)}</p>`:""}<div class="try-n">${F.map(([l],k)=>`<label class="try-f"><span>${l?fmtText(l)+" =":"Ta réponse :"}</span><input data-trin="${k}" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${esc(T.vals[k]||"")}" aria-label="${esc((l||"Ta réponse").replace(/\^/g,""))}"${T.ok?" disabled":""}${T.bad[k]?' class="bad"':""}><span>°</span></label>`).join("")}${T.ok?"":opKeys()+`<button class="btn sm primary" data-ps="tr" data-tk="n">Vérifier</button>`}</div>${fb}</div>`;
 }
@@ -4019,7 +4041,7 @@ async function prepCloudInit(){
     else if(!localEmpty)prepSave();
   }catch(e){prepDoc=null;}
 }
-window.__angles={calcParse,calcSays,GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
+window.__angles={calcParse,calcSays,RULE_INTRO,ruleSeen,rOptsIn,NOTION_ORDER,GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
 
 /* ======================================================= DÉMARRAGE */
 [nature,lire,adj,compl,suppl,somme,opp,bis,par,tri].forEach(m=>{setup(m);if(m.init)m.init();bindPS(m.id);bindMine(m.id);});

@@ -17,11 +17,11 @@ const r=await p.evaluate(()=>{const A=window.__angles,out=[],cl=s=>String(s||'')
   for(const id of Object.keys(CASES))for(let t=0;t<25;t++){const m=A.ALL[id];m.setState(CASES[id]());const g=m.geom();if(g.msg)continue;const M=A.fxModel(g);n++;
     for(const rel of M.rels){const v=rel.terms.reduce((s,[i,c])=>s+c*M.byId[i].v,0);if(Math.abs(v-rel.K)>0.01)out.push(`${id} relation ${rel.t} fausse : ${rel.terms.map(([i,c])=>c+'×'+M.byId[i].name+'('+M.byId[i].v+')').join(' ')} ≠ ${rel.K}`);}
     for(const a of M.angles)if(!(a.v>0&&a.v<180))out.push(`${id} angle ${a.name} = ${a.v}`);
-    for(let k=0;k<6;k++){const x=A.fxRandom(M);if(!x)break;const st=A.fxLesson(m,M,x.giv,x.find);if(!st){out.push(`${id} exercice au hasard sans solution`);continue;}ex++;
+    for(let k=0;k<6;k++){const x=A.fxRandom(M);if(!x)break;const st0=A.fxLesson(m,M,x.giv,x.find),st=st0&&st0.filter(s=>!s.rule);if(!st){out.push(`${id} exercice au hasard sans solution`);continue;}ex++;
       st.forEach((s,i)=>{for(const z of [s.text,s.answer]){if(!z)continue;if(/undefined|NaN|null|\[object/.test(z))out.push(`${id} étape ${i+1} texte cassé : ${z}`);
         const S=A.sentLines(z),mx=Math.max(...S.map(W));if(W(z)>32||S.length>4||mx>20)out.push(`${id} étape ${i+1} trop longue (${W(z)} mots, ${S.length} phrases) : ${cl(z)}`);}});
       /* chaque calcul de la réponse tombe juste : « … = 125°. » final = valeur de l'angle */
-      st.slice(1,-1).filter(s=>!(s.q&&(s.q.k==='ord'||s.q.k==='c'))).forEach((s,i)=>{const q=s.state.fx.q,a=M.byId[q];if(!a){out.push(`${id} étape ${i+2} sans angle cherché`);return;}
+      st.slice(1,-1).filter(s=>!(s.q&&(s.q.k==='ord'||s.q.k==='c'))&&!s.rule).forEach((s,i)=>{const q=s.state.fx.q,a=M.byId[q];if(!a){out.push(`${id} étape ${i+2} sans angle cherché`);return;}
         const last=(s.answer.match(/= (\d+(?:,\d+)?)°\.$/)||[])[1];if(last==null||Math.abs(parseFloat(last.replace(',','.'))-a.v)>0.01)out.push(`${id} étape ${i+2} : réponse ${last} ≠ ${a.name} = ${a.v} (${s.answer})`);});
       const done=new Set([...x.giv,...st[st.length-1].state.fx.known]);x.find.forEach(f=>{if(!done.has(f))out.push(`${id} : ${M.byId[f].name} jamais trouvé`);});
     }}

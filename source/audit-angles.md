@@ -172,7 +172,12 @@ Légende :
 | 6 | « Lire un angle » : nouvelles mesures | Variété |
 | Ensuite | Même audit sur l'appli fractions | Tu l'as demandé dans l'ordre |
 
-## 4. Tes réponses (décisions)
+## 4. Avancement
+- **Lot 1 fait** (publié) : calcul tapé, toucher un point, rond du rapporteur, mesures sans chevauchement, question « adjacents » qui suit la figure + Oui/Non mélangés. Test : `tests/lot1.js`.
+- **Lot 2 fait** (publié) : étape « Règle nouvelle » avant une règle pas encore vue, raisons proposées déjà vues (2 choix au début du sommaire), étapes « Quelle relation ? » retirées de Lire, « bissectrice » retirée de Somme. Test : `tests/lot2.js`.
+  - Ordre du sommaire gardé (Nature avant Lire) : Nature explique déjà sommet, côtés et nom AOB à sa 1re étape ; Lire travaille les figures chargées.
+
+## 5. Tes réponses (décisions)
 - **Appareil** : tous (PC, tablette, téléphone), selon ce qu'on a sous la main → mise en page qui s'adapte. Écran étroit (téléphone, tablette en portrait) : la figure reste visible pendant le pas à pas.
 - **Règles dans l'exercice sur la figure** : toutes, mais une règle nouvelle s'explique en une étape quand elle arrive (« mini-leçon »), avec « tu la verras en détail dans l'atelier X ». Réorganiser les étapes des pas à pas si nécessaire.
 - **Changer les mesures dans « Lire un angle »** : le plus efficace au quotidien → bouton « Nouvelles mesures » (un toucher, mesures rondes, toujours lisibles). Faire glisser des points demande de la précision au doigt et donne des mesures « tordues » : pas retenu.
