@@ -170,12 +170,18 @@ Légende :
 | 4 | Rédaction On sait que / Or / Donc + mode « Rédiger » sur n'importe quelle figure + Préparer le contrôle avec figure | Ce que tu as aimé, en mieux |
 | 5 | Allègement : carte d'étape, barres d'outils, figure collée sur téléphone | Un écran = une action |
 | 6 | « Lire un angle » : nouvelles mesures | Variété |
+| 7 | Rédaction : séparer **ce qu'on écrit sur la copie** et **ce qui aide à comprendre** (ex. « le petit carré code un angle droit » : utile, mais pas à écrire au contrôle). Demande de l'utilisateur, 6 déc. | L'élève sait exactement quoi recopier |
 | Ensuite | Même audit sur l'appli fractions | Tu l'as demandé dans l'ordre |
 
 ## 4. Avancement
 - **Lot 1 fait** (publié) : calcul tapé, toucher un point, rond du rapporteur, mesures sans chevauchement, question « adjacents » qui suit la figure + Oui/Non mélangés. Test : `tests/lot1.js`.
 - **Lot 2 fait** (publié) : étape « Règle nouvelle » avant une règle pas encore vue, raisons proposées déjà vues (2 choix au début du sommaire), étapes « Quelle relation ? » retirées de Lire, « bissectrice » retirée de Somme. Test : `tests/lot2.js`.
   - Ordre du sommaire gardé (Nature avant Lire) : Nature explique déjà sommet, côtés et nom AOB à sa 1re étape ; Lire travaille les figures chargées.
+- **Lot 6 fait** (publié) : « Lire un angle » → bouton **« Nouvelles mesures »**. Test : `tests/lot6.js`.
+  - Les 5 figures (2 droites, 3 droites, angle plat partagé, parallèles, étoile) prennent d'autres ouvertures d'un toucher. Mêmes lettres, même exercice : « Je nomme », « Trouve le nom », « Quelle relation ? » et l'exercice sur la figure suivent.
+  - Mesures rondes (de 5° en 5° ; étoile : sommets de 10° en 10° sur un cercle, donc des angles de 5° en 5°). Jamais d'angle de moins de 20°, jamais de « presque droit » (80° à 100°) sans le petit carré : on ne confond pas « ça a l'air droit » et « c'est droit ». Avec 3 droites, une fois sur deux, un vrai angle droit codé.
+  - Entre 90 et 220 figures différentes par type. Les pas à pas prêts gardent la figure du livre ; un pas à pas de l'adulte garde la figure tirée.
+  - En vérifiant en masse (800 figures), trouvé et corrigé un défaut des mesures de l'exercice sur la figure : environ 4 % des parallèles tirées posaient une mesure sur une lettre (« 110° » sur A). Cause : la hauteur d'un texte comptée trop petite de 2 unités, et un dernier recours qui ne vérifiait pas la place. Les autres notions n'étaient pas touchées (vérifié avant et après).
 - **Lot 5 fait** (publié) : écrans allégés, figure visible sur téléphone. Test : `tests/lot5.js` (iPhone XR, les 10 notions).
   - Téléphone (2.1) : pendant le pas à pas, la figure **reste collée sous les onglets**, en plus petit (un tiers de l'écran). L'élève lit la question en voyant le dessin. Téléphone couché (écran bas) : la figure reprend sa place normale.
   - Une seule entrée (2.2) : le bouton « ▶ Démarrer le pas à pas » en haut de la notion, avec le choix du parcours juste à côté quand il y en a plusieurs (Nature, Bissectrice, Parallèles, Triangle). La carte du bas ne garde que « Bravo », « Reprendre » et « + Créer mon parcours » (adulte). En vue élève, elle disparaît quand elle est vide.

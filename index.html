@@ -692,6 +692,7 @@ html.big body{line-height:1.6}
             <button class="btn" data-act="explore" aria-pressed="true">Je nomme</button>
             <button class="btn" data-act="quiz" aria-pressed="false">Trouve le nom</button>
             <button class="btn" data-act="pair" aria-pressed="false">Quelle relation ?</button>
+            <button class="btn" data-act="newm">Nouvelles mesures</button>
             <button class="btn ghost" data-act="clear">Effacer</button>
           </div>
           <div class="tools" id="tf-lire" aria-label="Choisir une figure">
@@ -2096,14 +2097,43 @@ const cm=px=>(Math.round(px/4)/10).toFixed(1).replace(".",",");
 
 /* ======================================================= LIRE UN ANGLE */
 const toSvgPt=(svg,e)=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y};};
+/* Les 5 figures de « Lire un angle ». v = leurs directions : rien = la figure du livre (pas à pas prêts) ;
+   « Nouvelles mesures » tire des directions de 5° en 5° (étoile : sommets de 10° en 10°, donc des angles de 5° en 5°),
+   jamais d'angle trop petit à lire, jamais un « presque droit » sans codage. */
+const fitR=(o,a,r)=>{let k=r;for(let i=0;i<40;i++){const p=pol(o,k,a);if(p.x>=24&&p.x<=376&&p.y>=24&&p.y<=276)return p;k-=4;}return pol(o,k,a);};
+const m180=d=>{const x=((d%180)+180)%180;return Math.min(x,180-x);};
+const mul=(v,k)=>Array.isArray(v)&&v.every(x=>Number.isFinite(x)&&Math.abs(x/k-Math.round(x/k))<1e-9);
+const LIRE_V={
+  deux:{n:2,ok:v=>mul(v,5)&&m180(v[1]-v[0])>=35&&Math.abs(m180(v[1]-v[0])-90)>=10,
+    rnd:()=>{const a=180+5*rint(-6,6);return[a,a+5*rint(7,29)];}},
+  trois:{n:3,ok:v=>mul(v,5)&&m180(v[0]-v[1])>=30&&m180(v[0]-v[2])>=30&&m180(v[1]-v[2])>=30&&m180(v[0]-v[1])!==90&&m180(v[0]-v[2])!==90&&(m180(v[1]-v[2])===90||Math.abs(m180(v[1]-v[2])-90)>=10),
+    rnd:()=>{const a=180+5*rint(-3,3),c=5*rint(6,30);return[a,Math.random()<.5?c+90:c+90+5*rint(3,6)*(Math.random()<.5?-1:1),c];}},
+  plat:{n:3,ok:v=>{if(!mul(v,5))return false;const [b,c,d]=v;return b<=158&&b-c>=22&&c-d>=22&&d>=22;},
+    rnd:()=>[5*rint(4,32),5*rint(4,32),5*rint(4,32)].sort((x,y)=>y-x)},
+  paral:{n:2,ok:v=>{if(!mul(v,5))return false;const [bt,sc]=v,g=sc-bt;return Math.abs(bt)<=15&&sc>=40&&sc<=140&&g>=45&&g<=135&&Math.abs(g-90)>=15;},
+    rnd:()=>{const bt=5*rint(-3,3);return[bt,bt+5*rint(9,27)];}},
+  etoile:{n:5,ok:v=>{if(!mul(v,10))return false;for(let k=0;k<5;k++){const g=k<4?v[k]-v[k+1]:v[4]+360-v[0];if(g<50||g>90)return false;}return true;},
+    rnd:()=>{const g=[];let t=0;for(let k=0;k<4;k++){const x=10*rint(5,9);g.push(x);t+=x;}g.push(360-t);let th=90+10*rint(-2,2);const v=[th];for(let k=0;k<4;k++){th-=g[k];v.push(th);}return v;}}
+};
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+/* une figure tirée au hasard est gardée seulement si elle se lit bien : à chaque sommet, pas d'angle de moins de 20°,
+   pas de « presque droit » (80° à 100°) sauf l'angle droit codé, des mesures de 5° en 5°, tous les points dans le cadre */
+function lireGood(F){
+  if(!Object.values(F.pts).every(p=>p.x>=20&&p.x<=380&&p.y>=20&&p.y<=280))return false;
+  for(const Y of Object.keys(F.pts)){const R=raysAt(F,Y),coded=F.right.some(r=>r[1]===Y);
+    for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const sp=spanOf(R[i].d,R[j].d).span;if(sp<0.5||sp>179.5)continue;
+      if(sp<20||Math.abs(sp/5-Math.round(sp/5))>0.02)return false;
+      if(Math.abs(sp-90)<10&&!(coded&&Math.abs(sp-90)<0.02))return false;}}
+  return true;}
+function lireV(f,cur){const L=LIRE_V[f];for(let i=0;i<800;i++){const v=L.rnd();if(v.length===L.n&&L.ok(v)&&JSON.stringify(v)!==JSON.stringify(cur)&&lireGood(LIRE_FIGS[f](v)))return v;}return null;}
 const LIRE_FIGS={
-  deux:()=>{const K={x:200,y:150};return{pts:{K,E:pol(K,150,160),F:pol(K,150,-20),G:pol(K,128,235),H:pol(K,128,55)},lines:[{p:["E","K","F"],k:"line"},{p:["G","K","H"],k:"line"}],right:[]};},
-  trois:()=>{const O={x:200,y:150};return{pts:{O,A:pol(O,150,180),B:pol(O,150,0),C:pol(O,140,150),D:pol(O,140,330),E:pol(O,132,60),F:pol(O,132,240)},lines:[{p:["A","O","B"],k:"line"},{p:["C","O","D"],k:"line"},{p:["E","O","F"],k:"line"}],right:[["D","O","F"]]};},
-  plat:()=>{const O={x:200,y:228};return{pts:{O,A:pol(O,165,180),B:pol(O,150,128),C:pol(O,150,74),D:pol(O,150,28),E:pol(O,165,0)},lines:[{p:["A","O","E"],k:"line"},{p:["O","B"],k:"ray"},{p:["O","C"],k:"ray"},{p:["O","D"],k:"ray"}],right:[]};},
-  paral:()=>{const B={x:212,y:108},Q={x:200,y:206},bt=8,sc=66,A=inter(B,sc,Q,bt);return{pts:{B,A,E:pol(B,150,bt+180),C:pol(B,140,bt),F:pol(A,140,bt+180),D:pol(A,150,bt),G:pol(B,62,sc),H:pol(A,62,sc+180)},lines:[{p:["E","B","C"],k:"line"},{p:["F","A","D"],k:"line"},{p:["G","B","A","H"],k:"line"}],right:[]};},
-  etoile:()=>{
+  deux:(v=[160,235])=>{const K={x:200,y:150},[a,b]=v;return{pts:{K,E:fitR(K,a,150),F:fitR(K,a+180,150),G:fitR(K,b,128),H:fitR(K,b+180,128)},lines:[{p:["E","K","F"],k:"line"},{p:["G","K","H"],k:"line"}],right:[]};},
+  trois:(v=[180,150,60])=>{const O={x:200,y:150},[a,b,c]=v;return{pts:{O,A:fitR(O,a,150),B:fitR(O,a+180,150),C:fitR(O,b,140),D:fitR(O,b+180,140),E:fitR(O,c,132),F:fitR(O,c+180,132)},lines:[{p:["A","O","B"],k:"line"},{p:["C","O","D"],k:"line"},{p:["E","O","F"],k:"line"}],right:m180(b-c)===90?[["D","O","F"]]:[]};},
+  plat:(v=[128,74,28])=>{const O={x:200,y:228},[b,c,d]=v;return{pts:{O,A:pol(O,165,180),B:pol(O,150,b),C:pol(O,150,c),D:pol(O,150,d),E:pol(O,165,0)},lines:[{p:["A","O","E"],k:"line"},{p:["O","B"],k:"ray"},{p:["O","C"],k:"ray"},{p:["O","D"],k:"ray"}],right:[]};},
+  paral:(v=[8,66])=>{const [bt,sc]=v,B={x:212,y:108},Q={x:200,y:206},A=inter(B,sc,Q,bt);return{pts:{B,A,E:fitR(B,bt+180,150),C:fitR(B,bt,140),F:fitR(A,bt+180,140),D:fitR(A,bt,150),G:fitR(B,sc,62),H:fitR(A,sc+180,62)},lines:[{p:["E","B","C"],k:"line"},{p:["F","A","D"],k:"line"},{p:["G","B","A","H"],k:"line"}],right:[]};},
+  etoile:(v=[90,18,-54,-126,-198])=>{
     const c={x:200,y:160},R=138,N="ABCDE",IN="FGHIJ",pts={};
-    for(let k=0;k<5;k++)pts[N[k]]=pol(c,R,90-72*k);
+    for(let k=0;k<5;k++)pts[N[k]]=pol(c,R,v[k]);
     const L=[0,1,2,3,4].map(k=>[N[k],N[(k+2)%5]]),lines=L.map(l=>({p:l.slice(),k:"seg"}));
     for(let k=0;k<5;k++){const a=L[k],b=L[(k+1)%5];pts[IN[k]]=inter(pts[a[0]],dirOf(pts[a[0]],pts[a[1]]),pts[b[0]],dirOf(pts[b[0]],pts[b[1]]));lines[k].p.push(IN[k]);lines[(k+1)%5].p.push(IN[k]);}
     return{pts,lines,right:[]};
@@ -2147,7 +2177,7 @@ const lire={id:"lire",fig:"deux",mode:"explore",sel:[],target:null,pair:null,pic
 (m=>{
   const PROPS=[["adj","Adjacents"],["opp","Opposés par le sommet"],["sup","Supplémentaires"],["com","Complémentaires"]];
   const NAT=a=>a<0.5?"nul":a<89.5?"aigu":a<90.5?"droit":a<179.5?"obtus":"plat";
-  const loadFig=f=>{m.fig=LIRE_FIGS[f]?f:"deux";m.F=LIRE_FIGS[m.fig]();m.LP={};for(const k of Object.keys(m.F.pts))m.LP[k]=labelPos(m.F,k);};
+  const loadFig=(f,v)=>{m.fig=LIRE_FIGS[f]?f:"deux";m.v=Array.isArray(v)&&v.length===LIRE_V[m.fig].n&&LIRE_V[m.fig].ok(v)&&lireGood(LIRE_FIGS[m.fig](v))?v.slice():null;m.F=LIRE_FIGS[m.fig](m.v||undefined);m.LP={};for(const k of Object.keys(m.F.pts))m.LP[k]=labelPos(m.F,k);};
   const vertices=min=>Object.keys(m.F.pts).filter(Y=>raysAt(m.F,Y).length>=min);
   const anglesAt=(Y,lo,hi)=>{const R=raysAt(m.F,Y),out=[];for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=spanOf(R[i].d,R[j].d);if(a.span>=lo&&a.span<=hi)out.push({Y,r1:R[i],r2:R[j],...a,name:[R[i].rep,Y,R[j].rep]});}return out;};
   const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -2170,9 +2200,9 @@ const lire={id:"lire",fig:"deux",mode:"explore",sel:[],target:null,pair:null,pic
     const rel=cand.filter(c=>c.rel),pool=rel.length&&Math.random()<.75?rel:cand;
     m.pair=pick(pool).p;m.picks={};m.pres=null;
   };
-  m.getState=()=>({fig:m.fig,mode:m.mode,sel:m.sel.slice(),target:m.target,pair:m.pair});
+  m.getState=()=>({fig:m.fig,...(m.v?{v:m.v.slice()}:{}),mode:m.mode,sel:m.sel.slice(),target:m.target,pair:m.pair});
   m.setState=s=>{
-    loadFig(s.fig);m.mode=["explore","quiz","pair"].includes(s.mode)?s.mode:"explore";
+    loadFig(s.fig,s.v);m.mode=["explore","quiz","pair"].includes(s.mode)?s.mode:"explore";
     const ok=n=>typeof n==="string"&&m.F.pts[n];
     m.sel=Array.isArray(s.sel)?s.sel.filter(ok).slice(0,3):[];
     m.qres=null;m.pres=null;m.picks={};
@@ -2251,6 +2281,8 @@ const lire={id:"lire",fig:"deux",mode:"explore",sel:[],target:null,pair:null,pic
   };
   m.act=a=>{
     if(a==="clear"){m.sel=[];m.qres=null;}
+    /* « Nouvelles mesures » : la même figure, d'autres ouvertures (mêmes lettres, même exercice) */
+    if(a==="newm"){const v=lireV(m.fig,m.v);if(v){loadFig(m.fig,v);m.sel=[];m.qres=null;m.showAns=false;m.pres=null;m.picks={};m.revealed=false;m.peek=new Set();if(m.mode==="quiz")newTarget();if(m.mode==="pair")newPair();}}
     if(["explore","quiz","pair"].includes(a)){m.mode=a;m.sel=[];m.qres=null;m.showAns=false;if(a==="quiz")newTarget();if(a==="pair")newPair();}
     m.render();
   };
@@ -2584,7 +2616,7 @@ function fxPaint(m,M){
 /* Les mesures de l'exercice : chacune cherche une place libre (pas sur une autre mesure, ni sur un point ou sa lettre), de préférence dans son angle */
 function fxLabels(svg,M,labs,m){
   const vb=svg.viewBox.baseVal,W=vb&&vb.width||400,H=vb&&vb.height||300,obst=[];
-  svg.querySelectorAll("text").forEach(t=>{if(t.classList.contains("lbl"))return;const x=+t.getAttribute("x"),y=+t.getAttribute("y");if(Number.isFinite(x)&&Number.isFinite(y))obst.push({x,y,w:16,h:18});});
+  svg.querySelectorAll("text").forEach(t=>{if(t.classList.contains("lbl"))return;const x=+t.getAttribute("x"),y=+t.getAttribute("y");if(Number.isFinite(x)&&Number.isFinite(y))obst.push({x,y,w:18,h:23});});
   for(const P of Object.values(M.g.pts))obst.push({x:P.x,y:P.y,w:10,h:10});
   /* les traits de la figure aussi : une mesure ne se pose pas dessus */
   svg.querySelectorAll("line").forEach(l=>{if(/\btk|grid/.test(l.getAttribute("class")||""))return;const x1=+l.getAttribute("x1"),y1=+l.getAttribute("y1"),x2=+l.getAttribute("x2"),y2=+l.getAttribute("y2");if(![x1,y1,x2,y2].every(Number.isFinite))return;
@@ -2596,13 +2628,17 @@ function fxLabels(svg,M,labs,m){
     let best=null,sm=false,w,h;
     /* dans l'angle, à l'écart des traits ; puis plus petit ; puis sur un trait (le contour blanc le laisse lisible) ; puis juste à côté de l'angle */
     for(const [scale,strict,lines,rs] of [[1,true,true,[0,-8,10,-14,20]],[.8,true,true,[0,-8,-14,10,-20]],[1,true,false,[0,-8,10,-14,20]],[.8,true,false,[0,-8,-14,-20,10,20]],[.8,false,false,[0,10,-10,20,30]]]){
-      w=Math.max(L.hide?28:0,(L.val.length*9+4)*scale);h=L.hide?28:18*scale;
+      w=Math.max(L.hide?28:0,(L.val.length*9+4)*scale);h=L.hide?28:21*scale;
       const offs=a.atom?(strict?[0,.2,-.2,.34,-.34]:[0,.6,-.6,.8,-.8,1,-1,1.3,-1.3]):[0,.15,-.15];
       for(const dr of rs){const r=L.r+dr;if(r<16)continue;for(const f of offs){const d=mid+f*a.span;
         if(strict&&a.atom){const half=Math.atan2(Math.max(w,h)/2,r)/RAD;if(d-half<a.start-3||d+half>a.start+a.span+3)continue;}
         const p=pol(L.P,r,d);if(free({x:p.x,y:p.y,w,h},lines)){best=p;sm=scale<1;break;}}if(best)break;}
       if(best)break;}
-    if(!best){best=pol(L.P,L.r,mid);w=(L.val.length*9+4)*.8;h=15;sm=true;}
+    /* secours : on tourne autour du sommet en s'éloignant, la place libre la plus proche du milieu de l'angle (jamais sur une lettre ni une mesure) */
+    if(!best){w=Math.max(L.hide?28:0,(L.val.length*9+4)*.8);h=L.hide?28:17;sm=true;let bs=1e9;
+      for(let r=Math.max(18,L.r-10);r<=L.r+70&&bs>=1e9;r+=6)for(let k=0;k<72;k++){const d=mid+(k%2?-1:1)*Math.ceil(k/2)*5,p=pol(L.P,r,d);
+        if(free({x:p.x,y:p.y,w,h},false)){const sc=r+Math.abs(sd(d,mid))*0.6;if(sc<bs){bs=sc;best=p;}}}
+      if(!best)best=pol(L.P,L.r,mid);}
     obst.push({x:best.x,y:best.y,w,h});
     const peeked=m.peek&&m.peek.has(L.pk2),cls=L.cls+(sm?" fx-sm":""),ln="";
     out+=`<g class="${L.dimC.trim()}">`+ln+(L.hide?`<circle class="peek-ring" data-pk="${esc(L.pk2)}" cx="${R2(best.x)}" cy="${R2(best.y)}" r="14"/>`:"")+`<text class="lbl ${cls}${L.hide&&peeked?" peeked":""}"${L.hide?` data-pk="${esc(L.pk2)}"`:""} x="${R2(best.x)}" y="${R2(best.y)}">${L.hide&&!peeked?"?":L.val}</text></g>`;
@@ -4203,7 +4239,7 @@ async function prepCloudInit(){
     else if(!localEmpty)prepSave();
   }catch(e){prepDoc=null;}
 }
-window.__angles={fitInput,psIntoView,fxRedPick,fxRedLesson,fxText,tryTap,fxStuck,fxMissing,relR,PSget:()=>PS,HINT,RLOOK,fxOtherReasons,calcParse,calcSays,RULE_INTRO,ruleSeen,rOptsIn,NOTION_ORDER,GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
+window.__angles={lireV,lireGood,LIRE_FIGS,LIRE_V,fitInput,psIntoView,fxRedPick,fxRedLesson,fxText,tryTap,fxStuck,fxMissing,relR,PSget:()=>PS,HINT,RLOOK,fxOtherReasons,calcParse,calcSays,RULE_INTRO,ruleSeen,rOptsIn,NOTION_ORDER,GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
 
 /* ======================================================= DÉMARRAGE */
 [nature,lire,adj,compl,suppl,somme,opp,bis,par,tri].forEach(m=>{setup(m);if(m.init)m.init();bindPS(m.id);bindMine(m.id);});
