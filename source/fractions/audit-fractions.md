@@ -76,6 +76,7 @@ Ajouté après le lot 1 des fractions (mesuré dans `source/atelier-angles.html`
 - **Fin d'entraînement « 0/9 réussies du premier coup »** possible aussi dans les angles (même code) ; les fractions montrent « ⭐ … · 💪 … avec de l'aide ».
 - **Corrections du contrôle blanc** : les fractions disent pourquoi la réponse donnée n'allait pas (`whyOf`).
 - **Messages de 40 mots au plus** (`palier`, `short`) et le test qui les compte.
+- **À vérifier dans les angles** : « Cacher les mesures » + cartes « À retenir » : si une carte reprend la figure de départ avec sa mesure, elle donne la réponse (c'était le cas dans 10 onglets des fractions).
 
 ## 3. L'audit à faire (même méthode que pour les angles)
 - **A. Parcours visuel de chaque notion** (tous les onglets de `MODS` : 12 notions, Préparer, Méthodes et mots, Fiche mémo) : captures à 320 px, 414 px (iPhone XR, l'appareil de l'utilisateur) et 1024 px, **en regardant les images** : pas à pas en entier, « avec ton exemple », outils, Préparer (test de départ, entraînement, contrôle blanc), fiche mémo. Noter ce qui déborde, ce qui se cache, le nombre de boutons, où l'œil va.
@@ -154,6 +155,15 @@ Ordre : d'abord les 🔴 (règle n° 1), puis les écrans, puis le « comme le p
   - Aussi ralenti, par cohérence : « ranger en colonnes » du carré (1,1 s → 1,8 s) et le glissement de « Suivant » dans Des tablettes au tableau (1,3 s → 1,8 s).
   - Test : `tests/anim.js` (rien ne bouge seul pendant 3 s, ② lent puis arrivée, ① retour, 2e aller, demi-tour sans saut, boutons à moins de 40 px du dessin à 414 et 320 px). Il échoue sur l'ancienne version et si on remet le saut au demi-tour.
   - Angles : aucune animation qui part toute seule (vérifié), rien à proposer.
+- **Vérification après l'avant → après** (publiée), dans la peau de l'élève et de l'adulte :
+  - Élève : les leçons pas à pas de Multiplier, Fractions et entiers, Une quantité rejouées à 414 px : à chaque étape, le bouton allumé (① / ②) correspond au dessin ; la leçon peut toujours régler le dessin elle-même en passant d'une étape à l'autre.
+  - Adulte : calcul tapé (« 4 × 2/3 », « 11/4 », « 2/3 de 12 ») et exemple gardé rouvert depuis ② → on revient au départ, rien ne bouge seul.
+  - **Trouvé : « Cacher les résultats » laissait filer la réponse dans 10 onglets sur 11.** « À retenir » reprend l'exemple affiché au départ avec sa réponse : « 1/4 + 2/4 = 3/4 » sous « 1/4 + 2/4 = ? » (Additionner), « 3 × 5 = 15 » sous « 3/4 de 20 = ? » (Une quantité), « 5 × 3/5 = 15/5 = 3 » (Multiplier), « 5/2 = 2,5 » (Entiers, Droite)… Corrigé : « À retenir » se replie tant que l'élève cherche (aussi pendant une question de leçon) et revient avec « Voir la réponse » ou « Montrer les résultats ».
+  - Trouvé aussi : Fractions et entiers, ② Rangés, résultats cachés → le dessin écrivait « = 1, = 1, = 3/4 » alors que la carte demande « Combien de tablettes entières ? ». Une quantité : le titre du dessin disait « 4 par part » alors que la carte cache « 20 : 4 = ? » → « combien par part ? ».
+  - Clavier : après ① / ② au clavier, le curseur restait perdu (la rangée est redessinée) → il revient sur le bouton.
+  - Bulle d'aide (bouton « Aide ») de ces 3 onglets : « ① avant, ② après : rien ne bouge tout seul. Fais regarder ①, demande ce qui va se passer, puis touche ②. »
+  - Test : `tests/cacher.js` (11 onglets : « À retenir » replié puis rouvert ; pas de « = … » ni « … par part » cachés sur le dessin) ; 13 échecs sur l'ancienne version.
+  - Vu, gardé : en mode caché, Droite et zoom montre les graduations (0/2, 2/2…) ; c'est l'outil pour placer le point, pas la réponse.
 - **Vérification approfondie après le lot 1** (publiée) : `tests/regle1.js` élargi, puis tout ce qu'il a trouvé corrigé.
   - Test élargi : + les 29 exemples de « Les calculs du prof » × 40 tirages (1160 questions écrites par l'adulte) ; + 60 dessins au hasard par pas à pas « avec ton exemple » (avant : 2 ou 3 dessins fixes) ; + une erreur « en dessous » (haut trop petit) ; + longueur des messages (45 mots au plus) ; + « le 2e essai ne redit pas mot pour mot le 1er » ; + « c'est pas » interdit.
   - Trouvé et corrigé :
