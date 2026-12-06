@@ -135,9 +135,9 @@ else{if(!/donné/.test(ok.m1))issues.push('toucher l\'angle donné : '+ok.m1);if
 /* 3 bis. « Exercice sur cette figure » pendant un pas à pas, puis reprendre à la même étape ; Nature fabrique son exercice */
 await step('adjacents','b-adj1',2);
 await p.click('#ps-adjacents [data-ps="more"]');await p.click('#ps-adjacents [data-ps="myfig"]');
-const rs=await p.evaluate(()=>{const m=window.__angles.ALL.adjacents;return{pick:!!(m.fx&&m.fx.mode==='pick'),btn:document.querySelector('#ps-adjacents [data-ps="resume"]')?.innerText||''};});
+const rs=await p.evaluate(()=>{const m=window.__angles.ALL.adjacents;return{pick:!!(m.fx&&m.fx.mode==='pick'),btn:document.querySelector('#m-adjacents .cta-row [data-ps="resume"]')?.innerText||''};});
 if(!rs.pick)issues.push('pendant un pas à pas : l\'exercice sur la figure ne s\'ouvre pas');if(!/étape 3/.test(rs.btn))issues.push('bouton reprendre : '+rs.btn);
-await p.click('#ps-adjacents [data-ps="resume"]');
+await p.click('#m-adjacents .cta-row [data-ps="resume"]');
 const back=await p.evaluate(()=>{const A=window.__angles;return A.LS.mod==='adjacents'&&A.LS.pid==='b-adj1'&&A.LS.i===2&&!A.ALL.adjacents.fx;});if(!back)issues.push('reprendre : pas revenu à l\'étape 3');
 await p.goto(url+'#nature');await p.waitForTimeout(150);
 const nat=await p.evaluate(()=>{const m=window.__angles.ALL.nature;m.setState({th:118});m.render();const b=document.querySelector('#ro-nature [data-fxtog]');if(!b)return 'pas de bouton';b.click();const A=window.__angles;return A.LS.mod==='nature'&&/Exercice/.test(document.querySelector('#ps-nature .ps-top').innerText)?'ok':'pas lancé';});

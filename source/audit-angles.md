@@ -182,6 +182,13 @@ Légende :
   - Carte d'étape : Quitter, Lire à voix haute, Voir la réponse, Précédent / **Suivant**. Le reste (Cacher le texte, Remettre la figure, Exercice sur cette figure, Copier pour le modifier) sous « ⋯ Plus ». Texte caché : « Montrer le texte » est dans la consigne même, pas dans le menu (un seul chemin).
   - Barres d'outils : Somme, Parallèles, Triangle replient leurs outils rares sous « Plus… » (Piège, Cacher la somme, Tout voir, Tourner, Construire, Rédiger, Remettre à zéro). Si un outil replié est allumé (par un pas à pas par exemple), « Plus… » s'ouvre tout seul : on voit toujours ce qui est actif.
   - « Cacher les mesures » : un seul interrupteur à l'écran (au-dessus du résultat). Celui de l'en-tête va dans Réglages, les deux restent liés.
+- **Vérification après le lot 5** (publiée) : test étendu à 6 tailles d'écran (petit Android 320 px, iPhone SE, iPhone XR, tablette debout et couchée, téléphone couché).
+  - Bug corrigé : « Texte plus grand » agrandit les onglets, la figure collée mordait dessus (6 px). Elle suit maintenant la hauteur réelle des onglets.
+  - Bug corrigé : « Plus… » refermé se rouvrait au moindre geste sur la figure quand un outil replié était allumé. Il reste fermé ; une pastille bleue dit « un outil est allumé ».
+  - Bug corrigé (ancien, trouvé par le nouveau test) : sur petit téléphone (320 px, et 375 px pour Supplémentaires), le lien « Notion suivante → » dépassait de l'écran. Il se coupe proprement maintenant.
+  - Téléphone, clavier ouvert : la figure rapetisse et la case tapée est ramenée entre la figure et le clavier (un zoom avec 2 doigts n'est pas pris pour le clavier).
+  - Le navigateur fait défiler en tenant compte de la figure collée (après « Suivant », touche Tab, case qui prend le clavier) : rien ne se cache dessous.
+  - En plus (règle n° 1, jamais perdu) : un onglet touché par erreur en plein pas à pas ne fait plus tout perdre. Au retour : « ▶ Reprendre à l'étape N » (ou « Depuis le début »). Après « Exercice sur cette figure », le même bouton, et la carte « Bravo » propose de reprendre le pas à pas laissé.
 - **Vérification après les lots 3 et 4** (publiée) : relecture du code et audit automatique de la règle n° 1 (`tests/regle1.js`).
   - Bug corrigé : « Je ne l'ai pas encore appris » comptait comme une erreur (notion en rouge « À revoir » dans le bilan, « 13/15 réussies »). Maintenant : rien d'enregistré, « 13/13 réussies · 2 pas encore appris », et l'entraînement propose « Voir la leçon d'abord » pour ces notions.
   - « Prochaine étape : l'entraînement va reprendre… » nomme maintenant les notions que l'entraînement choisit vraiment.

@@ -157,7 +157,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pager a{flex:1 1 140px;text-decoration:none;color:var(--accent);font-weight:600;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);min-height:44px;display:flex;align-items:center}
 .pager a.next{justify-content:flex-end;text-align:right}
 .pager a.home{flex:0 1 auto;color:var(--ink-2)}
-@media (max-width:560px){.pager{display:grid;grid-template-columns:1fr auto 1fr}.pager a{font-size:.9rem;padding:8px 10px}}
+@media (max-width:560px){.pager{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.pager a{font-size:.9rem;padding:8px 10px;overflow-wrap:break-word;hyphens:auto;min-width:0}}
+@media (max-width:400px){.pager{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pager a.home{grid-column:1/-1;order:3;justify-content:center}}
 .in-lesson .ro .steps,.in-lesson .ro .stepnav{display:none}
 .pager a:hover{border-color:var(--accent)}
 .pager a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -187,8 +188,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   /* pendant le pas à pas : la figure reste collée sous les onglets, plus petite, quand on lit l'étape */
   .in-lesson .stage{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--tabs-h,56px));z-index:15;box-shadow:0 8px 14px -10px rgba(0,0,0,.35)}
   .in-lesson .stage svg{max-height:34vh}
+  .kb .in-lesson .stage svg{max-height:18vh}
+  /* le navigateur (Tab, case qui prend le clavier, lien) fait défiler en tenant compte de la figure collée */
+  html.in-ps{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--tabs-h,56px) + 36vh)}
+  html.in-ps.kb{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--tabs-h,56px) + 20vh)}
+  /* clavier ouvert : de la place sous la page pour remonter la case au-dessus du clavier */
+  html.kb body{padding-bottom:50vh}
 }
-@media (max-width:860px) and (max-height:520px){.in-lesson .stage{position:static}.in-lesson .stage svg{max-height:60vh}}
+@media (max-width:860px) and (max-height:520px){.in-lesson .stage{position:static}.in-lesson .stage svg{max-height:60vh}html.in-ps,html.in-ps.kb{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--tabs-h,56px))}}
 
 @media (min-width:861px){
   .side .ps.running{order:0}
@@ -201,8 +208,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .cta-row .sel{flex:0 1 auto;width:auto;min-width:0}
 /* « Plus… » : les outils moins utilisés, repliés (barre d'outils et carte d'étape) */
 .more-btn[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.more-btn.has-on::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-left:7px;vertical-align:middle}
 .more-in{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;padding:8px;border:1.5px dashed var(--line);border-radius:12px;align-items:center}
-.more-in[hidden]{display:none}
 .ps-top>[data-ps="stop"]{margin-left:auto}
 .ps.quiet{padding:10px 14px}
 body.eleve .ps.quiet{display:none}
@@ -3137,6 +3144,9 @@ function renderCTA(id){
   const sec=document.getElementById("m-"+id),cta=sec&&sec.querySelector(".cta-row");if(!cta)return;
   const B=BUILTIN[id]||[],mine=modStore(id).parcours,team=(teamMod(id)||{}).parcours||[],all=[...B,...team,...mine];
   cta.hidden=LS.mod===id||!all.length;if(cta.hidden)return;
+  /* un pas à pas laissé en route (autre onglet touché, « Exercice sur cette figure ») : le reprendre est LE bouton */
+  const R0=LS.resume&&LS.resume.id===id&&findP(id,LS.resume.pid);
+  if(R0){cta.innerHTML=`<button class="btn primary" data-ps="resume">▶ Reprendre à l'étape ${LS.resume.i+1}</button><button class="btn" data-ps="restart">Depuis le début</button><span class="small">${esc(R0.name)}</span>`;return;}
   let cur=sel[id];if(!findP(id,cur))cur=all[0].id;
   const opt=p=>`<option value="${esc(p.id)}"${p.id===cur?" selected":""}>${esc(p.name)} (${p.steps.length} étapes)${DONE[p.id]?" ✓ fait":""}</option>`,one=all.length===1;
   cta.innerHTML=`<button class="btn primary" data-ps="start">▶ Démarrer le pas à pas</button>`+(one?`<span class="small">${esc(all[0].name)} · ${all[0].steps.length} étapes${DONE[all[0].id]?" · ✓ fait":""}</span>`:"")
@@ -3144,6 +3154,7 @@ function renderCTA(id){
 }
 function renderPS(id){
   const sec=document.getElementById("m-"+id);if(sec)sec.classList.toggle("in-lesson",LS.mod===id&&!LS.edit);
+  document.documentElement.classList.toggle("in-ps",!!LS.mod&&!LS.edit);
   renderCTA(id);
   const el=document.getElementById("ps-"+id);if(!el)return;
   if(LS.mod!==id){
@@ -3153,11 +3164,11 @@ function renderPS(id){
     const sv=lastDone&&lastDone.st?Object.values(lastDone.st):[],s1=sv.filter(x=>x===1).length,s0=sv.length-s1;
     /* ce que l'élève a réussi : du premier coup, ou avec un coup de pouce (jamais « raté ») */
     const tally=sv.length?`<p class="tally">⭐ Du premier coup : <b>${s1}</b>${s0?` · Avec un coup de pouce : <b>${s0}</b>`:""}</p><p class="small">${s0?"Un coup de pouce, c'est comme ça qu'on apprend. Recommence plus tard : tu verras la différence.":"Tout du premier coup : bravo !"}</p>`:"";
-    const fin=lastDone&&lastDone.id===id?`<div class="fin"><b>${fxEnd?"Bravo, exercice terminé ✓":"Bravo, parcours terminé ✓"}</b>${tally}<div class="row">${fxEnd?'<button class="btn sm primary" data-ps="fxmore">Un autre exercice</button>':""}<button class="btn sm" data-ps="again">Recommencer</button>${nx?`<a class="btn sm primary" href="#${nx}">Notion suivante : ${TABN[nx]} →</a>`:""}</div></div>`:"";
-    const rs=LS.resume&&LS.resume.id===id&&findP(id,LS.resume.pid)?`<div class="row"><button class="btn primary" data-ps="resume">← Reprendre « ${esc(findP(id,LS.resume.pid).name)} », étape ${LS.resume.i+1}</button></div>`:"";
-    /* une seule entrée vers le pas à pas : le bouton en haut de la notion (renderCTA). Ici : la fin, « Reprendre », l'outil de l'adulte. */
-    el.classList.toggle("quiet",!fin&&!rs);
-    el.innerHTML=fin+rs+`<div class="row teacher"><button class="btn ghost" data-ps="new">+ Créer mon parcours</button><span class="small">À partir de la figure telle qu'elle est.</span></div>`;
+    const R0=LS.resume&&LS.resume.id===id&&findP(id,LS.resume.pid);
+    const fin=lastDone&&lastDone.id===id?`<div class="fin"><b>${fxEnd?"Bravo, exercice terminé ✓":"Bravo, parcours terminé ✓"}</b>${tally}<div class="row">${fxEnd?'<button class="btn sm primary" data-ps="fxmore">Un autre exercice</button>':""}<button class="btn sm" data-ps="again">Recommencer</button>${R0?`<button class="btn sm primary" data-ps="resume">← Reprendre « ${esc(R0.name)} », étape ${LS.resume.i+1}</button>`:nx?`<a class="btn sm primary" href="#${nx}">Notion suivante : ${TABN[nx]} →</a>`:""}</div></div>`:"";
+    /* une seule entrée vers le pas à pas : le bouton en haut de la notion (renderCTA, « Reprendre » compris). Ici : la fin, l'outil de l'adulte. */
+    el.classList.toggle("quiet",!fin);
+    el.innerHTML=fin+`<div class="row teacher"><button class="btn ghost" data-ps="new">+ Créer mon parcours</button><span class="small">À partir de la figure telle qu'elle est.</span></div>`;
     return;
   }
   el.classList.add("running");el.classList.remove("quiet");
@@ -3189,17 +3200,21 @@ function renderPS(id){
     ${LS.ans&&st.answer&&!psHide?(()=>{const Lv=liveQ(id,st.q);return Lv&&Lv.changed?`<p class="answer">${stepHTML("Sur ta figure : "+Lv.why)}</p><p class="small">Sur la figure de départ : ${stepHTML(st.answer)}</p>`:`<p class="answer">${stepHTML(st.answer)}</p>`;})():""}
     <div class="row"><button class="btn" data-ps="prev"${i===0?" disabled":""}>Précédent</button>${i>=n-1?'<button class="btn primary" data-ps="finish">Terminer</button>':'<button class="btn primary" data-ps="next">Suivant</button>'}</div>
     ${i>=n-1&&ALL[id].geom&&TMPP[id]&&TMPP[id].id===p.id?`<div class="row"><button class="btn" data-ps="fxmore">Un autre exercice sur cette figure</button></div>`:""}
-    <div class="row"><button class="btn sm ghost more-btn" data-ps="more" aria-expanded="${psMore}">⋯ Plus</button></div>
-    <div class="more-in"${psMore?"":" hidden"}>${psHide?"":'<button class="btn sm" data-ps="hidetxt" aria-pressed="false">Cacher le texte</button>'}<button class="btn sm" data-ps="restore">Remettre la figure</button>${myfig?'<button class="btn sm" data-ps="myfig">Exercice sur cette figure</button><span class="small">On reprend ici après.</span>':""}<span class="teacher">${own?'<button class="btn sm ghost" data-ps="edit">Modifier ce parcours</button>':'<button class="btn sm ghost" data-ps="copy">Copier pour le modifier</button>'}</span></div>`;
+    <div class="row"><button class="btn sm ghost more-btn" data-ps="more" aria-expanded="${psMore}" aria-controls="psmore-${id}">⋯ Plus</button></div>
+    <div class="more-in" id="psmore-${id}"${psMore?"":" hidden"}>${psHide?"":'<button class="btn sm" data-ps="hidetxt" aria-pressed="false">Cacher le texte</button>'}<button class="btn sm" data-ps="restore">Remettre la figure</button>${myfig?'<button class="btn sm" data-ps="myfig">Exercice sur cette figure</button><span class="small">On reprend ici après.</span>':""}<span class="teacher">${own?'<button class="btn sm ghost" data-ps="edit">Modifier ce parcours</button>':'<button class="btn sm ghost" data-ps="copy">Copier pour le modifier</button>'}</span></div>`;
 }
+/* téléphone : après « Suivant », le haut de la nouvelle étape n'est jamais caché sous la figure collée */
+function psIntoView(id){const el=document.getElementById("ps-"+id),st=document.querySelector("#m-"+id+" .stage");if(!el||!st||getComputedStyle(st).position!=="sticky")return;
+  const top=el.getBoundingClientRect().top,sb=st.getBoundingClientRect().bottom;if(top<sb+4)window.scrollBy(0,top-sb-8);}
 function focusText(id){setTimeout(()=>{const t=document.querySelector(`#ps-${id} textarea[data-f="text"]`);if(t)t.focus();},30);}
 function psClick(id,b){
   const m=ALL[id],ms=modStore(id);
-  if(b.dataset.go!=null&&LS.mod===id){LS.i=Number(b.dataset.go);applyStep();return;}
+  if(b.dataset.go!=null&&LS.mod===id){LS.i=Number(b.dataset.go);applyStep();psIntoView(id);return;}
   const a=b.dataset.ps;if(!a)return;
   if(a==="fxmore"){fxAgain(id);return;}
   if(a==="again"&&lastDone){const pid=lastDone.pid;lastDone=null;startLesson(id,pid,false);return;}
   if(a==="resume"&&LS.resume&&LS.mod!==id){const R0=LS.resume;LS.resume=null;lastDone=null;m.fx=null;startLesson(id,R0.pid,false);LS.i=R0.i;applyStep();goFigure(id);return;}
+  if(a==="restart"&&LS.resume&&LS.resume.id===id&&LS.mod!==id){const pid=LS.resume.pid;LS.resume=null;lastDone=null;m.fx=null;startLesson(id,pid,false);goFigure(id);return;}
   if(a==="start"){lastDone=null;LS.resume=null;const s=document.querySelector(`#m-${id} .cta-row [data-psel]`);const pid=s?s.value:"";if(pid){startLesson(id,pid,false);goFigure(id);}return;}
   if(a==="new"){if(LS.mod)stopLesson();const np={id:uid(),name:"Mon parcours "+(ms.parcours.length+1),steps:[{state:m.getState(),text:"",answer:"",hide:false}]};ms.parcours.push(np);save(id);startLesson(id,np.id,true);focusText(id);return;}
   if(LS.mod!==id)return;
@@ -3208,8 +3223,8 @@ function psClick(id,b){
   switch(a){
     case "stop":stopLesson();break;
     case "finish":if(!TMPP[id]||TMPP[id].id!==p.id)markDone(p.id);lastDone={id,pid:p.id,st:{...(LS.st||{})}};stopLesson();renderBadges();break;
-    case "prev":LS.i--;applyStep();break;
-    case "next":LS.i++;applyStep();break;
+    case "prev":LS.i--;applyStep();psIntoView(id);break;
+    case "next":LS.i++;applyStep();psIntoView(id);break;
     case "ans":LS.ans=!LS.ans;if(LS.ans&&LS.tr&&!LS.tr.ok&&!LS.tr.end)LS.tr.peek=1;if(LS.ans&&psHide)setPsHide(false);renderPS(id);break;
     case "hidetxt":setPsHide(!psHide);renderPS(id);break;
     case "more":psMore=!psMore;renderPS(id);break;
@@ -3351,7 +3366,7 @@ const METH=[
   ["Deux droites et une sécante","1. Repère les deux droites et la sécante (celle qui coupe les deux). 2. Cherche le Z (alternes-internes) ou le F (correspondants), même penchés ou couchés. 3. Parallèles → angles égaux. Angles égaux → parallèles.","(d) // (d') et un angle de 62° : son alterne-interne fait 62°.","paralleles"],
   ["Des parallèles dans un triangle","Les côtés sont des segments : prolonge-les en droites. Calcule le voisin (180 − …), puis compare les angles du Z. Ou cherche le F, souvent déjà là.","^TAN^ = 55° : ^RAO^ = 125°, à comparer avec ^ARI^.","paralleles"],
   ["Un triangle","Les 3 angles font 180°. Le 3e = 180 − les deux autres.","50° et 60° : le 3e fait 70°.","triangle"],
-  ["« Justifier »","Toujours 3 étapes : On sait que (les données). Or (la règle du cours). Donc (la réponse).","dans chaque notion, le bouton « Rédiger » montre un modèle avec les vraies mesures.","prep"]
+  ["« Justifier »","Toujours 3 étapes : On sait que (les données). Or (la règle du cours). Donc (la réponse).","dans chaque notion, le bouton « Rédiger » sous la figure (parfois dans « Plus… ») montre un modèle avec les vraies mesures.","prep"]
 ];
 /* ======================================================= FICHE MÉMO */
 const mt=s=>s.replace(/\^([A-Za-z']{1,6})\^([.,:;]?)/g,(_,x,pn)=>`<span class="nw">${hat(x)}${pn}</span>`);
@@ -4188,7 +4203,7 @@ async function prepCloudInit(){
     else if(!localEmpty)prepSave();
   }catch(e){prepDoc=null;}
 }
-window.__angles={fxRedPick,fxRedLesson,fxText,tryTap,fxStuck,fxMissing,relR,PSget:()=>PS,HINT,RLOOK,fxOtherReasons,calcParse,calcSays,RULE_INTRO,ruleSeen,rOptsIn,NOTION_ORDER,GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
+window.__angles={fitInput,psIntoView,fxRedPick,fxRedLesson,fxText,tryTap,fxStuck,fxMissing,relR,PSget:()=>PS,HINT,RLOOK,fxOtherReasons,calcParse,calcSays,RULE_INTRO,ruleSeen,rOptsIn,NOTION_ORDER,GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
 
 /* ======================================================= DÉMARRAGE */
 [nature,lire,adj,compl,suppl,somme,opp,bis,par,tri].forEach(m=>{setup(m);if(m.init)m.init();bindPS(m.id);bindMine(m.id);});
@@ -4219,7 +4234,8 @@ eEl.addEventListener("change",()=>{eleve=eEl.checked;document.body.classList.tog
 let current=null;
 function route(fromNav){
   let h=location.hash.replace("#","");if(!MODS.includes(h))h="sommaire";
-  if(LS.mod&&LS.mod!==h)stopLesson();
+  /* un onglet touché en plein pas à pas : l'étape est gardée, « Reprendre » attend au retour */
+  if(LS.mod&&LS.mod!==h){if(!LS.edit&&LS.i>0&&!(LS.resume&&LS.resume.id===LS.mod))LS.resume={id:LS.mod,pid:LS.pid,i:LS.i};stopLesson();}
   current=h;
   MODS.forEach(id=>{document.getElementById("m-"+id).hidden=id!==h;});
   const nav=$("#tabs");
@@ -4342,17 +4358,34 @@ Object.keys(ALL).forEach(id=>{const head=document.querySelector("#m-"+id+" .mod-
   row.addEventListener("change",e=>{if(e.target.matches("[data-psel]")){sel[id]=e.target.value;renderCTA(id);}});
   head.appendChild(row);renderCTA(id);});
 /* hauteur des onglets collés en haut : la figure du pas à pas se colle juste dessous (téléphone) */
-{const setTabsH=()=>{const t=$("#tabs");if(t)document.documentElement.style.setProperty("--tabs-h",t.offsetHeight+"px");};addEventListener("resize",setTabsH);setTabsH();}
+{const t=$("#tabs"),setTabsH=()=>{if(t)document.documentElement.style.setProperty("--tabs-h",t.offsetHeight+"px");};addEventListener("resize",setTabsH);setTabsH();
+  /* « Texte plus grand » change la hauteur des onglets sans redimensionner la fenêtre */
+  if(t&&window.ResizeObserver)new ResizeObserver(setTabsH).observe(t);}
+/* Téléphone, clavier ouvert pendant le pas à pas : la figure rapetisse (classe kb) et la case tapée reste visible, sous la figure */
+function fitInput(el,visTop,visBot){
+  const sec=el.closest("section"),st=sec&&sec.querySelector(".stage");let tot=0;
+  /* 2 passes : en défilant, la figure se colle et change de place */
+  for(let k=0;k<2;k++){const r=el.getBoundingClientRect(),sb=st&&getComputedStyle(st).position==="sticky"?Math.max(visTop,st.getBoundingClientRect().bottom):visTop;
+    let d=0;if(r.bottom>visBot-12)d=r.bottom-(visBot-12);if(r.top-d<sb+8)d=r.top-(sb+8);if(Math.abs(d)<=1)break;window.scrollBy(0,d);tot+=d;}
+  return tot;}
+if(window.visualViewport){const vv=visualViewport;const onVV=()=>{
+  /* clavier = zone visible réduite SANS zoom (un pincement pour zoomer réduit aussi la zone : ce n'est pas le clavier), avec une case en cours de saisie */
+  const a=document.activeElement,typing=!!(a&&a.matches&&a.matches("input,textarea"));
+  const kb=typing&&vv.scale<1.05&&vv.height<innerHeight*0.75;document.documentElement.classList.toggle("kb",kb);
+  if(kb&&a.matches(".ps.running input"))setTimeout(()=>fitInput(a,vv.offsetTop,vv.offsetTop+vv.height),60);};
+  vv.addEventListener("resize",onVV);}
 /* Barres d'outils trop longues : les outils moins utilisés sous « Plus… » (ils s'ouvrent seuls si l'un d'eux est actif) */
 const MORE_TOOLS={somme:["trap","ask","redac","reset"],paralleles:["all","par","turn","redac","reset"],triangle:["build","build2","redac","reset"]};
 Object.entries(MORE_TOOLS).forEach(([id,acts])=>{const tl=document.getElementById("tl-"+id);if(!tl)return;
   const mb=document.createElement("button");mb.className="btn ghost more-btn";mb.type="button";mb.textContent="Plus…";mb.setAttribute("aria-expanded","false");
   const box=document.createElement("div");box.className="more-in";box.hidden=true;box.id="more-"+id;mb.setAttribute("aria-controls",box.id);
   acts.forEach(a=>{const b=tl.querySelector(`[data-act="${a}"]`);if(b)box.appendChild(b);});tl.append(mb,box);
-  const show=o=>{box.hidden=!o;mb.setAttribute("aria-expanded",String(o));};
+  const dot=()=>{const on=!!box.querySelector('[aria-pressed="true"]');mb.classList.toggle("has-on",on&&box.hidden);mb.setAttribute("aria-label",on&&box.hidden?"Plus… (un outil est allumé)":"Plus…");};
+  const show=o=>{box.hidden=!o;mb.setAttribute("aria-expanded",String(o));dot();};
   mb.addEventListener("click",()=>show(box.hidden));
-  const sync=()=>{if(box.querySelector('[aria-pressed="true"]'))show(true);};
-  new MutationObserver(sync).observe(box,{attributes:true,subtree:true,attributeFilter:["aria-pressed"]});sync();});
+  new MutationObserver(ms=>{if(ms.some(x=>x.oldValue!=="true"&&x.target.getAttribute("aria-pressed")==="true"))show(true);else dot();})
+    .observe(box,{attributes:true,subtree:true,attributeFilter:["aria-pressed"],attributeOldValue:true});
+  if(box.querySelector('[aria-pressed="true"]'))show(true);});
 renderBadges();
 prepCloudInit();
 /* Écouter les fiches « À retenir » */
