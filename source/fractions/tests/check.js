@@ -116,9 +116,10 @@ await p.click('#prep [data-px="home"]').catch(()=>{});await p.waitForTimeout(100
 await p.click('#prep [data-pp="train"]');
 for(let g=0;g<3;g++){const h=p.locator('#prep [data-px="hint"]');if(await h.count())await h.click();
   const c=await p.evaluate(()=>window.__fractions.cur());if(!c)break;
-  if(c.it.type==='choice')await p.click(`#prep [data-ch="${(c.it.ans+1)%c.it.choices.length}"]`);
-  else{await p.fill('#prep-ans','999');if(['frac','mix','enc'].includes(c.it.type))await p.fill('#prep-ans2','1');await p.click('#prep [data-px="ok"]');
-    await p.fill('#prep-ans','998').catch(()=>{});if(['frac','mix','enc'].includes(c.it.type))await p.fill('#prep-ans2','1').catch(()=>{});await p.click('#prep [data-px="ok"]').catch(()=>{});}
+  // règle n° 1 (lot 1) : 3 paliers avant la correction ; un choix déjà essayé ne se retouche pas
+  if(c.it.type==='choice'){for(let k=0;k<c.it.choices.length;k++){if(k===c.it.ans)continue;if(await p.evaluate(()=>window.__fractions.ps().answered))break;await p.click(`#prep [data-ch="${k}"]`);}}
+  else for(let t=0;t<3;t++){if(await p.evaluate(()=>window.__fractions.ps().answered))break;await p.fill('#prep-ans',String(999-t));if(['frac','mix','enc'].includes(c.it.type))await p.fill('#prep-ans2','1');await p.click('#prep [data-px="ok"]');}
+  if(!(await p.evaluate(()=>window.__fractions.ps().answered)))bad('entraînement : la correction ne vient pas après les erreurs');
   const s=p.locator('#prep [data-px="sol"]');if(await s.count())await s.click();
   const nx=p.locator('#prep [data-px="next"]');if(await nx.count())await nx.click();}
 await p.click('#prep [data-px="quit"]').catch(()=>{});
@@ -286,7 +287,7 @@ await p.click('#prep [data-pp="day"]');await p.waitForTimeout(100);
 const ph=[];let nWrong=0,visSeen=false;
 for(let g=0;g<30;g++){const c=await p.evaluate(()=>{const x=window.__fractions.cur();return x?{cid:x.cid,ph:x.ph,redo:x.redo,it:x.it}:null;});if(!c)break;const it=c.it;ph.push(c.ph+(c.redo?'*':''));
   const wrong=(g===2||g===4)&&it.type!=='choice';if(wrong)nWrong++;
-  for(let t=0;t<(wrong?2:1);t++){
+  for(let t=0;t<(wrong?3:1);t++){ // lot 1 : 3 paliers avant la correction
     if(it.type==='num')await p.fill('#prep-ans',String(wrong?it.ans+1:it.ans).replace('.',','));
     else if(it.type==='frac'||it.type==='mix'||it.type==='enc'){await p.fill('#prep-ans',String(wrong?it.ans[0]+1:it.ans[0]).replace('.',','));await p.fill('#prep-ans2',String(it.ans[1]).replace('.',','));}
     if(it.type==='choice')await p.click(`#prep [data-ch="${it.ans}"]`);else await p.click('#prep [data-px="ok"]');await p.waitForTimeout(40);if(!wrong)break;}

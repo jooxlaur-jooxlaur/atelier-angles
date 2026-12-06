@@ -17,7 +17,7 @@
   --mul:#6A44DB;--mul-soft:rgba(106,68,219,.13);
   --d10:#C0245B;--d10-fill:#F2A7C3;--d100:#23843A;--d100-fill:#9FD8AE;--d1000:#0F766E;--d10000:#8A5A00;
   --two:#C0245B;--two-fill:#EFA3BF;
-  --ok:#23843A;--bad:#C42B2B;--marker:rgba(255,196,0,.5);
+  --ok:#23843A;--bad:#C42B2B;--marker:rgba(255,196,0,.5);--hl:rgba(255,196,0,.2);--hlb:#C99400;
   --font-ui:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-display:"Bricolage Grotesque","Lexend",system-ui,sans-serif;
 }
@@ -31,7 +31,7 @@
     --mul:#BBA2FF;--mul-soft:rgba(185,160,255,.16);
     --d10:#F78AB4;--d10-fill:#8E2F55;--d100:#7DDB92;--d100-fill:#2D6B3C;--d1000:#5FD3C6;--d10000:#E8B85A;
     --two:#F78AB4;--two-fill:#8E2F55;
-    --ok:#6FD585;--bad:#FF8A8A;--marker:rgba(255,212,0,.32);
+    --ok:#6FD585;--bad:#FF8A8A;--marker:rgba(255,212,0,.32);--hl:rgba(255,212,0,.14);--hlb:#E8C14A;
     color-scheme:dark;
   }
 }
@@ -113,7 +113,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .note{background:var(--accent-soft);padding:10px 12px;border-radius:12px}
 .res{font-weight:600;padding:10px 12px;border-radius:12px}
 .res.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
-.res.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.res.bad{background:var(--hl);color:var(--ink);border-left:4px solid var(--hlb)}
 .res.warn{background:color-mix(in srgb,var(--num) 13%,transparent);color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .kn{color:var(--num)}.kd{color:var(--den)}.km{color:var(--mul)}.k10{color:var(--d10)}.k100{color:var(--d100)}.k1000{color:var(--d1000)}.k10000{color:var(--d10000)}.ko{color:var(--ok)}.kb{color:var(--bad)}
@@ -191,9 +191,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* L'élève répond dans l'étape */
 .try{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:var(--paper)}
 .try-q{margin:0}.try-opts{display:flex;flex-wrap:wrap;gap:8px}
-.try .btn.bad{border-color:var(--bad);color:var(--bad);text-decoration:line-through}.try .btn.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
-.try .ansin.bad{border-color:var(--bad)}.try .ansin:disabled{border-color:var(--ok);opacity:1}
-.try-msg{margin:0;font-weight:600;color:var(--bad)}.try-msg.ok{color:var(--ok)}.try-msg .ln{display:block}.try-msg .ln+.ln{margin-top:.4em}
+.try .btn.bad{border-color:var(--ink-2);border-style:dashed;background:var(--hl)}.try .btn.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.try .ansin.bad{border-color:var(--ink-2);border-style:dashed;background:var(--hl)}.try .ansin:disabled{border-color:var(--ok);opacity:1}
+.try-msg{margin:0;font-weight:600;color:var(--ink);border-left:4px solid var(--hlb);padding-left:10px}.try-msg.ok{border-left-color:var(--ok)}.try-msg.ok{color:var(--ok)}.try-msg .ln{display:block}.try-msg .ln+.ln{margin-top:.4em}
 .dots{display:flex;gap:4px;margin:-4px 0}
 .dots button{flex:1 1 0;min-width:10px;max-width:56px;height:24px;border:0;background:none;padding:9px 0;cursor:pointer}
 .dots button::before{content:"";display:block;height:6px;border-radius:3px;background:var(--line)}
@@ -261,7 +261,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .prep-banner b{font-family:var(--font-display);font-size:1.1rem}
 .prep-banner svg{width:96px;height:auto;flex:none}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
-.cta-msg{flex:1 1 100%;order:4;margin:0;color:var(--bad);font-weight:600}
+.cta-msg{flex:1 1 100%;order:4;margin:0;color:var(--ink);font-weight:600;border-left:4px solid var(--hlb);padding-left:10px}
 .h-row{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
 .help-btn{display:inline-flex;align-items:center;gap:6px}
 .help-btn .q{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:.8rem}
@@ -398,7 +398,7 @@ html.big body{line-height:1.6}
 .pcard{aspect-ratio:5/4;border-radius:14px;border:2px solid var(--line);background:var(--accent);color:var(--on-accent);font:inherit;font-weight:800;font-size:1.5rem;cursor:pointer;display:grid;place-items:center;padding:4px;transition:transform .25s}
 .pcard.up{background:var(--sheet);color:var(--ink);border-color:var(--accent)}
 .pcard.done{background:color-mix(in srgb,var(--ok) 16%,var(--sheet));border-color:var(--ok);color:var(--ink);cursor:default}
-.pcard.miss{border-color:var(--bad);animation:shake .35s}
+.pcard.miss{border-color:var(--hlb);border-style:dashed;animation:shake .35s}
 .pcard.sel{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent);transform:translateY(-2px)}
 .pairs.faceup .pcard{background:var(--sheet);color:var(--ink)}
 .pairs.faceup .pcard.done{opacity:.45}
@@ -417,9 +417,9 @@ html.big body{line-height:1.6}
 .btn.choice{min-height:56px;font-size:1.2rem;font-weight:600}
 .btn.choice .fr{font-size:1.2rem}
 .btn.choice.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--sheet));opacity:1;font-weight:700}
-.btn.choice.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--sheet));opacity:1}
+.btn.choice.wrong{border-color:var(--ink-2);border-style:dashed;background:var(--hl);opacity:1}
 .choices.txt .btn.choice{text-align:left;justify-content:flex-start;font-size:1rem;font-weight:500}
-.fl-why{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--bad) 6%,var(--sheet));border:1px solid color-mix(in srgb,var(--bad) 25%,transparent)}
+.fl-why{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--hl);border:1px dashed var(--hlb)}
 .chg{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--paper)}
 .chg>p{margin:0}.chg svg{width:100%;max-width:460px;height:auto;display:block}.chg-h{font-weight:800;color:var(--accent)}
 .fl-why>p{margin:0}.fl-why .vis{margin:0}.fl-why .eqline{justify-content:flex-start}
@@ -429,7 +429,7 @@ html.big body{line-height:1.6}
 .old-tag{color:var(--mul)}
 .streak{display:flex;gap:4px;flex-wrap:wrap}
 .streak i{width:14px;height:14px;border-radius:50%;background:var(--line)}
-.streak i.ok{background:var(--ok)}.streak i.ko{background:var(--bad)}
+.streak i.ok{background:var(--ok)}.streak i.ko{background:var(--hlb)}
 /* Méthodes et lexique */
 .meth{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
 .meth article{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--paper);min-width:0}
@@ -544,7 +544,7 @@ body.prep-run #intro,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{
 .free-row .ansin{flex:1 1 8em;width:auto;min-width:6.5em;font-weight:600}
 .free-msg{margin:0}
 .free-msg:empty{display:none}
-.free-msg.bad{color:var(--bad);font-weight:600}
+.free-msg.bad{color:var(--ink);font-weight:600;border-left:4px solid var(--hlb);padding-left:10px}
 .free-msg.ok{color:var(--ok);font-weight:600}
 .mine-ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .mine-ex>.small{min-width:5.2em}
@@ -590,7 +590,7 @@ body.prep-run #intro,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{
 .vis{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--paper)}
 .vis svg{width:100%;max-width:460px;display:block;height:auto}
 .plv th{text-transform:none;letter-spacing:0;font-size:.68rem;max-width:5.4em;line-height:1.15;vertical-align:bottom}.plv td{font-size:1.4rem}
-.plv .on{box-shadow:inset 0 0 0 3px var(--ok);border-radius:8px}.plv .mine{background:color-mix(in srgb,var(--bad) 16%,transparent);border-radius:8px}
+.plv .on{box-shadow:inset 0 0 0 3px var(--ok);border-radius:8px}.plv .mine{background:var(--hl);box-shadow:inset 0 0 0 2px var(--hlb);border-radius:8px}
 .vmine{fill:color-mix(in srgb,var(--mul) 42%,var(--sheet))}
 .vis-lab{font-weight:700;font-size:16px}
 .place-q{font-size:1.4rem;font-weight:700;display:flex;align-items:center;gap:10px;margin:6px 0}
@@ -1553,7 +1553,9 @@ const tableau=Mod("tableau",{
       if(!Number.isFinite(x)){T.msg=V.k==="lire"?"Écris un nombre, par exemple 3,25.":"Écris un chiffre, de 0 à 9.";m.render();return;}
       if(Math.abs(x-V.v)<1e-9){m.tok=m.tok||{};m.tok[key]=1;T.ok=true;T.msg=V.k==="lire"?`✓ Juste : ${s.n}/${s.d} = ${V.t}.`:"✓ Juste ! Le chiffre va dans le tableau.";m.render();return;}
       T.n++;const tl=V.k==="u"?(x===s.n?"Tu as compté les parts. On compte les tablettes pleines.":"Compte les tablettes pleines, et seulement elles."):V.k==="lire"?"Lis le tableau : les unités, la virgule, puis chaque colonne.":"Compte les cases pleines sur le dessin. Le petit bout qui dépasse ne compte pas.";
-      T.msg=`Pas encore. ${tl}`;if(T.n>=3){m.tok=m.tok||{};m.tok[key]=1;T.ok=true;T.msg=`La réponse : ${V.k==="lire"?V.t:V.v}. Regarde le dessin pour comprendre.`;}
+      /* 3 paliers : ce que dit la réponse + où regarder → « Presque » → « Ce n'est pas grave » + la réponse */
+      const w=whyNum(V.v,x);T.msg=T.n===1?`${w.msg} ${tl}`:`${w.close?"Presque. ":""}${w.msg} Coup de pouce : ${tl}`;
+      if(T.n>=3){m.tok=m.tok||{};m.tok[key]=1;T.ok=true;T.msg=`Ce n'est pas grave, ça arrive. La réponse : ${V.k==="lire"?V.t:V.v}. Regarde le dessin pour comprendre.`;}
       m.render();if(!T.ok){const e=m.ro.querySelector("[data-tin]");if(e)e.focus();}return;}
     if(a==="next"){const st=tabSteps(s.n,s.d);if(s.i>=st.length-1)return;m.stop();s.i++;m.revealed=false;m.fresh.step=true;m.render();captureStep(m);tabShow(m);}
   }
@@ -1869,7 +1871,7 @@ const ajouter=Mod("ajouter",{
     const cr=s.trap||m.hide()||A+C<=D?yr+H/2:(yr+yr2+H)/2;o+=op((y1+y2+H)/2-3,"+")+op((y2+H/2+cr)/2-3,"=");
     const hid=m.hide();
     if(s.trap){const d2=b+e;o+=bar({x:X,y:yr,w:W,h:H,d:d2,take:tot,onCls:i=>i<a?"on":"on2"});o+=sfr(46,yr+H/2,a+c,d2,18,' style="--num:var(--bad);--den:var(--bad)"');
-      o+=S.text(X+W/2,yr+H+22,"Faux : il y a moins de chocolat qu'au-dessus !","cap bad c");return o;}
+      o+=S.text(X+W/2,yr+H+22,"Piège : il y a moins de chocolat qu'au-dessus !","cap bad c");return o;}
     if(hid){o+=S.rect(X,yr,W,H,"pt ghost")+S.text(X+W/2,yr+H/2+1,"?","lbl",' style="font-size:22px"');return o;}
     o+=bar({x:X,y:yr,w:W,h:H,d:D,take:Math.min(tot,D),onCls:i=>i<A?"on":"on2"});
     if(tot>D)o+=bar({x:X,y:yr2,w:W,h:H,d:D,take:tot-D,onCls:i=>i+D<A?"on":"on2"});
@@ -2362,6 +2364,37 @@ function lineFig(d,pts,max,lab){max=max||3;const X0=30,X1=370,Y=100,px=v=>X0+v/m
    mêmes indices, mêmes pièges, mêmes corrections. Une fabrique renvoie un texte (une phrase) quand le calcul est impossible. */
 const isP10=d=>d===10||d===100||d===1000||d===10000;
 const pn=(d,pl)=>partName(d,pl)||"parts";
+/* Règle n° 1 : une réponse pas encore juste dit pourquoi, d'après ce que l'élève a écrit (jamais « Ce n'est pas ça » tout seul).
+   F = écriture d'une fraction : FR (HTML, Préparer) ou PF ([n/d], étapes). Renvoie {msg, close} ; close = presque juste. */
+const near=(a,b)=>Math.abs(a-b)<1e-9;
+function whyNum(v,x){
+  if(v>0&&x>0)for(const k of [10,100,1000]){const big=near(x,v*k);if(big||near(x*k,v))return {msg:`${nfmt(x)}, c'est ${k} fois trop ${big?"grand":"petit"} : la virgule n'est pas à la bonne place. Range le nombre dans le tableau, colonne par colonne.`};}
+  const e=Math.abs(x-v);
+  if(Number.isInteger(v)&&Number.isInteger(x)&&e===1)return {msg:`${nfmt(x)} : tu es tout près, à 1 près. Recompte.`,close:true};
+  const close=e<=Math.max(.1,Math.abs(v)*.1);
+  return {msg:`${nfmt(x)}, c'est ${x>v?"trop grand":"trop petit"}${close?", mais pas de beaucoup":""}.`,close};}
+function whyFrac(a,b,n,d,F){F=F||FR;
+  if(n*b===a*d)return {msg:`${F(n,d)} est bien égale à la bonne réponse, mais ce n'est pas l'écriture demandée.`,close:true};
+  if(n===b&&d===a)return {msg:`${F(n,d)} : le haut et le bas sont inversés. En bas : en combien de parts on coupe. En haut : combien on en prend.`,close:true};
+  if(d===b)return {msg:`Le bas (${b}) est juste. En haut, ${n}, c'est ${n>a?"trop":"pas assez"}.`,close:true};
+  if(n===a)return {msg:`Le haut (${a}) est juste. Le bas (${d}) n'est pas le bon.`,close:true};
+  const one=(n>=d)!==(a>=b);
+  return {msg:`${F(n,d)} est ${n*b>a*d?"plus grand":"plus petit"} que la bonne réponse${one?` : ${F(n,d)} vaut ${n>=d?"au moins une":"moins d'une"} unité entière`:""}.`};}
+function whyMix(Q,R,d,q,r,F){F=F||FR;
+  if(q*d+r===Q*d+R)return {msg:"C'est égal, mais ce qui reste doit être plus petit que 1 : sors encore une unité entière.",close:true};
+  if(q===Q)return {msg:`Les unités entières (${Q}) sont justes. Ce qui reste, ${r} ${pn(d,r>1)}, c'est ${r>R?"trop":"pas assez"}.`,close:true};
+  if(r===R)return {msg:`Ce qui reste (${F(R,d)}) est juste. Recompte les unités entières : combien de paquets de ${d} ${pn(d,true)} ?`,close:true};
+  return {msg:`${q} + ${F(r,d)}, c'est ${q*d+r>Q*d+R?"trop grand":"trop petit"}. Rappel : 1 unité entière = ${d} ${pn(d,true)}.`};}
+/* Les 3 paliers (les 2 applis) : piste → « Presque… » + coup de pouce → « Ce n'est pas grave » + la réponse */
+function palier(n,base,close,hints,shown){const h=(hints||[]).filter(Boolean);
+  /* la piste parle de ce qui est faux : « Le bas est juste » → l'indice sur le haut (et inversement) */
+  const want=/^Le bas \(/.test(base)?/haut/i:/^Le haut \(/.test(base)?/\bbas\b/i:null,h1=(want&&h.find(x=>want.test(String(x).replace(/<[^>]+>/g,""))))||h[0],h2=h.length>1&&h[h.length-1]===h1?h.find(x=>x!==h1):h[h.length-1];
+  if(n<=1)return base+(h1&&!(shown>=1)?` Piste : ${h1}`:"");
+  if(n===2)return `${close?"Presque. ":""}${base}${h2?` Coup de pouce : ${h2}`:" Relis la question en regardant le dessin."}`;
+  return `Ce n'est pas grave, ça arrive. ${base}`;}
+/* Les signes < = > : ce que veut dire chaque mauvais choix */
+const SIGW={"<":"plus petit que","=":"égal à",">":"plus grand que"};
+const sigWhy=(x,y,sg,why)=>["<","=",">"].map(z=>z===sg?"":`« ${z} » voudrait dire : ${x} est ${SIGW[z]} ${y}.${why?" "+why:""}`);
 const MK={
   lire(n,d,sh,scatter){
     if(d<1||d>12)return "Pour le dessin : de 1 à 12 parts en bas.";
@@ -2460,10 +2493,12 @@ const MK={
     return {type:"frac",eq:1,cid:"d2f",q:`Écris ${x} sous forme de fraction.`,ans:[r.N,r.P],hints:[`Lis ${x} avec le nom de la dernière colonne.`,`${x} = ${L}.`],sol:`${x} = ${F0}${g>1?` = ${FR(r.N/g,r.P/g)}`:""}.`};},
   comparer(a,b,c,e){
     if(!b||!e)return "Le bas ne peut pas être 0.";
-    const sg=a*e<c*b?"<":a*e>c*b?">":"=",ch=["<","=",">"];
+    const sg=a*e<c*b?"<":a*e>c*b?">":"=",ch=["<","=",">"],L=lcm(b,e);
+    const rs=(a<b&&c>e)||(a>b&&c<e)?`Compare à 1 : ${FR(a,b)} ${a<b?"< 1":"> 1"} et ${FR(c,e)} ${c<e?"< 1":"> 1"}.`:b===e?`Même bas : on compare les hauts, ${a} ${sg} ${c}.`:a===c?`Même haut : coupée en ${Math.max(b,e)}, chaque part est plus petite.`:`Avec le même bas (${L}) : ${FR(a*L/b,L)} ${sg} ${FR(c*L/e,L)}.`;
+    const wrong=Object.fromEntries(sigWhy(FR(a,b),FR(c,e),sg,rs).map((w,i)=>[i,w]).filter(x=>x[1]));
     if((a<b&&c>e)||(a>b&&c<e)){const w=(n,d)=>`${FR(n,d)} ${n<d?"< 1 (le haut est plus petit que le bas)":"> 1 (le haut est plus grand que le bas)"}`;
-      return {type:"choice",cid:"comparer",q:`Quel signe faut-il ? ${FR(a,b)} … ${FR(c,e)}`,choices:ch,ans:ch.indexOf(sg),hints:["Compare chaque fraction à 1.",`${FR(a,b)} : le haut ${a} et le bas ${b}. Lequel est le plus grand ?`],sol:`${w(a,b)} et ${w(c,e)}. Donc ${FR(a,b)} ${sg} ${FR(c,e)}.`};}
-    return {type:"choice",cid:"comparer",q:`Quel signe faut-il ? ${FR(a,b)} … ${FR(c,e)}`,choices:ch,ans:ch.indexOf(sg),hints:[b===e?"Même bas : compare les hauts.":a===c?"Même haut : quelle part est la plus grosse ?":"Recoupe pour avoir le même bas.",b===e?`${a} et ${c}`:a===c?"Plus on coupe, plus les parts sont petites.":`Essaie ${lcm(b,e)} en bas.`],sol:cmpWhy(a,b,c,e,true).replace(/<\/?p>/g," ").replace(/<div class="row">[\s\S]*?<\/div>/,"")+` Donc ${FR(a,b)} ${sg} ${FR(c,e)}.`};},
+      return {type:"choice",cid:"comparer",q:`Quel signe faut-il ? ${FR(a,b)} … ${FR(c,e)}`,choices:ch,ans:ch.indexOf(sg),wrong,hints:["Compare chaque fraction à 1.",`${FR(a,b)} : le haut ${a} et le bas ${b}. Lequel est le plus grand ?`],sol:`${w(a,b)} et ${w(c,e)}. Donc ${FR(a,b)} ${sg} ${FR(c,e)}.`};}
+    return {type:"choice",cid:"comparer",q:`Quel signe faut-il ? ${FR(a,b)} … ${FR(c,e)}`,choices:ch,ans:ch.indexOf(sg),wrong,hints:[b===e?"Même bas : compare les hauts.":a===c?"Même haut : quelle part est la plus grosse ?":"Recoupe pour avoir le même bas.",b===e?`${a} et ${c}`:a===c?"Plus on coupe, plus les parts sont petites.":`Essaie ${lcm(b,e)} en bas.`],sol:cmpWhy(a,b,c,e,true).replace(/<\/?p>/g," ").replace(/<div class="row">[\s\S]*?<\/div>/,"")+` Donc ${FR(a,b)} ${sg} ${FR(c,e)}.`};},
   quantite(a,b,q){
     if(!b)return "Le bas ne peut pas être 0.";
     if(q%b)return `${q} ne se partage pas en ${b} parts égales (${q} ÷ ${b} ne tombe pas juste).`;
@@ -2494,7 +2529,7 @@ const MK={
         traps:[[j,m2,"De 0 à 2, ce sont 2 unités. L'unité va de 0 à 1 : 1 est au milieu."],[j+1,d,"Tu as compté les traits, pas les sauts : on part de 0."]],
         hints:["Où est 1 ? Exactement au milieu entre 0 et 2.",`Entre 0 et 1, compte les petits sauts : ce sera le bas.`],sol:`De 0 à 2 : ${m2} petits sauts, donc 1 est au milieu, après ${d} sauts. L'unité est coupée en ${d}. ${L[k]} est à ${j} saut${j>1?"s":""} de 0 : ${FR(j,d)}.`};}
     const k=pts.indexOf(j),L=["A","B","C"],fig=lineFig(d,pts.map((x,i)=>[x/d,L[i]]),max);
-    if(kind==="choice")return {type:"choice",cid:"droite",fig,q:`Quel point est à ${FR(j,d)} ?`,choices:pts.map((_,i)=>"Le point "+L[i]),ans:k,hints:[`L'unité est coupée en ${d} : chaque petit trait = ${FR(1,d)}.`,`Compte ${j} saut${j>1?"s":""} depuis 0.`],sol:`Chaque unité est coupée en ${d}. ${j} saut${j>1?"s":""} depuis 0 : le point ${L[k]}.`};
+    if(kind==="choice")return {type:"choice",cid:"droite",fig,q:`Quel point est à ${FR(j,d)} ?`,choices:pts.map((_,i)=>"Le point "+L[i]),ans:k,wrong:Object.fromEntries(pts.map((x,i)=>[i,i===k?"":`Le point ${L[i]} est à ${x} saut${x>1?"s":""} de 0 : c'est ${FR(x,d)}, pas ${FR(j,d)}.`]).filter(x=>x[1])),hints:[`L'unité est coupée en ${d} : chaque petit trait = ${FR(1,d)}.`,`Compte ${j} saut${j>1?"s":""} depuis 0.`],sol:`Chaque unité est coupée en ${d}. ${j} saut${j>1?"s":""} depuis 0 : le point ${L[k]}.`};
     return {type:"frac",eq:1,cid:"droite",fig,q:`Quelle fraction correspond au point ${L[k]} ?`,ans:[j,d],traps:[[j+1,d,"Tu as compté les traits, pas les sauts : on part de 0."],[j-1,d,"Recompte les sauts depuis 0."]],hints:["L'unité est coupée en combien ? Ce sera le bas.",`Compte les sauts depuis 0 jusqu'à ${L[k]} : ce sera le haut.`],sol:`Unité coupée en ${d}, ${j} saut${j>1?"s":""} depuis 0 : ${FR(j,d)}${fdec(j,d)?` = ${fdec(j,d)}`:""}.`};}
 };
 /* ======================================================= Ajouts d'après le cahier de 6e (Sésamath) :
@@ -2535,10 +2570,12 @@ Object.assign(MK,{
         why=[L.k!=="n"?`${sL} = ${dL}`:"",R.k!=="n"?`${sR} = ${dR}`:""].filter(Boolean).join(" et ");why=(why?why+". ":"")+cmpDecWhy(dL,dR,sg);}
       else{const D=lcm(b,e)<=10000?lcm(b,e):b*e;h1="Écris les deux nombres en fractions, avec le même bas.";h2=`Essaie ${D} en bas.`;
         why=`Avec ${D} en bas : ${sL} = ${FR(a*D/b,D)} et ${sR} = ${FR(c*D/e,D)}. On compare les hauts : ${a*D/b} ${sg} ${c*D/e}.`;}}
-    return {type:"choice",cid:frac?"comparer":"dixcent",q:`Quel signe faut-il ? ${sL} … ${sR}`,choices:ch,ans:ch.indexOf(sg),hints:[h1,h2],sol:`${why} Donc ${sL} ${sg} ${sR}.`};},
+    const wrong=Object.fromEntries(sigWhy(sL,sR,sg,why).map((w,i)=>[i,w]).filter(x=>x[1]));
+    return {type:"choice",cid:frac?"comparer":"dixcent",q:`Quel signe faut-il ? ${sL} … ${sR}`,choices:ch,ans:ch.indexOf(sg),wrong,hints:[h1,h2],sol:`${why} Donc ${sL} ${sg} ${sR}.`};},
   /* = ou ≠ entre deux écritures (zéros inutiles) */
   egalDec(x,y){const v=s=>Number(s.replace(",",".")),eq=Math.abs(v(x)-v(y))<1e-12,ch=["=","≠"];
-    return {type:"choice",cid:"dixcent",q:`= ou ≠ ? ${x} … ${y}`,choices:ch,ans:eq?0:1,hints:["Ajoute des zéros pour avoir autant de chiffres après la virgule.",`${alignDec(x,y).a} et ${alignDec(x,y).b}.`],sol:eq?`${cmpDecWhy(x,y,"=")} Donc ${x} = ${y}.`:`${alignDec(x,y).a} et ${alignDec(x,y).b} : ce ne sont pas les mêmes chiffres. Donc ${x} ≠ ${y}.`};},
+    const al=alignDec(x,y),wrong=eq?{1:`« ≠ » voudrait dire : ${x} et ${y} ne valent pas la même chose. ${cmpDecWhy(x,y,"=")}`}:{0:`« = » voudrait dire : ${x} et ${y} valent la même chose. Écris-les avec autant de chiffres : ${al.a} et ${al.b}. Ce ne sont pas les mêmes chiffres.`};
+    return {type:"choice",cid:"dixcent",q:`= ou ≠ ? ${x} … ${y}`,choices:ch,ans:eq?0:1,wrong,hints:["Ajoute des zéros pour avoir autant de chiffres après la virgule.",`${alignDec(x,y).a} et ${alignDec(x,y).b}.`],sol:eq?`${cmpDecWhy(x,y,"=")} Donc ${x} = ${y}.`:`${alignDec(x,y).a} et ${alignDec(x,y).b} : ce ne sont pas les mêmes chiffres. Donc ${x} ≠ ${y}.`};},
   /* encadrer entre deux entiers qui se suivent (p = 0), ou au dixième, au centième… (p = 1, 2, 3) */
   encadrer(t,p){p=p||0;const [a,b]=ratOf(t);if(!b)return "Le bas ne peut pas être 0.";const P=P10[p],sT=showT(t);
     if((a*P)%b===0)return `${plainT(t)} = ${fdec(a,b)} tombe pile : il n'y a rien à encadrer${p?"":" (c'est un nombre entier)"}.`;
@@ -2628,7 +2665,7 @@ Object.assign(MK,{
     if(o.digit!=null){const P=D.filter(d=>d.c===o.digit);if(!P.length)return `Le chiffre ${o.digit} n'est pas dans ${X}.`;if(P.length>1)return `Le chiffre ${o.digit} est plusieurs fois dans ${X} : choisis un chiffre qui n'y est qu'une fois.`;
       const k=P[0].k,mir=k===0?-1:-k,pool=[k+1,k-1,mir,k+2,k-2].filter(j=>j!==k&&j>=-4&&j<=5),dis=[...new Set(pool)].slice(0,3);
       return {type:"choice",cid:"dixcent",q:`Dans ${X}, le chiffre <b>${o.digit}</b> est le chiffre des…`,choices:shuffle([k,...dis].map(j=>PLACE_PL[j+4])),ansT:PLACE_PL[k+4],
-        wrong:{},hints:[k<0?"Il est après la virgule : dixièmes, centièmes, millièmes…":"Il est avant la virgule : unités, dizaines, centaines…",`Compte depuis la virgule : ${k<0?`le ${-k}${-k===1?"er":"e"} chiffre après la virgule`:`le ${k+1}${k?"e":"er"} chiffre avant la virgule`}.`],
+        wrongT:Object.fromEntries(dis.map(j=>{const pos=i=>i<0?`le ${-i}${-i===1?"er":"e"} chiffre après la virgule`:`le ${i+1}${i?"e":"er"} chiffre avant la virgule`;return [PLACE_PL[j+4],`Les ${PLACE_PL[j+4]}, c'est ${pos(j)}. Ton ${o.digit} est ${pos(k)}.`];})),hints:[k<0?"Il est après la virgule : dixièmes, centièmes, millièmes…":"Il est avant la virgule : unités, dizaines, centaines…",`Compte depuis la virgule : ${k<0?`le ${-k}${-k===1?"er":"e"} chiffre après la virgule`:`le ${k+1}${k?"e":"er"} chiffre avant la virgule`}.`],
         sol:`${dt} Le ${o.digit} est le chiffre des ${PLACE_PL[k+4]}.${k<0&&k>=-3?` Attention : ${PLACE_PL[k+4]} (après la virgule) ≠ ${PLACE_PL[-k+4]} (avant la virgule).`:""}`};}
     const k=o.k,c=(D.find(d=>d.k===k)||{c:0}).c,mir=k===0?-1:-k,cm=(D.find(d=>d.k===mir)||{}).c;
     if(k>D[0].k&&k>0)return `${X} n'a pas de chiffre des ${PLACE_PL[k+4]} : il vaut 0. Choisis un autre rang.`;
@@ -2640,7 +2677,8 @@ Object.assign(MK,{
     if(ok===x)return `${x} n'a pas de zéro inutile.`;
     const cand=[x.replace(/0/g,"").replace(/^,/,"0,").replace(/,$/,"")||"0",ok.replace(/,/,"").replace(/0+$/,"")||"0",fp?ok.replace(",",",0"):ok+"0",fp?ok.replace(/,(\d)/,",$10"):ok.replace(/0$/,"")+"00"];
     const dis=[...new Set(cand)].filter(s=>s&&s!==ok&&Math.abs(val(s)-val(ok))>1e-12).slice(0,2);
-    return {type:"choice",cid:"dixcent",q:`Écris ${x} sans les zéros inutiles.`,choices:shuffle([ok,...dis]),ansT:ok,hints:["Les zéros tout au début (avant les chiffres) ne servent à rien.","Les zéros tout à la fin, après la virgule, non plus. Mais un zéro au milieu compte !"],
+    const zc=t=>(t.replace(/^0+,/,"").match(/0/g)||[]).length,zw=t=>!t.includes(",")&&ok.includes(",")?`Sans la virgule, ${t} n'est plus le même nombre : il est beaucoup plus grand.`:zc(t)<zc(ok)?`Dans ${t}, un zéro du milieu a disparu. Un zéro au milieu garde la place des chiffres : on le garde.`:`${t} n'est pas égal à ${x} : les chiffres ne sont plus dans les mêmes colonnes.`;
+    return {type:"choice",cid:"dixcent",q:`Écris ${x} sans les zéros inutiles.`,choices:shuffle([ok,...dis]),ansT:ok,wrongT:Object.fromEntries(dis.map(t=>[t,zw(t)])),hints:["Les zéros tout au début (avant les chiffres) ne servent à rien.","Les zéros tout à la fin, après la virgule, non plus. Mais un zéro au milieu compte !"],
       sol:`${x} = ${ok} : on enlève ${[/^0\d/.test(m[1])?"les zéros du début":"",m[2]&&/0$/.test(m[2])?"les zéros de la fin, après la virgule":""].filter(Boolean).join(" et ")}${m[2]&&!fp?", puis la virgule":""}. Un zéro au milieu (comme dans 17,05) compte : il garde la place.`};}
 });
 /* Histoires des petits problèmes « il reste quelle fraction ? » */
@@ -2654,7 +2692,7 @@ const GENS={
   vocab(h){const d=rnd(3,9),n=rnd(1,d-1),v=rnd(0,h?3:2);
     if(v===0)return {type:"choice",q:`Dans ${FR(n,d)}, que veut dire le <b class="kd">${d}</b> ?`,choices:[`On coupe l'unité en ${d} parts égales.`,`On prend ${d} parts.`,`Il y a ${d} unités.`,`Il reste ${d} parts.`],ans:0,wrong:{1:"Le nombre de parts prises, c'est celui du haut.",2:"Il n'y a qu'une unité, coupée en morceaux.",3:"Le bas, c'est toutes les parts, pas celles qui restent."},hints:["Le nombre du bas, c'est le dénominateur.","Dé-NOM-inateur : il donne le nom des parts."],sol:`Le ${d} (en bas) dit qu'on coupe en ${d} parts égales : des ${partName(d,true)}.`};
     if(v===1)return {type:"choice",q:`Dans ${FR(n,d)}, que veut dire le <b class="kn">${n}</b> ?`,choices:[`On prend ${n} part${n>1?"s":""}.`,`On coupe en ${n} part${n>1?"s égales":""}.`,`Il y a ${n} unité${n>1?"s":""}.`],ans:0,wrong:{1:"Le nombre de parts en tout, c'est celui du bas.",2:"Il n'y a qu'une unité."},hints:["Le nombre du haut, c'est le numérateur.","Numér-ateur : il compte les parts prises."],sol:`Le ${n} (en haut) compte les parts prises.`};
-    if(v===2)return {type:"choice",q:`Comment se lit ${FR(n,d)} ?`,choices:shuffle([frWords(n,d),frWords(d,n),`${n} virgule ${d}`]),ansT:frWords(n,d),hints:["On dit d'abord le nombre du haut.","Puis le nom des parts, donné par le bas."],sol:`${FR(n,d)} se lit « ${frWords(n,d)} ».`};
+    if(v===2)return {type:"choice",q:`Comment se lit ${FR(n,d)} ?`,choices:shuffle([frWords(n,d),frWords(d,n),`${n} virgule ${d}`]),ansT:frWords(n,d),wrongT:{[frWords(d,n)]:`« ${frWords(d,n)} », c'est ${FR(d,n)} : le haut et le bas sont inversés. On dit d'abord le haut (${n}), puis le nom des parts (le bas).`,[`${n} virgule ${d}`]:`Une fraction n'a pas de virgule. On dit le haut (${n}), puis le nom des parts, donné par le bas (${d}).`},hints:["On dit d'abord le nombre du haut.","Puis le nom des parts, donné par le bas."],sol:`${FR(n,d)} se lit « ${frWords(n,d)} ».`};
     return {type:"choice",q:"Comment s'appelle le nombre <b>du bas</b> d'une fraction ?",choices:["Le dénominateur","Le numérateur","Le quotient"],ans:0,wrong:{1:"Le numérateur, c'est celui du haut.",2:"Le quotient, c'est le résultat de la division."},hints:["Il donne le NOM des parts."],sol:"Le nombre du bas est le dénominateur : il donne le nom des parts."};},
   unite(h){if(Math.random()<.4){const n=rnd(2,h?20:15);return MK.unite(n,n);}const d=h?rnd(3,9):rnd(2,5),q=rnd(2,h?9:5);return MK.unite(q*d,d);},
   decomp(h){const d=h?pick([3,4,5,6,8,10]):pick([2,2,3,4]),q=rnd(1,h?5:3),r=rnd(1,d-1),x=Math.random();
@@ -2746,6 +2784,7 @@ function explain(ex){if(!exOK(ex))return;const id=ex.tab,m=ALL[id];location.hash
 /* Une question prête : bonne réponse repérée, pièges qui ne tombent pas sur la bonne réponse */
 function finalize(it){
   if(it.type==="choice"&&it.ansT!=null)it.ans=it.choices.indexOf(it.ansT);
+  if(it.type==="choice"&&it.wrongT){it.wrong=it.wrong||{};it.choices.forEach((c,i)=>{if(it.wrongT[c]&&i!==it.ans)it.wrong[i]=it.wrongT[c];});}
   if(it.traps)it.traps=it.traps.filter(t=>it.type==="frac"?t[1]>0&&!(t[0]===it.ans[0]&&t[1]===it.ans[1]):it.type==="mix"?!(t[0]===it.ans[0]&&t[1]===it.ans[1]):it.type==="enc"?!(Math.abs(t[0]-it.ans[0])<1e-9&&Math.abs(t[1]-it.ans[1])<1e-9):Number.isFinite(t[0])&&t[0]>=0&&Math.abs(t[0]-it.ans)>1e-9);
   return it;
 }
@@ -2931,7 +2970,7 @@ function pickCids(type,only,count){
     cs.forEach((c,i)=>{const k=Math.floor(n/cs.length)+(i<n%cs.length?1:0);for(let j=0;j<k;j++)l.push(c.id);});return l;}
   const N=count!=null?count:SET.exam,ids=inc.map(c=>c.id),l=[];for(let i=0;i<N;i++)l.push(ids[i%ids.length]);return shuffle(l);
 }
-function resetQ(){Object.assign(PS,{tries:0,hint:0,fb:null,given:null,first:null,answered:false,showSol:false,draft:["",""],def:null,alt:false,requeued:false});}
+function resetQ(){Object.assign(PS,{tries:0,hint:0,fb:null,given:null,first:null,answered:false,showSol:false,draft:["",""],def:null,alt:false,requeued:false,tried:[]});}
 /* Niveau : réglage de l'adulte, sinon automatique (plus dur quand c'est acquis ; contrôle blanc difficile) */
 const hardFor=(type,id,p)=>SET.level==="facile"?false:SET.level==="difficile"?true:type==="exam"||(type==="train"&&(L=>L==="vert"||(L==="orange"&&Math.random()<.5))(lvl(p.res[id])));
 /* Graine : une question ratée peut être reposée à l'identique plus tard */
@@ -2978,7 +3017,7 @@ function barsSVG(rows,al){const M=Math.max(1,Math.ceil(Math.max(...rows.map(r=>r
   for(let u=0;u<=M;u++)o+=S.text(X+u*uw,142,String(u),"cap c",' style="font-size:14px"');
   return `<svg viewBox="0 0 400 150" role="img" aria-label="${al}">${o}</svg>`;}
 const barsMsg=(a,b)=>a>b?"Ta barre est plus longue : ta réponse est <b>trop grande</b>.":"Ta barre est plus courte : ta réponse est <b>trop petite</b>.";
-/* Rang d'un chiffre : le tableau de numération, la bonne colonne entourée, celle de l'élève en rouge */
+/* Rang d'un chiffre : le tableau de numération, la bonne colonne entourée, celle de l'élève surlignée (jamais en rouge) */
 function placeVis(it,g){const {D,r}=it.vis,ks=D.map(d=>d.k),hi=Math.max(0,...ks),lo=Math.min(-1,r,...ks),cols=[];for(let j=hi;j>=lo;j--)cols.push(j);
   const dg=j=>{const x=D.find(d=>d.k===j);return x?x.c:0;},M=D.filter(d=>d.c===g),mk=M.length===1&&M[0].k!==r?M[0].k:null,cl=j=>j<0?"c"+P10[-j]:"cu";
   const th=j=>`<th class="${cl(j)}">${PLACE_PL[j+4].replace(/-/g,"-<wbr>")}</th>`,td=j=>`<td class="${cl(j)}${j===r?" on":j===mk?" mine":""}">${dg(j)}</td>`;
@@ -3012,28 +3051,30 @@ function buildSession(type,only){
 }
 const parseNum=v=>{const s=String(v).trim().replace(/\s/g,"").replace(",",".").replace(/^\./,"0.");return /^-?\d*\.?\d+$/.test(s)?Number(s):NaN;};
 function prepAnswer(val){
-  const cur=PS.items[PS.i],it=cur.it;let ok=false,msg="";
+  const cur=PS.items[PS.i],it=cur.it;let ok=false,msg="",close=false;
   if(it.type==="num"){const x=parseNum(val);if(!Number.isFinite(x)){PS.fb={ok:false,msg:"Écris un nombre, par exemple 3 ou 0,5."};return;}
-    ok=Math.abs(x-it.ans)<1e-9;const t=(it.traps||[]).find(([v])=>Math.abs(v-x)<1e-9);msg=ok?"":t?t[1]:"Ce n'est pas ça.";PS.given=x;PS.draft=["",""];}
+    ok=Math.abs(x-it.ans)<1e-9;const t=(it.traps||[]).find(([v])=>Math.abs(v-x)<1e-9),w=ok?{}:t?{msg:t[1]}:whyNum(it.ans,x);msg=w.msg||"";close=!!w.close;PS.given=x;PS.draft=[String(val),""];}
   else if(it.type==="frac"){const n=parseInt(val[0],10),d=parseInt(val[1],10);if(!Number.isFinite(n)||!Number.isFinite(d)||d<=0){PS.fb={ok:false,msg:"Écris un nombre en haut et un nombre en bas."};return;}
     const eqv=n*it.ans[1]===d*it.ans[0],exact=n===it.ans[0]&&d===it.ans[1];
     ok=it.irr?eqv&&gcd(n,d)===1:it.eq?eqv:exact;
     const t=(it.traps||[]).find(([a,b])=>a===n&&b===d);
-    msg=ok?"":it.irr&&eqv?"C'est juste, mais on peut encore simplifier !":t?t[2]:"Ce n'est pas ça.";PS.given=[n,d];PS.draft=["",""];
+    const w=ok?{}:it.irr&&eqv?{msg:"C'est juste, mais on peut encore simplifier !",close:true}:t?{msg:t[2]}:whyFrac(it.ans[0],it.ans[1],n,d);msg=w.msg||"";close=!!w.close;PS.given=[n,d];PS.draft=[String(val[0]),String(val[1])];
     if(ok&&!exact&&!it.irr)PS.alt=true;else PS.alt=false;}
   else if(it.type==="mix"){const q=parseInt(val[0],10),r=parseInt(val[1],10);if(!Number.isFinite(q)||!Number.isFinite(r)){PS.fb={ok:false,msg:"Écris un nombre dans chaque case."};return;}
     ok=q===it.ans[0]&&r===it.ans[1];const same=q*it.d+r===it.ans[0]*it.d+it.ans[1],t=(it.traps||[]).find(([a,b])=>a===q&&b===r);
-    msg=ok?"":same?"C'est égal, mais ce qui reste doit être plus petit que 1 : sors encore une unité entière.":t?t[2]:"Ce n'est pas ça.";PS.given=[q,r];PS.draft=["",""];PS.alt=false;}
+    const w=ok?{}:t&&!same?{msg:t[2]}:whyMix(it.ans[0],it.ans[1],it.d,q,r);msg=w.msg||"";close=!!w.close;PS.given=[q,r];PS.draft=[String(val[0]),String(val[1])];PS.alt=false;}
   else if(it.type==="enc"){const x=parseNum(val[0]),y=parseNum(val[1]);if(!Number.isFinite(x)||!Number.isFinite(y)){PS.fb={ok:false,msg:"Écris un nombre dans chaque case."};return;}
     ok=Math.abs(x-it.ans[0])<1e-9&&Math.abs(y-it.ans[1])<1e-9;const t=(it.traps||[]).find(([a,b])=>Math.abs(a-x)<1e-9&&Math.abs(b-y)<1e-9);
-    msg=ok?"":t&&t[2]?t[2]:!(x<it.v&&it.v<y)?`Ce n'est pas vrai : ${qText(it.mid)} n'est pas entre ${nfmt(x)} et ${nfmt(y)}.`:`C'est vrai, mais il faut deux nombres qui se suivent${it.step<1?` (écart ${nfmt(it.step)})`:""}.`;PS.given=[x,y];PS.draft=["",""];PS.alt=false;}
-  else if(it.type==="choice"){ok=val===it.ans;msg=ok?"":(it.wrong&&it.wrong[val])||"Ce n'est pas la bonne réponse.";PS.given=val;}
+    msg=ok?"":t&&t[2]?t[2]:!(x<it.v&&it.v<y)?`Ce n'est pas vrai : ${qText(it.mid)} n'est pas entre ${nfmt(x)} et ${nfmt(y)}.`:`C'est vrai, mais il faut deux nombres qui se suivent${it.step<1?` (écart ${nfmt(it.step)})`:""}.`;close=x<it.v&&it.v<y;PS.given=[x,y];PS.draft=[String(val[0]),String(val[1])];PS.alt=false;}
+  else if(it.type==="choice"){ok=val===it.ans;msg=ok?"":(it.wrong&&it.wrong[val])||`Ce n'est pas « ${qText(String(it.choices[val]))} ».`;PS.given=val;if(!ok)PS.tried=(PS.tried||[]).concat(val);}
   PS.tries++;if(!ok&&PS.first==null)PS.first=PS.given;
   if(PS.type==="exam"){record(cur.cid,ok);PS.res.push({cid:cur.cid,ok,it,g:PS.given});if(ok){if(cur.fromErr)errDone(cur);}else errAdd(cur,PS.given);prepNext();return;}
-  const final=ok||PS.tries>=2||PS.type==="diag";
+  /* 3 paliers (moins s'il ne reste plus de choix) ; le test de départ : un seul essai */
+  const maxT=it.type==="choice"?Math.min(3,it.choices.length-1):3,final=ok||PS.tries>=maxT||PS.type==="diag";
   if(final&&!PS.answered){const good=ok&&PS.tries===1&&PS.hint===0;record(cur.cid,good);PS.res.push({cid:cur.cid,ok:good,it,g:PS.first});PS.answered=true;
     if(good){if(cur.fromErr)errDone(cur);}else{errAdd(cur,PS.first);
       if(PS.type!=="diag"&&!cur.redo&&PS.redoN<3){const x=redoItem(cur);if(x){PS.items.push(x);PS.redoN++;PS.requeued=true;}}}}
+  if(!ok)msg=PS.type==="diag"?`${msg} Ce n'est pas grave : ce test sert à voir ce qu'on va travailler.`:final?`Ce n'est pas grave, ça arrive. ${msg}`:palier(PS.tries,msg,close,it.hints,PS.hint);
   PS.fb={ok,msg};
 }
 function prepNext(){PS.i++;resetQ();
@@ -3127,9 +3168,9 @@ function prepSessionHTML(){
   if(it.type==="frac"&&!PS.answered)h+=`<div class="ansrow"><span class="frin"><input id="prep-ans" class="ansin n" inputmode="numeric" autocomplete="off" aria-label="Le nombre du haut" value="${esc(PS.draft[0]||"")}"><hr><input id="prep-ans2" class="ansin d" inputmode="numeric" autocomplete="off" aria-label="Le nombre du bas" value="${esc(PS.draft[1]||"")}"></span><button class="btn primary" data-px="ok">Valider</button></div>`;
   if(it.type==="mix"&&!PS.answered)h+=`<div class="ansrow"><input id="prep-ans" class="ansin mixq" inputmode="numeric" autocomplete="off" aria-label="Le nombre d'unités entières" value="${esc(PS.draft[0]||"")}"><span class="plus" aria-hidden="true">+</span><span class="frin"><input id="prep-ans2" class="ansin n" inputmode="numeric" autocomplete="off" aria-label="Le nombre du haut" value="${esc(PS.draft[1]||"")}"><hr><span class="fixd">${it.d}</span></span><button class="btn primary" data-px="ok">Valider</button></div>`;
   if(it.type==="enc"&&!PS.answered)h+=`<div class="ansrow"><input id="prep-ans" class="ansin encq" inputmode="decimal" autocomplete="off" aria-label="Le nombre juste avant" value="${esc(PS.draft[0]||"")}"><span class="plus" aria-hidden="true">&lt;</span><span class="encmid">${it.mid}</span><span class="plus" aria-hidden="true">&lt;</span><input id="prep-ans2" class="ansin encq" inputmode="decimal" autocomplete="off" aria-label="Le nombre juste après" value="${esc(PS.draft[1]||"")}"><button class="btn primary" data-px="ok">Valider</button></div>`;
-  if(it.type==="choice")h+=`<div class="choices${it.choices.some(x=>String(x).length>12)?" txt":""}">${it.choices.map((t,i)=>`<button class="btn choice${PS.answered&&i===it.ans?" good":""}${PS.given===i&&i!==it.ans&&PS.fb?" wrong":""}" data-ch="${i}"${PS.answered?" disabled":""}>${t}</button>`).join("")}</div>`;
+  if(it.type==="choice")h+=`<div class="choices${it.choices.some(x=>String(x).length>12)?" txt":""}">${it.choices.map((t,i)=>`<button class="btn choice${PS.answered&&i===it.ans?" good":""}${(PS.tried||[]).includes(i)?" wrong":""}" data-ch="${i}"${PS.answered||(PS.tried||[]).includes(i)?" disabled":""}>${t}</button>`).join("")}</div>`;
   if(PS.fb){if(PS.fb.ok)h+=`<p class="res ok">✓ ${PS.tries===1&&PS.hint===0?"Bravo !":"Juste !"}${PS.alt?` On pouvait aussi écrire ${FR(it.ans[0],it.ans[1])}.`:""}${PS.requeued?" On en refera une pareille à la fin, pour être sûr.":""}</p>`;
-    else h+=`<p class="res bad">${PS.fb.msg}${PS.answered?"":" Essaie encore."}</p>`;}
+    else h+=`<p class="res bad">${PS.fb.msg.replace(/ (Piste :|Coup de pouce :)/g,"<br>$1")}${PS.answered?"":"<br>Essaie encore."}</p>`;}
   if(PS.answered&&!PS.fb.ok&&it.type!=="choice")h+=`<p class="small">La bonne réponse : ${ansHTML(it)}.</p>`;
   if(PS.answered&&PS.first!=null)h+=visHTML(it,PS.first);
   if(PS.answered&&!PS.fb.ok&&PS.requeued)h+=`<p class="small">On en refera une pareille à la fin de la série.</p>`;
@@ -3401,7 +3442,7 @@ const BUILTIN={
   convert:[{id:"b-conv1",name:"[3/4] → 0,75 : la méthode",steps:[
     S_({dir:"f2d",n:3,d:4,i:0},"On veut écrire [3/4] avec une virgule. D'abord, la fraction : 4 parts, 3 prises."),
     S_({dir:"f2d",n:3,d:4,i:1},"Après la virgule, on écrit des **dixièmes**, des **centièmes**, des **millièmes**. Donc le bas doit devenir **10, 100 ou 1000**. Sur 100 : des centièmes, comme les centimes."),
-    S_({dir:"f2d",n:3,d:4,i:1},"On essaie 10 : 4 × ? = 10. 4 × 2 = 8, 4 × 3 = 12 : on saute 10. **Raté.**"),
+    S_({dir:"f2d",n:3,d:4,i:1},"On essaie 10 : 4 × ? = 10. 4 × 2 = 8, 4 × 3 = 12 : on saute 10 : **ça ne tombe pas juste**."),
     S_({dir:"f2d",n:3,d:4,i:1},"On essaie 100 : 4 × 25 = 100 ✓. Comme 4 pièces de 25 centimes = 1 €."),
     S_({dir:"f2d",n:3,d:4,i:2},"Chaque quart est recoupé en 25 carreaux. Les 3 quarts pris donnent 3 × 25 = 75 carreaux. On multiplie aussi le **haut** par 25."),
     S_({dir:"f2d",n:3,d:4,i:3},"On range dans le tableau. 100 a **2 zéros** : **2 chiffres** après la virgule. Regarde les carreaux se ranger en colonnes !"),
@@ -3448,7 +3489,7 @@ const BUILTIN={
     S_({q:12,a:2,b:3,grouped:true},"À toi : [2/3] de 12 ?","12 ÷ 3 = 4 bonbons par part. On prend 2 parts : 2 × 4 = **8**.",true)]}],
   ajouter:[{id:"b-add1",name:"Ajouter des fractions",steps:[
     S_({a:1,b:4,c:2,e:4},"[1/4] + [2/4] : des quarts + des quarts. 1 quart + 2 quarts = **3 quarts** : [3/4]. Comme 1 pomme + 2 pommes = 3 pommes."),
-    S_({a:1,b:4,c:2,e:4,trap:true},"Le piège : ajouter aussi les bas donne [3/8]. Regarde : il y a **moins** de chocolat ! Faux."),
+    S_({a:1,b:4,c:2,e:4,trap:true},"Le piège : ajouter aussi les bas donne [3/8]. Regarde : il y a **moins** de chocolat ! Ce n'est pas la bonne façon."),
     S_({a:1,b:2,c:1,e:4},"[1/2] + [1/4] : pas la même taille de parts. On recoupe **chaque demi en 2** : ×2 en haut et en bas. [1/2] = [2/4]."),
     S_({a:1,b:2,c:1,e:4},"Maintenant, des quarts + des quarts. 2 quarts + 1 quart = **3 quarts** : [3/4]."),
     S_({a:3,b:5,c:4,e:5},"À toi : [3/5] + [4/5] = ?","3 + 4 = 7 cinquièmes : **[7/5]**.",true),
@@ -3495,7 +3536,9 @@ const QSF={
   "b-conv3":{6:{k:"n",v:1.25,traps:[[125,"Il faut la virgule : 1 unité, puis 25 centièmes."]]}},
   "b-conv2":{5:{k:"f",n:1,d:2,eq:1,alt:"La plus simple : [1/2].",traps:[[1,5,"0,5 se lit 5 dixièmes : 5 en haut, 10 en bas."]],hints:["0,5 se lit « 5 dixièmes ».","5 dixièmes = [5/10]."]}},
   "b-dr1":{3:{k:"n",v:2.5,traps:[[5,"5 sauts de [1/2] : ce n'est pas 5 unités. 2 sauts = 1 unité."],[2.2,"Un demi, c'est 0,5."]]},9:{k:"line",v:0.75}},
-  "b-cmp1":{4:{k:"c",o:["6 huitièmes","Autant","5 huitièmes"],a:0},5:{k:"c",o:SIG3("[1/2]","[4/8]"),a:1},6:{k:"c",o:SIG3("[7/12]","[9/8]"),a:0}},
+  "b-cmp1":{4:{k:"c",o:["6 huitièmes","Autant","5 huitièmes"],a:0,why:["","Autant, ce serait le même nombre de huitièmes. Ici, 6 parts contre 5 parts, de la même taille.","5 huitièmes, c'est 5 parts. L'autre en a 6, de la même taille : 6 > 5."]},
+    5:{k:"c",o:SIG3("[1/2]","[4/8]"),a:1,why:sigWhy("[1/2]","[4/8]","=","Recoupe chaque demi en 4 : [1/2] = [4/8]. Même quantité de chocolat.")},
+    6:{k:"c",o:SIG3("[7/12]","[9/8]"),a:0,why:sigWhy("[7/12]","[9/8]","<","Compare à 1 : [7/12] < 1 (7 < 12) et [9/8] > 1 (9 > 8).")}},
   "b-qte1":{3:{k:"n",v:8,lab:"[2/3] de 12",traps:[[4,"4 bonbons, c'est une seule part. On en prend 2."],[6,"On partage en 3 (le bas), pas en 2."]],hints:["Partage 12 en 3 parts égales.","Prends 2 de ces parts."]}},
   "b-fois1":{2:{k:"n",v:15,lab:"Cinquièmes coloriés",traps:[[8,"On ne les ajoute pas : 5 fois 3 parts, c'est 5 × 3."],[3,"3, c'est dans une seule tablette. Il y a 5 tablettes."]],hints:["5 tablettes, 3 parts dans chacune."]},
     3:{k:"n",v:3,lab:"Tablettes pleines",traps:[[15,"15, ce sont les parts. Range-les par 5."]],hints:["Combien de fois 5 dans 15 ?"]},
@@ -3503,7 +3546,7 @@ const QSF={
     6:{k:"mix",q:2,r:2,d:3,lab:"[8/3]",hints:["3 tiers = 1 tablette. Combien de fois 3 dans 8 ?"]}},
   "b-fois2":{3:{k:"n",v:3,lab:"Cinquièmes",traps:[[5,"5, c'est le nombre d'enfants. Compte les parts d'un seul."],[15,"Compte seulement la part d'un enfant."]],hints:["1 cinquième dans chaque tablette."]},
     5:{k:"f",n:3,d:4,eq:1,traps:[[4,3,"C'est à l'envers : en bas, le nombre d'enfants (4)."]],hints:["3 tablettes pour 4 enfants : chacun a 1 quart de chaque tablette."]}},
-  "b-add1":{4:{k:"f",n:7,d:5,eq:1,traps:[[7,10,"On n'ajoute pas les bas : la taille des parts ne change pas."]],hints:["Des cinquièmes + des cinquièmes : on garde le bas."]},5:{k:"c",o:["Plus","Moins","Pile 1"],a:0}}
+  "b-add1":{4:{k:"f",n:7,d:5,eq:1,traps:[[7,10,"On n'ajoute pas les bas : la taille des parts ne change pas."]],hints:["Des cinquièmes + des cinquièmes : on garde le bas."]},5:{k:"c",o:["Plus","Moins","Pile 1"],a:0,why:["","Moins d'une tablette, ce serait moins de 5 cinquièmes. Ici, il y en a 7.","Pile 1, ce serait 5 cinquièmes : [5/5]. Ici, il y en a 7."]}}
 };
 for(const ps of Object.values(BUILTIN))for(const P of ps){const Q=QSF[P.id];if(Q)for(const [i,q] of Object.entries(Q))if(P.steps[i])P.steps[i].q=q;}
 const Q_=(st,q)=>(st.q=q,st);
@@ -3523,7 +3566,7 @@ const GENPS={
     if(!n)return "Choisis d'abord un nombre de parts (« Nombre de parts »).";
     const st=[S_({d,n:d,packed:true},`Une tablette coupée en ${d} : chaque part est **un ${PN(d)}**. Les ${d} ${PN(d,true)} ensemble font la tablette entière. ${PF(d,d)} = 1.`),
       S_({d,n,packed:false},`Maintenant, **${PNn(n,d)}** : c'est ${PF(n,d)}.${n>d?` Le haut (${n}) est plus grand que le bas (${d}). Une seule tablette ne suffit pas !`:""}`)];
-    if(n<d)st.push(Q_(S_({d,n,packed:true},`On range. ${PF(n,d)} est-il plus petit ou plus grand que 1 ?`,`Plus petit : moins d'une tablette. Le haut (${n}) est plus petit que le bas (${d}).${dc?` ${PF(n,d)} = ${dc}.`:""}`,true),{k:"c",o:["Plus petit que 1","Pile 1","Plus grand que 1"],a:0}));
+    if(n<d)st.push(Q_(S_({d,n,packed:true},`On range. ${PF(n,d)} est-il plus petit ou plus grand que 1 ?`,`Plus petit : moins d'une tablette. Le haut (${n}) est plus petit que le bas (${d}).${dc?` ${PF(n,d)} = ${dc}.`:""}`,true),{k:"c",o:["Plus petit que 1","Pile 1","Plus grand que 1"],a:0,why:["",`Pile 1, ce serait ${PF(d,d)} : les ${d} parts. Ici, seulement ${n}.`,`Plus grand que 1, il faudrait plus de ${d} parts. Ici, ${n} < ${d}.`]}));
     else if(n===d)st.push(Q_(S_({d,n,packed:true},"On range. Combien de tablettes ?",`Pile une tablette : ${PF(n,d)} = ${n} ÷ ${d} = **1**.`,true),{k:"n",v:1,traps:[[n,`Toutes les parts d'une tablette : 1 tablette, pas ${n}.`]]}));
     else{st.push(Q_(S_({d,n,packed:true},`On range : **${d} ${PN(d,true)} par tablette**. Combien de tablettes pleines ?`,
         `**${q}** tablette${q>1?"s":""} pleine${q>1?"s":""}${r?`, et ${PNn(r,d)} en plus`:", et rien en plus"}.`,true),{k:"n",v:q,traps:[[n,`${n}, c'est le nombre de parts. Combien de paquets de ${d} ?`]],hints:[`Il faut ${d} ${PN(d,true)} pour une tablette.`]}));
@@ -3581,7 +3624,7 @@ const GENPS={
     return {name:`Avec ta fraction : ${PF(n,d)}`,steps:st};},
   comparer(s){const {a,b,c,e}=s,sg=a*e<c*b?"<":a*e>c*b?">":"=",L=lcm(b,e),mot=sg==="<"?"plus petit que":"plus grand que";
     if(!a&&!c)return "Colorie d'abord au moins une part dans une des tablettes.";
-    const st=[Q_(S_({a,b,c,e,ans:null},`${PF(a,b)} et ${PF(c,e)} : devine d'abord, quel signe va entre les deux ?`,`${PF(a,b)} ${sg} ${PF(c,e)}.`,true),{k:"c",o:SIG3(PF(a,b),PF(c,e)),a:"<=>".indexOf(sg)})];
+    const st=[Q_(S_({a,b,c,e,ans:null},`${PF(a,b)} et ${PF(c,e)} : devine d'abord, quel signe va entre les deux ?`,`${PF(a,b)} ${sg} ${PF(c,e)}.`,true),{k:"c",o:SIG3(PF(a,b),PF(c,e)),a:"<=>".indexOf(sg),why:sigWhy(PF(a,b),PF(c,e),sg,"Ce n'est pas grave, c'était pour deviner : les étapes suivantes montrent pourquoi.")})];
     const O={a,b,c,e,ans:null};
     if((a<b&&c>e)||(a>b&&c<e)){const w=(n,d)=>`${PF(n,d)} ${n<d?"< 1":"> 1"} : le haut (${n}) est plus ${n<d?"petit":"grand"} que le bas (${d})`;st.push(S_(O,`**Compare à 1**. ${w(a,b)}. ${w(c,e)}. Pas besoin de recouper !`));}
     else if(b===e)st.push(S_(O,`**Même bas** : des parts de même taille (des ${PN(b,true)}). On compare juste les hauts : ${a} ${sg} ${c}.`));
@@ -3589,7 +3632,7 @@ const GENPS={
     else{const R=L<=12?{a:a*L/b,b:L,c:c*L/e,e:L,ans:null}:O,rc=(n,d)=>S_(R,`On recoupe chaque part de ${PF(n,d)} en ${L/d}. En bas : ${d} × ${L/d} = ${L}. En haut : ${n} × ${L/d} = ${n*L/d}. ${PF(n,d)} = ${PF(n*L/d,L)}.`);
       st.push(S_(O,`**Bas différents** : les parts n'ont pas la même taille. On recoupe pour avoir le même bas : **${L}**.`));
       if(L/b>1)st.push(rc(a,b));if(L/e>1)st.push(rc(c,e));
-      st.push(Q_(S_(R,`Maintenant, même taille de parts${partName(L,true)?` (des ${partName(L,true)})`:""}. On compare les hauts : ${a*L/b} et ${c*L/e}. Qui a le plus ?`,sg==="="?`${a*L/b} = ${c*L/e} : autant !`:`${a*L/b} ${sg} ${c*L/e}.`,true),{k:"c",o:SIG3(a*L/b,c*L/e),a:"<=>".indexOf(sg)}));}
+      st.push(Q_(S_(R,`Maintenant, même taille de parts${partName(L,true)?` (des ${partName(L,true)})`:""}. On compare les hauts : ${a*L/b} et ${c*L/e}. Qui a le plus ?`,sg==="="?`${a*L/b} = ${c*L/e} : autant !`:`${a*L/b} ${sg} ${c*L/e}.`,true),{k:"c",o:SIG3(a*L/b,c*L/e),a:"<=>".indexOf(sg),why:sigWhy(a*L/b,c*L/e,sg,`Les parts ont la même taille : on compare ${a*L/b} et ${c*L/e}.`)}));}
     st.push(S_({a,b,c,e,ans:null},sg==="="?`Conclusion : ${PF(a,b)} = ${PF(c,e)}. Autant de chocolat : ce sont des fractions **égales**.`:`Conclusion : ${PF(a,b)} ${sg} ${PF(c,e)}. ${PF(a,b)} est ${mot} ${PF(c,e)}.`));
     return {name:`Avec tes fractions : ${PF(a,b)} et ${PF(c,e)}`,steps:st};},
   quantite(s){const {q,a,b}=s,per=q/b;if(!a)return "Choisis d'abord combien de parts prendre (le haut au moins 1).";
@@ -3603,7 +3646,7 @@ const GENPS={
     const g=gcd(T,D),res=`${PF(T,D)}${T>D?` = 1 + ${PF(T-D,D)}`:T===D?" = 1":""}${T&&T!==D&&g>1?`. On peut simplifier : ${PF(T,D)} = ${PF(T/g,D/g)}`:""}`;
     if(b===e)return {name:`Avec ton addition : ${PF(a,b)} + ${PF(c,e)}`,steps:[
       Q_(S_({a,b,c,e,trap:false},`${PF(a,b)} + ${PF(c,e)} : des ${PN(b,true)} + des ${PN(b,true)}. Combien de ${PN(b,true)} en tout ?`,`${a} + ${c} = ${T} : ${PF(a,b)} + ${PF(c,e)} = ${res}.`,true),{k:"f",n:T,d:D,eq:1,lab:`${PF(a,b)} + ${PF(c,e)}`,traps:[[a+c,b+e,"On n'ajoute pas les bas : la taille des parts ne change pas."]],hints:["On garde le bas, on ajoute les hauts."]}),
-      S_({a,b,c,e,trap:true},`Le piège : additionner aussi les bas donne ${PF(a+c,b+e)}. Regarde : moins de chocolat ! Faux.`),
+      S_({a,b,c,e,trap:true},`Le piège : additionner aussi les bas donne ${PF(a+c,b+e)}. Regarde : moins de chocolat ! Ce n'est pas la bonne façon.`),
       S_({a,b,c,e,trap:false},`On **garde le bas** (la taille des parts) et on ajoute les hauts : ${PF(a,b)} + ${PF(c,e)} = ${res}.`)]};
     const [sn,sd,sk]=b<e?[a,b,A]:[c,e,C],k=D/sd;
     return {name:`Avec ton addition : ${PF(a,b)} + ${PF(c,e)}`,steps:[
@@ -3691,18 +3734,22 @@ function tryHTML(q){
 function tryAct(id,p,b){
   const st=p.steps[LS.i],q=st&&st.q,T=LS.tr,m=ALL[id];if(!q||T.ok||T.end)return;
   const tk=b.dataset.tk,el=document.getElementById("ps-"+id),V=k=>{const x=el&&el.querySelector(`[data-trin="${k}"]`);return x?x.value:"";};
-  const wrong=(msg)=>{T.n++;T.msg=msg||(q.hints&&q.hints[Math.min(T.n,q.hints.length)-1]?`Pas encore. Indice : ${q.hints[Math.min(T.n,q.hints.length)-1]}`:"Pas encore. Regarde bien le dessin.");if(T.n>=3&&!LS.ans){LS.ans=true;T.msg+=" La réponse est en dessous.";}};
+  /* 3 paliers : piste → « Presque… » + coup de pouce → « Ce n'est pas grave » + la réponse à recopier */
+  const wrong=w=>{T.n++;w=typeof w==="string"?{msg:w}:w||{};const base=w.msg||"Regarde bien le dessin.";
+    if(T.n>=3){LS.ans=true;T.msg=`Ce n'est pas grave, ça arrive. ${base} La réponse est en dessous : lis-la, puis ${q.k==="line"?"place le point":q.k==="paint"?"colorie":"écris-la dans la case"}.`;}
+    else T.msg=palier(T.n,base,w.close,q.hints,0);};
   const good=msg=>{T.ok=true;T.msg=msg||"✓ Juste !";LS.ans=true;};
-  if(tk==="c"){const k=+b.dataset.v;if(k===q.a)good("✓ Oui !");else{T.bad[k]=1;T.n++;if(q.o.length===2||T.n>=2){T.end=true;LS.ans=true;T.msg=`C'est « ${q.o[q.a]} ». Lis pourquoi.`;}else T.msg=(q.why&&q.why[k])||"Pas tout à fait. Regarde encore le dessin.";}}
+  if(tk==="c"){const k=+b.dataset.v;if(k===q.a)good("✓ Oui !");else{T.bad[k]=1;T.n++;const w=(q.why&&q.why[k])||`Ce n'est pas « ${q.o[k]} ».`;
+    if(q.o.length===2||T.n>=2){T.end=true;LS.ans=true;T.msg=`${T.n>=2?"Ce n'est pas grave. ":""}${w} C'est « ${q.o[q.a]} » : lis pourquoi en dessous.`;}else T.msg=`${w} Essaie encore.`;}}
   if(tk==="n"){[0,1].forEach(k=>T.vals[k]=V(k));T.bad={};
     if(q.k==="n"){const x=parseNum(V(0));if(!Number.isFinite(x)){T.msg="Écris un nombre, par exemple 3 ou 0,5.";renderPS(id);return;}
-      if(Math.abs(x-q.v)<1e-9)good();else{T.bad[0]=1;const t=(q.traps||[]).find(([v])=>Math.abs(v-x)<1e-9);wrong(t&&t[1]);}}
+      if(Math.abs(x-q.v)<1e-9)good();else{T.bad[0]=1;const t=(q.traps||[]).find(([v])=>Math.abs(v-x)<1e-9);wrong(t?{msg:t[1]}:whyNum(q.v,x));}}
     if(q.k==="f"){const n=parseInt(V(0),10),d=parseInt(V(1),10);if(!Number.isFinite(n)||!Number.isFinite(d)||d<=0||!/^\d+$/.test(V(0).trim())||!/^\d+$/.test(V(1).trim())){T.msg="Écris un nombre en haut et un nombre en bas.";renderPS(id);return;}
       const exact=n===q.n&&d===q.d,eqv=n*q.d===d*q.n;
       if(exact)good();else if(eqv&&q.eq)good(`✓ Juste : c'est égal à ${FR(q.n,q.d)}.${q.alt?" "+q.alt:""}`);
-      else{T.bad[0]=T.bad[1]=1;const t=(q.traps||[]).find(([a,c])=>a===n&&c===d);wrong(eqv?`C'est égal, mais ce n'est pas ce qu'on cherche. ${q.hints&&q.hints[0]?q.hints[0]:""}`.trim():t&&t[2]);}}
+      else{T.bad[0]=T.bad[1]=1;const t=(q.traps||[]).find(([a,c])=>a===n&&c===d);wrong(eqv?{msg:"C'est égal, mais ce n'est pas l'écriture qu'on cherche.",close:true}:t?{msg:t[2]}:whyFrac(q.n,q.d,n,d,PF));}}
     if(q.k==="mix"){const a=parseInt(V(0),10),r=parseInt(V(1),10);if(!Number.isFinite(a)||!Number.isFinite(r)){T.msg="Écris un nombre dans chaque case.";renderPS(id);return;}
-      if(a===q.q&&r===q.r)good();else{if(a!==q.q)T.bad[0]=1;if(r!==q.r)T.bad[1]=1;wrong(a*q.d+r===q.q*q.d+q.r?"C'est égal, mais ce qui reste doit être plus petit que 1 : sors encore une unité.":null);}}}
+      if(a===q.q&&r===q.r)good();else{if(a!==q.q)T.bad[0]=1;if(r!==q.r)T.bad[1]=1;wrong(whyMix(q.q,q.r,q.d,a,r,PF));}}}
   if(tk==="look"){
     if(q.k==="line"){const s=m.st,g=s.g,w=s.hi-s.lo;if(g==null){T.msg="Touche d'abord la droite pour placer ton point.";renderPS(id);return;}
       const e=Math.abs(g-q.v);if(e<=w/60)good("✓ Pile dessus !");else if(e<=w/25)good(`✓ Très proche ! Le point exact est un peu plus ${g<q.v?"à droite":"à gauche"}.`);else wrong(`Ton point est trop ${g<q.v?"à gauche":"à droite"}. Compte les sauts depuis 0.`);
@@ -4072,6 +4119,6 @@ if(canSpeak)document.querySelectorAll(".retenir h3").forEach(h=>{const b=documen
   const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement),upd=()=>{b.textContent=on()?"Quitter le plein écran":"Plein écran";};
   b.addEventListener("click",()=>{try{if(on())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{b.hidden=true;});}}catch(e){b.hidden=true;}});
   d.addEventListener("fullscreenchange",upd);d.addEventListener("webkitfullscreenchange",upd);})();
-window.__fractions={BUILTIN,GENPS,cleanQ,LS,exOK,explain,sentLines,CALC_EX,tabSteps,tabDigits,ALL,GENS,COMPS,MK,f2dSteps,d2fSteps,toDec,fdec,parseCalc,finalize,applyFree,set:()=>SET,kt:()=>KT,cur:()=>PS&&!PS.done?PS.items[PS.i]:null,ps:()=>PS,prof:()=>curProf(),place:()=>PL,flash:()=>FL,pairs:()=>PAIRS,lvl,visHTML,qText};
+window.__fractions={whyNum,whyFrac,whyMix,palier,sigWhy,QSF,prepAnswer,resetQ,buildSession,renderPrep,BUILTIN,GENPS,cleanQ,LS,exOK,explain,sentLines,CALC_EX,tabSteps,tabDigits,ALL,GENS,COMPS,MK,f2dSteps,d2fSteps,toDec,fdec,parseCalc,finalize,applyFree,set:()=>SET,kt:()=>KT,cur:()=>PS&&!PS.done?PS.items[PS.i]:null,ps:()=>PS,prof:()=>curProf(),place:()=>PL,flash:()=>FL,pairs:()=>PAIRS,lvl,visHTML,qText};
 })();
 </script>

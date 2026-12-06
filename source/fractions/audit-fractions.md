@@ -8,7 +8,9 @@ Ce fichier sert à **reprendre le travail dans n'importe quelle conversation**. 
 - **Fait (6 décembre 2026)** : l'audit, étapes A à C. Constats en section 7, plan en lots en section 6.
   - A : 48 captures (16 onglets × 320, 414, 1024 px, page entière) + les 119 étapes des 15 pas à pas prêts à 414 px, regardées. Mesures : débordements, boutons visibles, part du dessin visible à chaque étape.
   - B : chaque étape relue ; chaque question d'étape ratée exprès 3 fois ; test de départ (11 questions) et entraînement joués avec des erreurs ; 200 questions générées par compétence (variété) ; exemples du prof refaits dans « Des tablettes au tableau » (3/5, 13/4, 9/6, 10/8, 14/7, 7/3, 4/8).
-- **Prochaine étape** : les réponses aux questions (section 4, questions 5 et 6), puis le lot 1.
+- **Questions 3, 5, 6 répondues** (section 5).
+- **Lot 1 fait** (section 6).
+- **Prochaine étape** : vérification après le lot 1, puis lot 2.
 - **Décisions de l'utilisateur** : section 5 (à remplir au fur et à mesure).
 - **Avancement des lots** : section 6.
 
@@ -108,6 +110,9 @@ Pas encore de cours complet du prof (réponse de l'utilisateur : « il commence 
 - Règle n° 1 : pour les 2 applis, toute nouveauté (déjà décidé).
 - Pas encore d'intégration aux angles : aucun lien depuis l'appli angles (déjà décidé).
 - Méthode : audit d'abord, puis lot par lot, testé, publié sur `main` à chaque lot, puis une vérification « va au-delà » (comme pour les angles).
+- **Division (question 5)** : montrer « : » comme le prof ; accepter « : » et « ÷ » quand l'élève tape (6 décembre 2026).
+- **[10/8] (question 6)** : d'accord pour le chemin du prof ([1250/1000] = 1,250 = 1,25) et « simplifier d'abord » accepté comme autre façon juste, **à condition que l'élève comprenne tout, clairement** : chaque passage expliqué avec le dessin (pourquoi ×125, pourquoi le 0 de 1,250 ne change rien).
+- **Artifact claude.ai (question 3)** : « si c'est utile ». Pas utile pour l'instant : GitHub Pages sert déjà les tablettes, un artifact serait une 2e copie à republier à chaque lot. À reproposer si l'utilisateur veut montrer l'appli dans claude.ai.
 
 ## 6. Plan en lots et avancement (un point par lot, comme `source/audit-angles.md` section 4)
 Ordre : d'abord les 🔴 (règle n° 1), puis les écrans, puis le « comme le prof ». Chaque lot : test `tests/lotN.js` qui attrape le bug, toute la batterie, captures 320 et 414, publié sur `main`, puis vérification.
@@ -121,7 +126,15 @@ Ordre : d'abord les 🔴 (règle n° 1), puis les écrans, puis le « comme le p
 | 5 | Un seul chemin à l'écran : deux « pas à pas » sur la même page (Fraction ⇄ décimal, Tablettes, Droite), deux réglages « cacher », page Préparer (70 boutons) repliée | 7.9, 7.10 |
 | 6 | Comme le prof : « : » (question 5), [10/8] = [1250/1000] = 1,250 (question 6), ce qui s'écrit sur la copie ≠ l'aide 💡 | 7.13 |
 
-- (aucun lot fait)
+- **Lot 1 fait** (publié) : une erreur dit pourquoi, 3 paliers, pas de rouge. Tests : `tests/regle1.js` (garde-fou de toute l'appli), `tests/lot1.js` (ce que l'élève voit).
+  - Préparer : « Ce n'est pas ça. » remplacé par un message tiré de la réponse. Exemple : l'élève tape [6/6] au lieu de [5/6] → « Le bas (6) est juste. En haut, 6, c'est trop. Piste : compte les parts coloriées… ». 2e erreur : « Presque. … Coup de pouce : … ». 3e : « Ce n'est pas grave, ça arrive. » + la bonne réponse, la correction en image, la correction écrite. La réponse tapée reste dans les cases.
+  - Test de départ : « … Ce n'est pas grave : ce test sert à voir ce qu'on va travailler. »
+  - Étapes : même chose (avant : le même indice 3 fois). 3e erreur : la réponse est en dessous, l'élève la recopie et finit sur « ✓ ».
+  - Choix : chaque mauvais choix explique le sien. Ajouté là où il n'y en avait pas : comparer (< = >, « « < » voudrait dire : [3/4] est plus petit que [5/8]. Avec le même bas (8) : [6/8] > [5/8]. »), quel point sur la droite (« Le point B est à 5 sauts de 0 : c'est [5/4], pas [7/4]. »), comment se lit une fraction, zéros inutiles, = ou ≠, rang d'un chiffre, et les choix des pas à pas (prêts et « avec ton exemple »).
+  - Tableau à remplir : mêmes 3 paliers.
+  - Couleurs : surligneur jaune + pointillés au lieu du rouge et du barré (l'orange est déjà la couleur du haut). Les dessins de piège (« moins de chocolat ») gardent leur couleur : c'est le piège qui est montré, pas l'élève.
+  - Mots : « Faux. » et « Raté. » retirés des étapes (« Ce n'est pas la bonne façon. », « ça ne tombe pas juste »). « Faux » reste seulement comme réponse à choisir (Vrai ou faux ?).
+  - Vérifié : `tests/regle1.js` sur 3000 questions générées avec des erreurs plausibles + les 60 questions d'étapes ; il attrape le bug quand on remet « Ce n'est pas ça. » (2 000 échecs) ; `tests/lot1.js` attrape la réponse effacée et l'ancien message des étapes. Toute la batterie passe (`check.js` adapté : 3 essais avant la correction). Captures à 320 et 414 px regardées.
 
 ## 7. Constats de l'audit (6 décembre 2026)
 Légende : 🔴 bloque ou fait se sentir nul · 🟠 gêne · 🟢 détail.
