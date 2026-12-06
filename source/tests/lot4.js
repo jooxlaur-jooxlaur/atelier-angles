@@ -58,6 +58,7 @@ ok(await p.evaluate(()=>{const P=window.__angles.TMPP.supplementaires;return P.r
 
 /* 3. Préparer le contrôle : « Rédiger » a toujours une figure, et ses mesures sont celles du texte */
 const P=await p.evaluate(()=>{const G=window.__angles.GENS.rediger,b=[],seen=new Set();for(let i=0;i<300;i++){const it=G();const k=(it.sol.match(/sont (supplémentaires|complémentaires|opposés|alternes)|bissectrice|triangle/)||[])[0];seen.add(k);if(/<b>Or<\/b>/.test(it.sol)||!/💡/.test(it.sol))b.push('corrigé pas comme le prof : '+it.sol.slice(0,80));
+    if(it.type==='order'&&(!it.aide||it.labs.length!==it.items.length))b.push('ordre sans bulle 💡 ou cases ≠ phrases : '+it.items.join(' | '));
     if(!it.fig||!/<svg/.test(it.fig)){b.push('sans figure : '+k);continue;}
     const d=document.createElement('div');d.innerHTML=it.fig;const labs=[...d.querySelectorAll('text.lbl')].map(t=>t.textContent).filter(t=>/°/.test(t));
     const txt=it.sol.replace(/<[^>]+>/g,'').split(/Donc/)[0];const nums=(txt.match(/\d+°/g)||[]);

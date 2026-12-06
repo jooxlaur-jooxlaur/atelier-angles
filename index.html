@@ -1314,7 +1314,7 @@ function setup(m){
     if(!(m.locked&&m.locked())){const pid=m.pulseId?m.pulseId():null;for(const h of m.handles())s+=D.handle(h,m.dragId===h.id,!m.touched||h.id===pid);}
     m.svg.innerHTML=s;
     let M=null,msg="";
-    if(fxOn()){const g=m.geom();if(g&&g.msg)msg=g.msg;else if(g){M=fxModel(g);const ok=id=>!!M.byId[id];m.fx.giv=m.fx.giv.filter(ok);m.fx.find=m.fx.find.filter(ok);fxPaint(m,M);}}
+    if(fxOn()){const g=m.geom();if(g&&g.msg)msg=g.msg;else if(g){M=fxModel(g);M.mod=m.id;const ok=id=>!!M.byId[id];m.fx.giv=m.fx.giv.filter(ok);m.fx.find=m.fx.find.filter(ok);fxPaint(m,M);}}
     else if(hid(m))peekLabels(m);
     m.fxM=M;{const sec=document.getElementById("m-"+m.id);if(sec)sec.classList.toggle("fx-step",!!(m.fx&&m.fx.mode==="step"));}
     const inL=LS.mod===m.id,canFx=(m.geom||m.myLesson)&&!inL;
@@ -2493,9 +2493,11 @@ function fxText(M,id,K,isTarget){
      h : ce que ça veut dire (💡), montré avec la rédaction mais pas à recopier */
   const RD=(s1,o,d,h)=>({red:{s:s1,o:o||null,d:Array.isArray(d)?d:[d],...(h?{h}:{})}});
   const SUPPL="**Supplémentaires** : leur somme fait 180°.",COMPL="**Complémentaires** : leur somme fait 90°.",ALIGN="Points alignés : angle plat, 180°.",CARRE="Le petit carré code un angle droit : 90°.",COLLES="Les angles collés dedans s'additionnent.";
+  /* « supplémentaires », « complémentaires » : seulement si l'atelier qui les apprend est déjà passé (sinon l'égalité des angles collés, sans mot nouveau) */
+  const seenW=k=>{const i=NOTION_ORDER.indexOf(M.mod),j=NOTION_ORDER.indexOf(k);return i<0||j<=i;};
   const help2=(parts,tot)=>parts.map(p=>p===id?N(id):Vv(p)).join(" + ")+` = ${tot}°.`,kn=parts=>parts.filter(p=>p!==id).map(v);
   switch(r.t){
-    case "plat":return O(`${r.X}, ${r.V} et ${r.Y} sont alignés : ${r.V} ∈ ${r.line}. Donc ^${r.X}${r.V}${r.Y}^ est un angle plat : 180°.`,eqLine(r.parts,180),"cherche des points alignés","plat",{help:help2(r.parts,180),tot:180,kn:kn(r.parts),...(()=>{const P=r.parts,two=P.length===2,F=`^${r.X}${r.V}${r.Y}^`;return RD(`${F} = 180° car ${r.V} ∈ ${r.line}.`,two?`${N(P[0])} et ${N(P[1])} sont supplémentaires.`:`${F} = ${P.map(N).join(" + ")}.`,two?eqL(P,180):eqL(P,180).slice(1),`${ALIGN} ${two?SUPPL:COLLES}`);})()});
+    case "plat":return O(`${r.X}, ${r.V} et ${r.Y} sont alignés : ${r.V} ∈ ${r.line}. Donc ^${r.X}${r.V}${r.Y}^ est un angle plat : 180°.`,eqLine(r.parts,180),"cherche des points alignés","plat",{help:help2(r.parts,180),tot:180,kn:kn(r.parts),...(()=>{const P=r.parts,two=P.length===2&&seenW("supplementaires"),F=`^${r.X}${r.V}${r.Y}^`;return RD(`${F} = 180° car ${r.V} ∈ ${r.line}.`,two?`${N(P[0])} et ${N(P[1])} sont supplémentaires.`:`${F} = ${P.map(N).join(" + ")}.`,two?eqL(P,180):eqL(P,180).slice(1),`${ALIGN} ${two?SUPPL:COLLES}`);})()});
     case "tri":{const [A,B,C]=r.T.split("");return O(`${r.ids.map(N).join(", ").replace(/, ([^,]*)$/," et $1")} sont les 3 angles du triangle ${A}${B}${C}. Leur somme fait 180°.`,eqLine(r.ids,180),"cherche un triangle","tri",{help:help2(r.ids,180),tot:180,kn:kn(r.ids),...RD(`${A}${B}${C} est un triangle.`,eqL(r.ids,180)[0],eqL(r.ids,180).slice(1),"Dans un triangle, les 3 angles font toujours 180° ensemble.")});}
     case "opp":{const o=r.a===id?r.b:r.a;return O(`${r.l1} et ${r.l2} se coupent en ${r.V}. ${N(id)} et ${N(o)} sont face à face : opposés par le sommet, donc même mesure.`,`${N(id)} = ${N(o)} = ${Vv(o)}.`,"cherche deux droites qui se croisent","opp",{help:`${N(id)} = ${N(o)}.`,traps:eqT(o),...RD(`${r.l1} et ${r.l2} se coupent en ${r.V}.`,`${N(id)} et ${N(o)} sont opposés par le sommet.`,`${N(id)} = ${N(o)} = ${Vv(o)}.`,"**Opposés par le sommet** : face à face, ils ont la même mesure.")});}
     case "par":{const o=r.a===id?r.b:r.a,z=r.kind==="ai";return O(`${r.li} et ${r.lj} sont parallèles. ${N(id)} et ${N(o)} forment un ${z?"Z : alternes-internes":"F : correspondants"}, donc même mesure.`,`${N(id)} = ${N(o)} = ${Vv(o)}.`,"cherche un Z ou un F",z?"z":"f",{help:`${N(id)} = ${N(o)}.`,traps:eqT(o),...RD(`${r.li} // ${r.lj}.`,`${N(id)} et ${N(o)} sont ${z?"alternes-internes":"correspondants"}.`,`${N(id)} = ${N(o)} = ${Vv(o)}.`,`Droites parallèles : deux angles **${z?"alternes-internes":"correspondants"}** (en ${z?"Z":"F"}) ont la même mesure.`)});}
@@ -2508,7 +2510,7 @@ function fxText(M,id,K,isTarget){
     case "sum":{const W=r.W,parts=r.parts,glue=parts.map(N).join(" et ").replace(/ et (?=.* et )/g,", ");
       const ADJH="**Adjacents** : collés, avec un côté commun. Leurs mesures s'additionnent.",adjS=`${glue} sont adjacents.`,WL=`${N(W)} = ${parts.map(N).join(" + ")}.`;
       if(id===W)return O(`${glue} sont adjacents : collés, avec un côté commun. Ensemble, ils forment ${N(W)}.`,`${N(W)} = ${parts.map(N).join(" + ")}. ${N(W)} = ${parts.map(Vv).join(" + ")} = ${Vv(W)}.`,"cherche des angles collés","sum",{help:`${N(W)} = ${parts.map(N).join(" + ")}.`,...RD(adjS,WL,`${N(W)} = ${parts.map(Vv).join(" + ")} = ${Vv(W)}.`,ADJH)});
-      if(M.byId[W].code)return O(`Le petit carré code un angle droit : ${N(W)} = 90°. ${glue} le forment ensemble.`,eqLine(parts,90),"cherche le petit carré","droit",{help:help2(parts,90),tot:90,kn:kn(parts),...(()=>{const two=parts.length===2;return RD(`${N(W)} = 90°.`,two?`${N(parts[0])} et ${N(parts[1])} sont complémentaires.`:WL,two?eqL(parts,90):eqL(parts,90).slice(1),`${CARRE} ${two?COMPL:COLLES}`);})()});
+      if(M.byId[W].code)return O(`Le petit carré code un angle droit : ${N(W)} = 90°. ${glue} le forment ensemble.`,eqLine(parts,90),"cherche le petit carré","droit",{help:help2(parts,90),tot:90,kn:kn(parts),...(()=>{const two=parts.length===2&&seenW("complementaires");return RD(`${N(W)} = 90°.`,two?`${N(parts[0])} et ${N(parts[1])} sont complémentaires.`:WL,two?eqL(parts,90):eqL(parts,90).slice(1),`${CARRE} ${two?COMPL:COLLES}`);})()});
       const L3=[`${parts.map(N).join(" + ")} = ${N(W)}.`,`${parts.map(p=>p===id?N(id):Vv(p)).join(" + ")} = ${Vv(W)}.`,`${N(id)} = ${Vv(W)} − ${parts.filter(p=>p!==id).map(Vv).join(" − ")} = ${Vv(id)}.`];
       return O(`${glue} sont adjacents : ensemble, ils forment ${N(W)}. On connaît ${N(W)} = ${Vv(W)}.`,L3.join(" "),"cherche des angles collés","sum",{help:parts.map(p=>p===id?N(id):Vv(p)).join(" + ")+` = ${Vv(W)}.`,tot:v(W),kn:kn(parts),...RD(`${glue} sont adjacents et ${N(W)} = ${Vv(W)}.`,WL,L3.slice(1),ADJH)});}
   }
@@ -3019,7 +3021,7 @@ const RULE_HOME={plat:"nature",droit:"nature",sum:"adjacents",opp:"opposes",z:"p
 const NOTION_ORDER=["nature","lire","adjacents","complementaires","supplementaires","somme","opposes","bissectrice","paralleles","triangle"];
 const ruleSeen=(mod,r)=>{const i=NOTION_ORDER.indexOf(mod),j=NOTION_ORDER.indexOf(RULE_HOME[r]);return i<0||j<0||j<=i;};
 const RULE_INTRO={
-  sum:"**Règle nouvelle** : des angles **collés** (même sommet, un côté commun) s'additionnent. Ensemble, les petits angles font le grand. Tu la verras dans l'atelier « Adjacents ».",
+  sum:"**Règle nouvelle** : des angles **adjacents** (collés : même sommet, un côté commun) s'additionnent. Ensemble, les petits angles font le grand. Tu la verras dans l'atelier « Adjacents ».",
   opp:"**Règle nouvelle** : deux droites qui se croisent font 4 angles. Deux angles face à face sont **opposés par le sommet** : ils ont la même mesure. Tu la verras dans l'atelier « Opposés ».",
   z:"**Règle nouvelle** : deux droites parallèles sont coupées par une troisième. Deux angles qui forment un **Z** (alternes-internes) ont la même mesure. Tu la verras dans l'atelier « Parallèles ».",
   f:"**Règle nouvelle** : deux droites parallèles sont coupées par une troisième. Deux angles qui forment un **F** (correspondants) ont la même mesure. Tu la verras dans l'atelier « Parallèles ».",
@@ -3831,7 +3833,6 @@ const GENS={
   },
   rediger:()=>{
     const [A,B,C,E,o]=lets(5);let x=ri(25,75);if(x===45)x=pk([40,50]);let t1=ri(30,70),t2=ri(30,70);if(t1+t2===90)t2+=5;
-    const RULES={suppl:"deux angles adjacents qui forment un angle plat ont une somme de 180°.",compl:"deux angles adjacents qui forment un angle droit ont une somme de 90°.",opp:"deux angles opposés par le sommet ont la même mesure.",bis:"la bissectrice d'un angle le partage en deux angles adjacents de même mesure.",pardir:"si deux droites parallèles sont coupées par une sécante, alors les angles alternes-internes ont la même mesure.",parrec:"si deux angles alternes-internes ont la même mesure, alors les droites coupées par la sécante sont parallèles.",tri:"la somme des angles d'un triangle est égale à 180°."};
     /* une figure pour chaque cas : la rédaction se lit avec la figure, comme au contrôle */
     const FIG={
       suppl:()=>{const O={x:200,y:212},r=180-x;return exfig(D.wedge(O,48,r,x,"w k-a")+D.wedge(O,48,0,r,"w k-b")+D.arc(O,48,r,x,"arc k-a")+D.arc(O,48,0,r,"arc k-b")+D.ray(O,0,175)+D.ray(O,180,175)+D.ray(O,r,170)+D.dot(O)+ptl({x:O.x,y:O.y+18},o)+ptl(pol(O,188,180),A)+ptl(pol(O,188,0),B)+ptl(pol(O,184,r),C)+valLbl(pol(O,x<22?106:78,r+x/2),x+"°","k-a")+valLbl(pol(O,r<22?106:78,r/2),"?","k-b"));},
@@ -3857,7 +3858,7 @@ const GENS={
     const full=`<b>On sait que</b> ${S.sait}${S.lien?" "+cap(S.lien):""} <b>Donc</b> ${S.donc} 💡 ${S.sens}`;
     const v=pk(S.lien&&["suppl","compl","opp","pardir"].includes(S.k)?["lien","ordre","donc"]:["ordre","donc"]);
     if(v==="ordre"){const items=[cap(S.sait),...(S.lien?[cap(S.lien)]:[]),cap(S.donc)],labs=["On sait que",...(S.lien?["le lien"]:[]),"Donc"];
-      return{type:"order",fig,labs,q:"Remets la rédaction dans l'ordre. Touche d'abord la phrase qui va après « On sait que ».",items,shuf:shuffle(items.map((_,i)=>i)),
+      return{type:"order",fig,labs,aide:S.sens,q:"Remets la rédaction dans l'ordre. Touche d'abord la phrase qui va après « On sait que ».",items,shuf:shuffle(items.map((_,i)=>i)),
       hints:["« On sait que » : ce qu'on voit sur la figure, ce que dit l'énoncé.",S.lien?"Ensuite le lien entre les angles (« … sont supplémentaires »…). Enfin « Donc » : le calcul.":"Enfin « Donc » : le résultat."],sol:full};}
     if(v==="donc"){const cs=shuffle([[S.donc,""],...S.w]);
       return{type:"choice",fig,q:`<div class="redac">${line("On sait que",S.sait)}${S.lien?line("",cap(S.lien)):""}${line("Donc","…… ?")}<p class="aide">💡 ${S.sens}</p></div><p style="margin-top:10px">Quelle conclusion faut-il écrire après « Donc » ?</p>`,
@@ -4147,7 +4148,7 @@ function prepSessionHTML(){
   if(cur.again&&!PS.answered)h+=`<p class="small">Une nouvelle question du même type, pour réussir après la correction.</p>`;
   if(it.type==="choice")h+=`<div class="choices">${it.choices.map((t,i)=>`<button class="btn choice${PS.answered&&i===it.ans?" good":""}${PS.given===i&&i!==it.ans&&PS.fb?" wrong":""}" data-ch="${i}"${PS.answered?" disabled":""}>${nw(t)}</button>`).join("")}</div>`;
   if(it.type==="order"){const o=PS.answered?it.items.map((_,i)=>i):PS.ord,labs=it.labs||["On sait que","le lien","Donc"];
-    h+=`<div class="redac order${PS.answered?" done":""}">${labs.map((k,j)=>`<p><span class="rk${k==="le lien"?" lk":""}">${k}</span> ${o[j]!=null?nw(it.items[o[j]]):`<span class="slot">${j===o.length?"← touche une phrase":"…"}</span>`}</p>`).join("")}</div>`;
+    h+=`<div class="redac order${PS.answered?" done":""}">${labs.map((k,j)=>`<p><span class="rk${k==="le lien"?" lk":""}">${k}</span> ${o[j]!=null?nw(it.items[o[j]]):`<span class="slot">${j===o.length?"← touche une phrase":"…"}</span>`}</p>`).join("")}${it.aide?`<p class="aide">💡 ${it.aide}</p>`:""}</div>`;
     if(!PS.answered)h+=`<div class="choices one">${it.shuf.map(i=>`<button class="btn choice" data-or="${i}"${PS.ord.includes(i)?" disabled":""}>${nw(it.items[i])}</button>`).join("")}</div>${PS.ord.length?'<div><button class="btn sm ghost" data-px="oreset">Effacer</button></div>':""}`;}
   if(it.type==="paper"){
     if(!PS.paperDone)h+=`<div><button class="btn primary" data-px="pdone">J'ai fini : vérifier</button></div>`;
@@ -4191,7 +4192,7 @@ const FIG_CSS=/(^|[\s,>])(:root|\.(w|arc|lbl|k-[a-z]+|ray|dot|ptL|pt|tk|tk10|tko
 function sheetCSS(){let css="";for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules;}catch(e){continue;}for(const r of rules){if(r.type===5)css+=r.cssText+"\n";else if(r.selectorText&&FIG_CSS.test(r.selectorText))css+=r.cssText+"\n";}}return css;}
 function makeSheet(){
   const items=pickCids("exam").map(cid=>({cid,it:GENS[cid](true)})),blank='<span class="blank"></span>',box=l=>`<ul class="box">${l.map(x=>`<li>${nw(x)}</li>`).join("")}</ul>`;
-  const qH=it=>it.type==="num"?`<div class="sq">${nw(it.q)}</div><p class="ans">Réponse : ${blank} °</p>`:it.type==="choice"?`<div class="sq">${nw(it.q)}</div>${box(it.choices)}`:it.type==="order"?`<div class="sq">Numérote les phrases dans l'ordre (1, 2${it.items.length>2?", 3":""}) pour écrire la rédaction : « On sait que… », ${it.items.length>2?"le lien entre les angles, ":""}« Donc… ».</div>${box(it.shuf.map(i=>it.items[i]))}`:it.type==="multi"?`<div class="sq">${nw(it.intro)}</div>${it.parts.map(pt=>pt.type==="num"?`<p class="ans">${nw(pt.q)} ${blank} °</p>`:`<p class="ans">${nw(pt.q)}</p>${box(pt.choices)}`).join("")}`:`<div class="sq">${nw(it.q)}</div>`;
+  const qH=it=>it.type==="num"?`<div class="sq">${nw(it.q)}</div><p class="ans">Réponse : ${blank} °</p>`:it.type==="choice"?`<div class="sq">${nw(it.q)}</div>${box(it.choices)}`:it.type==="order"?`<div class="sq">Numérote les phrases dans l'ordre (1, 2${it.items.length>2?", 3":""}) pour écrire la rédaction : « On sait que… », ${it.items.length>2?"le lien entre les angles, ":""}« Donc… ».</div>${box(it.shuf.map(i=>it.items[i]))}${it.aide?`<p class="small">💡 ${it.aide}</p>`:""}`:it.type==="multi"?`<div class="sq">${nw(it.intro)}</div>${it.parts.map(pt=>pt.type==="num"?`<p class="ans">${nw(pt.q)} ${blank} °</p>`:`<p class="ans">${nw(pt.q)}</p>${box(pt.choices)}`).join("")}`:`<div class="sq">${nw(it.q)}</div>`;
   const aH=it=>it.type==="num"?`<b>${it.ans}°</b>. ${nw(it.sol)}`:it.type==="choice"?`<b>${nw(it.choices[it.ans])}</b> ${nw(it.sol)}`:it.type==="order"?nw(it.sol):it.type==="multi"?it.parts.map(pt=>`${nw(pt.q)} <b>${pt.type==="num"?pt.ans+"°":nw(pt.choices[pt.ans])}</b> ${nw(pt.sol)}`).join("<br>"):`Pour vérifier : ${it.check}`;
   const fonts=[...document.querySelectorAll('link[rel="stylesheet"]')].filter(l=>/fonts\.googleapis/.test(l.href)).map(l=>`<link rel="stylesheet" href="${esc(l.href)}">`).join("");
   const doc=`<!doctype html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contrôle blanc — Les angles</title>${fonts}<style>${sheetCSS()}
@@ -4276,7 +4277,7 @@ async function prepCloudInit(){
     else if(!localEmpty)prepSave();
   }catch(e){prepDoc=null;}
 }
-window.__angles={stepHTML,speakable,lireV,lireGood,LIRE_FIGS,LIRE_V,fitInput,psIntoView,fxRedPick,fxRedLesson,fxText,tryTap,fxStuck,fxMissing,relR,PSget:()=>PS,HINT,RLOOK,fxOtherReasons,calcParse,calcSays,RULE_INTRO,ruleSeen,rOptsIn,NOTION_ORDER,GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
+window.__angles={prepShow:(cid,it)=>{buildSession("train",cid);if(PS){PS.items=[{cid,it}];PS.i=0;resetQ();}renderPrep();},stepHTML,speakable,lireV,lireGood,LIRE_FIGS,LIRE_V,fitInput,psIntoView,fxRedPick,fxRedLesson,fxText,tryTap,fxStuck,fxMissing,relR,PSget:()=>PS,HINT,RLOOK,fxOtherReasons,calcParse,calcSays,RULE_INTRO,ruleSeen,rOptsIn,NOTION_ORDER,GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
 
 /* ======================================================= DÉMARRAGE */
 [nature,lire,adj,compl,suppl,somme,opp,bis,par,tri].forEach(m=>{setup(m);if(m.init)m.init();bindPS(m.id);bindMine(m.id);});

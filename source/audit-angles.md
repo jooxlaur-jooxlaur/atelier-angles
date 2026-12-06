@@ -174,6 +174,13 @@ Légende :
 | Ensuite | Même audit sur l'appli fractions | Tu l'as demandé dans l'ordre |
 
 ## 4. Avancement
+- **Vérification après le lot 8** :
+  - Bug corrigé (règle n° 1) : dans « Nature », « Lire un angle » et « Adjacents », l'exercice sur la figure écrivait « … sont supplémentaires » ou « … complémentaires » : des mots pas encore appris. Maintenant, avant leur atelier, le lien s'écrit avec l'égalité des angles collés (« ^AOB^ = ^AOC^ + ^COB^. »), comme le prof le fait aussi. Après leur atelier : le mot.
+  - La « Règle nouvelle » des angles collés dit maintenant leur nom : « des angles **adjacents** (collés : même sommet, un côté commun) ». Le mot de la rédaction n'arrive plus sans explication.
+  - Nouveau contrôle automatique (`tests/lot2.js`) : dans les 10 notions, aucun mot d'un atelier plus loin (supplémentaires, complémentaires, opposés, alternes, correspondants, bissectrice, adjacents) sans explication avant. Vérifié qu'il attrapait bien le bug.
+  - Préparer le contrôle, « Remets la rédaction dans l'ordre » : la bulle 💡 (le sens du mot) est maintenant sous les cases, et sur la feuille imprimée. Avant, l'élève ne l'avait qu'à la correction.
+  - Code inutile retiré (l'ancienne liste des règles « Or »).
+  - Comparé de nouveau avec les corrections du prof (52 p. 207 : « … sont alternes-internes mais n'ont pas la même mesure » ; 40 p. 206 : « On sait que … sont alternes-internes et de même mesure donc (AH) // (CF) ») : même forme dans l'appli.
 - **Lot 8 fait** (publié) : la rédaction **comme le prof**. Test : `tests/lot4.js` (chaque lien vérifié par le calcul), `tests/lot7.js`.
   - Constat (cours et corrections du prof : 24 et 26 p. 205, 7-8 p. 201, 40 p. 206, 52 p. 207, ex. 16, 20, 21, 25) : le prof n'écrit jamais « Or » ni la règle du cours. Il écrit « On sait que… », puis **le lien entre les angles** (« ^AOM^ et ^MOB^ sont complémentaires », « … opposés par le sommet », « … alternes-internes », ou l'égalité « ^AOE^ = ^AOB^ + ^BOE^ »), puis « Donc » et le calcul.
   - Toute l'appli suit ce modèle : modèles des notions, fiche mémo, exercice sur la figure (« Rédiger », ranger dans l'ordre), Préparer le contrôle, lexique, programme.

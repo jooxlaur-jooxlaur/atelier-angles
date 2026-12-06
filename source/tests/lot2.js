@@ -16,6 +16,15 @@ const r=await p.evaluate(()=>{const A=window.__angles,bad=[],st={intro:0,steps:0
           const q=s.q;if(q&&q.k==='n'&&q.r){if(!ruleSeen(id,q.r)&&!intro.has(q.r))bad.push(id+' '+(f||'')+' : règle '+q.r+' sans explication');
             (q.ro||[]).forEach(o=>{if(!ruleSeen(id,o)&&!intro.has(o)&&o!==q.r)bad.push(id+' : raison proposée pas encore vue '+o);});
             if(!q.ro||q.ro.length<2||!q.ro.includes(q.r))bad.push(id+' : choix de raison '+JSON.stringify(q.ro));}});}}}
+  /* lot 8 : la rédaction nomme le lien (« … sont supplémentaires ») ; un mot d'un atelier plus loin n'arrive jamais sans explication.
+     Sans atelier connu (M.mod vide : Préparer le contrôle), tous les mots sont permis. */
+  const WORD={supplementaires:/suppl[ée]mentaires/i,complementaires:/compl[ée]mentaires/i,opposes:/oppos[ée]s par le sommet/i,paralleles:/alternes|correspondants/i,bissectrice:/bissectrice/i,adjacents:/adjacent/i};
+  const txt=s=>[s.text,s.answer,s.q&&s.q.ask,...(s.q&&s.q.k==='ord'?s.q.o:[])].filter(Boolean).join(' ');
+  for(const id of NOTION_ORDER){const m=A.ALL[id];if(!m.geom)continue;const figs=id==='lire'?['deux','trois','plat','paral','etoile']:[null],me=NOTION_ORDER.indexOf(id);
+    for(const f of figs){if(f)m.setState({fig:f});const g=m.geom();if(g.msg)continue;const M=A.fxModel(g);M.mod=id;
+      const runs=[];for(let t=0;t<50;t++){const x=A.fxRandom(M);if(x){const S=A.fxLesson(m,M,x.giv,x.find);if(S)runs.push(S);}const y=A.fxRedPick(m,M);if(y){const S=A.fxRedLesson(m,M,y.giv,y.find);if(S)runs.push(S);}}
+      runs.forEach(S=>{let said='';S.forEach(s=>{const T=txt(s);if(s.rule)said+=' '+s.text;for(const [home,re] of Object.entries(WORD))if(re.test(T)&&NOTION_ORDER.indexOf(home)>me&&!re.test(said))bad.push(id+' '+(f||'')+' : « '+T.match(re)[0]+' » (atelier '+home+') sans explication : '+T.slice(0,90));
+        st.words=(st.words||0)+1;});});}}
   /* les pas à pas prêts : pas de raison d'un atelier plus loin dans les choix */
   for(const [mod,ls] of Object.entries(A.BUILTIN))ls.forEach(l=>l.steps.forEach((s,i)=>{if(s.q&&s.q.r){const o=rOptsIn(mod,s.q.r,i);o.forEach(k=>{if(!ruleSeen(mod,k)&&k!==s.q.r)bad.push(l.id+' étape '+(i+1)+' : raison pas encore vue '+k);});}}));
   /* Lire : plus d'étape sur les couples d'angles (Partie 2) ; Somme : pas de « bissectrice » avant son atelier */
