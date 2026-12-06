@@ -226,6 +226,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .nope{color:var(--bad)}.lad .hit{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok);font-weight:800}.lad .over{text-decoration:line-through;opacity:.55}
 .retenir h3,.ask summary,#data-card h2{font-family:var(--font-display);font-weight:700;font-size:1.1rem;margin:0 0 10px}
 .retenir h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.retenir .ret-hid{display:none;margin:0}.mod.hiding .retenir .ret-hid{display:block}.mod.hiding .retenir :is(.rules,.tip),.mod.hiding .retenir h3 .btn{display:none}
 .ask summary{cursor:pointer;margin:0}
 .ask[open] summary{margin-bottom:10px}
 .rules,.ask ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:9px}
@@ -899,7 +900,9 @@ function Mod(id,def){
   m.stop=()=>{if(m.anim){m.anim.stop();m.anim=null;}m.at=null;if(def.onStop)def.onStop(m);};
   m.draw=()=>{if(m.svg&&def.draw){if(def.vh)m.svg.setAttribute("viewBox",`0 0 400 ${def.vh(m.st,m)}`);m.svg.innerHTML=def.draw(m.st,m);}};
   m.readout=()=>{if(m.ro&&def.readout)m.ro.innerHTML=def.readout(m.st,m);};
-  m.render=()=>{if(!m.svg)return;m.draw();m.readout();if(m.hide())peekFr(m);renderTools(m);m.fresh={};};
+  /* résultats cachés (« Cacher les résultats », question d'une étape, mode devinette) : « À retenir » se replie aussi,
+     sinon il donne la réponse de l'exemple (« 1/4 + 2/4 = 3/4 » sous « 1/4 + 2/4 = ? ») */
+  m.render=()=>{if(!m.svg)return;const sec=m.svg.closest(".mod");if(sec)sec.classList.toggle("hiding",!!m.hide());m.draw();m.readout();if(m.hide())peekFr(m);renderTools(m);m.fresh={};};
   m.set=p=>{m.stop();m.peek=new Set();Object.assign(m.st,p);if(def.fix)def.fix(m.st);m.revealed=false;m.render();captureStep(m);};
   m.animate=(ms,frame,done,linear)=>{m.anim=tween(ms,t=>{frame(t);},()=>{m.anim=null;if(done)done();captureStep(m);},linear);};
   ALL[id]=m;return m;
@@ -913,7 +916,8 @@ const T={
 };
 function renderTools(m){
   /* juste sous le dessin (téléphone compris) : avant → après ① / ②, pour aller et revenir en regardant le dessin */
-  if(m.un){const u=m.def.under?m.def.under(m.st,m):"";if(m.un.innerHTML!==u)m.un.innerHTML=u;m.un.hidden=!u;}
+  if(m.un){const u=m.def.under?m.def.under(m.st,m):"",ae=document.activeElement,uk=ae&&m.un.contains(ae)?ae.dataset.key:null;
+    if(m.un.innerHTML!==u){m.un.innerHTML=u;if(uk){const b=[...m.un.querySelectorAll("[data-key]")].find(x=>x.dataset.key===uk);if(b){try{b.focus({preventScroll:true});}catch(e){}}}}m.un.hidden=!u;}
   const tl=m.tl;if(!tl||!m.def.tools)return;
   const a=document.activeElement,key=a&&tl.contains(a)?a.dataset.key:null;
   /* « Cacher les résultats » juste sous le dessin : l'élève cherche, puis « Voir la réponse » */
@@ -1033,8 +1037,9 @@ const entiers=Mod("entiers",{
     for(let u=0;u<U;u++){const y=top+u*(H+gap);o+=`<g style="opacity:${op}">`+S.rect(X,y,W,H,"pt");
       for(let i=1;i<d;i++)o+=S.line(X+i*pw,y,X+i*pw,y+H,"cutold");o+=S.rect(X,y,W,H,"unit",' rx="3"')+"</g>";}
     for(let j=0;j<n;j++){const a=Q(j),b=P(j),x=lerp(a.x,b.x,t),y=lerp(a.y,b.y,t);o+=S.rect(x,y,pw,H,"pt on")+S.rect(x,y,pw,H,"pc");if(pw>=30&&H>=34)o+=sfr(x+pw/2,y+H/2,1,d,Math.min(15,H*.34));}
+    /* résultats cachés : pas de « = 1 », « = 3/4 » sur le dessin (la carte demande « Combien de tablettes entières ? ») */
     if(t>=1)for(let u=0;u<U;u++){const y=top+u*(H+gap)+H/2,k=Math.min(d,n-u*d);
-      o+=k>=d?S.text(X+W+40,y+1,"= 1","lbl",' style="font-size:20px"'):k>0?S.text(X+W+20,y+1,"=","lbl",' style="font-size:20px"')+sfr(X+W+48,y,k,d,17):S.text(X+W+40,y+1,"0","lbl");
+      if(!m.hide())o+=k>=d?S.text(X+W+40,y+1,"= 1","lbl",' style="font-size:20px"'):k>0?S.text(X+W+20,y+1,"=","lbl",' style="font-size:20px"')+sfr(X+W+48,y,k,d,17):S.text(X+W+40,y+1,"0","lbl");
       o+=S.text(X-22,y+1,String(u+1),"cap c",' style="font-size:12px"');}
     else o+=S.text(200,16,n?`${n} morceau${n>1?"x":""}, chacun = 1 ${partName(d)}`:"Aucun morceau","cap c");
     return o;
@@ -1835,7 +1840,7 @@ const quantite=Mod("quantite",{
     for(let k=0;k<q;k++){const g=k%b,j=Math.floor(k/b),gx=14+g*(gw+gap)+gw/2,cx=gx+((j%cols)-(cols-1)/2)*sp,cy=gy+gh/2+(Math.floor(j/cols)-(rows-1)/2)*sp;
       const ax=px0+(k%pc)*ps,ay=py0+Math.floor(k/pc)*ps,u=tk(k);o+=S.circ(lerp(ax,cx,u),lerp(ay,cy,u),r,"candy"+(g<a&&t>=1?" on":""));}
     const rd=Math.min(per,Math.floor(t*per)+1);
-    o+=S.text(200,24,t>=1?`${q} bonbons partagés en ${b} parts égales : ${per} par part`:seq&&t>0?`Tour ${rd} : un bonbon de plus dans chaque part`:`${q} bonbons à partager en ${b} parts égales`,"cap c b");
+    o+=S.text(200,24,t>=1?`${q} bonbons partagés en ${b} parts égales : ${m.hide()?"combien par part ?":`${per} par part`}`:seq&&t>0?`Tour ${rd} : un bonbon de plus dans chaque part`:`${q} bonbons à partager en ${b} parts égales`,"cap c b");
     return o;
   },
   readout(s,m){
@@ -3371,7 +3376,7 @@ function buildPages(){
     h+=`<section class="mod" id="m-${id}" hidden><div class="mod-head"><h2>${c.t}</h2><p>${fmtText(c.lead)}</p><div class="cta-row" id="cta-${id}" hidden></div></div><div class="grid"><div class="work">
       <div class="stage"><svg id="sv-${id}" viewBox="0 0 400 ${c.h}" role="img" aria-label="${esc(c.al)}"></svg></div><div class="under" id="un-${id}" hidden></div><div class="tools" id="tl-${id}"></div><div class="free" id="fx-${id}"></div></div>
       <div class="side"><div class="card ps" id="ps-${id}"></div><div class="card ro" id="ro-${id}"></div>
-      <div class="card retenir"><h3>À retenir</h3><ul class="rules">${c.ret.map(x=>`<li>${fmtText(x)}</li>`).join("")}</ul><p class="tip">${fmtText(c.tip)}</p><ul class="mine" id="mr-${id}" hidden></ul></div>
+      <div class="card retenir"><h3>À retenir</h3><p class="small ret-hid">Caché pendant que l'élève cherche : « Voir la réponse » le rouvre.</p><ul class="rules">${c.ret.map(x=>`<li>${fmtText(x)}</li>`).join("")}</ul><p class="tip">${fmtText(c.tip)}</p><ul class="mine" id="mr-${id}" hidden></ul></div>
       <details class="card ask teacher" id="ask-${id}"><summary>Pour l'adulte</summary><p class="ask-h">À surveiller</p><ul class="errs">${c.errs.map(x=>`<li>${fmtText(x)}</li>`).join("")}</ul><p class="ask-h">Questions à poser</p><ul>${c.ask.map(x=>`<li>${fmtText(x).replace(/&lt;(\/?)q&gt;/g,"<$1q>")}</li>`).join("")}</ul><ul class="mine" id="mq-${id}" hidden></ul><div class="addwrap" id="aq-${id}"></div><p class="ask-h">Ta remarque dans « À retenir »</p><div class="addwrap" id="ar-${id}"></div><p class="ask-h">Pas à pas</p><div class="row"><button class="btn sm ghost" type="button" data-ps="new">+ Créer un pas à pas avec ce dessin</button></div></details>
       </div></div></section>`;
     if(id==="droite")h+=`<section class="mod" id="m-flash" hidden><div class="mod-head"><h2>Par cœur : les incontournables</h2><p>À reconnaître d'un coup d'œil, comme les tables.</p></div>
@@ -4112,7 +4117,7 @@ function helpSteps(id){
   if(HELP[id])return HELP[id];
   if(id==="prep")return PS&&!PS.done?[["#prep .ex-q","La question. Les mots soulignés s'expliquent quand on les touche."],['#prep [data-px="hint"]',"Bloqué ? Un indice, puis un 2e."],["#prep .aesh","Pour l'adulte : l'erreur fréquente, et quoi dire."]]
     :[["#prep .day-card","Le plus simple : la séance du jour. L'appli choisit tout : échauffement, erreurs d'avant, puis la notion à travailler."],["#prep .calc-card","Recopie ici les calculs du cahier ou du contrôle : l'appli en fait des exercices. « Envoyer par un lien » : pour les mettre sur la tablette de l'élève."],["#prep .cmap","La carte de l'élève. Vert : acquis. Orange : en cours. Rouge : à revoir."]];
-  return [[`#m-${id} .cta-row`,"« ▶ Pas à pas » : une étape à la fois, le dessin se règle tout seul. « S'entraîner » : une série d'exercices sur cette notion."],[`#m-${id} .stage`,"Le dessin se manipule : touche-le, et utilise les boutons dessous. Fais d'abord deviner l'élève."],[`#m-${id} .free-row`,"Tape ta fraction (celle du cahier) : le dessin suit. « Garder » la range dans « Mes exemples »."],[`#m-${id} .ask`,"Pour l'adulte : les erreurs à surveiller et les questions à poser."]].slice(0,3);
+  return [[`#m-${id} .cta-row`,"« ▶ Pas à pas » : une étape à la fois, le dessin se règle tout seul. « S'entraîner » : une série d'exercices sur cette notion."],[`#m-${id} .stage`,"Le dessin se manipule : touche-le, et utilise les boutons dessous. Fais d'abord deviner l'élève."],...(ALL[id]&&ALL[id].def.under?[[`#un-${id}`,"① avant, ② après : rien ne bouge tout seul. Fais regarder ①, demande ce qui va se passer, puis touche ②. On peut revenir à ① autant de fois qu'on veut."]]:[]),[`#m-${id} .free-row`,"Tape ta fraction (celle du cahier) : le dessin suit. « Garder » la range dans « Mes exemples »."],[`#m-${id} .ask`,"Pour l'adulte : les erreurs à surveiller et les questions à poser."]].slice(0,3);
 }
 let coach=null;
 function coachOpen(id){coachClose();
