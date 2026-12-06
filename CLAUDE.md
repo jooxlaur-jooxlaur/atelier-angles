@@ -7,6 +7,16 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 - Racine du dépôt (`index.html`, `sw.js`, `manifest.webmanifest`, icônes, `fiche-memo-angles.pdf`) : fichiers générés, publiés par GitHub Pages. Ne pas les modifier à la main.
 - La même appli est aussi publiée comme artifact claude.ai : https://claude.ai/artifact/BnXbfbiffG1fWMC371cFCg (republier `source/atelier-angles.html` avec l'outil Artifact, même URL).
 
+## Règle n° 1 (les 2 applis, toute nouveauté) : l'élève ne se sent jamais nul ni perdu
+Sinon il décroche et abandonne l'appli. À vérifier pour **chaque** écran, question, message ou exercice ajouté ou modifié :
+- **Jamais une notion pas encore vue** sans l'expliquer sur place (« Règle nouvelle… tu la verras dans l'atelier X »), qu'on arrive par le sommaire ou par un autre chemin (Préparer le contrôle, exercice sur la figure, lien direct).
+- **Jamais « faux » tout seul** : chaque erreur dit pourquoi (liée à la réponse donnée : piège reconnu, calcul tapé refait) et quoi faire ensuite. Aides graduées : piste → « Presque, il reste… » → « Ce n'est pas grave » + la réponse à recopier. Pas de mot dur (« nul », « Faux ! »).
+- **Une autre façon juste est acceptée** (autre raison, autre ordre, calcul au lieu du nombre) et dite « ✓ Ça marche aussi ».
+- **Jamais bloqué** : un exercice impossible dit ce qui manque et propose un bouton qui répare ; « Je ne l'ai pas encore appris » plutôt qu'un échec ; une question ratée revient pour finir sur une réussite.
+- **Un seul chemin clair à l'écran** : on sait toujours quoi toucher ensuite.
+- Un test le vérifie (angles : `tests/lot3.js` ; fractions : à ajouter dans `tests/check.js` / `tests/repondre.js` quand on y touche).
+- Angles, déjà en place : `tqWhy`, `q.alt` / `fxOtherReasons`, `q.rw`, `fxLesson(…,{first})`, `fxStuck` + `data-fxadd`, `res.skip`, `again`.
+
 ## Reconstruire et publier
 1. Modifier `source/atelier-angles.html`.
 2. Tester depuis `source/` : `node tests/prep1.js` (crée test.html et vérifie les exercices), puis `node tests/prep9.js`, `node tests/prep4.js`, `node tests/touch.js`, `node tests/check3.js` (après `publier.sh` : il lit la version hors ligne), `node tests/coherence.js`, `node tests/figure.js` (exercice sur la figure), `node tests/repondre.js` (l'élève répond dans l'étape : réponses refaites, pièges, écran). Puis `node tests/lot2.js` (règles nouvelles expliquées, raisons déjà vues), `node tests/lot1.js` (audit : calcul tapé, toucher un point, rond du rapporteur, réponse « adjacents » qui suit la figure, mesures qui ne se chevauchent pas) et `node tests/lot3.js` (jamais perdu ni nul : aides graduées, autre raison juste acceptée, mauvaise raison expliquée, départ choisi par l'élève suivi, « Un autre exercice », donnée manquante réparée, « pas encore appris », question ratée qui revient).
@@ -17,7 +27,6 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 - Tout doit rester épuré et clair, pour l'adulte comme pour l'élève : un écran = une action principale.
 - Pas à pas « cerveau fatigué » (les deux applis) : une étape = une idée, 4 phrases et 32 mots au plus (20 mots par phrase). Affichage une phrase par ligne (`sentLines` / `stepHTML`), calcul jamais coupé en fin de ligne. Un mot nouveau s'explique quand il arrive, avec une image concrète ([OA), sécante, alignés, dixième…). Une seule question à la fois. **mot** = gras. Vérifié par `tests/coherence.js` (angles) et `tests/check.js` section 21 (fractions).
 - Notation du cours : (d), (d'), (∆) ; la bissectrice est une droite.
-- L'élève ne doit jamais se sentir nul ni perdu (audit, lot 3) : toute erreur dit pourquoi et quoi faire (aides graduées `tqWhy`, 3e erreur « Ce n'est pas grave » + réponse) ; une autre bonne raison est acceptée (`q.alt`, `fxOtherReasons`), une mauvaise est expliquée (`q.rw`) ; au toucher, un autre bon départ réécrit la suite (`fxLesson(…,{first})`) ; exercice bloqué → le calcul aux 2 inconnues (`fxStuck`) et « + Donner … » (`data-fxadd`) ; test de départ : « Je ne l'ai pas encore appris » (`res.skip`, jamais compté comme une erreur à l'écran) ; entraînement : une question ratée revient en fin de série (`again`).
 - Audit de décembre 2026 : `source/audit-angles.md` (constats, décisions de l'utilisateur, plan en lots). Le relire avant de toucher à l'ergonomie.
 - Réponse tapée = un nombre **ou un calcul** (`calcParse` : + − × ÷ ( ), x * / : acceptés ; « Ton calcul : … = … », `calcDiag` dit ce qui cloche : total, mesure oubliée, nombre étranger). Dans les étapes et dans Préparer le contrôle. Touches − + × ÷ à côté de la case (`opKeys`) : le clavier chiffré des téléphones n'a pas de signe moins.
 - Mesures de l'exercice sur la figure : placées par `fxLabels` (jamais sur une autre mesure, un point, sa lettre ; de préférence dans l'angle et hors des traits ; sinon plus petites). Un toucher à moins de 13 unités d'un point n'est pas un angle.
@@ -36,6 +45,7 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 
 Fractions simples et écriture décimale (automatismes du cahier : [1/2] = [5/10] = 0,5 ; [5/2] = 2 + [1/2] ; [10/8] = [1250/1000] = 1,25…). Mêmes outils prof / AESH / élève que les angles.
 
+- La **règle n° 1** (l'élève ne se sent jamais nul ni perdu, en haut de ce fichier) s'applique aussi ici, à toute nouveauté.
 - **Pas encore intégrée à l'Atelier des angles** (choix de l'utilisateur) : aucun lien depuis l'appli angles. Elle vit à part, à l'adresse `…/atelier-angles/fractions/`. L'intégrer seulement quand l'utilisateur le demandera.
 - `source/fractions/atelier-fractions.html` : LE fichier source. Dossier `fractions/` à la racine : fichiers générés, ne pas les modifier à la main.
 - Tester depuis `source/fractions/` : `node tests/check.js` (calculs, exercices générés, tous les boutons, parcours, contrôle blanc à 20/20, fiche papier, sauvegarde), puis `node tests/repondre.js` (questions dans les étapes refaites en fractions exactes, Explique-moi, tableau à remplir, élève prof).

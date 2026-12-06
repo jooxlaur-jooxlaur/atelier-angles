@@ -192,3 +192,4 @@ Légende :
 - **Règles dans l'exercice sur la figure** : toutes, mais une règle nouvelle s'explique en une étape quand elle arrive (« mini-leçon »), avec « tu la verras en détail dans l'atelier X ». Réorganiser les étapes des pas à pas si nécessaire.
 - **Changer les mesures dans « Lire un angle »** : le plus efficace au quotidien → bouton « Nouvelles mesures » (un toucher, mesures rondes, toujours lisibles). Faire glisser des points demande de la précision au doigt et donne des mesures « tordues » : pas retenu.
 - **Ordre** : lot par lot, testé, publié sur main à chaque lot.
+- **Règle n° 1, pour tout le reste** (les 2 applis) : l'élève ne doit jamais se sentir nul ni perdu (notion pas vue → expliquée sur place ; erreur → pourquoi + quoi faire ; jamais bloqué). Sinon décrochage. Écrite en tête de CLAUDE.md : chaque lot suivant est relu avec cette grille.
