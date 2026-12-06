@@ -564,7 +564,7 @@ await p.evaluate(()=>window.__fractions.ALL.quantite.set({q:20,a:0,b:4,grouped:t
 let qt=await p.locator('#ro-quantite').innerText();
 if(/de 20 = 0|on prend 0/.test(qt.replace(/\s+/g,' '))||!/20 ÷ 4/.test(qt))bad('quantité : l\'étape « partager » affiche 0/4 de 20 = 0 → '+qt.replace(/\s+/g,' ').slice(0,120));
 await p.evaluate(()=>window.__fractions.ALL.quantite.set({a:3,grouped:false}));await p.waitForTimeout(60);
-await p.click('#tl-quantite [data-act="grp"]');await p.waitForTimeout(900);
+await p.click('#un-quantite [data-act="grp"][data-v="1"]');await p.waitForTimeout(900);
 if(!/Tour \d/.test(await p.locator('#sv-quantite').textContent()))bad('quantité : pas de distribution tour par tour');
 await p.waitForTimeout(3500);
 if(!/5 par part/.test(await p.locator('#sv-quantite').textContent()))bad('quantité : la distribution ne se termine pas');

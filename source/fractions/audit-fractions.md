@@ -117,7 +117,7 @@ Pas encore de cours complet du prof (réponse de l'utilisateur : « il commence 
 5. **La division** : le prof écrit [14/7] = 14 : 7 = 2 ; l'appli écrit « ÷ » partout. Montrer « : » comme le prof (et accepter les deux quand l'élève tape) ?
 6. **[10/8] « Comme le prof »** : l'étape de l'appli simplifie d'abord ([5/4] = [125/100] = 1,25) ; le prof fait ×125 tout de suite ([1250/1000] = 1,250). Montrer le chemin du prof dans cette étape (avec « 1,250 = 1,25 : le 0 à la fin ne change rien »), et garder « simplifier d'abord » comme une autre façon juste ?
 
-7. **Les pastilles rouges « À revoir »** (feu tricolore vert / orange / rouge, avec sa légende) : l'élève les voit à la fin d'un entraînement et sur la page Préparer. Les garder (code compris de tous, et utile à l'adulte) ou les passer en surligneur jaune pointillé pour l'élève, comme les erreurs ? Rien changé en attendant (même choix que pour le tableau de suivi des angles).
+7. ~~Les pastilles rouges « À revoir »~~ → **réponse : option A, on les garde** (section 5). Question d'origine : (feu tricolore vert / orange / rouge, avec sa légende) : l'élève les voit à la fin d'un entraînement et sur la page Préparer. Les garder (code compris de tous, et utile à l'adulte) ou les passer en surligneur jaune pointillé pour l'élève, comme les erreurs ? Rien changé en attendant (même choix que pour le tableau de suivi des angles).
 
 ## 5. Décisions de l'utilisateur
 - Règle n° 1 : pour les 2 applis, toute nouveauté (déjà décidé).
@@ -125,6 +125,8 @@ Pas encore de cours complet du prof (réponse de l'utilisateur : « il commence 
 - Méthode : audit d'abord, puis lot par lot, testé, publié sur `main` à chaque lot, puis une vérification « va au-delà » (comme pour les angles).
 - **Division (question 5)** : montrer « : » comme le prof ; accepter « : » et « ÷ » quand l'élève tape (6 décembre 2026).
 - **[10/8] (question 6)** : d'accord pour le chemin du prof ([1250/1000] = 1,250 = 1,25) et « simplifier d'abord » accepté comme autre façon juste, **à condition que l'élève comprenne tout, clairement** : chaque passage expliqué avec le dessin (pourquoi ×125, pourquoi le 0 de 1,250 ne change rien).
+- **Pastilles « À revoir » (question 7)** : option A, on garde le feu vert / orange / rouge (6 décembre 2026).
+- **Avant → après contrôlé** (demande du 6 décembre 2026, onglet Multiplier, exemple 3 × [2/5]) : l'animation allait trop vite (0,7 s pour voir le départ, 1,1 s de mouvement) ; l'utilisateur veut contrôler le défilement, laisser l'élève regarder l'image de gauche avant celle de droite, et faire des allers-retours. Fait : section 6, « Avant → après contrôlé ».
 - **Artifact claude.ai (question 3)** : « si c'est utile ». Pas utile pour l'instant : GitHub Pages sert déjà les tablettes, un artifact serait une 2e copie à republier à chaque lot. À reproposer si l'utilisateur veut montrer l'appli dans claude.ai.
 
 ## 6. Plan en lots et avancement (un point par lot, comme `source/audit-angles.md` section 4)
@@ -145,6 +147,13 @@ Ordre : d'abord les 🔴 (règle n° 1), puis les écrans, puis le « comme le p
   - Relu : Par cœur (Flash : `flashWhy` déjà juste, encadré passé en surligneur), Paires (carte ratée en pointillés jaunes), « À toi d'être le prof » (« Ta question est bien posée, mais la réponse est… ») : rien de dur.
   - Gardé exprès : les pastilles « À revoir » (rouge) du tableau de suivi « Où en est … ? », comme dans les angles : c'est le bilan pour l'adulte. À reparler si l'élève le regarde seul.
   - Vu, pour le lot 4 (écrans) : à 320 px, le bouton flottant « ↩ Revenir au contrôle » (quand une série de Préparer est en cours et qu'on ouvre une notion) couvre « ← Précédent » de la carte d'étape. Et « : » en début de ligne (« En bas / : le nombre… ») dans les messages : `frP` manque (déjà en 7.8).
+- **Avant → après contrôlé** (publié, demande de l'utilisateur) :
+  - Trouvé : 3 onglets lançaient le mouvement tout seul après un clic sur un exemple, trop vite pour voir le départ. Multiplier (0,7 s puis 1,1 s), Fractions et entiers (0,65 s puis 0,9 s), Une quantité (0,5 s). Et un bug : deux exemples cliqués vite → le minuteur du 1er lançait le 2e trop tôt.
+  - Fait : plus rien ne bouge tout seul. Un exemple montre le départ. Deux boutons : « ① Départ / ② Rassemblé » (Multiplier ; « ② La part d'un seul » pour n × ? = nombre), « ① En morceaux / ② Rangés » (Entiers), « ① En tas / ② Partagé » (Quantité). Chaque clic glisse lentement (1,8 s ; le partage garde son rythme d'une part à la fois) ; demi-tour en route sans saut.
+  - Trouvé en vérifiant : sur iPhone, les boutons étaient **750 px sous le dessin** (la carte des résultats se met entre les deux) : impossible de regarder en appuyant. Ils sont maintenant dans une rangée collée sous le dessin (20 px), à 414 et 320 px.
+  - Aussi ralenti, par cohérence : « ranger en colonnes » du carré (1,1 s → 1,8 s) et le glissement de « Suivant » dans Des tablettes au tableau (1,3 s → 1,8 s).
+  - Test : `tests/anim.js` (rien ne bouge seul pendant 3 s, ② lent puis arrivée, ① retour, 2e aller, demi-tour sans saut, boutons à moins de 40 px du dessin à 414 et 320 px). Il échoue sur l'ancienne version et si on remet le saut au demi-tour.
+  - Angles : aucune animation qui part toute seule (vérifié), rien à proposer.
 - **Vérification approfondie après le lot 1** (publiée) : `tests/regle1.js` élargi, puis tout ce qu'il a trouvé corrigé.
   - Test élargi : + les 29 exemples de « Les calculs du prof » × 40 tirages (1160 questions écrites par l'adulte) ; + 60 dessins au hasard par pas à pas « avec ton exemple » (avant : 2 ou 3 dessins fixes) ; + une erreur « en dessous » (haut trop petit) ; + longueur des messages (45 mots au plus) ; + « le 2e essai ne redit pas mot pour mot le 1er » ; + « c'est pas » interdit.
   - Trouvé et corrigé :
