@@ -77,7 +77,7 @@ issues.push(...r.out);console.log('questions des parcours prêts',r.nb,'· étap
 /* 2. Écran : choix, raison puis nombre, aide ciblée */
 const step=async(mod,pid,i)=>{await p.goto(url+'#'+mod);await p.waitForTimeout(120);await p.evaluate(([mod,pid,i])=>{localStorage.setItem('angles-try','1');},[mod,pid,i]);
   await p.reload();await p.waitForTimeout(150);
-  await p.evaluate(([mod,pid,i])=>{const s=document.querySelector(`#ps-${mod} [data-psel]`);s.value=pid;s.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector(`#ps-${mod} [data-ps="start"]`).click();document.querySelector(`#ps-${mod} .dots [data-go="${i}"]`).click();},[mod,pid,i]);};
+  await p.evaluate(([mod,pid,i])=>{const s=document.querySelector(`#m-${mod} .cta-row [data-psel]`);s.value=pid;s.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector(`#m-${mod} .cta-row [data-ps="start"]`).click();document.querySelector(`#ps-${mod} .dots [data-go="${i}"]`).click();},[mod,pid,i]);};
 const txt=async mod=>p.evaluate(mod=>{const e=document.querySelector(`#ps-${mod} .try-msg`);return e?e.innerText.replace(/\s+/g,' '):'';},mod);
 const has=async(mod,sel)=>p.evaluate(([mod,sel])=>!!document.querySelector(`#ps-${mod} ${sel}`),[mod,sel]);
 // nature : choix faux puis juste
@@ -134,7 +134,7 @@ else{if(!/donné/.test(ok.m1))issues.push('toucher l\'angle donné : '+ok.m1);if
 
 /* 3 bis. « Exercice sur cette figure » pendant un pas à pas, puis reprendre à la même étape ; Nature fabrique son exercice */
 await step('adjacents','b-adj1',2);
-await p.click('#ps-adjacents [data-ps="myfig"]');
+await p.click('#ps-adjacents [data-ps="more"]');await p.click('#ps-adjacents [data-ps="myfig"]');
 const rs=await p.evaluate(()=>{const m=window.__angles.ALL.adjacents;return{pick:!!(m.fx&&m.fx.mode==='pick'),btn:document.querySelector('#ps-adjacents [data-ps="resume"]')?.innerText||''};});
 if(!rs.pick)issues.push('pendant un pas à pas : l\'exercice sur la figure ne s\'ouvre pas');if(!/étape 3/.test(rs.btn))issues.push('bouton reprendre : '+rs.btn);
 await p.click('#ps-adjacents [data-ps="resume"]');
@@ -158,7 +158,7 @@ await p.evaluate(()=>{document.querySelector('#ps-adjacents [data-ps="new"]').cl
 await p.fill('#ps-adjacents textarea[data-f="text"]','Combien mesure le petit angle ?');await p.fill('#ps-adjacents input[data-f="qv"]','42');
 await p.evaluate(()=>document.querySelector('#ps-adjacents [data-ps="done"]').click());await p.waitForTimeout(1000);
 await p.reload();await p.waitForTimeout(200);
-const mine=await p.evaluate(()=>{const s=document.querySelector('#ps-adjacents [data-psel]');const o=[...s.options].find(o=>/Mon parcours/.test(o.text));if(!o)return 'options : '+[...s.options].map(o=>o.text).join(' / ')+' · '+localStorage.getItem('angles-creations-v1');s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#ps-adjacents [data-ps="start"]').click();return !!document.querySelector('#ps-adjacents input[data-trin]');});
+const mine=await p.evaluate(()=>{const s=document.querySelector('#m-adjacents .cta-row [data-psel]');const o=[...s.options].find(o=>/Mon parcours/.test(o.text));if(!o)return 'options : '+[...s.options].map(o=>o.text).join(' / ')+' · '+localStorage.getItem('angles-creations-v1');s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#m-adjacents .cta-row [data-ps="start"]').click();return !!document.querySelector('#ps-adjacents input[data-trin]');});
 if(typeof mine==='string')issues.push(mine);else if(!mine)issues.push('parcours de l\'adulte : la réponse attendue est perdue');
 else{await p.fill('#ps-adjacents input[data-trin="0"]','42');await p.click('#ps-adjacents [data-tk="n"]');t=await txt('adjacents');if(!/Juste/.test(t))issues.push('parcours adulte 42 : '+t);}
 

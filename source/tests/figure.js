@@ -87,6 +87,6 @@ for(const id of ['supplementaires','opposes','triangle','bissectrice']){
 }
 /* 5. Cacher le texte du pas à pas : reste caché d'une étape à l'autre */
 await p.goto(url+'#opposes');await p.waitForTimeout(100);
-const h=await p.evaluate(()=>{const q=s=>document.querySelector('#ps-opposes '+s);q('[data-ps="start"]').click();q('[data-ps="hidetxt"]').click();const a=q('.consigne').classList.contains('txt-hidden');q('[data-ps="next"]').click();const b=q('.consigne').classList.contains('txt-hidden');q('[data-ps="hidetxt"]').click();const c=!q('.consigne').classList.contains('txt-hidden');q('[data-ps="stop"]').click();return a&&b&&c;});
+const h=await p.evaluate(()=>{const q=s=>document.querySelector('#ps-opposes '+s);document.querySelector('#m-opposes .cta-row [data-ps="start"]').click();q('[data-ps="hidetxt"]').click();const a=q('.consigne').classList.contains('txt-hidden');q('[data-ps="next"]').click();const b=q('.consigne').classList.contains('txt-hidden');q('[data-ps="hidetxt"]').click();const c=!q('.consigne').classList.contains('txt-hidden');q('[data-ps="stop"]').click();return a&&b&&c;});
 if(!h)issues.push('« Cacher le texte » du pas à pas ne marche pas');
 console.log('figures',r.n,'exercices',r.ex,'erreurs',errs);console.log(issues.join('\n')||'aucune incohérence');await b.close();})();

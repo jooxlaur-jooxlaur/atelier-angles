@@ -3,8 +3,8 @@ const { chromium } = require('playwright');
 const url='file://'+process.cwd()+'/test.html';const issues=[];let n=0,checked=0;
 for(const m of ['nature','lire','adjacents','complementaires','supplementaires','somme','opposes','bissectrice','paralleles','triangle']){
   await p.goto(url+'#'+m);await p.waitForTimeout(80);
-  const opts=await p.$$eval(`#ps-${m} [data-psel] option`,os=>os.map(o=>o.value));
-  for(const o of opts){await p.selectOption(`#ps-${m} [data-psel]`,o);await p.evaluate(id=>document.querySelector(`#ps-${id} [data-ps="start"]`).click(),m);
+  const opts=await p.$$eval(`#m-${m} .cta-row [data-psel] option`,os=>os.map(o=>o.value));
+  for(const o of opts){await p.evaluate(([m,o])=>{const s=document.querySelector(`#m-${m} .cta-row [data-psel]`);s.value=o;s.dispatchEvent(new Event('change',{bubbles:true}));},[m,o]);await p.evaluate(id=>document.querySelector(`#m-${id} .cta-row [data-ps="start"]`).click(),m);
     for(let k=0;k<25;k++){n++;
       const d=await p.evaluate(id=>{const hats=[...document.querySelectorAll(`#ps-${id} .consigne .hat`)].map(e=>e.textContent);const pts=[...document.getElementById('sv-'+id).querySelectorAll('text')].map(t=>t.textContent);const ro=document.getElementById('ro-'+id).innerText.replace(/\s+/g,'');return {hats,pts,ro,step:document.querySelector(`#ps-${id} .ps-top .small`).innerText,c:document.querySelector(`#ps-${id} .consigne`).innerText};},m);
       for(const h of d.hats){checked++;

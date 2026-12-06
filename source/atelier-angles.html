@@ -184,7 +184,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .ps{order:5}
   .retenir{order:6}
   .ask{order:7}
+  /* pendant le pas à pas : la figure reste collée sous les onglets, plus petite, quand on lit l'étape */
+  .in-lesson .stage{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--tabs-h,56px));z-index:15;box-shadow:0 8px 14px -10px rgba(0,0,0,.35)}
+  .in-lesson .stage svg{max-height:34vh}
 }
+@media (max-width:860px) and (max-height:520px){.in-lesson .stage{position:static}.in-lesson .stage svg{max-height:60vh}}
 
 @media (min-width:861px){
   .side .ps.running{order:0}
@@ -194,6 +198,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .side .ask{order:4}
 }
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
+.cta-row .sel{flex:0 1 auto;width:auto;min-width:0}
+/* « Plus… » : les outils moins utilisés, repliés (barre d'outils et carte d'étape) */
+.more-btn[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.more-in{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;padding:8px;border:1.5px dashed var(--line);border-radius:12px;align-items:center}
+.more-in[hidden]{display:none}
+.ps-top>[data-ps="stop"]{margin-left:auto}
+.ps.quiet{padding:10px 14px}
+body.eleve .ps.quiet{display:none}
 .ro-bar{display:flex;justify-content:flex-end;margin:-6px -6px 0 0}
 .minitog{font:inherit;font-size:.8rem;font-weight:600;color:var(--ink-2);background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;min-height:32px}
 .minitog[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -540,13 +552,13 @@ html.big body{line-height:1.6}
       </div>
     </div>
     <div class="switches">
-      <label class="switch" for="guess">
-        <input type="checkbox" id="guess">
-        <span><b>Cacher les mesures</b><small>Les résultats deviennent « ? ». Touche un « ? » pour le montrer.</small></span>
-      </label>
       <button class="btn set-btn" id="set-btn" type="button" aria-expanded="false" aria-controls="set-panel">Réglages</button>
     </div>
     <div class="card set-panel" id="set-panel" hidden role="dialog" aria-label="Réglages">
+      <label class="switch" for="guess">
+        <input type="checkbox" id="guess">
+        <span><b>Cacher les mesures</b><small>Les résultats deviennent « ? ». Aussi sur chaque figure, au-dessus du résultat.</small></span>
+      </label>
       <label class="switch" for="eleve">
         <input type="checkbox" id="eleve">
         <span><b>Vue élève</b><small>Cache les outils de l'adulte.</small></span>
@@ -1285,7 +1297,7 @@ function setup(m){
   };
   bind(m);
   if(m.tl)m.tl.addEventListener("click",e=>{
-    const b=e.target.closest("button");if(!b||b.disabled)return;
+    const b=e.target.closest("button");if(!b||b.disabled||b.dataset.act==null)return;
     if(m.fx&&m.fx.mode==="step")return;
     if(b.dataset.act==="reset"){if(m.busy)return;m.setState({});m.revealed=false;m.render();return;}
     m.act(b.dataset.act,b);
@@ -3099,7 +3111,7 @@ function captureStep(m){
   const js=JSON.stringify(m.getState());
   if(js!==JSON.stringify(st.state)){st.state=JSON.parse(js);if(st.q&&st.q.k!=="n")delete st.q;else if(st.q&&(st.q.r||st.q.tot!=null))st.q={k:"n",v:st.q.v};save(m.id);}
 }
-function startLesson(id,pid,edit){LS.mod=id;LS.pid=pid;LS.i=0;LS.st={};LS.edit=!!edit;LS.ans=false;LS.confirm=false;sel[id]=pid;applyStep();}
+function startLesson(id,pid,edit){LS.mod=id;LS.pid=pid;LS.i=0;LS.st={};psMore=false;LS.edit=!!edit;LS.ans=false;LS.confirm=false;sel[id]=pid;applyStep();}
 function applyStep(){
   const m=ALL[LS.mod],p=findP(LS.mod,LS.pid);
   if(!m||!p||!p.steps.length){stopLesson();return;}
@@ -3119,15 +3131,23 @@ function say(text){
     speechSynthesis.speak(u);
   }catch(e){}
 }
+/* L'entrée du pas à pas, en haut de la notion : un bouton, et le choix du parcours s'il y en a plusieurs */
+let psMore=false;
+function renderCTA(id){
+  const sec=document.getElementById("m-"+id),cta=sec&&sec.querySelector(".cta-row");if(!cta)return;
+  const B=BUILTIN[id]||[],mine=modStore(id).parcours,team=(teamMod(id)||{}).parcours||[],all=[...B,...team,...mine];
+  cta.hidden=LS.mod===id||!all.length;if(cta.hidden)return;
+  let cur=sel[id];if(!findP(id,cur))cur=all[0].id;
+  const opt=p=>`<option value="${esc(p.id)}"${p.id===cur?" selected":""}>${esc(p.name)} (${p.steps.length} étapes)${DONE[p.id]?" ✓ fait":""}</option>`,one=all.length===1;
+  cta.innerHTML=`<button class="btn primary" data-ps="start">▶ Démarrer le pas à pas</button>`+(one?`<span class="small">${esc(all[0].name)} · ${all[0].steps.length} étapes${DONE[all[0].id]?" · ✓ fait":""}</span>`:"")
+    +`<select class="sel" data-psel aria-label="Choisir un pas à pas"${one?" hidden":""}>${B.length?`<optgroup label="Prêts à l'emploi">${B.map(opt).join("")}</optgroup>`:""}${team.length?`<optgroup label="Partagés avec toi">${team.map(opt).join("")}</optgroup>`:""}${mine.length?`<optgroup label="Mes parcours">${mine.map(opt).join("")}</optgroup>`:""}</select>`;
+}
 function renderPS(id){
   const sec=document.getElementById("m-"+id);if(sec)sec.classList.toggle("in-lesson",LS.mod===id&&!LS.edit);
-  const cta=sec&&sec.querySelector(".cta-row");if(cta)cta.hidden=LS.mod===id;
+  renderCTA(id);
   const el=document.getElementById("ps-"+id);if(!el)return;
-  const B=BUILTIN[id]||[],mine=modStore(id).parcours,team=(teamMod(id)||{}).parcours||[];
   if(LS.mod!==id){
     el.classList.remove("running");
-    let cur=sel[id];if(!findP(id,cur))cur=(B[0]&&B[0].id)||(mine[0]&&mine[0].id)||"";
-    const opt=p=>`<option value="${esc(p.id)}"${p.id===cur?" selected":""}>${esc(p.name)} (${p.steps.length} étapes)${DONE[p.id]?" ✓ fait":""}</option>`;
     const seq=MODS.filter(x=>x!=="sommaire"&&x!=="prep"),nx=seq[seq.indexOf(id)+1];
     const fxEnd=lastDone&&lastDone.id===id&&TMPP[id]&&lastDone.pid===TMPP[id].id&&ALL[id].geom;
     const sv=lastDone&&lastDone.st?Object.values(lastDone.st):[],s1=sv.filter(x=>x===1).length,s0=sv.length-s1;
@@ -3135,12 +3155,12 @@ function renderPS(id){
     const tally=sv.length?`<p class="tally">⭐ Du premier coup : <b>${s1}</b>${s0?` · Avec un coup de pouce : <b>${s0}</b>`:""}</p><p class="small">${s0?"Un coup de pouce, c'est comme ça qu'on apprend. Recommence plus tard : tu verras la différence.":"Tout du premier coup : bravo !"}</p>`:"";
     const fin=lastDone&&lastDone.id===id?`<div class="fin"><b>${fxEnd?"Bravo, exercice terminé ✓":"Bravo, parcours terminé ✓"}</b>${tally}<div class="row">${fxEnd?'<button class="btn sm primary" data-ps="fxmore">Un autre exercice</button>':""}<button class="btn sm" data-ps="again">Recommencer</button>${nx?`<a class="btn sm primary" href="#${nx}">Notion suivante : ${TABN[nx]} →</a>`:""}</div></div>`:"";
     const rs=LS.resume&&LS.resume.id===id&&findP(id,LS.resume.pid)?`<div class="row"><button class="btn primary" data-ps="resume">← Reprendre « ${esc(findP(id,LS.resume.pid).name)} », étape ${LS.resume.i+1}</button></div>`:"";
-    el.innerHTML=fin+rs+`<div class="ps-head"><b>Pas à pas</b><span class="small">La notion expliquée une étape à la fois.</span></div>
-      <div class="row">${(B.length||mine.length)?`<select class="sel" data-psel aria-label="Choisir un parcours">${B.length?`<optgroup label="Prêts à l'emploi">${B.map(opt).join("")}</optgroup>`:""}${team.length?`<optgroup label="Partagés avec toi">${team.map(opt).join("")}</optgroup>`:""}${mine.length?`<optgroup label="Mes parcours">${mine.map(opt).join("")}</optgroup>`:""}</select><button class="btn primary" data-ps="start">Démarrer</button>`:""}</div>
-      <div class="row teacher"><button class="btn ghost" data-ps="new">+ Créer mon parcours</button><span class="small">À partir de la figure telle qu'elle est.</span></div>`;
+    /* une seule entrée vers le pas à pas : le bouton en haut de la notion (renderCTA). Ici : la fin, « Reprendre », l'outil de l'adulte. */
+    el.classList.toggle("quiet",!fin&&!rs);
+    el.innerHTML=fin+rs+`<div class="row teacher"><button class="btn ghost" data-ps="new">+ Créer mon parcours</button><span class="small">À partir de la figure telle qu'elle est.</span></div>`;
     return;
   }
-  el.classList.add("running");
+  el.classList.add("running");el.classList.remove("quiet");
   const p=findP(id,LS.pid),n=p.steps.length,i=LS.i,st=p.steps[i],own=isMine(id,p.id);
   const dots=`<div class="dots">${p.steps.map((_,k)=>`<button data-go="${k}" class="${k===i?"on":k<i?"done":""}" aria-label="Aller à l'étape ${k+1}"></button>`).join("")}</div>`;
   if(LS.edit&&own){
@@ -3160,16 +3180,17 @@ function renderPS(id){
   if(!LS.tr)tryReset();
   {const T=LS.tr;if(tryOn&&st.q&&(T.ok||T.end)&&LS.st&&LS.st[i]==null)LS.st[i]=T.ok&&!T.n&&!T.auto&&!T.peek?1:0;}
   const tq=tryOn&&st.q?st.q:null,shown=tq&&tq.ask?tq.ask:st.text;
-  el.innerHTML=`<div class="ps-top"><span class="small"><b>${esc(p.name)}</b> · étape ${i+1} sur ${n}</span><span class="row"><button class="btn sm" data-ps="hidetxt" aria-pressed="${psHide}">${psHide?"Montrer le texte":"Cacher le texte"}</button><button class="btn sm" data-ps="stop">Quitter</button></span></div>
+  const myfig=(ALL[id].geom||ALL[id].myLesson)&&!(TMPP[id]&&TMPP[id].id===p.id);
+  el.innerHTML=`<div class="ps-top"><span class="small"><b>${esc(p.name)}</b> · étape ${i+1} sur ${n}</span><button class="btn sm" data-ps="stop">Quitter</button></div>
     ${dots}
-    ${psHide?'<p class="consigne txt-hidden" aria-label="Texte caché">Texte caché : l\'élève cherche sur la figure.</p>':`<p class="consigne">${shown?stepHTML(shown):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>`}
+    ${psHide?'<p class="consigne txt-hidden" aria-label="Texte caché">Texte caché : l\'élève cherche sur la figure. <button class="btn sm" data-ps="hidetxt" aria-pressed="true">Montrer le texte</button></p>':`<p class="consigne">${shown?stepHTML(shown):'<span class="muted">(Pas de consigne pour cette étape.)</span>'}</p>`}
     ${tq?tryHTML(tq,i):st.q&&st.q.k==="ord"&&!psHide?ordList(st.q.o,st.q.sl):""}
-    <div class="row">${canSpeak&&st.text?'<button class="btn sm" data-ps="say">Lire à voix haute</button>':""}${st.answer?`<button class="btn sm" data-ps="ans">${LS.ans?"Cacher la réponse":"Voir la réponse"}</button>`:""}<button class="btn sm ghost" data-ps="restore">Remettre la figure</button></div>
+    ${(canSpeak&&st.text)||st.answer?`<div class="row">${canSpeak&&st.text?'<button class="btn sm" data-ps="say">Lire à voix haute</button>':""}${st.answer?`<button class="btn sm" data-ps="ans">${LS.ans?"Cacher la réponse":"Voir la réponse"}</button>`:""}</div>`:""}
     ${LS.ans&&st.answer&&!psHide?(()=>{const Lv=liveQ(id,st.q);return Lv&&Lv.changed?`<p class="answer">${stepHTML("Sur ta figure : "+Lv.why)}</p><p class="small">Sur la figure de départ : ${stepHTML(st.answer)}</p>`:`<p class="answer">${stepHTML(st.answer)}</p>`;})():""}
     <div class="row"><button class="btn" data-ps="prev"${i===0?" disabled":""}>Précédent</button>${i>=n-1?'<button class="btn primary" data-ps="finish">Terminer</button>':'<button class="btn primary" data-ps="next">Suivant</button>'}</div>
     ${i>=n-1&&ALL[id].geom&&TMPP[id]&&TMPP[id].id===p.id?`<div class="row"><button class="btn" data-ps="fxmore">Un autre exercice sur cette figure</button></div>`:""}
-    ${(ALL[id].geom||ALL[id].myLesson)&&!(TMPP[id]&&TMPP[id].id===p.id)?`<div class="row"><button class="btn sm" data-ps="myfig">Exercice sur cette figure</button><span class="small">On reprend ici après.</span></div>`:""}
-    <div class="row teacher">${own?'<button class="btn sm ghost" data-ps="edit">Modifier ce parcours</button>':'<button class="btn sm ghost" data-ps="copy">Copier pour le modifier</button>'}</div>`;
+    <div class="row"><button class="btn sm ghost more-btn" data-ps="more" aria-expanded="${psMore}">⋯ Plus</button></div>
+    <div class="more-in"${psMore?"":" hidden"}>${psHide?"":'<button class="btn sm" data-ps="hidetxt" aria-pressed="false">Cacher le texte</button>'}<button class="btn sm" data-ps="restore">Remettre la figure</button>${myfig?'<button class="btn sm" data-ps="myfig">Exercice sur cette figure</button><span class="small">On reprend ici après.</span>':""}<span class="teacher">${own?'<button class="btn sm ghost" data-ps="edit">Modifier ce parcours</button>':'<button class="btn sm ghost" data-ps="copy">Copier pour le modifier</button>'}</span></div>`;
 }
 function focusText(id){setTimeout(()=>{const t=document.querySelector(`#ps-${id} textarea[data-f="text"]`);if(t)t.focus();},30);}
 function psClick(id,b){
@@ -3179,7 +3200,7 @@ function psClick(id,b){
   if(a==="fxmore"){fxAgain(id);return;}
   if(a==="again"&&lastDone){const pid=lastDone.pid;lastDone=null;startLesson(id,pid,false);return;}
   if(a==="resume"&&LS.resume&&LS.mod!==id){const R0=LS.resume;LS.resume=null;lastDone=null;m.fx=null;startLesson(id,R0.pid,false);LS.i=R0.i;applyStep();goFigure(id);return;}
-  if(a==="start"){lastDone=null;LS.resume=null;const s=document.querySelector(`#ps-${id} [data-psel]`);const pid=s?s.value:"";if(pid)startLesson(id,pid,false);return;}
+  if(a==="start"){lastDone=null;LS.resume=null;const s=document.querySelector(`#m-${id} .cta-row [data-psel]`);const pid=s?s.value:"";if(pid){startLesson(id,pid,false);goFigure(id);}return;}
   if(a==="new"){if(LS.mod)stopLesson();const np={id:uid(),name:"Mon parcours "+(ms.parcours.length+1),steps:[{state:m.getState(),text:"",answer:"",hide:false}]};ms.parcours.push(np);save(id);startLesson(id,np.id,true);focusText(id);return;}
   if(LS.mod!==id)return;
   const p=findP(id,LS.pid);if(!p)return;
@@ -3191,6 +3212,7 @@ function psClick(id,b){
     case "next":LS.i++;applyStep();break;
     case "ans":LS.ans=!LS.ans;if(LS.ans&&LS.tr&&!LS.tr.ok&&!LS.tr.end)LS.tr.peek=1;if(LS.ans&&psHide)setPsHide(false);renderPS(id);break;
     case "hidetxt":setPsHide(!psHide);renderPS(id);break;
+    case "more":psMore=!psMore;renderPS(id);break;
     case "restore":applyStep();break;
     case "say":{const st=p.steps[LS.i],t=tryOn&&st.q&&st.q.ask?st.q.ask:st.text;say(t+(LS.ans&&st.answer?". "+st.answer:""));break;}
     case "tr":tryAct(id,p,b);break;
@@ -3217,7 +3239,6 @@ function bindPS(id){
   el.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)psClick(id,b);});
   el.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[data-trin]")){e.preventDefault();const b=el.querySelector('[data-tk="n"]');if(b)psClick(id,b);}});
   el.addEventListener("change",e=>{
-    if(e.target.matches("[data-psel]")){sel[id]=e.target.value;return;}
     if(e.target.dataset.f==="hide"&&LS.mod===id&&LS.edit){const p=findP(id,LS.pid);if(!p||!isMine(id,p.id))return;p.steps[LS.i].hide=e.target.checked;const m=ALL[id];m.stepHide=e.target.checked;m.revealed=false;m.render();save(id);}
   });
   el.addEventListener("input",e=>{
@@ -4316,7 +4337,22 @@ document.addEventListener("keydown",e=>{if(!coach)return;if(e.key==="Escape")coa
 document.querySelectorAll("section.mod").forEach(sec=>{const h2=sec.querySelector(".mod-head h2");if(!h2)return;const row=document.createElement("div");row.className="h-row";h2.replaceWith(row);row.appendChild(h2);
   const b=document.createElement("button");b.type="button";b.className="btn sm ghost help-btn";b.setAttribute("aria-label","Aide : comment ça marche ?");b.innerHTML='<span class="q" aria-hidden="true">?</span>Aide';b.addEventListener("click",()=>coachOpen(sec.id.slice(2)));row.appendChild(b);});
 /* Bouton « Démarrer le pas à pas » en haut de chaque notion */
-Object.keys(BUILTIN).forEach(id=>{const head=document.querySelector("#m-"+id+" .mod-head");if(!head||!BUILTIN[id].length)return;const P0=BUILTIN[id][0];const row=document.createElement("div");row.className="cta-row";row.innerHTML=`<button class="btn primary">Démarrer le pas à pas</button><span class="small">${esc(P0.name)} · ${P0.steps.length} étapes</span>`;row.querySelector("button").addEventListener("click",()=>{lastDone=null;startLesson(id,P0.id,false);goFigure(id);});head.appendChild(row);});
+Object.keys(ALL).forEach(id=>{const head=document.querySelector("#m-"+id+" .mod-head");if(!head||!document.getElementById("ps-"+id))return;const row=document.createElement("div");row.className="cta-row";
+  row.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)psClick(id,b);});
+  row.addEventListener("change",e=>{if(e.target.matches("[data-psel]")){sel[id]=e.target.value;renderCTA(id);}});
+  head.appendChild(row);renderCTA(id);});
+/* hauteur des onglets collés en haut : la figure du pas à pas se colle juste dessous (téléphone) */
+{const setTabsH=()=>{const t=$("#tabs");if(t)document.documentElement.style.setProperty("--tabs-h",t.offsetHeight+"px");};addEventListener("resize",setTabsH);setTabsH();}
+/* Barres d'outils trop longues : les outils moins utilisés sous « Plus… » (ils s'ouvrent seuls si l'un d'eux est actif) */
+const MORE_TOOLS={somme:["trap","ask","redac","reset"],paralleles:["all","par","turn","redac","reset"],triangle:["build","build2","redac","reset"]};
+Object.entries(MORE_TOOLS).forEach(([id,acts])=>{const tl=document.getElementById("tl-"+id);if(!tl)return;
+  const mb=document.createElement("button");mb.className="btn ghost more-btn";mb.type="button";mb.textContent="Plus…";mb.setAttribute("aria-expanded","false");
+  const box=document.createElement("div");box.className="more-in";box.hidden=true;box.id="more-"+id;mb.setAttribute("aria-controls",box.id);
+  acts.forEach(a=>{const b=tl.querySelector(`[data-act="${a}"]`);if(b)box.appendChild(b);});tl.append(mb,box);
+  const show=o=>{box.hidden=!o;mb.setAttribute("aria-expanded",String(o));};
+  mb.addEventListener("click",()=>show(box.hidden));
+  const sync=()=>{if(box.querySelector('[aria-pressed="true"]'))show(true);};
+  new MutationObserver(sync).observe(box,{attributes:true,subtree:true,attributeFilter:["aria-pressed"]});sync();});
 renderBadges();
 prepCloudInit();
 /* Écouter les fiches « À retenir » */

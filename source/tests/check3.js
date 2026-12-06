@@ -1,4 +1,6 @@
 const { chromium } = require('playwright');
+/* outils repliés sous « Plus… » (somme, parallèles, triangle) : les ouvrir avant de les toucher */
+const openMore = (p,m) => p.evaluate(m => { const b = document.querySelector('#tl-'+m+' .more-btn'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }, m);
 const fs = require('fs');
 const cwd = process.cwd();
 const mock = (canWrite) => `
@@ -26,11 +28,11 @@ window.claude={use:async(n)=>n==="db"?db:n==="user"?user:n==="downloads"?{save:a
   const stepsRun = {};
   for (const m of mods) {
     await p.goto(url+'#'+m); await p.waitForTimeout(120);
-    const opts = await p.$$eval(`#ps-${m} [data-psel] option`, os => os.map(o => o.value));
+    const opts = await p.$$eval(`#m-${m} .cta-row [data-psel] option`, os => os.map(o => o.value));
     stepsRun[m] = 0;
     for (const o of opts) {
-      await p.selectOption(`#ps-${m} [data-psel]`, o);
-      await p.click(`#ps-${m} [data-ps="start"]`);
+      await p.evaluate(([m,o])=>{const s=document.querySelector(`#m-${m} .cta-row [data-psel]`);s.value=o;s.dispatchEvent(new Event('change',{bubbles:true}));},[m,o]);
+      await p.click(`#m-${m} .cta-row [data-ps="start"]`);
       for (let k=0;k<25;k++) {
         stepsRun[m]++;
         const ans = await p.$(`#ps-${m} [data-ps="ans"]`); if (ans) await ans.click();
@@ -39,7 +41,8 @@ window.claude={use:async(n)=>n==="db"?db:n==="user"?user:n==="downloads"?{save:a
       }
       await p.click(`#ps-${m} [data-ps="stop"]`);
     }
-    const acts = await p.$$eval(`#tl-${m} button`, bs => bs.map(x => x.dataset.act));
+    await openMore(p,m);
+    const acts = await p.$$eval(`#tl-${m} button[data-act]`, bs => bs.map(x => x.dataset.act));
     for (const a of acts) { const bt = await p.$(`#tl-${m} [data-act="${a}"]`); if (await bt.isEnabled()) { await bt.click(); await p.waitForTimeout(a==='spin'||a==='tear'||a==='scissors'||a==='fold'?1800:120); } }
   }
   // lire: explore taps + quiz + pair
@@ -62,26 +65,26 @@ window.claude={use:async(n)=>n==="db"?db:n==="user"?user:n==="downloads"?{save:a
   const pairTxt = await p.$eval('#ro-lire', e=>e.innerText.slice(0,300));
   await p.screenshot({ path: 'v3-lire-pair.png' });
   // somme trap
-  await p.goto(url+'#somme'); await p.click('#tl-somme [data-act="trap"]'); await p.click('#tl-somme [data-act="redac"]');
+  await p.goto(url+'#somme'); await openMore(p,'somme'); await p.click('#tl-somme [data-act="trap"]'); await p.click('#tl-somme [data-act="redac"]');
   await p.screenshot({ path: 'v3-somme.png' });
   // paralleles turned
-  await p.goto(url+'#paralleles'); await p.click('#tl-paralleles [data-act="turn"]'); await p.click('#tl-paralleles [data-act="co"]');
+  await p.goto(url+'#paralleles'); await openMore(p,'paralleles'); await p.click('#tl-paralleles [data-act="turn"]'); await p.click('#tl-paralleles [data-act="co"]');
   await p.screenshot({ path: 'v3-par-turn.png' });
   await p.goto(url+'#lexique'); await p.waitForTimeout(100);
   await p.screenshot({ path: 'v3-meth.png' });
   // read-only colleague mode
   const ro = await ctx.newPage(); ro.on('pageerror', e => errs.push('RO '+e.message));
   await ro.goto('file://'+cwd+'/test-ro.html#nature'); await ro.waitForTimeout(400);
-  const roOpts = await ro.$$eval('#ps-nature [data-psel] optgroup', g => g.map(x=>x.label+':'+x.children.length));
+  const roOpts = await ro.$$eval('#m-nature .cta-row [data-psel] optgroup', g => g.map(x=>x.label+':'+x.children.length));
   const roRem = await ro.$eval('#mr-nature', e=>e.innerText);
   await ro.click('#ps-nature [data-ps="new"]'); await ro.fill('#ps-nature textarea[data-f="text"]','Ma création collègue'); await ro.click('#ps-nature [data-ps="done"]'); await ro.click('#ps-nature [data-ps="stop"]');
   await ro.waitForTimeout(900);
-  const roOpts2 = await ro.$$eval('#ps-nature [data-psel] optgroup', g => g.map(x=>x.label+':'+x.children.length));
+  const roOpts2 = await ro.$$eval('#m-nature .cta-row [data-psel] optgroup', g => g.map(x=>x.label+':'+x.children.length));
   const roSync = await ro.$eval('#sync', e=>e.textContent);
   // writable owner mode
   const rw = await b.newContext().then(c=>c.newPage()); rw.on('pageerror', e => errs.push('RW '+e.message));
   await rw.goto('file://'+cwd+'/test-rw.html#nature'); await rw.waitForTimeout(400);
-  const rwOpts = await rw.$$eval('#ps-nature [data-psel] optgroup', g => g.map(x=>x.label+':'+x.children.length));
+  const rwOpts = await rw.$$eval('#m-nature .cta-row [data-psel] optgroup', g => g.map(x=>x.label+':'+x.children.length));
   await rw.click('#ps-nature [data-ps="new"]'); await rw.waitForTimeout(900);
   const writes = await rw.evaluate(()=>window.__writes);
   // phone overflow

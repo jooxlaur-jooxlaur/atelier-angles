@@ -3,8 +3,8 @@ const { chromium } = require('playwright');
 const url='file://'+process.cwd()+'/test.html';const issues=[];let n=0;
 for(const m of ['nature','lire','adjacents','complementaires','supplementaires','somme','opposes','bissectrice','paralleles','triangle']){
   await p.goto(url+'#'+m);await p.waitForTimeout(80);
-  const opts=await p.$$eval(`#ps-${m} [data-psel] option`,os=>os.map(o=>o.value));
-  for(const o of opts){await p.selectOption(`#ps-${m} [data-psel]`,o);await p.evaluate(id=>document.querySelector(`#ps-${id} [data-ps="start"]`).click(),m);
+  const opts=await p.$$eval(`#m-${m} .cta-row [data-psel] option`,os=>os.map(o=>o.value));
+  for(const o of opts){await p.evaluate(([m,o])=>{const s=document.querySelector(`#m-${m} .cta-row [data-psel]`);s.value=o;s.dispatchEvent(new Event('change',{bubbles:true}));},[m,o]);await p.evaluate(id=>document.querySelector(`#m-${id} .cta-row [data-ps="start"]`).click(),m);
     for(let k=0;k<25;k++){n++;
       const d=await p.evaluate(id=>{const c=document.querySelector(`#ps-${id} .consigne`).innerText;const vis=document.getElementById('sv-'+id).textContent+' '+document.getElementById('ro-'+id).innerText;return {c,vis,step:document.querySelector(`#ps-${id} .ps-top .small`).innerText};},m);
       const nums=(d.c.match(/\d+(,\d+)?°/g)||[]).map(x=>x.replace('°','')).filter(x=>!['0','90','180','60'].includes(x));
@@ -20,6 +20,6 @@ issues.push(...await p.evaluate(()=>{const A=window.__angles,r=[],cl=s=>String(s
     if(W(x)>32||S.length>4||mx>20)r.push(`${l.id} étape ${i+1} trop longue (${W(x)} mots, ${S.length} phrases) : ${cl(x).slice(0,70)}…`);}});
   if(A.sentLines("a et c sont face à face. b et d aussi.").length!==2)r.push('sentLines : « b et d » pas coupé');
   return r;}));
-await p.evaluate(()=>document.querySelector('#ps-nature [data-ps="start"]').click());
+await p.evaluate(()=>document.querySelector('#m-nature .cta-row [data-ps="start"]').click());
 const lns=await p.evaluate(()=>document.querySelectorAll('#ps-nature .consigne .ln').length);if(lns<2)issues.push(`consigne : une phrase par ligne attendue (${lns})`);
 console.log('étapes',n,'erreurs',errs);console.log(issues.join('\n')||'aucune incohérence');await b.close();})();
