@@ -10,7 +10,8 @@ Ce fichier sert à **reprendre le travail dans n'importe quelle conversation**. 
   - B : chaque étape relue ; chaque question d'étape ratée exprès 3 fois ; test de départ (11 questions) et entraînement joués avec des erreurs ; 200 questions générées par compétence (variété) ; exemples du prof refaits dans « Des tablettes au tableau » (3/5, 13/4, 9/6, 10/8, 14/7, 7/3, 4/8).
 - **Questions 3, 5, 6 répondues** (section 5).
 - **Lot 1 fait** (section 6).
-- **Prochaine étape** : vérification après le lot 1, puis lot 2.
+- **Vérification après le lot 1 faite** (section 6).
+- **Prochaine étape** : lot 2 (« pas encore appris », bilan ⭐, pas deux fois la même question).
 - **Décisions de l'utilisateur** : section 5 (à remplir au fur et à mesure).
 - **Avancement des lots** : section 6.
 
@@ -126,6 +127,12 @@ Ordre : d'abord les 🔴 (règle n° 1), puis les écrans, puis le « comme le p
 | 5 | Un seul chemin à l'écran : deux « pas à pas » sur la même page (Fraction ⇄ décimal, Tablettes, Droite), deux réglages « cacher », page Préparer (70 boutons) repliée | 7.9, 7.10 |
 | 6 | Comme le prof : « : » (question 5), [10/8] = [1250/1000] = 1,250 (question 6), ce qui s'écrit sur la copie ≠ l'aide 💡 | 7.13 |
 
+- **Vérification après le lot 1** (publiée) :
+  - En plus : les corrections du **contrôle blanc** disent maintenant pourquoi la réponse donnée n'allait pas (avant : seulement la bonne réponse). Exemples : « Tu as choisi « < ». « < » voudrait dire… », « 7, c'est trop grand. », « [8/3] n'est pas entre 7 et 3. » (`whyOf`, vérifié par `tests/lot1.js` section 7 : chaque correction a son pourquoi, sur 12 questions ratées).
+  - Encadrer : « Ce n'est pas vrai : … » → « [8/3] n'est pas entre 7 et 3. »
+  - Relu : Par cœur (Flash : `flashWhy` déjà juste, encadré passé en surligneur), Paires (carte ratée en pointillés jaunes), « À toi d'être le prof » (« Ta question est bien posée, mais la réponse est… ») : rien de dur.
+  - Gardé exprès : les pastilles « À revoir » (rouge) du tableau de suivi « Où en est … ? », comme dans les angles : c'est le bilan pour l'adulte. À reparler si l'élève le regarde seul.
+  - Vu, pour le lot 4 (écrans) : à 320 px, le bouton flottant « ↩ Revenir au contrôle » (quand une série de Préparer est en cours et qu'on ouvre une notion) couvre « ← Précédent » de la carte d'étape. Et « : » en début de ligne (« En bas / : le nombre… ») dans les messages : `frP` manque (déjà en 7.8).
 - **Lot 1 fait** (publié) : une erreur dit pourquoi, 3 paliers, pas de rouge. Tests : `tests/regle1.js` (garde-fou de toute l'appli), `tests/lot1.js` (ce que l'élève voit).
   - Préparer : « Ce n'est pas ça. » remplacé par un message tiré de la réponse. Exemple : l'élève tape [6/6] au lieu de [5/6] → « Le bas (6) est juste. En haut, 6, c'est trop. Piste : compte les parts coloriées… ». 2e erreur : « Presque. … Coup de pouce : … ». 3e : « Ce n'est pas grave, ça arrive. » + la bonne réponse, la correction en image, la correction écrite. La réponse tapée reste dans les cases.
   - Test de départ : « … Ce n'est pas grave : ce test sert à voir ce qu'on va travailler. »

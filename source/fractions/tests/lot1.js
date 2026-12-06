@@ -98,6 +98,19 @@ if(await box.count()){const tab=async v=>{await box.fill(v);await p.click('#m-ta
   m=await tab('2');if(!/^Ce n'est pas grave, ça arrive\. La réponse : 3/.test(m))bad('tableau, 3e erreur : '+m);}
 else bad('tableau : pas de case à remplir à l\'étape Unités (dessin pas colorié ?)');
 
+/* 7. Contrôle blanc : chaque correction dit pourquoi la réponse donnée n'allait pas (vérification après le lot 1) */
+await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(300);
+await p.click('[data-pp="exam"]');await p.waitForTimeout(300);
+let nCh=0;
+for(let k=0;k<40;k++){const c=await p.evaluate(()=>{const x=window.__fractions.cur();return x&&x.it;});if(!c)break;
+  if(c.type==='choice'){nCh++;await p.click(`[data-ch="${(c.ans+1)%c.choices.length}"]`);}
+  else{await p.fill('#prep-ans','7');const a2=p.locator('#prep-ans2');if(await a2.count())await a2.fill('3');await p.click('[data-px="ok"]');}
+  await p.waitForTimeout(80);}
+const nSol=await p.locator('#prep .sol').count(),nWhy=await p.locator('#prep .sol .note').count();
+if(!nSol)bad('contrôle blanc : pas de corrections');
+if(nWhy<nSol)bad(`contrôle blanc : ${nSol-nWhy} correction(s) sur ${nSol} sans le pourquoi de la réponse donnée`);
+if(nCh&&!/Tu as choisi « /.test(await p.locator('#prep').innerText()))bad('contrôle blanc : un choix raté ne dit pas ce que l\'élève a choisi');
+
 errs.forEach(e=>bad('erreur JS : '+e));
 await b.close();
 console.log(fails?`${fails} ÉCHEC(S)`:'LOT 1 : TOUT EST OK');process.exit(fails?1:0);

@@ -2392,6 +2392,14 @@ function palier(n,base,close,hints,shown){const h=(hints||[]).filter(Boolean);
   if(n<=1)return base+(h1&&!(shown>=1)?` Piste : ${h1}`:"");
   if(n===2)return `${close?"Presque. ":""}${base}${h2?` Coup de pouce : ${h2}`:" Relis la question en regardant le dessin."}`;
   return `Ce n'est pas grave, ça arrive. ${base}`;}
+/* Pourquoi une réponse donnée n'est pas juste (corrections du contrôle blanc) : g = la réponse, comme PS.given */
+function whyOf(it,g){if(g==null)return "";const tr=it.traps||[];
+  if(it.type==="choice")return `Tu as choisi « ${qText(String(it.choices[g]))} ». ${(it.wrong&&it.wrong[g])||""}`.trim();
+  if(it.type==="num"){const t=tr.find(([v])=>near(v,g));return t?t[1]:whyNum(it.ans,g).msg;}
+  if(it.type==="frac"){const t=tr.find(([a,b])=>a===g[0]&&b===g[1]);return it.irr&&g[0]*it.ans[1]===g[1]*it.ans[0]?"C'est juste, mais on peut encore simplifier !":t?t[2]:whyFrac(it.ans[0],it.ans[1],g[0],g[1]).msg;}
+  if(it.type==="mix"){const t=tr.find(([a,b])=>a===g[0]&&b===g[1]);return t&&g[0]*it.d+g[1]!==it.ans[0]*it.d+it.ans[1]?t[2]:whyMix(it.ans[0],it.ans[1],it.d,g[0],g[1]).msg;}
+  if(it.type==="enc"){const [x,y]=g,t=tr.find(([a,b])=>near(a,x)&&near(b,y));return t&&t[2]?t[2]:!(x<it.v&&it.v<y)?`${qText(it.mid)} n'est pas entre ${nfmt(x)} et ${nfmt(y)}.`:`C'est vrai, mais il faut deux nombres qui se suivent${it.step<1?` (écart ${nfmt(it.step)})`:""}.`;}
+  return "";}
 /* Les signes < = > : ce que veut dire chaque mauvais choix */
 const SIGW={"<":"plus petit que","=":"égal à",">":"plus grand que"};
 const sigWhy=(x,y,sg,why)=>["<","=",">"].map(z=>z===sg?"":`« ${z} » voudrait dire : ${x} est ${SIGW[z]} ${y}.${why?" "+why:""}`);
@@ -3065,7 +3073,7 @@ function prepAnswer(val){
     const w=ok?{}:t&&!same?{msg:t[2]}:whyMix(it.ans[0],it.ans[1],it.d,q,r);msg=w.msg||"";close=!!w.close;PS.given=[q,r];PS.draft=[String(val[0]),String(val[1])];PS.alt=false;}
   else if(it.type==="enc"){const x=parseNum(val[0]),y=parseNum(val[1]);if(!Number.isFinite(x)||!Number.isFinite(y)){PS.fb={ok:false,msg:"Écris un nombre dans chaque case."};return;}
     ok=Math.abs(x-it.ans[0])<1e-9&&Math.abs(y-it.ans[1])<1e-9;const t=(it.traps||[]).find(([a,b])=>Math.abs(a-x)<1e-9&&Math.abs(b-y)<1e-9);
-    msg=ok?"":t&&t[2]?t[2]:!(x<it.v&&it.v<y)?`Ce n'est pas vrai : ${qText(it.mid)} n'est pas entre ${nfmt(x)} et ${nfmt(y)}.`:`C'est vrai, mais il faut deux nombres qui se suivent${it.step<1?` (écart ${nfmt(it.step)})`:""}.`;close=x<it.v&&it.v<y;PS.given=[x,y];PS.draft=[String(val[0]),String(val[1])];PS.alt=false;}
+    msg=ok?"":t&&t[2]?t[2]:!(x<it.v&&it.v<y)?`${qText(it.mid)} n'est pas entre ${nfmt(x)} et ${nfmt(y)}.`:`C'est vrai, mais il faut deux nombres qui se suivent${it.step<1?` (écart ${nfmt(it.step)})`:""}.`;close=x<it.v&&it.v<y;PS.given=[x,y];PS.draft=[String(val[0]),String(val[1])];PS.alt=false;}
   else if(it.type==="choice"){ok=val===it.ans;msg=ok?"":(it.wrong&&it.wrong[val])||`Ce n'est pas « ${qText(String(it.choices[val]))} ».`;PS.given=val;if(!ok)PS.tried=(PS.tried||[]).concat(val);}
   PS.tries++;if(!ok&&PS.first==null)PS.first=PS.given;
   if(PS.type==="exam"){record(cur.cid,ok);PS.res.push({cid:cur.cid,ok,it,g:PS.given});if(ok){if(cur.fromErr)errDone(cur);}else errAdd(cur,PS.given);prepNext();return;}
@@ -3188,7 +3196,7 @@ function prepSummaryHTML(){
   if(up.length)h+=`<p class="res ok">Bravo ! Maintenant acquis : ${up.map(nm).join(", ")}.</p>`;
   const lib=PS.res.filter(r=>!COMP[r.cid]),lok=lib.filter(r=>r.ok).length;
   h+=`<ul class="cmap">${ids.map(id=>{const rr=PS.res.filter(r=>r.cid===id),L=lvl(p.res[id]);return `<li><i class="lvl ${L}"></i><span class="cname">${cn(COMP[id])}<small>${rr.filter(r=>r.ok).length}/${rr.length} · ${LVLN[L]}</small></span></li>`;}).join("")}${lib.length?`<li><i class="lvl ${lok===lib.length?"vert":lok*2>=lib.length?"orange":"rouge"}"></i><span class="cname">Questions libres du prof<small>${lok}/${lib.length}</small></span></li>`:""}</ul>`;
-  if(PS.type==="exam"){const bad=PS.res.filter(r=>!r.ok);if(bad.length)h+=`<h4 class="sec-h" style="margin-top:12px">Les corrections</h4>${bad.map(r=>`<div class="sol"><span class="pill">${cn(compOf(r.cid))}</span><div class="ex-q" style="font-size:1rem">${r.it.q}</div><p>Réponse : ${ansHTML(r.it)}</p>${r.g!=null?visHTML(r.it,r.g):""}${solOf(r.it)?`<p>${solOf(r.it)}</p>`:""}</div>`).join("")}`;}
+  if(PS.type==="exam"){const bad=PS.res.filter(r=>!r.ok);if(bad.length)h+=`<h4 class="sec-h" style="margin-top:12px">Les corrections</h4>${bad.map(r=>`<div class="sol"><span class="pill">${cn(compOf(r.cid))}</span><div class="ex-q" style="font-size:1rem">${r.it.q}</div><p>Réponse : ${ansHTML(r.it)}</p>${whyOf(r.it,r.g)?`<p class="note">${whyOf(r.it,r.g)}</p>`:""}${r.g!=null?visHTML(r.it,r.g):""}${solOf(r.it)?`<p>${solOf(r.it)}</p>`:""}</div>`).join("")}`;}
   const weak=ids.filter(id=>lvl(p.res[id])!=="vert");
   h+=`<p class="note">${weak.length?`Prochaine étape : l'entraînement va reprendre ${weak.slice(0,3).map(nm).join(", ")}.`:"Tout ce qui a été travaillé ici est acquis. Bravo !"}</p>`;
   return h+`<div class="row"><button class="btn primary" data-px="home">Retour</button>${weak.length?'<button class="btn" data-px="again">S\'entraîner encore</button>':""}</div></div>`;
@@ -4119,6 +4127,6 @@ if(canSpeak)document.querySelectorAll(".retenir h3").forEach(h=>{const b=documen
   const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement),upd=()=>{b.textContent=on()?"Quitter le plein écran":"Plein écran";};
   b.addEventListener("click",()=>{try{if(on())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{b.hidden=true;});}}catch(e){b.hidden=true;}});
   d.addEventListener("fullscreenchange",upd);d.addEventListener("webkitfullscreenchange",upd);})();
-window.__fractions={whyNum,whyFrac,whyMix,palier,sigWhy,QSF,prepAnswer,resetQ,buildSession,renderPrep,BUILTIN,GENPS,cleanQ,LS,exOK,explain,sentLines,CALC_EX,tabSteps,tabDigits,ALL,GENS,COMPS,MK,f2dSteps,d2fSteps,toDec,fdec,parseCalc,finalize,applyFree,set:()=>SET,kt:()=>KT,cur:()=>PS&&!PS.done?PS.items[PS.i]:null,ps:()=>PS,prof:()=>curProf(),place:()=>PL,flash:()=>FL,pairs:()=>PAIRS,lvl,visHTML,qText};
+window.__fractions={whyOf,whyNum,whyFrac,whyMix,palier,sigWhy,QSF,prepAnswer,resetQ,buildSession,renderPrep,BUILTIN,GENPS,cleanQ,LS,exOK,explain,sentLines,CALC_EX,tabSteps,tabDigits,ALL,GENS,COMPS,MK,f2dSteps,d2fSteps,toDec,fdec,parseCalc,finalize,applyFree,set:()=>SET,kt:()=>KT,cur:()=>PS&&!PS.done?PS.items[PS.i]:null,ps:()=>PS,prof:()=>curProf(),place:()=>PL,flash:()=>FL,pairs:()=>PAIRS,lvl,visHTML,qText};
 })();
 </script>
