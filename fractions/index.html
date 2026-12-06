@@ -77,6 +77,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .stage svg{display:block;width:100%;height:auto;max-height:min(62vh,calc(100vh - 200px));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .stage .story{position:absolute;left:10px;top:8px;right:10px;margin:0;font-size:.85rem;color:var(--ink-2);pointer-events:none}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.under{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
 .tools .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
 .tools .grp>.small{min-width:5.2em}
 .btn{font:inherit;font-weight:500;font-size:.95rem;min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer;line-height:1.2;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -271,7 +272,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .work,.side{display:contents}
   .grid>*,.work>*,.side>*{min-width:0;max-width:100%}
   .stage svg{max-height:52vh}
-  .grid .stage{order:1}.grid .ps.running{order:2}.grid .ro{order:3}.grid .tools,.grid .free{order:4}.grid .ps{order:5}.grid .retenir{order:6}.grid .ask{order:7}
+  .grid .stage,.grid .under{order:1}.grid .ps.running{order:2}.grid .ro{order:3}.grid .tools,.grid .free{order:4}.grid .ps{order:5}.grid .retenir{order:6}.grid .ask{order:7}
 }
 @media (min-width:861px){.side .ps.running{order:0}.side .ro{order:1}.side .ps{order:2}.side .retenir{order:3}.side .ask{order:4}}
 @media (max-width:560px){.switch small{display:none}.switch{padding:7px 10px;flex:1 1 140px}.logo{width:36px;height:36px}.sub{font-size:.85rem}}
@@ -715,6 +716,13 @@ const num=(v,d)=>{const x=Number(v);return Number.isFinite(x)?x:d;};
 const int=(v,d)=>Math.round(num(v,d));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const reduceMotion=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+/* Avant → après (Entiers, Quantité, Multiplier) : rien ne bouge tout seul. Un exemple montre le départ ;
+   l'élève (ou l'adulte) choisit « ① … » / « ② … » (seg) : ça glisse lentement (MOVE ms), dans un sens ou dans l'autre,
+   autant de fois qu'il veut, et repart d'où il en est si on change d'avis en route. Vérifié par tests/anim.js. */
+const MOVE=1800;
+/* Glisse m.at de là où il en est vers to (0 ou 1) ; dur = durée d'un trajet complet */
+function slide(m,to,dur,frame,done,keep){const a0=m.at!=null?m.at:(to?0:1),T=to?1:0;m.stop();m.at=a0;m.render();
+  m.animate(Math.max(250,(reduceMotion?300:dur)*Math.abs(T-a0)),t=>{m.at=a0+(T-a0)*t;frame&&frame();m.draw();},()=>{m.at=null;done&&done();m.render();},keep);}
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -904,6 +912,8 @@ const T={
   grp:(label,inner)=>`<div class="grp">${label?`<span class="small">${label}</span>`:""}${inner}</div>`
 };
 function renderTools(m){
+  /* juste sous le dessin (téléphone compris) : avant → après ① / ②, pour aller et revenir en regardant le dessin */
+  if(m.un){const u=m.def.under?m.def.under(m.st,m):"";if(m.un.innerHTML!==u)m.un.innerHTML=u;m.un.hidden=!u;}
   const tl=m.tl;if(!tl||!m.def.tools)return;
   const a=document.activeElement,key=a&&tl.contains(a)?a.dataset.key:null;
   /* « Cacher les résultats » juste sous le dessin : l'élève cherche, puis « Voir la réponse » */
@@ -931,9 +941,11 @@ function peekFr(m){
 const revRow=(m,extra="")=>`<div class="row noread">${m.hide()?'<button class="btn sm primary" data-rev>Voir la réponse</button>':""}${canSpeak&&!m.hide()?'<button class="btn sm" data-say>Écouter</button>':""}${extra}</div>`;
 function setupMod(m){
   m.svg=document.getElementById("sv-"+m.id);m.ro=document.getElementById("ro-"+m.id);m.tl=document.getElementById("tl-"+m.id);
-  if(m.tl)m.tl.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
+  m.un=document.getElementById("un-"+m.id);
+  const onAct=e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
     if(b.dataset.act==="__hide"){m.cache=!m.cache;m.revealed=false;m.peek=new Set();m.render();return;}
-    m.def.act(m,b.dataset.act,b.dataset.v,b);});
+    m.def.act(m,b.dataset.act,b.dataset.v,b);};
+  if(m.tl)m.tl.addEventListener("click",onAct);if(m.un)m.un.addEventListener("click",onAct);
   /* un « ? » se montre d'un toucher (et se recache) : on teste l'élève résultat par résultat */
   const pkTap=e=>{const t=e.target.closest&&e.target.closest("[data-pk]");if(!t)return false;const k=t.dataset.pk;if(m.peek.has(k))m.peek.delete(k);else m.peek.add(k);m.render();return true;};
   if(m.svg)m.svg.addEventListener("click",pkTap);
@@ -1044,19 +1056,19 @@ const entiers=Mod("entiers",{
     }
     return h+revRow(m);
   },
+  under:s=>T.seg("pack",[["0","① En morceaux"],["1","② Rangés"]],s.packed?"1":"0"),
   tools(s){
     return T.grp("",T.step("d","Couper en",s.d,2,10,"k-den")+T.step("n","Nombre de parts",s.n,0,4*s.d,"k-num"))
-      +T.grp("",T.btn("pack",s.packed?"Sortir les morceaux":"Ranger dans les tablettes",s.packed?"":"primary"))
       +T.grp("Exemples",[[5,2],[6,2],[6,3],[8,8],[7,4],[10,8]].map(([n,d])=>T.fbtn("ex",n,d,n+"/"+d)).join(""));
   },
   act(m,a,v){const s=m.st;
     if(a==="d"){const d=clamp(s.d+Number(v),2,10);m.set({d,n:Math.min(s.n,4*d)});}
     if(a==="n")m.set({n:s.n+Number(v)});
-    if(a==="pack")pack(m,!s.packed);
-    if(a==="ex"){const [n,d]=v.split("/").map(Number);m.set({n,d,packed:false});setTimeout(()=>{if(!m.st.packed&&m.st.n===n)pack(m,true);},650);}
+    if(a==="pack"){const to=v==null||v===""?!s.packed:v==="1";if(to!==s.packed||m.at!=null)pack(m,to);}
+    if(a==="ex"){const [n,d]=v.split("/").map(Number);m.set({n,d,packed:false});}
   }
 });
-function pack(m,to){m.stop();m.st.packed=to;m.at=to?0:1;m.render();m.animate(900,t=>{m.at=to?t:1-t;m.draw();},()=>{m.at=null;m.render();});}
+function pack(m,to){m.st.packed=to;slide(m,to,MOVE);}
 
 /* ======================================================= 3. FRACTIONS ÉGALES */
 const kMax=b=>Math.max(b<=12?10:4,Math.floor(100/b));
@@ -1243,7 +1255,7 @@ const carre=Mod("carre",{
     if(a==="m1"||a==="m01"){const V=clamp(carreV(s)+(a==="m1"?10:1)*Number(v),0,10000);m.set({c:Math.floor(V/100),z:V%100,arr:"cols"});}
     if(a==="lp")m.set({lp:!s.lp});
     if(a==="clear")m.set({c:0,b:0,arr:"cols",z:0});
-    if(a==="arr"){m.stop();m.at=0;m.draw();m.animate(1100,t=>{m.at=t;m.draw();},()=>{m.at=null;s.arr="cols";m.render();});}
+    if(a==="arr"){m.stop();m.at=0;m.draw();m.animate(reduceMotion?300:MOVE,t=>{m.at=t;m.draw();},()=>{m.at=null;s.arr="cols";m.render();});}
   },
   /* Toucher un carreau : on colorie jusqu'à lui, dans l'ordre du dessin (par blocs si un découpage est choisi, sinon en colonnes).
      Avec la loupe : toucher les millièmes, puis les dix-millièmes, du carreau entamé. */
@@ -1366,7 +1378,7 @@ const convert=Mod("convert",{
     if(a==="again")m.def.act(m,"rand");
     if(a==="next"){const st=convSteps(s);if(s.i>=st.length-1)return;m.stop();const was=st[s.i].v.place;s.i++;m.revealed=false;m.fresh.step=true;const v2=st[s.i].v;
       const mv=v2.place&&!was&&BLK[v2.b];if(mv)m.at=0;m.render();
-      if(mv)m.animate(1300,t=>{m.at=t;m.draw();},()=>{m.at=null;m.draw();});else captureStep(m);
+      if(mv)m.animate(reduceMotion?300:MOVE,t=>{m.at=t;m.draw();},()=>{m.at=null;m.draw();});else captureStep(m);
       try{const cur=m.ro.querySelector("li.cur");if(cur&&cur.getBoundingClientRect().bottom>innerHeight)cur.scrollIntoView({block:"nearest",behavior:reduceMotion?"auto":"smooth"});}catch(e){}}
   }
 });
@@ -1836,23 +1848,23 @@ const quantite=Mod("quantite",{
     if(!hid&&a===b)h+=`<p class="small">${fr(b,b,"in")} = 1 : on prend tout !</p>`;
     return h+revRow(m);
   },
+  under:s=>T.seg("grp",[["0","① En tas"],["1","② Partagé"]],s.grouped?"1":"0"),
   tools(s){
     return T.grp("",T.step("q","Bonbons",s.q,s.b,12*s.b,"")+T.step("b","Partager en",s.b,2,10,"k-den")+T.step("a","Prendre",s.a,0,s.b,"k-num"))
-      +T.grp("",T.btn("grp",s.grouped?"Remettre en tas":"Partager",s.grouped?"":"primary"))
       +T.grp("Exemples",[[3,4,20],[2,3,12],[1,2,10],[3,5,15],[1,4,8],[5,6,30]].map(([a,b,q])=>T.btn("ex",`${fr(a,b,"in plain")} de ${q}`,"sm chip-btn",`${a}/${b}/${q}`)).join(""));
   },
   act(m,a,v){const s=m.st;
     if(a==="q")m.set({q:s.q+Number(v)*s.b});
     if(a==="b"){const b=clamp(s.b+Number(v),2,10),per=clamp(Math.round(s.q/b),1,12);m.set({b,q:per*b,a:Math.min(s.a,b)});}
     if(a==="a")m.set({a:s.a+Number(v)});
-    if(a==="grp")share(m,!s.grouped);
-    if(a==="ex"){const [p,q,n]=v.split("/").map(Number);m.set({a:p,b:q,q:n,grouped:false});setTimeout(()=>{if(!m.st.grouped)share(m,true);},500);}
+    if(a==="grp"){const to=v==null||v===""?!s.grouped:v==="1";if(to!==s.grouped||m.at!=null)share(m,to);}
+    if(a==="ex"){const [p,q,n]=v.split("/").map(Number);m.set({a:p,b:q,q:n,grouped:false});}
   },
   onStep(m,prev){if(m.st.grouped&&prev&&prev.grouped===false)share(m,true);}
 });
-function share(m,to){m.stop();m.st.grouped=to;m.deal=to;m.at=to?0:1;m.render();
-  const per=m.st.q/m.st.b,ms=to&&!reduceMotion?Math.min(6000,500+per*480):700;
-  m.animate(ms,t=>{m.at=to?t:1-t;m.draw();},()=>{m.at=null;m.deal=false;m.render();},to);}
+function share(m,to){m.st.grouped=to;m.deal=to;
+  const per=m.st.q/m.st.b,ms=to?Math.min(6000,500+per*480):MOVE;
+  slide(m,to,ms,null,()=>{m.deal=false;},to);}
 
 /* ======================================================= 10. ADDITIONNER */
 const okPair=(x,y)=>x%y===0||y%x===0;
@@ -1942,12 +1954,11 @@ const fois=Mod("fois",{
       const dc=r?fdec(N,b):null;if(dc)h+=`<p class="small">En écriture décimale : ${fr(N,b,"in")} = <span class="dec">${dc}</span>.</p>`;
       if(rv)h+=`<p class="small">Dans l'autre sens, même résultat : ${fr(a,b,"in")} × ${n} = ${n} × ${fr(a,b,"in")}.</p>`;}
     return h+revRow(m);},
+  under:s=>T.seg("grp",[["0","① Départ"],["1",s.sc==="q"?"② La part d'un seul":"② Rassemblé"]],s.grouped?"1":"0"),
   tools(s){const sc=T.grp("",T.seg("sc",[["x","n × fraction"],["q","n × ? = nombre"]],s.sc));
     if(s.sc==="q")return sc+T.grp("",T.step("n","Multiplié par",s.n,2,12,"k-den")+T.step("m","Résultat",s.m,1,10,"k-num"))
-      +T.grp("",T.btn("grp",s.grouped?"Défaire":"Rassembler la part d'un seul",s.grouped?"":"primary"))
       +T.grp("Exemples",[[5,3],[4,3],[3,2],[2,5],[3,6]].map(([n,m])=>T.btn("ex",`${n} × ? = ${m}`,"sm chip-btn",`q/${n}/${m}`)).join(""));
     return sc+T.grp("",T.step("n","Combien de fois",s.n,1,10,"")+T.step("b","Couper en",s.b,2,12,"k-den")+T.step("a","Parts prises",s.a,1,s.b,"k-num"))
-      +T.grp("",T.btn("grp",s.grouped?"Défaire":"On rassemble les morceaux",s.grouped?"":"primary"))
       +T.grp("Exemples",[[5,3,5],[4,2,3],[3,1,4],[2,3,4],[6,1,2],[3,2,5]].map(([n,a,b])=>T.btn("ex",`${n} × ${fr(a,b,"in plain")}`,"sm chip-btn",`x/${n}/${a}/${b}`)).join(""));},
   act(m,a,v){const s=m.st;
     if(a==="sc"&&v!==s.sc)m.set({sc:v,grouped:false});
@@ -1955,13 +1966,12 @@ const fois=Mod("fois",{
     if(a==="b"){const b=clamp(s.b+Number(v),2,12);m.set({b,a:Math.min(s.a,b)});}
     if(a==="a")m.set({a:s.a+Number(v)});
     if(a==="m")m.set({m:s.m+Number(v)});
-    if(a==="grp")regroup(m,!s.grouped);
-    if(a==="ex"){const p=v.split("/");if(p[0]==="q")m.set({sc:"q",n:+p[1],m:+p[2],grouped:false});else m.set({sc:"x",n:+p[1],a:+p[2],b:+p[3],rv:p[4]==="r",grouped:false});
-      setTimeout(()=>{if(!m.st.grouped)regroup(m,true);},700);}
+    if(a==="grp"){const to=v==null||v===""?!s.grouped:v==="1";if(to!==s.grouped||m.at!=null)regroup(m,to);}
+    if(a==="ex"){const p=v.split("/");if(p[0]==="q")m.set({sc:"q",n:+p[1],m:+p[2],grouped:false});else m.set({sc:"x",n:+p[1],a:+p[2],b:+p[3],rv:p[4]==="r",grouped:false});}
   },
   onStep(m,prev){if(m.st.grouped&&prev&&prev.grouped===false)regroup(m,true);}
 });
-function regroup(m,to){m.stop();m.st.grouped=to;m.at=to?0:1;m.render();m.animate(reduceMotion?300:1100,t=>{m.at=to?t:1-t;m.draw();},()=>{m.at=null;m.render();});}
+function regroup(m,to){m.st.grouped=to;slide(m,to,MOVE);}
 
 /* ======================================================= SAISIE LIBRE : on tape sa fraction, le dessin suit */
 const getF=s=>{const m=/^\s*(\d{1,5})\s*\/\s*(\d{1,5})\s*$/.exec(String(s));return m?[+m[1],+m[2]]:null;};
@@ -3359,7 +3369,7 @@ function buildPages(){
   <section class="mod" id="m-prep" hidden><div class="mod-head"><h2>Préparer le contrôle</h2><p>Test, entraînement, contrôle blanc : des exercices toujours nouveaux.</p></div><div id="prep"></div></section>`;
   FIGS.forEach(id=>{const c=SEC[id];
     h+=`<section class="mod" id="m-${id}" hidden><div class="mod-head"><h2>${c.t}</h2><p>${fmtText(c.lead)}</p><div class="cta-row" id="cta-${id}" hidden></div></div><div class="grid"><div class="work">
-      <div class="stage"><svg id="sv-${id}" viewBox="0 0 400 ${c.h}" role="img" aria-label="${esc(c.al)}"></svg></div><div class="tools" id="tl-${id}"></div><div class="free" id="fx-${id}"></div></div>
+      <div class="stage"><svg id="sv-${id}" viewBox="0 0 400 ${c.h}" role="img" aria-label="${esc(c.al)}"></svg></div><div class="under" id="un-${id}" hidden></div><div class="tools" id="tl-${id}"></div><div class="free" id="fx-${id}"></div></div>
       <div class="side"><div class="card ps" id="ps-${id}"></div><div class="card ro" id="ro-${id}"></div>
       <div class="card retenir"><h3>À retenir</h3><ul class="rules">${c.ret.map(x=>`<li>${fmtText(x)}</li>`).join("")}</ul><p class="tip">${fmtText(c.tip)}</p><ul class="mine" id="mr-${id}" hidden></ul></div>
       <details class="card ask teacher" id="ask-${id}"><summary>Pour l'adulte</summary><p class="ask-h">À surveiller</p><ul class="errs">${c.errs.map(x=>`<li>${fmtText(x)}</li>`).join("")}</ul><p class="ask-h">Questions à poser</p><ul>${c.ask.map(x=>`<li>${fmtText(x).replace(/&lt;(\/?)q&gt;/g,"<$1q>")}</li>`).join("")}</ul><ul class="mine" id="mq-${id}" hidden></ul><div class="addwrap" id="aq-${id}"></div><p class="ask-h">Ta remarque dans « À retenir »</p><div class="addwrap" id="ar-${id}"></div><p class="ask-h">Pas à pas</p><div class="row"><button class="btn sm ghost" type="button" data-ps="new">+ Créer un pas à pas avec ce dessin</button></div></details>

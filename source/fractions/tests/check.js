@@ -458,7 +458,7 @@ let cs=await p.evaluate(()=>({st:window.__fractions.ALL.carre.st,sv:document.que
 if(cs.st.c!==50||cs.st.arr!=='blocks')bad('carré : toucher le 2e quart ne colorie pas 2 quarts → '+JSON.stringify(cs.st));
 if(!cs.cut)bad('carré : le découpage en quarts a disparu');
 if(!/0,5/.test(cs.sv)||!/5 colonnes/.test(cs.sv))bad('carré : la légende ne suit pas (0,5 · 5 colonnes)');
-await p.click('#tl-carre [data-act="arr"]');await p.waitForTimeout(1400);
+await p.click('#tl-carre [data-act="arr"]');await p.waitForTimeout(300);await p.waitForFunction(()=>window.__fractions.ALL.carre.at==null,null,{timeout:5000});await p.waitForTimeout(100);
 cs=await p.evaluate(()=>({st:window.__fractions.ALL.carre.st,cut:document.querySelectorAll('#sv-carre .strip').length}));
 if(cs.st.arr!=='cols'||!cs.cut)bad('carré : après le rangement, le découpage a disparu');
 await p.click('#tl-carre [data-act="__hide"]');await p.waitForTimeout(150);
