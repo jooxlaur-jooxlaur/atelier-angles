@@ -14,12 +14,12 @@ for(const id of ['complementaires','supplementaires','somme','opposes','bissectr
   await p.goto(url(id));await p.waitForTimeout(200);
   const R=await p.evaluate(id=>{const m=window.__angles.ALL[id];if(!('redac' in m))return null;m.redac=true;if(m.render)m.render();
     return [...document.querySelectorAll(`#m-${id} .redac`)].map(r=>({key:!!r.querySelector('.redac-key'),rk:[...r.querySelectorAll('.rk')].map(x=>x.textContent),
-      aides:[...r.querySelectorAll('.aide')].map(a=>({t:a.textContent,prev:a.previousElementSibling&&a.previousElementSibling.querySelector('.rk')?1:0})),
+      aides:[...r.querySelectorAll('.aide')].map(a=>{const p=a.previousElementSibling;return{t:a.textContent,prev:p&&p.tagName==='P'&&!p.classList.contains('aide')?1:0};}),lien:[...r.querySelectorAll('p.lien')].map(x=>x.textContent),
       tog:!!r.querySelector('[data-copyonly]')}));},id);
   if(R===null)continue;
-  for(const r of R){nRed++;ok(r.key,id+' : modèle sans légende');ok(r.rk.join('|')==='On sait que|Or|Donc',id+' : lignes '+r.rk.join('|'));
+  for(const r of R){nRed++;ok(r.key,id+' : modèle sans légende');ok(r.rk.join('|')==='On sait que|Donc',id+' : lignes '+r.rk.join('|'));ok(r.lien.length<=1&&r.lien.every(l=>!/^\s*Or\b|règle du cours/i.test(l)),id+' : lien '+r.lien);ok(r.aides.length>0,id+' : pas de bulle 💡 qui dit ce que ça veut dire');
     ok(r.tog===r.aides.length>0,id+' : bouton « Seulement ce que j\'écris » '+(r.tog?'sans bulle':'manquant'));
-    for(const a of r.aides){nAide++;ok(a.prev,id+' : bulle 💡 pas sous une ligne');ok(!/On sait que|^\s*Or\b|Donc/.test(a.t),id+' : bulle qui ressemble à une ligne de copie : '+a.t);}}
+    for(const a of r.aides){nAide++;ok(a.prev,id+' : bulle 💡 pas sous une ligne');ok(!/On sait que|^\s*💡?\s*Or\b|Donc/.test(a.t),id+' : bulle qui ressemble à une ligne de copie : '+a.t);}}
 }
 ok(nRed>=7,'modèles trouvés '+nRed);
 
@@ -28,8 +28,9 @@ await p.goto(url('complementaires'));await p.waitForTimeout(200);
 await p.evaluate(()=>{const m=window.__angles.ALL.complementaires;m.redac=true;m.render();});
 const C=await p.evaluate(()=>{const r=document.querySelector('#m-complementaires .redac');const ps=[...r.querySelectorAll('p')];
   return{lines:ps.filter(x=>x.querySelector('.rk')).map(x=>x.textContent),aide:ps.filter(x=>x.classList.contains('aide')).map(x=>x.textContent)};});
-ok(C.aide.length===1&&/petit carré/.test(C.aide[0]),'complémentaires : bulle '+JSON.stringify(C.aide));
-ok(!C.lines.some(l=>/petit carré/.test(l))&&/On sait que\s*AOB est un angle droit/.test(C.lines[0].replace(/\s+/g,' ')),'complémentaires : ligne '+C.lines[0]);
+ok(C.aide.length===2&&/petit carré/.test(C.aide[0])&&/Complémentaires/.test(C.aide[1]),'complémentaires : bulles '+JSON.stringify(C.aide));
+ok(!C.lines.some(l=>/petit carré/.test(l))&&/On sait que\s*AOB = 90°/.test(C.lines[0].replace(/\s+/g,' ')),'complémentaires : ligne '+C.lines[0]);
+ok(await p.evaluate(()=>/AOM et MOB sont complémentaires/.test(document.querySelector('#m-complementaires .redac p.lien').textContent.replace(/\s+/g,' '))),'complémentaires : le lien comme le prof');
 
 /* 3. Le bouton : cache les bulles, reste après rechargement, se remet */
 const vis=()=>p.evaluate(()=>[...document.querySelectorAll('#m-complementaires .redac .aide, #m-complementaires .redac .k-aide')].map(a=>a.getClientRects().length>0));

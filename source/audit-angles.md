@@ -174,6 +174,13 @@ Légende :
 | Ensuite | Même audit sur l'appli fractions | Tu l'as demandé dans l'ordre |
 
 ## 4. Avancement
+- **Lot 8 fait** (publié) : la rédaction **comme le prof**. Test : `tests/lot4.js` (chaque lien vérifié par le calcul), `tests/lot7.js`.
+  - Constat (cours et corrections du prof : 24 et 26 p. 205, 7-8 p. 201, 40 p. 206, 52 p. 207, ex. 16, 20, 21, 25) : le prof n'écrit jamais « Or » ni la règle du cours. Il écrit « On sait que… », puis **le lien entre les angles** (« ^AOM^ et ^MOB^ sont complémentaires », « … opposés par le sommet », « … alternes-internes », ou l'égalité « ^AOE^ = ^AOB^ + ^BOE^ »), puis « Donc » et le calcul.
+  - Toute l'appli suit ce modèle : modèles des notions, fiche mémo, exercice sur la figure (« Rédiger », ranger dans l'ordre), Préparer le contrôle, lexique, programme.
+  - Ta demande : « l'élève comprend ce que ça signifie ». Chaque mot du lien a son sens dans la bulle 💡, juste dessous : « **Complémentaires** : leur somme fait 90° », « **Opposés par le sommet** : face à face, ils ont la même mesure », « **Adjacents** : collés, avec un côté commun »… Chaque modèle en a une (testé).
+  - Ranger la rédaction : 3 cases « On sait que / *le lien* / Donc » (2 quand il n'y a pas de lien : bissectrice, triangle isocèle). Message si l'élève se trompe : « Cette ligne dit le lien entre les angles : elle vient juste avant « Donc ». »
+  - Préparer le contrôle : nouvelle question « Quel est le lien ? » (choisir « … sont supplémentaires », « … opposés par le sommet »…, chaque choix expliqué) ; l'ordre des phrases a 2 ou 3 phrases.
+  - Vérifié en calcul : 551 liens tirés au hasard, tous justes (supplémentaires = 180°, complémentaires = 90°, opposés / alternes / correspondants égaux).
 - **Lot 1 fait** (publié) : calcul tapé, toucher un point, rond du rapporteur, mesures sans chevauchement, question « adjacents » qui suit la figure + Oui/Non mélangés. Test : `tests/lot1.js`.
 - **Lot 2 fait** (publié) : étape « Règle nouvelle » avant une règle pas encore vue, raisons proposées déjà vues (2 choix au début du sommaire), étapes « Quelle relation ? » retirées de Lire, « bissectrice » retirée de Somme. Test : `tests/lot2.js`.
   - Ordre du sommaire gardé (Nature avant Lire) : Nature explique déjà sommet, côtés et nom AOB à sa 1re étape ; Lire travaille les figures chargées.
@@ -181,7 +188,7 @@ Légende :
   - Somme : les petits carrés dessinés (une part de 90°, ou le tout quand il fait 90°) n'étaient pas connus de « Exercice sur la figure » : la figure disait 90°, l'exercice l'ignorait. Corrigé (`m.geom().right`), vérifié par `tests/lot7.js`.
   - Le bouton « Seulement ce que j'écris » devient « 💡 Remontrer les aides » une fois touché : l'élève sait comment revenir, même le lendemain. Caché à l'impression.
   - Téléphone : le « : » partait seul en début de ligne (« … angle droit / : AOB = 90° »). Espace insécable avant : ; ? ! » et après « dans les étapes et les modèles (`frP`). Les calculs des modèles restent coupables : sinon « = 40° + 40° + 60° + 40° = 180° » sortait du cadre à 320 px (vérifié sur 24 modèles).
-  - Question ouverte : la phrase du « Or » pour des angles adjacents n'est pas la même partout (modèle de Complémentaires, exercice « Rédiger », Préparer le contrôle). À trancher avec la phrase du prof.
+  - Question ouverte : la phrase du « Or » pour des angles adjacents n'est pas la même partout. → **Tranchée au lot 8** (comme le prof).
 - **Lot 7 fait** (publié) : rédaction, **à recopier** et **pour comprendre** séparés.
   - Lignes On sait que / Or / Donc = seulement ce qui s'écrit sur la copie. Ce qui aide passe dans une bulle 💡 en italique, en dessous (trait pointillé).
   - Légende en bas de chaque modèle : « ✏️ À recopier » / « 💡 Pour comprendre : pas besoin de l'écrire ». Bouton « Seulement ce que j'écris » (gardé : `angles-copie`).
@@ -236,4 +243,5 @@ Légende :
 - **Règles dans l'exercice sur la figure** : toutes, mais une règle nouvelle s'explique en une étape quand elle arrive (« mini-leçon »), avec « tu la verras en détail dans l'atelier X ». Réorganiser les étapes des pas à pas si nécessaire.
 - **Changer les mesures dans « Lire un angle »** : le plus efficace au quotidien → bouton « Nouvelles mesures » (un toucher, mesures rondes, toujours lisibles). Faire glisser des points demande de la précision au doigt et donne des mesures « tordues » : pas retenu.
 - **Ordre** : lot par lot, testé, publié sur main à chaque lot.
+- **Rédaction** : comme le prof (On sait que / le lien / Donc, sans « Or ») ; l'élève comprend chaque mot grâce à la bulle 💡.
 - **Règle n° 1, pour tout le reste** (les 2 applis) : l'élève ne doit jamais se sentir nul ni perdu (notion pas vue → expliquée sur place ; erreur → pourquoi + quoi faire ; jamais bloqué). Sinon décrochage. Écrite en tête de CLAUDE.md : chaque lot suivant est relu avec cette grille.

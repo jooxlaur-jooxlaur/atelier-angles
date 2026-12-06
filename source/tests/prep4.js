@@ -3,10 +3,10 @@ const { chromium, devices } = require('playwright');
 async function answer(p,cur,wrong){
   if(cur.type==='num'){await p.fill('#prep-ans',String(wrong?cur.ans+3:cur.ans));await p.click('[data-px="ok"]');}
   else if(cur.type==='choice'){await p.click(`[data-ch="${wrong?(cur.ans+1)%cur.n:cur.ans}"]`);}
-  else if(cur.type==='order'){for(const i of (wrong?[1,0,2]:[0,1,2]))await p.click(`[data-or="${i}"]`);}
+  else if(cur.type==='order'){const o=[...Array(cur.ni).keys()];if(wrong)o.reverse();for(const i of o)await p.click(`[data-or="${i}"]`);}
   else {await p.click('[data-px="pdone"]');await p.waitForTimeout(30);await p.click(wrong?'[data-px="pko"]':'[data-px="pok"]');}
 }
-const CUR=()=>{const c=window.__angles.cur();return c?{cid:c.cid,type:c.it.type,ans:c.it.ans,n:(c.it.choices||[]).length,part:c.part||''}:null;};
+const CUR=()=>{const c=window.__angles.cur();return c?{cid:c.cid,type:c.it.type,ans:c.it.ans,n:(c.it.choices||[]).length,ni:(c.it.items||[]).length,part:c.part||''}:null;};
 (async () => {
   const b = await chromium.launch();
   const out={};
