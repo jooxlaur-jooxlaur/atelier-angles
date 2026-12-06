@@ -176,6 +176,16 @@ Légende :
 - **Lot 1 fait** (publié) : calcul tapé, toucher un point, rond du rapporteur, mesures sans chevauchement, question « adjacents » qui suit la figure + Oui/Non mélangés. Test : `tests/lot1.js`.
 - **Lot 2 fait** (publié) : étape « Règle nouvelle » avant une règle pas encore vue, raisons proposées déjà vues (2 choix au début du sommaire), étapes « Quelle relation ? » retirées de Lire, « bissectrice » retirée de Somme. Test : `tests/lot2.js`.
   - Ordre du sommaire gardé (Nature avant Lire) : Nature explique déjà sommet, côtés et nom AOB à sa 1re étape ; Lire travaille les figures chargées.
+- **Lot 3 fait** (publié) : « l'élève n'est jamais perdu ni nul ». Test : `tests/lot3.js`.
+  - Aides graduées dans une étape : 1re erreur = le calcul à compléter, 2e = « Presque. Il reste ce calcul : … », 3e = « Ce n'est pas grave, ça arrive » + la réponse à recopier.
+  - Raison : une **autre règle juste** est acceptée (« ✓ Ça marche aussi ! »), vérifiée par le calcul. Chaque mauvaise raison dit pourquoi (« n'est pas dans un Z… », « il manque encore ^x^ ») et où regarder.
+  - Toucher l'angle de départ : un autre bon départ que celui prévu → la suite de l'exercice **suit le choix de l'élève**.
+  - Il manque une donnée (1.3) : le calcul bloqué est écrit (« ^COD^ + 90° + ^AOB^ = 180° : 2 inconnus, un calcul ne trouve qu'un « ? » à la fois »), bouton « + Donner ^AOB^ » qui répare en un toucher.
+  - Angles plus grands (1.4) : repliés derrière « + Angles plus grands (n) ».
+  - Parallèles (2.4) : « (d) // (d') : ces angles sont égaux », puis la réciproque expliquée (« c'est ainsi qu'on le prouve »).
+  - Fin d'un exercice sur la figure : « Un autre exercice » (mêmes figure, autres données).
+  - Test de départ : bouton « Je ne l'ai pas encore appris » (pas de correction, pas d'échec : « on l'apprendra dans l'atelier X ») ; écran de fin « Pas encore appris : c'est normal ». Score compté sur les questions tentées.
+  - Entraînement : une question ratée revient, une pareille, en fin de série (3 au plus) : l'élève finit sur une réussite.
 
 ## 5. Tes réponses (décisions)
 - **Appareil** : tous (PC, tablette, téléphone), selon ce qu'on a sous la main → mise en page qui s'adapte. Écran étroit (téléphone, tablette en portrait) : la figure reste visible pendant le pas à pas.

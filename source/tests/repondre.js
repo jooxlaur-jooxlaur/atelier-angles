@@ -87,8 +87,8 @@ await p.click('#ps-nature [data-tk="c"][data-v="0"]');t=await txt('nature');if(!
 // complémentaires, étape 6 : raison, puis nombre (piège « ajouté »), puis juste
 await step('complementaires','b-com1',5);
 if(!(await has('complementaires','[data-tk="r"]')))issues.push('raison non demandée');
-const wrongR=await p.evaluate(()=>[...document.querySelectorAll('#ps-complementaires [data-tk="r"]')].find(b=>b.dataset.v!=='droit').dataset.v);
-await p.click(`#ps-complementaires [data-tk="r"][data-v="${wrongR}"]`);t=await txt('complementaires');if(!/Pas ici/.test(t))issues.push('mauvaise raison : '+t);
+const wrongR=await p.evaluate(()=>[...document.querySelectorAll('#ps-complementaires [data-tk="r"]')].find(b=>b.dataset.v!=='droit'&&b.dataset.v!=='sum').dataset.v);
+await p.click(`#ps-complementaires [data-tk="r"][data-v="${wrongR}"]`);t=await txt('complementaires');if(!/ne donne pas la réponse|Regarde plutôt|Ça marche aussi|Il faut aussi/.test(t))issues.push('mauvaise raison : '+t);
 await p.click('#ps-complementaires [data-tk="r"][data-v="droit"]');if(!(await has('complementaires','.try-why')))issues.push('raison juste sans explication');
 await p.fill('#ps-complementaires input[data-trin="0"]','160');await p.keyboard.press('Enter');t=await txt('complementaires');if(!/ajouté/.test(t))issues.push('piège 90+70 : '+t);
 await p.fill('#ps-complementaires input[data-trin="0"]','abc');await p.click('#ps-complementaires [data-tk="n"]');t=await txt('complementaires');if(!/nombre/.test(t))issues.push('texte : '+t);
