@@ -126,7 +126,7 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.65rem,4.6vw
 .small{font-size:.9rem;color:var(--ink-2)}
 .muted{color:var(--ink-2)}
 .note{background:var(--accent-soft);padding:10px 12px;border-radius:12px}
-.note p{margin:0}.note p+p,.note p+.fx-chips{margin-top:6px}
+.note p{margin:0}.fin .tally{margin:6px 0 0;font-size:1.05rem}.note p+p,.note p+.fx-chips{margin-top:6px}
 .hint{color:var(--ink-2)}
 .checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .checks li{display:flex;gap:10px;align-items:center;font-weight:500}
@@ -1310,7 +1310,8 @@ function setup(m){
 /* ======================================================= 1. NATURE */
 const CAT=a=>a===0?"nul":a<90?"aigu":a===90?"droit":a<180?"obtus":"plat";
 const DEF={nul:"0° : les deux côtés sont collés. A et B sont sur la même demi-droite [OA).",aigu:"Entre 0° et 90° : plus fermé qu'un coin de feuille.",droit:"90° pile : le coin d'une feuille.",obtus:"Entre 90° et 180° : plus ouvert qu'un coin de feuille.",plat:"180° : les deux côtés forment une ligne droite. Donc A, O et B sont alignés."};
-const HINT={aigu:"Un angle aigu est plus fermé qu'un coin de feuille.",droit:"Un angle droit, c'est le coin d'une feuille : 90° pile.",obtus:"Un angle obtus est plus ouvert qu'un coin de feuille, sans être à plat.",plat:"Un angle plat : les deux côtés forment une ligne droite."};
+const HINT={aigu:"Un angle aigu est plus fermé qu'un coin de feuille.",droit:"Un angle droit, c'est le coin d'une feuille : 90° pile.",obtus:"Un angle obtus est plus ouvert qu'un coin de feuille, sans être à plat.",plat:"Un angle plat : les deux côtés forment une ligne droite.",
+  "plus fermé":"Plus fermé : l'angle tient dans le coin de la feuille. Pose le coin sur le sommet pour comparer.","pile 90°":"Pile 90° : les deux côtés suivent exactement les bords de la feuille.","plus ouvert":"Plus ouvert : un côté dépasse du coin de la feuille."};
 function protractor(O,R,th){
   let s='<g>'+D.wedge(O,R,0,180,"prot-body");
   for(let i=0;i<=180;i++){const L=i%10===0?11:i%5===0?7:4;s+=D.line(pol(O,R,i),pol(O,R-L,i),i%10===0?"tk tk10":"tk");}
@@ -3038,8 +3039,8 @@ function tryAct(id,p,b){
     else{T.n++;T.wn=(T.wn||0)+1;T.bad={["o"+k]:1};const ks=q.sl[k],es=q.sl[e];
       T.msg=ks===2&&es<2?"Cette ligne est un calcul : elle va après « Donc », à la fin.":ks===1?"C'est la règle du cours : elle va après « Or ».":"Dans « Donc », on écrit d'abord l'égalité avec les noms, puis avec les nombres, puis le résultat.";
       T.msg+=es===0?" D'abord « On sait que » : ce qu'on voit sur la figure.":es===1?" Cherche la règle du cours : une phrase vraie pour toutes les figures.":"";
-      if(T.wn>=2){T.pick.push(e);T.wn=0;T.bad={};T.msg=`Ce n'est pas grave. La bonne ligne : « ${q.o[e]} ». Je la range pour toi. Continue.`;}}
-    if(T.pick.length===q.o.length){T.ok=true;LS.ans=true;if(!/✓/.test(T.msg))T.msg+=" ✓ La rédaction est complète.";}}
+      if(T.wn>=2){T.pick.push(e);T.wn=0;T.bad={};T.auto=1;const fin=T.pick.length===q.o.length;T.msg=`Ce n'est pas grave. ${fin?"La dernière ligne":"La bonne ligne"} : « ${q.o[e]} ». Je la range pour toi.${fin?"":" Continue."}`;}}
+    if(T.pick.length===q.o.length){T.ok=true;LS.ans=true;if(!/✓/.test(T.msg))T.msg+=" ✓ La rédaction est complète. Relis-la en entier.";}}
   else if(tk==="o"){const k=+b.dataset.v;if(!T.pick.includes(k)&&k>=0&&k<q.o.length)T.pick.push(k);T.msg="";T.bad={};}
   if(tk==="ou"){T.pick.splice(+b.dataset.v,1);T.msg="";T.bad={};}
   if(tk==="ov"){const j=T.pick.findIndex((k,i)=>k!==i);
@@ -3098,7 +3099,7 @@ function captureStep(m){
   const js=JSON.stringify(m.getState());
   if(js!==JSON.stringify(st.state)){st.state=JSON.parse(js);if(st.q&&st.q.k!=="n")delete st.q;else if(st.q&&(st.q.r||st.q.tot!=null))st.q={k:"n",v:st.q.v};save(m.id);}
 }
-function startLesson(id,pid,edit){LS.mod=id;LS.pid=pid;LS.i=0;LS.edit=!!edit;LS.ans=false;LS.confirm=false;sel[id]=pid;applyStep();}
+function startLesson(id,pid,edit){LS.mod=id;LS.pid=pid;LS.i=0;LS.st={};LS.edit=!!edit;LS.ans=false;LS.confirm=false;sel[id]=pid;applyStep();}
 function applyStep(){
   const m=ALL[LS.mod],p=findP(LS.mod,LS.pid);
   if(!m||!p||!p.steps.length){stopLesson();return;}
@@ -3129,7 +3130,10 @@ function renderPS(id){
     const opt=p=>`<option value="${esc(p.id)}"${p.id===cur?" selected":""}>${esc(p.name)} (${p.steps.length} étapes)${DONE[p.id]?" ✓ fait":""}</option>`;
     const seq=MODS.filter(x=>x!=="sommaire"&&x!=="prep"),nx=seq[seq.indexOf(id)+1];
     const fxEnd=lastDone&&lastDone.id===id&&TMPP[id]&&lastDone.pid===TMPP[id].id&&ALL[id].geom;
-    const fin=lastDone&&lastDone.id===id?`<div class="fin"><b>${fxEnd?"Bravo, exercice terminé ✓":"Bravo, parcours terminé ✓"}</b><div class="row">${fxEnd?'<button class="btn sm primary" data-ps="fxmore">Un autre exercice</button>':""}<button class="btn sm" data-ps="again">Recommencer</button>${nx?`<a class="btn sm primary" href="#${nx}">Notion suivante : ${TABN[nx]} →</a>`:""}</div></div>`:"";
+    const sv=lastDone&&lastDone.st?Object.values(lastDone.st):[],s1=sv.filter(x=>x===1).length,s0=sv.length-s1;
+    /* ce que l'élève a réussi : du premier coup, ou avec un coup de pouce (jamais « raté ») */
+    const tally=sv.length?`<p class="tally">⭐ Du premier coup : <b>${s1}</b>${s0?` · Avec un coup de pouce : <b>${s0}</b>`:""}</p><p class="small">${s0?"Un coup de pouce, c'est comme ça qu'on apprend. Recommence plus tard : tu verras la différence.":"Tout du premier coup : bravo !"}</p>`:"";
+    const fin=lastDone&&lastDone.id===id?`<div class="fin"><b>${fxEnd?"Bravo, exercice terminé ✓":"Bravo, parcours terminé ✓"}</b>${tally}<div class="row">${fxEnd?'<button class="btn sm primary" data-ps="fxmore">Un autre exercice</button>':""}<button class="btn sm" data-ps="again">Recommencer</button>${nx?`<a class="btn sm primary" href="#${nx}">Notion suivante : ${TABN[nx]} →</a>`:""}</div></div>`:"";
     const rs=LS.resume&&LS.resume.id===id&&findP(id,LS.resume.pid)?`<div class="row"><button class="btn primary" data-ps="resume">← Reprendre « ${esc(findP(id,LS.resume.pid).name)} », étape ${LS.resume.i+1}</button></div>`:"";
     el.innerHTML=fin+rs+`<div class="ps-head"><b>Pas à pas</b><span class="small">La notion expliquée une étape à la fois.</span></div>
       <div class="row">${(B.length||mine.length)?`<select class="sel" data-psel aria-label="Choisir un parcours">${B.length?`<optgroup label="Prêts à l'emploi">${B.map(opt).join("")}</optgroup>`:""}${team.length?`<optgroup label="Partagés avec toi">${team.map(opt).join("")}</optgroup>`:""}${mine.length?`<optgroup label="Mes parcours">${mine.map(opt).join("")}</optgroup>`:""}</select><button class="btn primary" data-ps="start">Démarrer</button>`:""}</div>
@@ -3146,7 +3150,7 @@ function renderPS(id){
       <p class="note small">La figure de cette étape s'enregistre toute seule : règle-la avec les ronds et les boutons au-dessus. Écris ^AOB^ pour un angle avec chapeau, **mot** pour du gras.</p>
       <label class="field">Consigne (ce que lit l'élève)<textarea data-f="text" rows="3" maxlength="1000">${esc(st.text)}</textarea></label>
       <label class="field">Réponse ou explication (cachée jusqu'au clic, facultatif)<textarea data-f="answer" rows="2" maxlength="1000">${esc(st.answer)}</textarea></label>
-      ${st.q&&st.q.k!=="n"?`<p class="small">Cette étape a une question vérifiée par l'appli (${st.q.k==="c"?"choix":st.q.k==="tap"?"toucher un angle":"plusieurs nombres"}). <button class="btn sm ghost" data-ps="qdel">L'enlever</button></p>`:`<label class="field">Réponse vérifiée par l'appli (un nombre, facultatif)<input data-f="qv" inputmode="decimal" maxlength="8" value="${st.q?esc(fmt(st.q.v)):""}" placeholder="ex. 65"></label>`}
+      ${st.q&&st.q.k!=="n"?`<p class="small">Cette étape a une question vérifiée par l'appli (${st.q.k==="c"?"choix":st.q.k==="tap"?"toucher un angle":st.q.k==="ord"?"rédaction à ranger":"plusieurs nombres"}). <button class="btn sm ghost" data-ps="qdel">L'enlever</button></p>`:`<label class="field">Réponse vérifiée par l'appli (un nombre, facultatif)<input data-f="qv" inputmode="decimal" maxlength="8" value="${st.q?esc(fmt(st.q.v)):""}" placeholder="ex. 65"></label>`}
       <label class="chk"><input type="checkbox" data-f="hide"${st.hide?" checked":""}> Cacher les mesures à cette étape (l'élève devine)</label>
       <div class="row"><button class="btn primary" data-ps="add">+ Ajouter une étape</button><button class="btn sm" data-ps="dup">Dupliquer l'étape</button><button class="btn sm" data-ps="up"${i===0?" disabled":""}>Monter</button><button class="btn sm" data-ps="down"${i>=n-1?" disabled":""}>Descendre</button><button class="btn sm danger" data-ps="delstep"${n<=1?" disabled":""}>Supprimer l'étape</button></div>
       <div class="row"><button class="btn sm" data-ps="prev"${i===0?" disabled":""}>Étape précédente</button><button class="btn sm" data-ps="next"${i>=n-1?" disabled":""}>Étape suivante</button></div>
@@ -3154,6 +3158,7 @@ function renderPS(id){
     return;
   }
   if(!LS.tr)tryReset();
+  {const T=LS.tr;if(tryOn&&st.q&&(T.ok||T.end)&&LS.st&&LS.st[i]==null)LS.st[i]=T.ok&&!T.n&&!T.auto&&!T.peek?1:0;}
   const tq=tryOn&&st.q?st.q:null,shown=tq&&tq.ask?tq.ask:st.text;
   el.innerHTML=`<div class="ps-top"><span class="small"><b>${esc(p.name)}</b> · étape ${i+1} sur ${n}</span><span class="row"><button class="btn sm" data-ps="hidetxt" aria-pressed="${psHide}">${psHide?"Montrer le texte":"Cacher le texte"}</button><button class="btn sm" data-ps="stop">Quitter</button></span></div>
     ${dots}
@@ -3181,10 +3186,10 @@ function psClick(id,b){
   const own=isMine(id,p.id);
   switch(a){
     case "stop":stopLesson();break;
-    case "finish":if(!TMPP[id]||TMPP[id].id!==p.id)markDone(p.id);lastDone={id,pid:p.id};stopLesson();renderBadges();break;
+    case "finish":if(!TMPP[id]||TMPP[id].id!==p.id)markDone(p.id);lastDone={id,pid:p.id,st:{...(LS.st||{})}};stopLesson();renderBadges();break;
     case "prev":LS.i--;applyStep();break;
     case "next":LS.i++;applyStep();break;
-    case "ans":LS.ans=!LS.ans;if(LS.ans&&psHide)setPsHide(false);renderPS(id);break;
+    case "ans":LS.ans=!LS.ans;if(LS.ans&&LS.tr&&!LS.tr.ok&&!LS.tr.end)LS.tr.peek=1;if(LS.ans&&psHide)setPsHide(false);renderPS(id);break;
     case "hidetxt":setPsHide(!psHide);renderPS(id);break;
     case "restore":applyStep();break;
     case "say":{const st=p.steps[LS.i],t=tryOn&&st.q&&st.q.ask?st.q.ask:st.text;say(t+(LS.ans&&st.answer?". "+st.answer:""));break;}
@@ -3269,6 +3274,8 @@ const PROG=[
   ["Construire un triangle connaissant un côté et deux angles, ou deux côtés et l'angle entre eux.","triangle"],
   ["Rédiger une justification : « On sait que… Or… Donc… ».","prep"]
 ];
+/* où on l'apprend : « l'atelier X », ou la page Méthodes et lexique */
+const whereT=t=>t==="lexique"?"la page « Méthodes et lexique »":`l'atelier « ${TABN[t]||t} »`;
 const TABN={memo:"Fiche mémo",sommaire:"Sommaire",prep:"Préparer le contrôle",lexique:"Méthodes et lexique",nature:"Nature et mesure",lire:"Lire un angle",somme:"Somme et alignement",adjacents:"Adjacents",complementaires:"Complémentaires",supplementaires:"Supplémentaires",opposes:"Opposés",bissectrice:"Bissectrice",paralleles:"Parallèles",triangle:"Triangle"};
 $("#prog").innerHTML=PROG.map(([t,h],i)=>`<li><span class="n">${i+1}</span><span>${t} <a href="#${h}">${TABN[h]}</a></span></li>`).join("");
 function mini(kind){
@@ -3898,7 +3905,8 @@ function cleanPrep(v){
     const exc=Array.isArray(p.exc)?p.exc.filter(x=>COMP[x]):Array.isArray(p.inc)&&p.inc.length?V10_IDS.filter(x=>!p.inc.includes(x)):[];
     const q={id:pid,name:String(p.name||"Élève").slice(0,40),inc:ids.filter(x=>!exc.includes(x)),exc,res:{},last:{},sessions:[],note:String(p.note||"").slice(0,500)};
     COMPS.forEach(c=>{const r=p.res&&p.res[c.id];if(Array.isArray(r)&&r.length)q.res[c.id]=r.slice(-10).map(x=>x?1:0);const l=num(p.last&&p.last[c.id],0);if(l)q.last[c.id]=l;});
-    q.sessions=(Array.isArray(p.sessions)?p.sessions:[]).slice(-60).map(s=>({d:num(s&&s.d,0),t:["diag","train","exam"].includes(s&&s.t)?s.t:"train",ok:num(s&&s.ok,0),n:num(s&&s.n,0),c:(Array.isArray(s&&s.c)?s.c:[]).filter(x=>COMP[x]).slice(0,20)}));
+    q.sessions=(Array.isArray(p.sessions)?p.sessions:[]).slice(-60).map(s=>({d:num(s&&s.d,0),t:["diag","train","exam"].includes(s&&s.t)?s.t:"train",ok:num(s&&s.ok,0),n:num(s&&s.n,0),...(num(s&&s.sk,0)>0?{sk:Math.min(99,Math.round(num(s.sk,0)))}:{}),c:(Array.isArray(s&&s.c)?s.c:[]).filter(x=>COMP[x]).slice(0,20)}));
+    if(Array.isArray(p.todo)){const t=p.todo.filter(x=>COMP[x]&&!q.res[x]);if(t.length)q.todo=[...new Set(t)];}
     if(!q.inc.length){q.inc=ids.slice();q.exc=[];}
     out.profiles[pid]=q;
   });
@@ -3912,7 +3920,7 @@ function newProfile(name){const id="e"+Date.now().toString(36)+Math.random().toS
 const curProf=()=>PREP.profiles[PREP.cur]||newProfile("Mon élève");
 const lvl=r=>{if(!r||!r.length)return"gris";const l=r.slice(-5),k=l.reduce((a,b)=>a+b,0)/l.length;return l.length>=2&&k>=.8?"vert":k>=.5?"orange":"rouge";};
 const LVL={gris:"Pas encore travaillé",rouge:"À revoir",orange:"En cours",vert:"Acquis"};
-function record(cid,ok){const p=curProf();(p.res[cid]=p.res[cid]||[]).push(ok?1:0);p.res[cid]=p.res[cid].slice(-10);p.last[cid]=Date.now();prepSave();}
+function record(cid,ok){const p=curProf();if(p.todo){p.todo=p.todo.filter(x=>x!==cid);if(!p.todo.length)delete p.todo;}(p.res[cid]=p.res[cid]||[]).push(ok?1:0);p.res[cid]=p.res[cid].slice(-10);p.last[cid]=Date.now();prepSave();}
 /* --------- Séances --------- */
 let PS=null,prepUI={add:false,ren:false,del:false,bilan:false};
 const PRI={rouge:0,orange:1,gris:2,vert:3},simpleC=c=>!c.paper&&!c.multi;
@@ -3962,7 +3970,7 @@ function prepAnswer(val){
   PS.fb={ok,msg,calc};
 }
 function prepNext(){PS.i++;resetQ();
-  if(PS.i>=PS.items.length){PS.done=true;const p=curProf(),ok=PS.res.filter(r=>r.ok).length;p.sessions.push({d:Date.now(),t:PS.type,ok,n:PS.res.length,c:[...new Set(PS.res.map(r=>r.cid))]});p.sessions=p.sessions.slice(-60);prepSave();}}
+  if(PS.i>=PS.items.length){PS.done=true;const p=curProf(),ok=PS.res.filter(r=>r.ok).length,sk=PS.res.filter(r=>r.skip).length;p.sessions.push({d:Date.now(),t:PS.type,ok,n:PS.res.length-sk,...(sk?{sk}:{}),c:[...new Set(PS.res.map(r=>r.cid))]});p.sessions=p.sessions.slice(-60);prepSave();}}
 /* --------- Mots difficiles : on touche, la définition s'affiche --------- */
 const DEFS=[
   ["opposés par le sommet","Opposés par le sommet","face à face quand deux droites se coupent. Ils ont la même mesure."],
@@ -4011,7 +4019,7 @@ const TN={diag:"Test de départ",train:"Entraînement",exam:"Contrôle blanc"};
 function bilanText(p){
   const g={vert:[],orange:[],rouge:[],gris:[]};incOf(p).forEach(c=>g[lvl(p.res[c.id])].push(c.name));
   const ex=p.sessions.filter(s=>s.t==="exam").slice(-1)[0],day=d=>new Date(d).toLocaleDateString("fr-FR");
-  const last=p.sessions.slice(-5).reverse().map(s=>`- ${day(s.d)} · ${TN[s.t]} · ${s.t==="exam"?Math.round(s.ok/Math.max(1,s.n)*20)+"/20":s.ok+"/"+s.n+" réussies"}${s.t==="train"&&s.c&&s.c.length&&s.c.length<=3?" · "+s.c.map(id=>COMP[id].name.toLowerCase()).join(", "):""}`).join("\n");
+  const last=p.sessions.slice(-5).reverse().map(s=>`- ${day(s.d)} · ${TN[s.t]} · ${s.t==="exam"?Math.round(s.ok/Math.max(1,s.n)*20)+"/20":s.ok+"/"+s.n+" réussies"+(s.sk?` · ${s.sk} pas encore appris`:"")}${s.t==="train"&&s.c&&s.c.length&&s.c.length<=3?" · "+s.c.map(id=>COMP[id].name.toLowerCase()).join(", "):""}`).join("\n");
   return `Bilan de ${p.name} — Les angles (5e) — ${day(Date.now())}\n\nAcquis : ${g.vert.join(", ")||"—"}\nEn cours : ${g.orange.join(", ")||"—"}\nÀ revoir : ${g.rouge.join(", ")||"—"}\nPas encore travaillé : ${g.gris.join(", ")||"—"}\n${ex?`\nDernier contrôle blanc : ${Math.round(ex.ok/Math.max(1,ex.n)*20)}/20 (le ${day(ex.d)})\n`:""}${last?`\nDernières séances :\n${last}\n`:""}${p.note?`\nRemarque : ${p.note}\n`:""}\nPréparé avec l'Atelier des angles.`;
 }
 function prepSessionHTML(){
@@ -4019,6 +4027,7 @@ function prepSessionHTML(){
   let h=`<div class="card ex"><div class="ps-top"><span class="small"><b>${TN[PS.type]}</b> · question ${PS.i+1} sur ${n}</span><button class="btn sm" data-px="quit">Arrêter</button></div>
     <div class="pbar" aria-hidden="true"><span style="width:${R2(PS.i/n*100)}%"></span></div>
     <div class="row"><span class="pill k-bis">${c.name}</span>${cur.part?`<span class="small"><b>${cur.part}</b></span>`:""}</div>
+    ${tr&&!PS.answered&&(curProf().todo||[]).includes(cur.cid)&&(c.lesson||c.tab==="lexique")?`<div class="note"><p>Au test, tu as dit : « pas encore appris ». Pas de souci.</p><p>Regarde d'abord la leçon (tu reviendras ici), ou essaie avec les indices.</p><div class="row"><button class="btn sm primary" data-px="lesson">Voir la leçon d'abord</button></div></div>`:""}
     ${it.fig?`<div class="stage exfig-wrap">${it.fig}</div>`:""}
     <div class="ex-q">${tr?termify(nw(it.q)):nw(it.q)}</div>
     ${PS.def!=null&&DEFS[PS.def]?`<p class="def"><b>${DEFS[PS.def][1]} :</b> ${DEFS[PS.def][2]}</p>`:""}
@@ -4038,7 +4047,7 @@ function prepSessionHTML(){
   if(PS.fb){
     if(PS.fb.calc)h+=`<p class="small calc-said">${nw(PS.fb.calc)}</p>`;
     if(PS.fb.ok)h+=`<p class="res ok">✓ ${PS.tries===1&&PS.hint===0?"Bravo !":"Juste !"}${PS.hint>0||PS.tries>1?" On le refera pour être sûr.":""}</p>`;
-    else if(PS.fb.skip)h+=`<p class="res">D'accord, c'est noté. On l'apprendra dans l'atelier « ${esc(TABN[c.tab]||c.name)} ». Pas de souci : le test sert à trouver ce qu'on va travailler.</p>`;
+    else if(PS.fb.skip)h+=`<p class="res">D'accord, c'est noté. On l'apprendra dans ${esc(whereT(c.tab))}. Pas de souci : le test sert à trouver ce qu'on va travailler.</p>`;
     else if(it.type!=="paper")h+=`<p class="res bad">${nw(PS.fb.msg)}${PS.answered?(PS.type==="diag"?" Pas de souci : le test sert à trouver ce qu'on va travailler.":PS.type==="train"&&PS.back&&PS.items[PS.items.length-1].cid===cur.cid?" Lis la correction : une question pareille reviendra à la fin de la série.":""):" Essaie encore."}</p>`;
     else h+=`<p class="res bad">À revoir : on la refera.</p>`;
   }
@@ -4054,13 +4063,13 @@ function prepSummaryHTML(){
   let h=`<div class="card ex"><h3 class="sec-h">${title}</h3>`;
   const sk=PS.res.filter(r=>r.skip),na=n-sk.length;
   h+=PS.type==="exam"?`<p class="big">${Math.round(ok/Math.max(1,n)*20)}/20</p><p class="small">${ok} bonnes réponses sur ${n}.</p>`:`<p class="ro-main"><span class="big">${ok}/${na}</span><span>réussies du premier coup${sk.length?` (sur les ${na} questions tentées)`:""}</span></p>`;
-  if(sk.length){const tabs=[...new Set(sk.map(r=>COMP[r.cid].tab))];h+=`<p class="note">Pas encore appris : ${sk.length===1?"1 question":sk.length+" questions"}. C'est normal, on les apprendra dans ${tabs.length===1?"l'atelier":"les ateliers"} ${tabs.map(t=>"« "+esc(TABN[t]||t)+" »").join(", ")}.</p>`;}
+  if(sk.length){const tabs=[...new Set(sk.map(r=>COMP[r.cid].tab))];h+=`<p class="note">Pas encore appris : ${sk.length===1?"1 question":sk.length+" questions"}. C'est normal, on ${sk.length===1?"l'":"les "}apprendra dans ${tabs.map(t=>esc(whereT(t))).join(", ")}.</p>`;}
   const up=ids.filter(id=>PS.before[id]!=="vert"&&lvl(p.res[id])==="vert"),better=ids.filter(id=>PS.before[id]==="rouge"&&lvl(p.res[id])==="orange");
   if(up.length||better.length)h+=`<p class="res ok">${up.length?`Bravo ! Maintenant acquis : ${up.map(nm).join(", ")}.`:""}${up.length&&better.length?"<br>":""}${better.length?`En progrès : ${better.map(nm).join(", ")}.`:""}</p>`;
   h+=`<ul class="cmap">${ids.map(id=>{const rr=PS.res.filter(r=>r.cid===id),L=lvl(p.res[id]);const rs=rr.filter(r=>r.skip).length;return `<li><i class="lvl ${L}"></i><span class="cname">${COMP[id].name}<small>${rs===rr.length?"pas encore appris":`${rr.filter(r=>r.ok).length}/${rr.length-rs}${rs?" · "+rs+" pas encore appris":""} · ${LVL[L]}`}</small></span></li>`;}).join("")}</ul>`;
   if(PS.type==="exam"){const bad=PS.res.filter(r=>!r.ok);if(bad.length)h+=`<h4 class="sec-h" style="margin-top:12px">Les corrections</h4>${bad.map(r=>`<div class="sol"><span class="pill k-bis">${COMP[r.cid].name}${r.part?" · "+r.part:""}</span><div class="ex-q" style="font-size:1rem;margin:6px 0">${nw(r.it.q)}</div>${r.it.type==="num"?`<p>Réponse : <b>${String(r.it.ans).replace(".",",")}°</b></p>`:r.it.type==="choice"?`<p>Réponse : <b>${nw(r.it.choices[r.it.ans])}</b></p>`:""}<p>${nw(r.it.sol)}</p></div>`).join("")}`;}
-  const weak=ids.filter(id=>lvl(p.res[id])!=="vert");
-  h+=`<p class="note">${weak.length?`Prochaine étape : l'entraînement va reprendre ${weak.slice(0,3).map(nm).join(", ")}.`:"Tout ce qui a été travaillé ici est acquis. Bravo !"}</p>`;
+  const weak=ids.filter(id=>lvl(p.res[id])!=="vert"),nx=nextComps(p).filter(c=>lvl(p.res[c.id])!=="vert").map(c=>c.id);
+  h+=`<p class="note">${weak.length?`Prochaine étape : l'entraînement va reprendre ${(nx.length?nx:weak).slice(0,3).map(nm).join(", ")}.`:"Tout ce qui a été travaillé ici est acquis. Bravo !"}</p>`;
   h+=`<div class="row"><button class="btn primary" data-px="home">Retour à l'accueil</button>${weak.length?'<button class="btn" data-px="again">S\'entraîner encore</button>':""}</div></div>`;
   return h;
 }
@@ -4131,7 +4140,7 @@ function bindPrep(){
     if(x==="pok")prepAnswer(1);
     if(x==="pko")prepAnswer(0);
     if(x==="next"){prepNext();goPrepTop();}
-    if(x==="skip"&&PS&&!PS.answered&&PS.type==="diag"){const cur=PS.items[PS.i];record(cur.cid,false);PS.res.push({cid:cur.cid,ok:false,it:cur.it,part:cur.part,skip:true});PS.answered=true;PS.fb={ok:false,skip:true,msg:""};}
+    if(x==="skip"&&PS&&!PS.answered&&PS.type==="diag"){const cur=PS.items[PS.i],pp=curProf();pp.todo=[...new Set([...(pp.todo||[]),cur.cid])];prepSave();PS.res.push({cid:cur.cid,ok:false,it:cur.it,part:cur.part,skip:true});PS.answered=true;PS.fb={ok:false,skip:true,msg:""};}
     if(x==="quit"||x==="home")PS=null;
     if(x==="again")buildSession("train");
     if(x==="say"){const it=PS.items[PS.i].it;let t;if(PS.answered)t=(PS.fb&&!PS.fb.ok&&PS.fb.msg?speakHTML(PS.fb.msg)+". ":"")+"Correction : "+speakHTML(it.sol);else{t=speakHTML(it.q);if(it.type==="choice")t+=". "+it.choices.map((c,i)=>"Réponse "+(i+1)+" : "+speakHTML(c)).join(". ");if(it.type==="order")t+=". "+it.items.map(speakHTML).join(". ");}say(t);return;}

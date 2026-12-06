@@ -176,6 +176,14 @@ Légende :
 - **Lot 1 fait** (publié) : calcul tapé, toucher un point, rond du rapporteur, mesures sans chevauchement, question « adjacents » qui suit la figure + Oui/Non mélangés. Test : `tests/lot1.js`.
 - **Lot 2 fait** (publié) : étape « Règle nouvelle » avant une règle pas encore vue, raisons proposées déjà vues (2 choix au début du sommaire), étapes « Quelle relation ? » retirées de Lire, « bissectrice » retirée de Somme. Test : `tests/lot2.js`.
   - Ordre du sommaire gardé (Nature avant Lire) : Nature explique déjà sommet, côtés et nom AOB à sa 1re étape ; Lire travaille les figures chargées.
+- **Vérification après les lots 3 et 4** (publiée) : relecture du code et audit automatique de la règle n° 1 (`tests/regle1.js`).
+  - Bug corrigé : « Je ne l'ai pas encore appris » comptait comme une erreur (notion en rouge « À revoir » dans le bilan, « 13/15 réussies »). Maintenant : rien d'enregistré, « 13/13 réussies · 2 pas encore appris », et l'entraînement propose « Voir la leçon d'abord » pour ces notions.
+  - « Prochaine étape : l'entraînement va reprendre… » nomme maintenant les notions que l'entraînement choisit vraiment.
+  - Nature : les choix « Pile 90° », « Plus ouvert » n'avaient pas d'explication → ajoutée.
+  - Ranger la rédaction : la dernière ligne rangée par l'appli ne dit plus « Continue ».
+  - Éditeur de parcours : une rédaction à ranger n'est plus appelée « plusieurs nombres ».
+  - « Méthodes et lexique » est appelée « la page », pas « l'atelier ».
+  - En plus : fin de pas à pas « ⭐ Du premier coup : N · Avec un coup de pouce : M ».
 - **Lot 4 fait** (publié) : la rédaction comme au contrôle. Test : `tests/lot4.js`.
   - Rédaction à ranger dans 3 cases **On sait que / Or / Donc** ; « Or » = la phrase officielle du cours ; plus de « (face à face) ».
   - Chaque ligne est vérifiée tout de suite : « C'est la règle du cours : elle va après « Or ». D'abord « On sait que » : ce qu'on voit sur la figure. » 2 erreurs → « Ce n'est pas grave », la ligne est rangée pour l'élève, il continue.

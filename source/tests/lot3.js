@@ -96,13 +96,18 @@ await p.click('#m-somme [data-fxbig]');ok(await p.$('#m-somme [data-fxc]'),'angl
 await p.goto(url('prep'));await p.waitForTimeout(300);
 await p.click('[data-pp="diag"]');await p.waitForTimeout(150);
 await p.click('[data-px="skip"]');await p.waitForTimeout(80);
-let tx=await p.innerText('#prep');ok(/On l'apprendra dans l'atelier/.test(tx)&&!/Correction :/.test(tx)&&!/La bonne réponse/.test(tx),'skip : '+tx.slice(0,300));
+let tx=await p.innerText('#prep');ok(/On l'apprendra dans/.test(tx)&&!/Correction :/.test(tx)&&!/La bonne réponse/.test(tx),'skip : '+tx.slice(0,300));
 /* on finit le test en sautant tout : écran de fin bienveillant */
 for(let k=0;k<40;k++){const nx=await p.$('[data-px="next"]');if(!nx)break;await nx.click();await p.waitForTimeout(40);const sk=await p.$('[data-px="skip"]');if(sk){await sk.click();await p.waitForTimeout(40);}else{const pd=await p.$('[data-px="pdone"]');if(pd){await pd.click();await p.waitForTimeout(30);await p.click('[data-px="pok"]');await p.waitForTimeout(30);}}}
 tx=await p.innerText('#prep');ok(/Pas encore appris/.test(tx)&&/C'est normal/.test(tx),'fin du test : '+tx.slice(0,400));
+/* « pas encore appris » n'est pas une erreur : pas de rouge « À revoir », séance sans échec, et l'entraînement propose la leçon d'abord */
+const SK=await p.evaluate(()=>{const A=window.__angles,P=A.PSget(),pr=JSON.parse(localStorage.getItem('angles-prep-v1')||'{}');
+  const prof=Object.values(pr.profiles||{})[0]||{},sess=(prof.sessions||[]).slice(-1)[0]||{};return{todo:(prof.todo||[]).length,res:Object.values(prof.res||{}).filter(r=>r.length).length,sess};});
+ok(SK.todo>0&&SK.res===0&&SK.sess.n===0&&SK.sess.sk>0,'pas encore appris compté comme erreur : '+JSON.stringify(SK));
 
 /* 8. Entraînement : une question ratée revient (une pareille) à la fin */
 await p.click('[data-px="home"]');await p.waitForTimeout(100);await p.click('[data-pp="train"]');await p.waitForTimeout(100);
+ok(/Voir la leçon d'abord/.test(await p.innerText('#prep')),'entraînement : pas de « Voir la leçon d\'abord » pour une notion pas encore apprise');
 const before=await p.evaluate(()=>window.__angles.PSget().items.length);
 let back=false;
 for(let k=0;k<30;k++){const c=await p.evaluate(()=>{const c=window.__angles.cur();return c?{type:c.it.type,ans:c.it.ans,n:(c.it.choices||[]).length,part:c.part||''}:null;});if(!c)break;
