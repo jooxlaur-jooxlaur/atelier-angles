@@ -153,6 +153,7 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.65rem,4.6vw
 .redac-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:4px;padding-top:7px;border-top:1px solid var(--line);font-size:.8rem;color:var(--ink-2)}
 .redac-key .k-aide{font-style:italic}
 body.copy-only .redac .aide,body.copy-only .redac-key .k-aide{display:none}
+@media print{[data-copyonly]{display:none!important}}
 
 /* Navigation toujours visible */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
@@ -1200,7 +1201,8 @@ const fmtText=s=>{const p=String(s||"").split("^");return p.map((x,i)=>{const in
 const SENT_RE=/([.?!…](?:\*\*)?)[ \t]+(?=(?:\*\*)?(?:[A-ZÀ-ÖØ-Þ0-9«\[(^]|[a-h] |💡))/g;
 function sentLines(s){s=String(s||"");let cut=0;return s.replace(SENT_RE,(m,p,off)=>{const end=off+p.length,seg=s.slice(cut,end);
   if((s.slice(0,end).match(/\*\*/g)||[]).length%2||/^\s*\d+\.$/.test(seg.slice(seg.lastIndexOf("\n")+1)))return m;cut=end;return p+"\n";}).split("\n").filter(x=>x.trim());}
-const nbOps=h=>h.replace(/ (=|×|÷|\+|−|&lt;|&gt;|≈|→) /g," $1 ");
+const frP=h=>h.replace(/ ([:;?!»])/g," $1").replace(/« /g,"« ");
+const nbOps=h=>frP(h).replace(/ (=|×|÷|\+|−|&lt;|&gt;|≈|→) /g," $1 ");
 const stepHTML=s=>sentLines(s).map(l=>`<span class="ln${/^\s*💡/.test(l)?" aide":""}">${nbOps(fmtText(l))}</span>`).join("");
 const speakable=s=>String(s||"").replace(/💡/g,"").replace(/\*\*/g,"").replace(/\^([^^]{1,6})\^/g,(_,x)=>"l'angle "+x.split("").join(" "));
 function inter(p,a,q,b){
@@ -1231,13 +1233,14 @@ const inView=p=>({x:clamp(p.x,12,388),y:clamp(p.y,12,288)});
    elle ne se recopie pas. « Seulement ce que j'écris » cache les aides (clé angles-copie). */
 let copyOnly=false;try{copyOnly=localStorage.getItem("angles-copie")==="1";}catch(e){}
 document.body.classList.toggle("copy-only",copyOnly);
-const redLine=(k,x)=>{const [t,h]=Array.isArray(x)?x:[x,""];return `<p><span class="rk">${k}</span> ${t}</p>${h?`<p class="aide"><span aria-hidden="true">💡</span> ${h}</p>`:""}`;};
+const COPY_LBL=["Seulement ce que j'écris","💡 Remontrer les aides"];
+const redLine=(k,x)=>{let [t,h]=Array.isArray(x)?x:[x,""];t=frP(t);h=h&&frP(h);return `<p><span class="rk">${k}</span> ${t}</p>${h?`<p class="aide"><span aria-hidden="true">💡</span> ${h}</p>`:""}`;};
 const redac=(title,a,b,c)=>{const ai=[a,b,c].some(x=>Array.isArray(x)&&x[1]);
   return `<div class="redac">${title?`<h4>${title}</h4>`:""}${redLine("On sait que",a)}${redLine("Or",b)}${redLine("Donc",c)}`
-  +(ai?`<div class="redac-key"><span>✏️ <b>À recopier</b> : les lignes On sait que, Or, Donc.</span><span class="k-aide">💡 <b>Pour comprendre</b> : pas besoin de l'écrire.</span><button class="minitog" data-copyonly aria-pressed="${copyOnly}">Seulement ce que j'écris</button></div>`
+  +(ai?`<div class="redac-key"><span>✏️ <b>À recopier</b> : les lignes On sait que, Or, Donc.</span><span class="k-aide">💡 <b>Pour comprendre</b> : pas besoin de l'écrire.</span><button class="minitog" data-copyonly aria-pressed="${copyOnly}">${COPY_LBL[+copyOnly]}</button></div>`
      :`<div class="redac-key"><span>✏️ Tout ceci s'écrit sur ta copie.</span></div>`)+`</div>`;};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-copyonly]");if(!b)return;copyOnly=!copyOnly;try{localStorage.setItem("angles-copie",copyOnly?"1":"0");}catch(er){}
-  document.body.classList.toggle("copy-only",copyOnly);document.querySelectorAll("[data-copyonly]").forEach(x=>x.setAttribute("aria-pressed",String(copyOnly)));});
+  document.body.classList.toggle("copy-only",copyOnly);document.querySelectorAll("[data-copyonly]").forEach(x=>{x.setAttribute("aria-pressed",String(copyOnly));x.textContent=COPY_LBL[+copyOnly];});});
 
 /* ---------- état global ---------- */
 let guess=false,eleve=false;
@@ -2377,7 +2380,10 @@ const somme={id:"somme",O:{x:200,y:232},d:SUMP.p3.slice(),preset:"p3",ask:"part"
     m.render();
   };
   m.geom=()=>{const O=m.O,d=m.d,n=d.length,pts={O},lines=[],flat=d[n-1]-d[0]===180;d.forEach((a,i)=>pts[nm(i)]=pol(O,L,a));
-    d.forEach((a,i)=>{if(!(flat&&(i===0||i===n-1)))lines.push({p:["O",nm(i)],k:"ray"});});if(flat)lines.push({p:[nm(0),"O",nm(n-1)],k:"line"});return{pts,lines};};
+    d.forEach((a,i)=>{if(!(flat&&(i===0||i===n-1)))lines.push({p:["O",nm(i)],k:"ray"});});if(flat)lines.push({p:[nm(0),"O",nm(n-1)],k:"line"});
+    /* les petits carrés dessinés (une part de 90°, ou le tout s'il fait 90°) sont aussi connus de l'exercice */
+    const right=[];for(let j=0;j<n-1;j++)if(d[j+1]-d[j]===90)right.push([nm(j),"O",nm(j+1)]);
+    if(d[n-1]-d[0]===90&&n>2&&!(m.ask==="sum"&&!m.revealed))right.push([nm(0),"O",nm(n-1)]);return{pts,lines,right};};
   m.sync=()=>{for(const k in SUMP)tb(m,k,m.preset===k);tb(m,"ask",m.ask==="sum");tb(m,"redac",m.redac);};
 })(somme);
 

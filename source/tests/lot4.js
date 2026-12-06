@@ -36,7 +36,7 @@ ok(k>=0,'« Rédiger » ne lance pas une rédaction');
 if(k>0)await p.click(`#ps-supplementaires [data-go="${k}"]`);await p.waitForTimeout(60);
 ok(/On sait que, Or, Donc/.test(await p.innerText('#ps-supplementaires')),'consigne de la rédaction');
 ok((await p.$$('#ps-supplementaires .redac.order .rk')).length===3,'pas les 3 cases');
-const tapL=async v=>{await p.click(`#ps-supplementaires [data-tk="o"][data-v="${v}"]`);await p.waitForTimeout(40);return p.innerText('#ps-supplementaires .try-msg');};
+const tapL=async v=>{await p.click(`#ps-supplementaires [data-tk="o"][data-v="${v}"]`);await p.waitForTimeout(40);return (await p.innerText('#ps-supplementaires .try-msg')).replace(/\u00a0/g,' ');};
 let m=await tapL(2);ok(/après « Donc »/.test(m)&&/On sait que/.test(m),'ligne Donc en premier : '+m);
 m=await tapL(1);ok(/pas grave/.test(m)&&/Je la range pour toi/.test(m),'2e erreur : '+m);
 const L=await p.evaluate(()=>{const A=window.__angles;return A.TMPP.supplementaires.steps.find(s=>s.q&&s.q.k==='ord').q.o.length;});

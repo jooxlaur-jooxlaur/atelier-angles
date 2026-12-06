@@ -177,6 +177,11 @@ Légende :
 - **Lot 1 fait** (publié) : calcul tapé, toucher un point, rond du rapporteur, mesures sans chevauchement, question « adjacents » qui suit la figure + Oui/Non mélangés. Test : `tests/lot1.js`.
 - **Lot 2 fait** (publié) : étape « Règle nouvelle » avant une règle pas encore vue, raisons proposées déjà vues (2 choix au début du sommaire), étapes « Quelle relation ? » retirées de Lire, « bissectrice » retirée de Somme. Test : `tests/lot2.js`.
   - Ordre du sommaire gardé (Nature avant Lire) : Nature explique déjà sommet, côtés et nom AOB à sa 1re étape ; Lire travaille les figures chargées.
+- **Vérification après le lot 7** (publié) :
+  - Somme : les petits carrés dessinés (une part de 90°, ou le tout quand il fait 90°) n'étaient pas connus de « Exercice sur la figure » : la figure disait 90°, l'exercice l'ignorait. Corrigé (`m.geom().right`), vérifié par `tests/lot7.js`.
+  - Le bouton « Seulement ce que j'écris » devient « 💡 Remontrer les aides » une fois touché : l'élève sait comment revenir, même le lendemain. Caché à l'impression.
+  - Téléphone : le « : » partait seul en début de ligne (« … angle droit / : AOB = 90° »). Espace insécable avant : ; ? ! » et après « dans les étapes et les modèles (`frP`). Les calculs des modèles restent coupables : sinon « = 40° + 40° + 60° + 40° = 180° » sortait du cadre à 320 px (vérifié sur 24 modèles).
+  - Question ouverte : la phrase du « Or » pour des angles adjacents n'est pas la même partout (modèle de Complémentaires, exercice « Rédiger », Préparer le contrôle). À trancher avec la phrase du prof.
 - **Lot 7 fait** (publié) : rédaction, **à recopier** et **pour comprendre** séparés.
   - Lignes On sait que / Or / Donc = seulement ce qui s'écrit sur la copie. Ce qui aide passe dans une bulle 💡 en italique, en dessous (trait pointillé).
   - Légende en bas de chaque modèle : « ✏️ À recopier » / « 💡 Pour comprendre : pas besoin de l'écrire ». Bouton « Seulement ce que j'écris » (gardé : `angles-copie`).

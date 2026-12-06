@@ -79,7 +79,7 @@ ok(/exercice terminé/.test(await p.innerText('#ps-opposes'))&&await p.$('#ps-op
 
 /* 6. Il manque une donnée : le calcul bloqué, et un bouton qui répare */
 await p.goto(url('somme'));await p.waitForTimeout(300);
-const G=await p.evaluate(()=>{const A=window.__angles,m=A.ALL.somme;m.fx={mode:'pick',giv:[],find:[]};m.render();const M=m.fxM;
+const G=await p.evaluate(()=>{const A=window.__angles,m=A.ALL.somme;m.setState({d:[0,40,120,180],ask:'part'});/* sans petit carré : sinon tout se déduit */m.fx={mode:'pick',giv:[],find:[]};m.render();const M=m.fxM;
   for(const f of M.angles){if(f.code)continue;for(const g of M.angles){if(g===f||g.code||!g.atom)continue;const K=A.fxSolve(M,[g.id]);if(!K.has(f.id)&&A.fxMissing(M,[g.id],[f.id]).length&&A.fxStuck(M,[g.id],[f.id]))return{giv:[g.id],find:[f.id]};}}return null;});
 if(G){await p.evaluate(G=>{const m=window.__angles.ALL.somme;m.fx={mode:'pick',giv:G.giv,find:G.find};m.render();},G);
   const t=await p.innerText('#m-somme .note');ok(/Il manque une mesure/.test(t),'message manque : '+t);

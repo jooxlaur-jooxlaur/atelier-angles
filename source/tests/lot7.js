@@ -37,11 +37,13 @@ ok((await vis()).every(Boolean),'bulles visibles au départ');
 await p.click('#m-complementaires [data-copyonly]');await p.waitForTimeout(80);
 ok((await vis()).every(x=>!x),'« Seulement ce que j\'écris » ne cache pas les bulles');
 ok(await p.evaluate(()=>localStorage.getItem('angles-copie')==='1'&&document.querySelector('[data-copyonly]').getAttribute('aria-pressed')==='true'),'réglage pas gardé');
+ok(/Remontrer les aides/.test(await p.innerText('#m-complementaires [data-copyonly]')),'le bouton ne dit pas comment revenir');
 await p.reload();await p.waitForTimeout(300);await p.evaluate(()=>{const m=window.__angles.ALL.complementaires;m.redac=true;m.render();});
 ok(await p.evaluate(()=>document.body.classList.contains('copy-only')),'réglage perdu au rechargement');
 ok((await vis()).every(x=>!x),'bulles revenues après rechargement');
 await p.click('#m-complementaires [data-copyonly]');await p.waitForTimeout(80);
 ok((await vis()).every(Boolean)&&await p.evaluate(()=>localStorage.getItem('angles-copie')==='0'),'bouton ne se remet pas');
+ok(/Seulement ce que j'écris/.test(await p.innerText('#m-complementaires [data-copyonly]')),'texte du bouton pas remis');
 
 /* 4. Somme : angle droit partagé = petit carré dessiné + bulle ; plus de carré si ce n'est plus 90° */
 await p.goto(url('somme'));await p.waitForTimeout(200);
@@ -49,6 +51,12 @@ const S=await p.evaluate(()=>{const m=window.__angles.ALL.somme,s=m.getState();s
   const a={sq:document.querySelectorAll('#m-somme svg .rmark').length,aide:[...document.querySelectorAll('#m-somme .redac .aide')].map(x=>x.textContent)};
   s.d=[0,35,100];m.setState(s);m.redac=true;m.render();a.sq2=document.querySelectorAll('#m-somme svg .rmark').length;return a;});
 ok(S.sq===1&&S.aide.some(t=>/petit carré/.test(t)),'somme 90° : carré '+S.sq+' bulle '+S.aide);ok(S.sq2===0,'somme 100° : carré dessiné quand même');
+const G=await p.evaluate(()=>{const A=window.__angles,m=A.ALL.somme,s=m.getState();const r={};
+  for(const [k,d,ask] of [['tout',[0,35,90],'part'],['part',[0,90,130],'part'],['cache',[0,35,90],'sum'],['aucun',[0,35,100],'part']]){s.d=d;s.ask=ask;s.preset=null;m.setState(s);m.revealed=false;m.render();
+    const g=m.geom();r[k]={geo:(g.right||[]).map(x=>x.join('')),svg:document.querySelectorAll('#m-somme svg .rmark').length};}
+  s.d=[0,34,124,180];s.ask='part';s.preset='p3';m.setState(s);m.render();return r;});
+for(const k in G)ok(G[k].geo.length===G[k].svg,`somme ${k} : carrés dessinés ${G[k].svg}, connus de l'exercice ${G[k].geo.length}`);
+ok(G.tout.geo.length===1&&G.part.geo.length===1&&G.cache.geo.length===0&&G.aucun.geo.length===0,'somme : petits carrés '+JSON.stringify(G));
 
 /* 5. Exercices sur la figure : la bulle accompagne la consigne « Range… », jamais une ligne à ranger */
 const F=await p.evaluate(()=>{const A=window.__angles,out={ord:0,h:0,bad:[]};
@@ -71,6 +79,18 @@ ok(T,'complémentaires : pas de rédaction avec bulle');
 if(T){const H=await p.evaluate(t=>{const d=document.createElement('p');d.className='consigne';d.innerHTML=window.__angles.stepHTML(t);document.body.append(d);
   const a=d.querySelector('.ln.aide');const r={n:d.querySelectorAll('.ln').length,aide:!!a,it:a&&getComputedStyle(a).fontStyle,sp:window.__angles.speakable(t)};d.remove();return r;},T);
   ok(H.n>=2&&H.aide&&H.it==='italic','ligne bulle : '+JSON.stringify(H));ok(!/💡/.test(H.sp),'la voix lit 💡');}
+
+/* 7. Petit écran (320 px) : aucun modèle ne déborde ; un « : » ne part jamais seul en début de ligne */
+await p.setViewportSize({width:320,height:568});let nOv=0;
+const over=()=>p.evaluate(()=>[...document.querySelectorAll('.redac')].filter(x=>x.offsetParent).map(x=>x.scrollWidth>x.clientWidth+1||x.getBoundingClientRect().right>document.documentElement.clientWidth));
+for(const id of ['complementaires','supplementaires','somme','opposes','bissectrice','paralleles','triangle']){
+  await p.goto(url(id));await p.waitForTimeout(150);await p.evaluate(id=>{const m=window.__angles.ALL[id];if('redac' in m){m.redac=true;m.render();}},id);
+  const sets=id==='somme'?[[0,34,124,180],[0,40,100,140,180],[0,20,45,70,90],[0,30,60,90]]:[null];
+  for(const d of sets)for(const ask of d?['part','sum']:[null]){if(d)await p.evaluate(([d,ask])=>{const m=window.__angles.ALL.somme,s=m.getState();s.d=d;s.ask=ask;s.preset=null;s.redac=true;m.setState(s);m.revealed=true;m.render();},[d,ask]);
+    const r=await over();nOv+=r.length;ok(!r.some(Boolean),`${id} ${d||''} ${ask||''} : le modèle déborde à 320 px`);}}
+ok(nOv>=10,'modèles vus à 320 px : '+nOv);
+const P=await p.evaluate(()=>{const A=window.__angles;return [A.stepHTML('droit : ^AOB^ = 90°. Touche « On sait que » !'),[...document.querySelectorAll('.redac')].map(x=>x.innerHTML).join('')];});
+ok(!/ [:!»]|« /.test(P[0])&&!/ :/.test(P[1]),'espace sécable avant « : » ou « ! »');
 
 console.log(bad.length||errs.length?'ERREURS\n'+[...bad,...errs].join('\n'):`lot 7 : tout est bon (modèles ${nRed}, bulles ${nAide}, rédactions d'exercice ${F.ord} dont ${F.h} avec bulle)`);
 await b.close();process.exit(bad.length||errs.length?1:0);})();
