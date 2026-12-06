@@ -11,6 +11,7 @@ Ce fichier sert à **reprendre le travail dans n'importe quelle conversation**. 
 - **Questions 3, 5, 6 répondues** (section 5).
 - **Lot 1 fait** (section 6).
 - **Vérification après le lot 1 faite** (section 6).
+- **Vérification approfondie après le lot 1 faite** (section 6) : 9 corrections, test élargi, question 7 posée.
 - **Prochaine étape** : lot 2 (« pas encore appris », bilan ⭐, pas deux fois la même question).
 - **Décisions de l'utilisateur** : section 5 (à remplir au fur et à mesure).
 - **Avancement des lots** : section 6.
@@ -29,19 +30,19 @@ Mesuré dans `source/fractions/atelier-fractions.html` (recherche des fonctions 
 ### 2.1 Règle n° 1 (l'élève ne se sent jamais nul ni perdu) — décidée par l'utilisateur pour les 2 applis
 | Ce que les angles font | Où (angles) | Fractions | À faire |
 |---|---|---|---|
-| Aides graduées dans une étape : piste → « Presque, il reste… » → « Ce n'est pas grave » + la réponse à recopier | `tryAct`, lot 3 | 🟡 indices puis réponse après 3 erreurs (`wrong`), sans « Presque » ni « Ce n'est pas grave » | Mêmes 3 paliers, avec le calcul refait de l'élève |
-| Jamais « faux » tout seul : chaque erreur dit pourquoi, liée à la réponse donnée | `tqWhy`, `calcDiag`, pièges | 🟡 pièges (`traps`) bien présents ; mais repli « Ce n'est pas ça. » / « Ce n'est pas la bonne réponse. » dans Préparer (`prepAnswer`), « Pas encore. Regarde bien le dessin. » dans les étapes | Remplacer chaque repli par une explication tirée de la réponse (fraction refaite en image, écart, haut/bas inversés…) |
+| Aides graduées dans une étape : piste → « Presque, il reste… » → « Ce n'est pas grave » + la réponse à recopier | `tryAct`, lot 3 | ✅ lot 1 (`palier`) ; avant : 🟡 indices puis réponse après 3 erreurs, sans « Presque » ni « Ce n'est pas grave » | Mêmes 3 paliers, avec le calcul refait de l'élève |
+| Jamais « faux » tout seul : chaque erreur dit pourquoi, liée à la réponse donnée | `tqWhy`, `calcDiag`, pièges | ✅ lot 1 (`whyNum`, `whyFrac`, `whyMix`, `whyOf`, `sigWhy`) ; avant : 🟡 pièges (`traps`) bien présents ; mais repli « Ce n'est pas ça. » / « Ce n'est pas la bonne réponse. » dans Préparer (`prepAnswer`), « Pas encore. Regarde bien le dessin. » dans les étapes | Remplacer chaque repli par une explication tirée de la réponse (fraction refaite en image, écart, haut/bas inversés…) |
 | Une autre façon juste est acceptée et dite « ✓ Ça marche aussi » | `q.alt`, `fxOtherReasons` | 🟡 fraction égale acceptée si `q.eq` (« ✓ Juste : c'est égal à… ») ; pas de calcul tapé, pas de décimal à la place de la fraction | Accepter 3/4 ↔ 0,75 ↔ 75/100 quand la question le permet ; dire « ✓ Ça marche aussi » |
 | Réponse tapée = un nombre **ou un calcul** (`calcParse`, « Ton calcul : … = … ») + touches − + × ÷ (`opKeys`) | lot 1 | ❌ `parseNum` : un nombre seulement | Accepter « 20 ÷ 4 × 3 », « 3 × 25 »… dans les cases ; touches à côté de la case |
 | « Je ne l'ai pas encore appris » dans le test de départ : pas une erreur, rien d'enregistré, « 13/13 réussies · 2 pas encore appris », `p.todo`, « Voir la leçon d'abord » | lot 3 + vérification | ❌ | À reprendre tel quel (même logique `record` pas appelé, `whereT`) |
 | Question ratée qui revient pour finir sur une réussite | `again` | ✅ `redoItem` (3 au plus), `p.err` avec graine | Garder ; vérifier le message |
-| Fin de pas à pas : « ⭐ Du premier coup : N · Avec un coup de pouce : M », jamais « raté » | `LS.st` | ❌ « Bravo, pas à pas terminé ✓ » | Ajouter le bilan |
-| Réponse pas encore juste : contour orange, jamais barrée ni en rouge vif | `.try .btn.bad`, lot 4 | ❌ barrée et rouge (`.try .btn.bad{…text-decoration:line-through}`, `.btn.choice.wrong`, `placeVis` « celle de l'élève en rouge ») | Même style que les angles ; garder le rouge seulement là où il code une couleur de notion ? (à vérifier : le rouge n'est pas une couleur du code fixe) |
-| Pas de mot dur | `tests/regle1.js` | 🟡 « Faux : … » dans les corrections de « Vrai ou faux ? » et dans 2 étapes (« moins de chocolat ! Faux. ») | Relire : « Faux » comme réponse à choisir est normal ; comme verdict sur l'élève, non |
+| Fin de pas à pas : « ⭐ Du premier coup : N · Avec un coup de pouce : M », jamais « raté » | `LS.st` | ❌ « Bravo, pas à pas terminé ✓ » (fin d'**entraînement** déjà faite : « ⭐ N du premier coup · 💪 M avec de l'aide », jamais « 0/9 », vérification approfondie du lot 1) | Ajouter le bilan (lot 2) |
+| Réponse pas encore juste : contour orange, jamais barrée ni en rouge vif | `.try .btn.bad`, lot 4 | ✅ lot 1 : surligneur jaune + pointillés (pas d'orange : couleur du haut) ; avant : ❌ barrée et rouge (`.try .btn.bad{…text-decoration:line-through}`, `.btn.choice.wrong`, `placeVis` « celle de l'élève en rouge ») | Même style que les angles ; garder le rouge seulement là où il code une couleur de notion ? (à vérifier : le rouge n'est pas une couleur du code fixe) |
+| Pas de mot dur | `tests/regle1.js` | ✅ lot 1 (+ « raté » et « c'est pas » retirés, vérification approfondie) ; avant : 🟡 « Faux : … » dans les corrections de « Vrai ou faux ? » et dans 2 étapes (« moins de chocolat ! Faux. ») | Relire : « Faux » comme réponse à choisir est normal ; comme verdict sur l'élève, non |
 | Jamais une notion pas encore vue sans explication (ordre du sommaire, « Règle nouvelle… tu la verras dans l'atelier X ») | `NOTION_ORDER`, `RULE_INTRO`, `ruleSeen`, lot 2 + vérification lot 8 | ❌ aucun système d'ordre | Audit : chaque pas à pas, « avec ton exemple » (`GENPS`), Explique-moi, Préparer : un mot ou une méthode d'une notion plus loin ? Ordre = `MODS` |
 | Jamais bloqué : ce qui manque est dit, un bouton répare | `fxStuck`, `data-fxadd` | 🟡 messages « Colorie d'abord… » (`.cta-msg`) | Audit : chaque message « impossible » a-t-il un bouton qui répare ? |
 | Un seul chemin clair à l'écran | lot 5 | 🟡 une ligne d'action par notion (`#cta-…`) | Audit visuel (section 3) |
-| Un test garde-fou sur toute l'appli | `tests/regle1.js`, `tests/lot3.js` | ❌ | Ajouter `tests/regle1.js` aux fractions (mots durs, chaque erreur expliquée, bilans) |
+| Un test garde-fou sur toute l'appli | `tests/regle1.js`, `tests/lot3.js` | ✅ `tests/regle1.js` (4160 questions de Préparer, 900 questions d'étapes, styles) + `tests/lot1.js` | Garder à jour à chaque lot |
 
 ### 2.2 Écrans (lot 5 des angles)
 | Ce que les angles font | Fractions | À faire |
@@ -66,6 +67,15 @@ Cacher les mesures / résultats (`peekFr`), cacher le texte du pas à pas, l'él
 
 ### 2.5 Dans l'autre sens : ce que les fractions ont et pas les angles
 « Séance du jour », « Explique-moi avec ces nombres », « À toi d'être le prof », questions ratées gardées par élève avec leur graine (`p.err`), « Les calculs du prof » (l'adulte tape ses exercices), envoi des calculs par lien, Par cœur (Flash, Paires), correction en image (`visHTML`). **À proposer à l'utilisateur pour les angles plus tard** : ne rien faire sans son accord.
+
+Ajouté après le lot 1 des fractions (mesuré dans `source/atelier-angles.html`, rien changé) :
+- **Préparer, réponse tapée** : les angles disent encore « Ce n'est pas ça. Relis l'indice ou la figure. » quand la réponse ne tombe sur aucun piège. Mesure : 3986 erreurs sur 4196 (95 %) en tapant la réponse + 1, + 10, − 5 ou + 90 sur 150 questions par compétence. Les pièges classiques (supplémentaire, complémentaire…) restent bien expliqués ; c'est le repli qui est sec. Les fractions disent « 47, c'est trop grand, mais pas de beaucoup. » (`whyNum`).
+- **Préparer, choix** : repli « Ce n'est pas la bonne réponse. » ; mesure : 0 choix sans explication sur 3039 (le repli ne sert jamais aujourd'hui).
+- **La réponse tapée est effacée** après une erreur (`PS.draft=""`) ; les fractions la gardent dans la case.
+- **2 essais** dans Préparer (les fractions : 3 paliers, comme les étapes des angles).
+- **Fin d'entraînement « 0/9 réussies du premier coup »** possible aussi dans les angles (même code) ; les fractions montrent « ⭐ … · 💪 … avec de l'aide ».
+- **Corrections du contrôle blanc** : les fractions disent pourquoi la réponse donnée n'allait pas (`whyOf`).
+- **Messages de 40 mots au plus** (`palier`, `short`) et le test qui les compte.
 
 ## 3. L'audit à faire (même méthode que pour les angles)
 - **A. Parcours visuel de chaque notion** (tous les onglets de `MODS` : 12 notions, Préparer, Méthodes et mots, Fiche mémo) : captures à 320 px, 414 px (iPhone XR, l'appareil de l'utilisateur) et 1024 px, **en regardant les images** : pas à pas en entier, « avec ton exemple », outils, Préparer (test de départ, entraînement, contrôle blanc), fiche mémo. Noter ce qui déborde, ce qui se cache, le nombre de boutons, où l'œil va.
@@ -107,6 +117,8 @@ Pas encore de cours complet du prof (réponse de l'utilisateur : « il commence 
 5. **La division** : le prof écrit [14/7] = 14 : 7 = 2 ; l'appli écrit « ÷ » partout. Montrer « : » comme le prof (et accepter les deux quand l'élève tape) ?
 6. **[10/8] « Comme le prof »** : l'étape de l'appli simplifie d'abord ([5/4] = [125/100] = 1,25) ; le prof fait ×125 tout de suite ([1250/1000] = 1,250). Montrer le chemin du prof dans cette étape (avec « 1,250 = 1,25 : le 0 à la fin ne change rien »), et garder « simplifier d'abord » comme une autre façon juste ?
 
+7. **Les pastilles rouges « À revoir »** (feu tricolore vert / orange / rouge, avec sa légende) : l'élève les voit à la fin d'un entraînement et sur la page Préparer. Les garder (code compris de tous, et utile à l'adulte) ou les passer en surligneur jaune pointillé pour l'élève, comme les erreurs ? Rien changé en attendant (même choix que pour le tableau de suivi des angles).
+
 ## 5. Décisions de l'utilisateur
 - Règle n° 1 : pour les 2 applis, toute nouveauté (déjà décidé).
 - Pas encore d'intégration aux angles : aucun lien depuis l'appli angles (déjà décidé).
@@ -133,6 +145,21 @@ Ordre : d'abord les 🔴 (règle n° 1), puis les écrans, puis le « comme le p
   - Relu : Par cœur (Flash : `flashWhy` déjà juste, encadré passé en surligneur), Paires (carte ratée en pointillés jaunes), « À toi d'être le prof » (« Ta question est bien posée, mais la réponse est… ») : rien de dur.
   - Gardé exprès : les pastilles « À revoir » (rouge) du tableau de suivi « Où en est … ? », comme dans les angles : c'est le bilan pour l'adulte. À reparler si l'élève le regarde seul.
   - Vu, pour le lot 4 (écrans) : à 320 px, le bouton flottant « ↩ Revenir au contrôle » (quand une série de Préparer est en cours et qu'on ouvre une notion) couvre « ← Précédent » de la carte d'étape. Et « : » en début de ligne (« En bas / : le nombre… ») dans les messages : `frP` manque (déjà en 7.8).
+- **Vérification approfondie après le lot 1** (publiée) : `tests/regle1.js` élargi, puis tout ce qu'il a trouvé corrigé.
+  - Test élargi : + les 29 exemples de « Les calculs du prof » × 40 tirages (1160 questions écrites par l'adulte) ; + 60 dessins au hasard par pas à pas « avec ton exemple » (avant : 2 ou 3 dessins fixes) ; + une erreur « en dessous » (haut trop petit) ; + longueur des messages (45 mots au plus) ; + « le 2e essai ne redit pas mot pour mot le 1er » ; + « c'est pas » interdit.
+  - Trouvé et corrigé :
+    1. « En haut, 2, c'est pas assez. » → « ce n'est pas assez » (`whyFrac`, `whyMix`).
+    2. « Raté » encore dans le pas à pas [10/8] (« On saute 10 : **raté** ») → « ça ne tombe pas juste ». Le test ne le voyait pas : `\bRaté\b` ne marche pas après un « é » en JavaScript. Regex corrigée.
+    3. « Séance du jour » : « 3 questions ratées les autres fois » → « 3 questions des autres fois, à retenter ».
+    4. « 30, c'est 10 fois trop grand : la virgule n'est pas à la bonne place » pour un nombre **entier** (pas de virgule à l'écran) → « Regarde le chiffre des unités : il n'est pas dans la bonne colonne. »
+    5. Pas à pas « Comparer » avec ton exemple : « Ce n'est pas grave » écrit 2 fois de suite au 3e essai → retiré du texte de la question.
+    6. « Vrai ou faux ? » écrit par l'adulte : pas d'explication du mauvais choix → la correction (`wrong`).
+    7. Fraction → décimal ([3/16], [5/8]) : 1re erreur de **58 mots** (la piste contenait tout le calcul 16 = 2 × 2 × 2 × 2…) → piste coupée en 2 indices ; `palier` n'ajoute plus une piste qui ferait dépasser 40 mots ; 3e essai : 1re phrase + « La correction est juste en dessous. ». Maximum mesuré : 42 mots, 23 en moyenne.
+    8. Mon compteur de mots enlevait les balises avec `/<[^>]+>/` : le « < » de « « < » voudrait dire » avalait la moitié du message. Corrigé (et noté dans `CLAUDE.md`).
+    9. **Fin d'entraînement d'un élève en difficulté** (simulé : tout faux, 3 fois, 9 questions) : « 0/9 réussies du premier coup » en grand → « 💪 9 questions travaillées avec de l'aide. Ce n'est pas grave : c'est en lisant les corrections qu'on apprend. » ; par notion « 4 questions · À revoir » au lieu de « 0/4 ». Avec des réussites : « ⭐ 5 du premier coup » + « 💪 4 avec de l'aide : tu as lu la correction, ça compte aussi. » ; tout juste : « ⭐ 7/7 ». Test : `tests/lot1.js` section 8.
+  - Chaque correction attrapée par un test, vérifié en remettant le bug : « raté » (1 échec), ancien compteur (42 échecs), « c'est pas assez » (2415 échecs), « 0/9 » (2 échecs).
+  - Mode sombre regardé (erreur tapée, choix, étape) : surligneur lisible, pas de rouge.
+  - Question 7 posée (pastilles rouges « À revoir »). Angles : 7 propositions en 2.5, rien changé.
 - **Lot 1 fait** (publié) : une erreur dit pourquoi, 3 paliers, pas de rouge. Tests : `tests/regle1.js` (garde-fou de toute l'appli), `tests/lot1.js` (ce que l'élève voit).
   - Préparer : « Ce n'est pas ça. » remplacé par un message tiré de la réponse. Exemple : l'élève tape [6/6] au lieu de [5/6] → « Le bas (6) est juste. En haut, 6, c'est trop. Piste : compte les parts coloriées… ». 2e erreur : « Presque. … Coup de pouce : … ». 3e : « Ce n'est pas grave, ça arrive. » + la bonne réponse, la correction en image, la correction écrite. La réponse tapée reste dans les cases.
   - Test de départ : « … Ce n'est pas grave : ce test sert à voir ce qu'on va travailler. »

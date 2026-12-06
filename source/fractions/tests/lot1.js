@@ -111,6 +111,20 @@ if(!nSol)bad('contrôle blanc : pas de corrections');
 if(nWhy<nSol)bad(`contrôle blanc : ${nSol-nWhy} correction(s) sur ${nSol} sans le pourquoi de la réponse donnée`);
 if(nCh&&!/Tu as choisi « /.test(await p.locator('#prep').innerText()))bad('contrôle blanc : un choix raté ne dit pas ce que l\'élève a choisi');
 
+/* 8. Un élève en grande difficulté : tout faux, 3 fois, sur tout l'entraînement → jamais un « 0/9 » à la fin (vérification approfondie) */
+await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(300);
+if(await p.locator('[data-px="home"]').count()){await p.click('[data-px="home"]');await p.waitForTimeout(300);}
+await p.click('[data-pp="train"]');await p.waitForTimeout(300);
+for(let k=0;k<200;k++){const it=await p.evaluate(()=>{const c=window.__fractions.cur();return c&&c.it;});if(!it)break;
+  if(await p.evaluate(()=>window.__fractions.ps().answered)){await p.click('[data-px="next"]');await p.waitForTimeout(60);continue;}
+  if(it.type==='choice'){const tr=await p.evaluate(()=>window.__fractions.ps().tried||[]);await p.click(`[data-ch="${it.choices.map((_,i)=>i).find(i=>i!==it.ans&&!tr.includes(i))}"]`);}
+  else if(it.type==='num'){await p.fill('#prep-ans',String(Math.round((it.ans+1.5)*100)/100).replace('.',','));await p.click('[data-px="ok"]');}
+  else{await p.fill('#prep-ans',String((it.ans[0]||0)+2));await p.fill('#prep-ans2',String((it.ans[1]||0)+1));await p.click('[data-px="ok"]');}
+  await p.waitForTimeout(60);}
+const fin=(await p.locator('#prep').innerText()).replace(/\s+/g,' ');
+if(/\b0\/\d/.test(fin))bad('fin d\'entraînement tout faux : encore un « 0/… » : '+fin.slice(0,200));
+if(!/travaillées? avec de l'aide/.test(fin)||!/Ce n'est pas grave/.test(fin))bad('fin d\'entraînement tout faux : pas de « travaillées avec de l\'aide » : '+fin.slice(0,200));
+
 errs.forEach(e=>bad('erreur JS : '+e));
 await b.close();
 console.log(fails?`${fails} ÉCHEC(S)`:'LOT 1 : TOUT EST OK');process.exit(fails?1:0);
