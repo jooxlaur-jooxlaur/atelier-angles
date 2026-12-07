@@ -275,6 +275,15 @@ Légende :
   - Vérifié : un faux traducteur (comme Google : il entoure chaque texte, change la langue de la page) ; les 3 outils, le stylo, chaque pas à pas en entier (10 parcours, 58 étapes), Préparer, les « ? » de « Cacher les mesures », la voix ; aucune erreur. Le test attrape les bugs remis exprès (notations sans `translate="no"`, voix restée en français).
   - Limite : on ne peut pas tester le vrai Google Traduction ici (pas d'internet dans les tests). À essayer une fois en classe sur une vraie tablette : Chrome → ⋮ → Traduire.
 
+- **T1 fait : Trousse commune + « le stylet écrit, le doigt déplace »** (7 décembre 2026, `vision-trousse.md` section 7). Test : `node commun/tests/trousse.js angles` (et `fractions`).
+  - Le code du stylo n'est plus copié à la main dans les 2 applis : il est écrit une fois dans `source/commun/trousse.js` (+ `.css`) et recopié par `node commun/sync.js --ecrire`. `publier.sh` refuse une appli dont la copie a divergé (essayé : il s'arrête avec le nom du fichier).
+  - Avec un stylet (iPad + Apple Pencil, tablette Samsung + S Pen, écran Windows + stylet) : on écrit directement sur la figure, sans toucher ✏️. Le doigt, lui, bouge la figure (le point B de l'angle, une part de la tablette) même quand ✏️ est ouvert. La main posée sur l'écran pendant qu'on écrit ne trace rien et ne bouge rien.
+  - « Le doigt dessine aussi » (lien dans la barre du stylo) si on préfère dessiner au doigt aussi ; un toucher pour revenir.
+  - **✓ Fini** : le stylet arrête d'écrire tout seul et déplace la figure. Toucher ✏️ le refait écrire. Trouvé en vérifiant après : sans ça, un collègue qui n'a **qu'un stylet** (certains tableaux interactifs) ne pouvait plus bouger un point (chaque toucher rouvrait ✏️).
+  - Sans stylet : rien ne change (✏️ reste l'interrupteur). Beaucoup de vidéoprojecteurs interactifs envoient leur stylet comme une souris ou un doigt : là aussi, ✏️ comme avant.
+  - Trouvé en testant et corrigé : un trait du stylo posé sur une part de tablette empêchait le doigt de toucher cette part (le trait prenait le toucher). Les traits du stylo ne prennent plus aucun toucher.
+  - Vérifié : test qui fabrique des gestes stylet / doigt / souris (Playwright n'a pas de vrai stylet) ; il attrape les 3 bugs remis exprès (doigt bloqué, main posée qui compte, stylet qui n'ouvre pas ✏️). Captures 320 et 414 px de la barre en mode stylet. Limite : pas essayé sur une vraie tablette avec stylet ; à essayer en classe.
+
 ## 5. Tes réponses (décisions)
 - **Appareil** : tous (PC, tablette, téléphone), selon ce qu'on a sous la main → mise en page qui s'adapte. Écran étroit (téléphone, tablette en portrait) : la figure reste visible pendant le pas à pas.
 - **Règles dans l'exercice sur la figure** : toutes, mais une règle nouvelle s'explique en une étape quand elle arrive (« mini-leçon »), avec « tu la verras en détail dans l'atelier X ». Réorganiser les étapes des pas à pas si nécessaire.

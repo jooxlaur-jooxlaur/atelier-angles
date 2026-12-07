@@ -287,6 +287,8 @@ Chaque lot : code, test qui attrape le bug remis exprès, batterie entière, cap
 7. **Atelier complet** : à terme. → On commence par le code commun (T1) : chaque outil écrit une fois, branché sur les 2 applis, prêt pour un 3e atelier. Les liens déjà partagés ne changent jamais.
 8. **Ordre** : à moi de voir. → Lot A (allophones), T1 (trousse commune + le stylet écrit / le doigt déplace), T2 (rapporteur aimanté), T3 (photo de l'exercice), puis T4 à T8.
 
+**Fait** : lot A et T1 (7 décembre 2026). T1 : `source/commun/trousse.js` + `trousse.css`, recopiés dans les 2 applis par `commun/sync.js` (plus simple que l'injection par `publier.sh` prévue en section 5 : chaque fichier source reste testable tel quel, et `publier.sh` vérifie les copies). Le geste à 2 doigts (tourner, zoomer) viendra avec les instruments (T2).
+
 ## Sources
 - Code d'OpenBoard : https://github.com/OpenBoard-org/OpenBoard (outils lus : `UBGraphicsRuler`, `UBGraphicsProtractor`, `UBGraphicsCompass`, `UBGraphicsTriangle`, `UBGraphicsAxes`, `UBGraphicsCache`, `UBToolsManager`, fonds de page `UBPageBackground`, modes `Board / Internet / Document`).
 - Guides Epson Easy Interactive Tools : v5.20 https://download.epson-europe.com/pub/download/6616/epson661647eu.pdf · v5.00 https://files.support.epson.com/docid/cpd5/cpd58156.pdf · v4.20 (goepson.com).

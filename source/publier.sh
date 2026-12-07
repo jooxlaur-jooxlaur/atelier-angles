@@ -3,6 +3,8 @@
 # GitHub Pages publie la racine : les tablettes prennent la nouvelle version à leur prochaine ouverture avec internet.
 set -e
 cd "$(dirname "$0")"
+# la Trousse (stylo…) est la même dans les 2 applis : on refuse de publier une copie qui a divergé
+node commun/sync.js
 python3 build_offline.py
 node mkpdf.js
 python3 build_pwa.py

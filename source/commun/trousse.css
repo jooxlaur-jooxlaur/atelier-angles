@@ -1,0 +1,20 @@
+/* ==== TROUSSE (source/commun/trousse.css ; ne pas modifier dans une appli : node source/commun/sync.js --ecrire) ==== */
+.ink-tog{position:absolute;right:8px;top:8px;z-index:4;min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);font-size:1.15rem;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;gap:2px;color:var(--ink)}
+.ink-tog[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ink-tog .dotb{width:8px;height:8px;border-radius:50%;background:#E0322B}
+.ink-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-top:1.5px solid var(--line);background:var(--sheet)}
+.ink-bar .btn{min-height:40px;padding:6px 10px;font-size:.88rem}
+.ink-bar .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.ink-bar .sws{display:flex;gap:6px;align-items:center}
+.ink-bar .sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--sheet);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
+.ink-bar .sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.ink-bar .hint{flex:1 1 100%;margin:0;font-size:.82rem;color:var(--ink-2)}
+g.ink{pointer-events:none}
+g.ink path,g.ink line{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:3.2}
+g.ink .ix{stroke-dasharray:8 7;stroke-width:2.6}
+.stage.inking svg{cursor:crosshair}
+.ink-catch{fill:transparent}
+.stage.ink-out svg{margin-bottom:52px}
+@media print{.ink-tog,.ink-bar{display:none!important}}
+.ink-bar .lnk{border:0;background:none;padding:2px 0;margin-left:4px;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer;min-height:32px}
+/* ==== FIN TROUSSE ==== */
