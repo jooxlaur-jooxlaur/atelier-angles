@@ -15,6 +15,7 @@ Ce fichier sert à **reprendre le travail dans n'importe quelle conversation**. 
 - **Lot 2 fait** (section 6) : « Je ne l'ai pas encore appris », bilan ⭐ en fin de pas à pas, jamais deux fois la même question.
 - **Vérification après le lot 2 faite** (section 6).
 - **Fait (7 décembre 2026)** : les automatismes du jour (section 3 bis, page 3) : valeur approchée (≃), fraction non décimale simplifiée d'abord, chemin du prof dans « Résultat », dessins jusqu'à 10 tablettes. Test : `tests/approx.js`.
+- **Fait (7 décembre 2026)** : le stylo des angles sur chaque dessin des fractions (✏️ : stylo, règle accrochée aux coins des tablettes, gomme, 4 couleurs, annuler). Pas de « Prolonger » ni de Tableau ici (pas de droites à prolonger ; les dessins des fractions se règlent déjà avec leurs boutons). ✏️ se pose dans un coin libre ; si aucun (« Mêmes quantités », « Le carré de 100 », « Une fraction d'une quantité » à 414 px), juste sous le dessin. Test : `tests/ink.js`.
 - **Prochaine étape** : lot 3 (réponse = un nombre ou un calcul ; autre écriture juste acceptée).
 - **Décisions de l'utilisateur** : section 5 (à remplir au fur et à mesure).
 - **Avancement des lots** : section 6.
@@ -66,7 +67,7 @@ Mesuré dans `source/fractions/atelier-fractions.html` (recherche des fonctions 
 | Un mot nouveau s'explique quand il arrive | ✅ (règle commune) | Revérifier avec l'ordre des notions (2.1) |
 
 ### 2.4 Déjà commun aux 2 applis (rien à reporter, juste vérifier)
-Cacher les mesures / résultats (`peekFr`), cacher le texte du pas à pas, l'élève répond dans l'étape (`#tryon`), « Écouter » → « ■ Stop », aucune donnée d'élève ne quitte l'appareil, vue élève, sauvegarde.
+Stylo sur la figure (✏️, même code dans les 2 fichiers depuis le 7 décembre 2026 : une correction dans l'un se reporte dans l'autre). Cacher les mesures / résultats (`peekFr`), cacher le texte du pas à pas, l'élève répond dans l'étape (`#tryon`), « Écouter » → « ■ Stop », aucune donnée d'élève ne quitte l'appareil, vue élève, sauvegarde.
 
 ### 2.5 Dans l'autre sens : ce que les fractions ont et pas les angles
 « Séance du jour », « Explique-moi avec ces nombres », « À toi d'être le prof », questions ratées gardées par élève avec leur graine (`p.err`), « Les calculs du prof » (l'adulte tape ses exercices), envoi des calculs par lien, Par cœur (Flash, Paires), correction en image (`visHTML`). **À proposer à l'utilisateur pour les angles plus tard** : ne rien faire sans son accord.

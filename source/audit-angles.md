@@ -258,6 +258,13 @@ Légende :
   - Test de départ : bouton « Je ne l'ai pas encore appris » (pas de correction, pas d'échec : « on l'apprendra dans l'atelier X ») ; écran de fin « Pas encore appris : c'est normal ». Score compté sur les questions tentées.
   - Entraînement : une question ratée revient, une pareille, en fin de série (3 au plus) : l'élève finit sur une réussite.
 
+- **Tableau et stylo faits** (7 décembre 2026, demande : « avoir tout ce qu'il faut pour expliquer sur la tablette, peu importe la figure ; rallonger les traits, dessiner sur la figure ; une figure à main levée mise au propre, ou gardée à main levée avec les mesures »). Test : `tests/tableau.js`.
+  - ✏️ sur chaque figure (stylo, règle accrochée aux points, prolonger un trait jusqu'aux bords en pointillés, gomme, 4 couleurs, annuler). Le doigt ne bouge rien de la figure tant que le stylo est ouvert. ✏️ se pose dans un coin libre : il ne cache jamais un nom de point ni une mesure.
+  - Onglet **Tableau** : construire n'importe quelle figure de 5e (points, segments, droites, demi-droites, parallèles, angle droit), prolonger, colorier les angles (donné / à trouver), régler une mesure, renommer un point, toutes les mesures, puis « Exercice sur la figure » → pas à pas et rédaction comme dans les autres onglets. Exemples : sécante, 2 droites, 67 p. 209, triangle.
+  - Main levée : dessiner au stylo, « Mettre au propre » (triangle d'un seul trait ou en 3, droites qui se croisent, trait qui part d'un autre) ; « Garder mon tracé » laisse le dessin à main levée devant, avec les mesures. Les mesures d'un dessin à main levée sont approchées : « Régler une mesure » donne la vraie valeur. Pas de cercles (5e : pas besoin pour les angles).
+  - Figure en cours gardée toute seule sur l'appareil (la page qui se recharge ne la perd pas) ; « Mes figures » : enregistrer avec un nom (« 67 p. 209 »), rouvrir.
+  - Trouvé en vérifiant et corrigé : le stylo restait ouvert après « Mettre au propre » (le doigt dessinait au lieu de toucher les angles) ; sur téléphone, la figure collée en haut cachait le bouton « Mettre au propre » (il est aussi dans la barre du stylo) ; la figure du Tableau était perdue au rechargement ; ✏️ cachait des textes dans 2 dessins des fractions.
+
 ## 5. Tes réponses (décisions)
 - **Appareil** : tous (PC, tablette, téléphone), selon ce qu'on a sous la main → mise en page qui s'adapte. Écran étroit (téléphone, tablette en portrait) : la figure reste visible pendant le pas à pas.
 - **Règles dans l'exercice sur la figure** : toutes, mais une règle nouvelle s'explique en une étape quand elle arrive (« mini-leçon »), avec « tu la verras en détail dans l'atelier X ». Réorganiser les étapes des pas à pas si nécessaire.
