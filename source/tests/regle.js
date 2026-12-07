@@ -137,6 +137,22 @@ await tap('qx','Enlever');ok(!(await p.evaluate(()=>__Q())),`${W} px : « Enleve
 await tool('r');const R0=await p.evaluate(()=>{const R=__I().R;return R&&{x:R.x,y:R.y,a:R.a,r:R.r};});
 await two({x:R0.x,y:R0.y-R0.r*.4},200,40);const R1=await p.evaluate(()=>__I().R.a);
 const dR=((R1-R0.a)%360+540)%360-180;ok(Math.abs(dR)>5,`${W} px : 2 doigts ne tournent pas le rapporteur (${R0.a} → ${R1})`);
+/* 6 bis. comme sur une photo seule : pas de figure, seulement des traits faits à la règle */
+await p.evaluate(()=>{const d=document.querySelector('details.tb-figs');if(d)d.open=true;});await p.evaluate(()=>document.querySelector('[data-tb="new"]').click());await p.waitForTimeout(120);
+if(!(await bar('t').count())){await p.locator('#m-tableau .ink-tog').click();await p.waitForTimeout(80);}
+await tool('l');await p.evaluate(()=>__g([{x:60,y:250},{x:200,y:250},{x:340,y:250}]));await p.waitForTimeout(80);
+await p.evaluate(()=>__g([{x:150,y:251}]));await p.waitForTimeout(80);
+s=await S();k=s[s.length-1];ok(k&&k.t==='m'&&near(len(k),280,.05)&&(await lab()).includes('7 cm'),`${W} px : toucher un trait fait à la règle ne le mesure pas (${JSON.stringify(k)} ; ${await lab()})`);
+await p.evaluate(()=>__g([{x:40,y:285},{x:62,y:285}]));await p.waitForTimeout(80);
+await tap('scale');await p.fill('#m-tableau .ink-bar [data-len="s"]','13');await tap('scok');
+ok(!(await p.evaluate(()=>__I().cm))&&/trop court/.test(await lmsg()),`${W} px : échelle sur un trait trop court : pas de message (${await p.evaluate(()=>__I().cm)})`);
+await tool('q');await p.evaluate(()=>{const Q=__Q(),u=Q.a===0?1:-1;__g([{x:Q.x+30*u,y:Q.y-20},{x:180+30*u,y:220},{x:200+30*u,y:250-20+3}]);});await p.waitForTimeout(80);
+Q=await p.evaluate(()=>__Q());ok(Q&&Q.on&&near(Q.y,250),`${W} px : l'équerre ne se cale pas sur un trait fait à la règle : ${JSON.stringify(Q)}`);
+n1=(await S()).length;await tap('qdraw','Tracer la perpendiculaire (photo seule)');s=await S();k=s[s.length-1];
+ok(s.length===n1+1&&k&&Math.abs(k.pts[1][0]-k.pts[0][0])<1e-3&&near(k.pts[0][0],Q.x,.05),`${W} px : sur un trait fait à la règle, la perpendiculaire n'est pas tracée (${JSON.stringify(k)})`);
+await tap('qpar');await tap('qshow');await p.waitForTimeout(250);await tap('qshow');await p.waitForTimeout(1500);Q=await p.evaluate(()=>__Q());
+ok(/a glissé/.test(Q.msg)&&near(Math.abs(250-Q.y),60,.5),`${W} px : « Montre-moi » sans point (touché 2 fois) : ${JSON.stringify(Q)}`);
+await tap('qx');
 /* 7. tutoriels */
 for(const t of ['l','q','r']){await tool(t);
   ok(await p.locator('#m-tableau .ink-bar .tr-help.new').count()===0,`${W} px : le « ? » de ${t} brille encore (déjà vu)`);
@@ -154,6 +170,13 @@ for(const t of ['l','q','r']){await tool(t);
 await tap('tuto');await p.waitForTimeout(200);await p.keyboard.press('Escape');await p.waitForTimeout(100);
 ok(await p.locator('.tr-tuto').count()===0,`${W} px : Échap ne ferme pas le tutoriel`);
 ok(JSON.stringify(Object.keys(await p.evaluate(()=>JSON.parse(localStorage.getItem('trousse-aide')||'{}'))).sort())==='["l","q","r"]',`${W} px : « trousse-aide » ne retient pas les outils vus`);
+/* l'échelle n'est proposée que dans le Tableau (celui de la photo) */
+await p.evaluate(()=>location.hash='#nature');await p.waitForTimeout(300);
+if(!(await p.locator('#m-nature .ink-bar').isVisible())){await p.locator('#m-nature .ink-tog').click();await p.waitForTimeout(80);}
+await p.locator('#m-nature .ink-bar [data-ink="t"][data-v="l"]').click();await p.waitForTimeout(80);
+await p.evaluate(()=>{const svg=document.querySelector('#sv-nature'),M=svg.getScreenCTM(),sc=q=>({x:M.a*q.x+M.c*q.y+M.e,y:M.b*q.x+M.d*q.y+M.f});const ev=(t,q)=>{const s=sc(q);svg.dispatchEvent(new PointerEvent(t,{pointerType:'mouse',pointerId:1,isPrimary:true,clientX:s.x,clientY:s.y,bubbles:true,cancelable:true,buttons:t==='pointerup'?0:1}));};ev('pointerdown',{x:30,y:30});ev('pointermove',{x:90,y:40});ev('pointerup',{x:150,y:50});});await p.waitForTimeout(80);
+ok(await p.locator('#m-nature .ink-bar .tr-ask').count()===1&&await p.locator('#m-nature .ink-bar [data-ink="scale"]').count()===0,`${W} px : hors du Tableau, « Mettre à » absent ou « Échelle (photo) » proposé`);
+await p.locator('#m-nature .ink-bar [data-ink="off"]').click();await p.evaluate(()=>location.hash='#tableau');await p.waitForTimeout(300);
 /* 8. écran */
 const ov=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);ok(ov<=0,`${W} px : la page déborde de ${ov} px`);
 const hs=await p.evaluate(()=>[...document.querySelectorAll('#m-tableau .ink-bar [data-ink="t"]')].map(b=>[b.textContent.trim(),b.getBoundingClientRect().height]));
