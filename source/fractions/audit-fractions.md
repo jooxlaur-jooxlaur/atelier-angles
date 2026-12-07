@@ -13,7 +13,8 @@ Ce fichier sert à **reprendre le travail dans n'importe quelle conversation**. 
 - **Vérification après le lot 1 faite** (section 6).
 - **Vérification approfondie après le lot 1 faite** (section 6) : 9 corrections, test élargi, question 7 posée.
 - **Lot 2 fait** (section 6) : « Je ne l'ai pas encore appris », bilan ⭐ en fin de pas à pas, jamais deux fois la même question.
-- **Prochaine étape** : vérification après le lot 2, puis lot 3 (réponse = un nombre ou un calcul ; autre écriture juste acceptée).
+- **Vérification après le lot 2 faite** (section 6).
+- **Prochaine étape** : lot 3 (réponse = un nombre ou un calcul ; autre écriture juste acceptée).
 - **Décisions de l'utilisateur** : section 5 (à remplir au fur et à mesure).
 - **Avancement des lots** : section 6.
 
@@ -148,6 +149,10 @@ Ordre : d'abord les 🔴 (règle n° 1), puis les écrans, puis le « comme le p
 | 5 | Un seul chemin à l'écran : deux « pas à pas » sur la même page (Fraction ⇄ décimal, Tablettes, Droite), deux réglages « cacher », page Préparer (70 boutons) repliée | 7.9, 7.10 |
 | 6 | Comme le prof : « : » (question 5), [10/8] = [1250/1000] = 1,250 (question 6), ce qui s'écrit sur la copie ≠ l'aide 💡 | 7.13 |
 
+- **Vérification après le lot 2** (publiée) :
+  - « Mes erreurs à refaire » et « Séance du jour » : deux erreurs gardées (graines différentes) pouvaient redonner **exactement** la même question (« Fraction → décimal » n'a que 16 questions possibles). Maintenant, une seule fois ; l'autre reste dans « Mes erreurs » pour une prochaine fois. Ajouté à `tests/lot2.js` (bug remis : 2 échecs).
+  - Relu : « pas encore appris » + « Explique-moi avec ces nombres » (reste proposé : c'est une façon d'apprendre tout de suite) ; « Écouter la correction » ne lit pas de message d'erreur vide ; contrôle blanc et calculs du prof sans le bouton ; ancienne sauvegarde sans `todo` ni `sk` : rien ne change ; `todo` d'une notion déjà travaillée enlevé à l'import.
+  - Pas à pas « avec ton exemple » : le bilan ⭐ marche aussi ; sans « L'élève répond dans l'appli », pas de questions, donc pas de bilan (seulement « Bravo, pas à pas terminé ✓ »).
 - **Lot 2 fait** (publié) : test `tests/lot2.js` (8 bugs remis un par un : tous attrapés).
   - **« Je ne l'ai pas encore appris »** (test de départ, sous les cases) : « D'accord, c'est noté. On l'apprendra dans l'atelier « Couper et prendre ». Pas de souci : le test sert à trouver ce qu'on va travailler. » Rien d'enregistré (`record` pas appelé, pas dans « Mes erreurs »), `p.todo` retient la notion, « Voir la correction » reste là pour qui veut.
     - Bilan : « ⭐ 8/8 du premier coup (sur les 8 questions tentées) » + « Pas encore appris : 3 questions. C'est normal : on les apprendra dans… » ; par notion « pas encore appris » (rond gris). Tout passé : ni ⭐, ni 💪, ni « 0/… ». « Prochaine étape » : la leçon d'abord (« Retour », puis « Leçon »), pas l'entraînement sur une notion jamais vue.

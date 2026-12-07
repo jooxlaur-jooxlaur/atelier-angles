@@ -131,6 +131,12 @@ const rep=await p.evaluate(()=>{const F=window.__fractions,K=x=>[x.cid,x.it.q,x.
       const it=F.ps().items[3],x=F.redoItem(it);if(x&&K(x)===K(it))redo++;}
     if(cons||dup||redo)out.push(`${c.id} : ${cons} fois deux de suite, ${dup} séances avec un doublon, ${redo} « on la refait » identiques`);}
   for(const t of ['day','exam']){let d=0;for(let k=0;k<60;k++){F.buildSession(t);const L=F.ps().items.map(K);if(new Set(L).size<L.length)d++;}if(d)out.push(`${t} : ${d} séances avec un doublon`);}
+  /* « Mes erreurs à refaire » : deux erreurs gardées (graines différentes) qui redonnent la même question */
+  const by={};let pair=null;for(let k=0;k<400&&!pair;k++){const x=F.genItem('f2d',false),kk=K(x);if(by[kk]&&by[kk].seed!==x.seed)pair=[by[kk],x];else by[kk]=x;}
+  if(pair){P.err=pair.map((x,i)=>({k:'f2d:'+x.seed,cid:'f2d',seed:x.seed,h:false,src:'',qt:'q',ra:'r',ga:'',n:1,d:i}));
+    F.buildSession('err');const L=F.ps().items.map(K);if(new Set(L).size<L.length)out.push('« Mes erreurs à refaire » : la même question deux fois');
+    F.buildSession('day');const D=F.ps().items.map(K);if(new Set(D).size<D.length)out.push('séance du jour : la même erreur gardée deux fois');P.err=[];}
+  else out.push('test : pas trouvé deux graines pour la même question (à revoir)');
   S.train=t0;F.buildSession('train');return out;});
 rep.forEach(r=>bad('même question deux fois : '+r));
 /* Dans l'appli : une question ratée 3 fois revient « pareille », jamais identique */

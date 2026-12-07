@@ -3024,10 +3024,12 @@ function errItem(e){const x=e.src?calcItem(e.src,e.seed):GENS[e.cid]?genItem(e.c
 /* Jamais deux fois la même question : même énoncé, même dessin, même réponse = la même question */
 const qKey=x=>x&&x.it?[x.cid,x.it.q,x.it.fig||"",ansText(x.it)].join("|"):"";
 function fresh(make,avoid,tries){let x=make();for(let k=0;k<tries&&x&&avoid.has(qKey(x));k++)x=make();return x&&!avoid.has(qKey(x))?x:null;}
-/* Dans une séance : une question déjà posée est refaite (autres nombres) ; sinon, au moins pas la même que juste avant */
-function noRepeat(items){const seen=new Set();let prev="";return items.map(x=>{let k=qKey(x);
-  if(seen.has(k)&&!x.src&&!x.fromErr&&GENS[x.cid]){const make=()=>Object.assign(genItem(x.cid,x.hard),x.ph?{ph:x.ph}:{});const y=fresh(make,seen,15)||(k===prev?fresh(make,new Set([prev]),30):null);if(y){x=y;k=qKey(y);}}
-  seen.add(k);prev=k;return x;});}
+/* Dans une séance : une question déjà posée est refaite (autres nombres) ; sinon, au moins pas la même que juste avant.
+   Deux erreurs gardées qui redonnent la même question : une seule fois (l'autre reste dans « Mes erreurs »). */
+function noRepeat(items){const seen=new Set(),out=[];let prev="";items.forEach(x=>{let k=qKey(x);
+  if(seen.has(k)&&x.fromErr)return;
+  if(seen.has(k)&&!x.src&&GENS[x.cid]){const make=()=>Object.assign(genItem(x.cid,x.hard),x.ph?{ph:x.ph}:{});const y=fresh(make,seen,15)||(k===prev?fresh(make,new Set([prev]),30):null);if(y){x=y;k=qKey(y);}}
+  seen.add(k);prev=k;out.push(x);});return out;}
 /* La question ratée revient à la fin « pareille » : même notion, autres nombres ; jamais celle qui vient d'être ratée */
 function redoItem(cur){const all=new Set(PS?PS.items.map(qKey):[]),last=PS&&PS.items.length?qKey(PS.items[PS.items.length-1]):"";all.add(qKey(cur));
   const make=()=>cur.src?calcItem(cur.src):GENS[cur.cid]?genItem(cur.cid,false):null;
