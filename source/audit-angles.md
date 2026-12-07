@@ -267,6 +267,14 @@ Légende :
 
 - **Proposition « Trousse »** (7 décembre 2026) : `source/vision-trousse.md`. Ce qu'on prend à OpenBoard et à Epson, amélioré ; plan en lots T1 à T8 ; 8 questions à l'utilisateur. Rien de codé avant ses réponses.
 
+- **Réponses de l'utilisateur sur la Trousse** (7 décembre 2026) : appareils variés selon les collègues (rien de propre à Epson) ; surtout l'AESH explique, mais l'élève doit pouvoir manipuler ; compas d'accord ; photo des pages en classe permise (elle reste sur l'appareil) ; chapitres suivants du prof pas connus ; les élèves tiennent les instruments mais certains les posent mal, et ça change chaque année → outils réglables selon l'élève ; « priorise » ; ça deviendra un atelier complet ; outils pour AESH : oui ; les 2 liens sont déjà partagés à des collègues (→ ne jamais casser une adresse ni un identifiant). Ordre choisi : lot A (élèves allophones), puis T1 (trousse commune, le stylet écrit / le doigt déplace), T2 (rapporteur aimanté), T3 (photo de l'exercice). Détail : `vision-trousse.md` section 9.
+- **Lot A fait : élèves allophones** (7 décembre 2026, idée de l'utilisateur : un élève qui ne parle pas français ouvre le lien et choisit « Traduire la page » dans le navigateur). Test : `node commun/tests/traduction.js angles` (et `fractions`), depuis `source/`.
+  - Les notations ne se traduisent pas : ^AOB^, (d), 35°, les lettres des points, les fractions (`translate="no"`, `noTr`). Sans ça, le traducteur peut changer « (d) » ou coller les lettres de ^AOB^ au mot d'à côté.
+  - La voix (« Écouter ») parle la langue de la page traduite : elle lit la carte déjà traduite, avec une voix de cette langue si l'appareil en a une. Page en français : rien ne change.
+  - « pile » (« 90° pile », « Pile 90° ») → « exactement » partout (34 fois ici, 29 dans les fractions) : un traducteur peut le rendre par « batterie ». « Tombe pile » → « tombe juste ».
+  - Vérifié : un faux traducteur (comme Google : il entoure chaque texte, change la langue de la page) ; les 3 outils, le stylo, chaque pas à pas en entier (10 parcours, 58 étapes), Préparer, les « ? » de « Cacher les mesures », la voix ; aucune erreur. Le test attrape les bugs remis exprès (notations sans `translate="no"`, voix restée en français).
+  - Limite : on ne peut pas tester le vrai Google Traduction ici (pas d'internet dans les tests). À essayer une fois en classe sur une vraie tablette : Chrome → ⋮ → Traduire.
+
 ## 5. Tes réponses (décisions)
 - **Appareil** : tous (PC, tablette, téléphone), selon ce qu'on a sous la main → mise en page qui s'adapte. Écran étroit (téléphone, tablette en portrait) : la figure reste visible pendant le pas à pas.
 - **Règles dans l'exercice sur la figure** : toutes, mais une règle nouvelle s'explique en une étape quand elle arrive (« mini-leçon »), avec « tu la verras en détail dans l'atelier X ». Réorganiser les étapes des pas à pas si nécessaire.

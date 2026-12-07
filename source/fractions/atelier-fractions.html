@@ -760,7 +760,9 @@ const COLN=["unités","dixièmes","centièmes","millièmes","dix-millièmes"],co
 /* 10000 → « 10 000 » (lisible) ; les nombres plus petits restent collés, comme dans le cahier */
 const nb=x=>/^\d{5,}$/.test(String(x))?String(x).replace(/\B(?=(\d{3})+(?!\d))/g,"\u202f"):x;
 /* Écriture d'une fraction : haut orange, bas bleu, comme dans le cahier */
-const fr=(n,d,c="")=>`<span class="fr ${c}"><span class="fn">${nb(n)}</span><span class="fd">${nb(d)}</span></span>`;
+/* élève allophone (page traduite par le navigateur) : une notation (lettres de points, mesures, fractions, calculs) ne se traduit pas */
+const noTr=t=>/^[\s\dA-ZΔ∆'’(),.°=+×÷−\-?≃≈<>%\/:;\[\]·…]*$/.test(String(t).replace(/<\/?[a-z][^>]*>/gi,""))?' translate="no"':"";
+const fr=(n,d,c="")=>`<span class="fr ${c}" translate="no"><span class="fn">${nb(n)}</span><span class="fd">${nb(d)}</span></span>`;
 const HID='<span class="hid">?</span>';
 /* Dans les textes : [3/4] = fraction, **mot** = gras */
 const fmtText=s=>esc(s).replace(/\[(\d+|\?)\/(\d+|\?)\]/g,(_,n,d)=>fr(n,d,"in")).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
@@ -788,14 +790,28 @@ let sayBtn=null,sayTimer=null,tapBtn=null;
 document.addEventListener("click",e=>{tapBtn=e.target&&e.target.closest?e.target.closest("button"):null;setTimeout(()=>{tapBtn=null;},0);},true);
 function sayReset(){if(sayTimer){clearInterval(sayTimer);sayTimer=null;}const b=sayBtn;sayBtn=null;if(b&&b.dataset.sayLab!=null){b.textContent=b.dataset.sayLab;delete b.dataset.sayLab;b.classList.remove("saying");b.removeAttribute("aria-pressed");}}
 function sayStop(){try{speechSynthesis.cancel();}catch(e){}sayReset();}
+/* Élève allophone : page traduite par le navigateur (Chrome, Safari, Edge, Firefox). La voix lit alors le texte traduit
+   (celui de la carte du bouton touché), dans la langue de la page ; sinon, le français, comme avant. */
+let trBtn=null,trAt=0;
+document.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest("button"):null;if(b){trBtn=b;trAt=Date.now();}},true);
+function trLang(){const h=document.documentElement,l=(h.getAttribute("lang")||"").toLowerCase(),
+    t=h.classList.contains("translated-ltr")||h.classList.contains("translated-rtl")||!!document.querySelector("[_msttexthash],[x-bergamot-translated],ya-tr-span");
+  if(l&&!/^fr/.test(l))return l;return t?"":null;}
+function trText(){const b=Date.now()-trAt<1500?trBtn:null,c=b&&b.closest(".ps-card,.ps,.card,.ro,.res,.try,.redac,section");if(!c)return "";
+  const k=c.cloneNode(true);k.querySelectorAll("button,input,select,textarea,svg,.noread,[aria-hidden='true'],[hidden]").forEach(e=>e.remove());
+  return (k.textContent||"").replace(/\s+/g," ").trim().slice(0,1500);}
+function trSpeak(){const L=trLang();if(L===null)return false;const t=trText();if(!t)return false;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.92;if(L){u.lang=L;const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(L.split("-")[0]));if(v)u.voice=v;}speechSynthesis.speak(u);}catch(e){return false;}return true;}
+/* le bouton touché devient « ■ Stop » pendant la lecture */
+function b0(b){if(b&&document.contains(b)){sayBtn=b;b.dataset.sayLab=b.textContent;b.textContent="■ Stop";b.classList.add("saying");b.setAttribute("aria-pressed","true");let quiet=0;sayTimer=setInterval(()=>{let on=true;try{on=speechSynthesis.speaking||speechSynthesis.pending;}catch(e){on=false;}quiet=on?0:quiet+1;if(quiet>=3||!document.contains(b))sayReset();},400);}}
 function say(text){
   if(!canSpeak)return;const b=tapBtn;tapBtn=null;
   if(b&&b===sayBtn){sayStop();return;}
   sayStop();
+  if(trSpeak()){b0(b);return;}
   try{const u=new SpeechSynthesisUtterance(text);u.lang="fr-FR";u.rate=.92;
     const v=speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang));if(v)u.voice=v;u.onend=u.onerror=()=>{if(sayBtn===b)sayReset();};speechSynthesis.speak(u);}catch(e){return;}
-  if(b&&document.contains(b)){sayBtn=b;b.dataset.sayLab=b.textContent;b.textContent="■ Stop";b.classList.add("saying");b.setAttribute("aria-pressed","true");
-    let quiet=0;sayTimer=setInterval(()=>{let on=true;try{on=speechSynthesis.speaking||speechSynthesis.pending;}catch(e){on=false;}quiet=on?0:quiet+1;if(quiet>=3||!document.contains(b))sayReset();},400);}
+  b0(b);
 }
 /* Animation douce (respecte « réduire les animations ») */
 function tween(ms,step,done,linear){
@@ -811,13 +827,13 @@ function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;c
 const S={
   rect:(x,y,w,h,c,ex="")=>`<rect x="${R2(x)}" y="${R2(y)}" width="${R2(Math.max(0,w))}" height="${R2(Math.max(0,h))}" class="${c}"${ex}/>`,
   line:(x1,y1,x2,y2,c,ex="")=>`<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" class="${c}"${ex}/>`,
-  text:(x,y,t,c,ex="")=>`<text x="${R2(x)}" y="${R2(y)}" class="${c}"${ex}>${t}</text>`,
+  text:(x,y,t,c,ex="")=>`<text x="${R2(x)}" y="${R2(y)}" class="${c}"${ex}${noTr(t)}>${t}</text>`,
   circ:(x,y,r,c,ex="")=>`<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(r)}" class="${c}"${ex}/>`,
   path:(d,c,ex="")=>`<path d="${d}" class="${c}"${ex}/>`
 };
 /* Fraction empilée dans un dessin */
 function sfr(x,y,n,d,size,ex=""){size=size||20;n=nb(n);d=nb(d);const g=size*.6,w=Math.max(String(n).length,String(d).length)*size*.36+size*.42;
-  return `<g class="sfr"${ex}><text x="${R2(x)}" y="${R2(y-g)}" class="sfn halo" style="font-size:${size}px">${n}</text>${S.line(x-w/2,y,x+w/2,y,"sfb")}<text x="${R2(x)}" y="${R2(y+g)}" class="sfd halo" style="font-size:${size}px">${d}</text></g>`;}
+  return `<g class="sfr"${ex}><text x="${R2(x)}" y="${R2(y-g)}" class="sfn halo" translate="no" style="font-size:${size}px">${n}</text>${S.line(x-w/2,y,x+w/2,y,"sfb")}<text x="${R2(x)}" y="${R2(y+g)}" class="sfd halo" translate="no" style="font-size:${size}px">${d}</text></g>`;}
 /* Une tablette : un rectangle coupé en d parts (égales, sauf si on donne des poids) ; les parts prises sont coloriées */
 function bar(o){
   const {x,y,w,h,d}=o,ws=o.weights||null,tot=ws?ws.reduce((a,b)=>a+b,0):d;
@@ -1547,26 +1563,26 @@ function tabSteps(n,d){
   push("Unités","Les tablettes pleines → les unités",`<p>On remplit les tablettes une par une.</p>${uTxt}${q?E(fr(n,d),eq,I(q),pl,fr(r,d)):""}<p>Il reste un morceau : ${fr(r,d,"in")} de tablette. On va le mesurer.</p>`,q?"Combien de tablettes pleines ? Dans quelle colonne ?":"Combien de tablettes pleines ? Qu'écrit-on dans la colonne u ?",V({nc:0}));
   const t=dig[0],x1=(10*r)%d,c10=fr(1,10,"in");
   push("Dixièmes","Le morceau → les dixièmes",`<p>Sous le morceau, une règle de la même longueur, coupée en <b class="k10">10</b> : chaque case = ${c10}, un <b class="k10">dixième</b>.</p>`
-    +(!x1?`<p>Le coloriage s'arrête pile sur un trait : <b class="k10">${t} ${plu(t,"dixième")}</b>. On écrit <b class="k10">${t}</b> dans la <span class="nw">colonne ${c10}.</span></p><p class="small">${fr(r,d,"in")} = ${fr(t,10,"in")}.</p>`
+    +(!x1?`<p>Le coloriage s'arrête exactement sur un trait : <b class="k10">${t} ${plu(t,"dixième")}</b>. On écrit <b class="k10">${t}</b> dans la <span class="nw">colonne ${c10}.</span></p><p class="small">${fr(r,d,"in")} = ${fr(t,10,"in")}.</p>`
       :t?`<p><b class="k10">${t}</b> ${plu(t,"case")} ${plu(t,"pleine")}, et un petit bout qui dépasse. On écrit <b class="k10">${t}</b> dans la <span class="nw">colonne ${c10}.</span></p>`
         :`<p>Le morceau est plus petit qu'une case : <b class="k10">0 dixième</b>. On écrit <b class="k10">0</b> dans la <span class="nw">colonne ${c10}.</span></p>`),
     "Combien de cases roses sont pleines ? C'est le chiffre des dixièmes.",V({ten:true,tab:1,nc:1}));
   if(x1){
     const h=dig[1],x2=(10*x1)%d,c100=fr(1,100,"in");
     push("Centièmes","Le bout qui dépasse → les centièmes",`<p>La case qui dépasse, on la regarde à la loupe et on la recoupe en <b class="k100">10</b> : chaque petite case = ${c100}, un <b class="k100">centième</b>.</p>`
-      +(!x2?`<p>Pile <b class="k100">${h} ${plu(h,"centième")}</b> ! On écrit <b class="k100">${h}</b> dans la <span class="nw">colonne ${c100}.</span></p>`
+      +(!x2?`<p>Exactement <b class="k100">${h} ${plu(h,"centième")}</b> ! On écrit <b class="k100">${h}</b> dans la <span class="nw">colonne ${c100}.</span></p>`
         :`<p><b class="k100">${h}</b> petite${h>1?"s":""} ${plu(h,"case")} ${plu(h,"pleine")}, et encore un petit bout. On écrit <b class="k100">${h}</b> dans la <span class="nw">colonne ${c100}.</span></p>`),
       "Combien de petites cases vertes sont pleines ?",V({ten:true,hun:true,tab:2,nc:2}));
     if(x2&&D.exact){const th=dig[2],x3=(10*x2)%d,c1000=fr(1,1000,"in");
-      if(!x3)push("Millièmes","Encore plus petit → les millièmes",`<p>La petite case qui dépasse, on la recoupe encore en <b class="k1000">10</b> : des <b class="k1000">millièmes</b> <span class="nw">(${c1000}).</span></p><p>Pile <b class="k1000">${th} ${plu(th,"millième")}</b>. On écrit <b class="k1000">${th}</b> dans la <span class="nw">colonne ${c1000}.</span></p>`,
+      if(!x3)push("Millièmes","Encore plus petit → les millièmes",`<p>La petite case qui dépasse, on la recoupe encore en <b class="k1000">10</b> : des <b class="k1000">millièmes</b> <span class="nw">(${c1000}).</span></p><p>Exactement <b class="k1000">${th} ${plu(th,"millième")}</b>. On écrit <b class="k1000">${th}</b> dans la <span class="nw">colonne ${c1000}.</span></p>`,
         "Combien de toutes petites cases ?",V({ten:true,hun:true,th:true,tab:3,nc:3}));
       else{const tk=dig[3],c1e4=fr(1,10000,"in");
         push("Millièmes","Une 2e loupe → les millièmes",`<p>La petite case qui dépasse, on la regarde avec une <b>2e loupe</b> et on la recoupe en <b class="k1000">10</b> : des <b class="k1000">millièmes</b> <span class="nw">(${c1000}).</span></p><p><b class="k1000">${th}</b> ${plu(th,"case")} ${plu(th,"pleine")}, et encore un tout petit bout. On écrit <b class="k1000">${th}</b> dans la <span class="nw">colonne ${c1000}.</span></p>`,
           "Combien de cases pleines dans la 2e loupe ?",V({ten:true,hun:true,th:true,tab:3,nc:3}));
-        push("Dix-millièmes","Encore plus petit → les dix-millièmes",`<p>Le tout petit bout, on le recoupe encore en <b class="k10000">10</b> : des <b class="k10000">dix-millièmes</b> <span class="nw">(${c1e4}).</span></p><p>Pile <b class="k10000">${tk} ${plu(tk,"dix-millième")}</b>. On écrit <b class="k10000">${tk}</b> dans la <span class="nw">colonne ${c1e4}.</span></p>`,
+        push("Dix-millièmes","Encore plus petit → les dix-millièmes",`<p>Le tout petit bout, on le recoupe encore en <b class="k10000">10</b> : des <b class="k10000">dix-millièmes</b> <span class="nw">(${c1e4}).</span></p><p>Exactement <b class="k10000">${tk} ${plu(tk,"dix-millième")}</b>. On écrit <b class="k10000">${tk}</b> dans la <span class="nw">colonne ${c1e4}.</span></p>`,
           "Combien de minuscules cases ?",V({ten:true,hun:true,th:true,tk:true,tab:4,nc:4}));}}
     if(x2&&!D.exact){
-      push("Jamais pile","Ça ne tombe jamais pile",`<p>À chaque loupe, il reste encore un petit bout. On pourrait recouper pour toujours : ${q},${dig.join("")}…</p><p class="res warn">Pas d'écriture décimale exacte : on garde la fraction.</p>`
+      push("Jamais exact","Ça ne tombe jamais juste",`<p>À chaque loupe, il reste encore un petit bout. On pourrait recouper pour toujours : ${q},${dig.join("")}…</p><p class="res warn">Pas d'écriture décimale exacte : on garde la fraction.</p>`
         +(q?E(fr(n,d),eq,fr(q*d,d),pl,fr(r,d),eq,I(q),pl,fr(r,d))+`<p class="small">C'est ce que le prof a écrit au tableau.</p>`:`<p>${fr(n,d,"in")} vaut environ ${q},${dig[0]}${dig[1]}…</p>`),
         "",V({ten:true,hun:true,tab:2,dots:true}));
       return(tabSteps.k=key,tabSteps.v=out);
@@ -1598,7 +1614,7 @@ function tabColorMsg(s){const k=s.c.length,n=s.n;
   if(k>n)return `<p class="res warn">${k} parts : c'est trop ! Il en faut ${n}. Touche une part pour l'enlever.</p>`;
   return `<p class="res ok">Bravo : ${n} parts coloriées, c'est ${fr(n,s.d,"in")}.</p>`;}
 /* Petite fraction de titre de colonne (1/10, 1/100…) dans la couleur de la colonne */
-const thf=(x,y,P,col)=>{const w=P>=10000?17:P>=1000?13:P>=100?10:7;return `<text x="${R2(x)}" y="${R2(y-7)}" class="thd" style="fill:${col}">1</text>${S.line(x-w,y,x+w,y,"thb",` style="stroke:${col}"`)}<text x="${R2(x)}" y="${R2(y+7.5)}" class="thd" style="fill:${col}${P>=10000?";font-size:11px":""}">${P}</text>`;};
+const thf=(x,y,P,col)=>{const w=P>=10000?17:P>=1000?13:P>=100?10:7;return `<text x="${R2(x)}" y="${R2(y-7)}" class="thd" translate="no" style="fill:${col}">1</text>${S.line(x-w,y,x+w,y,"thb",` style="stroke:${col}"`)}<text x="${R2(x)}" y="${R2(y+7.5)}" class="thd" translate="no" style="fill:${col}${P>=10000?";font-size:11px":""}">${P}</text>`;};
 /* Le tableau à remplir (réglage « L'élève répond dans l'appli ») : la valeur attendue à l'étape i (un chiffre, ou le nombre lu) */
 function tabVal(s){const st=tabSteps(s.n,s.d),c=st[s.i];if(!c||!c.q||!s.i)return null;const {D}=tabGeom(s.n,s.d);
   if(c.v.nc===0)return {v:D.q,k:"u"};if(c.v.nc>0)return {v:D.dig[c.v.nc-1],k:c.v.nc};if(c.sh==="Lire")return {v:s.n/s.d,k:"lire",t:fdec(s.n,s.d)};return null;}
@@ -1721,7 +1737,7 @@ function tpFig(n,d,fill,aid){
   const X=4,W=300,rh=U<=2?32:27,gap=7,cw=W/10,lx=X+W+9;let y=3,top=3,s="";
   const R=(x,y,w,h,a)=>`<rect x="${R2(x)}" y="${R2(y)}" width="${R2(Math.max(0,w))}" height="${R2(h)}" ${a}/>`;
   const L=(x1,y1,x2,y2,a)=>`<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" ${a}/>`;
-  const Tx=(x,y,t,a)=>`<text x="${R2(x)}" y="${R2(y)}" font-family="Lexend,system-ui,sans-serif" ${a}>${t}</text>`;
+  const Tx=(x,y,t,a)=>`<text x="${R2(x)}" y="${R2(y)}" font-family="Lexend,system-ui,sans-serif" ${a}${noTr(t)}>${t}</text>`;
   const F=(c,o)=>`fill="${c}"${o?` fill-opacity="${o}"`:""}`,K=(c,w,da)=>`fill="none" stroke="${c}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:""}`;
   for(let u=0;u<U;u++){const k=fill?clamp(n-u*d,0,d):0;top=y;
     if(k)s+=R(X,y,W*k/d,rh,F(PC.numf));
@@ -1761,7 +1777,7 @@ function tpTable(n,d,fill){const {q,r,dig,exact}=tabDigits(n,d),nf=exact?Math.ma
     +`<tr><td></td><td></td><td class="u${fill&&!r?" noc":""}">${fill?q:""}</td>${[...Array(nf)].map((_,j)=>`<td style="color:${FC[j]}">${fill&&r&&dig[j]!=null?dig[j]:""}</td>`).join("")}</tr></table>${fill&&r&&!exact?'<span class="dots">…</span>':""}</div>`;}
 function tpLines(n,d,fill,prof){const {q,r,dig,exact}=tabDigits(n,d),ln=v=>`<span class="ln">${fill?v:""}</span>`,bx=v=>`<span class="bx">${fill?v:""}</span>`;
   let h=`<p class="al">${tfr(n,d)} = ${ln(!r?String(q):exact?fdec(n,d):`${q},${dig.join("")}…`)}</p>`;
-  if(fill&&r&&!exact)h+=`<p class="al small2">Ça ne tombe jamais pile.</p>`;
+  if(fill&&r&&!exact)h+=`<p class="al small2">Ça ne tombe jamais juste.</p>`;
   if(!prof)return h;
   if(!r)return h+`<p class="al"><span class="pf">Comme le prof :</span> ${n} ÷ ${d} = ${bx(q)}</p>`;
   if(!exact)return q?h+`<p class="al"><span class="pf">Comme le prof :</span> ${tfr(n,d)} = ${bx(q)} + ${tfr(bx(r),d)}</p>`:h;
@@ -1792,8 +1808,8 @@ function tpSheet(L){const aid=!!SET.tabAid,prof=!!SET.tabProf,TD=L.map(([n,d])=>
     +(aid?`<li>Trace un trait du bout du coloriage jusqu'à la <b style="color:${PC.d10}">règle</b>. Colorie la règle jusqu'au trait : les cases pleines → <span class="nw">colonne ${tfr(1,10,PC.d10)}.</span></li><li>La case qui dépasse, regarde-la à la <b style="color:${PC.d100}">loupe</b> (10 petites cases) : les petites cases pleines → <span class="nw">colonne ${tfr(1,100,PC.d100)}.</span></li>`
       +(th?`<li>Encore un bout ? Recoupe la petite case en 10 : → <span class="nw">colonne ${tfr(1,1000,PC.d1000)}.</span>${tk?` Encore un tout petit bout ? Une <b style="color:${PC.d1000}">2e loupe</b>, puis recoupe en 10 : → <span class="nw">colonne ${tfr(1,10000,PC.d10000)}.</span>`:""}</li>`:"")
       :`<li>Le morceau qui reste : combien de dixièmes ? Puis combien de centièmes ?${th?" Puis de millièmes ?":""}${tk?" Puis de dix-millièmes ?":""}</li>`)
-    +(np>=0?`<li>Ça ne tombe jamais pile ? Écris « … » : les chiffres continuent sans fin.</li>`:"")
-    +`<li>Lis le tableau : la virgule est juste après les unités.</li></ol>${prof?`<p><b>Comme le prof :</b> le bas doit devenir 10, 100, 1000… Tables utiles : 5 × 2 = 10 · 25 × 4 = 100 · 125 × 8 = 1000${tk?" · 625 × 16 = 10 000":""}.${npq>=0?(([n,d],D)=>` Jamais pile : les tablettes pleines + le morceau, <span class="nw">${tfr(n,d)} = ${D.q} + ${tfr(D.r,d)}.</span>`)(L[npq],TD[npq]):""}</p>`:""}</div>`;
+    +(np>=0?`<li>Ça ne tombe jamais juste ? Écris « … » : les chiffres continuent sans fin.</li>`:"")
+    +`<li>Lis le tableau : la virgule est juste après les unités.</li></ol>${prof?`<p><b>Comme le prof :</b> le bas doit devenir 10, 100, 1000… Tables utiles : 5 × 2 = 10 · 25 × 4 = 100 · 125 × 8 = 1000${tk?" · 625 × 16 = 10 000":""}.${npq>=0?(([n,d],D)=>` Jamais exact : les tablettes pleines + le morceau, <span class="nw">${tfr(n,d)} = ${D.q} + ${tfr(D.r,d)}.</span>`)(L[npq],TD[npq]):""}</p>`:""}</div>`;
   return `<div class="tsheet"><style>${TP_CSS}</style><h1>Des tablettes au tableau</h1><p class="sub">Fractions et écritures décimales · 5e</p><p class="who"><span>Prénom : ……………………</span><span>Date : ……………</span></p>${rap}`
     +L.map((f,i)=>blk(f,i,false)).join("")+(SET.tabCorr?`<section class="corr"><h2>Corrigé (pour l'adulte)</h2>${L.map((f,i)=>blk(f,i,true)).join("")}</section>`:"")+`</div>`;}
 function tpFile(L){const fonts=[...document.querySelectorAll('link[rel="stylesheet"]')].filter(l=>/fonts\.googleapis/.test(l.href)).map(l=>`<link rel="stylesheet" href="${esc(l.href)}">`).join("");
@@ -1869,7 +1885,7 @@ const droite=Mod("droite",{
     else if(w<=.011&&w>.0011)h+=`<p class="note">Loupe ×100 : entre deux centièmes, 10 <b class="k1000">millièmes</b>.</p>`;
     else if(w<=.0011)h+=`<p class="note">Loupe ×1000 : entre deux millièmes, 10 <b class="k10000">dix-millièmes</b>. On pourrait zoomer sans fin !</p>`;
     else if(w<=1.1&&w>.11)h+=`<p class="small">Entre deux nombres entiers, 10 traits roses : les dixièmes (0,1 ; 0,2…).</p>`;
-    if(s.g!=null&&m.revealed){const e=Math.abs(s.g-v);h+=e<=w/60?`<p class="res ok">Pile dessus !</p>`:e<=w/15?`<p class="res ok">Très proche ! Encore un peu ${s.g<v?"à droite":"à gauche"}.</p>`:`<p class="res warn">Ton point est trop ${s.g<v?"à gauche":"à droite"}. Compte les sauts depuis 0.</p>`;}
+    if(s.g!=null&&m.revealed){const e=Math.abs(s.g-v);h+=e<=w/60?`<p class="res ok">Exactement dessus !</p>`:e<=w/15?`<p class="res ok">Très proche ! Encore un peu ${s.g<v?"à droite":"à gauche"}.</p>`:`<p class="res warn">Ton point est trop ${s.g<v?"à gauche":"à droite"}. Compte les sauts depuis 0.</p>`;}
     return h+revRow(m);
   },
   tools(s,m){
@@ -2366,13 +2382,13 @@ function placeSVG(){const q=PL.list[PL.i],v=q.n/q.d,px=x=>PX0+x/q.hi*(PX1-PX0);
   return `<svg class="place-svg" viewBox="0 0 400 134" role="img" aria-label="Une droite graduée de 0 à ${q.hi}. Touche-la pour placer ton point.">${o}</svg>`;}
 function renderPlace(){const el=$("#place-box");if(!el)return;
   if(!PL.on){const st=PL.res.reduce((a,b)=>a+b,0),mx=PL.res.length*3;
-    el.innerHTML=`${PL.res.length?`<p class="res ${st>=mx*.75?"ok":"warn"}">${"★".repeat(Math.round(st/Math.max(1,mx)*5))}${"☆".repeat(5-Math.round(st/Math.max(1,mx)*5))} ${st} étoile${st>1?"s":""} sur ${mx}${st>=mx*.75?" — bravo !":" — on recommence ?"}</p>`:`<p class="small">${PLN} nombres à placer sur la droite, sans graduations : on estime, puis on regarde. 3 étoiles si on tombe pile.</p>`}<div class="row"><button class="btn primary" data-pl="go">${PL.res.length?"Rejouer":"Commencer"}</button></div>`;return;}
+    el.innerHTML=`${PL.res.length?`<p class="res ${st>=mx*.75?"ok":"warn"}">${"★".repeat(Math.round(st/Math.max(1,mx)*5))}${"☆".repeat(5-Math.round(st/Math.max(1,mx)*5))} ${st} étoile${st>1?"s":""} sur ${mx}${st>=mx*.75?" — bravo !":" — on recommence ?"}</p>`:`<p class="small">${PLN} nombres à placer sur la droite, sans graduations : on estime, puis on regarde. 3 étoiles si on est exactement dessus.</p>`}<div class="row"><button class="btn primary" data-pl="go">${PL.res.length?"Rejouer":"Commencer"}</button></div>`;return;}
   const q=PL.list[PL.i],v=q.n/q.d;let h=`<div class="ps-top"><span class="small">Nombre ${PL.i+1} sur ${PLN}</span><span class="small stars">${"★".repeat(PL.res.reduce((a,b)=>a+b,0))}</span></div>
     <p class="place-q">Où est ${plTarget(q)} ?</p>${placeSVG()}`;
   if(PL.g==null)h+=`<p class="small">Touche la droite à l'endroit où tu penses qu'il se trouve.</p>`;
   else{const k=PL.res[PL.res.length-1],dc=fdec(q.n,q.d);
-    h+=`<p class="res ${k>=2?"ok":"warn"}">${"★".repeat(k)}${"☆".repeat(3-k)} ${["Regarde où il est vraiment (le point orange).","Pas loin !","Très proche !","Pile dessus !"][k]}</p>
-      <p>${fr(q.n,q.d,"in")}${dc?` = ${dc}`:""} : l'unité coupée en <b class="kd">${q.d}</b>, on compte <b class="kn">${q.n}</b> part${q.n>1?"s":""} depuis 0.${v<1?` C'est ${v<.5?"moins":v>.5?"plus":"pile"} que la moitié.`:""}</p>
+    h+=`<p class="res ${k>=2?"ok":"warn"}">${"★".repeat(k)}${"☆".repeat(3-k)} ${["Regarde où il est vraiment (le point orange).","Pas loin !","Très proche !","Exactement dessus !"][k]}</p>
+      <p>${fr(q.n,q.d,"in")}${dc?` = ${dc}`:""} : l'unité coupée en <b class="kd">${q.d}</b>, on compte <b class="kn">${q.n}</b> part${q.n>1?"s":""} depuis 0.${v<1?` C'est ${v<.5?"moins que":v>.5?"plus que":"exactement"} la moitié.`:""}</p>
       <div class="row"><button class="btn primary" data-pl="next">${PL.i===PLN-1?"Voir mes étoiles":"Suivant"}</button></div>`;}
   h+=`<div class="row">${canSpeak?'<button class="btn sm" data-pl="say">Écouter</button>':""}<button class="btn sm ghost" data-pl="stop">Arrêter</button></div>`;
   el.innerHTML=h;}
@@ -2612,7 +2628,7 @@ const MK={
   /* Valeur approchée (5e : le quotient exact, c'est la fraction ; la virgule, souvent une valeur approchée). Comme le prof : 1/3 ≃ 0,33.
      L'arrondi est la réponse ; la valeur « en coupant » (par défaut) est juste aussi : alts */
   approx(n,d,p){p=p==null?2:p;if(!d)return "Le bas ne peut pas être 0.";
-    const r=toDec(n,d);if(r&&r.p<=p)return `${n}/${d} = ${fdec(n,d)} pile : pas besoin de valeur approchée.`;
+    const r=toDec(n,d);if(r&&r.p<=p)return `${n}/${d} = ${fdec(n,d)} exactement : pas besoin de valeur approchée.`;
     const P=P10[p],v=n/d,ar=Math.round(v*P+1e-9)/P,tc=Math.floor(v*P+1e-9)/P,nm=APX[p],dv=longDiv(n,d),nx=Math.floor(v*P*10+1e-9)%10,g=gcd(n,d);
     const tr=[[Number(`${n}.${d}`),`La virgule ne remplace pas le trait de fraction : on fait la division ${n} ÷ ${d}.`]];
     if(Math.round(v*P*10)/(P*10)!==ar)tr.push([Math.round(v*P*10)/(P*10),`C'est juste, mais trop précis : ${nm}, on garde ${p===0?"le nombre entier":p+" chiffre"+(p>1?"s":"")+" après la virgule"}.`]);
@@ -2737,7 +2753,7 @@ Object.assign(MK,{
     return {type:"choice",cid:"dixcent",q:`= ou ≠ ? ${x} … ${y}`,choices:ch,ans:eq?0:1,wrong,hints:["Ajoute des zéros pour avoir autant de chiffres après la virgule.",`${alignDec(x,y).a} et ${alignDec(x,y).b}.`],sol:eq?`${cmpDecWhy(x,y,"=")} Donc ${x} = ${y}.`:`${alignDec(x,y).a} et ${alignDec(x,y).b} : ce ne sont pas les mêmes chiffres. Donc ${x} ≠ ${y}.`};},
   /* encadrer entre deux entiers qui se suivent (p = 0), ou au dixième, au centième… (p = 1, 2, 3) */
   encadrer(t,p){p=p||0;const [a,b]=ratOf(t);if(!b)return "Le bas ne peut pas être 0.";const P=P10[p],sT=showT(t);
-    if((a*P)%b===0)return `${plainT(t)} = ${fdec(a,b)} tombe pile : il n'y a rien à encadrer${p?"":" (c'est un nombre entier)"}.`;
+    if((a*P)%b===0)return `${plainT(t)} = ${fdec(a,b)} tombe juste : il n'y a rien à encadrer${p?"":" (c'est un nombre entier)"}.`;
     const lo=Math.floor(a*P/b),A=lo/P,B=(lo+1)/P,sA=decStr(lo,p),sB=decStr(lo+1,p),nm=["à l'unité","au dixième","au centième","au millième"][p];
     const it={type:"enc",mid:t.k==="f"?FR(t.n,t.d):esc(sT),v:a/b,step:1/P,cid:t.k==="f"?"decomp":"dixcent",ans:[A,B],traps:[]};
     if(!p&&t.k==="f"){const {n,d}=t,q=Math.floor(n/d),r=n%d;
@@ -3658,11 +3674,11 @@ const BUILTIN={
     S_({n:0,d:2,lo:0,hi:3,jumps:true},"On coupe chaque unité en **2** (le bas de [5/2]) : les traits bleus. Chaque saut vaut [1/2]."),
     S_({n:5,d:2,lo:0,hi:3,jumps:true},"On fait **5 sauts** de [1/2] depuis 0 (le haut de [5/2]). Appuie sur « Sauter depuis 0 » pour voir."),
     S_({n:5,d:2,lo:0,hi:3,jumps:true},"2 sauts = 1 unité. 4 sauts = 2 unités. Et avec le 5e saut, on arrive où ?","Un demi après 2 : 2 + [1/2] = **2,5** (un demi = 0,5).",true),
-    S_({n:5,d:2,lo:2,hi:3,jumps:false},"On zoome entre 2 et 3 : 10 petits traits roses, les **dixièmes**. 2,5 est pile au milieu : 5 dixièmes après 2."),
+    S_({n:5,d:2,lo:2,hi:3,jumps:false},"On zoome entre 2 et 3 : 10 petits traits roses, les **dixièmes**. 2,5 est exactement au milieu : 5 dixièmes après 2."),
     S_({n:5,d:4,lo:0,hi:2,jumps:true},"Avec [5/4] : chaque unité coupée en **4**. On fait 5 sauts d'un quart."),
     S_({n:5,d:4,lo:0,hi:2,jumps:true},"4 sauts = 1 unité. Le 5e saut ajoute un quart. [5/4] = 1 + [1/4]."),
     S_({n:5,d:4,lo:1,hi:2,jumps:false},"Un quart = 0,25 (comme 25 centimes). Donc [5/4] = 1 + 0,25 = **1,25**. C'est entre 1,2 et 1,3."),
-    S_({n:5,d:4,lo:1.2,hi:1.3,jumps:false},"On zoome ×10 entre 1,2 et 1,3 : on voit les **centièmes**. 1,25 est pile au milieu."),
+    S_({n:5,d:4,lo:1.2,hi:1.3,jumps:false},"On zoome ×10 entre 1,2 et 1,3 : on voit les **centièmes**. 1,25 est exactement au milieu."),
     S_({n:3,d:4,lo:0,hi:1,jumps:true},"À toi : où est [3/4] ? Compte les sauts.","Unité coupée en 4, 3 sauts depuis 0 : [3/4] = 0,75.",true)]}],
   comparer:[{id:"b-cmp1",name:"Qui a le plus de chocolat ?",steps:[
     S_({a:3,b:7,c:5,e:7},"Même bas : des **septièmes** des deux côtés. Les parts ont la même taille. 3 parts contre 5 parts : [3/7] < [5/7]. Le signe < veut dire « plus petit que »."),
@@ -3736,7 +3752,7 @@ const QSF={
     6:{k:"mix",q:2,r:2,d:3,lab:"[8/3]",hints:["3 tiers = 1 tablette. Combien de fois 3 dans 8 ?"]}},
   "b-fois2":{3:{k:"n",v:3,lab:"Cinquièmes",traps:[[5,"5, c'est le nombre d'enfants. Compte les parts d'un seul."],[15,"Compte seulement la part d'un enfant."]],hints:["1 cinquième dans chaque tablette."]},
     5:{k:"f",n:3,d:4,eq:1,traps:[[4,3,"C'est à l'envers : en bas, le nombre d'enfants (4)."]],hints:["3 tablettes pour 4 enfants : chacun a 1 quart de chaque tablette."]}},
-  "b-add1":{4:{k:"f",n:7,d:5,eq:1,traps:[[7,10,"On n'ajoute pas les bas : la taille des parts ne change pas."]],hints:["Des cinquièmes + des cinquièmes : on garde le bas."]},5:{k:"c",o:["Plus","Moins","Pile 1"],a:0,why:["","Moins d'une tablette, ce serait moins de 5 cinquièmes. Ici, il y en a 7.","Pile 1, ce serait 5 cinquièmes : [5/5]. Ici, il y en a 7."]}}
+  "b-add1":{4:{k:"f",n:7,d:5,eq:1,traps:[[7,10,"On n'ajoute pas les bas : la taille des parts ne change pas."]],hints:["Des cinquièmes + des cinquièmes : on garde le bas."]},5:{k:"c",o:["Plus","Moins","Exactement 1"],a:0,why:["","Moins d'une tablette, ce serait moins de 5 cinquièmes. Ici, il y en a 7.","Exactement 1, ce serait 5 cinquièmes : [5/5]. Ici, il y en a 7."]}}
 };
 for(const ps of Object.values(BUILTIN))for(const P of ps){const Q=QSF[P.id];if(Q)for(const [i,q] of Object.entries(Q))if(P.steps[i])P.steps[i].q=q;}
 const Q_=(st,q)=>(st.q=q,st);
@@ -3756,8 +3772,8 @@ const GENPS={
     if(!n)return "Choisis d'abord un nombre de parts (« Nombre de parts »).";
     const st=[S_({d,n:d,packed:true},`Une tablette coupée en ${d} : chaque part est **un ${PN(d)}**. Les ${d} ${PN(d,true)} ensemble font la tablette entière. ${PF(d,d)} = 1.`),
       S_({d,n,packed:false},`Maintenant, **${PNn(n,d)}** : c'est ${PF(n,d)}.${n>d?` Le haut (${n}) est plus grand que le bas (${d}). Une seule tablette ne suffit pas !`:""}`)];
-    if(n<d)st.push(Q_(S_({d,n,packed:true},`On range. ${PF(n,d)} est-il plus petit ou plus grand que 1 ?`,`Plus petit : moins d'une tablette. Le haut (${n}) est plus petit que le bas (${d}).${dc?` ${PF(n,d)} = ${dc}.`:""}`,true),{k:"c",o:["Plus petit que 1","Pile 1","Plus grand que 1"],a:0,why:["",`Pile 1, ce serait ${PF(d,d)} : les ${d} parts. Ici, seulement ${n}.`,`Plus grand que 1, il faudrait plus de ${d} parts. Ici, ${n} < ${d}.`]}));
-    else if(n===d)st.push(Q_(S_({d,n,packed:true},"On range. Combien de tablettes ?",`Pile une tablette : ${PF(n,d)} = ${n} ÷ ${d} = **1**.`,true),{k:"n",v:1,traps:[[n,`Toutes les parts d'une tablette : 1 tablette, pas ${n}.`]]}));
+    if(n<d)st.push(Q_(S_({d,n,packed:true},`On range. ${PF(n,d)} est-il plus petit ou plus grand que 1 ?`,`Plus petit : moins d'une tablette. Le haut (${n}) est plus petit que le bas (${d}).${dc?` ${PF(n,d)} = ${dc}.`:""}`,true),{k:"c",o:["Plus petit que 1","Exactement 1","Plus grand que 1"],a:0,why:["",`Exactement 1, ce serait ${PF(d,d)} : les ${d} parts. Ici, seulement ${n}.`,`Plus grand que 1, il faudrait plus de ${d} parts. Ici, ${n} < ${d}.`]}));
+    else if(n===d)st.push(Q_(S_({d,n,packed:true},"On range. Combien de tablettes ?",`Exactement une tablette : ${PF(n,d)} = ${n} ÷ ${d} = **1**.`,true),{k:"n",v:1,traps:[[n,`Toutes les parts d'une tablette : 1 tablette, pas ${n}.`]]}));
     else{st.push(Q_(S_({d,n,packed:true},`On range : **${d} ${PN(d,true)} par tablette**. Combien de tablettes pleines ?`,
         `**${q}** tablette${q>1?"s":""} pleine${q>1?"s":""}${r?`, et ${PNn(r,d)} en plus`:", et rien en plus"}.`,true),{k:"n",v:q,traps:[[n,`${n}, c'est le nombre de parts. Combien de paquets de ${d} ?`]],hints:[`Il faut ${d} ${PN(d,true)} pour une tablette.`]}));
       st.push(S_({d,n,packed:true},r?`Une tablette pleine = 1. Donc ${PF(n,d)} = **${q} + ${PF(r,d)}**.`:`On a fait des paquets de ${d} : c'est une division. ${PF(n,d)} = ${n} ÷ ${d} = **${q}**.`));
@@ -3769,7 +3785,7 @@ const GENPS={
         if(P>10)st.push(S_(S1,`Pourquoi ${nb(P)} ? ${B} × ? = 10 ne tombe pas juste${P>100?`, ${B} × ? = 100 non plus`:""}. Mais ${B} × ${k} = ${nb(P)} ✓.`));
         st.push(S_(S2,`On recoupe chaque ${PN(B)} en ${k}. Chaque tablette a maintenant **${nb(P)} parts** : des ${COLN[t.p]}. ${PF(R,B)} = **${N} ${colN(t.p,N)}**.`));
         st.push(Q_(S_(S2,`${N} ${colN(t.p,N)} s'écrit **${fdec(r,d)}**. Alors ${PF(n,d)} = ${q} + ${fdec(r,d)} = ?`,`**${dc}**. ${q>1?`Les ${q} tablettes pleines`:"La tablette pleine"} avant la virgule, les ${N} ${colN(t.p,N)} après.`,true),{k:"n",v:n/d,lab:PF(n,d)}));}
-      else if(r)st.push(S_({d,n,packed:true},`Et avec une virgule ? ${d} × ? ne donne jamais 10, 100, 1000… Donc ${PF(r,d)} ne tombe jamais pile en dixièmes, centièmes… On garde la fraction : ${PF(n,d)} = ${q} + ${PF(r,d)}.`));}
+      else if(r)st.push(S_({d,n,packed:true},`Et avec une virgule ? ${d} × ? ne donne jamais 10, 100, 1000… Donc ${PF(r,d)} ne tombe jamais juste en dixièmes, centièmes… On garde la fraction : ${PF(n,d)} = ${q} + ${PF(r,d)}.`));}
     return {name:`Avec ta fraction : ${PF(n,d)}`,steps:st};},
   egales(s){
     if(s.sc==="div"){const {N,D,g}=s;if(!N)return "Choisis d'abord une fraction à simplifier (le haut au moins 1).";
@@ -3810,7 +3826,7 @@ const GENPS={
     st.push(S_({n,d,lo:0,hi:H,jumps:true},`On fait **${PS_(n,"saut")}** depuis 0 (le haut). Appuie sur « Sauter depuis 0 » pour les voir.`));
     st.push(Q_(S_({n,d,lo:0,hi:H,jumps:true},`À toi : où est ${PF(n,d)} ? Touche la droite.`,drAns(n,d),true),{k:"line",v:n/d}));
     if(n%d){const r=toDec(n,d),p=r?Math.max(1,r.p):3,w=10**-(p-1),lo=Math.round(Math.floor(v/w+1e-9)*w*1e4)/1e4,hi=Math.round((lo+w)*1e4)/1e4;
-      st.push(S_({n,d,lo,hi,jumps:false},dc?`${p>1?"On zoome e":"E"}ntre ${nfmt(lo)} et ${nfmt(hi)} : on voit les **${COLN[p]}**. ${dc} tombe pile sur une graduation.`:`Zoom : ${PF(n,d)} tombe toujours **entre** deux graduations (≃ ${longDiv(n,d)}…). Pas d'écriture décimale exacte.`));}
+      st.push(S_({n,d,lo,hi,jumps:false},dc?`${p>1?"On zoome e":"E"}ntre ${nfmt(lo)} et ${nfmt(hi)} : on voit les **${COLN[p]}**. ${dc} tombe juste sur une graduation.`:`Zoom : ${PF(n,d)} tombe toujours **entre** deux graduations (≃ ${longDiv(n,d)}…). Pas d'écriture décimale exacte.`));}
     return {name:`Avec ta fraction : ${PF(n,d)}`,steps:st};},
   comparer(s){const {a,b,c,e}=s,sg=a*e<c*b?"<":a*e>c*b?">":"=",L=lcm(b,e),mot=sg==="<"?"plus petit que":"plus grand que";
     if(!a&&!c)return "Colorie d'abord au moins une part dans une des tablettes.";
@@ -3858,13 +3874,13 @@ const GENPS={
     const {n,a,b,rv}=s,N=n*a,q=Math.floor(N/b),r=N%b,g=gcd(N,b),E=rv?`${PF(a,b)} × ${n}`:`${n} × ${PF(a,b)}`,O={sc:"x",n,a,b,rv},G=t=>Object.assign({grouped:t},O);
     const st=[
       S_(G(false),`${E}, c'est **${n} fois** ${PF(a,b)}.${rv?" Dans les deux sens, c'est pareil.":""} On dessine ${PS_(n,"tablette")}, avec ${PF(a,b)} dans chacune.`),
-      Q_(S_(G(false),`Avant de calculer, devine : ça fait moins, pile, ou plus qu'une tablette ?`,`${["Moins d'une tablette","Pile une tablette","Plus d'une tablette"][N<b?0:N===b?1:2]}. On le vérifie en comptant les parts.`,true),
-        {k:"c",o:["Moins d'une tablette","Pile une tablette","Plus d'une tablette"],a:N<b?0:N===b?1:2,why:[0,1,2].map(()=>`Une tablette = ${b} parts. Ici, il y a ${n} fois ${PS_(a,"part")}.`)}),
+      Q_(S_(G(false),`Avant de calculer, devine : ça fait moins d'une tablette, une tablette exactement, ou plus ?`,`${["Moins d'une tablette","Exactement une tablette","Plus d'une tablette"][N<b?0:N===b?1:2]}. On le vérifie en comptant les parts.`,true),
+        {k:"c",o:["Moins d'une tablette","Exactement une tablette","Plus d'une tablette"],a:N<b?0:N===b?1:2,why:[0,1,2].map(()=>`Une tablette = ${b} parts. Ici, il y a ${n} fois ${PS_(a,"part")}.`)}),
       Q_(S_(G(false),`Chaque part est 1 ${PN(b)}. Combien de parts coloriées en tout ?`,`${n} × ${a} = **${N}** : ${PNn(N,b)}.`,true),
         {k:"n",v:N,lab:"Parts coloriées",traps:[n+a!==N&&[n+a,`On ne les ajoute pas : ${n} fois ${PS_(a,"part")}, c'est ${n} × ${a}.`],n>1&&[a,`${a}, c'est dans une seule tablette. Il y en a ${n}.`]].filter(Boolean),hints:[`${PS_(n,"tablette")}, ${PS_(a,"part")} dans chacune.`]}),
       Q_(S_(G(false),`Les parts gardent leur taille : le bas reste ${b}. Alors ${E} = ?`,`${PF(N,b)} : ${PNn(N,b)}. On multiplie le haut, pas le bas.`,true),
         {k:"f",n:N,d:b,eq:1,lab:E,traps:n>1?[[N,n*b,"On ne multiplie pas le bas : les parts gardent leur taille."]]:[],hints:[`En haut : le nombre de parts coloriées. En bas : ${b}.`]})];
-    if(N>=b)st.push(Q_(S_(G(true),`On rassemble : ${b} ${PN(b,true)} = 1 tablette. Combien de tablettes pleines ?`,`**${q}** : ${N} = ${q} × ${b}${r?` + ${r}`:""}. ${N===b?"Pile une tablette":"Plus d'une tablette"} : compare avec ta devinette.`,true),
+    if(N>=b)st.push(Q_(S_(G(true),`On rassemble : ${b} ${PN(b,true)} = 1 tablette. Combien de tablettes pleines ?`,`**${q}** : ${N} = ${q} × ${b}${r?` + ${r}`:""}. ${N===b?"Exactement une tablette":"Plus d'une tablette"} : compare avec ta devinette.`,true),
       {k:"n",v:q,lab:"Tablettes pleines",traps:N!==q?[[N,`${N}, ce sont les parts. Range-les par ${b}.`]]:[],hints:[`Combien de fois ${b} dans ${N} ?`]}));
     const simp=g>1&&r?` On peut simplifier : ${PF(N,b)} = ${PF(N/g,b/g)}.`:"";
     st.push(S_(G(true),N<b?`Moins de ${b} parts : pas de tablette pleine. ${E} = **${PF(N,b)}**.${simp}${simp?"":" Compare avec ta devinette."}`
@@ -3943,7 +3959,7 @@ function tryAct(id,p,b){
       if(a===q.q&&r===q.r)good();else{if(a!==q.q)T.bad[0]=1;if(r!==q.r)T.bad[1]=1;wrong(whyMix(q.q,q.r,q.d,a,r,PF));}}}
   if(tk==="look"){
     if(q.k==="line"){const s=m.st,g=s.g,w=s.hi-s.lo;if(g==null){T.msg="Touche d'abord la droite pour placer ton point.";renderPS(id);return;}
-      const e=Math.abs(g-q.v);if(e<=w/60)good("✓ Pile dessus !");else if(e<=w/25)good(`✓ Très proche ! Le point exact est un peu plus ${g<q.v?"à droite":"à gauche"}.`);else wrong(`Ton point est trop ${g<q.v?"à gauche":"à droite"}. Compte les sauts depuis 0.`);
+      const e=Math.abs(g-q.v);if(e<=w/60)good("✓ Exactement dessus !");else if(e<=w/25)good(`✓ Très proche ! Le point exact est un peu plus ${g<q.v?"à droite":"à gauche"}.`);else wrong(`Ton point est trop ${g<q.v?"à gauche":"à droite"}. Compte les sauts depuis 0.`);
       if(LS.ans){m.revealed=true;m.render();}}
     if(q.k==="paint"){const s=m.st;if(s.d!==q.d){wrong(`Le dessin doit rester coupé en ${q.d}.`);}else if(s.t.length===q.n)good(`✓ Oui : ${q.n} part${q.n>1?"s":""} sur ${q.d}, c'est ${FR(q.n,q.d)}.`);
       else wrong(s.t.length<q.n?`Tu as colorié ${s.t.length} part${s.t.length>1?"s":""}. Il en faut ${q.n} : le nombre du haut.`:`Tu as colorié ${s.t.length} parts. C'est trop : il en faut ${q.n}, le nombre du haut.`);}}

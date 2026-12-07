@@ -263,7 +263,7 @@ Chaque lot : code, test qui attrape le bug remis exprès, batterie entière, cap
 
 ---
 
-## 8. Questions pour toi
+## 8. Questions pour toi (réponses : section 9)
 
 1. **Ta tablette** : quelle marque ? Avec un stylet (lequel), ou au doigt seulement ? Ça décide la règle « le stylet écrit, le doigt déplace ».
 2. **Qui tient la tablette** : surtout toi pour expliquer, ou l'élève aussi pour faire ? S'il fait lui-même, le rapporteur « Lis toi-même » devient central.
@@ -275,6 +275,17 @@ Chaque lot : code, test qui attrape le bug remis exprès, batterie entière, cap
 8. **Par où commencer** : je propose T1, puis T2 et T3. Ça te va ?
 
 ---
+
+## 9. Tes réponses et ce qui est décidé (7 décembre 2026)
+1. **Appareils** : tous, selon les collègues (vidéoprojecteur interactif, TNI, tablette, PC). → Rien de propre à une marque. La Trousse marche au doigt, à la souris et au stylet.
+2. **Qui manipule** : surtout toi, mais l'élève aussi. → Chaque outil a un geste simple pour l'élève ; les réglages fins restent sous « Plus ».
+   - **Élèves allophones** (ton idée) : la page traduite par le navigateur doit rester juste. → **Lot A, fait** : les notations ne se traduisent pas, la voix parle la langue de la page, plus d'expression piège (« pile »). Voir `audit-angles.md` section 4.
+3. **Compas** : oui (T5).
+4. **Photo des pages en classe** : permise. → Elle reste sur l'appareil, jamais envoyée ni dans le dépôt (T3).
+5. **Chapitres suivants du prof** : pas connus. → La Trousse est générale (pas liée aux angles) : elle servira au chapitre suivant, quel qu'il soit.
+6. **Instruments** : tes élèves de cette année savent les tenir, certains les posent mal ; ça change chaque année. → Chaque outil a plusieurs niveaux d'aide, réglables par élève : aimant fort / faible, une rangée allumée / deux rangées / « Lis toi-même ». Le rapporteur aimanté passe en premier (T2) : c'est là que l'erreur de pose coûte le plus (lire la mauvaise rangée).
+7. **Atelier complet** : à terme. → On commence par le code commun (T1) : chaque outil écrit une fois, branché sur les 2 applis, prêt pour un 3e atelier. Les liens déjà partagés ne changent jamais.
+8. **Ordre** : à moi de voir. → Lot A (allophones), T1 (trousse commune + le stylet écrit / le doigt déplace), T2 (rapporteur aimanté), T3 (photo de l'exercice), puis T4 à T8.
 
 ## Sources
 - Code d'OpenBoard : https://github.com/OpenBoard-org/OpenBoard (outils lus : `UBGraphicsRuler`, `UBGraphicsProtractor`, `UBGraphicsCompass`, `UBGraphicsTriangle`, `UBGraphicsAxes`, `UBGraphicsCache`, `UBToolsManager`, fonds de page `UBPageBackground`, modes `Board / Internet / Document`).

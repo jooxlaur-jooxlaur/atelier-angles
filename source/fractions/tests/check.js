@@ -345,7 +345,7 @@ const tb=await p.evaluate(()=>{const F=window.__fractions,r=[];
   for(let d=2;d<=16;d++)for(let n=1;n<=4*d;n++){const D=F.tabDigits(n,d),dec=F.fdec(n,d),st=F.tabSteps(n,d);
     if(dec){const got=D.r?`${D.q},${D.dig.join("")}`:String(D.q);if(got!==dec)r.push(`${n}/${d} : tableau ${got} au lieu de ${dec}`);}
     else if(D.exact)r.push(`${n}/${d} : dit exact alors qu'il ne l'est pas`);
-    if(!dec&&!st.some(x=>x.sh==="Jamais pile"))r.push(`${n}/${d} : pas d'étape « jamais pile »`);
+    if(!dec&&!st.some(x=>x.sh==="Jamais exact"))r.push(`${n}/${d} : pas d'étape « jamais exact »`);
     if(dec&&D.r&&!st.some(x=>x.sh==="Lire"))r.push(`${n}/${d} : pas d'étape « lire le tableau »`);
     if(dec&&!["Comme le prof","Au tableau"].includes(st[st.length-1].sh))r.push(`${n}/${d} : la dernière étape n'est pas « comme le prof »`);
     if(dec&&D.r&&D.q&&!st.some(x=>x.sh==="Pleines + morceau"))r.push(`${n}/${d} : pas d'étape « tablettes pleines + morceau »`);}
@@ -404,7 +404,7 @@ for(const ko of ['3/0','0,5','3/5, 50/4','1/2, 1/3, 1/4, 1/5, 1/6, 1/7, 1/8, 1/9
   if(!(await p.locator('#tp-msg.bad').count()))bad(`feuille : « ${ko} » accepté`);}
 await p.fill('#tp-list','3/5, 13/4, 7/3, 1/8, 14/7');await p.click('#tp-print');await p.waitForTimeout(80);
 const pr=await p.evaluate(()=>({n:document.querySelectorAll('#tab-print .ex').length,c:document.querySelectorAll('#tab-print .corr .ex').length,cls:document.body.classList.contains('print-tab'),pr:window.__printed||0,t:document.querySelector('#tab-print').innerText,mil:[...document.querySelectorAll('#tab-print .corr .tt')][3].innerText.replace(/\s+/g,''),rap:document.querySelector('#tab-print .rap').innerText}));
-if(!/Encore un bout/.test(pr.rap)||!/jamais pile/i.test(pr.rap))bad('feuille : la méthode ne parle ni des millièmes (1/8) ni de « jamais pile » (7/3)');
+if(!/Encore un bout/.test(pr.rap)||!/jamais juste/i.test(pr.rap))bad('feuille : la méthode ne parle ni des millièmes (1/8) ni de « jamais juste » (7/3)');
 if(pr.n!==10||pr.c!==5)bad(`feuille : ${pr.n} blocs (${pr.c} au corrigé) au lieu de 10 (5)`);
 if(!pr.cls||!pr.pr)bad('feuille : l\'impression ne part pas');
 if(/undefined|NaN|\[object/.test(pr.t))bad('feuille : undefined/NaN');

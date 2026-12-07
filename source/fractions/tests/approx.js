@@ -23,7 +23,7 @@ const C=await p.evaluate(()=>{const F=window.__fractions,r={};
   for(const l of ["5/15 ≃ ?","2/3 ≈ ? au dixième","13 ÷ 2 ≃ ?","valeur approchée de 25/7","1/2 ≃ ?","5/15 = ?","17/3 ≃ ? à l'unité"]){const x=F.parseCalc(l);r[l]=x.err?{err:x.err}:{q:x.it.q.replace(/<\/?[a-z][^>]*>/gi,""),ans:x.it.ans,alts:(x.it.alts||[]).map(a=>a[0])};}return r;});
 ok(C["5/15 ≃ ?"].ans===0.33&&/au centième/.test(C["5/15 ≃ ?"].q),'5/15 ≃ ? : '+JSON.stringify(C["5/15 ≃ ?"]));
 ok(C["2/3 ≈ ? au dixième"].ans===0.7&&C["2/3 ≈ ? au dixième"].alts[0]===0.6,'2/3 au dixième : 0,7 (0,6 marche aussi) : '+JSON.stringify(C["2/3 ≈ ? au dixième"]));
-ok(C["13 ÷ 2 ≃ ?"].err&&/pile/.test(C["13 ÷ 2 ≃ ?"].err),'13 ÷ 2 tombe pile : '+JSON.stringify(C["13 ÷ 2 ≃ ?"]));
+ok(C["13 ÷ 2 ≃ ?"].err&&/exactement|juste/.test(C["13 ÷ 2 ≃ ?"].err),'13 ÷ 2 tombe pile : '+JSON.stringify(C["13 ÷ 2 ≃ ?"]));
 ok(C["valeur approchée de 25/7"].ans===3.57,'25/7 ≃ 3,57 (exemple d\'eduscol) : '+JSON.stringify(C["valeur approchée de 25/7"]));
 ok(C["1/2 ≃ ?"].err,'1/2 ≃ ? : pile');ok(/5\/15 ≃ \?/.test(C["5/15 = ?"].err||""),'5/15 = ? propose ≃ : '+JSON.stringify(C["5/15 = ?"]));
 ok(C["17/3 ≃ ? à l'unité"].ans===6,'17/3 à l\'unité : 6 : '+JSON.stringify(C["17/3 ≃ ? à l'unité"]));

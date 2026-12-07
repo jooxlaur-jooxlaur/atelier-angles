@@ -116,7 +116,7 @@ await p.click('#ps-comparer [data-tk="c"][data-v="2"]');await p.click('#ps-compa
 // droite : toucher puis vérifier
 await start('droite','b-dr1',9);
 const lineOk=await p.evaluate(()=>{const m=window.__fractions.ALL.droite,s=m.st;s.g=0.75;m.render();document.querySelector('#ps-droite [data-tk="look"]').click();return document.querySelector('#ps-droite .try-msg').innerText;});
-if(!/Pile/.test(lineOk))issues.push('droite 0,75 : '+lineOk);
+if(!/Exactement/.test(lineOk))issues.push('droite 0,75 : '+lineOk);
 // colorier soi-même (avec ton exemple)
 await p.goto(FILE+'#parts');await p.waitForTimeout(150);
 await p.evaluate(()=>{const A=window.__fractions,m=A.ALL.parts;m.setState({d:5,t:[0,1,2],shape:'bar'});m.render();const s=document.querySelector('#cta-parts [data-psel]');s.value='me';s.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#cta-parts [data-ps="start"]').click();document.querySelector('#ps-parts .dots [data-go="2"]').click();});
