@@ -307,6 +307,7 @@ Légende :
   - 🟢 Bouton photo : le champ « fichier » caché par `hidden` ; certains vieux iPhone n'ouvrent pas l'appareil photo sur un champ caché ainsi. Maintenant il est hors de l'écran.
   - Doc remise à jour : `m.T` avec `ph`, le geste à 2 doigts (pas encore fait : avec T4), l'échelle de la photo (→ T4).
   - Relu sans problème : textes nouveaux (pas de « pile », pas de mot dur, une idée par phrase), notations `translate="no"`, aucune donnée d'élève ni photo dans le dépôt, les 2 copies de la Trousse identiques.
+- **À faire, ajouté le 7 décembre 2026 : T9, tutoriels** (« pas forcément maintenant ») : l'Aide de chaque page remise à jour avec les outils récents (✏️ et stylet, 📐 rapporteur, 📷 photo, Tableau), et un tutoriel par outil, lancé depuis l'outil. Visuel épuré, simple et agréable. Détail : `vision-trousse.md` 4.10.
 - **Vérification n° 2** (7 décembre 2026, autres angles d'attaque) :
   - Site en ligne : la mise en ligne GitHub Pages du dernier commit a réussi (vérifié par l'API GitHub ; `github.io` n'est pas joignable depuis la session).
   - Clone neuf de `main` : copies de la Trousse identiques, `index.html` identique, tests photo, rapporteur, trousse, ink verts.

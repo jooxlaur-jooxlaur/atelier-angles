@@ -183,6 +183,16 @@ Statut : **proposition, rien n'est codé**. Questions en section 8.
 
 ---
 
+### 4.10 Tutoriels : l'Aide à jour, et un tutoriel par outil (à faire, T9 ; demande du 7 décembre 2026)
+- **Aujourd'hui** : bouton « Aide » de chaque page = calque sombre qui éclaire une zone + une bulle, « Suivant » (`HELP`, `helpSteps`, `coachOpen`, copié dans chaque appli). Il ne parle pas des outils récents : ✏️ et le stylet (le doigt déplace), 📐 rapporteur et ses réglages, 📷 photo, outils du Tableau, loupe et règle des fractions.
+- **À faire, partie 1 : l'Aide remise à jour** dans les 2 applis, page par page, avec les outils récents.
+- **À faire, partie 2 : un tutoriel par outil, lancé depuis l'outil.** Un petit « ? » à côté de l'outil allumé (barre ✏️, rapporteur, recadrage de la photo, 🔍 Loupe du carré de 100, règle en 10, Tableau…). Il explique **cet outil-là**, sur la figure de l'écran.
+  - Exemple, la loupe : 1. « Le carreau entamé, coupé en 10 : les millièmes. » 2. « Touche la loupe encore une fois : un millième coupé en 10. » 3. « Pour revenir : touche ici. »
+- **Visuel épuré, simple et agréable** : le même calque que l'Aide, une seule bulle, une phrase courte par étape (règle « cerveau fatigué »), 3 étapes au plus, « Suivant » / « J'ai compris ». Jamais de fenêtre qui s'ouvre toute seule. À la 1re utilisation d'un outil, le « ? » brille une fois, c'est tout.
+- **Pour tous** : le texte se traduit avec la page (élèves allophones) ; la voix peut le lire ; utilisable par l'élève seul.
+- **Code** : le calque (`coachOpen`…) passe dans la Trousse commune ; chaque outil donne ses étapes (zone à éclairer + phrase).
+- **Garde-fou** : un test échoue si un outil n'a pas son tutoriel, si une zone n'existe pas ou sort de l'écran à 320 / 414 px, ou si une phrase est trop longue. À partir de T4, chaque nouvel outil arrive avec son tutoriel (pas de retard à rattraper).
+
 ## 5. Architecture technique
 
 ### Aujourd'hui
@@ -258,6 +268,7 @@ Statut : **proposition, rien n'est codé**. Questions en section 8.
 | T6 | Plein écran « Expliquer », zoom, projecteur et rideau | confort pour expliquer, attention | petit |
 | T7 | Garder la séance : vignettes, rejouer, PDF | révisions à la maison | moyen |
 | T8 | Fractions : ce qui sert de la Trousse (projecteur, photo, minuteur partagé) | les 2 applis à égalité | petit |
+| T9 | Tutoriels : l'« Aide » de chaque page remise à jour + un tutoriel par outil, lancé depuis l'outil (voir 4.10) | demande du 7 décembre : « si j'utilise la loupe, je peux lancer un tutoriel qui m'explique » | moyen |
 
 Chaque lot : code, test qui attrape le bug remis exprès, batterie entière, captures regardées, règle dans CLAUDE.md, publication, vérification après.
 
@@ -285,7 +296,7 @@ Chaque lot : code, test qui attrape le bug remis exprès, batterie entière, cap
 5. **Chapitres suivants du prof** : pas connus. → La Trousse est générale (pas liée aux angles) : elle servira au chapitre suivant, quel qu'il soit.
 6. **Instruments** : tes élèves de cette année savent les tenir, certains les posent mal ; ça change chaque année. → Chaque outil a plusieurs niveaux d'aide, réglables par élève : aimant fort / faible, une rangée allumée / deux rangées / « Lis toi-même ». Le rapporteur aimanté passe en premier (T2) : c'est là que l'erreur de pose coûte le plus (lire la mauvaise rangée).
 7. **Atelier complet** : à terme. → On commence par le code commun (T1) : chaque outil écrit une fois, branché sur les 2 applis, prêt pour un 3e atelier. Les liens déjà partagés ne changent jamais.
-8. **Ordre** : à moi de voir. → Lot A (allophones), T1 (trousse commune + le stylet écrit / le doigt déplace), T2 (rapporteur aimanté), T3 (photo de l'exercice), puis T4 à T8.
+8. **Ordre** : à moi de voir. → Lot A (allophones), T1 (trousse commune + le stylet écrit / le doigt déplace), T2 (rapporteur aimanté), T3 (photo de l'exercice), puis T4 à T8. **Ajouté le 7 décembre : T9, tutoriels** (Aide à jour + un tutoriel par outil, section 4.10) ; « pas forcément maintenant ». Dès T4, chaque nouvel outil arrive avec son tutoriel.
 
 **Fait** : lot A, T1, T2 et T3 (7 décembre 2026). T3 : la photo de 4.2 (recadrer, redresser, en fond du Tableau, « Plus pâle », reste sur l'appareil) ; l'échelle en vrais cm attend la règle graduée (T4). T2 : le rapporteur de 4.1, plus un réglage « Aimant fort » (pour l'élève qui pose mal : il se cale et se tourne tout seul). T1 : `source/commun/trousse.js` + `trousse.css`, recopiés dans les 2 applis par `commun/sync.js` (plus simple que l'injection par `publier.sh` prévue en section 5 : chaque fichier source reste testable tel quel, et `publier.sh` vérifie les copies). Le geste à 2 doigts (tourner, zoomer) n'est pas encore fait : le rapporteur tourne avec son rond ↻ ; les 2 doigts viendront avec la règle et l'équerre (T4).
 
