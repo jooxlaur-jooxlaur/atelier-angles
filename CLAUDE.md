@@ -5,6 +5,7 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 ## Où est quoi
 - `source/atelier-angles.html` : LE fichier source (HTML, CSS et JS dans un seul fichier). C'est le seul à modifier.
 - Racine du dépôt (`index.html`, `sw.js`, `manifest.webmanifest`, icônes, `fiche-memo-angles.pdf`) : fichiers générés, publiés par GitHub Pages. Ne pas les modifier à la main.
+- `source/vision-trousse.md` : la « Trousse » proposée (rapporteur, règle, équerre, compas, photo de l'exercice, projecteur, séance gardée ; code commun aux 2 applis ; Atelier de 5e, Tableau de l'AESH). Proposition du 7 décembre 2026, rien de codé : questions à l'utilisateur en section 8.
 - Fichiers d'audit (la mémoire du travail) : `source/audit-angles.md` (angles, lots 1 à 8 faits) et `source/fractions/audit-fractions.md` (fractions : plan de transfert, audit à faire).
 - La même appli est aussi publiée comme artifact claude.ai : https://claude.ai/artifact/BnXbfbiffG1fWMC371cFCg (republier `source/atelier-angles.html` avec l'outil Artifact, même URL).
 

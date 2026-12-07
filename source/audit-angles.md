@@ -265,6 +265,8 @@ Légende :
   - Figure en cours gardée toute seule sur l'appareil (la page qui se recharge ne la perd pas) ; « Mes figures » : enregistrer avec un nom (« 67 p. 209 »), rouvrir.
   - Trouvé en vérifiant et corrigé : le stylo restait ouvert après « Mettre au propre » (le doigt dessinait au lieu de toucher les angles) ; sur téléphone, la figure collée en haut cachait le bouton « Mettre au propre » (il est aussi dans la barre du stylo) ; la figure du Tableau était perdue au rechargement ; ✏️ cachait des textes dans 2 dessins des fractions.
 
+- **Proposition « Trousse »** (7 décembre 2026) : `source/vision-trousse.md`. Ce qu'on prend à OpenBoard et à Epson, amélioré ; plan en lots T1 à T8 ; 8 questions à l'utilisateur. Rien de codé avant ses réponses.
+
 ## 5. Tes réponses (décisions)
 - **Appareil** : tous (PC, tablette, téléphone), selon ce qu'on a sous la main → mise en page qui s'adapte. Écran étroit (téléphone, tablette en portrait) : la figure reste visible pendant le pas à pas.
 - **Règles dans l'exercice sur la figure** : toutes, mais une règle nouvelle s'explique en une étape quand elle arrive (« mini-leçon »), avec « tu la verras en détail dans l'atelier X ». Réorganiser les étapes des pas à pas si nécessaire.
