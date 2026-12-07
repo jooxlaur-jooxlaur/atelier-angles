@@ -54,8 +54,12 @@ self.addEventListener("fetch", e => {
 });
 ''' % (ver, json.dumps(files))
 open('pwa/sw.js', 'w').write(sw)
+# Installation (accord de l'utilisateur, 7 décembre 2026) : l'appli des fractions vit dans le sous-dossier fractions/.
+# Avec scope « ./ », le territoire des angles englobait fractions/ : la tablette disait « déjà installée » sur la page des
+# fractions. Donc scope = la seule page des angles ; id = l'identifiant d'avant (/atelier-angles/), pour que l'appli
+# déjà installée reste la même (progrès gardés). Vérifié par source/fractions/tests/installer.js.
 man = {"name": "Atelier des angles", "short_name": "Angles 5e", "description": "Les angles en 5e : figures à manipuler, pas à pas, préparer le contrôle.",
-       "lang": "fr", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
+       "lang": "fr", "id": "/atelier-angles/", "start_url": "./index.html", "scope": "./index.html", "display": "standalone", "orientation": "any",
        "background_color": "#EEF2FA", "theme_color": "#2445B5",
        "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
                  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},

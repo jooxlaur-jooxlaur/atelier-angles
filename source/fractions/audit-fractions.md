@@ -155,6 +155,13 @@ Ordre : d'abord les 🔴 (règle n° 1), puis les écrans, puis le « comme le p
   - Aussi ralenti, par cohérence : « ranger en colonnes » du carré (1,1 s → 1,8 s) et le glissement de « Suivant » dans Des tablettes au tableau (1,3 s → 1,8 s).
   - Test : `tests/anim.js` (rien ne bouge seul pendant 3 s, ② lent puis arrivée, ① retour, 2e aller, demi-tour sans saut, boutons à moins de 40 px du dessin à 414 et 320 px). Il échoue sur l'ancienne version et si on remet le saut au demi-tour.
   - Angles : aucune animation qui part toute seule (vérifié), rien à proposer.
+- **Installer les 2 applis** (publié ; demande de l'utilisateur, 7 décembre 2026) :
+  - Constat : sur la tablette, « l'application est déjà installée » sur la page des fractions, et aucune appli « Fractions » nulle part. Cause, confirmée par Chrome (site servi comme sur GitHub Pages) : le territoire (`scope`) de l'appli Angles était `/atelier-angles/`, qui englobe `/atelier-angles/fractions/`.
+  - Fait (accord de l'utilisateur pour toucher aux angles) : territoire des angles = `./index.html`, identifiant gardé (`/atelier-angles/`) → l'appli Angles déjà installée reste la même, progrès gardés. Page des angles inchangée.
+  - Identifiant des fractions : Chrome lit `"./"` comme `/` (la racine du site). Bizarre mais unique ; **gardé**, car les liens sont déjà partagés (le changer = une 2e icône chez qui l'a installée).
+  - Hors ligne : déjà bon pour les deux (chacune son service worker) ; revérifié réseau coupé, depuis les liens partagés.
+  - Pour les tablettes où Angles est déjà installée : la correction arrive quand on ouvre Angles avec internet (Chrome relit le manifeste, souvent sous 24 h) ; ensuite la page des fractions propose « Installer ».
+  - Test : `tests/installer.js` ; il échoue avec l'ancien manifeste des angles.
 - **Vérification après l'avant → après** (publiée), dans la peau de l'élève et de l'adulte :
   - Élève : les leçons pas à pas de Multiplier, Fractions et entiers, Une quantité rejouées à 414 px : à chaque étape, le bouton allumé (① / ②) correspond au dessin ; la leçon peut toujours régler le dessin elle-même en passant d'une étape à l'autre.
   - Adulte : calcul tapé (« 4 × 2/3 », « 11/4 », « 2/3 de 12 ») et exemple gardé rouvert depuis ② → on revient au départ, rien ne bouge seul.

@@ -54,6 +54,9 @@ self.addEventListener("fetch", e => {
 });
 ''' % (ver, json.dumps(files))
 open('pwa/sw.js', 'w').write(sw)
+# id « ./ » : Chrome le lit comme la racine du site (« / »), pas comme fractions/. Bizarre mais unique : on le GARDE,
+# car les liens sont déjà partagés ; changer l'id ferait de l'appli déjà installée chez quelqu'un une « autre » appli
+# (2 icônes). Le vrai problème d'installation venait du scope des angles (voir source/build_pwa.py).
 man = {"name": "Atelier des fractions", "short_name": "Fractions 5e",
        "description": "Les fractions et les nombres décimaux en 5e : dessins à manipuler, pas à pas, préparer le contrôle.",
        "lang": "fr", "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
