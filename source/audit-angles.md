@@ -284,6 +284,15 @@ Légende :
   - Trouvé en testant et corrigé : un trait du stylo posé sur une part de tablette empêchait le doigt de toucher cette part (le trait prenait le toucher). Les traits du stylo ne prennent plus aucun toucher.
   - Vérifié : test qui fabrique des gestes stylet / doigt / souris (Playwright n'a pas de vrai stylet) ; il attrape les 3 bugs remis exprès (doigt bloqué, main posée qui compte, stylet qui n'ouvre pas ✏️). Captures 320 et 414 px de la barre en mode stylet. Limite : pas essayé sur une vraie tablette avec stylet ; à essayer en classe.
 
+- **T2 fait : 📐 rapporteur aimanté** (7 décembre 2026, `vision-trousse.md` 4.1). Test : `node tests/rapporteur.js`.
+  - Dans la barre ✏️, sur toutes les figures (Tableau compris) : « 📐 Rapporteur ». On le fait glisser près du sommet : il s'accroche (centre sur le sommet, 0 sur le côté le plus proche), le côté du 0 s'allume, la mesure s'écrit au bord (Nature : 50°). Le rond ↻ le tourne ; « Retourner » ; « Enlever ».
+  - Une seule rangée allumée (celle qui part du 0 posé sur le côté), l'autre en gris : on ne peut plus lire la mauvaise rangée par erreur.
+  - On bouge la figure (✓ Fini, puis le point B) : le rapporteur reste et lit la nouvelle mesure.
+  - Tracer un angle : toucher la rangée à 120°, « Tracer » → le côté est dessiné depuis le sommet.
+  - **Réglages pour chaque style d'élève** (« Réglages du rapporteur », gardés sur la tablette) : « 2 rangées » (le vrai rapporteur, quand l'élève est prêt) ; « De 10 en 10 » (rapporteur simple, pour comprendre l'idée) ; « Lis toi-même » (« ? » au bord, l'élève tape ce qu'il lit ; « C'est l'autre rangée… », « Presque. Compte les petits traits… », au 3e essai « Ce n'est pas grave : c'est 50°… » ; les mesures de la figure se cachent pendant ce temps, puis reviennent) ; « Aimant fort » (par défaut : pour l'élève qui pose mal, il se cale et se tourne tout seul ; aimant faible : l'élève le place et le retourne lui-même).
+  - Trouvé en testant et corrigé : un côté horizontal (0°) n'était pas reconnu (0 compté comme « rien ») ; un nom d'aide (`n360`) existait déjà dans l'appli et bloquait tout le chargement (les aides de la Trousse ont maintenant un nom à elles) ; en « Lis toi-même », la figure écrivait la réponse à côté ; à 320 px, chiffres trop petits et barre trop chargée (couleurs et « Tout effacer » retirés en mode rapporteur).
+  - Vérifié : test à 414 et 320 px (aimant, aimant faible + Retourner, Lis toi-même et ses messages, Tracer à 120° mesuré, figure bougée, réglages gardés, rien ne déborde, posé sur les 14 points de toutes les figures) ; il attrape les bugs remis exprès. Captures 320, 414, 1024 px regardées. Les fractions n'ont pas de rapporteur.
+
 ## 5. Tes réponses (décisions)
 - **Appareil** : tous (PC, tablette, téléphone), selon ce qu'on a sous la main → mise en page qui s'adapte. Écran étroit (téléphone, tablette en portrait) : la figure reste visible pendant le pas à pas.
 - **Règles dans l'exercice sur la figure** : toutes, mais une règle nouvelle s'explique en une étape quand elle arrive (« mini-leçon »), avec « tu la verras en détail dans l'atelier X ». Réorganiser les étapes des pas à pas si nécessaire.

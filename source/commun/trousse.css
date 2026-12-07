@@ -17,4 +17,22 @@ g.ink .ix{stroke-dasharray:8 7;stroke-width:2.6}
 .stage.ink-out svg{margin-bottom:52px}
 @media print{.ink-tog,.ink-bar{display:none!important}}
 .ink-bar .lnk{border:0;background:none;padding:2px 0;margin-left:4px;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer;min-height:32px}
+.tr-prot{pointer-events:none;font-family:inherit}
+.tr-prot .tr-body{fill:rgba(214,228,255,.5);stroke:var(--accent);stroke-width:1.4}
+.tr-prot .tr-tk{stroke:var(--ink);stroke-width:.7;opacity:.8}
+.tr-prot .tr-n{font-size:10px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.tr-prot .tr-off{opacity:.25;font-weight:400}
+.tr-prot .tr-c,.tr-prot .tr-knob{fill:var(--accent)}
+.tr-prot .tr-kt{fill:#fff;font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.tr-prot .tr-arm{stroke:var(--accent);stroke-width:2;stroke-dasharray:6 5}
+.tr-prot .tr-hit{stroke:var(--accent);stroke-width:3.2;stroke-linecap:round}
+.tr-prot .tr-base{stroke-width:4;opacity:.75}
+.tr-prot .tr-q{stroke:#E8780C}
+.tr-prot .tr-v{font-size:14px;font-weight:800;fill:var(--accent);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sheet);stroke-width:3px}
+.tr-prot .tr-qv{fill:#E8780C}
+.ink-bar .tr-ask{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ink-bar .tr-in{width:4.2em;font:inherit;font-size:1rem;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink)}
+.ink-bar .tr-msg{flex:1 1 100%;margin:0;font-size:.9rem;font-weight:600}
+.ink-bar .tr-set{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ink-bar .tr-opts{display:flex;flex-wrap:wrap;gap:6px}
 /* ==== FIN TROUSSE ==== */

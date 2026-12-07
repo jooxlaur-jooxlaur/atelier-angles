@@ -95,6 +95,24 @@ g.ink .ix{stroke-dasharray:8 7;stroke-width:2.6}
 .stage.ink-out svg{margin-bottom:52px}
 @media print{.ink-tog,.ink-bar{display:none!important}}
 .ink-bar .lnk{border:0;background:none;padding:2px 0;margin-left:4px;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer;min-height:32px}
+.tr-prot{pointer-events:none;font-family:inherit}
+.tr-prot .tr-body{fill:rgba(214,228,255,.5);stroke:var(--accent);stroke-width:1.4}
+.tr-prot .tr-tk{stroke:var(--ink);stroke-width:.7;opacity:.8}
+.tr-prot .tr-n{font-size:10px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.tr-prot .tr-off{opacity:.25;font-weight:400}
+.tr-prot .tr-c,.tr-prot .tr-knob{fill:var(--accent)}
+.tr-prot .tr-kt{fill:#fff;font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.tr-prot .tr-arm{stroke:var(--accent);stroke-width:2;stroke-dasharray:6 5}
+.tr-prot .tr-hit{stroke:var(--accent);stroke-width:3.2;stroke-linecap:round}
+.tr-prot .tr-base{stroke-width:4;opacity:.75}
+.tr-prot .tr-q{stroke:#E8780C}
+.tr-prot .tr-v{font-size:14px;font-weight:800;fill:var(--accent);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sheet);stroke-width:3px}
+.tr-prot .tr-qv{fill:#E8780C}
+.ink-bar .tr-ask{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ink-bar .tr-in{width:4.2em;font:inherit;font-size:1rem;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink)}
+.ink-bar .tr-msg{flex:1 1 100%;margin:0;font-size:.9rem;font-weight:600}
+.ink-bar .tr-set{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ink-bar .tr-opts{display:flex;flex-wrap:wrap;gap:6px}
 /* ==== FIN TROUSSE ==== */
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .under{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
@@ -996,12 +1014,14 @@ const figPtsApp=svg=>{const P=[];svg.querySelectorAll("rect").forEach(r=>{if(r.c
 /* ==== TROUSSE : code commun aux applis (source/commun/trousse.js) ====
    Ne pas modifier dans une appli : modifier source/commun/trousse.js, puis  node source/commun/sync.js --ecrire
    (recopie dans atelier-angles.html et fractions/atelier-fractions.html ; publier.sh refuse si une copie a divergé).
-   L'appli donne avant ce bloc : INKC (4 couleurs), INKT (outils : p stylo, l règle, x prolonger, e gomme),
+   L'appli donne avant ce bloc : INKC (4 couleurs), INKT (outils : p stylo, l règle, x prolonger, r rapporteur, e gomme),
+   trHideApp(on) (cacher / remontrer les mesures de la figure pour « Lis toi-même » ; vrai s'il a changé quelque chose ; facultatif),
    figPtsApp(svg) (points d'accroche en plus de ceux de la Trousse), et les aides R2, dist, clamp, toSvgPt.
    Stylo sur la figure : ✏️ sur chaque dessin (inkSetup(m)), traits en coordonnées de la figure (ils suivent le zoom).
    Le stylet écrit, le doigt déplace : dès qu'un stylet touche l'écran (pointerType "pen"), il écrit sans passer par ✏️ ;
    le doigt ne dessine plus, il bouge la figure ; une main posée pendant que le stylet écrit ne compte pas.
-   « Le doigt dessine aussi » (barre du stylo) remet le doigt en crayon. Rien n'est gardé d'une visite à l'autre. */
+   « Le doigt dessine aussi » (barre du stylo) remet le doigt en crayon. Rien n'est gardé d'une visite à l'autre.
+   📐 Rapporteur (outil "r", seulement si l'appli le met dans INKT) : voir plus bas, « Rapporteur ». */
 const INKN=["Rouge","Bleu","Vert","Noir"];
 const INK={};const inkOf=id=>INK[id]||(INK[id]={on:false,tool:"p",c:0,S:[],H:[]});
 const INKH={p:"Dessine avec le doigt.",l:"Glisse d'un point à un autre : un trait bien droit.",x:"Touche un trait de la figure : il se prolonge jusqu'aux bords, en pointillés.",e:"Frotte sur un trait du stylo pour l'effacer."};
@@ -1015,21 +1035,83 @@ document.addEventListener("pointerdown",e=>{if(e.pointerType==="pen")inkPenSeen(
 const inkPath=pts=>{if(pts.length<2)return"";let d=`M${R2(pts[0][0])} ${R2(pts[0][1])}`;for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;d+=`Q${R2(pts[i][0])} ${R2(pts[i][1])} ${R2(mx)} ${R2(my)}`;}const L=pts[pts.length-1];return d+`L${R2(L[0])} ${R2(L[1])}`;};
 const inkOne=k=>{const st=`stroke:${INKC[k.c]||INKC[0]}`;if(k.t==="p")return k.pts.length<2||dist({x:k.pts[0][0],y:k.pts[0][1]},{x:k.pts[k.pts.length-1][0],y:k.pts[k.pts.length-1][1]})<.5&&k.pts.length<3?`<circle cx="${R2(k.pts[0][0])}" cy="${R2(k.pts[0][1])}" r="2.6" style="fill:${INKC[k.c]||INKC[0]}"/>`:`<path d="${inkPath(k.pts)}" style="${st}"/>`;
   const [a,b]=k.pts;return `<line class="${k.t==="x"?"ix":""}" x1="${R2(a[0])}" y1="${R2(a[1])}" x2="${R2(b[0])}" y2="${R2(b[1])}" style="${st}"/>`;};
-function inkSVG(id){const I=INK[id];if(!I)return"";return `<g class="ink">${I.S.map(inkOne).join("")}</g>`+(I.on&&!inkPenMode()?`<rect class="ink-catch" x="-2000" y="-2000" width="4000" height="4000"/>`:"");}
+function inkSVG(id){const I=INK[id];if(!I)return"";return `<g class="ink">${I.S.map(inkOne).join("")}</g>`+(I.R?protSVG(I.R):"")+(I.on&&!inkPenMode()?`<rect class="ink-catch" x="-2000" y="-2000" width="4000" height="4000"/>`:"");}
 /* les traits de la figure (pas ceux du stylo) : pour prolonger et pour accrocher la règle */
-function figSegs(svg){const out=[];svg.querySelectorAll("line").forEach(l=>{if(l.closest("g.ink,.handle")||/\btick\b/.test(l.getAttribute("class")||""))return;const g=k=>Number(l.getAttribute(k));out.push([{x:g("x1"),y:g("y1")},{x:g("x2"),y:g("y2")}]);});
-  svg.querySelectorAll("polygon,polyline").forEach(pg=>{if(pg.closest("g.ink"))return;const P=(pg.getAttribute("points")||"").trim().split(/\s+/).map(t=>t.split(",").map(Number)).filter(a=>a.length===2&&a.every(Number.isFinite)).map(([x,y])=>({x,y}));
+function figSegs(svg){const out=[];svg.querySelectorAll("line").forEach(l=>{if(l.closest("g.ink,.handle,g.tr-prot")||/\btick\b/.test(l.getAttribute("class")||""))return;const g=k=>Number(l.getAttribute(k));out.push([{x:g("x1"),y:g("y1")},{x:g("x2"),y:g("y2")}]);});
+  svg.querySelectorAll("polygon,polyline").forEach(pg=>{if(pg.closest("g.ink,g.tr-prot"))return;const P=(pg.getAttribute("points")||"").trim().split(/\s+/).map(t=>t.split(",").map(Number)).filter(a=>a.length===2&&a.every(Number.isFinite)).map(([x,y])=>({x,y}));
     for(let i=0;i<P.length-(pg.tagName==="polyline"?1:0);i++)out.push([P[i],P[(i+1)%P.length]]);});return out.filter(([a,b])=>dist(a,b)>2);}
-function figPts(svg){const P=[];svg.querySelectorAll("circle.dot,circle[class*='dot']").forEach(c=>{if(!c.closest("g.ink"))P.push({x:Number(c.getAttribute("cx")),y:Number(c.getAttribute("cy"))});});figPtsApp(svg).forEach(p=>P.push(p));figSegs(svg).forEach(([a,b])=>P.push(a,b));return P;}
+function figPts(svg){const P=[];svg.querySelectorAll("circle.dot,circle[class*='dot']").forEach(c=>{if(!c.closest("g.ink,g.tr-prot"))P.push({x:Number(c.getAttribute("cx")),y:Number(c.getAttribute("cy"))});});figPtsApp(svg).forEach(p=>P.push(p));figSegs(svg).forEach(([a,b])=>P.push(a,b));return P;}
 const segDist=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy,t=L?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/L,0,1):0;return dist(p,{x:a.x+t*dx,y:a.y+t*dy});};
 /* la droite (a,b) coupée aux bords du cadre */
 function clipLine(a,b,vb){const dx=b.x-a.x,dy=b.y-a.y;let t0=-1e9,t1=1e9;
   const cl=(p,q)=>{if(Math.abs(p)<1e-9)return q>=0;const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r;}else{if(r<t0)return false;if(r<t1)t1=r;}return true;};
   if(!(cl(-dx,a.x-vb.x)&&cl(dx,vb.x+vb.width-a.x)&&cl(-dy,a.y-vb.y)&&cl(dy,vb.y+vb.height-a.y)))return null;return [[a.x+t0*dx,a.y+t0*dy],[a.x+t1*dx,a.y+t1*dy]];}
+/* ---------- 📐 Rapporteur ----------
+   Un instrument posé sur la figure (pas un trait) : I.R = {x, y, r, a, s, arm, t, msg}, en coordonnées de la figure.
+   a = direction du 0 de la rangée allumée (degrés, sens de l'écran) ; s = +1 ou -1 : côté du demi-disque ;
+   arm = mesure choisie pour tracer (ou null) ; t, msg = essais et message de « Lis toi-même » ; on, rays, target : calculés au dessin.
+   Aimant : lâché, son centre va sur le point de la figure le plus proche, son 0 sur le côté le plus proche (le bon côté s'allume).
+   Une rangée allumée (celle qui part du 0 posé sur le côté), l'autre en gris. Réglages de l'adulte, gardés sur l'appareil
+   (clé trousse-rapporteur, aucune donnée d'élève) : « 2 rangées », « De 10 en 10 » (rapporteur simple), « Lis toi-même »,
+   « Aimant fort » (par défaut : il se cale sur le côté le plus proche et se tourne du côté où il y a un angle à lire ;
+   aimant faible : seulement à 20° près, l'élève le tourne et le retourne lui-même). */
+const TRR=Object.assign({rows:1,simple:false,self:false,mag:1},(()=>{try{return JSON.parse(localStorage.getItem("trousse-rapporteur")||"{}")||{};}catch(e){return {};}})());
+const trrSave=()=>{try{localStorage.setItem("trousse-rapporteur",JSON.stringify({rows:TRR.rows,simple:TRR.simple,self:TRR.self,mag:TRR.mag}));}catch(e){}};
+const TR_D2R=Math.PI/180,trPol=(c,r,d)=>({x:c.x+r*Math.cos(d*TR_D2R),y:c.y+r*Math.sin(d*TR_D2R)}),trN360=d=>((d%360)+360)%360,trAD=(x,y)=>Math.abs(trN360(x-y+180)-180);
+const prDir=(R,v)=>R.a-R.s*v;            /* direction (écran) de la graduation v de la rangée allumée */
+const prVal=(R,d)=>trN360(R.s*(R.a-d));     /* graduation de la rangée allumée dans la direction d (plus de 180 : de l'autre côté) */
+const prAt=(R,p)=>Math.atan2(p.y-R.y,p.x-R.x)/TR_D2R;
+/* les côtés qui partent du point c : une direction par demi-droite (un trait qui passe par c en donne deux) */
+function prRays(svg,c){const out=[],add=d=>{d=trN360(d);if(!out.some(x=>trAD(x,d)<1))out.push(d);},at=p=>Math.atan2(p.y-c.y,p.x-c.x)/TR_D2R;
+  for(const [a,b] of figSegs(svg)){const da=dist(a,c),db=dist(b,c);
+    if(da<2.5&&db>6)add(at(b));else if(db<2.5&&da>6)add(at(a));else if(da>6&&db>6&&segDist(c,a,b)<2.5){add(at(a));add(at(b));}}
+  return out;}
+/* aimant : le centre sur le point le plus proche (s'il a bougé), le 0 sur le côté le plus proche (aimant faible : à 20° près) ;
+   un côté près de l'autre bout de la ligne du 0 : on prend ce bout-là, le demi-disque reste du même côté.
+   Aimant fort : rien à lire de ce côté-ci, mais un angle de l'autre côté → il se retourne. */
+function prSnap(svg,R,moved){
+  if(moved){let best=null,bd=22;for(const p of figPts(svg)){const d=dist(p,R);if(d<bd){bd=d;best=p;}}if(best){R.x=best.x;R.y=best.y;}}
+  const rays=prRays(svg,R),strong=TRR.mag!==0;let bd=strong?181:20,na=null,ns=R.s;
+  for(const d of rays){const d0=trAD(d,R.a),d1=trAD(d,R.a+180);if(d0<bd){bd=d0;na=d;ns=R.s;}if(d1<bd){bd=d1;na=d;ns=-R.s;}}
+  if(na==null)return;R.a=trN360(na);R.s=ns;
+  if(strong){const o=rays.filter(d=>trAD(d,R.a)>=.6),inside=d=>{const v=prVal(R,d);return v>.5&&v<180.5;};if(o.length&&!o.some(inside))R.s=-R.s;}}
+function prNew(svg){const vb=svg.viewBox.baseVal,w=vb.width||400,h=vb.height||300,R={x:vb.x+w/2,y:vb.y+h*.72,r:Math.round(Math.min(w,h)*.36),a:0,s:1,arm:null,t:0,msg:""};prSnap(svg,R,true);return R;}
+const trPP=p=>`${R2(p.x)} ${R2(p.y)}`,trPL=(p,q,c)=>`<line class="${c}" x1="${R2(p.x)}" y1="${R2(p.y)}" x2="${R2(q.x)}" y2="${R2(q.y)}"/>`;
+function protSVG(R){const r=R.r,A=trPol(R,r,prDir(R,0)),Bp=trPol(R,r,prDir(R,180));
+  let s=`<g class="tr-prot" translate="no"><path class="tr-body" d="M${trPP(A)} A${r} ${r} 0 0 ${R.s>0?0:1} ${trPP(Bp)} Z"/>`;
+  for(let v=0;v<=180;v+=TRR.simple?10:1){const L=v%10===0?11:v%5===0?7:4,d=prDir(R,v);s+=trPL(trPol(R,r,d),trPol(R,r-L,d),"tr-tk");}
+  for(let v=0;v<=180;v+=10){const d=prDir(R,v),p=trPol(R,r-19,d),q=trPol(R,r-32,d);
+    s+=`<text class="tr-n" x="${R2(p.x)}" y="${R2(p.y)}">${v}</text><text class="tr-n${TRR.rows>1?"":" tr-off"}" x="${R2(q.x)}" y="${R2(q.y)}">${180-v}</text>`;}
+  const k=trPol(R,r+14,prDir(R,90));
+  s+=`<circle class="tr-c" cx="${R2(R.x)}" cy="${R2(R.y)}" r="2.4"/><circle class="tr-knob" cx="${R2(k.x)}" cy="${R2(k.y)}" r="10"/><text class="tr-kt" x="${R2(k.x)}" y="${R2(k.y)}">↻</text>`;
+  if(R.arm!=null){const d=prDir(R,R.arm),e=trPol(R,r*1.3,d),t=trPol(R,r*1.3+14,d);s+=trPL(R,e,"tr-arm")+`<text class="tr-v" x="${R2(t.x)}" y="${R2(t.y)}">${R.arm}°</text>`;}
+  return s+`<g class="tr-deco"></g></g>`;}
+/* après le dessin : le côté du 0 s'allume, chaque autre côté marque sa graduation (ou « ? » en « Lis toi-même ») */
+function prDeco(svg,I){const R=I.R,g=svg.querySelector("g.tr-prot .tr-deco");if(!R||!g)return;
+  const rays=prRays(svg,R),bi=rays.findIndex(d=>trAD(d,R.a)<.6),base=rays[bi];R.on=bi>=0;R.target=null;if(bi<0){g.innerHTML="";return;}
+  const vals=rays.filter(d=>d!==base).map(d=>({d,v:prVal(R,d)})).filter(o=>o.v>.5&&o.v<180.5).sort((x,y)=>x.v-y.v);
+  let h=trPL(R,trPol(R,R.r,R.a),"tr-hit tr-base");
+  vals.forEach((o,i)=>{const q=TRR.self&&i===0,v=Math.round(o.v),t=trPol(R,R.r+22,o.d);
+    h+=trPL(trPol(R,R.r+1,o.d),trPol(R,R.r+12,o.d),"tr-hit"+(q?" tr-q":""));if(!TRR.self||q)h+=`<text class="tr-v${q?" tr-qv":""}" x="${R2(t.x)}" y="${R2(t.y)}">${q?"?":v+"°"}</text>`;});
+  if(vals.length)R.target=Math.round(vals[0].v);g.innerHTML=h;}
+function prHint(I){const R=I.R;if(!R)return "";if(!R.on)return "Glisse le rapporteur sur le sommet de l'angle : il s'accroche. Le rond ↻ le fait tourner.";
+  if(TRR.self&&R.target!=null)return "Lis la rangée allumée : elle part du 0 posé sur le côté. Où le trait orange la coupe-t-il ?";
+  return "La rangée allumée part du 0 posé sur le côté. Pour tracer : touche la rangée à la mesure voulue.";}
+function prCheck(R,x){const v=R.target;if(!Number.isFinite(x))return "Écris un nombre : la mesure lue, en degrés.";R.t=(R.t||0)+1;
+  if(Math.abs(x-v)<=1){R.t=0;return `✓ Oui : ${v}°.`;}
+  if(R.t>=3){R.t=0;return `Ce n'est pas grave : c'est ${v}°. Suis la rangée allumée, du 0 jusqu'au trait orange.`;}
+  if(v!==90&&Math.abs(x-(180-v))<=1)return "C'est l'autre rangée, celle du 0 de l'autre côté. Lis la rangée allumée : elle part du 0 posé sur le côté.";
+  if(Math.abs(x-v)<=6)return "Presque. Compte les petits traits après la dizaine : un petit trait = 1°.";
+  return "Pars du 0 posé sur le côté, et suis la rangée allumée jusqu'au trait orange.";}
+function prBar(I){const R=I.R;
+  let h=`<button class="btn" data-ink="flip"${R?"":" disabled"}>↕ Retourner</button><button class="btn" data-ink="draw"${R&&R.arm!=null?"":" disabled"}>Tracer${R&&R.arm!=null?` ${R.arm}°`:""}</button><button class="btn" data-ink="rx"${R?"":" disabled"}>Enlever</button>`;
+  if(TRR.self&&R&&R.on&&R.target!=null)h+=`<span class="tr-ask">Combien ? <input class="tr-in" inputmode="decimal" autocomplete="off" aria-label="Mesure lue, en degrés"> ° <button class="btn" data-ink="chk">Valider</button></span>`;
+  if(R&&R.msg)h+=`<p class="tr-msg">${R.msg}</p>`;
+  return h+`<div class="tr-set"><button type="button" class="lnk" data-ink="set" aria-expanded="${!!INKP.set}">Réglages du rapporteur</button>${INKP.set?`<span class="tr-opts"><button class="btn" data-ink="rows" aria-pressed="${TRR.rows>1}">2 rangées</button><button class="btn" data-ink="simple" aria-pressed="${TRR.simple}">De 10 en 10</button><button class="btn" data-ink="self" aria-pressed="${TRR.self}">Lis toi-même</button><button class="btn" data-ink="mag" aria-pressed="${TRR.mag!==0}">Aimant fort</button></span>`:""}</div>`;}
 function inkBarHTML(I,m){return `${Object.entries(INKT).map(([k,t])=>`<button class="btn" data-ink="t" data-v="${k}" aria-pressed="${I.tool===k}">${t}</button>`).join("")}
-  <span class="sws">${INKC.map((c,i)=>`<button class="sw" data-ink="c" data-v="${i}" style="background:${c}" aria-label="${INKN[i]}" aria-pressed="${I.c===i}"></button>`).join("")}</span>
-  <button class="btn" data-ink="undo"${I.H.length?"":" disabled"}>↶ Annuler</button><button class="btn" data-ink="clear"${I.S.length?"":" disabled"}>Tout effacer</button>${m&&m.clean?`<button class="btn" data-ink="clean"${I.S.length?"":" disabled"}>Mettre au propre</button>`:""}<button class="btn primary" data-ink="off">✓ Fini</button>
-  <p class="hint">${INKP.pen?`${I.tool==="p"?"Écris avec le stylet.":INKH[I.tool]} ${INKP.both?"Le doigt dessine aussi.":"Le doigt bouge la figure."} <button type="button" class="lnk" data-ink="both">${INKP.both?"Le doigt bouge la figure":"Le doigt dessine aussi"}</button>`:INKH[I.tool]}</p>`;}
+  ${I.tool==="r"?"":`<span class="sws">${INKC.map((c,i)=>`<button class="sw" data-ink="c" data-v="${i}" style="background:${c}" aria-label="${INKN[i]}" aria-pressed="${I.c===i}"></button>`).join("")}</span>`}
+  <button class="btn" data-ink="undo"${I.H.length?"":" disabled"}>↶ Annuler</button>${I.tool==="r"?"":`<button class="btn" data-ink="clear"${I.S.length?"":" disabled"}>Tout effacer</button>`}${m&&m.clean?`<button class="btn" data-ink="clean"${I.S.length?"":" disabled"}>Mettre au propre</button>`:""}<button class="btn primary" data-ink="off">✓ Fini</button>
+  ${I.tool==="r"?prBar(I):""}<p class="hint">${I.tool==="r"?prHint(I):INKP.pen?`${I.tool==="p"?"Écris avec le stylet.":INKH[I.tool]} ${INKP.both?"Le doigt dessine aussi.":"Le doigt bouge la figure."} <button type="button" class="lnk" data-ink="both">${INKP.both?"Le doigt bouge la figure":"Le doigt dessine aussi"}</button>`:INKH[I.tool]}</p>`;}
 function inkSetup(m){const svg=m.svg,stage=svg&&svg.closest(".stage");if(!stage||stage.querySelector(".ink-tog"))return;const I=inkOf(m.id);
   const tog=document.createElement("button");tog.className="ink-tog";tog.type="button";tog.setAttribute("aria-label","Dessiner sur la figure");tog.title="Dessiner sur la figure";
   const bar=document.createElement("div");bar.className="ink-bar";bar.hidden=true;stage.appendChild(tog);stage.appendChild(bar);
@@ -1038,7 +1120,7 @@ function inkSetup(m){const svg=m.svg,stage=svg&&svg.closest(".stage");if(!stage|
   const redraw=()=>{m.render();sync();if(m.inkKeep)m.inkKeep(I.S);};
   m.inkSync=sync;m.inkRedraw=redraw;INKS.push(()=>{if(I.on)redraw();else sync();});
   /* ✏️ ne cache rien : après chaque dessin, il va dans le premier coin libre (haut droite, bas droite, haut gauche, bas gauche) */
-  m.inkPlace=()=>{if(I.on)return;stage.classList.remove("ink-out");const sr=svg.getBoundingClientRect(),pr=stage.getBoundingClientRect();if(!sr.width||!sr.height)return;const S=44,G=8;
+  m.inkPlace=()=>{if(I.R)prDeco(svg,I);if(I.on)return;stage.classList.remove("ink-out");const sr=svg.getBoundingClientRect(),pr=stage.getBoundingClientRect();if(!sr.width||!sr.height)return;const S=44,G=8;
     /* obstacles : tout ce qui est dessiné (sauf les grands fonds), un trait compte par son vrai tracé (pas son cadre) */
     const big=sr.width*sr.height*.45,L=[],obs=[...stage.children].filter(e=>e!==svg&&e!==tog&&!e.classList.contains("ink-bar")).map(e=>e.getBoundingClientRect());
     svg.querySelectorAll("text,circle,ellipse,rect,path,polygon,polyline,line").forEach(e=>{if(e.closest("g.ink,defs,clipPath,mask,pattern,marker")||e.classList.contains("ink-catch"))return;const r=e.getBoundingClientRect();if(!r.width&&!r.height)return;
@@ -1057,33 +1139,53 @@ function inkSetup(m){const svg=m.svg,stage=svg&&svg.closest(".stage");if(!stage|
   if(window.ResizeObserver)new ResizeObserver(()=>m.inkPlace()).observe(svg);
   tog.addEventListener("click",()=>{I.on=!I.on;INKP.auto=I.on;redraw();});
   bar.addEventListener("click",e=>{const b=e.target.closest("[data-ink]");if(!b||b.disabled)return;const k=b.dataset.ink;
-    if(k==="t")I.tool=b.dataset.v;else if(k==="c"){I.c=Number(b.dataset.v);if(I.tool==="e")I.tool="p";}
+    if(k==="t"){I.tool=b.dataset.v;if(I.tool==="r"&&!I.R){I.R=prNew(svg);if(TRR.self&&typeof trHideApp==="function")INKP.hid=trHideApp(true)||INKP.hid;}}
+    else if(k==="flip"&&I.R){I.R.s=-I.R.s;I.R.arm=null;I.R.msg="";}
+    else if(k==="draw"&&I.R&&I.R.arm!=null){const R=I.R;save();I.S.push({t:"l",c:I.c,pts:[[R2(R.x),R2(R.y)],[R2(trPol(R,R.r*1.3,prDir(R,R.arm)).x),R2(trPol(R,R.r*1.3,prDir(R,R.arm)).y)]]});R.arm=null;}
+    else if(k==="rx"){I.R=null;I.tool="p";}
+    else if(k==="set"){INKP.set=!INKP.set;sync();return;}
+    else if(k==="rows"||k==="simple"||k==="self"||k==="mag"){if(k==="rows")TRR.rows=TRR.rows>1?1:2;else if(k==="mag")TRR.mag=TRR.mag!==0?0:1;else TRR[k]=!TRR[k];
+      /* « Lis toi-même » : la figure ne doit pas écrire la réponse à côté */
+      if(k==="self"&&typeof trHideApp==="function"){if(TRR.self)INKP.hid=trHideApp(true)||INKP.hid;else if(INKP.hid){trHideApp(false);INKP.hid=false;}}trrSave();if(I.R){I.R.msg="";I.R.t=0;}INKS.forEach(f=>f());return;}
+    else if(k==="chk"&&I.R){const inp=bar.querySelector(".tr-in");I.R.msg=prCheck(I.R,parseFloat(String(inp&&inp.value||"").replace(",",".").replace(/[^\d.\-]/g,"")));}else if(k==="c"){I.c=Number(b.dataset.v);if(I.tool==="e")I.tool="p";}
     else if(k==="undo"&&I.H.length)I.S=JSON.parse(I.H.pop());else if(k==="clear"){save();I.S=[];}else if(k==="off"){I.on=false;INKP.auto=false;}
     else if(k==="both"){INKP.both=!INKP.both;INKS.forEach(f=>f());return;}
     /* Tableau : « Mettre au propre » est aussi dans la barre du stylo (sur téléphone, la figure collée en haut cache les outils) */
     else if(k==="clean"&&m.act){m.act("clean");return;}
     redraw();});
+  bar.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("tr-in")){e.preventDefault();const v=bar.querySelector('[data-ink="chk"]');if(v)v.click();}});
   let cur=null,el=null;
   const P=e=>toSvgPt(svg,e),A=p=>[R2(p.x),R2(p.y)];
   const snap=p=>{let best=null,bd=11;for(const q of figPts(svg)){const d=dist(p,q);if(d<bd){bd=d;best=q;}}return best||p;};
   const erase=p=>{const keep=I.S.filter(k=>{const pts=k.pts.map(([x,y])=>({x,y}));if(pts.length===1)return dist(p,pts[0])>12;for(let i=0;i<pts.length-1;i++)if(segDist(p,pts[i],pts[i+1])<12)return false;return true;});if(keep.length!==I.S.length){if(!cur.saved){save();cur.saved=true;}I.S=keep;m.render();}};
   /* le doigt passe à la figure : un stylet a été vu, et il n'est pas posé (sinon c'est la main qui s'appuie) */
-  const pass=e=>inkPenMode()&&e.pointerType==="touch"&&!INKP.down;
+  const pass=e=>I.tool!=="r"&&inkPenMode()&&e.pointerType==="touch"&&!INKP.down;
   const stop=e=>{e.preventDefault();e.stopImmediatePropagation();};
   svg.addEventListener("pointerdown",e=>{
     if(e.pointerType==="pen"){inkPenSeen();INKP.down++;if(!I.on&&INKP.auto){I.on=true;redraw();}}
     if(!I.on||pass(e))return;stop(e);if(cur)return;try{svg.setPointerCapture(e.pointerId);}catch(_){}
-    const p=P(e);cur={t:I.tool,c:I.c,pid:e.pointerId,pts:[A(I.tool==="l"?snap(p):p)]};
+    const p=P(e);
+    /* rapporteur : le rond le tourne ; dedans, glisser le déplace (toucher la rangée = choisir une mesure à tracer) ; dehors, il vient là */
+    if(I.tool==="r"){if(!I.R)I.R=prNew(svg);const R=I.R,k=trPol(R,R.r+14,prDir(R,90)),inside=dist(p,R)<=R.r+6&&prVal(R,prAt(R,p))<=180;
+      cur={t:"r",pid:e.pointerId,p0:p,mode:dist(p,k)<18?"rot":"move",off:{x:R.x-p.x,y:R.y-p.y},inside,moved:false};
+      if(cur.mode==="move"&&!inside){R.x=p.x;R.y=p.y;cur.off={x:0,y:0};cur.moved=true;R.arm=null;m.render();}
+      return;}
+    cur={t:I.tool,c:I.c,pid:e.pointerId,pts:[A(I.tool==="l"?snap(p):p)]};
     if(I.tool==="e"){erase(p);return;}
     const g=svg.querySelector("g.ink");if(g&&I.tool==="p"){g.insertAdjacentHTML("beforeend",`<path d="M${cur.pts[0][0]} ${cur.pts[0][1]}" style="stroke:${INKC[I.c]}"/>`);el=g.lastElementChild;}
     if(g&&I.tool==="l"){g.insertAdjacentHTML("beforeend",inkOne({t:"l",c:I.c,pts:[cur.pts[0],cur.pts[0]]}));el=g.lastElementChild;}},true);
   svg.addEventListener("pointermove",e=>{if(!I.on||pass(e))return;stop(e);if(!cur||e.pointerId!==cur.pid)return;const p=P(e);
     if(cur.t==="e"){erase(p);return;}
+    if(cur.t==="r"){const R=I.R;if(!R)return;if(!cur.moved&&dist(p,cur.p0)<5)return;cur.moved=true;R.arm=null;R.msg="";
+      if(cur.mode==="rot")R.a=trN360(prAt(R,p)+90*R.s);else{R.x=p.x+cur.off.x;R.y=p.y+cur.off.y;}m.render();return;}
     if(cur.t==="p"){const L=cur.pts[cur.pts.length-1];if(Math.hypot(p.x-L[0],p.y-L[1])>1.2){cur.pts.push(A(p));if(el)el.setAttribute("d",inkPath(cur.pts));}}
     else if(cur.t==="l"&&el){const q=snap(p);el.setAttribute("x2",R2(q.x));el.setAttribute("y2",R2(q.y));}},true);
   const penUp=e=>{if(e.pointerType==="pen"){INKP.down=Math.max(0,INKP.down-1);INKP.upAt=Date.now();}};
   const up=e=>{penUp(e);if(!I.on||pass(e))return;stop(e);if(!cur||e.pointerId!==cur.pid)return;const p=P(e),c=cur;cur=null;el=null;
     if(c.t==="e"){sync();if(m.inkKeep)m.inkKeep(I.S);return;}
+    if(c.t==="r"){const R=I.R;if(!R)return;
+      if(!c.moved&&c.inside&&c.mode==="move"){const v=prVal(R,prAt(R,p));if(v<=180.5)R.arm=Math.min(180,TRR.simple?Math.round(v/10)*10:Math.round(v));}
+      else if(c.moved)prSnap(svg,R,c.mode==="move");R.msg="";R.t=0;redraw();return;}
     if(c.t==="p"){save();I.S.push(c);redraw();return;}
     if(c.t==="l"){const q=snap(p),a={x:c.pts[0][0],y:c.pts[0][1]};if(dist(a,q)>4){save();I.S.push({t:"l",c:c.c,pts:[c.pts[0],A(q)]});}redraw();return;}
     if(c.t==="x"){let best=null,bd=16;for(const [a,b] of figSegs(svg)){const d=segDist(p,a,b);if(d<bd){bd=d;best=[a,b];}}
