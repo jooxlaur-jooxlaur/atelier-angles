@@ -3,7 +3,7 @@
 .ink-tog[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .ink-tog .dotb{width:8px;height:8px;border-radius:50%;background:#E0322B}
 .ink-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-top:1.5px solid var(--line);background:var(--sheet)}
-.ink-bar .btn{min-height:40px;padding:6px 10px;font-size:.88rem}
+.ink-bar .btn{min-height:40px;padding:6px 10px;font-size:.88rem;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .ink-bar .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
 .ink-bar .sws{display:flex;gap:6px;align-items:center}
 .ink-bar .sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--sheet);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
@@ -31,6 +31,7 @@ g.ink .ix{stroke-dasharray:8 7;stroke-width:2.6}
 .tr-prot .tr-v{font-size:14px;font-weight:800;fill:var(--accent);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sheet);stroke-width:3px}
 .tr-prot .tr-qv{fill:#E8780C}
 .ink-bar .tr-ask{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ink-bar .tr-nw{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .ink-bar .tr-in{width:4.2em;font:inherit;font-size:1rem;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink)}
 .ink-bar .tr-msg{flex:1 1 100%;margin:0;font-size:.9rem;font-weight:600}
 .ink-bar .tr-set{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -44,4 +45,31 @@ g.ink .ix{stroke-dasharray:8 7;stroke-width:2.6}
 .tr-ph-k{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #FFD23F;background:rgba(255,210,63,.25);touch-action:none;cursor:grab;padding:0}
 .tr-ph-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding-bottom:max(4px,env(safe-area-inset-bottom))}
 html.tr-ph-on,html.tr-ph-on body{overflow:hidden}
+.ink-bar .tr-ico{width:1.25em;height:.75em;vertical-align:-.05em;fill:rgba(214,228,255,.9);stroke:currentColor;stroke-width:1.6}
+g.ink .im{stroke-width:1.6}
+.tr-len{font-size:13px;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:3.5px;stroke-linejoin:round}
+g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
+.tr-live,.tr-rule,.tr-sq{pointer-events:none;font-family:inherit}
+.tr-rule .tr-body,.tr-sq .tr-body{fill:rgba(255,236,170,.55);stroke:#B8860B;stroke-width:1.3;fill-rule:evenodd}
+.tr-rule.tr-par .tr-body{fill:rgba(214,228,255,.55);stroke:var(--accent)}
+.tr-rule .tr-tk,.tr-sq .tr-tk{stroke:var(--ink);stroke-width:.7;opacity:.85}
+.tr-rule .tr-n,.tr-sq .tr-n{font-size:9px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.tr-sq .tr-ra{fill:none;stroke:var(--ink);stroke-width:1.2}
+.tr-sq .tr-hit{stroke:var(--accent);stroke-width:3.2;stroke-linecap:round}
+.tr-sq .tr-base{stroke-width:4;opacity:.75}
+.tr-sq .tr-knob{fill:var(--accent)}
+.tr-sq .tr-kt{fill:#fff;font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.ink-bar .tr-help{min-width:40px;font-weight:800;border-radius:50%;padding:6px 0}
+.ink-bar .tr-help.new{animation:trPulse 1.2s ease-in-out 2}
+@keyframes trPulse{50%{box-shadow:0 0 0 6px var(--accent-soft);border-color:var(--accent)}}
+.tr-tuto{position:fixed;inset:0;z-index:90}
+.tr-tuto-hole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(12,20,38,.55);transition:all .25s ease;pointer-events:none}
+.tr-tuto-tip{position:fixed;background:var(--sheet);color:var(--ink);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.tr-tuto-txt{margin:0 0 10px;font-size:1rem;line-height:1.4}
+.tr-tuto-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tr-tuto-n{font-size:.85rem;color:var(--ink-2)}
+.tr-tuto-b{display:flex;gap:6px}
+.tr-tuto .btn{min-height:40px}
+@media (prefers-reduced-motion:reduce){.ink-bar .tr-help.new{animation:none}.tr-tuto-hole{transition:none}}
+@media print{.tr-tuto,.tr-live,.tr-sq,.tr-rule{display:none!important}}
 /* ==== FIN TROUSSE ==== */

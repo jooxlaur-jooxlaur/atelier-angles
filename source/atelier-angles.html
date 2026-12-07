@@ -455,7 +455,7 @@ text[data-pk]{cursor:pointer}
 .ink-tog[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .ink-tog .dotb{width:8px;height:8px;border-radius:50%;background:#E0322B}
 .ink-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-top:1.5px solid var(--line);background:var(--sheet)}
-.ink-bar .btn{min-height:40px;padding:6px 10px;font-size:.88rem}
+.ink-bar .btn{min-height:40px;padding:6px 10px;font-size:.88rem;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .ink-bar .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
 .ink-bar .sws{display:flex;gap:6px;align-items:center}
 .ink-bar .sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--sheet);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
@@ -483,6 +483,7 @@ g.ink .ix{stroke-dasharray:8 7;stroke-width:2.6}
 .tr-prot .tr-v{font-size:14px;font-weight:800;fill:var(--accent);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sheet);stroke-width:3px}
 .tr-prot .tr-qv{fill:#E8780C}
 .ink-bar .tr-ask{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ink-bar .tr-nw{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .ink-bar .tr-in{width:4.2em;font:inherit;font-size:1rem;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink)}
 .ink-bar .tr-msg{flex:1 1 100%;margin:0;font-size:.9rem;font-weight:600}
 .ink-bar .tr-set{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -496,6 +497,33 @@ g.ink .ix{stroke-dasharray:8 7;stroke-width:2.6}
 .tr-ph-k{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #FFD23F;background:rgba(255,210,63,.25);touch-action:none;cursor:grab;padding:0}
 .tr-ph-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding-bottom:max(4px,env(safe-area-inset-bottom))}
 html.tr-ph-on,html.tr-ph-on body{overflow:hidden}
+.ink-bar .tr-ico{width:1.25em;height:.75em;vertical-align:-.05em;fill:rgba(214,228,255,.9);stroke:currentColor;stroke-width:1.6}
+g.ink .im{stroke-width:1.6}
+.tr-len{font-size:13px;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:3.5px;stroke-linejoin:round}
+g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
+.tr-live,.tr-rule,.tr-sq{pointer-events:none;font-family:inherit}
+.tr-rule .tr-body,.tr-sq .tr-body{fill:rgba(255,236,170,.55);stroke:#B8860B;stroke-width:1.3;fill-rule:evenodd}
+.tr-rule.tr-par .tr-body{fill:rgba(214,228,255,.55);stroke:var(--accent)}
+.tr-rule .tr-tk,.tr-sq .tr-tk{stroke:var(--ink);stroke-width:.7;opacity:.85}
+.tr-rule .tr-n,.tr-sq .tr-n{font-size:9px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.tr-sq .tr-ra{fill:none;stroke:var(--ink);stroke-width:1.2}
+.tr-sq .tr-hit{stroke:var(--accent);stroke-width:3.2;stroke-linecap:round}
+.tr-sq .tr-base{stroke-width:4;opacity:.75}
+.tr-sq .tr-knob{fill:var(--accent)}
+.tr-sq .tr-kt{fill:#fff;font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.ink-bar .tr-help{min-width:40px;font-weight:800;border-radius:50%;padding:6px 0}
+.ink-bar .tr-help.new{animation:trPulse 1.2s ease-in-out 2}
+@keyframes trPulse{50%{box-shadow:0 0 0 6px var(--accent-soft);border-color:var(--accent)}}
+.tr-tuto{position:fixed;inset:0;z-index:90}
+.tr-tuto-hole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(12,20,38,.55);transition:all .25s ease;pointer-events:none}
+.tr-tuto-tip{position:fixed;background:var(--sheet);color:var(--ink);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.tr-tuto-txt{margin:0 0 10px;font-size:1rem;line-height:1.4}
+.tr-tuto-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tr-tuto-n{font-size:.85rem;color:var(--ink-2)}
+.tr-tuto-b{display:flex;gap:6px}
+.tr-tuto .btn{min-height:40px}
+@media (prefers-reduced-motion:reduce){.ink-bar .tr-help.new{animation:none}.tr-tuto-hole{transition:none}}
+@media print{.tr-tuto,.tr-live,.tr-sq,.tr-rule{display:none!important}}
 /* ==== FIN TROUSSE ==== */
 /* Tableau */
 .tb-hint{margin:0;padding:6px 10px;font-size:.84rem;color:var(--ink-2);border-top:1.5px solid var(--line);background:var(--sheet)}
@@ -1432,7 +1460,8 @@ function bind(m){
    Les traits sont en coordonnées de la figure (ils suivent le zoom) ; gardés en mémoire pour la séance (pas sauvegardés),
    sauf dans le Tableau où ils voyagent avec la figure (m.inkKeep). */
 const INKC=["#E0322B","var(--b)","var(--ok)","var(--ink)"];
-const INKT={p:"✏️ Stylo",l:"📏 Règle",x:"⟷ Prolonger",r:"📐 Rapporteur",e:"Gomme"};
+const INKT={p:"✏️ Stylo",l:"📏 Règle",x:"⟷ Prolonger",r:`<svg class="tr-ico" viewBox="0 0 24 14" aria-hidden="true"><path d="M2 13 A10 10 0 0 1 22 13 Z"/></svg> Rapporteur`,q:"📐 Équerre",e:"Gomme"};
+const INKG=true;
 const figPtsApp=()=>[];
 /* « Lis toi-même » du rapporteur : on cache les mesures de la figure (sinon la réponse est écrite juste à côté), et on les remontre après */
 /* « Lis toi-même » du rapporteur : cache les mesures le temps de lire, sans toucher au réglage gardé (trGuessTmp) */
@@ -1441,7 +1470,8 @@ const trHideApp=on=>{const g=document.getElementById("guess");if(!g||g.checked==
 /* ==== TROUSSE : code commun aux applis (source/commun/trousse.js) ====
    Ne pas modifier dans une appli : modifier source/commun/trousse.js, puis  node source/commun/sync.js --ecrire
    (recopie dans atelier-angles.html et fractions/atelier-fractions.html ; publier.sh refuse si une copie a divergé).
-   L'appli donne avant ce bloc : INKC (4 couleurs), INKT (outils : p stylo, l règle, x prolonger, r rapporteur, e gomme),
+   L'appli donne avant ce bloc : INKC (4 couleurs), INKT (outils : p stylo, l règle, x prolonger, r rapporteur, q équerre, e gomme),
+   INKG (facultatif, vrai = règle graduée en cm : angles),
    trHideApp(on) (cacher / remontrer les mesures de la figure pour « Lis toi-même » ; vrai s'il a changé quelque chose ; facultatif),
    figPtsApp(svg) (points d'accroche en plus de ceux de la Trousse), et les aides R2, dist, clamp, toSvgPt.
    Stylo sur la figure : ✏️ sur chaque dessin (inkSetup(m)), traits en coordonnées de la figure (ils suivent le zoom).
@@ -1449,10 +1479,12 @@ const trHideApp=on=>{const g=document.getElementById("guess");if(!g||g.checked==
    le doigt ne dessine plus, il bouge la figure ; une main posée pendant que le stylet écrit ne compte pas.
    « Le doigt dessine aussi » (barre du stylo) remet le doigt en crayon. Rien n'est gardé d'une visite à l'autre.
    📐 Rapporteur (outil "r", seulement si l'appli le met dans INKT) : voir plus bas, « Rapporteur ».
+   📏 Règle graduée (si INKG), 📐 Équerre (outil "q") et « ? » (tutoriel de l'outil) : voir plus bas.
    📷 Photo de l'exercice : voir tout en bas, « Photo » (l'appli décide où la mettre ; angles : le Tableau). */
 const INKN=["Rouge","Bleu","Vert","Noir"];
 const INK={};const inkOf=id=>INK[id]||(INK[id]={on:false,tool:"p",c:0,S:[],H:[]});
-const INKH={p:"Dessine avec le doigt.",l:"Glisse d'un point à un autre : un trait bien droit.",x:"Touche un trait de la figure : il se prolonge jusqu'aux bords, en pointillés.",e:"Frotte sur un trait du stylo pour l'effacer."};
+const TRG=typeof INKG!=="undefined"&&!!INKG;
+const INKH={lg:"Glisse d'un point à un autre : la règle mesure en direct. Touche un trait de la figure : sa longueur s'écrit.",p:"Dessine avec le doigt.",l:"Glisse d'un point à un autre : un trait bien droit.",x:"Touche un trait de la figure : il se prolonge jusqu'aux bords, en pointillés.",e:"Frotte sur un trait du stylo pour l'effacer."};
 /* stylet : INKP.pen = un stylet a touché l'écran ; both = le doigt dessine aussi ; down = stylet posé ; upAt = levé à ;
    auto = le stylet ouvre ✏️ tout seul (✓ Fini l'arrête : le stylet déplace alors la figure, utile avec un stylet seul,
    comme sur certains tableaux interactifs ; toucher ✏️ le remet) */
@@ -1463,14 +1495,19 @@ document.addEventListener("pointerdown",e=>{if(e.pointerType==="pen")inkPenSeen(
 /* stylet levé n'importe où (même hors de la figure) : il n'est plus posé ; sinon le doigt resterait pris pour la main qui s'appuie */
 ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,e=>{if(e.pointerType==="pen"&&INKP.down){INKP.down=0;INKP.upAt=Date.now();}},true));
 const inkPath=pts=>{if(pts.length<2)return"";let d=`M${R2(pts[0][0])} ${R2(pts[0][1])}`;for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;d+=`Q${R2(pts[i][0])} ${R2(pts[i][1])} ${R2(mx)} ${R2(my)}`;}const L=pts[pts.length-1];return d+`L${R2(L[0])} ${R2(L[1])}`;};
-const inkOne=k=>{const st=`stroke:${INKC[k.c]||INKC[0]}`;if(k.t==="p")return k.pts.length<2||dist({x:k.pts[0][0],y:k.pts[0][1]},{x:k.pts[k.pts.length-1][0],y:k.pts[k.pts.length-1][1]})<.5&&k.pts.length<3?`<circle cx="${R2(k.pts[0][0])}" cy="${R2(k.pts[0][1])}" r="2.6" style="fill:${INKC[k.c]||INKC[0]}"/>`:`<path d="${inkPath(k.pts)}" style="${st}"/>`;
+const inkOne=(k,u)=>{const st=`stroke:${INKC[k.c]||INKC[0]}`;
+  /* trait de mesure : une cote, avec la longueur en cm (selon l'échelle u = unités pour 1 cm) */
+  if(k.t==="m"){const A={x:k.pts[0][0],y:k.pts[0][1]},B={x:k.pts[1][0],y:k.pts[1][1]},L=dist(A,B);if(L<1)return "";const n={x:-(B.y-A.y)/L*10,y:(B.x-A.x)/L*10},a={x:A.x+n.x,y:A.y+n.y},b={x:B.x+n.x,y:B.y+n.y},t={x:(a.x+b.x)/2+n.x*1.3,y:(a.y+b.y)/2+n.y*1.3},e=.6;
+    return `<line class="im" x1="${R2(a.x)}" y1="${R2(a.y)}" x2="${R2(b.x)}" y2="${R2(b.y)}" style="${st}"/><line class="im" x1="${R2(A.x+n.x*e)}" y1="${R2(A.y+n.y*e)}" x2="${R2(A.x+n.x*1.4)}" y2="${R2(A.y+n.y*1.4)}" style="${st}"/><line class="im" x1="${R2(B.x+n.x*e)}" y1="${R2(B.y+n.y*e)}" x2="${R2(B.x+n.x*1.4)}" y2="${R2(B.y+n.y*1.4)}" style="${st}"/><text class="tr-len" translate="no" x="${R2(t.x)}" y="${R2(t.y)}" style="fill:${INKC[k.c]||INKC[0]}">${trCmTxt(L/(u||TR_CM0))}</text>`;}if(k.t==="p")return k.pts.length<2||dist({x:k.pts[0][0],y:k.pts[0][1]},{x:k.pts[k.pts.length-1][0],y:k.pts[k.pts.length-1][1]})<.5&&k.pts.length<3?`<circle cx="${R2(k.pts[0][0])}" cy="${R2(k.pts[0][1])}" r="2.6" style="fill:${INKC[k.c]||INKC[0]}"/>`:`<path d="${inkPath(k.pts)}" style="${st}"/>`;
   const [a,b]=k.pts;return `<line class="${k.t==="x"?"ix":""}" x1="${R2(a[0])}" y1="${R2(a[1])}" x2="${R2(b[0])}" y2="${R2(b[1])}" style="${st}"/>`;};
-function inkSVG(id){const I=INK[id];if(!I)return"";return `<g class="ink">${I.S.map(inkOne).join("")}</g>`+(I.R?protSVG(I.R):"")+(I.on&&!inkPenMode()?`<rect class="ink-catch" x="-2000" y="-2000" width="4000" height="4000"/>`:"");}
+function inkSVG(id){const I=INK[id];if(!I)return"";return `<g class="ink">${I.S.map(k=>inkOne(k,trU(I))).join("")}</g>`+(I.R?protSVG(I.R):"")+(I.Q?sqSVG(I.Q,trU(I)):"")+(I.on&&!inkPenMode()?`<rect class="ink-catch" x="-2000" y="-2000" width="4000" height="4000"/>`:"");}
 /* les traits de la figure (pas ceux du stylo) : pour prolonger et pour accrocher la règle */
-function figSegs(svg){const out=[];svg.querySelectorAll("line").forEach(l=>{if(l.closest("g.ink,.handle,g.tr-prot")||/\btick\b/.test(l.getAttribute("class")||""))return;const g=k=>Number(l.getAttribute(k));out.push([{x:g("x1"),y:g("y1")},{x:g("x2"),y:g("y2")}]);});
-  svg.querySelectorAll("polygon,polyline").forEach(pg=>{if(pg.closest("g.ink,g.tr-prot"))return;const P=(pg.getAttribute("points")||"").trim().split(/\s+/).map(t=>t.split(",").map(Number)).filter(a=>a.length===2&&a.every(Number.isFinite)).map(([x,y])=>({x,y}));
+function figSegs(svg){const out=[];svg.querySelectorAll("line").forEach(l=>{if(l.closest("g.ink,.handle,g.tr-prot,g.tr-sq,g.tr-rule,g.tr-live")||/\btick\b/.test(l.getAttribute("class")||""))return;const g=k=>Number(l.getAttribute(k));out.push([{x:g("x1"),y:g("y1")},{x:g("x2"),y:g("y2")}]);});
+  svg.querySelectorAll("polygon,polyline").forEach(pg=>{if(pg.closest("g.ink,g.tr-prot,g.tr-sq,g.tr-rule,g.tr-live"))return;const P=(pg.getAttribute("points")||"").trim().split(/\s+/).map(t=>t.split(",").map(Number)).filter(a=>a.length===2&&a.every(Number.isFinite)).map(([x,y])=>({x,y}));
     for(let i=0;i<P.length-(pg.tagName==="polyline"?1:0);i++)out.push([P[i],P[(i+1)%P.length]]);});return out.filter(([a,b])=>dist(a,b)>2);}
-function figPts(svg){const P=[];svg.querySelectorAll("circle.dot,circle[class*='dot']").forEach(c=>{if(!c.closest("g.ink,g.tr-prot"))P.push({x:Number(c.getAttribute("cx")),y:Number(c.getAttribute("cy"))});});figPtsApp(svg).forEach(p=>P.push(p));figSegs(svg).forEach(([a,b])=>P.push(a,b));return P;}
+/* les points de la figure (ronds) ; figPts y ajoute les bouts des traits */
+function figDots(svg){const P=[];svg.querySelectorAll("circle.dot,circle[class*='dot']").forEach(c=>{if(!c.closest("g.ink,g.tr-prot,g.tr-sq"))P.push({x:Number(c.getAttribute("cx")),y:Number(c.getAttribute("cy"))});});figPtsApp(svg).forEach(p=>P.push(p));return P;}
+function figPts(svg){const P=figDots(svg);figSegs(svg).forEach(([a,b])=>P.push(a,b));return P;}
 const segDist=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy,t=L?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/L,0,1):0;return dist(p,{x:a.x+t*dx,y:a.y+t*dy});};
 /* la droite (a,b) coupée aux bords du cadre */
 function clipLine(a,b,vb){const dx=b.x-a.x,dy=b.y-a.y;let t0=-1e9,t1=1e9;
@@ -1538,10 +1575,111 @@ function prBar(I){const R=I.R;
   if(TRR.self&&R&&R.on&&R.target!=null)h+=`<span class="tr-ask">Combien ? <input class="tr-in" inputmode="decimal" autocomplete="off" aria-label="Mesure lue, en degrés"> ° <button class="btn" data-ink="chk">Valider</button></span>`;
   if(R&&R.msg)h+=`<p class="tr-msg">${R.msg}</p>`;
   return h+`<div class="tr-set"><button type="button" class="lnk" data-ink="set" aria-expanded="${!!INKP.set}">Réglages du rapporteur</button>${INKP.set?`<span class="tr-opts"><button class="btn" data-ink="rows" aria-pressed="${TRR.rows>1}">2 rangées</button><button class="btn" data-ink="simple" aria-pressed="${TRR.simple}">De 10 en 10</button><button class="btn" data-ink="self" aria-pressed="${TRR.self}">Lis toi-même</button><button class="btn" data-ink="mag" aria-pressed="${TRR.mag!==0}">Aimant fort</button></span>`:""}</div>`;}
-function inkBarHTML(I,m){return `${Object.entries(INKT).map(([k,t])=>`<button class="btn" data-ink="t" data-v="${k}" aria-pressed="${I.tool===k}">${t}</button>`).join("")}
-  ${I.tool==="r"?"":`<span class="sws">${INKC.map((c,i)=>`<button class="sw" data-ink="c" data-v="${i}" style="background:${c}" aria-label="${INKN[i]}" aria-pressed="${I.c===i}"></button>`).join("")}</span>`}
-  <button class="btn" data-ink="undo"${I.H.length?"":" disabled"}>↶ Annuler</button>${I.tool==="r"?"":`<button class="btn" data-ink="clear"${I.S.length?"":" disabled"}>Tout effacer</button>`}${m&&m.clean?`<button class="btn" data-ink="clean"${I.S.length?"":" disabled"}>Mettre au propre</button>`:""}<button class="btn primary" data-ink="off">✓ Fini</button>
-  ${I.tool==="r"?prBar(I):""}<p class="hint">${I.tool==="r"?prHint(I):INKP.pen?`${I.tool==="p"?"Écris avec le stylet.":INKH[I.tool]} ${INKP.both?"Le doigt dessine aussi.":"Le doigt bouge la figure."} <button type="button" class="lnk" data-ink="both">${INKP.both?"Le doigt bouge la figure":"Le doigt dessine aussi"}</button>`:INKH[I.tool]}</p>`;}
+/* ---------- 📏 Règle graduée (si l'appli donne INKG : angles) ----------
+   Pendant le tracé du trait de la règle, une règle graduée suit le doigt et la longueur s'écrit en direct (« 4,6 cm »),
+   au millimètre près (sauf si le bout s'accroche à un point). « Mettre à … cm » : le dernier trait prend la longueur exacte.
+   Toucher (sans glisser) un trait de la figure entre 2 points : sa longueur s'écrit dessus (trait de mesure t "m", effaçable).
+   Échelle : TR_CM0 unités de la figure = 1 cm ; « Échelle (photo)… » : « ce trait mesure en vrai … cm » → I.cm (l'appli la garde : m.inkCmKeep). */
+const TR_CM0=40;
+const trU=I=>I&&I.cm>0?I.cm:TR_CM0;
+const trCmTxt=v=>`${String(Math.round(v*10)/10).replace(".",",")} cm`;
+const trNum=s=>parseFloat(String(s||"").replace(",",".").replace(/[^\d.\-]/g,""));
+const trDir=d=>({x:Math.cos(d*TR_D2R),y:Math.sin(d*TR_D2R)}),trGo=(p,d,t)=>({x:p.x+d.x*t,y:p.y+d.y*t}),trDot=(p,d)=>p.x*d.x+p.y*d.y;
+const trLineDist=(p,a,b)=>{const L=dist(a,b);return L?Math.abs((b.x-a.x)*(a.y-p.y)-(a.x-p.x)*(b.y-a.y))/L:dist(p,a);};
+const trProj=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy,t=L?((p.x-a.x)*dx+(p.y-a.y)*dy)/L:0;return {x:a.x+t*dx,y:a.y+t*dy};};
+/* une bande graduée : 0 en o, direction d (degrés), longueur len, du côté side (±1) */
+function trBand(o,d,len,u,side,cls){const D=trDir(d),N={x:-D.y*side,y:D.x*side},W=16,P=(t,w)=>({x:o.x+D.x*t+N.x*w,y:o.y+D.y*t+N.y*w});
+  let s=`<g class="tr-rule${cls?" "+cls:""}" translate="no"><path class="tr-body" d="M${trPP(P(0,0))} L${trPP(P(len,0))} L${trPP(P(len,W))} L${trPP(P(0,W))} Z"/>`;
+  const mm=u/10>=2.6;for(let i=0;i*u/10<=len+.01;i++){if(!mm&&i%5)continue;const t=i*u/10;s+=trPL(P(t,0),P(t,i%10===0?W*.55:i%5===0?W*.4:W*.24),"tr-tk");
+    if(i%10===0){const q=P(t,W*.78);s+=`<text class="tr-n" x="${R2(q.x)}" y="${R2(q.y)}">${i/10}</text>`;}}
+  return s+`</g>`;}
+/* la règle qui suit le doigt, avec la longueur au milieu (de l'autre côté) */
+function trLive(a,b,u){const L=dist(a,b);if(L<2)return "";const d=Math.atan2(b.y-a.y,b.x-a.x)/TR_D2R,D=trDir(d),m={x:(a.x+b.x)/2+D.y*14,y:(a.y+b.y)/2-D.x*14};
+  return trBand(a,d,Math.ceil(L/u+.6)*u,u,1)+`<text class="tr-len" translate="no" x="${R2(m.x)}" y="${R2(m.y)}">${trCmTxt(L/u)}</text>`;}
+/* toucher un trait de la figure : le morceau entre les 2 points qui entourent le toucher */
+function trMeasure(svg,p){let best=null,bd=14;for(const sg of figSegs(svg)){const d=segDist(p,sg[0],sg[1]);if(d<bd){bd=d;best=sg;}}
+  if(!best)return {msg:"Touche bien un trait de la figure (pas à côté) : sa longueur s'écrit dessus."};
+  const [a,b]=best,L=dist(a,b),D={x:(b.x-a.x)/L,y:(b.y-a.y)/L},tp=trDot({x:p.x-a.x,y:p.y-a.y},D);let lo=null,hi=null;
+  for(const q of figDots(svg)){if(trLineDist(q,a,b)>2.5)continue;const t=trDot({x:q.x-a.x,y:q.y-a.y},D);if(t<=tp&&(lo==null||t>lo))lo=t;if(t>=tp&&(hi==null||t<hi))hi=t;}
+  if(lo==null||hi==null||hi-lo<4)return {msg:"Touche un trait entre 2 points : la longueur va d'un point à l'autre. (Une droite n'a pas de longueur.)"};
+  return {a:trGo(a,D,lo),b:trGo(a,D,hi)};}
+function trLenBar(I){const k=I.S[I.S.length-1],u=trU(I);let h="";
+  if(k&&k.t==="l"){const L=dist({x:k.pts[0][0],y:k.pts[0][1]},{x:k.pts[1][0],y:k.pts[1][1]})/u;
+    h+=`<div class="tr-ask"><span>Dernier trait : <b translate="no">${trCmTxt(L)}</b>.</span><span class="tr-nw">Mettre à <input class="tr-in" data-len="v" inputmode="decimal" autocomplete="off" aria-label="Longueur voulue, en cm"> cm <button class="btn" data-ink="setlen">OK</button></span></div>`;
+    h+=`<div class="tr-set"><button type="button" class="lnk" data-ink="scale" aria-expanded="${!!INKP.sc}">Échelle (photo)…</button>${INKP.sc?`<span class="tr-opts"><span class="tr-nw">Ce trait mesure en vrai <input class="tr-in" data-len="s" inputmode="decimal" autocomplete="off" aria-label="Vraie longueur de ce trait, en cm"> cm <button class="btn" data-ink="scok">OK</button></span>${I.cm>0?`<button class="btn" data-ink="sc0">Échelle de départ</button>`:""}</span>`:""}</div>`;}
+  return h+(I.lmsg?`<p class="tr-msg">${I.lmsg}</p>`:"");}
+/* ---------- 📐 Équerre (outil "q", angles) ----------
+   I.Q = {x, y (le coin de l'angle droit), a (direction du bord 1, celui qui se pose sur le trait), s (±1 : côté du bord 2), L,
+   on (posée sur un trait), seg (ce trait), rule (la règle de « Parallèle : glisser » : {x, y, d}), msg}.
+   Lâchée près d'un trait : le bord 1 se cale dessus (aimant), et le bord 2 s'accroche à un point proche (la perpendiculaire par ce point).
+   Posée, elle glisse le long du trait sans s'en décoller (sauf si on l'en éloigne franchement).
+   « Parallèle : glisser » (la méthode du prof) : une règle se pose contre le bord 2 et ne bouge plus ; l'équerre glisse contre elle,
+   le bord 1 s'accroche à un point ; « Tracer la parallèle » ; « Montre-moi » fait le glissement en animation. Tourner : le rond ↻ ou 2 doigts. */
+function sqNew(svg){const vb=svg.viewBox.baseVal,w=vb.width||400,h=vb.height||300;const Q={x:vb.x+w*.3,y:vb.y+h*.72,a:0,s:-1,L:Math.round(Math.min(w,h)*.5),on:false,seg:null,rule:null,msg:""};sqSnap(svg,Q,true);return Q;}
+const sqU=Q=>[trDir(Q.a),trDir(Q.a+90*Q.s)];
+function sqInside(Q,p){const [u1,u2]=sqU(Q),v={x:p.x-Q.x,y:p.y-Q.y},x=trDot(v,u1),y=trDot(v,u2);return x>=-8&&y>=-8&&x/Q.L+y/(Q.L*.62)<=1.12;}
+function sqSnap(svg,Q,moved){
+  if(Q.rule){/* contre la règle : le coin reste sur la règle ; le bord 1 passe par le point le plus proche */
+    const r=Q.rule,D=trDir(r.d);let t=trDot({x:Q.x-r.x,y:Q.y-r.y},D),bt=null,bd=12;
+    for(const p of figPts(svg)){const tp=trDot({x:p.x-r.x,y:p.y-r.y},D);if(Math.abs(tp-t)<bd){bd=Math.abs(tp-t);bt=tp;}}
+    if(bt!=null)t=bt;const C=trGo(r,D,t);Q.x=C.x;Q.y=C.y;return;}
+  const segs=figSegs(svg);let pick=null,bs=1e9;
+  for(const sg of segs){const dd=segDist(Q,sg[0],sg[1]);if(dd>28)continue;const da=trAD(Math.atan2(sg[1].y-sg[0].y,sg[1].x-sg[0].x)/TR_D2R,Q.a),dm=Math.min(da,180-da);if(!moved&&dm>12)continue;const sc=moved?dd+dm*.05:dm;if(sc<bs){bs=sc;pick=sg;}}
+  /* au croisement de 2 traits, elle reste sur le sien */
+  if(pick&&Q.on&&Q.seg){const cur=segs.find(sg=>trLineDist(sg[0],Q.seg[0],Q.seg[1])<1&&trLineDist(sg[1],Q.seg[0],Q.seg[1])<1&&segDist(Q,sg[0],sg[1])<3);if(cur)pick=cur;}
+  Q.on=!!pick;Q.seg=pick;if(!pick)return;
+  const [a,b]=pick,d0=Math.atan2(b.y-a.y,b.x-a.x)/TR_D2R;Q.a=trAD(d0,Q.a)<=90?trN360(d0):trN360(d0+180);
+  let C=trProj(Q,a,b),bp=null,bpd=14;for(const p of figPts(svg)){const F=trProj(p,a,b),dd=dist(F,C);if(dd<bpd){bpd=dd;bp=F;}}if(bp)C=bp;Q.x=C.x;Q.y=C.y;}
+function sqSVG(Q,u){const [u1,u2]=sqU(Q),C={x:Q.x,y:Q.y},L=Q.L,L2=L*.62,A=trGo(C,u1,L),B=trGo(C,u2,L2),X=(x,y)=>({x:C.x+u1.x*x+u2.x*y,y:C.y+u1.y*x+u2.y*y});
+  let s=Q.rule?trBand(trGo(Q.rule,trDir(Q.rule.d),-6*u),Q.rule.d,12*u,u,Q.s,"tr-par"):"";
+  const k=14*Math.sqrt(1/(L*L)+1/(L2*L2)),x1=L*(1-k-16/L2),y1=L2*(1-k-16/L);
+  const hole=x1>24&&y1>24?` M${trPP(X(16,16))} L${trPP(X(x1,16))} L${trPP(X(16,y1))} Z`:"";
+  s+=`<g class="tr-sq" translate="no"><path class="tr-body" d="M${trPP(C)} L${trPP(A)} L${trPP(B)} Z${hole}"/>`;
+  const mm=u/10>=2.6;for(let i=1;i*u/10<=L-4;i++){if(!mm&&i%5)continue;const t=i*u/10;s+=trPL(X(t,0),X(t,i%10===0?8:i%5===0?6:3.5),"tr-tk");if(i%10===0){const q=X(t,13);s+=`<text class="tr-n" x="${R2(q.x)}" y="${R2(q.y)}">${i/10}</text>`;}}
+  s+=`<path class="tr-ra" d="M${trPP(X(11,0))} L${trPP(X(11,11))} L${trPP(X(0,11))}"/>`;
+  if(Q.rule)s+=trPL(C,A,"tr-hit");else if(Q.on)s+=trPL(C,A,"tr-hit tr-base")+trPL(C,B,"tr-hit");
+  const K=X(0,L2+14);s+=`<circle class="tr-knob" cx="${R2(K.x)}" cy="${R2(K.y)}" r="10"/><text class="tr-kt" x="${R2(K.x)}" y="${R2(K.y)}">↻</text>`;
+  return s+`</g>`;}
+function sqHint(I){const Q=I.Q;if(!Q||!Q.on&&!Q.rule)return "Pose l'équerre sur un trait : son bord se cale dessus. Le rond ↻, ou 2 doigts, la fait tourner.";
+  if(Q.rule)return "La règle ne bouge plus. Glisse l'équerre contre elle, jusqu'au point. Puis « Tracer la parallèle ».";
+  return "Glisse l'équerre le long du trait, jusqu'au point. Le bord allumé est perpendiculaire au trait.";}
+function sqBar(I){const Q=I.Q;
+  let h=`<button class="btn" data-ink="qflip"${Q&&!Q.rule?"":" disabled"}>↕ Retourner</button><button class="btn" data-ink="qdraw"${Q&&(Q.on||Q.rule)?"":" disabled"}>${Q&&Q.rule?"Tracer la parallèle":"Tracer la perpendiculaire"}</button><button class="btn" data-ink="qpar" aria-pressed="${!!(Q&&Q.rule)}"${Q&&(Q.on||Q.rule)?"":" disabled"}>∥ Parallèle : glisser</button>${Q&&Q.rule?`<button class="btn" data-ink="qshow">▶ Montre-moi</button>`:""}<button class="btn" data-ink="qx"${Q?"":" disabled"}>Enlever</button>`;
+  return h+(Q&&Q.msg?`<p class="tr-msg">${Q.msg}</p>`:"");}
+/* ---------- ? Tutoriel de l'outil ----------
+   Un « ? » dans la barre de l'outil allumé : un calque éclaire une zone, une bulle explique, 3 étapes au plus.
+   Il ne s'ouvre jamais tout seul : à la 1re utilisation, le « ? » brille une fois (clé trousse-aide, aucune donnée d'élève). */
+const TRA=(()=>{try{return JSON.parse(localStorage.getItem("trousse-aide")||"{}")||{};}catch(e){return {};}})();
+function trTutoSteps(t){return ({
+  l:TRG&&[["svg","Glisse d'un point à un autre : la règle suit ton doigt et mesure en direct, au millimètre."],[".ink-bar .tr-ask|.ink-bar [data-v='l']","« Mettre à … cm » : le dernier trait prend la longueur exacte."],["svg","Touche un trait entre 2 points : sa longueur s'écrit dessus. Sur une photo, « Échelle » donne les vrais cm."]],
+  q:[["g.tr-sq","Pose l'équerre près d'un trait : son bord se cale dessus. Le rond ↻, ou 2 doigts, la fait tourner."],[".ink-bar [data-ink='qdraw']","Glisse-la jusqu'au point, puis « Tracer » : c'est la perpendiculaire."],[".ink-bar [data-ink='qpar']","« Parallèle : glisser » : une règle se pose. L'équerre glisse contre elle, comme en classe."]],
+  r:[["g.tr-prot","Glisse le rapporteur sur le sommet de l'angle : il s'accroche tout seul."],["g.tr-prot","Lis la rangée allumée : elle part du 0 posé sur le côté. Touche-la pour tracer un angle."],[".ink-bar [data-ink='set']","Réglages : de 10 en 10, 2 rangées, « Lis toi-même »… selon l'élève."]]
+  })[t]||null;}
+function trTuto(stage,steps){const old=document.querySelector(".tr-tuto");if(old)old.remove();if(!steps)return;
+  const ov=document.createElement("div");ov.className="tr-tuto";
+  ov.innerHTML=`<div class="tr-tuto-hole"></div><div class="tr-tuto-tip" role="dialog" aria-modal="true" aria-label="Comment marche cet outil"><p class="tr-tuto-txt" aria-live="polite"></p><div class="tr-tuto-bar"><span class="tr-tuto-n" translate="no"></span><span class="tr-tuto-b"><button type="button" class="btn" data-tt="x">Fermer</button><button type="button" class="btn primary" data-tt="n">Suivant</button></span></div></div>`;
+  document.body.appendChild(ov);let i=0;const hole=ov.querySelector(".tr-tuto-hole"),tip=ov.querySelector(".tr-tuto-tip"),prev=document.activeElement;
+  const el=()=>{for(const s of steps[i][0].split("|")){const e=s==="svg"?stage.querySelector("svg"):stage.querySelector(s);if(e)return e;}return stage.querySelector(".ink-bar")||stage;};
+  /* la zone éclairée : coupée au bord du dessin (un instrument peut en dépasser) */
+  const box=e=>{let r=e.getBoundingClientRect();const sv=e.ownerSVGElement;if(sv){const q=sv.getBoundingClientRect(),l=Math.max(r.left,q.left),t=Math.max(r.top,q.top);r={left:l,top:t,right:Math.min(r.right,q.right),bottom:Math.min(r.bottom,q.bottom)};r.width=Math.max(0,r.right-l);r.height=Math.max(0,r.bottom-t);}return r;};
+  /* caché (hors de l'écran ou sous une barre collée en haut) : on le ramène au milieu */
+  const hidden=e=>{const r=box(e);if(r.top<0||r.bottom>innerHeight||!r.width)return true;const x=r.left+r.width/2,y=Math.min(r.bottom-2,r.top+8),h=document.elementFromPoint(x,y);return !!h&&!stage.contains(h)&&!ov.contains(h);};
+  const place=()=>{const r=box(el()),p=6,tw=Math.min(340,innerWidth-16);
+    Object.assign(hole.style,{left:r.left-p+"px",top:r.top-p+"px",width:r.width+2*p+"px",height:r.height+2*p+"px"});
+    tip.style.width=tw+"px";tip.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw/2))+"px";
+    const th=tip.offsetHeight||120,below=r.bottom+p+10;tip.style.top=(below+th<=innerHeight-8?below:Math.max(8,r.top-p-10-th))+"px";};
+  const go=()=>{if(i>=steps.length){close();return;}const e=el();ov.style.visibility="hidden";if(hidden(e))e.scrollIntoView({block:"center"});ov.style.visibility="";
+    ov.querySelector(".tr-tuto-txt").textContent=steps[i][1];ov.querySelector(".tr-tuto-n").textContent=`${i+1} / ${steps.length}`;
+    const n=ov.querySelector('[data-tt="n"]');n.textContent=i===steps.length-1?"J'ai compris":"Suivant";place();n.focus({preventScroll:true});};
+  const close=()=>{ov.remove();removeEventListener("resize",place);removeEventListener("scroll",place,true);try{if(prev&&prev.focus)prev.focus({preventScroll:true});}catch(e){}};
+  ov.addEventListener("click",e=>{const b=e.target.closest("[data-tt]");if(!b)return;if(b.dataset.tt==="x")close();else{i++;go();}});
+  ov.addEventListener("keydown",e=>{if(e.key==="Escape")close();});addEventListener("resize",place);addEventListener("scroll",place,true);go();}
+function inkBarHTML(I,m){const ins=I.tool==="r"||I.tool==="q",tt=trTutoSteps(I.tool),base=I.tool==="l"&&TRG?INKH.lg:INKH[I.tool];let nw=false;
+  if(tt&&!TRA[I.tool]){nw=true;TRA[I.tool]=1;try{localStorage.setItem("trousse-aide",JSON.stringify(TRA));}catch(e){}}
+  return `${Object.entries(INKT).map(([k,t])=>`<button class="btn" data-ink="t" data-v="${k}" aria-pressed="${I.tool===k}">${t}</button>`).join("")}${tt?`<button type="button" class="btn tr-help${nw?" new":""}" data-ink="tuto" aria-label="Comment marche cet outil ?" title="Comment marche cet outil ?">?</button>`:""}
+  ${ins?"":`<span class="sws">${INKC.map((c,i)=>`<button class="sw" data-ink="c" data-v="${i}" style="background:${c}" aria-label="${INKN[i]}" aria-pressed="${I.c===i}"></button>`).join("")}</span>`}
+  <button class="btn" data-ink="undo"${I.H.length?"":" disabled"}>↶ Annuler</button>${ins?"":`<button class="btn" data-ink="clear"${I.S.length?"":" disabled"}>Tout effacer</button>`}${m&&m.clean?`<button class="btn" data-ink="clean"${I.S.length?"":" disabled"}>Mettre au propre</button>`:""}<button class="btn primary" data-ink="off">✓ Fini</button>
+  ${I.tool==="r"?prBar(I):I.tool==="q"?sqBar(I):I.tool==="l"&&TRG?trLenBar(I):""}<p class="hint">${I.tool==="r"?prHint(I):I.tool==="q"?sqHint(I):INKP.pen?`${I.tool==="p"?"Écris avec le stylet.":base} ${INKP.both?"Le doigt dessine aussi.":"Le doigt bouge la figure."} <button type="button" class="lnk" data-ink="both">${INKP.both?"Le doigt bouge la figure":"Le doigt dessine aussi"}</button>`:base}</p>`;}
 function inkSetup(m){const svg=m.svg,stage=svg&&svg.closest(".stage");if(!stage||stage.querySelector(".ink-tog"))return;const I=inkOf(m.id);
   const tog=document.createElement("button");tog.className="ink-tog";tog.type="button";tog.setAttribute("aria-label","Dessiner sur la figure");tog.title="Dessiner sur la figure";
   const bar=document.createElement("div");bar.className="ink-bar";bar.hidden=true;stage.appendChild(tog);stage.appendChild(bar);
@@ -1569,9 +1707,25 @@ function inkSetup(m){const svg=m.svg,stage=svg&&svg.closest(".stage");if(!stage|
   if(window.ResizeObserver)new ResizeObserver(()=>m.inkPlace()).observe(svg);
   tog.addEventListener("click",()=>{I.on=!I.on;INKP.auto=I.on;redraw();});
   bar.addEventListener("click",e=>{const b=e.target.closest("[data-ink]");if(!b||b.disabled)return;const k=b.dataset.ink;
-    if(k==="t"){I.tool=b.dataset.v;if(I.tool==="r"&&!I.R){I.R=prNew(svg);if(TRR.self&&typeof trHideApp==="function")INKP.hid=trHideApp(true)||INKP.hid;}}
+    if(k==="t"){I.tool=b.dataset.v;I.lmsg="";if(I.tool==="q"&&!I.Q)I.Q=sqNew(svg);if(I.tool==="r"&&!I.R){I.R=prNew(svg);if(TRR.self&&typeof trHideApp==="function")INKP.hid=trHideApp(true)||INKP.hid;}}
     else if(k==="flip"&&I.R){I.R.s=-I.R.s;I.R.arm=null;I.R.msg="";}
     else if(k==="draw"&&I.R&&I.R.arm!=null){const R=I.R;save();I.S.push({t:"l",c:I.c,pts:[[R2(R.x),R2(R.y)],[R2(trPol(R,R.r*1.3,prDir(R,R.arm)).x),R2(trPol(R,R.r*1.3,prDir(R,R.arm)).y)]]});R.arm=null;}
+    else if(k==="tuto"){trTuto(stage,trTutoSteps(I.tool));return;}
+    /* règle graduée : longueur exacte, échelle */
+    else if(k==="setlen"||k==="scok"){const last=I.S[I.S.length-1],inp=bar.querySelector(`[data-len="${k==="setlen"?"v":"s"}"]`),v=trNum(inp&&inp.value);
+      if(!last||last.t!=="l")I.lmsg="";else if(!(v>0&&v<=100))I.lmsg="Écris une longueur en cm, par exemple 6 ou 4,5.";
+      else{const a={x:last.pts[0][0],y:last.pts[0][1]},b0={x:last.pts[1][0],y:last.pts[1][1]},L=dist(a,b0);
+        if(k==="setlen"){const u=trU(I),B=trGo(a,{x:(b0.x-a.x)/L,y:(b0.y-a.y)/L},v*u);save();last.pts=[last.pts[0],[R2(B.x),R2(B.y)]];I.lmsg=`✓ Le trait mesure ${trCmTxt(v)}.`;}
+        else{I.cm=L/v;if(m.inkCmKeep)m.inkCmKeep(I.cm);INKP.sc=false;I.lmsg=`✓ Échelle réglée : ce trait mesure ${trCmTxt(v)}. Les autres longueurs suivent.`;}}}
+    else if(k==="scale"){INKP.sc=!INKP.sc;sync();return;}
+    else if(k==="sc0"){I.cm=0;if(m.inkCmKeep)m.inkCmKeep(0);INKP.sc=false;I.lmsg="Échelle de départ remise.";}
+    /* équerre */
+    else if(k==="qflip"&&I.Q&&!I.Q.rule){I.Q.s=-I.Q.s;I.Q.msg="";}
+    else if(k==="qdraw"&&I.Q&&(I.Q.on||I.Q.rule)){const Q=I.Q,o=trDir(Q.rule?Q.a:Q.a+90*Q.s),vb=svg.viewBox.baseVal,L=clipLine(Q,{x:Q.x+o.x,y:Q.y+o.y},{x:vb.x,y:vb.y,width:vb.width,height:vb.height});
+      if(L){save();I.S.push({t:"l",c:I.c,pts:L.map(([x,y])=>[R2(x),R2(y)])});Q.msg=Q.rule?"✓ Tracée : elle est parallèle au trait de départ.":"✓ Tracée : elle est perpendiculaire au trait.";}}
+    else if(k==="qpar"&&I.Q){const Q=I.Q;Q.msg="";if(Q.rule){Q.rule=null;sqSnap(svg,Q,true);}else if(Q.on)Q.rule={x:Q.x,y:Q.y,d:trN360(Q.a+90*Q.s)};}
+    else if(k==="qshow"&&I.Q&&I.Q.rule){sqShow();return;}
+    else if(k==="qx"){I.Q=null;I.tool="p";}
     else if(k==="rx"){I.R=null;I.tool="p";if(INKP.hid&&typeof trHideApp==="function"){trHideApp(false);INKP.hid=false;}}
     else if(k==="set"){INKP.set=!INKP.set;sync();return;}
     else if(k==="rows"||k==="simple"||k==="self"||k==="mag"){if(k==="rows")TRR.rows=TRR.rows>1?1:2;else if(k==="mag")TRR.mag=TRR.mag!==0?0:1;else TRR[k]=!TRR[k];
@@ -1583,48 +1737,87 @@ function inkSetup(m){const svg=m.svg,stage=svg&&svg.closest(".stage");if(!stage|
     /* Tableau : « Mettre au propre » est aussi dans la barre du stylo (sur téléphone, la figure collée en haut cache les outils) */
     else if(k==="clean"&&m.act){m.act("clean");return;}
     redraw();});
-  bar.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("tr-in")){e.preventDefault();const v=bar.querySelector('[data-ink="chk"]');if(v)v.click();}});
+  bar.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("tr-in")){e.preventDefault();const l=e.target.dataset.len,v=bar.querySelector(`[data-ink="${l==="v"?"setlen":l==="s"?"scok":"chk"}"]`);if(v)v.click();}});
+  /* « Montre-moi » : l'équerre glisse contre la règle jusqu'au point le plus proche (pas sur le trait de départ), puis l'élève trace */
+  const sqShow=()=>{const Q=I.Q,r=Q.rule,D=trDir(r.d),t0=trDot({x:Q.x-r.x,y:Q.y-r.y},D),u=trU(I),vb=svg.viewBox.baseVal;let tg=null,bd=1e9;
+    for(const p of figPts(svg)){const t=trDot({x:p.x-r.x,y:p.y-r.y},D);if(Math.abs(t)<6||Math.abs(t-t0)<6)continue;if(Math.abs(t-t0)<bd){bd=Math.abs(t-t0);tg=t;}}
+    if(tg==null){const ins=t=>{const c=trGo(r,D,t);return c.x>vb.x&&c.x<vb.x+vb.width&&c.y>vb.y&&c.y<vb.y+vb.height;};tg=ins(t0+1.5*u)?t0+1.5*u:t0-1.5*u;}
+    const T0=performance.now(),dur=matchMedia("(prefers-reduced-motion: reduce)").matches?0:1400;Q.msg="";
+    const step=now=>{if(I.Q!==Q)return;const k=dur?Math.min(1,(now-T0)/dur):1,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,c=trGo(r,D,t0+(tg-t0)*e);Q.x=c.x;Q.y=c.y;
+      if(k<1){m.render();requestAnimationFrame(step);}else{Q.msg="Voilà : le bord du haut passe par le point. « Tracer la parallèle » trace le long de ce bord.";redraw();}};
+    requestAnimationFrame(step);};
   let cur=null,el=null;
   const P=e=>toSvgPt(svg,e),A=p=>[R2(p.x),R2(p.y)];
   const snap=p=>{let best=null,bd=11;for(const q of figPts(svg)){const d=dist(p,q);if(d<bd){bd=d;best=q;}}return best||p;};
   const erase=p=>{const keep=I.S.filter(k=>{const pts=k.pts.map(([x,y])=>({x,y}));if(pts.length===1)return dist(p,pts[0])>12;for(let i=0;i<pts.length-1;i++)if(segDist(p,pts[i],pts[i+1])<12)return false;return true;});if(keep.length!==I.S.length){if(!cur.saved){save();cur.saved=true;}I.S=keep;m.render();}};
   /* le doigt passe à la figure : un stylet a été vu, et il n'est pas posé (sinon c'est la main qui s'appuie) */
-  const pass=e=>I.tool!=="r"&&inkPenMode()&&e.pointerType==="touch"&&!INKP.down;
+  const pass=e=>I.tool!=="r"&&I.tool!=="q"&&inkPenMode()&&e.pointerType==="touch"&&!INKP.down;
+  /* le bout du trait de la règle : accroché à un point, sinon au millimètre (règle graduée) */
+  const snapL=p=>{const q=snap(p);if(!TRG||q!==p||!cur)return q;const a={x:cur.pts[0][0],y:cur.pts[0][1]},L=dist(a,p),u=trU(I);if(L<1)return p;const Lr=Math.round(L/u*10)/10*u;return {x:a.x+(p.x-a.x)/L*Lr,y:a.y+(p.y-a.y)/L*Lr};};
   const stop=e=>{e.preventDefault();e.stopImmediatePropagation();};
   svg.addEventListener("pointerdown",e=>{
     if(e.pointerType==="pen"){inkPenSeen();INKP.down++;if(!I.on&&INKP.auto){I.on=true;redraw();}}
-    if(!I.on||pass(e))return;stop(e);if(cur)return;try{svg.setPointerCapture(e.pointerId);}catch(_){}
+    if(!I.on||pass(e))return;stop(e);
+    /* 2e doigt sur le rapporteur ou l'équerre : les 2 doigts le font tourner */
+    if(cur&&(cur.t==="r"||cur.t==="q")&&!cur.two&&e.pointerId!==cur.pid){const X=cur.t==="r"?I.R:I.Q;if(X&&!(cur.t==="q"&&X.rule)){try{svg.setPointerCapture(e.pointerId);}catch(_){}const p2=P(e);
+      cur.two={pid:e.pointerId,p:p2,a0:Math.atan2(p2.y-cur.last.y,p2.x-cur.last.x)/TR_D2R,b:X.a};cur.moved=true;}return;}
+    if(cur)return;try{svg.setPointerCapture(e.pointerId);}catch(_){}
     const p=P(e);
+    if(I.tool==="q"){if(!I.Q)I.Q=sqNew(svg);const Q=I.Q,K=trGo(Q,trDir(Q.a+90*Q.s),Q.L*.62+14),inside=sqInside(Q,p);
+      /* la figure a pu bouger : posée, elle reste sur son trait s'il est toujours là */
+      if(Q.on&&!Q.rule){const sg=figSegs(svg).find(sg=>segDist(Q,sg[0],sg[1])<2.5&&Math.min(trAD(Math.atan2(sg[1].y-sg[0].y,sg[1].x-sg[0].x)/TR_D2R,Q.a),180-trAD(Math.atan2(sg[1].y-sg[0].y,sg[1].x-sg[0].x)/TR_D2R,Q.a))<1.5);Q.seg=sg||null;Q.on=!!sg;}
+      cur={t:"q",pid:e.pointerId,p0:p,last:p,mode:dist(p,K)<18&&!Q.rule?"rot":"move",off:{x:Q.x-p.x,y:Q.y-p.y},moved:false};
+      if(cur.mode==="move"&&!inside&&!Q.rule){Q.x=p.x;Q.y=p.y;Q.on=false;Q.seg=null;cur.off={x:0,y:0};cur.moved=true;Q.msg="";m.render();}
+      return;}
     /* rapporteur : le rond le tourne ; dedans, glisser le déplace (toucher la rangée = choisir une mesure à tracer) ; dehors, il vient là */
     if(I.tool==="r"){if(!I.R)I.R=prNew(svg);const R=I.R,k=trPol(R,R.r+14,prDir(R,90)),inside=dist(p,R)<=R.r+6&&prVal(R,prAt(R,p))<=180;
-      cur={t:"r",pid:e.pointerId,p0:p,mode:dist(p,k)<18?"rot":"move",off:{x:R.x-p.x,y:R.y-p.y},inside,moved:false};
+      cur={t:"r",pid:e.pointerId,p0:p,last:p,mode:dist(p,k)<18?"rot":"move",off:{x:R.x-p.x,y:R.y-p.y},inside,moved:false};
       if(cur.mode==="move"&&!inside){R.x=p.x;R.y=p.y;cur.off={x:0,y:0};cur.moved=true;R.arm=null;m.render();}
       return;}
-    cur={t:I.tool,c:I.c,pid:e.pointerId,pts:[A(I.tool==="l"?snap(p):p)]};
+    cur={t:I.tool,c:I.c,pid:e.pointerId,p0:p,pts:[A(I.tool==="l"?snap(p):p)]};
     if(I.tool==="e"){erase(p);return;}
     const g=svg.querySelector("g.ink");if(g&&I.tool==="p"){g.insertAdjacentHTML("beforeend",`<path d="M${cur.pts[0][0]} ${cur.pts[0][1]}" style="stroke:${INKC[I.c]}"/>`);el=g.lastElementChild;}
-    if(g&&I.tool==="l"){g.insertAdjacentHTML("beforeend",inkOne({t:"l",c:I.c,pts:[cur.pts[0],cur.pts[0]]}));el=g.lastElementChild;}},true);
-  svg.addEventListener("pointermove",e=>{if(!I.on||pass(e))return;stop(e);if(!cur||e.pointerId!==cur.pid)return;const p=P(e);
+    if(g&&I.tool==="l"){g.insertAdjacentHTML("beforeend",inkOne({t:"l",c:I.c,pts:[cur.pts[0],cur.pts[0]]}));el=g.lastElementChild;if(TRG){svg.insertAdjacentHTML("beforeend",'<g class="tr-live"></g>');cur.lv=svg.lastElementChild;}}},true);
+  svg.addEventListener("pointermove",e=>{if(!I.on||pass(e))return;stop(e);if(!cur)return;
+    if(cur.two&&e.pointerId===cur.two.pid)cur.two.p=P(e);else if(e.pointerId!==cur.pid)return;else cur.last=P(e);
+    if(cur.two){const X=cur.t==="r"?I.R:I.Q;if(!X)return;X.a=trN360(cur.two.b+Math.atan2(cur.two.p.y-cur.last.y,cur.two.p.x-cur.last.x)/TR_D2R-cur.two.a0);
+      if(cur.t==="q"){X.on=false;X.seg=null;X.msg="";}else{X.arm=null;X.msg="";}m.render();return;}
+    const p=P(e);
+    if(cur.t==="q"){const Q=I.Q;if(!Q)return;if(!cur.moved&&dist(p,cur.p0)<5)return;cur.moved=true;Q.msg="";
+      if(cur.mode==="rot"){Q.a=trN360(prAt(Q,p)-90*Q.s);Q.on=false;Q.seg=null;}
+      else{let T={x:p.x+cur.off.x,y:p.y+cur.off.y};
+        if(Q.rule){const D=trDir(Q.rule.d);T=trGo(Q.rule,D,trDot({x:T.x-Q.rule.x,y:T.y-Q.rule.y},D));}
+        else if(Q.on&&Q.seg){if(trLineDist(T,Q.seg[0],Q.seg[1])>40){Q.on=false;Q.seg=null;}else T=trProj(T,Q.seg[0],Q.seg[1]);}
+        Q.x=T.x;Q.y=T.y;}
+      m.render();return;}
     if(cur.t==="e"){erase(p);return;}
     if(cur.t==="r"){const R=I.R;if(!R)return;if(!cur.moved&&dist(p,cur.p0)<5)return;cur.moved=true;R.arm=null;R.msg="";
       if(cur.mode==="rot")R.a=trN360(prAt(R,p)+90*R.s);else{R.x=p.x+cur.off.x;R.y=p.y+cur.off.y;}m.render();return;}
     if(cur.t==="p"){const L=cur.pts[cur.pts.length-1];if(Math.hypot(p.x-L[0],p.y-L[1])>1.2){cur.pts.push(A(p));if(el)el.setAttribute("d",inkPath(cur.pts));}}
-    else if(cur.t==="l"&&el){const q=snap(p);el.setAttribute("x2",R2(q.x));el.setAttribute("y2",R2(q.y));}},true);
+    else if(cur.t==="l"&&el){const q=snapL(p);el.setAttribute("x2",R2(q.x));el.setAttribute("y2",R2(q.y));if(cur.lv)cur.lv.innerHTML=trLive({x:cur.pts[0][0],y:cur.pts[0][1]},q,trU(I));}},true);
   const penUp=e=>{if(e.pointerType==="pen"){INKP.down=Math.max(0,INKP.down-1);INKP.upAt=Date.now();}};
-  const up=e=>{penUp(e);if(!I.on||pass(e))return;stop(e);if(!cur||e.pointerId!==cur.pid)return;const p=P(e),c=cur;cur=null;el=null;
+  const up=e=>{penUp(e);if(!I.on||pass(e))return;stop(e);if(!cur)return;
+    /* fin des 2 doigts : l'aimant recale l'instrument (sans le déplacer) */
+    if(cur.two&&(e.pointerId===cur.pid||e.pointerId===cur.two.pid)){const c=cur;cur=null;const X=c.t==="r"?I.R:I.Q;if(X){if(c.t==="r"){prSnap(svg,X,false);X.t=0;}else sqSnap(svg,X,false);}redraw();return;}
+    if(e.pointerId!==cur.pid)return;const p=P(e),c=cur;cur=null;el=null;if(c.lv)c.lv.remove();
+    if(c.t==="q"){const Q=I.Q;if(!Q)return;if(c.moved)sqSnap(svg,Q,c.mode==="move");redraw();return;}
     if(c.t==="e"){sync();if(m.inkKeep)m.inkKeep(I.S);return;}
     if(c.t==="r"){const R=I.R;if(!R)return;
       if(!c.moved&&c.inside&&c.mode==="move"){const v=prVal(R,prAt(R,p));if(v<=180.5)R.arm=Math.min(180,TRR.simple?Math.round(v/10)*10:Math.round(v));}
       else if(c.moved)prSnap(svg,R,c.mode==="move");R.msg="";R.t=0;redraw();return;}
     if(c.t==="p"){save();I.S.push(c);redraw();return;}
-    if(c.t==="l"){const q=snap(p),a={x:c.pts[0][0],y:c.pts[0][1]};if(dist(a,q)>4){save();I.S.push({t:"l",c:c.c,pts:[c.pts[0],A(q)]});}redraw();return;}
+    if(c.t==="l"){cur=c;const q=snapL(p);cur=null;const a={x:c.pts[0][0],y:c.pts[0][1]};
+      if(dist(a,q)>4){save();I.S.push({t:"l",c:c.c,pts:[c.pts[0],A(q)]});I.lmsg="";}
+      /* règle graduée, un toucher sans glisser : la longueur du trait touché */
+      else if(TRG){const r=trMeasure(svg,c.p0);if(r.a){save();I.S.push({t:"m",c:c.c,pts:[A(r.a),A(r.b)]});I.lmsg="";}else I.lmsg=r.msg;}
+      redraw();return;}
     if(c.t==="x"){let best=null,bd=16;for(const [a,b] of figSegs(svg)){const d=segDist(p,a,b);if(d<bd){bd=d;best=[a,b];}}
       if(!best){bar.querySelector(".hint").textContent="Touche bien sur un trait de la figure (pas à côté).";return;}
       const vb=svg.viewBox.baseVal,L=clipLine(best[0],best[1],{x:vb.x,y:vb.y,width:vb.width,height:vb.height});if(L){save();I.S.push({t:"x",c:c.c,pts:L.map(([x,y])=>[R2(x),R2(y)])});}redraw();}};
-  svg.addEventListener("pointerup",up,true);svg.addEventListener("pointercancel",e=>{penUp(e);if(!cur||e.pointerId!==cur.pid)return;const c=cur;cur=null;el=null;if(c.t==="p"&&c.pts.length>1){save();I.S.push(c);}if(I.on)redraw();},true);
+  svg.addEventListener("pointerup",up,true);svg.addEventListener("pointercancel",e=>{penUp(e);if(!cur)return;if(cur.two&&e.pointerId===cur.two.pid){cur.two=null;return;}if(e.pointerId!==cur.pid)return;const c=cur;cur=null;el=null;if(c.lv)c.lv.remove();if(c.t==="p"&&c.pts.length>1){save();I.S.push(c);}if(I.on)redraw();},true);
   /* toucher de la figure bloqué pendant qu'on dessine ; en mode stylet, le doigt passe (pas la pointe du stylet, ni la main posée) */
   svg.addEventListener("click",e=>{if(I.on&&(!inkPenMode()||e.pointerType==="pen"||Date.now()-INKP.upAt<500))e.stopImmediatePropagation();},true);
-  svg.addEventListener("touchstart",e=>{if(I.on&&(!inkPenMode()||INKP.down||[...e.touches].some(t=>t.touchType==="stylus"))){e.stopImmediatePropagation();e.preventDefault();}},{capture:true,passive:false});
+  svg.addEventListener("touchstart",e=>{if(I.on&&(!inkPenMode()||I.tool==="r"||I.tool==="q"||INKP.down||[...e.touches].some(t=>t.touchType==="stylus"))){e.stopImmediatePropagation();e.preventDefault();}},{capture:true,passive:false});
   sync();}
 /* ---------- 📷 Photo de l'exercice ----------
    La page du livre photographiée avec l'appareil, en fond d'une figure. Elle ne quitte jamais l'appareil :
@@ -2883,7 +3076,7 @@ const tableau={id:"tableau"};
     let best=-90,gap=-1;const s=ds.map(n360).sort((a,b)=>a-b);if(!s.length)best=45;else for(let i=0;i<s.length;i++){const a=s[i],b=i+1<s.length?s[i+1]:s[0]+360;if(b-a>gap){gap=b-a;best=a+(b-a)/2;}}
     /* 20 : la lettre reste à côté de la poignée (rayon 11), pas dessous */
     const p=pol(c,20,best);return D.text({x:clamp(p.x,9,TBW-9),y:clamp(p.y+6,14,TBH-4)},esc(n),"pt");};
-  m.draw=()=>{fresh();let s="";const T=m.T,M=T.L.length>=2?model():null;
+  m.draw=()=>{fresh();let s="";const T=m.T,M=T.L.length>=2?model():null;inkOf("tableau").cm=T.cm||0;
     /* 📷 la photo de l'exercice, tout au fond, à sa taille (elle ne déborde pas du tableau) */
     if(T.ph){const u=phURL(T.ph.k);if(u){const k=Math.min(TBW/T.ph.w,TBH/T.ph.h),w=T.ph.w*k,h=T.ph.h*k;s+=`<image class="tb-photo" href="${u}" x="${R2((TBW-w)/2)}" y="${R2((TBH-h)/2)}" width="${R2(w)}" height="${R2(h)}" opacity="${T.ph.o}" preserveAspectRatio="none"/>`;}}
     /* « Garder mon tracé » : le dessin à main levée reste devant, les traits droits (qui servent aux mesures) passent en léger */
@@ -2953,7 +3146,7 @@ const tableau={id:"tableau"};
     /* les bouts proches = un même point ; un bout posé sur un autre trait = un point sur ce trait */
     const E=[];segs.forEach((s,i)=>s.forEach((p,k)=>E.push({p,i,k})));const C=[];
     E.forEach(e=>{const c=C.find(c=>dist(c.p,e.p)<20);if(c){c.m.push(e);c.p={x:c.m.reduce((s,x)=>s+x.p.x,0)/c.m.length,y:c.m.reduce((s,x)=>s+x.p.y,0)/c.m.length};}else C.push({p:{...e.p},m:[e]});});
-    push();const T=E0();T.keep=m.T.keep;if(m.T.ph)T.ph=m.T.ph;T.sk=S.filter(k=>k.t==="p").map(k=>k.pts.map(a=>a.slice()));m.T=T;const nm=()=>nextName();
+    push();const T=E0();T.keep=m.T.keep;if(m.T.ph)T.ph=m.T.ph;if(m.T.cm)T.cm=m.T.cm;T.sk=S.filter(k=>k.t==="p").map(k=>k.pts.map(a=>a.slice()));m.T=T;const nm=()=>nextName();
     C.forEach(c=>{c.n=nm();T.P.push({n:c.n,t:"f",x:R2(clamp(c.p.x,8,TBW-8)),y:R2(clamp(c.p.y,8,TBH-8))});});
     const endName=(i,k)=>C.find(c=>c.m.some(e=>e.i===i&&e.k===k)).n;
     segs.forEach((s,i)=>{const a=endName(i,0),b=endName(i,1);if(a!==b)T.L.push({id:newLid(),k:"seg",p:a,q:b});});
@@ -2974,8 +3167,9 @@ const tableau={id:"tableau"};
     const lids=new Set(T.L.map(l=>l.id));T.P=T.P.filter(p=>p.t==="f"||p.t==="o"&&lids.has(p.l)||p.t==="x"&&lids.has(p.a)&&lids.has(p.b));T.L.forEach(l=>{if(l.par&&!lids.has(l.par))delete l.par;});
     if(t.mk&&typeof t.mk==="object")Object.entries(t.mk).slice(0,60).forEach(([k,v])=>{if(/^[A-Z0-9']+\|[A-Z0-9']+\|[A-Z0-9']+$/.test(k)&&["a","b","c"].includes(v))T.mk[k]=v;});
     if(Array.isArray(t.rt))T.rt=t.rt.filter(r=>Array.isArray(r)&&r.length===3&&r.every(n=>T.P.some(p=>p.n===n))).slice(0,20);
-    if(Array.isArray(t.ink))T.ink=t.ink.filter(k=>k&&["p","l","x"].includes(k.t)&&Array.isArray(k.pts)).slice(0,200).map(k=>({t:k.t,c:clamp(int0(k.c),0,3),pts:k.pts.slice(0,2000).map(a=>[R2(num(a[0],0)),R2(num(a[1],0))])}));
+    if(Array.isArray(t.ink))T.ink=t.ink.filter(k=>k&&["p","l","x","m"].includes(k.t)&&Array.isArray(k.pts)).slice(0,200).map(k=>({t:k.t,c:clamp(int0(k.c),0,3),pts:k.pts.slice(0,2000).map(a=>[R2(num(a[0],0)),R2(num(a[1],0))])}));
     if(t.ph&&typeof t.ph.k==="string"&&/^ph-\d+$/.test(t.ph.k))T.ph={k:t.ph.k,w:clamp(num(t.ph.w,400),8,4000),h:clamp(num(t.ph.h,300),8,4000),o:num(t.ph.o,1)<1?.45:1};
+    if(num(t.cm,0)>=2&&num(t.cm,0)<=2000)T.cm=R2(num(t.cm,0));
     T.keep=!!t.keep;T.all=!!t.all;T.nid=Math.max(1,...T.L.map(l=>Number(l.id.slice(1))+1||1));
     if(Array.isArray(t.sk))T.sk=t.sk.slice(0,40).map(s=>(Array.isArray(s)?s:[]).slice(0,2000).map(p=>[R2(num(p&&p[0],0)),R2(num(p&&p[1],0))]));
     fresh();return T;};
@@ -2985,6 +3179,8 @@ const tableau={id:"tableau"};
   m.getState=()=>({T:clone(m.T)});
   m.setState=s=>{m.T=cleanT(s&&s.T);m.sel=null;m.ask=null;m.msg="";const I=inkOf("tableau");I.S=clone(m.T.ink||[]);I.H=[];};
   m.inkKeep=S=>{m.T.ink=clone(S);};
+  /* échelle de la règle graduée (« ce trait mesure en vrai … cm », pour une photo) : gardée avec la figure, « Annuler » la remet */
+  m.inkCmKeep=v=>{push();if(v>0)m.T.cm=R2(v);else delete m.T.cm;};
   const store=()=>{try{const v=JSON.parse(localStorage.getItem(TBK)||"null");return v&&Array.isArray(v.figs)?v:{figs:[]};}catch(e){return{figs:[]};}};
   const storeSave=v=>{try{localStorage.setItem(TBK,JSON.stringify(v));return true;}catch(e){return false;}};
   m.store=store;
