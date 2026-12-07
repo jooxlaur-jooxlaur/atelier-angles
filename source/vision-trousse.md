@@ -264,6 +264,7 @@ Statut : **proposition, rien n'est codé**. Questions en section 8.
 | T2 | Rapporteur aimanté, rangée unique, mode simple, « Lis toi-même », tracer un angle | cœur de la 5e (angles), utilisé chaque semaine | moyen |
 | T3 | Photo de l'exercice : recadrer, échelle (→ T4, avec la règle graduée), outils dessus | ta demande « exercices pas corrigés », scénarios B et F | moyen |
 | T4 ✓ | Règle graduée, équerre, parallèle par glissement (+ échelle de la photo, 2 doigts = tourner, tutoriel « ? » de chaque instrument) | constructions | moyen |
+| T4 bis ✓ | Instruments faciles : ✕ et ↻ dessinés dessus, pris ✏️ fermé, toujours dans l'écran, un seul rapporteur ; « Mettre au propre » depuis toute figure, ajouté à celle du Tableau | ton retour « pas instinctif » | petit |
 | T5 | Compas, point d'intersection, triangle de côtés donnés | si oui à la question 3 | moyen |
 | T6 | Plein écran « Expliquer », zoom, projecteur et rideau | confort pour expliquer, attention | petit |
 | T7 | Garder la séance : vignettes, rejouer, PDF | révisions à la maison | moyen |

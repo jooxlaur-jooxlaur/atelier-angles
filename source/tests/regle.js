@@ -129,10 +129,11 @@ await tap('qpar');Q=await p.evaluate(()=>__Q());ok(!Q.rule,`${W} px : « Parall�
 Q=await p.evaluate(()=>__Q());
 const two=async(c,a0,da)=>p.evaluate(([c,a0,da])=>{const P=t=>({x:c.x+60*Math.cos(t*Math.PI/180),y:c.y+60*Math.sin(t*Math.PI/180)});
   __ev('pointerdown',c,11,'touch');__ev('pointerdown',P(a0),12,'touch');for(let i=1;i<=6;i++)__ev('pointermove',P(a0+da*i/6),12,'touch');__ev('pointerup',P(a0+da),12,'touch');__ev('pointerup',c,11,'touch');},[c,a0,da]);
-const inQ=await p.evaluate(()=>{const Q=__Q(),u=Q.a===0?1:-1;return {x:Q.x+30*u,y:Q.y-20};});
-await two(inQ,-150,30);const Q2=await p.evaluate(()=>__Q());
+/* un point DANS l'équerre (depuis T4 bis, un toucher à côté ne la prend plus) */
+const inQ=await p.evaluate(()=>{const Q=__I().Q,t=Q.a*Math.PI/180,u1={x:Math.cos(t),y:Math.sin(t)},t2=(Q.a+90*Q.s)*Math.PI/180,u2={x:Math.cos(t2),y:Math.sin(t2)};return {x:Q.x+u1.x*Q.L*.25+u2.x*Q.L*.12,y:Q.y+u1.y*Q.L*.25+u2.y*Q.L*.12};});
+await two(inQ,-150,-30);/* vers 18° : loin de tout trait (à +30°, l'aimant la recalerait sur la perpendiculaire tracée par C) */const Q2=await p.evaluate(()=>__Q());
 const dA=((Q2.a-Q.a)%360+540)%360-180;
-ok(near(dA,30,1.5),`${W} px : 2 doigts ne tournent pas l'équerre de 30° (${Q.a} → ${Q2.a})`);
+ok(near(dA,-30,1.5),`${W} px : 2 doigts ne tournent pas l'équerre de -30° (${Q.a} → ${Q2.a})`);
 await tap('qx','Enlever');ok(!(await p.evaluate(()=>__Q())),`${W} px : « Enlever » ne retire pas l'équerre`);
 await tool('r');const R0=await p.evaluate(()=>{const R=__I().R;return R&&{x:R.x,y:R.y,a:R.a,r:R.r};});
 await two({x:R0.x,y:R0.y-R0.r*.4},200,40);const R1=await p.evaluate(()=>__I().R.a);
