@@ -265,6 +265,7 @@ Statut : **proposition, rien n'est codé**. Questions en section 8.
 | T3 | Photo de l'exercice : recadrer, échelle (→ T4, avec la règle graduée), outils dessus | ta demande « exercices pas corrigés », scénarios B et F | moyen |
 | T4 ✓ | Règle graduée, équerre, parallèle par glissement (+ échelle de la photo, 2 doigts = tourner, tutoriel « ? » de chaque instrument) | constructions | moyen |
 | T4 bis ✓ | Instruments faciles : ✕ et ↻ dessinés dessus, pris ✏️ fermé, toujours dans l'écran, un seul rapporteur ; « Mettre au propre » depuis toute figure, ajouté à celle du Tableau | ton retour « pas instinctif » | petit |
+| T4 ter ✓ | La 📏 règle devient un objet posé comme une vraie règle : glisser (se cale sur un trait), ↻, ✕ ; tracer le long du bord ou d'un point à un autre (elle se pose sur le trait) ; longueurs écrites au bord ; consigne en haut de la barre | « même chose pour la règle » | petit |
 | T5 | Compas, point d'intersection, triangle de côtés donnés | si oui à la question 3 | moyen |
 | T6 | Plein écran « Expliquer », zoom, projecteur et rideau | confort pour expliquer, attention | petit |
 | T7 | Garder la séance : vignettes, rejouer, PDF | révisions à la maison | moyen |

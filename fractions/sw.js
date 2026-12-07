@@ -1,5 +1,5 @@
 /* Atelier des fractions : garde l'appli sur l'appareil pour l'utiliser sans internet. */
-const V = "fractions-836eb5d22a";
+const V = "fractions-eba6665507";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./fiche-memo-fractions.pdf"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

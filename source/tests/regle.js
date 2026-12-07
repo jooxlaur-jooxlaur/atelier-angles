@@ -40,6 +40,8 @@ const lmsg=()=>p.locator('#m-tableau .ink-bar .tr-msg').textContent().catch(()=>
 await p.locator('#m-tableau .ink-tog').click();await p.waitForTimeout(80);
 /* 1. règle graduée */
 await tool('l');
+/* la règle posée (T4 ter, testée dans tests/instruments.js) : mise de côté, en bas à droite, pour tracer ici dans le vide */
+await p.evaluate(()=>{const G=__I().G;if(G){G.x=230;G.y=262;G.a=0;G.s=1;G.L=G.L0=G.Lb=160;__angles.ALL.tableau.render();}});
 ok(await p.locator('#m-tableau .ink-bar .tr-help.new').count()===1,`${W} px : le « ? » de la règle ne brille pas à la 1re fois`);
 await p.evaluate(()=>__g([{x:60,y:120},{x:150,y:150},{x:262,y:151}],false));await p.waitForTimeout(60);
 const live=await p.evaluate(()=>{const g=document.querySelector('#sv-tableau g.tr-live');return g?{t:(g.querySelector('.tr-len')||{}).textContent,n:g.querySelectorAll('.tr-n').length,tk:g.querySelectorAll('.tr-tk').length}:null;});
@@ -175,6 +177,7 @@ ok(JSON.stringify(Object.keys(await p.evaluate(()=>JSON.parse(localStorage.getIt
 await p.evaluate(()=>location.hash='#nature');await p.waitForTimeout(300);
 if(!(await p.locator('#m-nature .ink-bar').isVisible())){await p.locator('#m-nature .ink-tog').click();await p.waitForTimeout(80);}
 await p.locator('#m-nature .ink-bar [data-ink="t"][data-v="l"]').click();await p.waitForTimeout(80);
+await p.evaluate(()=>{__angles.INK.nature.G=null;});
 await p.evaluate(()=>{const svg=document.querySelector('#sv-nature'),M=svg.getScreenCTM(),sc=q=>({x:M.a*q.x+M.c*q.y+M.e,y:M.b*q.x+M.d*q.y+M.f});const ev=(t,q)=>{const s=sc(q);svg.dispatchEvent(new PointerEvent(t,{pointerType:'mouse',pointerId:1,isPrimary:true,clientX:s.x,clientY:s.y,bubbles:true,cancelable:true,buttons:t==='pointerup'?0:1}));};ev('pointerdown',{x:30,y:30});ev('pointermove',{x:90,y:40});ev('pointerup',{x:150,y:50});});await p.waitForTimeout(80);
 ok(await p.locator('#m-nature .ink-bar .tr-ask').count()===1&&await p.locator('#m-nature .ink-bar [data-ink="scale"]').count()===0,`${W} px : hors du Tableau, « Mettre à » absent ou « Échelle (photo) » proposé`);
 await p.locator('#m-nature .ink-bar [data-ink="off"]').click();await p.evaluate(()=>location.hash='#tableau');await p.waitForTimeout(300);

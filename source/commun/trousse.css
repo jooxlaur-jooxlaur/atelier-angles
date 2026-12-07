@@ -74,4 +74,9 @@ g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
 .tr-tuto .btn{min-height:40px}
 @media (prefers-reduced-motion:reduce){.ink-bar .tr-help.new{animation:none}.tr-tuto-hole{transition:none}}
 @media print{.tr-tuto,.tr-live,.tr-sq,.tr-rule{display:none!important}}
+/* 📏 la règle posée (T4 ter) */
+.tr-gr .tr-knob{fill:var(--accent)}
+.tr-gr .tr-kt{fill:#fff;font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.tr-gr .tr-hit{stroke:var(--accent);stroke-width:2.4;stroke-linecap:round}
+.tr-gr .tr-gv{font-size:11px}
 /* ==== FIN TROUSSE ==== */
