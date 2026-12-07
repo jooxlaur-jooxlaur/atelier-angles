@@ -352,6 +352,9 @@ body.eleve .ps.quiet{display:none}
 .k-a{--k:var(--a);--kf:var(--a-fill)}
 .k-b{--k:var(--b);--kf:var(--b-fill)}
 .k-c{--k:var(--c);--kf:var(--c-fill)}
+.k-ok{--k:var(--ok);--kf:color-mix(in srgb,var(--ok) 28%,transparent)}
+.tz{fill:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}.tz:hover,.tz:focus-visible{fill:color-mix(in srgb,var(--b) 14%,transparent);outline:none}
+.arc.tap-no{stroke-dasharray:5 4}
 .k-bis{--k:var(--bis);--kf:var(--bis-fill)}
 .k-aigu{--k:var(--aigu);--kf:var(--aigu-fill)}
 .k-droit{--k:var(--b);--kf:var(--b-fill)}
@@ -1903,7 +1906,7 @@ const par={id:"paralleles",phi:62,psi:0,rot:0,mode:"ai",idx:0,redac:false,qk:"ai
       h+=k==="z"?redac(`Calculer ${H("RAO")}`,`O, A et N sont alignés et ${H("RAN")} = ${H("TAN")} = ${fmt(V.tan)}.`,[`${H("RAO")} et ${H("RAN")} sont supplémentaires.`,`**Supplémentaires** : collés sur la ligne droite (O, A, N), leur somme fait 180°.`],`${H("RAO")} = <span class="nw">180° − ${fmt(V.tan)} = ${fmt(V.rao)}</span>.`)
         :redac(`Calculer ${H("TRI")}`,`T, R et A sont alignés et ${H("ARI")} = ${fmt(V.ari)}.`,[`${H("TRI")} et ${H("ARI")} sont supplémentaires.`,`**Supplémentaires** : collés sur la ligne droite (T, R, A), leur somme fait 180°.`],`${H("TRI")} = <span class="nw">180° − ${fmt(V.ari)} = ${fmt(V.tri)}</span>.`);
       h+=par0?redac("Conclure",[`${H(a)} et ${H(b)} sont ${kind} et de même mesure (${fmt(va)}).`,`Règle du cours : si deux angles ${kind} ont la même mesure, alors les droites sont parallèles.`],null,`(RI) // (AN).`)
-        :redac("Conclure",`${H(a)} = ${fmt(va)} et ${H(b)} = ${fmt(vb)}.`,[`${H(a)} et ${H(b)} sont ${kind} mais n'ont pas la même mesure.`,`Si (RI) et (AN) étaient parallèles, ces angles auraient la même mesure.`],`(RI) et (AN) ne sont pas parallèles.`);
+        :redac("Conclure",`${H(a)} = ${fmt(va)} et ${H(b)} = ${fmt(vb)}.`,[`${H(a)} et ${H(b)} sont ${kind}, mais ${H(a)} ≠ ${H(b)}.`,`≠ : pas égaux. Si (RI) et (AN) étaient parallèles, ces angles auraient la même mesure.`],`(RI) et (AN) ne sont pas parallèles.`);
     }
     return h+btns;
   };
@@ -1939,7 +1942,7 @@ const par={id:"paralleles",phi:62,psi:0,rot:0,mode:"ai",idx:0,redac:false,qk:"ai
       if(parallel){
         h+=redac("Pour calculer un angle",`(d) // (d') et ${hat(nA)} = ${fmt(v[0])}.`,[`${hat(nA)} et ${hat(nB)} sont ${kind}.`,`Règle du cours : si deux droites sont parallèles, alors les angles ${kind} ont la même mesure.`],`${hat(nB)} = ${fmt(v[0])}.`);
         h+=redac("Pour prouver que deux droites sont parallèles",[`${hat(nA)} et ${hat(nB)} sont ${kind} et de même mesure (${fmt(v[0])}).`,`Règle du cours : si deux angles ${kind} ont la même mesure, alors les droites sont parallèles.`],null,`(d) // (d').`);
-      }else h+=redac("Pour prouver que deux droites ne sont pas parallèles",`${hat(nA)} = ${fmt(v[0])} et ${hat(nB)} = ${fmt(v[1])}.`,[`${hat(nA)} et ${hat(nB)} sont ${kind} mais n'ont pas la même mesure.`,`Si (d) et (d') étaient parallèles, ces angles auraient la même mesure.`],`(d) et (d') ne sont pas parallèles.`);
+      }else h+=redac("Pour prouver que deux droites ne sont pas parallèles",`${hat(nA)} = ${fmt(v[0])} et ${hat(nB)} = ${fmt(v[1])}.`,[`${hat(nA)} et ${hat(nB)} sont ${kind}, mais ${hat(nA)} ≠ ${hat(nB)}.`,`≠ : pas égaux. Si (d) et (d') étaient parallèles, ces angles auraient la même mesure.`],`(d) et (d') ne sont pas parallèles.`);
     }
     return h;
   };
@@ -2914,9 +2917,10 @@ BUILTIN.paralleles.push({id:"b-par3",name:"Dans un triangle : prolonger pour voi
   S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"z"},"Regarde le **Z** : ^RAO^ et ^ARI^ sont **alternes-internes**. Entre les deux droites, un de chaque côté de la sécante."),
   S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"z",qv:true},"Compare : ^RAO^ = 125° et ^ARI^ = 123°. Les droites (RI) et (AN) sont-elles parallèles ?","Non. 125° et 123°, ce n'est pas pareil. Alternes-internes pas égaux : (RI) et (AN) ne sont pas parallèles.",true),
   S_({mode:"tri",rot:15,tA:55,dd:-2,meth:"f"},"Autre chemin, **sans prolonger** : cherche le **F**. ^TRI^ et ^TAN^ sont **correspondants** : même place à chaque carrefour."),
-  S_({mode:"tri",rot:15,tA:55,dd:-2,meth:"f"},"T, R et A sont **alignés** : sur une même ligne droite. Combien mesure ^TRI^ ?","180 − 123 = 57°. Or ^TAN^ = 55°. Pas égaux : pas parallèles. Même réponse !",true),
+  S_({mode:"tri",rot:15,tA:55,dd:-2,meth:"f"},"T, R et A sont **alignés** : sur une même ligne droite. Combien mesure ^TRI^ ?","180 − 123 = 57°. Et ^TAN^ = 55°. Pas égaux : pas parallèles. Même réponse !",true),
   S_({mode:"tri",rot:15,tA:55,dd:0,ext:1,meth:"z"},"Et si ^ARI^ mesurait 125° ? Le Z aurait deux angles égaux. Alors (RI) et (AN) seraient parallèles. Penche (RI) avec le rond I."),
-  S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"z",redac:true},"Pour rédiger : d'abord le calcul de ^RAO^, puis la conclusion. Chaque fois : On sait que, le lien, Donc.")
+  S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"z",redac:true},"Pour rédiger : d'abord le calcul de ^RAO^, puis la conclusion. Chaque fois : On sait que, le lien, Donc."),
+  S_({mode:"tri",rot:15,tA:55,dd:-2,ext:1,meth:"f",redac:true},"Rédiger le chemin du **F**, comme l'exercice 67 du livre : d'abord ^TRI^, puis la conclusion. Prolonger les droites aide à bien voir le F.")
 ]});
 BUILTIN.triangle.push({id:"b-tri3",name:"Construire un triangle (2 côtés, 1 angle)",steps:[
   S_({V:TRI.k,build:1,bkind:"sas"},"On veut un triangle ABC avec AB = 6 cm, AC = 5,5 cm et ^A^ = 50°. Trace d'abord [AB]."),
@@ -3634,6 +3638,43 @@ function figTri(names,angs,show,opt){
 }
 const TR=(v,m)=>[v,m];
 /* Générateurs d'exercices : chaque appel donne un exercice neuf, avec valeurs au hasard */
+/* Exercice 11 p. 203 du prof : 4 droites, 2 sécantes passent par le sommet de l'angle donné.
+   « Touche tous les angles correspondants avec ^LEJ^ » : il y en a 2, un par sécante. L'élève touche les angles sur la figure (type "tap"). */
+function pairesTap(){
+  const [nE,nJ,nP,nU,nL]=lets(5);
+  for(let t=0;t<200;t++){
+    const a1=ri(-8,8),a2=a1+pk([-1,1])*ri(9,18),b1=-ri(52,70),b2=b1+pk([-1,1])*ri(9,16);
+    const E={x:ri(112,138),y:ri(78,98)},J=pol(E,ri(165,190),a1),P=pol(E,ri(118,140),b1),U=inter(J,b2,P,a2);
+    if(!(U.x>P.x+70&&U.x<360&&U.y>J.y+70&&U.y<238&&P.y<236&&P.x>40&&J.x<350&&J.y>40&&J.y<150))continue;
+    /* sommets : la droite « h » (presque horizontale) et la droite « s » (la sécante penchée) de chaque carrefour */
+    const V=[{p:E,n:nE,h:a1,s:b1},{p:J,n:nJ,h:a1,s:b2},{p:P,n:nP,h:a2,s:b1},{p:U,n:nU,h:a2,s:b2}];
+    const SEC=[];V.forEach((v,vi)=>[1,-1].forEach(sh=>[1,-1].forEach(ss=>{const H=sh>0?v.h:v.h+180,Sd=ss>0?v.s:v.s+180,d=n360(Sd-H);SEC.push(d<180?{vi,sh,ss,start:H,span:d}:{vi,sh,ss,start:Sd,span:360-d});})));
+    const ss0=pk([1,-1]),T=SEC.findIndex(x=>x.vi===0&&x.sh===1&&x.ss===ss0);
+    const ans=SEC.map((x,i)=>i).filter(i=>{const x=SEC[i];return (x.vi===2||x.vi===1)&&x.sh===1&&x.ss===ss0;});
+    const Lp=pol(E,58,b1+180),tN=ss0<0?hat(nL+nE+nJ):hat(nJ+nE+nP);
+    const lEP=`(${nE}${nP})`,lEJ=`(${nE}${nJ})`,lPU=`(${nP}${nU})`,lJU=`(${nJ}${nU})`;
+    const why={};SEC.forEach((x,i)=>{if(i===T||ans.includes(i))return;const v=V[x.vi];
+      if(x.vi===0)why[i]=x.sh!==1&&x.ss!==ss0?`Celui-là est face à face avec ${tN} : ils sont opposés par le sommet.`:`Celui-là est collé à ${tN}, au même carrefour : ils sont adjacents.`;
+      else if(x.vi===3)why[i]=`${nU} n'est pas sur une droite qui passe par ${nE} : pas de sécante commune. Cherche sur ${lEP} et sur ${lEJ}.`;
+      else{const sec=x.vi===2?lEP:lEJ,oth=x.vi===2?lPU:lJU,sideDiff=x.vi===2?x.sh!==1:x.ss!==ss0;
+        why[i]=`Au carrefour ${v.n}, mais pas à la même place : il est de l'autre côté de ${sideDiff?`la sécante ${sec}`:`la droite ${oth}`}.`;}});
+    const draw=(sel,show)=>{sel=sel||[];let g="",z="";
+      g+=[[E,a1],[P,a2],[E,b1],[J,b2]].map(([p,a])=>D.line(pol(p,420,a+180),pol(p,420,a))).join("");
+      const wd=(x,c,r)=>D.wedge(V[x.vi].p,r||30,x.start,x.span,"w "+c)+D.arc(V[x.vi].p,r||30,x.start,x.span,"arc "+c);
+      g+=wd(SEC[T],"k-a");
+      SEC.forEach((x,i)=>{if(i===T)return;const on=sel.includes(i);
+        if(show&&ans.includes(i))g+=wd(x,"k-ok",on?30:26);else if(on)g+=wd(x,show?"k-b tap-no":"k-b");
+        if(!show)z+=`<path class="tz" data-tap="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="Angle au point ${V[x.vi].n}" d="M${R2(V[x.vi].p.x)} ${R2(V[x.vi].p.y)}L${R2(pol(V[x.vi].p,44,x.start).x)} ${R2(pol(V[x.vi].p,44,x.start).y)}A44 44 0 0 0 ${R2(pol(V[x.vi].p,44,x.start+x.span).x)} ${R2(pol(V[x.vi].p,44,x.start+x.span).y)}Z"/>`;});
+      g+=V.map(v=>D.dot(v.p)).join("")+D.line(pol(Lp,6,b1+135),pol(Lp,6,b1-45),"ray")+D.line(pol(Lp,6,b1+45),pol(Lp,6,b1+225),"ray");
+      g+=V.map(v=>{const x=SEC.find(q=>q.vi===V.indexOf(v)&&q.sh===-1&&q.ss===-ss0);return ptl(pol(v.p,19,x.start+x.span/2),v.n);}).join("")+ptl(pol(Lp,17,b1+90),nL);
+      return exfig(g+z);};
+    return{type:"tap",draw,fig:draw([],false),sec:SEC.length,ans,why,tN,geo:{V,SEC,T},
+      q:`Sur cette figure, quatre droites se coupent. Touche <b>tous</b> les angles correspondants avec ${tN} (en orange), puis valide.`,qp:`Quatre droites se coupent. Marque en couleur <b>tous</b> les angles correspondants avec ${tN}.`,
+      hints:[`Deux sécantes passent par ${nE} : ${lEP} et ${lEJ}. Chacune donne un angle correspondant.`,`Correspondants : même place à chaque carrefour (un F). Cherche en ${nP}, puis en ${nJ}.`],
+      sol:`Il y en a 2, un par sécante. Avec la sécante ${lEP} (droites ${lEJ} et ${lPU}) : l'angle en ${nP}. Avec la sécante ${lEJ} (droites ${lEP} et ${lJU}) : l'angle en ${nJ}. Les deux sont à la même place que ${tN} (un F). 💡 Correspondants : même place à chaque carrefour, sur la même sécante.`};
+  }
+  return GENS.paires(false,true);
+}
 const GENS={
   nommer:hard=>{
     if(Math.random()<(hard?.5:.3)){
@@ -3778,7 +3819,8 @@ const GENS={
     return{type:"num",fig:exfig(s),q:`(${o}${M}) est la bissectrice de ${hat(A+o+B)} et ${hat(A+o+M)} = ${h}°. Calcule ${hat(A+o+B)}.`,calc:["dbl",h],ans:T,traps:[TR(h/2,"Tu as divisé : ici on cherche l'angle entier, c'est le double."),TR(h,"C'est la moitié donnée. L'angle entier fait le double.")],
       hints:[`${hat(A+o+M)} est la moitié de ${hat(A+o+B)}.`,`Calcule ${h} × 2.`],sol:`(${o}${M}) partage ${hat(A+o+B)} en deux angles de ${h}°. Donc ${hat(A+o+B)} = 2 × ${h}° = ${T}°.`};
   },
-  paires:()=>{
+  paires:(hard,noTap)=>{
+    if(!noTap&&Math.random()<.3)return pairesTap();
     const rot=pk([0,25,70,115,155]),phi=pk([ri(50,80),ri(100,130)]),rel=pk(["ai","co","opp","autre"]);
     let a,b;
     if(rel==="ai"){a=pk([[0,2],[0,3],[1,0],[1,1]]);b=ALL8.find(x=>relKQ(a,x)==="ai");}
@@ -3797,7 +3839,7 @@ const GENS={
     const traps=rel==="adj"?[TR(w,"Ces angles sont collés dans le même carrefour : ensemble, ils forment un angle plat, 180°.")]:[TR(180-w,`Ces angles sont ${RELTXT[rel]} : avec des parallèles, ils ont la même mesure.`)];
     return{type:"num",fig:figPar(phi,0,rot,[[...a,"k-a",w+"°"],[...b,"k-b","?"]]),q:`Les droites (d) et (d') sont parallèles. ${qnm(a)} = ${w}°. Calcule ${qnm(b)}.`,ans:r,traps,calc:rel==="adj"?["sub",180,w]:null,
       hints:["Quel lien entre les deux angles ? Un Z (alternes-internes), un F (correspondants), face à face, ou collés ?",rel==="adj"?`Collés sur une droite : 180° à eux deux. Calcule 180 − ${w}.`:"Avec des parallèles, ces angles-là ont la même mesure."],
-      sol:rel==="adj"?`${qnm(a)} et ${qnm(b)} sont supplémentaires. <b>Donc</b> ${qnm(b)} = 180° − ${w}° = ${r}°. 💡 Supplémentaires : collés dans le même carrefour, sur une ligne droite, leur somme fait 180°.`:rel==="opp"?`${qnm(a)} et ${qnm(b)} sont opposés par le sommet. <b>Donc</b> ${qnm(b)} = ${qnm(a)} = ${w}°. 💡 Opposés par le sommet : face à face, ils ont la même mesure.`:`<b>On sait que</b> (d) // (d'). ${qnm(a)} et ${qnm(b)} sont ${RELTXT[rel]}. <b>Donc</b> ${qnm(b)} = ${w}°. 💡 Droites parallèles : deux angles ${RELTXT[rel]} ont la même mesure.`};
+      sol:rel==="adj"?`<b>On sait que</b> ${qnm(a)} = ${w}°. ${qnm(a)} et ${qnm(b)} sont supplémentaires. <b>Donc</b> ${qnm(b)} = 180° − ${w}° = ${r}°. 💡 Supplémentaires : collés dans le même carrefour, sur une ligne droite, leur somme fait 180°.`:rel==="opp"?`<b>On sait que</b> ${qnm(a)} = ${w}°. ${qnm(a)} et ${qnm(b)} sont opposés par le sommet. <b>Donc</b> ${qnm(b)} = ${qnm(a)} = ${w}°. 💡 Opposés par le sommet : face à face, ils ont la même mesure.`:`<b>On sait que</b> ${qnm(a)} = ${w}° et (d) // (d'). ${qnm(a)} et ${qnm(b)} sont ${RELTXT[rel]}. <b>Donc</b> ${qnm(b)} = ${qnm(a)} = ${w}°. 💡 Droites parallèles : deux angles ${RELTXT[rel]} ont la même mesure.`};
   },
   parprouv:()=>{
     const kind=pk(["ai","co"]),par=Math.random()<.5,psi=par?0:pk([-6,-5,-4,4,5,6]),rot=pk([0,25,70,115,155]);let phi=ri(50,130);if(Math.abs(phi-90)<8)phi=pk([72,108]);
@@ -3807,7 +3849,7 @@ const GENS={
       choices:[`Oui : ces angles ${kt} sont égaux.`,`Non : ces angles ${kt} ne sont pas égaux.`,"On ne peut pas savoir sans mesurer le dessin."],ans:par?0:1,
       wrong:[par?"":`Regarde les mesures : ${va}° et ${vb}°, ce n'est pas pareil.`,par?`Regarde les mesures : ${va}° et ${vb}°, c'est pareil.`:"","On ne se fie jamais au dessin : les mesures données suffisent pour conclure."],
       hints:["Ne te fie pas au dessin : compare les deux mesures données.",`Ces angles sont ${kt}. Égaux : parallèles. Pas égaux : pas parallèles.`],
-      sol:par?`<b>On sait que</b> ${qnm(a)} et ${qnm(b)} sont ${kt} et de même mesure (${va}°). <b>Donc</b> (d) // (d'). 💡 Règle du cours : si deux angles ${kt} ont la même mesure, alors les droites sont parallèles.`:`<b>On sait que</b> ${qnm(a)} = ${va}° et ${qnm(b)} = ${vb}°. ${qnm(a)} et ${qnm(b)} sont ${kt} mais n'ont pas la même mesure. <b>Donc</b> (d) et (d') ne sont pas parallèles. 💡 Si (d) et (d') étaient parallèles, ces angles auraient la même mesure.`};
+      sol:par?`<b>On sait que</b> ${qnm(a)} = ${va}° et ${qnm(b)} = ${vb}°. ${qnm(a)} et ${qnm(b)} sont ${kt} et de même mesure. <b>Donc</b> (d) // (d'). 💡 Règle du cours : si deux angles ${kt} ont la même mesure, alors les droites sont parallèles.`:`<b>On sait que</b> ${qnm(a)} = ${va}° et ${qnm(b)} = ${vb}°. ${qnm(a)} et ${qnm(b)} sont ${kt}, mais ${qnm(a)} ≠ ${qnm(b)}. <b>Donc</b> (d) et (d') ne sont pas parallèles. 💡 ≠ : pas égaux. Si (d) et (d') étaient parallèles, ces angles auraient la même mesure.`};
   },
   triangle:hard=>{
     const [A,B,C]=lets(3),v=pk(hard?["rect","isoApex","isoBase","quel"]:["quel","quel","rect","isoApex","isoBase"]);
@@ -3833,6 +3875,8 @@ const GENS={
   },
   rediger:()=>{
     const [A,B,C,E,o]=lets(5);let x=ri(25,75);if(x===45)x=pk([40,50]);let t1=ri(30,70),t2=ri(30,70);if(t1+t2===90)t2+=5;
+    /* 13 b p. 203 : deux angles correspondants pas égaux (les droites penchent un peu) */
+    let nphi=ri(50,130);if(Math.abs(nphi-90)<8)nphi=pk([70,110]);const npsi=pk([-6,-5,-4,4,5,6]),nq=pk([0,1,2,3]),nA=[0,nq],nB=[1,nq],nva=quad(0,nphi,nq).span,nvb=quad(npsi,nphi,nq).span;
     /* une figure pour chaque cas : la rédaction se lit avec la figure, comme au contrôle */
     const FIG={
       suppl:()=>{const O={x:200,y:212},r=180-x;return exfig(D.wedge(O,48,r,x,"w k-a")+D.wedge(O,48,0,r,"w k-b")+D.arc(O,48,r,x,"arc k-a")+D.arc(O,48,0,r,"arc k-b")+D.ray(O,0,175)+D.ray(O,180,175)+D.ray(O,r,170)+D.dot(O)+ptl({x:O.x,y:O.y+18},o)+ptl(pol(O,188,180),A)+ptl(pol(O,188,0),B)+ptl(pol(O,184,r),C)+valLbl(pol(O,x<22?106:78,r+x/2),x+"°","k-a")+valLbl(pol(O,r<22?106:78,r/2),"?","k-b"));},
@@ -3841,7 +3885,8 @@ const GENS={
         [[A,d1],[B,d2],[C,d1+180],[E,d2+180]].forEach(([n,d])=>{f+=ptl(pol(O,138,d),n,270);});return exfig(f,270);},
       bis:()=>{const O={x:200,y:225},h=x,T=2*x,dA=ri(5,Math.max(5,172-T));return exfig(D.wedge(O,52,dA,h,"w k-bis")+D.wedge(O,52,dA+h,h,"w k-bis")+D.arc(O,52,dA,T,"arc k-bis")+D.code(O,52,dA+h/2,"k-bis")+D.code(O,52,dA+1.5*h,"k-bis")+valLbl(pol(O,h<24?112:86,dA+h/2),"?","k-bis")+D.ray(O,dA,170)+D.ray(O,dA+T,170)+D.ray(O,dA+h,185,"bisray")+D.dot(O)+ptl({x:O.x,y:O.y+20},o)+ptl(pol(O,184,dA),A)+ptl(pol(O,184,dA+T),B)+ptl(pol(O,199,dA+h),C));},
       par:rec=>{let phi=null;for(let f=15;f<=165&&phi==null;f++)if(Math.abs(quad(0,f,2).span-x)<.01)phi=f;if(phi==null)return"";return figPar(phi,0,0,[[0,2,"k-a",x+"°"],[1,0,"k-b",rec?x+"°":"?"]]);},
-      tri:()=>figTri([A,B,C],[t1,t2,180-t1-t2],[t1+"°",t2+"°","?"])};
+      tri:()=>figTri([A,B,C],[t1,t2,180-t1-t2],[t1+"°",t2+"°","?"]),
+      parnon:()=>figPar(nphi,npsi,0,[[...nA,"k-a",nva+"°"],[...nB,"k-b",nvb+"°"]])};
     /* comme les corrections du prof : On sait que (la figure) / le lien entre les angles (pas de ligne pour la bissectrice
        et pour « … de même mesure, donc parallèles ») / Donc (le calcul). sens = ce que veut dire le lien (bulle 💡) */
     const S=pk([
@@ -3851,6 +3896,7 @@ const GENS={
       {k:"bis",sait:`(${o}${C}) est la bissectrice de ${hat(A+o+B)} et ${hat(A+o+B)} = ${2*x}°.`,lien:null,sens:"La <b>bissectrice</b> coupe l'angle en deux angles de même mesure.",donc:`${hat(A+o+C)} = ${2*x}° ÷ 2 = ${x}°.`,w:[[`${hat(A+o+C)} = ${2*x}° × 2 = ${4*x}°.`,"La bissectrice coupe l'angle en deux : on divise par 2."],[`${hat(A+o+C)} = ${2*x}°.`,"C'est l'angle entier. La bissectrice le coupe en deux."]]},
       {k:"pardir",sait:`(d) // (d') et ${hat("AEF")} = ${x}°.`,lien:`${hat("AEF")} et ${hat("EFD")} sont alternes-internes.`,sens:"Droites parallèles : deux angles <b>alternes-internes</b> (en Z) ont la même mesure.",donc:`${hat("EFD")} = ${x}°.`,w:[["(d) // (d').",`On le savait déjà. On cherche la mesure de ${hat("EFD")}.`],[`${hat("EFD")} = 180° − ${x}° = ${180-x}°.`,"Avec des parallèles, les angles alternes-internes sont égaux."]]},
       {k:"parrec",sait:`${hat("AEF")} et ${hat("EFD")} sont alternes-internes et de même mesure (${x}°).`,lien:null,sens:"Règle du cours : si deux angles alternes-internes ont la même mesure, alors les droites sont parallèles.",donc:"(d) // (d').",w:[[`${hat("AEF")} = ${hat("EFD")}.`,"On le savait déjà. On cherche ce que ça prouve pour les droites."],["(d) et (d') ne sont pas parallèles.","Les angles alternes-internes sont égaux : les droites sont parallèles."]]},
+      {k:"parnon",sait:`${qnm(nA)} = ${nva}° et ${qnm(nB)} = ${nvb}°.`,lien:`${qnm(nA)} et ${qnm(nB)} sont correspondants, mais ${qnm(nA)} ≠ ${qnm(nB)}.`,sens:"≠ : pas égaux. Si (d) et (d') étaient parallèles, ces angles <b>correspondants</b> (en F) auraient la même mesure.",donc:"(d) et (d') ne sont pas parallèles.",w:[["(d) // (d').","Les angles correspondants ne sont pas égaux : les droites ne sont pas parallèles."],[`${qnm(nB)} = ${nva}°.`,"On connaît déjà les deux mesures. On cherche ce que ça prouve pour les droites."]]},
       {k:"tri",sait:`dans le triangle ${A}${B}${C}, ${hat(A)} = ${t1}° et ${hat(B)} = ${t2}°.`,lien:`${hat(A)} + ${hat(B)} + ${hat(C)} = 180°.`,sens:"Dans un triangle, les 3 angles font toujours 180° ensemble.",donc:`${hat(C)} = 180° − ${t1}° − ${t2}° = ${180-t1-t2}°.`,w:[[`${hat(C)} = ${t1}° + ${t2}° = ${t1+t2}°.`,"Il faut enlever les deux angles à 180°, pas les additionner."],[`${hat(C)} = 180° − ${t1}° = ${180-t1}°.`,"Il faut enlever les deux angles connus, pas un seul."]]}
     ]);
     const fig=(FIG[S.k]||(S.k==="pardir"?()=>FIG.par(0):S.k==="parrec"?()=>FIG.par(1):()=>""))();
@@ -3907,7 +3953,7 @@ const GENS={
   },
   probleme:()=>{
     /* Seulement des variantes dont les notions sont « au contrôle » (case cochée pour l'élève) */
-    const NEED={secantes:["opposes","bissectrice"],triangle:["triangle","supplement"],aligne:["supplement","bissectrice"],partri:["parprouv","supplement"],parvoisin:["parprouv","supplement"]};
+    const NEED={secantes:["opposes","bissectrice"],triangle:["triangle","supplement"],aligne:["supplement","bissectrice"],partri:["parprouv","supplement"],partrif:["parprouv","supplement"],parvoisin:["parprouv","supplement"]};
     let inc=null;try{const pr=PREP.profiles[PREP.cur];if(pr&&Array.isArray(pr.inc))inc=pr.inc;}catch(e){}
     const VS=Object.keys(NEED).filter(k=>!inc||NEED[k].every(c=>inc.includes(c)));
     const v=pk(VS.length?VS:Object.keys(NEED));
@@ -3927,7 +3973,31 @@ const GENS={
         {type:"choice",q:`b) Les droites ${L1} et ${L2} sont-elles parallèles ?`,choices:[`Oui : ${nRAO} et ${nARI} sont alternes-internes et égaux.`,`Non : ${nRAO} et ${nARI} sont alternes-internes, mais pas égaux.`,"On ne peut pas savoir sans mesurer le dessin."],ans:par?0:1,
           wrong:[par?"":`Compare bien : ${rao}° et ${ari}°, ce n'est pas pareil.`,par?`Compare bien : ${rao}° et ${ari}°, c'est pareil.`:"","On ne se fie jamais au dessin : les mesures suffisent pour conclure."],
           hints:[`Cherche le Z : ${nRAO} et ${nARI} sont alternes-internes (sécante (${A}${T})).`,`Compare ${rao}° et ${ari}°. Égaux : parallèles. Pas égaux : pas parallèles.`],
-          sol:par?`<b>On sait que</b> ${nRAO} et ${nARI} sont alternes-internes et de même mesure (${rao}°). <b>Donc</b> ${L1} // ${L2}. 💡 Règle du cours : si deux angles alternes-internes ont la même mesure, alors les droites sont parallèles.`:`${nRAO} et ${nARI} sont alternes-internes mais n'ont pas la même mesure : ${nRAO} = ${rao}° et ${nARI} = ${ari}°. <b>Donc</b> ${L1} et ${L2} ne sont pas parallèles. 💡 Si ${L1} et ${L2} étaient parallèles, ces angles auraient la même mesure.`}
+          sol:par?`<b>On sait que</b> ${nRAO} et ${nARI} sont alternes-internes et de même mesure (${rao}°). <b>Donc</b> ${L1} // ${L2}. 💡 Règle du cours : si deux angles alternes-internes ont la même mesure, alors les droites sont parallèles.`:`<b>On sait que</b> ${nRAO} = ${rao}° et ${nARI} = ${ari}°. ${nRAO} et ${nARI} sont alternes-internes, mais ${nRAO} ≠ ${nARI}. <b>Donc</b> ${L1} et ${L2} ne sont pas parallèles. 💡 ≠ : pas égaux. Si ${L1} et ${L2} étaient parallèles, ces angles auraient la même mesure.`}
+      ]};
+    }
+    if(v==="partrif"){
+      /* Comme le 67 p. 209 : deux droites se coupent en T ; on cherche le F (correspondants), sans point en plus. Le prof prolonge les droites pour bien voir le F. */
+      const [T,A,N,R,I]=lets(5),tA=ri(40,66),par=Math.random()<.5,dd=par?0:pk([-4,-3,-2,2,3,4]),ari=180-tA+dd,tri=180-ari;
+      const PA={x:118,y:205},PN={x:352,y:205},PT={x:PA.x+150/Math.tan(tA*RAD),y:55},PR=lerpP(PA,PT,.58),PI=inter(PR,dd,PT,dirOf(PT,PN));
+      let s=`<polygon class="tri" points="${[PT,PA,PN].map(p=>R2(p.x)+","+R2(p.y)).join(" ")}"/>`;
+      s+=D.line(PT,pol(PT,46,tA))+D.line(PA,pol(PA,40,tA+180),"prolong")+D.line(PN,pol(PN,40,0),"prolong")+D.line(PI,pol(PI,50,dd),"prolong")+D.line(PR,pol(PR,40,dd+180),"prolong");
+      s+=D.wedge(PA,26,0,tA,"w k-a")+D.arc(PA,26,0,tA,"arc k-a")+valLbl(pol(PA,46,tA/2),tA+"°","k-a");
+      s+=D.wedge(PR,26,tA+180,ari,"w k-b")+D.arc(PR,26,tA+180,ari,"arc k-b")+valLbl(pol(PR,47,tA+180+ari/2),ari+"°","k-b");
+      s+=D.wedge(PR,20,dd,tA-dd,"w k-c")+D.arc(PR,20,dd,tA-dd,"arc k-c")+valLbl(pol(PR,34,(dd+tA)/2+8),"?","k-c");
+      s+=D.line(PR,PI)+[PT,PA,PN,PR,PI].map(p=>D.dot(p)).join("");
+      s+=ptl(pol(PT,16,90),T)+ptl(pol(PA,20,250),A)+ptl(pol(PN,18,270),N)+ptl(pol(PR,19,(tA+dd+180)/2),R)+ptl(pol(PI,17,60),I);
+      const nTAN=hat(T+A+N),nARI=hat(A+R+I),nTRI=hat(T+R+I),L1=`(${R}${I})`,L2=`(${A}${N})`,traps=[TR(ari,`C'est ${nARI}, l'angle bleu. On cherche son voisin ${nTRI}, en rose.`)];
+      if(tA!==tri)traps.push(TR(tA,`C'est ${nTAN}, l'angle en ${A}. On cherche ${nTRI}, l'angle rose en ${R}.`));
+      return{type:"multi",fig:exfig(s),intro:`Les droites (${A}${T}) et (${N}${T}) se coupent en ${T}. ${R} est sur [${A}${T}] et ${I} sur [${T}${N}]. ${nTAN} = ${tA}° et ${nARI} = ${ari}°.`,parts:[
+        {type:"num",q:`a) Calcule ${nTRI} (en rose).`,ans:tri,traps,
+          hints:[`${T}, ${R} et ${A} sont alignés : ${nTRI} + ${nARI} = 180°.`,`Calcule 180 − ${ari}.`],calc:["sub",180,ari],
+          sol:`<b>On sait que</b> ${T}, ${R} et ${A} sont alignés et ${nARI} = ${ari}°. ${nTRI} et ${nARI} sont supplémentaires. <b>Donc</b> ${nTRI} = 180° − ${ari}° = ${tri}°. 💡 Supplémentaires : collés sur la ligne droite (${T}${A}), leur somme fait 180°.`,done:`${nTRI} = ${tri}°`},
+        {type:"choice",q:`b) Les droites ${L1} et ${L2} sont-elles parallèles ?`,choices:[`Oui : ${nTRI} et ${nTAN} sont correspondants et égaux.`,`Non : ${nTRI} et ${nTAN} sont correspondants, mais pas égaux.`,"On ne peut pas savoir sans mesurer le dessin."],ans:par?0:1,
+          wrong:[par?"":`Compare bien : ${tri}° et ${tA}°, ce n'est pas pareil.`,par?`Compare bien : ${tri}° et ${tA}°, c'est pareil.`:"","On ne se fie jamais au dessin : les mesures suffisent pour conclure."],
+          hints:[`Cherche le F : ${nTRI} et ${nTAN} sont correspondants (sécante (${A}${T})), même place à chaque carrefour.`,`Compare ${tri}° et ${tA}°. Égaux : parallèles. Pas égaux : pas parallèles.`],
+          sol:par?`<b>On sait que</b> ${nTRI} = ${tri}° et ${nTAN} = ${tA}°. ${nTRI} et ${nTAN} sont correspondants et de même mesure. <b>Donc</b> ${L1} // ${L2}. 💡 Règle du cours : si deux angles correspondants ont la même mesure, alors les droites sont parallèles.`
+            :`<b>On sait que</b> ${nTRI} = ${tri}° et ${nTAN} = ${tA}°. ${nTRI} et ${nTAN} sont correspondants, mais ${nTRI} ≠ ${nTAN}. <b>Donc</b> ${L1} et ${L2} ne sont pas parallèles. 💡 ≠ : pas égaux. Si ${L1} et ${L2} étaient parallèles, ces angles auraient la même mesure.`}
       ]};
     }
     if(v==="parvoisin"){
@@ -3940,7 +4010,7 @@ const GENS={
         {type:"choice",q:`b) Les droites (d) et (d') sont-elles parallèles ?`,choices:[`Oui : ${qnm(a1)} et ${qnm(a2)} sont alternes-internes et égaux.`,`Non : ${qnm(a1)} et ${qnm(a2)} sont alternes-internes, mais pas égaux.`,"On ne peut pas savoir sans mesurer le dessin."],ans:par?0:1,
           wrong:[par?"":`Compare bien : ${v1}° et ${v2}°, ce n'est pas pareil.`,par?`Compare bien : ${v1}° et ${v2}°, c'est pareil.`:"","On ne se fie jamais au dessin : les mesures suffisent pour conclure."],
           hints:[`Cherche le Z : ${qnm(a1)} et ${qnm(a2)} sont alternes-internes.`,`Compare ${v1}° et ${v2}°.`],
-          sol:par?`<b>On sait que</b> ${qnm(a1)} et ${qnm(a2)} sont alternes-internes et de même mesure (${v1}°). <b>Donc</b> (d) // (d'). 💡 Règle du cours : si deux angles alternes-internes ont la même mesure, alors les droites sont parallèles.`:`<b>On sait que</b> ${qnm(a1)} = ${v1}° et ${qnm(a2)} = ${v2}°. ${qnm(a1)} et ${qnm(a2)} sont alternes-internes mais n'ont pas la même mesure. <b>Donc</b> (d) et (d') ne sont pas parallèles. 💡 Si (d) et (d') étaient parallèles, ces angles auraient la même mesure.`}
+          sol:par?`<b>On sait que</b> ${qnm(a1)} et ${qnm(a2)} sont alternes-internes et de même mesure (${v1}°). <b>Donc</b> (d) // (d'). 💡 Règle du cours : si deux angles alternes-internes ont la même mesure, alors les droites sont parallèles.`:`<b>On sait que</b> ${qnm(a1)} = ${v1}° et ${qnm(a2)} = ${v2}°. ${qnm(a1)} et ${qnm(a2)} sont alternes-internes, mais ${qnm(a1)} ≠ ${qnm(a2)}. <b>Donc</b> (d) et (d') ne sont pas parallèles. 💡 ≠ : pas égaux. Si (d) et (d') étaient parallèles, ces angles auraient la même mesure.`}
       ]};
     }
     if(v==="secantes"){
@@ -4054,7 +4124,7 @@ function pickCids(type,only){
   const auto=shuffle(inc.filter(simpleC)),multi=inc.find(c=>c.multi),paper=shuffle(inc.filter(c=>c.paper));
   const l=auto.slice(0,multi?9:11).map(c=>c.id);if(multi)l.push(multi.id);if(paper.length)l.push(paper[0].id);return l;
 }
-function resetQ(){Object.assign(PS,{tries:0,hint:0,fb:null,given:null,answered:false,showSol:false,paperDone:false,ord:[],def:null,draft:""});}
+function resetQ(){Object.assign(PS,{tries:0,hint:0,fb:null,given:null,answered:false,showSol:false,paperDone:false,ord:[],sel:[],def:null,draft:""});}
 function buildSession(type,only){
   const p=curProf(),hardOf=id=>type==="exam"||(type==="train"&&(L=>L==="vert"||(L==="orange"&&Math.random()<.5))(lvl(p.res[id])));
   const items=pickCids(type,only).flatMap(id=>mkItems(id,hardOf(id)));
@@ -4068,10 +4138,13 @@ function prepAnswer(val){
   if(it.type==="num"){const c=calcParse(val);if(!c){PS.fb={ok:false,msg:"Écris un nombre ou un calcul, par exemple 47 ou 180 − 133."};return;}const x=c.v;calc=calcSays(null,c,true);
     ok=Math.abs(x-it.ans)<=(it.tol||0)+1e-9;const t=(it.traps||[]).find(([v])=>Math.abs(v-x)<=(it.tol||0)+1e-9);msg=ok?"":t?t[1]:x<0?"Une mesure d'angle n'est jamais négative.":"Ce n'est pas ça. Relis l'indice ou la figure.";PS.given=x;PS.draft="";}
   else if(it.type==="choice"){ok=val===it.ans;msg=ok?"":(it.wrong&&it.wrong[val])||"Ce n'est pas la bonne réponse.";PS.given=val;}
+  else if(it.type==="tap"){const sel=val.slice().sort((a,b)=>a-b),bad=sel.filter(i=>!it.ans.includes(i)),miss=it.ans.filter(i=>!sel.includes(i));ok=!bad.length&&!miss.length;
+    msg=ok?"":bad.length?it.why[bad[0]]:sel.length?`C'est juste, mais il en manque ${miss.length===1?"un":miss.length} : chaque sécante qui passe par le sommet de ${it.tN} en donne un.`:"";PS.given=sel;
+    if(!ok&&bad.length)PS.sel=sel.filter(i=>it.ans.includes(i));}
   else if(it.type==="order"){const n=it.items.length;ok=val.join()===[...Array(n).keys()].join();msg=ok?"":val[0]===n-1?ORD_MSG[1]:val[0]!==0?ORD_MSG[0]:ORD_MSG[2];PS.given=val.slice();}
   else ok=val===1;
   PS.tries++;
-  if(PS.type==="exam"){record(cur.cid,ok);PS.res.push({cid:cur.cid,ok,it,part:cur.part});prepNext();return;}
+  if(PS.type==="exam"){record(cur.cid,ok);PS.res.push({cid:cur.cid,ok,it,part:cur.part,g:PS.given});prepNext();return;}
   const final=ok||PS.tries>=2||PS.type==="diag"||it.type==="paper";
   if(final&&!PS.answered){const good=ok&&PS.tries===1&&PS.hint===0;record(cur.cid,good);PS.res.push({cid:cur.cid,ok:good,it,part:cur.part});PS.answered=true;
     /* entraînement : une question ratée revient, une nouvelle du même type, en fin de série (pour réussir après la correction) */
@@ -4138,7 +4211,7 @@ function prepSessionHTML(){
     <div class="pbar" aria-hidden="true"><span style="width:${R2(PS.i/n*100)}%"></span></div>
     <div class="row"><span class="pill k-bis">${c.name}</span>${cur.part?`<span class="small"><b>${cur.part}</b></span>`:""}</div>
     ${tr&&!PS.answered&&(curProf().todo||[]).includes(cur.cid)&&(c.lesson||c.tab==="lexique")?`<div class="note"><p>Au test, tu as dit : « pas encore appris ». Pas de souci.</p><p>Regarde d'abord la leçon (tu reviendras ici), ou essaie avec les indices.</p><div class="row"><button class="btn sm primary" data-px="lesson">Voir la leçon d'abord</button></div></div>`:""}
-    ${it.fig?`<div class="stage exfig-wrap">${it.fig}</div>`:""}
+    ${it.type==="tap"?`<div class="stage exfig-wrap tapfig">${it.draw(PS.answered?PS.given:PS.sel,PS.answered)}</div>`:it.fig?`<div class="stage exfig-wrap">${it.fig}</div>`:""}
     <div class="ex-q">${tr?termify(nw(it.q)):nw(it.q)}</div>
     ${PS.def!=null&&DEFS[PS.def]?`<p class="def"><b>${DEFS[PS.def][1]} :</b> ${DEFS[PS.def][2]}</p>`:""}
     <div class="row">${canSpeak?`<button class="btn sm" data-px="say">${PS.answered?"Écouter la correction":"Écouter"}</button>`:""}${tr&&!PS.answered?`<button class="btn sm" data-px="hint"${PS.hint>=it.hints.length?" disabled":""}>${!PS.hint?"Un indice":PS.hint===2&&it.calc?"Aide au calcul":"Encore un indice"}</button>`:""}</div>`;
@@ -4147,6 +4220,8 @@ function prepSessionHTML(){
   if(PS.type==="diag"&&!PS.answered&&it.type!=="paper")h+=`<div class="row"><button class="btn sm ghost" data-px="skip">Je ne l'ai pas encore appris</button></div>`;
   if(cur.again&&!PS.answered)h+=`<p class="small">Une nouvelle question du même type, pour réussir après la correction.</p>`;
   if(it.type==="choice")h+=`<div class="choices">${it.choices.map((t,i)=>`<button class="btn choice${PS.answered&&i===it.ans?" good":""}${PS.given===i&&i!==it.ans&&PS.fb?" wrong":""}" data-ch="${i}"${PS.answered?" disabled":""}>${nw(t)}</button>`).join("")}</div>`;
+  if(it.type==="tap"&&!PS.answered)h+=`<p class="small">Touche un angle pour le marquer, encore une fois pour l'enlever.</p><div class="row"><button class="btn primary" data-px="tapok"${PS.sel.length?"":" disabled"}>Valider${PS.sel.length?` (${PS.sel.length} angle${PS.sel.length>1?"s":""})`:""}</button></div>`;
+  if(it.type==="tap"&&PS.answered)h+=`<p class="small">En vert : les bons angles${(PS.given||[]).some(i=>!it.ans.includes(i))?" ; en pointillés : ceux que tu avais marqués en plus":""}.</p>`;
   if(it.type==="order"){const o=PS.answered?it.items.map((_,i)=>i):PS.ord,labs=it.labs||["On sait que","le lien","Donc"];
     h+=`<div class="redac order${PS.answered?" done":""}">${labs.map((k,j)=>`<p><span class="rk${k==="le lien"?" lk":""}">${k}</span> ${o[j]!=null?nw(it.items[o[j]]):`<span class="slot">${j===o.length?"← touche une phrase":"…"}</span>`}</p>`).join("")}${it.aide?`<p class="aide">💡 ${it.aide}</p>`:""}</div>`;
     if(!PS.answered)h+=`<div class="choices one">${it.shuf.map(i=>`<button class="btn choice" data-or="${i}"${PS.ord.includes(i)?" disabled":""}>${nw(it.items[i])}</button>`).join("")}</div>${PS.ord.length?'<div><button class="btn sm ghost" data-px="oreset">Effacer</button></div>':""}`;}
@@ -4177,7 +4252,7 @@ function prepSummaryHTML(){
   const up=ids.filter(id=>PS.before[id]!=="vert"&&lvl(p.res[id])==="vert"),better=ids.filter(id=>PS.before[id]==="rouge"&&lvl(p.res[id])==="orange");
   if(up.length||better.length)h+=`<p class="res ok">${up.length?`Bravo ! Maintenant acquis : ${up.map(nm).join(", ")}.`:""}${up.length&&better.length?"<br>":""}${better.length?`En progrès : ${better.map(nm).join(", ")}.`:""}</p>`;
   h+=`<ul class="cmap">${ids.map(id=>{const rr=PS.res.filter(r=>r.cid===id),L=lvl(p.res[id]);const rs=rr.filter(r=>r.skip).length;return `<li><i class="lvl ${L}"></i><span class="cname">${COMP[id].name}<small>${rs===rr.length?"pas encore appris":`${rr.filter(r=>r.ok).length}/${rr.length-rs}${rs?" · "+rs+" pas encore appris":""} · ${LVL[L]}`}</small></span></li>`;}).join("")}</ul>`;
-  if(PS.type==="exam"){const bad=PS.res.filter(r=>!r.ok);if(bad.length)h+=`<h4 class="sec-h" style="margin-top:12px">Les corrections</h4>${bad.map(r=>`<div class="sol"><span class="pill k-bis">${COMP[r.cid].name}${r.part?" · "+r.part:""}</span><div class="ex-q" style="font-size:1rem;margin:6px 0">${nw(r.it.q)}</div>${r.it.type==="num"?`<p>Réponse : <b>${String(r.it.ans).replace(".",",")}°</b></p>`:r.it.type==="choice"?`<p>Réponse : <b>${nw(r.it.choices[r.it.ans])}</b></p>`:""}<p>${nw(r.it.sol)}</p></div>`).join("")}`;}
+  if(PS.type==="exam"){const bad=PS.res.filter(r=>!r.ok);if(bad.length)h+=`<h4 class="sec-h" style="margin-top:12px">Les corrections</h4>${bad.map(r=>`<div class="sol"><span class="pill k-bis">${COMP[r.cid].name}${r.part?" · "+r.part:""}</span><div class="ex-q" style="font-size:1rem;margin:6px 0">${nw(r.it.q)}</div>${r.it.type==="num"?`<p>Réponse : <b>${String(r.it.ans).replace(".",",")}°</b></p>`:r.it.type==="choice"?`<p>Réponse : <b>${nw(r.it.choices[r.it.ans])}</b></p>`:r.it.type==="tap"?`<div class="stage exfig-wrap">${r.it.draw(r.g||[],true)}</div>`:""}<p>${nw(r.it.sol)}</p></div>`).join("")}`;}
   const weak=ids.filter(id=>lvl(p.res[id])!=="vert"),nx=nextComps(p).filter(c=>lvl(p.res[c.id])!=="vert").map(c=>c.id);
   h+=`<p class="note">${weak.length?`Prochaine étape : l'entraînement va reprendre ${(nx.length?nx:weak).slice(0,3).map(nm).join(", ")}.`:"Tout ce qui a été travaillé ici est acquis. Bravo !"}</p>`;
   h+=`<div class="row"><button class="btn primary" data-px="home">Retour à l'accueil</button>${weak.length?'<button class="btn" data-px="again">S\'entraîner encore</button>':""}</div></div>`;
@@ -4192,8 +4267,8 @@ const FIG_CSS=/(^|[\s,>])(:root|\.(w|arc|lbl|k-[a-z]+|ray|dot|ptL|pt|tk|tk10|tko
 function sheetCSS(){let css="";for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules;}catch(e){continue;}for(const r of rules){if(r.type===5)css+=r.cssText+"\n";else if(r.selectorText&&FIG_CSS.test(r.selectorText))css+=r.cssText+"\n";}}return css;}
 function makeSheet(){
   const items=pickCids("exam").map(cid=>({cid,it:GENS[cid](true)})),blank='<span class="blank"></span>',box=l=>`<ul class="box">${l.map(x=>`<li>${nw(x)}</li>`).join("")}</ul>`;
-  const qH=it=>it.type==="num"?`<div class="sq">${nw(it.q)}</div><p class="ans">Réponse : ${blank} °</p>`:it.type==="choice"?`<div class="sq">${nw(it.q)}</div>${box(it.choices)}`:it.type==="order"?`<div class="sq">Numérote les phrases dans l'ordre (1, 2${it.items.length>2?", 3":""}) pour écrire la rédaction : « On sait que… », ${it.items.length>2?"le lien entre les angles, ":""}« Donc… ».</div>${box(it.shuf.map(i=>it.items[i]))}${it.aide?`<p class="small">💡 ${it.aide}</p>`:""}`:it.type==="multi"?`<div class="sq">${nw(it.intro)}</div>${it.parts.map(pt=>pt.type==="num"?`<p class="ans">${nw(pt.q)} ${blank} °</p>`:`<p class="ans">${nw(pt.q)}</p>${box(pt.choices)}`).join("")}`:`<div class="sq">${nw(it.q)}</div>`;
-  const aH=it=>it.type==="num"?`<b>${it.ans}°</b>. ${nw(it.sol)}`:it.type==="choice"?`<b>${nw(it.choices[it.ans])}</b> ${nw(it.sol)}`:it.type==="order"?nw(it.sol):it.type==="multi"?it.parts.map(pt=>`${nw(pt.q)} <b>${pt.type==="num"?pt.ans+"°":nw(pt.choices[pt.ans])}</b> ${nw(pt.sol)}`).join("<br>"):`Pour vérifier : ${it.check}`;
+  const qH=it=>it.type==="tap"?`<div class="sq">${nw(it.qp)}</div>`:it.type==="num"?`<div class="sq">${nw(it.q)}</div><p class="ans">Réponse : ${blank} °</p>`:it.type==="choice"?`<div class="sq">${nw(it.q)}</div>${box(it.choices)}`:it.type==="order"?`<div class="sq">Numérote les phrases dans l'ordre (1, 2${it.items.length>2?", 3":""}) pour écrire la rédaction : « On sait que… », ${it.items.length>2?"le lien entre les angles, ":""}« Donc… ».</div>${box(it.shuf.map(i=>it.items[i]))}${it.aide?`<p class="small">💡 ${it.aide}</p>`:""}`:it.type==="multi"?`<div class="sq">${nw(it.intro)}</div>${it.parts.map(pt=>pt.type==="num"?`<p class="ans">${nw(pt.q)} ${blank} °</p>`:`<p class="ans">${nw(pt.q)}</p>${box(pt.choices)}`).join("")}`:`<div class="sq">${nw(it.q)}</div>`;
+  const aH=it=>it.type==="tap"?`<div class="sfig" style="max-width:220px">${it.draw([],true)}</div>${nw(it.sol)}`:it.type==="num"?`<b>${it.ans}°</b>. ${nw(it.sol)}`:it.type==="choice"?`<b>${nw(it.choices[it.ans])}</b> ${nw(it.sol)}`:it.type==="order"?nw(it.sol):it.type==="multi"?it.parts.map(pt=>`${nw(pt.q)} <b>${pt.type==="num"?pt.ans+"°":nw(pt.choices[pt.ans])}</b> ${nw(pt.sol)}`).join("<br>"):`Pour vérifier : ${it.check}`;
   const fonts=[...document.querySelectorAll('link[rel="stylesheet"]')].filter(l=>/fonts\.googleapis/.test(l.href)).map(l=>`<link rel="stylesheet" href="${esc(l.href)}">`).join("");
   const doc=`<!doctype html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contrôle blanc — Les angles</title>${fonts}<style>${sheetCSS()}
 body{margin:0;background:#fff;color:#14213D;font-family:var(--font-ui);font-size:15px;line-height:1.45}
@@ -4221,6 +4296,7 @@ function bindPrep(){
   const keep=()=>{const inp=$("#prep-ans");if(inp&&PS)PS.draft=inp.value;};
   el.addEventListener("click",e=>{
     const tm=e.target.closest(".term");if(tm&&PS){keep();const k=Number(tm.dataset.term);PS.def=PS.def===k?null:k;renderPrep();return;}
+    const tz=e.target.closest("[data-tap]");if(tz&&PS&&!PS.answered){const i=Number(tz.dataset.tap),S=PS.sel;PS.sel=S.includes(i)?S.filter(k=>k!==i):S.concat(i);PS.fb=null;renderPrep();const n=document.querySelector(`#prep [data-tap="${i}"]`);if(n&&e.detail===0)n.focus();return;}
     const b=e.target.closest("button");if(!b||b.disabled)return;
     const a=b.dataset.pp,x=b.dataset.px;
     if(a){
@@ -4243,6 +4319,7 @@ function bindPrep(){
     if(b.dataset.or!=null&&PS&&!PS.answered){PS.ord.push(Number(b.dataset.or));if(PS.ord.length===PS.items[PS.i].it.items.length)prepAnswer(PS.ord.slice());renderPrep();return;}
     if(!x||!PS)return;
     if(x==="ok"){const inp=$("#prep-ans");prepAnswer(inp?inp.value:"");}
+    if(x==="tapok"&&PS.sel.length)prepAnswer(PS.sel);
     if(x==="hint"){keep();PS.hint=Math.min(PS.hint+1,PS.items[PS.i].it.hints.length);}
     if(x==="oreset")PS.ord=[];
     if(x==="sol")PS.showSol=true;
@@ -4258,7 +4335,8 @@ function bindPrep(){
     renderPrep();
   });
   el.addEventListener("toggle",e=>{const t=e.target;if(t.dataset&&t.dataset.det==="inc")prepUI.incOpen=t.open;if(t.dataset&&t.dataset.det==="adult"&&PS&&PS.type==="train")prepUI.adultOpen=t.open;},true);
-  el.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="prep-ans"&&PS&&!PS.answered){e.preventDefault();prepAnswer(e.target.value);renderPrep();}});
+  el.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.tap!=null){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:0}));return;}
+    if(e.key==="Enter"&&e.target.id==="prep-ans"&&PS&&!PS.answered){e.preventDefault();prepAnswer(e.target.value);renderPrep();}});
   el.addEventListener("input",e=>{if(e.target.matches('[data-pp="note"]')){const p=curProf();p.note=e.target.value.slice(0,500);prepSave();const ta=$("#prep-bilan");if(ta)ta.value=bilanText(p);}});
   el.addEventListener("change",e=>{
     if(e.target.matches('[data-pp="sel"]')){PREP.cur=e.target.value;PS=null;prepSave();renderPrep();}

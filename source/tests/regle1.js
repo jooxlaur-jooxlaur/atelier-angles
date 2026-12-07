@@ -15,6 +15,10 @@ const R=await p.evaluate(HARSH=>{const A=window.__angles,H=A.HINT,out={gen:0,ste
   /* 1. questions générées */
   for(const [k,g] of Object.entries(A.GENS))for(let i=0;i<200;i++){const it=g(i%2===1);if(!it)continue;for(const x of (it.parts||[it])){out.gen++;
     if(x.type==='choice')(x.choices||[]).forEach((c,j)=>{if(j!==x.ans&&!(x.wrong&&x.wrong[j]))out.bad.push(k+' : choix sans pourquoi « '+plain(c).slice(0,40)+' »');});
+    /* toucher les angles : chaque angle qu'on peut toucher à tort a son pourquoi, et il y a au moins une bonne réponse */
+    if(x.type==='tap'){if(!x.ans||!x.ans.length)out.bad.push(k+' : toucher sans bonne réponse');const tz=[...x.draw([],false).matchAll(/data-tap="(\d+)"/g)].map(m=>+m[1]);
+      tz.forEach(j=>{if(!x.ans.includes(j)&&!(x.why&&x.why[j]))out.bad.push(k+' : angle '+j+' sans pourquoi');});if(!x.ans.every(j=>tz.includes(j)))out.bad.push(k+' : une bonne réponse ne se touche pas');
+      Object.values(x.why||{}).forEach(t=>harsh(t,k));}
     if(!x.hints||x.hints.length<2)out.bad.push(k+' : moins de 2 indices');if(!x.sol&&!it.sol)out.bad.push(k+' : pas de correction');
     [x.q,...(x.hints||[]),...(x.wrong||[]),x.sol].forEach(t=>harsh(t,k));}}
   /* 2. questions à choix des pas à pas */

@@ -174,6 +174,19 @@ Légende :
 | Ensuite | Même audit sur l'appli fractions | Tu l'as demandé dans l'ordre |
 
 ## 4. Avancement
+- **Corrections du prof du 7 décembre 2026** (11, 12, 13 p. 203 et 67 p. 209 ; photos pas dans le dépôt). Test : `tests/lot9.js`.
+  - Ce que le prof a écrit :
+    - 67 : « On sait que ^LKJ^ = 137° et ^IJK^ = 43° / ^LKM^ est supplémentaire avec ^LKJ^ donc ^LKM^ = 180 − 137 = 43° / donc ^IJK^ = ^LKM^ = 43° et ils sont correspondants ». Il a prolongé les droites pendant la correction.
+    - 11 : marquer en rouge les angles correspondants à ^LEJ^ (2 sécantes, 2 réponses, en J et en P).
+    - 12 : « On sait que ^BUS^ = 56° et (BN) // (US). ^ABN^ et ^BUS^ sont des angles correspondants. donc ^ABN^ = ^BUS^ = 56° ».
+    - 13 a : « … sont correspondants, donc (BA) // (FE) ».
+    - 13 b : « ^BAE^ = 95°, ^FEC^ = 96° … ^BAE^ ≠ ^FEC^, donc (AB) et (EF) ne sont pas parallèles ».
+  - **11** : nouveau type de question **à toucher** dans Préparer (`type:"tap"`, `pairesTap`, 30 % des « Paires d'angles ») : 4 droites, l'angle orange, l'élève touche **tous** les correspondants puis « Valider (N angles) ». Chaque mauvais angle dit pourquoi : opposé ou collé au même carrefour, « de l'autre côté de la sécante (EP) », « pas de sécante commune ». « C'est juste, mais il en manque un : chaque sécante qui passe par le sommet en donne un. » Après une erreur, seuls les bons angles restent marqués. Clavier : Entrée / Espace. Feuille papier : « Marque en couleur… », corrigé avec la figure.
+  - **67** : variante `partrif` de `GENS.probleme` (2 droites qui se coupent en T, côtés prolongés en pointillés) : a) ^TRI^ = 180 − ^ARI^, b) parallèles ou pas par le F. Le pas à pas « Dans un triangle » finit par la rédaction du chemin du F.
+  - **12** : `parcalc` rédige « On sait que a = w° et (d) // (d'). a et b sont … Donc b = a = w°. »
+  - **13 b** : partout où on conclut « pas parallèles » (parprouv, partri, parvoisin, partrif, modèle de l'onglet Parallèles, `GENS.rediger` cas `parnon`) : « a et b sont correspondants, mais a ≠ b. Donc … ne sont pas parallèles. 💡 ≠ : pas égaux. »
+  - « Or » enlevé de la dernière étape qui l'avait encore (b-par3).
+  - Vérifié : 300 questions à toucher refaites en géométrie (réponses, nom de l'angle orange, explications) ; 500 exercices 67 ; 2100 conclusions « parallèles ou pas » ; 6 bugs remis exprès, tous attrapés par `tests/lot9.js` ; toute la batterie ; captures 320 et 414 px.
 - **Vérification après le lot 8** :
   - Bug corrigé (règle n° 1) : dans « Nature », « Lire un angle » et « Adjacents », l'exercice sur la figure écrivait « … sont supplémentaires » ou « … complémentaires » : des mots pas encore appris. Maintenant, avant leur atelier, le lien s'écrit avec l'égalité des angles collés (« ^AOB^ = ^AOC^ + ^COB^. »), comme le prof le fait aussi. Après leur atelier : le mot.
   - La « Règle nouvelle » des angles collés dit maintenant leur nom : « des angles **adjacents** (collés : même sommet, un côté commun) ». Le mot de la rédaction n'arrive plus sans explication.
