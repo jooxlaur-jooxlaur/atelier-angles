@@ -20,6 +20,8 @@ const INKP={pen:false,both:false,auto:true,down:0,upAt:0},INKS=[];
 const inkPenMode=()=>INKP.pen&&!INKP.both;
 const inkPenSeen=()=>{if(INKP.pen)return;INKP.pen=true;document.documentElement.classList.add("pen-seen");INKS.forEach(f=>f());};
 document.addEventListener("pointerdown",e=>{if(e.pointerType==="pen")inkPenSeen();},true);
+/* stylet levé n'importe où (même hors de la figure) : il n'est plus posé ; sinon le doigt resterait pris pour la main qui s'appuie */
+["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,e=>{if(e.pointerType==="pen"&&INKP.down){INKP.down=0;INKP.upAt=Date.now();}},true));
 const inkPath=pts=>{if(pts.length<2)return"";let d=`M${R2(pts[0][0])} ${R2(pts[0][1])}`;for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;d+=`Q${R2(pts[i][0])} ${R2(pts[i][1])} ${R2(mx)} ${R2(my)}`;}const L=pts[pts.length-1];return d+`L${R2(L[0])} ${R2(L[1])}`;};
 const inkOne=k=>{const st=`stroke:${INKC[k.c]||INKC[0]}`;if(k.t==="p")return k.pts.length<2||dist({x:k.pts[0][0],y:k.pts[0][1]},{x:k.pts[k.pts.length-1][0],y:k.pts[k.pts.length-1][1]})<.5&&k.pts.length<3?`<circle cx="${R2(k.pts[0][0])}" cy="${R2(k.pts[0][1])}" r="2.6" style="fill:${INKC[k.c]||INKC[0]}"/>`:`<path d="${inkPath(k.pts)}" style="${st}"/>`;
   const [a,b]=k.pts;return `<line class="${k.t==="x"?"ix":""}" x1="${R2(a[0])}" y1="${R2(a[1])}" x2="${R2(b[0])}" y2="${R2(b[1])}" style="${st}"/>`;};
@@ -130,7 +132,7 @@ function inkSetup(m){const svg=m.svg,stage=svg&&svg.closest(".stage");if(!stage|
     if(k==="t"){I.tool=b.dataset.v;if(I.tool==="r"&&!I.R){I.R=prNew(svg);if(TRR.self&&typeof trHideApp==="function")INKP.hid=trHideApp(true)||INKP.hid;}}
     else if(k==="flip"&&I.R){I.R.s=-I.R.s;I.R.arm=null;I.R.msg="";}
     else if(k==="draw"&&I.R&&I.R.arm!=null){const R=I.R;save();I.S.push({t:"l",c:I.c,pts:[[R2(R.x),R2(R.y)],[R2(trPol(R,R.r*1.3,prDir(R,R.arm)).x),R2(trPol(R,R.r*1.3,prDir(R,R.arm)).y)]]});R.arm=null;}
-    else if(k==="rx"){I.R=null;I.tool="p";}
+    else if(k==="rx"){I.R=null;I.tool="p";if(INKP.hid&&typeof trHideApp==="function"){trHideApp(false);INKP.hid=false;}}
     else if(k==="set"){INKP.set=!INKP.set;sync();return;}
     else if(k==="rows"||k==="simple"||k==="self"||k==="mag"){if(k==="rows")TRR.rows=TRR.rows>1?1:2;else if(k==="mag")TRR.mag=TRR.mag!==0?0:1;else TRR[k]=!TRR[k];
       /* « Lis toi-même » : la figure ne doit pas écrire la réponse à côté */
@@ -191,7 +193,7 @@ function inkSetup(m){const svg=m.svg,stage=svg&&svg.closest(".stage");if(!stage|
    4 ronds sur les coins de l'exercice (« Toute la photo » : sans recadrer) ; trWarp(canvas, coins) : redressée en rectangle ;
    trPhotoBlob(canvas) : JPEG ; trPhotoPut / Get / Del / Keys : le rangement. Pour les tests : window.__trPick = un Blob. */
 function trPhotoPick(){if(window.__trPick){const b=window.__trPick;window.__trPick=null;return Promise.resolve(b);}
-  return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.hidden=true;document.body.appendChild(i);
+  return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.style.cssText="position:fixed;left:-9999px;top:0;opacity:0";document.body.appendChild(i);
     let done=false;const end=v=>{if(done)return;done=true;i.remove();res(v);};
     i.addEventListener("change",()=>end(i.files&&i.files[0]||null));i.addEventListener("cancel",()=>end(null));i.click();});}
 function trPhotoCanvas(blob,max=1600){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();

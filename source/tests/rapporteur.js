@@ -74,7 +74,13 @@ if(r){const from={x:r.x,y:r.y-r.r*.4},to={x:m.O.x+9,y:m.O.y-7-r.r*.4};await p.ev
 /* 7. rien ne déborde */
   await p.locator('#m-nature .ink-tog').click();await p.waitForTimeout(80);if(!(await p.locator('#m-nature .tr-opts').count()))await tap('set');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${W} px : la page déborde avec la barre du rapporteur`);
+  /* « Lis toi-même » cache les mesures le temps de lire, sans changer le réglage gardé ; « Enlever » les remontre */
+  const gs=()=>p.evaluate(()=>({on:document.getElementById('guess').checked,ls:localStorage.getItem('angles-guess')}));
+  const g0=await gs();await tap('self');let g1=await gs();ok(g1.on&&g1.ls===g0.ls,'« Lis toi-même » : mesures pas cachées, ou « Cacher les mesures » gardé sur l\'appareil ('+JSON.stringify([g0,g1])+')');
   await tap('rx');ok(!(await R()),'« Enlever le rapporteur » ne l\'enlève pas');
+  g1=await gs();ok(!g1.on&&g1.ls===g0.ls,'« Enlever » après « Lis toi-même » : les mesures de la figure restent cachées ('+JSON.stringify(g1)+')');
+  await p.locator('#m-nature .ink-bar [data-ink="t"][data-v="r"]').click();await p.waitForTimeout(80);if(!(await p.locator('#m-nature .tr-opts').count()))await tap('set');
+  await tap('self');await tap('rx');
 }
 /* 6. chaque point de chaque figure */
 if(W===414){const res=await p.evaluate(async()=>{const out={n:0,on:0,bad:[]};for(const id of Object.keys(__angles.ALL)){const m=__angles.ALL[id];if(!m.svg||!m.svg.querySelector)continue;

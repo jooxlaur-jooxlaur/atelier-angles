@@ -300,6 +300,13 @@ Légende :
   - Trouvé en testant et corrigé : « Enregistrer » et « Nouvelle figure » étaient grisés avec une photo seule ; une figure ouverte sur un autre appareil perdait sa photo sans rien dire (maintenant : « La photo n'est pas sur cet appareil… ») ; des ronds croisés (posés sur le coin d'en face) donnaient une photo à l'envers (maintenant remis dans l'ordre).
   - Vérifié : fausse photo fabriquée dans la page (feuille de biais, une pastille de couleur par coin) → redressée, chaque pastille dans son coin ; rechargement ; rangement de l'appareil (1 photo, puis 0 quand elle est enlevée) ; ronds croisés ; figure « photo seule » enregistrée puis rouverte ; photo absente ; recadrage à 320 et 414 px ; 7 bugs remis exprès, tous attrapés. Batterie complète des 2 applis : 33 tests verts. Captures regardées.
   - Pas encore : l'échelle en vrais cm (avec la règle graduée, T4). Pas testé sur une vraie tablette avec l'appareil photo.
+- **Vérification après le lot A, T1, T2 et T3** (7 décembre 2026, relecture de tout le code de la Trousse et des branchements). 4 bugs trouvés, corrigés, chacun avec un test qui l'attrape (vérifié en remettant le bug) :
+  - 🔴 Rapporteur, « Lis toi-même » : il cochait « Cacher les mesures » **et l'enregistrait**. Rapporteur enlevé ou page fermée : les mesures restaient cachées aux visites suivantes. Maintenant le masquage est seulement le temps de lire (`trGuessTmp`), et « Enlever » remontre les mesures. Test : `tests/rapporteur.js`.
+  - 🔴 Stylet posé sur la figure puis levé en dehors : l'appli le croyait encore posé ; ✏️ rouvert, le doigt traçait au lieu de bouger la figure. Maintenant le lever du stylet est écouté sur toute la page. Test : `commun/tests/trousse.js` (7 bis).
+  - 🟠 Photo utilisée seulement dans un parcours (« + Créer mon parcours » depuis le Tableau) : effacée au chargement suivant. Maintenant le nettoyage cherche la clé dans tout le stockage local, et garde toujours une photo de moins d'une minute (2 onglets ouverts). Test : `tests/photo.js` (4 bis).
+  - 🟢 Bouton photo : le champ « fichier » caché par `hidden` ; certains vieux iPhone n'ouvrent pas l'appareil photo sur un champ caché ainsi. Maintenant il est hors de l'écran.
+  - Doc remise à jour : `m.T` avec `ph`, le geste à 2 doigts (pas encore fait : avec T4), l'échelle de la photo (→ T4).
+  - Relu sans problème : textes nouveaux (pas de « pile », pas de mot dur, une idée par phrase), notations `translate="no"`, aucune donnée d'élève ni photo dans le dépôt, les 2 copies de la Trousse identiques.
 
 ## 5. Tes réponses (décisions)
 - **Appareil** : tous (PC, tablette, téléphone), selon ce qu'on a sous la main → mise en page qui s'adapte. Écran étroit (téléphone, tablette en portrait) : la figure reste visible pendant le pas à pas.

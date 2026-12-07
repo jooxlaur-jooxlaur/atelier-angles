@@ -68,8 +68,18 @@ await p.waitForTimeout(500);await p.reload();await p.waitForTimeout(400);await p
 ok((await T()).ph,'rechargée : la figure a perdu sa photo');C=await colors();ok(C&&C.tl==='rouge','rechargée : la photo ne revient pas '+JSON.stringify(C));
 const keys=()=>p.evaluate(()=>new Promise(res=>{const r=indexedDB.open('trousse',1);r.onsuccess=()=>{const t=r.result.transaction('photos','readonly').objectStore('photos').getAllKeys();t.onsuccess=()=>{res(t.result);r.result.close();};};r.onerror=()=>res(null);}));
 ok((await keys()).length===1,'photos rangées : '+JSON.stringify(await keys()));
-/* 5. enlevée puis rechargée : effacée de l'appareil */
-await tap('#ro-tableau [data-tb="phx"]','le bouton « Enlever la photo » n\'est pas là');await p.waitForTimeout(600);await p.reload();await p.waitForTimeout(800);
+/* 4 bis et 5 (horloge de la page avancée de 2 minutes : une photo de moins d'une minute est toujours gardée, un autre onglet vient peut-être de la prendre).
+   Un parcours fait depuis la figure parle de la photo dans le stockage local : enlevée de la figure, la photo reste pour le parcours ;
+   plus rien n'en parle : effacée de l'appareil au chargement suivant. */
+await p.addInitScript(()=>{const d=Date.now.bind(Date);Date.now=()=>d()+120000;});
+{const k=(await T()).ph.k;const nb=p.locator('#ps-tableau [data-ps="new"]');
+  if(await nb.count()&&await nb.first().isVisible()){await nb.first().click();await p.waitForTimeout(1200);
+    ok((await p.evaluate(()=>localStorage.getItem('angles-creations-v1')||'')).includes(k),'le parcours fait depuis la figure ne garde pas la photo');}
+  else ok(0,'pas de bouton « + Créer mon parcours » dans le Tableau');
+  await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>location.hash='#tableau');await p.waitForTimeout(500);
+  await tap('#ro-tableau [data-tb="phx"]','pas de bouton Enlever');await p.waitForTimeout(600);await p.reload();await p.waitForTimeout(800);
+  ok((await keys()).includes(k),'photo d\'un parcours effacée au chargement : '+JSON.stringify(await keys()));
+  await p.evaluate(()=>localStorage.removeItem('angles-creations-v1'));await p.reload();await p.waitForTimeout(800);}
 ok((await keys()).length===0,'photo enlevée, toujours sur l\'appareil après rechargement : '+JSON.stringify(await keys()));
 /* ronds croisés (chaque rond posé sur le coin d'en face) : la photo sort quand même à l'endroit */
 await mkPhoto();await go();
@@ -94,7 +104,7 @@ t=await T();ok(t.ph&&!t.P.length,'photo seule : '+JSON.stringify(t));
 await figs();ok(!(await p.locator('#ro-tableau [data-tb="save"]').isDisabled()),'« Enregistrer cette figure » grisé avec une photo seule');
 await tap('#ro-tableau [data-tb="save"]','pas de bouton Enregistrer');await p.waitForTimeout(150);
 await tap('#ro-tableau [data-tb="phx"]','pas de bouton Enlever');await p.waitForTimeout(600);await p.reload();await p.waitForTimeout(800);
-ok((await keys()).length===1,'la photo de la figure enregistrée a été effacée : '+JSON.stringify(await keys()));
+ok((await keys()).includes(t.ph.k),'la photo de la figure enregistrée a été effacée : '+JSON.stringify(await keys()));
 await p.evaluate(()=>location.hash='#tableau');await p.waitForTimeout(300);
 const openFig=async()=>{await figs();await tap('#ro-tableau [data-tb="open"]','pas de figure enregistrée à ouvrir');await p.waitForTimeout(600);};
 await openFig();ok(await p.locator('#sv-tableau image.tb-photo').count()===1,'la figure enregistrée ouverte n\'a pas sa photo');

@@ -71,6 +71,11 @@ f0=await fig();await gesture('pen',await target(),23);s=await I();ok(!s.on&&s.n=
 await p.locator(`#m-${MOD} .ink-tog`).click();await p.waitForTimeout(80);await tapBar('off');await p.locator(`#m-${MOD} .ink-tog`).click();await p.waitForTimeout(80);
 await gesture('pen',empty,24);s=await I();ok(s.on&&s.n===4,'après ✏️ touché, le stylet n\'écrit pas ('+JSON.stringify(s)+')');
 
+/* 7 bis. stylet posé sur la figure, levé en dehors (✏️ fermé) : il n'est pas « encore posé » ; ✏️ rouvert, le doigt bouge toujours la figure */
+await tapBar('off');await p.evaluate(e=>{__ev('pointerdown','pen',e.x,e.y,25);__ev('pointermove','pen',e.x,e.y-40,25);__ev('pointerup','pen',3,3,25);},empty);await p.waitForTimeout(80);
+await p.locator(`#m-${MOD} .ink-tog`).click();await p.waitForTimeout(80);
+f0=await fig();const n7=(await I()).n;await gesture('touch',await target(),16);s=await I();
+ok(await fig()!==f0&&s.n===n7,'stylet levé hors de la figure : ensuite le doigt ne bouge plus la figure ('+JSON.stringify(s)+')');
 await gesture('mouse',empty,1);ok((await I()).n===5,'la souris ne dessine plus avec ✏️ ouvert');
 /* annuler marche encore */
 await tapBar('undo');ok((await I()).n===4,'Annuler ne retire pas le dernier trait');
