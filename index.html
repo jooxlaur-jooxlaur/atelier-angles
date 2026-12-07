@@ -3050,9 +3050,10 @@ const tableau={id:"tableau"};
     let cv;try{cv=await trPhotoCanvas(b);}catch(e){say("Cette photo ne s'ouvre pas. Essaie une autre photo.");m.render();return;}
     const q=await trCorners(cv);if(!q)return;const out=q==="all"?cv:trWarp(cv,q);
     if(!out){say("Les 4 ronds sont trop près l'un de l'autre. Refais « 📷 Photo de l'exercice » et mets-les sur les coins.");m.render();return;}
-    const blob=await trPhotoBlob(out),k="ph-"+Date.now();try{await trPhotoPut(k,blob);}catch(e){say("Pas de place pour garder la photo sur cet appareil.");m.render();return;}
+    /* le navigateur ne peut pas la ranger (navigation privée, plus de place) : elle sert quand même pour la séance */
+    const blob=await trPhotoBlob(out),k="ph-"+Date.now();let kept=true;try{await trPhotoPut(k,blob);}catch(e){kept=false;}
     PHU[k]=URL.createObjectURL(blob);push();m.T.ph={k,w:out.width,h:out.height,o:1};
-    say("Photo en fond, elle reste sur cet appareil. Repasse la figure : « Point », « Trait »… ou ✏️ puis « Mettre au propre ».");m.render();if(m.inkSync)m.inkSync();};
+    say(kept?"Photo en fond, elle reste sur cet appareil. Repasse la figure : « Point », « Trait »… ou ✏️ puis « Mettre au propre ».":"Photo en fond pour cette séance seulement. Ce navigateur ne peut pas la garder (navigation privée, ou plus de place).");m.render();if(m.inkSync)m.inkSync();};
   m.sync=()=>{Object.keys(TB_TOOLS).forEach(k=>tb(m,k,m.tool===k));tb(m,"all",m.T.all);tb(m,"keep",m.T.keep);
     const u=m.tl&&m.tl.querySelector('[data-act="undo"]'),r=m.tl&&m.tl.querySelector('[data-act="redo"]');if(u)u.disabled=!m.H.length;if(r)r.disabled=!m.R.length;
     const hEl=document.getElementById("tbh");if(hEl)hEl.textContent=m.fx||inkOf("tableau").on?"":TB_TOOLS[m.tool];};

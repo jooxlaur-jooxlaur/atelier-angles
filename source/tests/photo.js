@@ -120,6 +120,15 @@ if(await p.locator('.tr-ph').count()){await p.waitForTimeout(300);if(S)await p.s
   await p.locator('.tr-ph [data-ph="no"]').click();}
 await p.setViewportSize({width:414,height:896});await p.evaluate(()=>location.hash='#tableau');await p.waitForTimeout(300);
 if(S)await p.screenshot({path:S+'/photo-tableau-414.png'});
+/* 7. navigateur qui ne peut pas ranger la photo (navigation privée) : elle sert pour la séance, et le message le dit */
+{const c2=await b.newContext({viewport:{width:414,height:896}});const q=await c2.newPage();q.on('pageerror',e=>errs.push(e.message));await q.route(/fonts\.g/,r=>r.abort());
+  await q.addInitScript(()=>Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true}));
+  await q.goto('file://'+PG);await q.evaluate(()=>{localStorage.clear();localStorage.setItem('angles-intro','1');});await q.reload();await q.waitForTimeout(300);
+  await q.evaluate(()=>new Promise(res=>{const c=document.createElement('canvas');c.width=600;c.height=400;c.toBlob(b=>{window.__trPick=b;res();});}));
+  await q.evaluate(()=>location.hash='#tableau');await q.waitForTimeout(300);const ph=q.locator('#tl-tableau [data-act="photo"]');if(!(await ph.isVisible()))await q.locator('#tl-tableau .more-btn').first().click();await ph.click();
+  await q.waitForTimeout(500);if(await q.locator('.tr-ph').count())await q.locator('.tr-ph [data-ph="all"]').click();await q.waitForTimeout(800);
+  ok(await q.locator('#sv-tableau image.tb-photo').count()===1,'sans rangement de photos : la photo ne sert même pas pour la séance');
+  ok(/cette séance seulement/.test(await q.locator('#ro-tableau').innerText()),'sans rangement de photos : le message ne le dit pas');await c2.close();}
 }finally{await b.close();fs.unlinkSync(PG);}
 if(errs.length)bad.push('erreurs JS : '+errs.slice(0,3).join(' | '));
 if(bad.length){console.log('ÉCHEC\n- '+bad.join('\n- '));process.exit(1);}

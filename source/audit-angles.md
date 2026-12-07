@@ -307,6 +307,13 @@ Légende :
   - 🟢 Bouton photo : le champ « fichier » caché par `hidden` ; certains vieux iPhone n'ouvrent pas l'appareil photo sur un champ caché ainsi. Maintenant il est hors de l'écran.
   - Doc remise à jour : `m.T` avec `ph`, le geste à 2 doigts (pas encore fait : avec T4), l'échelle de la photo (→ T4).
   - Relu sans problème : textes nouveaux (pas de « pile », pas de mot dur, une idée par phrase), notations `translate="no"`, aucune donnée d'élève ni photo dans le dépôt, les 2 copies de la Trousse identiques.
+- **Vérification n° 2** (7 décembre 2026, autres angles d'attaque) :
+  - Site en ligne : la mise en ligne GitHub Pages du dernier commit a réussi (vérifié par l'API GitHub ; `github.io` n'est pas joignable depuis la session).
+  - Clone neuf de `main` : copies de la Trousse identiques, `index.html` identique, tests photo, rapporteur, trousse, ink verts.
+  - **Vrais gestes** (Chrome, écran d'iPhone XR, toucher et stylet envoyés par le navigateur lui-même, pas fabriqués) : le doigt bouge la figure ; ✏️ ouvert sans stylet, le doigt trace ; rapporteur glissé au doigt : accroché, bonne mesure ; vrai stylet reconnu, il écrit ; ensuite le doigt bouge la figure sans tracer ; stylet levé hors de la figure puis doigt : la figure bouge ; la page défile ; ronds du recadrage au doigt ; la page derrière le recadrage ne défile pas ; « Redresser » au doigt.
+  - Fausse alerte écartée : un toucher **juste après** un glissé (150 ms) ne fait pas de clic. C'est Chrome partout (même sur une zone vide sans l'appli), avec une pause normale ça marche.
+  - Photo en hauteur (téléphone tenu droit) : recadrage dans l'écran à 320, 414, 1024 px.
+  - 🟠 Corrigé : navigateur sans rangement de photos (navigation privée) → avant, « Pas de place… » et la photo perdue ; maintenant elle sert pour la séance et le message le dit. Test : `tests/photo.js` (7), vérifié en remettant l'ancien code.
 
 ## 5. Tes réponses (décisions)
 - **Appareil** : tous (PC, tablette, téléphone), selon ce qu'on a sous la main → mise en page qui s'adapte. Écran étroit (téléphone, tablette en portrait) : la figure reste visible pendant le pas à pas.
