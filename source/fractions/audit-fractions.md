@@ -12,7 +12,8 @@ Ce fichier sert à **reprendre le travail dans n'importe quelle conversation**. 
 - **Lot 1 fait** (section 6).
 - **Vérification après le lot 1 faite** (section 6).
 - **Vérification approfondie après le lot 1 faite** (section 6) : 9 corrections, test élargi, question 7 posée.
-- **Prochaine étape** : lot 2 (« pas encore appris », bilan ⭐, pas deux fois la même question).
+- **Lot 2 fait** (section 6) : « Je ne l'ai pas encore appris », bilan ⭐ en fin de pas à pas, jamais deux fois la même question.
+- **Prochaine étape** : vérification après le lot 2, puis lot 3 (réponse = un nombre ou un calcul ; autre écriture juste acceptée).
 - **Décisions de l'utilisateur** : section 5 (à remplir au fur et à mesure).
 - **Avancement des lots** : section 6.
 
@@ -34,9 +35,9 @@ Mesuré dans `source/fractions/atelier-fractions.html` (recherche des fonctions 
 | Jamais « faux » tout seul : chaque erreur dit pourquoi, liée à la réponse donnée | `tqWhy`, `calcDiag`, pièges | ✅ lot 1 (`whyNum`, `whyFrac`, `whyMix`, `whyOf`, `sigWhy`) ; avant : 🟡 pièges (`traps`) bien présents ; mais repli « Ce n'est pas ça. » / « Ce n'est pas la bonne réponse. » dans Préparer (`prepAnswer`), « Pas encore. Regarde bien le dessin. » dans les étapes | Remplacer chaque repli par une explication tirée de la réponse (fraction refaite en image, écart, haut/bas inversés…) |
 | Une autre façon juste est acceptée et dite « ✓ Ça marche aussi » | `q.alt`, `fxOtherReasons` | 🟡 fraction égale acceptée si `q.eq` (« ✓ Juste : c'est égal à… ») ; pas de calcul tapé, pas de décimal à la place de la fraction | Accepter 3/4 ↔ 0,75 ↔ 75/100 quand la question le permet ; dire « ✓ Ça marche aussi » |
 | Réponse tapée = un nombre **ou un calcul** (`calcParse`, « Ton calcul : … = … ») + touches − + × ÷ (`opKeys`) | lot 1 | ❌ `parseNum` : un nombre seulement | Accepter « 20 ÷ 4 × 3 », « 3 × 25 »… dans les cases ; touches à côté de la case |
-| « Je ne l'ai pas encore appris » dans le test de départ : pas une erreur, rien d'enregistré, « 13/13 réussies · 2 pas encore appris », `p.todo`, « Voir la leçon d'abord » | lot 3 + vérification | ❌ | À reprendre tel quel (même logique `record` pas appelé, `whereT`) |
+| « Je ne l'ai pas encore appris » dans le test de départ : pas une erreur, rien d'enregistré, « 13/13 réussies · 2 pas encore appris », `p.todo`, « Voir la leçon d'abord » | lot 3 + vérification | ✅ lot 2 (« ⭐ 8/8 du premier coup (sur les 8 questions tentées) » + « Pas encore appris : 3 questions… ») ; avant : ❌ | Fait |
 | Question ratée qui revient pour finir sur une réussite | `again` | ✅ `redoItem` (3 au plus), `p.err` avec graine | Garder ; vérifier le message |
-| Fin de pas à pas : « ⭐ Du premier coup : N · Avec un coup de pouce : M », jamais « raté » | `LS.st` | ❌ « Bravo, pas à pas terminé ✓ » (fin d'**entraînement** déjà faite : « ⭐ N du premier coup · 💪 M avec de l'aide », jamais « 0/9 », vérification approfondie du lot 1) | Ajouter le bilan (lot 2) |
+| Fin de pas à pas : « ⭐ Du premier coup : N · Avec un coup de pouce : M », jamais « raté » | `LS.st` | ✅ lot 2 ; avant : ❌ « Bravo, pas à pas terminé ✓ » (fin d'**entraînement** déjà faite : « ⭐ N du premier coup · 💪 M avec de l'aide », jamais « 0/9 », vérification approfondie du lot 1) | Ajouter le bilan (lot 2) |
 | Réponse pas encore juste : contour orange, jamais barrée ni en rouge vif | `.try .btn.bad`, lot 4 | ✅ lot 1 : surligneur jaune + pointillés (pas d'orange : couleur du haut) ; avant : ❌ barrée et rouge (`.try .btn.bad{…text-decoration:line-through}`, `.btn.choice.wrong`, `placeVis` « celle de l'élève en rouge ») | Même style que les angles ; garder le rouge seulement là où il code une couleur de notion ? (à vérifier : le rouge n'est pas une couleur du code fixe) |
 | Pas de mot dur | `tests/regle1.js` | ✅ lot 1 (+ « raté » et « c'est pas » retirés, vérification approfondie) ; avant : 🟡 « Faux : … » dans les corrections de « Vrai ou faux ? » et dans 2 étapes (« moins de chocolat ! Faux. ») | Relire : « Faux » comme réponse à choisir est normal ; comme verdict sur l'élève, non |
 | Jamais une notion pas encore vue sans explication (ordre du sommaire, « Règle nouvelle… tu la verras dans l'atelier X ») | `NOTION_ORDER`, `RULE_INTRO`, `ruleSeen`, lot 2 + vérification lot 8 | ❌ aucun système d'ordre | Audit : chaque pas à pas, « avec ton exemple » (`GENPS`), Explique-moi, Préparer : un mot ou une méthode d'une notion plus loin ? Ordre = `MODS` |
@@ -76,6 +77,11 @@ Ajouté après le lot 1 des fractions (mesuré dans `source/atelier-angles.html`
 - **Fin d'entraînement « 0/9 réussies du premier coup »** possible aussi dans les angles (même code) ; les fractions montrent « ⭐ … · 💪 … avec de l'aide ».
 - **Corrections du contrôle blanc** : les fractions disent pourquoi la réponse donnée n'allait pas (`whyOf`).
 - **Messages de 40 mots au plus** (`palier`, `short`) et le test qui les compte.
+- Ajouté après le lot 2 des fractions (mesuré, rien changé dans les angles) :
+  - **La même question deux fois** : `buildSession` des angles ne vérifie pas les doublons (fractions : `noRepeat`, `qKey` ; avant correction, « Fraction → décimal » avait une question en double dans 99 entraînements sur 100). La question ratée qui revient peut aussi être identique.
+  - **Après le test de départ, « Prochaine étape »** : les angles peuvent proposer l'entraînement sur une notion que l'élève vient de dire « pas encore apprise » (`nextComps` prend les notions grises). Les fractions disent « apprendre ce qui manque : Retour, puis Leçon ».
+  - **« Pas encore appris » visible ensuite** : les fractions l'écrivent sur l'accueil de Préparer (« Pas encore appris (dit au test) ») et dans le bilan copié pour l'adulte.
+  - **« Voir la réponse » sur le dessin** avant de répondre à une étape = un coup de pouce dans le bilan ⭐ des fractions ; à vérifier dans les angles.
 - **À vérifier dans les angles** : « Cacher les mesures » + cartes « À retenir » : si une carte reprend la figure de départ avec sa mesure, elle donne la réponse (c'était le cas dans 10 onglets des fractions).
 
 ## 3. L'audit à faire (même méthode que pour les angles)
@@ -142,6 +148,13 @@ Ordre : d'abord les 🔴 (règle n° 1), puis les écrans, puis le « comme le p
 | 5 | Un seul chemin à l'écran : deux « pas à pas » sur la même page (Fraction ⇄ décimal, Tablettes, Droite), deux réglages « cacher », page Préparer (70 boutons) repliée | 7.9, 7.10 |
 | 6 | Comme le prof : « : » (question 5), [10/8] = [1250/1000] = 1,250 (question 6), ce qui s'écrit sur la copie ≠ l'aide 💡 | 7.13 |
 
+- **Lot 2 fait** (publié) : test `tests/lot2.js` (8 bugs remis un par un : tous attrapés).
+  - **« Je ne l'ai pas encore appris »** (test de départ, sous les cases) : « D'accord, c'est noté. On l'apprendra dans l'atelier « Couper et prendre ». Pas de souci : le test sert à trouver ce qu'on va travailler. » Rien d'enregistré (`record` pas appelé, pas dans « Mes erreurs »), `p.todo` retient la notion, « Voir la correction » reste là pour qui veut.
+    - Bilan : « ⭐ 8/8 du premier coup (sur les 8 questions tentées) » + « Pas encore appris : 3 questions. C'est normal : on les apprendra dans… » ; par notion « pas encore appris » (rond gris). Tout passé : ni ⭐, ni 💪, ni « 0/… ». « Prochaine étape » : la leçon d'abord (« Retour », puis « Leçon »), pas l'entraînement sur une notion jamais vue.
+    - Ensuite : accueil de Préparer « Pas encore appris (dit au test) » ; entraînement sur cette notion : « Au test, tu as dit : « pas encore appris ». Pas de souci. » + « Voir la leçon d'abord » ; une vraie réponse l'enlève de `p.todo`. Historique `sk` à part, bilan pour l'adulte « · 2 pas encore appris » + la liste.
+  - **Fin de pas à pas** : « ⭐ Du premier coup : 3 · Avec un coup de pouce : 1 » + « Un coup de pouce, c'est comme ça qu'on apprend. Recommence plus tard : tu verras la différence. » (ou « Tout du premier coup : bravo ! »). Coup de pouce = une erreur, ou la réponse regardée avant (bouton de l'étape ou « Voir la réponse » sous le dessin). Chaque question compte une fois (revenir en arrière ne change rien).
+  - **Jamais deux fois la même question** (même énoncé, même dessin, même réponse : `qKey`). Mesuré sur 100 entraînements de 10 questions par notion, avant → après : « Fraction → décimal » 99 séances avec un doublon (60 fois deux de suite) → 0 ; « Décomposer » 89 → 0 ; « par cœur » 90 → 0 ; séance du jour 22 sur 100 → 0. La question ratée qui revient à la fin : jusqu'à 6 sur 100 identiques → 0 (si un calcul du prof ne peut pas changer, il n'est pas reposé : il reste dans « Mes erreurs »).
+  - Captures 320 et 414 regardées (test, « pas encore appris », bilan, entraînement avec la note, fin de pas à pas) : « l'atelier « » plus coupé en fin de ligne, « coup de pouce » plus coupé en deux.
 - **Vérification après le lot 1** (publiée) :
   - En plus : les corrections du **contrôle blanc** disent maintenant pourquoi la réponse donnée n'allait pas (avant : seulement la bonne réponse). Exemples : « Tu as choisi « < ». « < » voudrait dire… », « 7, c'est trop grand. », « [8/3] n'est pas entre 7 et 3. » (`whyOf`, vérifié par `tests/lot1.js` section 7 : chaque correction a son pourquoi, sur 12 questions ratées).
   - Encadrer : « Ce n'est pas vrai : … » → « [8/3] n'est pas entre 7 et 3. »
