@@ -8,7 +8,8 @@
    Le stylet écrit, le doigt déplace : dès qu'un stylet touche l'écran (pointerType "pen"), il écrit sans passer par ✏️ ;
    le doigt ne dessine plus, il bouge la figure ; une main posée pendant que le stylet écrit ne compte pas.
    « Le doigt dessine aussi » (barre du stylo) remet le doigt en crayon. Rien n'est gardé d'une visite à l'autre.
-   📐 Rapporteur (outil "r", seulement si l'appli le met dans INKT) : voir plus bas, « Rapporteur ». */
+   📐 Rapporteur (outil "r", seulement si l'appli le met dans INKT) : voir plus bas, « Rapporteur ».
+   📷 Photo de l'exercice : voir tout en bas, « Photo » (l'appli décide où la mettre ; angles : le Tableau). */
 const INKN=["Rouge","Bleu","Vert","Noir"];
 const INK={};const inkOf=id=>INK[id]||(INK[id]={on:false,tool:"p",c:0,S:[],H:[]});
 const INKH={p:"Dessine avec le doigt.",l:"Glisse d'un point à un autre : un trait bien droit.",x:"Touche un trait de la figure : il se prolonge jusqu'aux bords, en pointillés.",e:"Frotte sur un trait du stylo pour l'effacer."};
@@ -183,4 +184,66 @@ function inkSetup(m){const svg=m.svg,stage=svg&&svg.closest(".stage");if(!stage|
   svg.addEventListener("click",e=>{if(I.on&&(!inkPenMode()||e.pointerType==="pen"||Date.now()-INKP.upAt<500))e.stopImmediatePropagation();},true);
   svg.addEventListener("touchstart",e=>{if(I.on&&(!inkPenMode()||INKP.down||[...e.touches].some(t=>t.touchType==="stylus"))){e.stopImmediatePropagation();e.preventDefault();}},{capture:true,passive:false});
   sync();}
+/* ---------- 📷 Photo de l'exercice ----------
+   La page du livre photographiée avec l'appareil, en fond d'une figure. Elle ne quitte jamais l'appareil :
+   gardée dans le navigateur (IndexedDB « trousse », magasin « photos », clé ph-…), jamais envoyée, jamais dans le dépôt.
+   trPhotoPick() : prendre ou choisir une photo ; trPhotoCanvas(blob) : réduite à 1600 px ; trCorners(canvas) : on fait glisser
+   4 ronds sur les coins de l'exercice (« Toute la photo » : sans recadrer) ; trWarp(canvas, coins) : redressée en rectangle ;
+   trPhotoBlob(canvas) : JPEG ; trPhotoPut / Get / Del / Keys : le rangement. Pour les tests : window.__trPick = un Blob. */
+function trPhotoPick(){if(window.__trPick){const b=window.__trPick;window.__trPick=null;return Promise.resolve(b);}
+  return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.hidden=true;document.body.appendChild(i);
+    let done=false;const end=v=>{if(done)return;done=true;i.remove();res(v);};
+    i.addEventListener("change",()=>end(i.files&&i.files[0]||null));i.addEventListener("cancel",()=>end(null));i.click();});}
+function trPhotoCanvas(blob,max=1600){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();
+  im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c);};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("photo illisible"));};im.src=u;});}
+/* les 4 coins remis dans l'ordre (haut gauche, haut droite, bas droite, bas gauche), même si les ronds ont été croisés : jamais de photo en miroir */
+function trOrder(q){const c={x:q.reduce((s,p)=>s+p.x,0)/4,y:q.reduce((s,p)=>s+p.y,0)/4};
+  const o=q.slice().sort((a,b)=>Math.atan2(a.y-c.y,a.x-c.x)-Math.atan2(b.y-c.y,b.x-c.x));let i0=0;o.forEach((p,i)=>{if(p.x+p.y<o[i0].x+o[i0].y)i0=i;});
+  return o.slice(i0).concat(o.slice(0,i0));}
+/* la transformation qui envoie 4 points sur 4 autres (une photo prise de biais → un rectangle) */
+function trHomog(src,dst){const A=[],b=[];
+  for(let i=0;i<4;i++){const {x,y}=src[i],u=dst[i].x,v=dst[i].y;A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);}
+  for(let c=0;c<8;c++){let p=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];
+    const d=A[c][c];if(Math.abs(d)<1e-9)return null;for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/d;if(!f)continue;for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c];}}
+  return b.map((v,i)=>v/A[i][i]).concat(1);}
+function trWarp(cv,q,max=1400){const L=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let w=(L(q[0],q[1])+L(q[3],q[2]))/2,h=(L(q[0],q[3])+L(q[1],q[2]))/2;
+  if(w<20||h<20)return null;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+  const H=trHomog([{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}],q);if(!H||H.some(v=>!Number.isFinite(v)))return null;
+  const SW=cv.width,SH=cv.height,S=cv.getContext("2d").getImageData(0,0,SW,SH).data,o=document.createElement("canvas");o.width=w;o.height=h;
+  const oc=o.getContext("2d"),oi=oc.createImageData(w,h),D=oi.data;
+  for(let y=0;y<h;y++){const Y=y+.5;for(let x=0;x<w;x++){const X=x+.5,z=H[6]*X+H[7]*Y+1,u=(H[0]*X+H[1]*Y+H[2])/z-.5,v=(H[3]*X+H[4]*Y+H[5])/z-.5;
+    let x0=Math.floor(u),y0=Math.floor(v);const fx=u-x0,fy=v-y0,x1=Math.min(SW-1,Math.max(0,x0+1)),y1=Math.min(SH-1,Math.max(0,y0+1));x0=Math.min(SW-1,Math.max(0,x0));y0=Math.min(SH-1,Math.max(0,y0));
+    const a=(y0*SW+x0)*4,b2=(y0*SW+x1)*4,c=(y1*SW+x0)*4,d=(y1*SW+x1)*4,j=(y*w+x)*4;
+    for(let n=0;n<3;n++)D[j+n]=(S[a+n]*(1-fx)+S[b2+n]*fx)*(1-fy)+(S[c+n]*(1-fx)+S[d+n]*fx)*fy;D[j+3]=255;}}
+  oc.putImageData(oi,0,0);return o;}
+const trPhotoBlob=cv=>new Promise(res=>cv.toBlob(b=>res(b),"image/jpeg",.82));
+/* recadrer : la photo en grand, 4 ronds à faire glisser sur les coins de l'exercice */
+function trCorners(cv){return new Promise(res=>{const d=document.createElement("div");d.className="tr-ph";d.setAttribute("role","dialog");d.setAttribute("aria-label","Recadrer la photo");
+  d.innerHTML=`<p class="tr-ph-h">Fais glisser les 4 ronds sur les 4 coins de l'exercice. Puis « Redresser ».</p><div class="tr-ph-box"><img alt="Photo de l'exercice"><svg class="tr-ph-q" aria-hidden="true"></svg></div>
+    <div class="tr-ph-row"><button type="button" class="btn" data-ph="no">Annuler</button><button type="button" class="btn" data-ph="all">Toute la photo</button><button type="button" class="btn primary" data-ph="ok">Redresser</button></div>`;
+  document.body.appendChild(d);document.documentElement.classList.add("tr-ph-on");
+  const img=d.querySelector("img"),box=d.querySelector(".tr-ph-box"),ql=d.querySelector(".tr-ph-q");
+  const q=[[.1,.1],[.9,.1],[.9,.9],[.1,.9]].map(([x,y])=>({x:x*cv.width,y:y*cv.height}));
+  const N=["en haut à gauche","en haut à droite","en bas à droite","en bas à gauche"];
+  const hs=q.map((p,i)=>{const h=document.createElement("button");h.type="button";h.className="tr-ph-k";h.setAttribute("aria-label","Coin "+N[i]);box.appendChild(h);return h;});
+  const place=()=>{const r=img.getBoundingClientRect(),br=box.getBoundingClientRect();if(!r.width)return;const k=r.width/cv.width,X=p=>r.left-br.left+p.x*k,Y=p=>r.top-br.top+p.y*k;
+    hs.forEach((h,i)=>{h.style.left=X(q[i])+"px";h.style.top=Y(q[i])+"px";});
+    ql.setAttribute("viewBox",`0 0 ${br.width} ${br.height}`);ql.innerHTML=`<polygon points="${q.map(p=>`${X(p)},${Y(p)}`).join(" ")}"/>`;};
+  img.onload=place;img.src=cv.toDataURL("image/jpeg",.85);const ro=window.ResizeObserver?new ResizeObserver(place):null;if(ro)ro.observe(box);
+  hs.forEach((h,i)=>h.addEventListener("pointerdown",e=>{e.preventDefault();try{h.setPointerCapture(e.pointerId);}catch(_){}
+    const mv=e2=>{const r=img.getBoundingClientRect(),k=cv.width/r.width;q[i]={x:Math.min(cv.width,Math.max(0,(e2.clientX-r.left)*k)),y:Math.min(cv.height,Math.max(0,(e2.clientY-r.top)*k))};place();};
+    const up=()=>{h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up);h.removeEventListener("pointercancel",up);};
+    h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up);}));
+  const close=v=>{if(ro)ro.disconnect();d.remove();document.documentElement.classList.remove("tr-ph-on");res(v);};
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-ph]");if(!b)return;const k=b.dataset.ph;close(k==="no"?null:k==="all"?"all":trOrder(q.map(p=>({...p}))));});
+  d.addEventListener("keydown",e=>{if(e.key==="Escape")close(null);});
+  setTimeout(()=>{const b=d.querySelector('[data-ph="ok"]');if(b)b.focus();},60);});}
+/* le rangement des photos, sur l'appareil seulement */
+const trDB=()=>new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error("pas de rangement"));const r=indexedDB.open("trousse",1);
+  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("photos"))r.result.createObjectStore("photos");};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+const trIDB=(mode,f)=>trDB().then(db=>new Promise((res,rej)=>{const t=db.transaction("photos",mode),r=f(t.objectStore("photos"));
+  t.oncomplete=()=>{db.close();res(r&&r.result);};t.onerror=t.onabort=()=>{db.close();rej(t.error);};}));
+const trPhotoPut=(k,b)=>trIDB("readwrite",st=>st.put(b,k)),trPhotoGet=k=>trIDB("readonly",st=>st.get(k)),trPhotoDel=k=>trIDB("readwrite",st=>st.delete(k)),trPhotoKeys=()=>trIDB("readonly",st=>st.getAllKeys());
 /* ==== FIN TROUSSE ==== */
