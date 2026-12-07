@@ -14,6 +14,7 @@ Ce fichier sert à **reprendre le travail dans n'importe quelle conversation**. 
 - **Vérification approfondie après le lot 1 faite** (section 6) : 9 corrections, test élargi, question 7 posée.
 - **Lot 2 fait** (section 6) : « Je ne l'ai pas encore appris », bilan ⭐ en fin de pas à pas, jamais deux fois la même question.
 - **Vérification après le lot 2 faite** (section 6).
+- **Fait (7 décembre 2026)** : les automatismes du jour (section 3 bis, page 3) : valeur approchée (≃), fraction non décimale simplifiée d'abord, chemin du prof dans « Résultat », dessins jusqu'à 10 tablettes. Test : `tests/approx.js`.
 - **Prochaine étape** : lot 3 (réponse = un nombre ou un calcul ; autre écriture juste acceptée).
 - **Décisions de l'utilisateur** : section 5 (à remplir au fur et à mesure).
 - **Avancement des lots** : section 6.
@@ -109,6 +110,22 @@ Pas encore de cours complet du prof (réponse de l'utilisateur : « il commence 
 - [7/3] = [6/3] + [1/3] = 2 + [1/3] (pas d'écriture décimale exacte : on s'arrête là).
 - Bulle « Tables utiles » : 5 × 2 = 10 ; 25 × 4 = 100 ; 125 × 8 = 1000.
 - Tableau de numération : c | d | u , [1/10] | [1/100] (double trait pour la virgule), lignes « 0 , 6 » et « 3 , 2 5 ».
+
+**Page 3 — automatismes du 7 décembre 2026** (photo)
+- [17/3] = [15/3] + [2/3] = 5 + [2/3] (encadré).
+- [20/5] = 4 (20 ÷ 5).
+- [5/15] = [1/3] avec « ÷5 » en haut et en bas, puis ≃ 0,33 (le prof écrit **≃**).
+- [13/2] = [12/2] + [1/2] = 6 + [1/2] = 6,5.
+- 13 ÷ 2 = 6,5 (ici le prof écrit **÷**, pas « : »).
+
+Ce que l'appli fait maintenant (7 décembre) :
+- Fraction ⇄ décimal : une fraction non décimale qui se simplifie est **simplifiée d'abord** ([5/15] = [1/3], flèches ÷5), puis « Pas d'écriture décimale exacte », puis **« Une valeur approchée »** : unités pleines (17/3 = 15/3 + 2/3 = 5 + 2/3), la division (17 ÷ 3 = 5,66666…), le 3e chiffre décide (5 ou plus : au-dessus), [17/3] ≃ 5,67, « 💡 ≃ veut dire « à peu près égal ». La valeur exacte reste [17/3]. »
+- « Résultat » d'une fraction décimale plus grande que 1 : « Autre chemin, comme le prof : [13/2] = [12/2] + [1/2] = 6 + [1/2] = 6,5 » et « 💡 [13/2], c'est aussi 13 ÷ 2 = 6,5 ».
+- Les dessins prenaient 3 ou 4 tablettes au plus : 17/3 et 13/2 étaient **refusés**. Maintenant 10 (« Plus grand que 1 » : le dessin s'allonge, tablettes de même hauteur ; « Fraction ⇄ décimal » : carrés sur 2 rangées).
+- Préparer : `MK.approx` (« Valeur approchée au centième : [5/15] ≃ ? ») dans l'entraînement « Fraction → décimal » (12 %, 25 % en difficile) et dans « Les calculs du prof » (`5/15 ≃ ?`, `2/3 ≈ ? au dixième`, `valeur approchée de 25/7`). La réponse **en coupant** (0,66 pour [2/3]) est juste aussi : « ✓ Ça marche aussi. 0,66 marche aussi : c'est en coupant. Au plus près, c'est 0,67… » (`alts`). « 5/15 = ? » propose « écris : 5/15 ≃ ? ».
+- Le signe ≈ de l'appli est devenu ≃, celui du prof.
+- Pas encore : « Des tablettes au tableau » reste à 4 tablettes (17/3 refusé là ; il passe dans « Plus grand que 1 » et « Fraction ⇄ décimal »).
+- « ÷ » ou « : » : le prof a écrit les deux (« : » le 6, « ÷ » le 7). La décision Q5 (« : » affiché) attend le lot 6 : à redemander à l'utilisateur à ce moment-là.
 
 **À vérifier pendant l'audit** (l'appli les fait-elle comme le prof ?) :
 - La division : l'appli écrit « ÷ » partout (91 fois), le prof « : ». Proposer d'accepter les deux et de montrer celui du prof ?

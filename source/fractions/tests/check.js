@@ -207,7 +207,7 @@ if(/undefined|NaN|\[object/.test(sh2))bad('fiche papier avec calculs : undefined
 console.log('Calculs du prof et réglages : fait');
 
 // 8c. Saisie libre dans chaque notion
-const FREE=[["tableau","13/4","13/4","60/4"],["parts","3/8","3/8","3/20"],["entiers","10/8","10/8","50/8"],["egales","1/2 = 5/10","1/2 = 5/10","1/2 = 6/10"],["carre","0,35","0,35","1/3"],["carre","1/8","0,125","1,5"],["carre","0,0625","0,0625","1/32"],
+const FREE=[["tableau","13/4","13/4","60/4"],["parts","3/8","3/8","3/20"],["entiers","10/8","10/8","90/8"],["egales","1/2 = 5/10","1/2 = 5/10","1/2 = 6/10"],["carre","0,35","0,35","1/3"],["carre","1/8","0,125","1,5"],["carre","0,0625","0,0625","1/32"],
   ["convert","1,25","1,25","1/0"],["droite","2,5","5/2","1/30"],["comparer","3/4 et 5/8","3/4 et 5/8","3/4"],["quantite","3/5 de 15","3/5 de 15","3/4 de 10"],["ajouter","1/2 + 1/4","1/2 + 1/4","1/2 + 1/3"]];
 for(const [id,ok,expr,ko] of FREE){
   await p.evaluate(i=>location.hash='#'+i,id);await p.waitForTimeout(120);

@@ -735,6 +735,7 @@ const P10=[1,10,100,1000,10000];
 function toDec(n,d){if(d<=0)return null;for(let p=0;p<=4;p++){if((n*P10[p])%d===0)return{p,N:n*P10[p]/d};}return null;}
 function decStr(N,p){let s=String(Math.abs(N));if(p>0){s=s.padStart(p+1,"0");s=s.slice(0,-p)+","+s.slice(-p);}return (N<0?"−":"")+s;}
 const fdec=(n,d)=>{const r=toDec(n,d);return r?decStr(r.N,r.p):null;};
+const APX=["à l'unité","au dixième","au centième","au millième"];
 const nfmt=x=>String(Math.round(x*10000)/10000).replace(".",",");
 /* Le bas devient 10, 100, 1000 ou 10 000 : par combien multiplier ? */
 function toPow10(d){for(const P of [10,100,1000,10000]){if(P%d===0)return{k:P/d,P};}return null;}
@@ -751,7 +752,7 @@ const fmtText=s=>esc(s).replace(/\[(\d+|\?)\/(\d+|\?)\]/g,(_,n,d)=>fr(n,d,"in"))
 const SENT_RE=/([.?!…](?:\*\*)?)[ \t]+(?=(?:\*\*)?(?:[A-ZÀ-ÖØ-Þ0-9«\[(^]|[a-h] ))/g;
 function sentLines(s){s=String(s||"");let cut=0;return s.replace(SENT_RE,(m,p,off)=>{const end=off+p.length,seg=s.slice(cut,end);
   if((s.slice(0,end).match(/\*\*/g)||[]).length%2||/^\s*\d+\.$/.test(seg.slice(seg.lastIndexOf("\n")+1)))return m;cut=end;return p+"\n";}).split("\n").filter(x=>x.trim());}
-const nbOps=h=>h.replace(/ (=|×|÷|\+|−|&lt;|&gt;|≈|→) /g," $1 ");
+const nbOps=h=>h.replace(/ (=|×|÷|\+|−|&lt;|&gt;|≈|≃|→) /g," $1 ");
 const stepHTML=s=>sentLines(s).map(l=>`<span class="ln">${nbOps(fmtText(l))}</span>`).join("");
 const ORD={5:"cinquième",6:"sixième",7:"septième",8:"huitième",9:"neuvième",10:"dixième",11:"onzième",12:"douzième",13:"treizième",14:"quatorzième",15:"quinzième",16:"seizième",18:"dix-huitième",20:"vingtième",25:"vingt-cinquième",50:"cinquantième",100:"centième",1000:"millième"};
 function partName(d,pl){d=Number(d);if(d===1)return pl?"unités":"unité";if(d===2)return pl?"demis":"demi";if(d===3)return "tiers";if(d===4)return pl?"quarts":"quart";const o=ORD[d];return o?o+(pl?"s":""):null;}
@@ -1027,13 +1028,16 @@ function partsChange(c,n,d){if(!c||c.n!==n||c.d!==d||c.pd===d||(!n&&!c.pn))retur
   return `<div class="chg"><p class="chg-h">Qu'est-ce qui a changé ?</p>${sv}<p>${why}</p><p>${res}</p></div>`;}
 
 /* ======================================================= 2. PLUS GRAND QUE 1 */
+/* « Plus grand que 1 » : jusqu'à 10 tablettes ; au-delà de 4, des tablettes de hauteur fixe et un dessin plus haut */
+const ENT_MAX=10,entVH=U=>U<=4?260:Math.ceil(58+U*26+(U-1)*10);
 const entiers=Mod("entiers",{
   init:{d:2,n:5,packed:true},
-  fix:s=>{s.d=clamp(int(s.d,2),2,10);s.n=clamp(int(s.n,5),0,4*s.d);s.packed=s.packed!==false;},
+  fix:s=>{s.d=clamp(int(s.d,2),2,10);s.n=clamp(int(s.n,5),0,ENT_MAX*s.d);s.packed=s.packed!==false;},
+  vh:s=>entVH(Math.ceil(s.n/s.d)),
   draw(s,m){
-    const d=s.d,n=s.n,U=Math.max(1,Math.ceil(n/d)),gap=14,H=Math.min(46,(222-(U-1)*gap)/U),W=264,X=46,pw=W/d;
-    const top=20+(222-(U*H+(U-1)*gap))/2,t=m.at!=null?m.at:(s.packed?1:0);
-    const g2=10,per=Math.max(1,Math.floor((360+g2)/(pw+g2))),rows=Math.max(1,Math.ceil(n/per)),top2=20+(222-(rows*H+(rows-1)*g2))/2,rowW=Math.min(n,per)*(pw+g2)-g2,left2=20+(360-rowW)/2;
+    const d=s.d,n=s.n,U=Math.max(1,Math.ceil(n/d)),big=U>4,gap=big?10:14,av=entVH(U)-38,H=big?26:Math.min(46,(av-(U-1)*gap)/U),W=264,X=46,pw=W/d;
+    const top=20+(av-(U*H+(U-1)*gap))/2,t=m.at!=null?m.at:(s.packed?1:0);
+    const g2=10,per=Math.max(1,Math.floor((360+g2)/(pw+g2))),rows=Math.max(1,Math.ceil(n/per)),top2=20+Math.max(0,(av-(rows*H+(rows-1)*g2))/2),rowW=Math.min(n,per)*(pw+g2)-g2,left2=20+(360-rowW)/2;
     const P=j=>({x:X+(j%d)*pw,y:top+Math.floor(j/d)*(H+gap)}),Q=j=>({x:left2+(j%per)*(pw+g2),y:top2+Math.floor(j/per)*(H+g2)});
     let o="";const op=R2(.22+.78*t);
     for(let u=0;u<U;u++){const y=top+u*(H+gap);o+=`<g style="opacity:${op}">`+S.rect(X,y,W,H,"pt");
@@ -1065,11 +1069,11 @@ const entiers=Mod("entiers",{
   },
   under:s=>T.seg("pack",[["0","① En morceaux"],["1","② Rangés"]],s.packed?"1":"0"),
   tools(s){
-    return T.grp("",T.step("d","Couper en",s.d,2,10,"k-den")+T.step("n","Nombre de parts",s.n,0,4*s.d,"k-num"))
+    return T.grp("",T.step("d","Couper en",s.d,2,10,"k-den")+T.step("n","Nombre de parts",s.n,0,ENT_MAX*s.d,"k-num"))
       +T.grp("Exemples",[[5,2],[6,2],[6,3],[8,8],[7,4],[10,8]].map(([n,d])=>T.fbtn("ex",n,d,n+"/"+d)).join(""));
   },
   act(m,a,v){const s=m.st;
-    if(a==="d"){const d=clamp(s.d+Number(v),2,10);m.set({d,n:Math.min(s.n,4*d)});}
+    if(a==="d"){const d=clamp(s.d+Number(v),2,10);m.set({d,n:Math.min(s.n,ENT_MAX*d)});}
     if(a==="n")m.set({n:s.n+Number(v)});
     if(a==="pack"){const to=v==null||v===""?!s.packed:v==="1";if(to!==s.packed||m.at!=null)pack(m,to);}
     if(a==="ex"){const [n,d]=v.split("/").map(Number);m.set({n,d,packed:false});}
@@ -1300,6 +1304,16 @@ function tryPow(b,Q){const L=ladder(b,Q),q=Math.floor(Q/b),W=nb(Q);
   const why=L?"":AMIS[b]||why25(b,q);
   return `<li>${b} × ? = ${W} : ${L?`on compte de ${b} en ${b} ${L} → ${q} fois. `:""}<b>${b} × <span class="km">${nb(q)}</span> = ${W}</b> ✓${why?` <span class="small">${why}</span>`:""}</li>`;}
 const longDiv=(n,d)=>(Math.floor(n/d*1e5)/1e5).toFixed(5).replace(".",",");
+/* Comme le prof : les unités pleines d'abord (17/3 = 15/3 + 2/3 = 5 + 2/3), puis la division (13 ÷ 2 = 6,5) */
+function wholePart(n,d){const q=Math.floor(n/d),r=n%d;return q&&r?`<div class="eqline">${fr(n,d)}<span>=</span>${fr(q*d,d)}<span>+</span>${fr(r,d)}<span>=</span><span class="int">${q}</span><span>+</span>${fr(r,d)}</div>`:"";}
+function profPath(n,d){const q=Math.floor(n/d),r=n%d,dr=r?fdec(r,d):null;
+  return (q&&dr?`<p class="small">Autre chemin, comme le prof :</p><div class="eqline">${fr(n,d)}<span>=</span>${fr(q*d,d)}<span>+</span>${fr(r,d)}<span>=</span><span class="int">${q}</span><span>+</span>${fr(r,d)}<span>=</span><span class="int">${fdec(n,d)}</span></div>`:"")
+    +`<p class="small">💡 ${fr(n,d,"in")}, c'est aussi ${n} ÷ ${d} = ${fdec(n,d)}.</p>`;}
+/* Valeur approchée au centième : 1/3 ≃ 0,33 ; 2/3 ≃ 0,67 (le 3e chiffre décide) */
+function apxHTML(n0,d0,a,b){const v=a/b,r2=Math.round(v*100+1e-9)/100,d3=Math.floor(v*1000+1e-9)%10,dv=longDiv(a,b);
+  return `${wholePart(a,b)}<p>${a} ÷ ${b} = ${dv}…</p><p>Au <b>centième</b> : 2 chiffres après la virgule. Le chiffre d'après est ${d3} : ${d3>=5?"5 ou plus, on arrondit au-dessus.":"moins de 5, on garde."}</p>`
+    +`<div class="eqline">${fr(n0,d0)}${a!==n0?"<span>=</span>"+fr(a,b):""}<span>≃</span><span class="int">${nfmt(r2)}</span></div>`
+    +`<p class="small">💡 ≃ veut dire « à peu près égal ». La valeur exacte reste ${fr(a,b,"in")}.</p>`;}
 function f2dSteps(n,d){
   const out=[],push=(h,b,v)=>out.push({h,b,v});
   push("La fraction",`<p>${fr(n,d,"lg")} : ${d===1?`le bas vaut 1, l'unité n'est pas coupée. On prend <b class="kn">${nb(n)}</b> unité${n>1?"s":""}.`:`on coupe l'unité en <b class="kd">${nb(d)}</b> parts égales, on en prend <b class="kn">${nb(n)}</b>.`}</p>`,{a:n,b:d,grid:0});
@@ -1313,7 +1327,10 @@ function f2dSteps(n,d){
     push("Le bas doit devenir 10, 100, 1000…",`${WHY10}<ul class="lines">${[10,100,1000,10000].map(Q=>tryPow(b,Q)).join("")}</ul><p>Il faut aller encore plus loin : <b>${b} × <span class="km">${nb(k)}</span> = ${nb(P)}</b>. <span class="small">${why25(b,k)}</span></p>`,{a,b,grid:0});
     push("Résultat",`<div class="eqline">${fr(n,d)}<span>=</span>${a!==n?fr(a,b)+"<span>=</span>":""}${fr(N,P)}<span>=</span><span class="int">${decStr(N,p)}</span></div><p class="small">${p} chiffres après la virgule : plus loin que les dix-millièmes. En 5e, on garde la fraction ${fr(a,b,"in")}, plus simple.</p>`,{a,b,grid:0});
     return out;}
-  if(!tp){push("Pas d'écriture décimale exacte",`${WHY10}<ul class="lines">${[10,100,1000].map(Q=>tryPow(b,Q)).join("")}</ul><p>Et après, pareil : on tombe toujours à côté.${(()=>{const r=f25(b).rest;let q=r;for(let i=3;i*i<=r;i+=2)if(r%i===0){q=i;break;}return ` <span class="small">${q===b?`10, 100, 1000… ne sont jamais dans la table de ${b}.`:`${b} est dans la table de ${q}, et 10, 100, 1000… n'y sont jamais.`}</span>`;})()}</p><p>La division ${n} ÷ ${d} ne s'arrête jamais : ${longDiv(n,d)}…</p><p class="res warn">On garde la fraction ${fr(n,d,"in")} : c'est la valeur exacte.</p>`,{a:n,b:d,grid:0});return out;}
+  if(!tp&&g>1&&!toDec(n,d)&&a===n){a=n/g;b=d/g;push("D'abord, on simplifie",`${feq(n,d,a,b,"÷",g,{md:true})}<p>Avec ${b} en bas, ce sera plus simple.</p>`,{a,b,grid:0});}
+  if(!tp){const n0=n,d0=d;{const n=a,d=b;
+  push("Pas d'écriture décimale exacte",`${WHY10}<ul class="lines">${[10,100,1000].map(Q=>tryPow(b,Q)).join("")}</ul><p>Et après, pareil : on tombe toujours à côté.${(()=>{const r=f25(b).rest;let q=r;for(let i=3;i*i<=r;i+=2)if(r%i===0){q=i;break;}return ` <span class="small">${q===b?`10, 100, 1000… ne sont jamais dans la table de ${b}.`:`${b} est dans la table de ${q}, et 10, 100, 1000… n'y sont jamais.`}</span>`;})()}</p><p>La division ${n} ÷ ${d} ne s'arrête jamais : ${longDiv(n,d)}…</p><p class="res warn">On garde la fraction ${fr(n,d,"in")} : c'est la valeur exacte.</p>`,{a:n,b:d,grid:0});
+    push("Une valeur approchée",apxHTML(n0,d0,a,b),{a,b,grid:0});}return out;}
   const {k,P}=tp,p=ZEROS[P],gr=P>=100?100:10;
   if(k===1)push("Le bas est déjà "+nb(P),`<p>Le bas vaut déjà ${nb(P)} : rien à multiplier.</p>`,{a,b,grid:gr,anim:true});
   else{
@@ -1324,7 +1341,7 @@ function f2dSteps(n,d){
   const N=a*k;
   push("On range dans le tableau",`${tnum(N,p,{pop:true,cols:Math.max(2,p)})}<p>${nb(P)} a <b>${p}</b> zéro${p>1?"s":""} → <b>${p}</b> chiffre${p>1?"s":""} après la virgule. Le dernier chiffre va dans la colonne des <b class="k${P}">${COLN[p]}</b>.</p>${N>=P&&p>0?`<p>${nb(N)} ${colN(p,N)} : ${nb(P)} ${COLN[p]} font 1 unité. Donc <b>${PS_(Math.floor(N/P),"unité")}</b>${N%P?` et <b>${nb(N%P)} ${colN(p,N%P)}</b>`:""}.</p>`:""}`,{a,b,grid:gr,place:true});
   const D=decStr(N,p),Dm=fdec(n,d),mo=money(N,p);
-  push("Résultat",`<div class="eqline">${fr(n,d)}<span>=</span>${a!==n?fr(a,b)+"<span>=</span>":""}${k>1?fr(N,P)+"<span>=</span>":""}<span class="int">${D}</span>${D!==Dm?`<span>=</span><span class="int">${Dm}</span>`:""}</div>${D!==Dm?`<p class="small">Le 0 à la fin ne sert à rien : ${D} = ${Dm}.</p>`:""}${mo?`<div>${mo}</div>`:""}`,{a,b,grid:gr,place:true});
+  push("Résultat",`<div class="eqline">${fr(n,d)}<span>=</span>${a!==n?fr(a,b)+"<span>=</span>":""}${k>1?fr(N,P)+"<span>=</span>":""}<span class="int">${D}</span>${D!==Dm?`<span>=</span><span class="int">${Dm}</span>`:""}</div>${D!==Dm?`<p class="small">Le 0 à la fin ne sert à rien : ${D} = ${Dm}.</p>`:""}${mo?`<div>${mo}</div>`:""}${profPath(n,d)}`,{a,b,grid:gr,place:true});
   return out;
 }
 function parseDec(x){const m=/^(\d{1,4})(?:,(\d{1,4}))?$/.exec(String(x||""));if(!m)return null;const fp=m[2]||"",p=fp.length;return{ip:m[1],fp,p,P:P10[p],N:Number(m[1]+fp)};}
@@ -1343,13 +1360,15 @@ function d2fSteps(x){
   push("Résultat",`<div class="eqline"><span class="int">${x}</span><span>=</span>${fr(N,P)}${g>1?`<span>=</span>${fr(a,b)}`:""}</div>${q&&rr?`<p>Et aussi : ${fr(a,b,"in")} = ${q} + ${fr(rr,b,"in")}.</p>`:""}${g===1?`<p class="small">${nb(N)} et ${nb(P)} n'ont pas de diviseur commun : ${fr(N,P,"in")} est déjà la plus simple.</p>`:""}`,{a,b,grid:0});
   return out;
 }
+const CV_MAX=10;
 const convert=Mod("convert",{
   init:{dir:"f2d",n:3,d:4,x:"0,75",i:0},
-  fix:s=>{s.dir=s.dir==="d2f"?"d2f":"f2d";s.d=clamp(int(s.d,4),1,10000);s.n=clamp(int(s.n,3),0,3*s.d);if(!parseDec(s.x)||parseDec(s.x).N/parseDec(s.x).P>3)s.x="0,75";const L=convSteps(s).length;s.i=clamp(int(s.i,0),0,Math.max(0,L-1));},
+  fix:s=>{s.dir=s.dir==="d2f"?"d2f":"f2d";s.d=clamp(int(s.d,4),1,10000);s.n=clamp(int(s.n,3),0,CV_MAX*s.d);if(!parseDec(s.x)||parseDec(s.x).N/parseDec(s.x).P>CV_MAX)s.x="0,75";const L=convSteps(s).length;s.i=clamp(int(s.i,0),0,Math.max(0,L-1));},
   draw(s,m){
-    const st=convSteps(s),v=(st[s.i]||st[0]).v,val=v.a/v.b,U=Math.max(1,Math.ceil(val-1e-9)),sz=U===1?200:U===2?170:116,gap=U===1?0:14,tw=U*sz+(U-1)*gap,x0=(400-tw)/2,y0=34+(218-sz)/2;
+    const st=convSteps(s),v=(st[s.i]||st[0]).v,val=v.a/v.b,U=Math.max(1,Math.ceil(val-1e-9)),cols=U<=3?U:Math.ceil(U/2),rows=Math.ceil(U/cols),gap=U===1?0:U<=3?14:10,
+      sz=U===1?200:U===2?170:U===3?116:Math.min((384-(cols-1)*gap)/cols,(218-(rows-1)*gap)/rows),tw=cols*sz+(cols-1)*gap,th=rows*sz+(rows-1)*gap,x0=(400-tw)/2,y00=34+(218-th)/2;
     let o=S.text(200,22,U===1?"1 carré = 1 unité":"1 carré = 1 unité · ici "+U+" carrés","cap c");
-    for(let u=0;u<U;u++){const x=x0+u*(sz+gap),partsIn=clamp(v.a-u*v.b,0,v.b),cells=clamp(val*100-100*u,0,100);
+    for(let u=0;u<U;u++){const x=x0+(u%cols)*(sz+gap),y0=y00+Math.floor(u/cols)*(sz+gap),partsIn=clamp(v.a-u*v.b,0,v.b),cells=clamp(val*100-100*u,0,100);
       if(v.place)o+=square({x,y:y0,s:sz,cells,from:v.b,order:"cols",at:m.at!=null?m.at:1,place:true,grid:v.grid,gridCls:["gridl","colsep"]});
       else if(v.orange)o+=square({x,y:y0,s:sz,cells,order:"cols",grid:v.grid,gridCls:["gridl","colsep"]});
       else o+=square({x,y:y0,s:sz,b:v.b,parts:partsIn,grid:v.grid,anim:v.anim&&m.fresh.step});
@@ -1744,7 +1763,7 @@ const droite=Mod("droite",{
     h+=`<div class="ro-main">${fr(s.n,s.d,"xl")}${dc?`<span class="big">=</span><span class="big">${dc}</span>`:""}</div>`;
     h+=s.d>1?`<p>Chaque unité est coupée en <b class="kd">${s.d}</b> (les traits bleus). On fait <b class="kn">${s.n}</b> saut${s.n>1?"s":""} de ${fr(1,s.d,"in")} depuis 0.</p>`:`<p>${s.n} saut${s.n>1?"s":""} de 1 depuis 0.</p>`;
     if(dc&&s.n%s.d)h+=`<p class="small">${fr(s.n,s.d,"in")} et ${dc} : deux écritures, <b>le même point</b>.</p>`;
-    if(!dc)h+=`<p class="small">${fr(s.n,s.d,"in")} ≈ ${longDiv(s.n,s.d)}… : zoome, le point tombe toujours entre deux graduations.</p>`;
+    if(!dc)h+=`<p class="small">${fr(s.n,s.d,"in")} ≃ ${longDiv(s.n,s.d)}… : zoome, le point tombe toujours entre deux graduations.</p>`;
     if(w<=.11&&w>.011)h+=`<p class="note">Loupe ×10 : entre deux traits <b class="k10">roses</b> (dixièmes), on voit 10 petits traits <b class="k100">verts</b> : les centièmes.</p>`;
     else if(w<=.011&&w>.0011)h+=`<p class="note">Loupe ×100 : entre deux centièmes, 10 <b class="k1000">millièmes</b>.</p>`;
     else if(w<=.0011)h+=`<p class="note">Loupe ×1000 : entre deux millièmes, 10 <b class="k10000">dix-millièmes</b>. On pourrait zoomer sans fin !</p>`;
@@ -1994,7 +2013,7 @@ const FREEDEF={
       return {patch:{d,t:[...Array(n).keys()],bad:false}};}},
   entiers:{lab:"Ta fraction",ph:"ex. 10/8",expr:s=>`${s.n}/${s.d}`,
     parse(str){const f=getF(str);if(!f)return "Écris une fraction, par exemple 10/8.";const [n,d]=f;if(!d)return NO0;
-      if(d<2||d>10)return "Pour le dessin : en bas, de 2 à 10.";if(n>4*d)return `Pour le dessin : 4 tablettes au maximum, donc ${4*d} en haut au plus.`;
+      if(d<2||d>10)return "Pour le dessin : en bas, de 2 à 10.";if(n>ENT_MAX*d)return `Pour le dessin : ${ENT_MAX} tablettes au maximum, donc ${ENT_MAX*d} en haut au plus.`;
       return {act:["ex",n+"/"+d]};}},
   egales:{lab:"Ta fraction ou ton égalité",ph:"ex. 1/2 = 5/10",expr:s=>s.sc==="div"?(s.g>1?`${s.N}/${s.D} = ${s.N/s.g}/${s.D/s.g}`:`${s.N}/${s.D}`):`${s.a}/${s.b} = ${s.a*s.k}/${s.b*s.k}`,
     parse(str,s){const fs=getFs(str);if(!fs.length||fs.length>2||/\d/.test(String(str).replace(/\d{1,5}\s*\/\s*\d{1,5}/g,"")))return "Écris une fraction (3/4) ou une égalité (1/2 = 5/10).";
@@ -2019,8 +2038,8 @@ const FREEDEF={
       return decLong(str)||"Écris une fraction (3/4) ou un nombre décimal (0,35).";}},
   convert:{lab:"Ta fraction ou ton nombre",ph:"ex. 10/8 ou 1,25",expr:s=>s.dir==="d2f"?s.x:`${s.n}/${s.d}`,
     parse(str){const f=getF(str);
-      if(f){const [n,d]=f;if(!d)return NO0;if(d>10000)return "En bas : 10 000 au maximum.";if(n>3*d)return "Pour le dessin : 3 unités au maximum (le haut au plus 3 fois le bas).";return {patch:{dir:"f2d",n,d,i:0}};}
-      const x=getD(str);if(x){const r=parseDec(x);if(r.N/r.P>3)return "Pour le dessin : 3 au maximum.";return {patch:{dir:"d2f",x,i:0}};}
+      if(f){const [n,d]=f;if(!d)return NO0;if(d>10000)return "En bas : 10 000 au maximum.";if(n>CV_MAX*d)return `Pour le dessin : ${CV_MAX} unités au maximum (le haut au plus ${CV_MAX} fois le bas).`;return {patch:{dir:"f2d",n,d,i:0}};}
+      const x=getD(str);if(x){const r=parseDec(x);if(r.N/r.P>CV_MAX)return `Pour le dessin : ${CV_MAX} au maximum.`;return {patch:{dir:"d2f",x,i:0}};}
       return decLong(str)||"Écris une fraction (10/8) ou un nombre décimal (1,25).";}},
   droite:{lab:"Ton nombre",ph:"ex. 7/4 ou 2,5",expr:s=>`${s.n}/${s.d}`,
     parse(str){let f=getF(str);
@@ -2489,12 +2508,22 @@ const MK={
     if(P===10)tr.push([N/100,"10 a 1 seul zéro : 1 seul chiffre après la virgule."]);
     if(p>=3)tr.push([N/P10[p-1],`${nb(P)} a ${p} zéros : ${p} chiffres après la virgule.`]);
     return {type:"num",vis:{k:"v"},cid:"dixcent",q:`Écris en nombre décimal : ${FR(N,P)} = ?`,ans,traps:tr,hints:[`${nb(P)} a ${p} zéro${p>1?"s":""} : ${p} chiffre${p>1?"s":""} après la virgule.`,`Le dernier chiffre de ${nb(N)} va dans la colonne des ${COLN[p]}.`],sol:`${FR(N,P)} = « ${nb(N)} ${colN(p,N)} » = ${ds}${ds!==dc?` = ${dc}`:""}.`};},
+  /* Valeur approchée (5e : le quotient exact, c'est la fraction ; la virgule, souvent une valeur approchée). Comme le prof : 1/3 ≃ 0,33.
+     L'arrondi est la réponse ; la valeur « en coupant » (par défaut) est juste aussi : alts */
+  approx(n,d,p){p=p==null?2:p;if(!d)return "Le bas ne peut pas être 0.";
+    const r=toDec(n,d);if(r&&r.p<=p)return `${n}/${d} = ${fdec(n,d)} pile : pas besoin de valeur approchée.`;
+    const P=P10[p],v=n/d,ar=Math.round(v*P+1e-9)/P,tc=Math.floor(v*P+1e-9)/P,nm=APX[p],dv=longDiv(n,d),nx=Math.floor(v*P*10+1e-9)%10,g=gcd(n,d);
+    const tr=[[Number(`${n}.${d}`),`La virgule ne remplace pas le trait de fraction : on fait la division ${n} ÷ ${d}.`]];
+    if(Math.round(v*P*10)/(P*10)!==ar)tr.push([Math.round(v*P*10)/(P*10),`C'est juste, mais trop précis : ${nm}, on garde ${p===0?"le nombre entier":p+" chiffre"+(p>1?"s":"")+" après la virgule"}.`]);
+    return {type:"num",vis:{k:"v"},cid:"f2d",q:`Valeur approchée ${nm} : ${FR(n,d)} ≃ ?`,ans:ar,alts:tc!==ar?[[tc,`${nfmt(tc)} marche aussi : c'est en coupant. Au plus près, c'est ${nfmt(ar)} (le chiffre d'après est ${nx} : 5 ou plus, on arrondit au-dessus).`]]:[],traps:tr,
+      hints:[`${g>1?`Simplifie d'abord : ${FR(n,d)} = ${FR(n/g,d/g)}. `:""}Fais la division : ${n} ÷ ${d} = ${dv}…`,`Garde ${p===0?"le nombre entier":p+" chiffre"+(p>1?"s":"")+" après la virgule"}. Le chiffre d'après : 5 ou plus → on arrondit au-dessus.`],
+      sol:`${g>1?`${FR(n,d)} = ${FR(n/g,d/g)}. `:""}${n} ÷ ${d} = ${dv}… Donc ${FR(n,d)} ≃ ${nfmt(ar)} (${nm}). 💡 ≃ : « à peu près égal ». La valeur exacte, c'est la fraction.`};},
   f2d(n,d){
     if(!d)return "Le bas ne peut pas être 0.";
     if(n%d===0)return MK.unite(n,d);
     if(isP10(d))return MK.dixcent(n,d);
     let a=n,b=d,pre="",preH=[];
-    if(!toPow10(d)){if(!toDec(n,d))return f25(d/gcd(n,d)).rest===1?`${n}/${d} = ${n/d}`.replace(/\./g,",")+` : plus de 4 chiffres après la virgule, c'est trop long pour un exercice.`:`${n}/${d} ne s'écrit pas exactement avec une virgule : ${longDiv(n,d)}… On garde la fraction.`;
+    if(!toPow10(d)){if(!toDec(n,d))return f25(d/gcd(n,d)).rest===1?`${n}/${d} = ${n/d}`.replace(/\./g,",")+` : plus de 4 chiffres après la virgule, c'est trop long pour un exercice.`:`${n}/${d} ne s'écrit pas exactement avec une virgule : ${longDiv(n,d)}… On garde la fraction. Pour une valeur approchée, écris : ${n}/${d} ≃ ?`;
       const g=gcd(n,d);a=n/g;b=d/g;pre=`${FR(n,d)} = ${FR(a,b)} (÷${g}). `;preH=[`D'abord, simplifie ${FR(n,d)} : ÷ ${g} en haut et en bas.`];}
     const {k,P}=toPow10(b),p=ZEROS[P],N=a*k,ans=n/d,ds=decStr(N,p),dc=fdec(n,d);
     const tr=[[Number(`${n}.${d}`),"La virgule ne remplace pas le trait de fraction ! Le bas doit devenir 10, 100, 1000…"]];
@@ -2740,7 +2769,8 @@ const GENS={
     const P=h?pick([10,100,100,1000,1000,10000]):pick([10,100,100]);let N;
     if(P===10)N=h?rnd(11,39):rnd(1,9);else if(P===100)N=pick([rnd(1,9),rnd(11,99),rnd(11,99)]);else if(P===1000)N=pick([125,5,75,250,35,375]);else N=pick([625,25,1875,5,125,3125]);
     return MK.dixcent(N,P);},
-  f2d(h){const [n,d]=pick(h?[[3,8],[5,8],[7,20],[9,25],[13,50],[7,4],[9,5],[11,4],[1,8],[3,25],[17,20],[1,16],[3,16]]:[[1,2],[3,2],[5,2],[1,4],[3,4],[5,4],[1,5],[2,5],[3,5],[4,5],[7,10],[3,20],[1,20],[1,25],[1,50],[7,50]]);return MK.f2d(n,d);},
+  f2d(h){if(Math.random()<(h?.25:.12)){const [n,d]=pick([[1,3],[2,3],[5,3],[7,3],[17,3],[1,6],[5,6],[1,7],[2,9],[5,15],[4,6],[10,3],[25,7],[1,9],[4,7]]);return MK.approx(n,d,h&&Math.random()<.3?1:2);}
+    const [n,d]=pick(h?[[3,8],[5,8],[7,20],[9,25],[13,50],[7,4],[9,5],[11,4],[1,8],[3,25],[17,20],[1,16],[3,16]]:[[1,2],[3,2],[5,2],[1,4],[3,4],[5,4],[1,5],[2,5],[3,5],[4,5],[7,10],[3,20],[1,20],[1,25],[1,50],[7,50]]);return MK.f2d(n,d);},
   d2f(h){const x=pick(h?["0,125","1,25","0,35","2,5","0,08","1,75","0,6","0,875","0,0625"]:["0,5","0,25","0,75","0,2","0,4","0,8","0,1","0,3","0,7","0,05","1,5"]),r=parseDec(x),g=gcd(r.N,r.P);
     if(!h&&Math.random()<.55)return MK.d2f(x,{bot:r.P});
     if(g>1&&Math.random()<.5)return MK.d2f(x,{bot:r.P/g});
@@ -2793,7 +2823,7 @@ const EXF={
   eqTop:(a,b,c)=>c%b===0?{tab:"egales",st:{sc:"x",a,b,k:c/b}}:b%c===0&&a%(b/c)===0?{tab:"egales",st:{sc:"div",N:a,D:b,g:b/c}}:null,
   eqBot:(a,b,c)=>a&&c%a===0?{tab:"egales",st:{sc:"x",a,b,k:c/a}}:a&&a%c===0&&b%(a/c)===0?{tab:"egales",st:{sc:"div",N:a,D:b,g:a/c}}:null,
   simpl:(N,D)=>{const g=gcd(N,D);return g>1?{tab:"egales",st:{sc:"div",N,D,g}}:null;},
-  f2d:(n,d)=>({tab:"convert",st:{dir:"f2d",n,d,i:0}}),d2f:x=>({tab:"convert",st:{dir:"d2f",x,i:0}}),
+  f2d:(n,d)=>({tab:"convert",st:{dir:"f2d",n,d,i:0}}),approx:(n,d)=>n<=CV_MAX*d?{tab:"convert",st:{dir:"f2d",n,d,i:0}}:null,d2f:x=>({tab:"convert",st:{dir:"d2f",x,i:0}}),
   comparer:(a,b,c,e)=>({tab:"comparer",st:{a,b,c,e,ans:null}}),quantite:(a,b,q)=>({tab:"quantite",st:{q,a,b,grouped:false}}),
   ajouter:(a,b,c,e)=>({tab:"ajouter",st:{a,b,c,e,trap:false}}),
   fois:(n,a,b)=>a>=1&&a<=b&&n>=1&&n<=10&&b>=2&&b<=12?{tab:"fois",st:{sc:"x",n,a,b,rv:false,grouped:false}}:null,
@@ -2925,6 +2955,8 @@ function parseCalc(raw){
       return out(MK.encadrer(t,{dixieme:1,centieme:2,millieme:3}[m[2]]||0));}}
   if(!s.includes("=")&&(m=/^compare[rz]?\s*:?\s*(.+?)\s+(?:et|vs)\s+(.+)$/.exec(s)||/^compare[rz]?\s*:?\s*(.+?)\s*(?:,\s|\?)\s*(.+)$/.exec(s)||/^(.+?)\s*(?:<\s*\?\s*>|<>|\?|vs)\s*(.+)$/.exec(s))){
     const A=calcTerm(m[1]),B=calcTerm(m[2]);if(A&&B&&!hasQ(A)&&!hasQ(B))return out(MK.cmpN(A,B));}
+  if((m=new RegExp(`^(?:valeur approchee(?: de)?\\s*:?\\s*)?${F}\\s*(?:≃|≈|~|=~)?\\s*\\??(?:\\s*(?:au|a l')\\s*(unite|dixieme|centieme|millieme)s?(?: pres)?)?$`).exec(s))&&(/[≃≈~]|valeur approchee|\b(?:au|a l')\s/.test(s))){if(!+m[2])return {err:"Le bas ne peut pas être 0."};
+    return out(MK.approx(+m[1],+m[2],{unite:0,dixieme:1,centieme:2,millieme:3}[m[3]]??2));}
   const parts=s.split("=").map(x=>x.trim());
   if(parts.length>2)return {err:"Un seul signe = par ligne. Pour 1/2 = 5/10 = 0,5, écris deux lignes : 1/2 = ?/10, puis 5/10 = ?"};
   let L=calcTerm(parts[0]),R=parts.length===2?calcTerm(parts[1]):{k:"q"};
@@ -3000,7 +3032,7 @@ function pickCids(type,only,count){
     cs.forEach((c,i)=>{const k=Math.floor(n/cs.length)+(i<n%cs.length?1:0);for(let j=0;j<k;j++)l.push(c.id);});return l;}
   const N=count!=null?count:SET.exam,ids=inc.map(c=>c.id),l=[];for(let i=0;i<N;i++)l.push(ids[i%ids.length]);return shuffle(l);
 }
-function resetQ(){Object.assign(PS,{tries:0,hint:0,fb:null,given:null,first:null,answered:false,showSol:false,draft:["",""],def:null,alt:false,requeued:false,tried:[]});}
+function resetQ(){Object.assign(PS,{tries:0,hint:0,fb:null,given:null,first:null,answered:false,showSol:false,draft:["",""],def:null,alt:false,altN:"",requeued:false,tried:[]});}
 /* Niveau : réglage de l'adulte, sinon automatique (plus dur quand c'est acquis ; contrôle blanc difficile) */
 const hardFor=(type,id,p)=>SET.level==="facile"?false:SET.level==="difficile"?true:type==="exam"||(type==="train"&&(L=>L==="vert"||(L==="orange"&&Math.random()<.5))(lvl(p.res[id])));
 /* Graine : une question ratée peut être reposée à l'identique plus tard */
@@ -3096,7 +3128,8 @@ const parseNum=v=>{const s=String(v).trim().replace(/\s/g,"").replace(",",".").r
 function prepAnswer(val){
   const cur=PS.items[PS.i],it=cur.it;let ok=false,msg="",close=false;
   if(it.type==="num"){const x=parseNum(val);if(!Number.isFinite(x)){PS.fb={ok:false,msg:"Écris un nombre, par exemple 3 ou 0,5."};return;}
-    ok=Math.abs(x-it.ans)<1e-9;const t=(it.traps||[]).find(([v])=>Math.abs(v-x)<1e-9),w=ok?{}:t?{msg:t[1]}:whyNum(it.ans,x);msg=w.msg||"";close=!!w.close;PS.given=x;PS.draft=[String(val),""];}
+    ok=Math.abs(x-it.ans)<1e-9;const al=!ok&&(it.alts||[]).find(([v])=>Math.abs(v-x)<1e-9);if(al)ok=true;PS.altN=al?al[1]:"";
+    const t=(it.traps||[]).find(([v])=>Math.abs(v-x)<1e-9),w=ok?{}:t?{msg:t[1]}:whyNum(it.ans,x);msg=w.msg||"";close=!!w.close;PS.given=x;PS.draft=[String(val),""];}
   else if(it.type==="frac"){const n=parseInt(val[0],10),d=parseInt(val[1],10);if(!Number.isFinite(n)||!Number.isFinite(d)||d<=0){PS.fb={ok:false,msg:"Écris un nombre en haut et un nombre en bas."};return;}
     const eqv=n*it.ans[1]===d*it.ans[0],exact=n===it.ans[0]&&d===it.ans[1];
     ok=it.irr?eqv&&gcd(n,d)===1:it.eq?eqv:exact;
@@ -3218,7 +3251,7 @@ function prepSessionHTML(){
   if(it.type==="choice")h+=`<div class="choices${it.choices.some(x=>String(x).length>12)?" txt":""}">${it.choices.map((t,i)=>`<button class="btn choice${PS.answered&&i===it.ans&&(!sk||PS.showSol)?" good":""}${(PS.tried||[]).includes(i)?" wrong":""}" data-ch="${i}"${PS.answered||(PS.tried||[]).includes(i)?" disabled":""}>${t}</button>`).join("")}</div>`;
   if(PS.type==="diag"&&!PS.answered)h+=`<div class="row"><button class="btn sm ghost" data-px="skip">Je ne l'ai pas encore appris</button></div>`;
   if(PS.fb){if(sk)h+=`<p class="res">D'accord, c'est noté. On l'apprendra dans ${esc(whereT(c.tab))}. Pas de souci : le test sert à trouver ce qu'on va travailler.</p>`;
-    else if(PS.fb.ok)h+=`<p class="res ok">✓ ${PS.tries===1&&PS.hint===0?"Bravo !":"Juste !"}${PS.alt?` On pouvait aussi écrire ${FR(it.ans[0],it.ans[1])}.`:""}${PS.requeued?" On en refera une pareille à la fin, pour être sûr.":""}</p>`;
+    else if(PS.fb.ok)h+=`<p class="res ok">✓ ${PS.tries===1&&PS.hint===0?"Bravo !":"Juste !"}${PS.alt?` On pouvait aussi écrire ${FR(it.ans[0],it.ans[1])}.`:""}${PS.altN?` ✓ Ça marche aussi. ${PS.altN}`:""}${PS.requeued?" On en refera une pareille à la fin, pour être sûr.":""}</p>`;
     else h+=`<p class="res bad">${PS.fb.msg.replace(/ (Piste :|Coup de pouce :)/g,"<br>$1")}${PS.answered?"":"<br>Essaie encore."}</p>`;}
   if(PS.answered&&!PS.fb.ok&&!sk&&it.type!=="choice")h+=`<p class="small">La bonne réponse : ${ansHTML(it)}.</p>`;
   if(PS.answered&&PS.first!=null)h+=visHTML(it,PS.first);
@@ -3676,7 +3709,7 @@ const GENPS={
     st.push(S_({n,d,lo:0,hi:H,jumps:true},`On fait **${PS_(n,"saut")}** depuis 0 (le haut). Appuie sur « Sauter depuis 0 » pour les voir.`));
     st.push(Q_(S_({n,d,lo:0,hi:H,jumps:true},`À toi : où est ${PF(n,d)} ? Touche la droite.`,drAns(n,d),true),{k:"line",v:n/d}));
     if(n%d){const r=toDec(n,d),p=r?Math.max(1,r.p):3,w=10**-(p-1),lo=Math.round(Math.floor(v/w+1e-9)*w*1e4)/1e4,hi=Math.round((lo+w)*1e4)/1e4;
-      st.push(S_({n,d,lo,hi,jumps:false},dc?`${p>1?"On zoome e":"E"}ntre ${nfmt(lo)} et ${nfmt(hi)} : on voit les **${COLN[p]}**. ${dc} tombe pile sur une graduation.`:`Zoom : ${PF(n,d)} tombe toujours **entre** deux graduations (≈ ${longDiv(n,d)}…). Pas d'écriture décimale exacte.`));}
+      st.push(S_({n,d,lo,hi,jumps:false},dc?`${p>1?"On zoome e":"E"}ntre ${nfmt(lo)} et ${nfmt(hi)} : on voit les **${COLN[p]}**. ${dc} tombe pile sur une graduation.`:`Zoom : ${PF(n,d)} tombe toujours **entre** deux graduations (≃ ${longDiv(n,d)}…). Pas d'écriture décimale exacte.`));}
     return {name:`Avec ta fraction : ${PF(n,d)}`,steps:st};},
   comparer(s){const {a,b,c,e}=s,sg=a*e<c*b?"<":a*e>c*b?">":"=",L=lcm(b,e),mot=sg==="<"?"plus petit que":"plus grand que";
     if(!a&&!c)return "Colorie d'abord au moins une part dans une des tablettes.";
