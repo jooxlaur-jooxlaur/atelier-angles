@@ -1744,7 +1744,7 @@ function inkSetup(m){const svg=m.svg,stage=svg&&svg.closest(".stage");if(!stage|
     if(tg==null){const ins=t=>{const c=trGo(r,D,t);return c.x>vb.x&&c.x<vb.x+vb.width&&c.y>vb.y&&c.y<vb.y+vb.height;};tg=ins(t0+1.5*u)?t0+1.5*u:t0-1.5*u;}
     const T0=performance.now(),dur=matchMedia("(prefers-reduced-motion: reduce)").matches?0:1400;Q.msg="";
     const step=now=>{if(I.Q!==Q)return;const k=dur?Math.min(1,(now-T0)/dur):1,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,c=trGo(r,D,t0+(tg-t0)*e);Q.x=c.x;Q.y=c.y;
-      if(k<1){m.render();requestAnimationFrame(step);}else{Q.msg="Voilà : le bord du haut passe par le point. « Tracer la parallèle » trace le long de ce bord.";redraw();}};
+      if(k<1){m.render();requestAnimationFrame(step);}else{Q.msg="Voilà : le grand bord de l'équerre passe par le point. « Tracer la parallèle » trace le long de ce bord.";redraw();}};
     requestAnimationFrame(step);};
   let cur=null,el=null;
   const P=e=>toSvgPt(svg,e),A=p=>[R2(p.x),R2(p.y)];
