@@ -129,5 +129,9 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
   </nav>
 </div>
 <script>/*APP*/</script>
+<script>
+/* hors ligne : le service worker de l'Atelier des angles (dossier au-dessus) garde aussi ce Tableau sur l'appareil */
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
+</script>
 </body>
 </html>

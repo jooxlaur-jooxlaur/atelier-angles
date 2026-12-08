@@ -301,7 +301,7 @@ function setFixed() { for (const p of F.P) { const e = E[p.n]; if (e && p.t !== 
 /* la consigne, et parfois un bouton qui va avec (« Autre lettre » juste après un point nouveau) */
 let hintT = "";
 function say(t, act) { const h = $("#hint"); hintT = t; h.textContent = t;
-  if (act) { const b = document.createElement("button"); b.type = "button"; b.className = "act"; b.textContent = act.label; b.addEventListener("click", act.fn); h.append(b); } }
+  if (act) { const b = document.createElement("button"); b.type = "button"; b.className = "act"; b.textContent = act.label; b.addEventListener("click", act.fn); h.append(" ", b); } }
 /* le point n vient d'être posé : on propose de lui donner la lettre du livre */
 let lastNew = null;
 const newPt = n => (n && n === lastNew ? { label: "Autre lettre", fn: () => renOpen(n) } : null);
@@ -409,8 +409,25 @@ let renFor = null;
 function renOpen(n) { renFor = n; $("#ren-o").textContent = n; $("#ren-msg").textContent = ""; const i = $("#ren-in"); i.value = "";
   const used = new Set(F.P.map(p => p.n)), ch = $("#ren-chips"); ch.innerHTML = "";
   for (let k = 0; k < 26; k++) { const L = String.fromCharCode(65 + k); if (used.has(L)) continue;
-    const b = document.createElement("button"); b.type = "button"; b.textContent = L; b.addEventListener("click", () => { i.value = L; renOk(); }); ch.append(b); }
-  $("#ren").hidden = false; }
+    const b = document.createElement("button"); b.type = "button"; b.textContent = L; b.addEventListener("click", () => { if (ghost()) return; i.value = L; renOk(); }); ch.append(b); }
+  const f = $("#ren"); f.style.top = ""; f.hidden = false; renT = performance.now(); renSpot(n); }
+/* la fenêtre ne cache jamais le point qu'on renomme : on la met dans l'autre moitié de l'écran ;
+   si elle le cache encore (petit téléphone), la feuille glisse pour amener le point juste à côté d'elle */
+function renSpot(n) {
+  const f = $("#ren"), P = last.sc && last.sc.pts.find(q => q.n === n); if (!P) return;
+  const r0 = box.getBoundingClientRect(), y = P.y + r0.top, hid = (t, b) => y > t - 26 && y < b + 26;
+  let r = f.getBoundingClientRect(); if (!hid(r.top, r.bottom)) return;
+  const hb = $("#hint").getBoundingClientRect(), t2 = hb.top - r.height - 8;
+  if (t2 > r.top + 40 && !hid(t2, t2 + r.height)) { f.style.top = t2 + "px"; return; }
+  /* la place libre au-dessus ou en dessous de la fenêtre (entre les boutons du haut et la consigne) */
+  const fa = freeArea(), up = [fa.top + r0.top, r.top], dn = [r.bottom, hb.top], g = dn[1] - dn[0] >= up[1] - up[0] ? dn : up;
+  const to = (g[0] + g[1]) / 2, dy = (to - y) / board.unitY, bb = board.getBoundingBox();
+  board.setBoundingBox([bb[0], bb[1] + dy, bb[2], bb[3] + dy], false);
+}
+/* la fenêtre s'ouvre sous le doigt qui vient de toucher le point : le « clic » que le navigateur envoie juste après le toucher
+   tomberait sur une lettre (C devenait Q tout seul). Pendant 400 ms, la fenêtre ne prend aucun toucher. */
+let renT = 0;
+const ghost = () => performance.now() - renT < 400;
 function renClose() { renFor = null; const f = $("#ren"); if (f) { f.hidden = true; $("#ren-in").blur(); } }
 function renOk() {
   let v = $("#ren-in").value.trim().replace(/′/g, "'"); v = v.charAt(0).toUpperCase() + v.slice(1);
@@ -544,8 +561,8 @@ board.on("down", () => { pendingSnap = tool === "move" ? snap() : null; });
 /* ---------- boutons ---------- */
 document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
 $("#more").addEventListener("click", () => { const m = $("#more-list"); m.hidden = !m.hidden; ui(); draw(); });
-$("#ren").addEventListener("submit", e => { e.preventDefault(); renOk(); });
-$("#ren-x").addEventListener("click", () => { renClose(); say(HINT[tool]); });
+$("#ren").addEventListener("submit", e => { e.preventDefault(); if (!ghost()) renOk(); });
+$("#ren-x").addEventListener("click", () => { if (ghost()) return; renClose(); say(HINT[tool]); });
 $("#all").addEventListener("click", () => { F.all = !F.all; ui(); draw(); save(); say(F.all ? "Toutes les mesures : celles qui tiennent. 🔍 ou zoomer : les autres." : "Seulement les angles coloriés."); });
 $("#undo").addEventListener("click", () => { if (!H.length) return; renClose(); RE.push(snap()); F = JSON.parse(H.pop()); focus = null; sel = null; build(); ui(); });
 $("#redo").addEventListener("click", () => { if (!RE.length) return; renClose(); H.push(snap()); F = JSON.parse(RE.pop()); build(); ui(); });

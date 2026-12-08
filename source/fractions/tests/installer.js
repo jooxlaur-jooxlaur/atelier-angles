@@ -26,7 +26,11 @@ try{
   if(f.scope!==F)bad(`Fractions : territoire ${f.scope} au lieu de ${F}`);
   if(!a.start.startsWith(a.scope))bad('Angles : la page de départ est hors de son territoire');
   for(const [n,x] of [['Angles (lien partagé)',a],['Angles (index.html)',ai],['Fractions',f]])if(x.errs.length)bad(`${n} : pas installable (${x.errs.join(', ')})`);
+  /* le nouveau Tableau (proto) : gardé par le service worker des angles, même ouvert sans passer par l'appli */
+  const pr=await ctx.newPage();await pr.goto(A+'proto/tableau.html');await pr.evaluate(()=>navigator.serviceWorker.ready.then(()=>1));
   await ctx.setOffline(true);
+  {const p=await ctx.newPage();let got='';try{await p.goto(A+'proto/tableau.html?hors-ligne',{timeout:8000});await p.waitForTimeout(400);got=await p.evaluate(()=>document.title+(window.__api?' (marche)':' (sans le code)'));}catch(e){got='(rien)';}
+    if(got!=='Tableau — prototype (marche)')bad(`hors ligne, le Tableau : « ${got} »`);else console.log('Tableau (proto) : hors ligne, marche');}
   for(const [u,t] of [[A,'Atelier des angles'],[A+'index.html','Atelier des angles'],[F,'Atelier des fractions']]){const p=await ctx.newPage();let got='';try{await p.goto(u,{timeout:8000});got=await p.title();}catch(e){got='(rien)';}
     if(got!==t)bad(`hors ligne, ${u.replace(O,'')} : « ${got} » au lieu de « ${t} »`);}
   console.log(`Angles : id ${a.id.replace(O,'')}, territoire ${a.scope.replace(O,'')} · Fractions : id ${f.id.replace(O,'')}, territoire ${f.scope.replace(O,'')}`);

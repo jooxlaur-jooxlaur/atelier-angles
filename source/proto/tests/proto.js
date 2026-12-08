@@ -61,7 +61,7 @@ const CHECK = () => {
 
 (async () => {
   const b = await chromium.launch();
-  for (const [tag, dev] of [["414", devices["iPhone XR"]], ["320", { ...devices["iPhone SE"], viewport: { width: 320, height: 568 } }], ["896", devices["iPhone XR landscape"]]]) {
+  for (const [tag, dev] of [["414", devices["iPhone XR"]], ["320", { ...devices["iPhone SE"], viewport: { width: 320, height: 568 } }], ["896", devices["iPhone XR landscape"]]].filter(([t]) => !process.env.ONLY || process.env.ONLY === t)) {
     const ctx = await b.newContext({ ...dev, deviceScaleFactor: 1 }), p = await ctx.newPage();
     p.on("pageerror", e => errs.push(tag + " " + e.message)); p.on("console", m => { if (m.type() === "error") errs.push(tag + " " + m.text()); });
     await p.goto(F); await p.waitForTimeout(500);
@@ -206,7 +206,7 @@ const CHECK = () => {
     await p.locator('[data-tool="angle"]').tap(); const d0 = await S("D"), cC = await S("C"), bB = await S("B");
     const ang = (u, v) => Math.atan2(v.y - u.y, v.x - u.x); const md = (ang(d0, cC) + ang(d0, bB)) / 2; await tap({ x: d0.x + 40 * Math.cos(md), y: d0.y + 40 * Math.sin(md) });
     const mk0 = await p.evaluate(() => Object.keys(__api.F.mk));
-    await more("name"); await tap(await S("D")); await p.waitForTimeout(150);
+    await more("name"); await tap(await S("D")); await p.waitForTimeout(450);
     ok(await p.locator("#ren").isVisible(), `${tag} px : Renommer, toucher D : la petite fenêtre « Nouvelle lettre pour D » s'ouvre`);
     await p.locator("#ren-in").fill("A"); await p.locator('#ren button[type="submit"]').tap(); await p.waitForTimeout(100);
     const msg = await p.locator("#ren-msg").textContent();
@@ -249,8 +249,10 @@ const CHECK = () => {
     const hD = await p.locator("#hint").textContent();
     ok(await p.evaluate(() => __proto.focus) === "D" && /croisement/.test(hD) && !/Glisse/.test(hD), `${tag} px : toucher le pied D (sur le petit carré) le choisit, et la consigne dit qu'il suit ses droites (« ${hD.trim()} »)`);
     await more("name"); await tap(await S("C")); await p.waitForTimeout(150);
-    const renO = await p.locator("#ren").isVisible(); await p.locator("#undo").tap(); await p.waitForTimeout(150);
-    ok(renO && !(await p.locator("#ren").isVisible()), `${tag} px : la fenêtre Renommer se ferme quand on touche ↶`);
+    const cN = await p.evaluate(() => __api.F.P.some(q => q.n === "C"));
+    ok(cN, `${tag} px : la fenêtre s'ouvre sous le doigt qui a touché C : le « clic » qui suit le toucher ne choisit pas une lettre (C garde son nom)`);
+    const renO = await p.locator("#ren").isVisible(), unD = await p.locator("#undo").isDisabled(); await p.locator("#undo").tap(); await p.waitForTimeout(150);
+    ok(renO && !(await p.locator("#ren").isVisible()), `${tag} px : la fenêtre Renommer se ferme quand on touche ↶ (ouverte : ${renO}, ↶ ${unD ? "grisé" : "actif"})`);
     await p.locator('[data-tool="point"]').tap(); await p.locator("#more").tap(); await p.waitForTimeout(100);
     const ae1 = await p.locator("#more").getAttribute("aria-expanded"), nP = (await cnt()).P;
     const fr = await p.evaluate(() => { const fa = __api.freeArea(), r = document.querySelector("#more-list").getBoundingClientRect(), s = __proto.last.sc; for (let y = fa.top + 20; y < fa.bot - 20; y += 13) for (let x = 20; x < fa.W - 20; x += 13) if ((x < r.left - 10 || x > r.right + 10 || y < r.top - 10 || y > r.bottom + 10) && !s.pts.some(q => Math.hypot(q.x - x, q.y - y) < 40)) return { x, y }; return null; });
