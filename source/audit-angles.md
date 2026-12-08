@@ -464,4 +464,4 @@ Légende :
   - 🔴 Trouvé par le nouveau test : la mesure tapée, un « ? » et un angle colorié n'étaient **pas gardés au rechargement** (pas de `save()` hors `build`). Corrigé (`valOk`, `valAsk`, `valDel`, `mark`, angle droit repéré).
   - 🟠 Une photo d'écran non recadrée (onglets, barre des tâches) : la figure n'est pas trouvée au milieu de tout le reste. Le recadrage le dit maintenant : « Glisse les 4 ronds autour de la figure : l'appli cherche ses traits dedans. »
   - 🟠 À revoir avec la vraie image : le segment [AB] manqué sur la 2e photo (floue). Une clé d'angle change si on ajoute un point sur un de ses côtés : la mesure tapée ne suit pas encore (à faire en E3).
-  - Bugs remis exprès (10) : MUTRES
+  - Bugs remis exprès (10) : tous attrapés (mesure tapée pas gardée, mesure tapée sans effet, 180 accepté, petit carré pas lu, bout tenu proposé au glisser, « + Un trait qui manque » sans effet, ↶ sans consigne, bouts qui dépassent gardés, quadrillage gardé, ancien bouton « Pas ça ? »).
