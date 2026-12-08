@@ -103,6 +103,7 @@ const ok = (c, m) => { R.push((c ? "OK   " : "ÉCHEC ") + m); if (!c) process.ex
     const act = p.locator("#hint .act");
     ok(await act.isVisible() && /Autre lettre/.test(await act.textContent()), `${tag} px : juste après le point ${nN} : un bouton « Autre lettre »`);
     const ab = await act.boundingBox(); ok(ab.height >= 44, `${tag} px : il fait au moins 44 px de haut (${Math.round(ab.height)})`);
+    const bb0 = await p.evaluate(() => __proto.board.getBoundingBox().map(v => +v.toFixed(4)).join());
     await act.tap(); await p.waitForTimeout(450);
     const chips = await p.$$eval("#ren-chips button", bs => bs.map(b => b.textContent));
     const used = await p.evaluate(() => __api.F.P.map(q => q.n));
@@ -115,6 +116,7 @@ const ok = (c, m) => { R.push((c ? "OK   " : "ÉCHEC ") + m); if (!c) process.ex
     await p.screenshot({ path: path.join(__dirname, `e1-lettres-${tag}.png`) });
     await p.locator("#ren-chips button", { hasText: /^M$/ }).tap(); await p.waitForTimeout(150);
     ok(!(await p.locator("#ren").isVisible()) && await p.evaluate(() => __api.F.P[__api.F.P.length - 1].n) === "M", `${tag} px : toucher M : le point s'appelle M, la fenêtre se ferme`);
+    ok(await p.evaluate(() => __proto.board.getBoundingBox().map(v => +v.toFixed(4)).join()) === bb0, `${tag} px : la fenêtre fermée, la feuille est revenue où elle était (si elle avait glissé pour montrer le point)`);
     /* pendant un segment : renommer le 1er point, puis toucher le 2e */
     await tool("seg"); await tap({ x: W - 30, y: 300 }); const s1 = await p.evaluate(() => __api.F.P[__api.F.P.length - 1].n);
     await p.locator("#hint .act").tap(); await p.waitForTimeout(450); await p.locator("#ren-chips button", { hasText: /^Q$/ }).tap(); await p.waitForTimeout(100);

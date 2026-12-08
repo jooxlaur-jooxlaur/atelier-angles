@@ -74,7 +74,7 @@ Chaque étape se termine publiée, testée et regardée avec l'œil d'un élève
 
 | Étape | Ce qui change en séance | Test qui tranche |
 |---|---|---|
-| **E1. Figure juste** (nouveau Tableau = le proto) | 3 droites par un point : il les connaît toutes. Angle choisi par 3 points (H → J → E). Lettres comme le livre (on tape ou on suit l'ordre). Hors ligne, police Lexend, un seul style avec l'appli. | Refaire la figure du 8 décembre : ^HJE^ se colorie du premier coup. |
+| **E1. Figure juste** (nouveau Tableau = le proto) — **fait le 8 décembre** (`tests/e1.js`) | 3 droites par un point : il les connaît toutes. Angle choisi par 3 points (H → J → E). Lettres comme le livre (on tape ou on suit l'ordre). Hors ligne, police Lexend, un seul style avec l'appli. | Refaire la figure du 8 décembre : ^HJE^ se colorie du premier coup. |
 | **E2. Photo + décalque** | 📷 en premier bouton de « Nouvel exercice » ; on touche les points sur la photo. | Une fausse photo de test : la figure décalquée en moins de 10 touchers. |
 | **E3. On sait / On cherche** | Toucher 3 points, taper la mesure ou « ? ». | Les exercices du banc se posent tous. |
 | **E4. Le guide** | Pas à pas à 4 niveaux d'aide, « ça marche aussi », « il me manque… ». | Les exercices du banc se résolvent tous, comme le prof, en mots de 5e. |

@@ -209,7 +209,7 @@ function draw() {
   if (focus) { const p = sc.pts.find(q => q.n === focus); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
   /* ce qu'on vient de toucher avec un outil (1er point d'un segment, droite de départ d'une parallèle…) */
   const sp = typeof sel === "string" ? sel : sel && sel.p, sl = sel && sel.l;
-  for (const n of sp ? [sp] : (sel && sel.ang) || []) { const p = sc.pts.find(q => q.n === n); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
+  for (const n of [...(sp ? [sp] : (sel && sel.ang) || []), ...(renFor ? [renFor] : [])]) { const p = sc.pts.find(q => q.n === n); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
   if (sl) { const L = sc.lines.find(m => m.id === sl), c = L && clipSeg(drawnSeg(L), -20, -20, av.W + 20, av.H + 20); if (c) arcs += `<path class="selL" d="M${R2(c.a.x)} ${R2(c.a.y)}L${R2(c.b.x)} ${R2(c.b.y)}"/>`; }
   for (const L of sc.lines) for (const x of L.ext || []) arcs += `<path class="ext" d="M${R2(x.a.x)} ${R2(x.a.y)}L${R2(x.b.x)} ${R2(x.b.y)}"/>`;
   for (const q of rt.sqs) { const a = q.a, A = pol(a.V, SQ, a.a), C = pol(a.V, SQ, a.a + a.span), B = pol(A, SQ, a.a + a.span); if (sc.pts.find(p => p.n === a.v)) arcs += `<path class="sq" data-key="${esc(a.key)}" d="M${R2(A.x)} ${R2(A.y)}L${R2(B.x)} ${R2(B.y)}L${R2(C.x)} ${R2(C.y)}"/>`; }
@@ -410,7 +410,7 @@ function renOpen(n) { renFor = n; $("#ren-o").textContent = n; $("#ren-msg").tex
   const used = new Set(F.P.map(p => p.n)), ch = $("#ren-chips"); ch.innerHTML = "";
   for (let k = 0; k < 26; k++) { const L = String.fromCharCode(65 + k); if (used.has(L)) continue;
     const b = document.createElement("button"); b.type = "button"; b.textContent = L; b.addEventListener("click", () => { if (ghost()) return; i.value = L; renOk(); }); ch.append(b); }
-  const f = $("#ren"); f.style.top = ""; f.hidden = false; renT = performance.now(); renSpot(n); }
+  const f = $("#ren"); f.style.top = ""; f.hidden = false; renT = performance.now(); renSpot(n); draw(); }
 /* la fenêtre ne cache jamais le point qu'on renomme : on la met dans l'autre moitié de l'écran ;
    si elle le cache encore (petit téléphone), la feuille glisse pour amener le point juste à côté d'elle */
 function renSpot(n) {
@@ -422,13 +422,16 @@ function renSpot(n) {
   /* la place libre au-dessus ou en dessous de la fenêtre (entre les boutons du haut et la consigne) */
   const fa = freeArea(), up = [fa.top + r0.top, r.top], dn = [r.bottom, hb.top], g = dn[1] - dn[0] >= up[1] - up[0] ? dn : up;
   const to = (g[0] + g[1]) / 2, dy = (to - y) / board.unitY, bb = board.getBoundingBox();
-  board.setBoundingBox([bb[0], bb[1] + dy, bb[2], bb[3] + dy], false);
+  renPan = renPan || bb; board.setBoundingBox([bb[0], bb[1] + dy, bb[2], bb[3] + dy], false);
 }
+let renPan = null;
 /* la fenêtre s'ouvre sous le doigt qui vient de toucher le point : le « clic » que le navigateur envoie juste après le toucher
    tomberait sur une lettre (C devenait Q tout seul). Pendant 400 ms, la fenêtre ne prend aucun toucher. */
 let renT = 0;
 const ghost = () => performance.now() - renT < 400;
-function renClose() { renFor = null; const f = $("#ren"); if (f) { f.hidden = true; $("#ren-in").blur(); } }
+function renClose() { renFor = null; const f = $("#ren"); if (f) { f.hidden = true; $("#ren-in").blur(); }
+  /* la feuille avait glissé pour montrer le point : elle revient où elle était */
+  if (renPan) { board.setBoundingBox(renPan, false); renPan = null; } draw(); }
 function renOk() {
   let v = $("#ren-in").value.trim().replace(/′/g, "'"); v = v.charAt(0).toUpperCase() + v.slice(1);
   if (!/^[A-Z][0-9']{0,2}$/.test(v)) { $("#ren-msg").textContent = "Une lettre de A à Z (avec un chiffre ou ' si tu veux)."; return; }
