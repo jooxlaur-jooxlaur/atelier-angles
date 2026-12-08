@@ -440,3 +440,10 @@ Légende :
 - **Ordre** : lot par lot, testé, publié sur main à chaque lot.
 - **Rédaction** : comme le prof (On sait que / le lien / Donc, sans « Or ») ; l'élève comprend chaque mot grâce à la bulle 💡.
 - **Règle n° 1, pour tout le reste** (les 2 applis) : l'élève ne doit jamais se sentir nul ni perdu (notion pas vue → expliquée sur place ; erreur → pourquoi + quoi faire ; jamais bloqué). Sinon décrochage. Écrite en tête de CLAUDE.md : chaque lot suivant est relu avec cette grille.
+- **Étape E2 « photo + décalque » (8 décembre 2026)** — `source/proto/tests/e2.js` (50 vérifications, 414 et 320 px) + `e1.js` + `proto.js`.
+  - Fait : carte de départ « 📷 Photo de l'exercice » sur une feuille vide ; ⋯ commence par la photo ; recadrer / redresser ; photo en fond, dans la feuille (elle zoome avec la figure), qui ne prend pas le doigt ; décalque en bleu ; lettres en suite (E → F → G) ; Plus pâle, Enlever + ↶ ; IndexedDB seulement, ménage au chargement, photo absente dite.
+  - Mesuré : de la feuille vide au triangle EFG avec les lettres du livre, 10 touchers ; chaque point à moins de 2 px du sommet de la photo.
+  - 🟠 Regardé à 320 px : la consigne du décalque faisait 3 lignes, le message « photo absente » 4 lignes. Raccourcis à 2 lignes.
+  - 🟢 La consigne « Nouvel exercice » redisait ce que dit la carte : « Nouvel exercice. » seulement.
+  - 🟢 À 320 px, la photo fait 270 px de large : pincer pour s'approcher d'un point (les points se posent à 2 px près une fois zoomé). À revoir avec le test de 2 minutes.
+

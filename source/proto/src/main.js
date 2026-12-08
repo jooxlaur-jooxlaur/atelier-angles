@@ -4,6 +4,7 @@
 import JXG from "jsxgraph";
 import { atoms, rays, place, dist, pol, dirOf, inArc, n360, drawnSeg, boxOver, boxHitsSeg, arcHitsBox, clipSeg, R_ARC, RAD } from "./geom.js";
 import { FIGS } from "./figures.js";
+import { phPick, phCanvas, phCorners, phWarp, phBlob, phPut, phGet, phKey, phClean } from "./photo.js";
 
 const $ = s => document.querySelector(s);
 const box = $("#board");
@@ -25,6 +26,8 @@ board.create("grid", [], { majorStep: 1, minorElements: 0, strokeColor: "#c9d8ef
    la perpendiculaire et la parallèle restent vraies quand on bouge la figure (c'est le moteur qui les tient).
    Un trait tracé tout près d'un point déjà là passe exactement par lui, et pour toujours (3 droites par un même point, comme au collège) :
    L.via = ce point, L.pin = le bout libre du trait, qui glisse alors sur la droite (autre bout, via) ; ou bien le point libre est posé sur le trait. */
+/* ph : la photo de l'exercice en fond {k (clé du rangement), x, y (coin bas gauche), w, h (en unités de la feuille), o (1 ou pâle)} ;
+   nx : la dernière lettre choisie par l'adulte (le point suivant prend la lettre d'après : E, F, G… comme dans le livre) */
 let F = { P: [], L: [], mk: {}, all: true };
 const H = [], RE = [];
 const snap = () => JSON.stringify(F);
@@ -34,11 +37,14 @@ const KEY = "proto-tableau-v1", save = () => { try { localStorage.setItem(KEY, s
 
 /* ---------- du modèle à JSXGraph ---------- */
 let E = {}, made = [];
-const INK = "#1f2a44";
+/* sur une photo, le décalque est en bleu (comme un calque au stylo bleu) : on voit ce qui est déjà repassé */
+const INK = "#1f2a44", PH_INK = "#1d4fd8";
 function build() {
   board.suspendUpdate();
   for (const o of made.slice().reverse()) board.removeObject(o);
   made = []; E = {};
+  phShow();
+  const ink = F.ph ? PH_INK : INK;
   const todo = [...F.P.map(p => ({ t: "p", o: p })), ...F.L.map(l => ({ t: "l", o: l }))];
   /* un objet qui attend un autre pas encore construit repasse en fin de file ; on s'arrête seulement si un tour entier n'avance plus
      (avant : 200 objets au plus, une grande figure était coupée) */
@@ -46,7 +52,7 @@ function build() {
   while (todo.length && stall <= todo.length) {
     const it = todo.shift(), o = it.o; let el = null; stall++;
     if (it.t === "l") {
-      const st = { strokeColor: INK, strokeWidth: 2.4, highlight: false, fixed: true, straightFirst: o.k === "line", straightLast: o.k !== "seg" };
+      const st = { strokeColor: ink, strokeWidth: 2.4, highlight: false, fixed: true, straightFirst: o.k === "line", straightLast: o.k !== "seg" };
       if (o.k === "perp" || o.k === "par") {
         if (!E[o.of] || !E[o.p]) { todo.push(it); continue; }
         el = board.create(o.k === "perp" ? "perpendicular" : "parallel", [E[o.of], E[o.p]], { ...st, straightFirst: true, straightLast: true });
@@ -55,7 +61,7 @@ function build() {
         el = board.create(o.k === "seg" ? "segment" : "line", [E[o.p], E[o.q]], st);
       }
     } else {
-      const pst = { name: "", withLabel: false, face: "x", size: 5, strokeColor: INK, fillColor: INK, strokeWidth: 2.6, highlight: false, showInfobox: false };
+      const pst = { name: "", withLabel: false, face: "x", size: 5, strokeColor: ink, fillColor: ink, strokeWidth: 2.6, highlight: false, showInfobox: false };
       const pin = (o.t === "f" || o.t === "o") && F.L.find(L => L.via && L.pin === o.n);
       if (pin) { const ot = pin.p === o.n ? pin.q : pin.p; if (!E[ot] || !E[pin.via] || (o.t === "o" && !E[o.l])) { todo.push(it); continue; }
         /* le bout tenu : sur la droite (autre bout, via) ; s'il était déjà sur un trait, au croisement de ce trait et de cette droite */
@@ -68,12 +74,44 @@ function build() {
     }
     if (el) { E[o.n || o.id] = el; made.push(el); stall = 0; }
   }
-  board.unsuspendUpdate(); setFixed(); draw(); save();
+  board.unsuspendUpdate(); setFixed(); draw(); save(); startUI();
 }
 const okPt = el => el && isFinite(el.X()) && isFinite(el.Y());
 /* le pied d'une perpendiculaire : il existe toujours, même au-delà du bout du segment (on prolonge alors le segment en pointillés, comme sur la feuille) */
 function isFoot(P) { if (P.t !== "x") return false; const La = F.L.find(l => l.id === P.a), Lb = F.L.find(l => l.id === P.b);
   return !!((La && La.k === "perp" && La.of === P.b) || (Lb && Lb.k === "perp" && Lb.of === P.a)); }
+/* ---------- 📷 la photo de l'exercice, en fond ---------- */
+/* PHU[clé] = l'adresse de la photo dans la page (undefined : pas encore cherchée ; null : pas sur cet appareil) */
+const PHU = {}; let phMiss = "", phFit = true; /* phFit : au chargement de la page, la vue se cale sur la photo dès qu'elle est là */
+function phShow() {
+  const ph = F.ph; if (!ph) return;
+  const u = PHU[ph.k];
+  if (u === undefined) { PHU[ph.k] = false; phGet(ph.k).then(b => { PHU[ph.k] = b ? URL.createObjectURL(b) : null; }, () => { PHU[ph.k] = null; }).then(() => { if (F.ph && F.ph.k === ph.k) { build(); if (phFit) fitAll(false); } phFit = false; }); return; }
+  if (u === null) { if (phMiss !== ph.k) { phMiss = ph.k; say("La photo n'est pas sur cet appareil.\nLa figure est là."); } return; }
+  if (!u) return;
+  /* fixe, sous la figure (au-dessus du quadrillage), et elle ne prend jamais le doigt : toucher la photo = toucher la feuille */
+  const im = board.create("image", [u, [ph.x, ph.y], [ph.w, ph.h]], { fixed: true, highlight: false, layer: 2, fillOpacity: ph.o, highlightFillOpacity: ph.o, cssClass: "ph-img", highlightCssClass: "ph-img" });
+  im.hasPoint = () => false; made.push(im);
+}
+async function photoNew() {
+  $("#menu-list").hidden = true;
+  const b = await phPick(); if (!b) { say("Pas de photo. ⋯ → 📷 pour réessayer."); return; }
+  let cv; try { cv = await phCanvas(b); } catch (e) { say("Cette photo ne s'ouvre pas. Essaie une autre photo."); return; }
+  const q = await phCorners(cv); if (!q) { say("Pas de photo. ⋯ → 📷 pour réessayer."); return; }
+  const out = (q !== "all" && phWarp(cv, q)) || cv, blob = await phBlob(out), k = phKey();
+  PHU[k] = URL.createObjectURL(blob); let kept = true; try { await phPut(k, blob); } catch (e) { kept = false; }
+  /* la photo prend la place libre de l'écran, telle qu'on la voit (rien ne saute) */
+  const fa = freeArea(), m = 24, a = usr(m, fa.top + m), c = usr(fa.W - m, fa.bot - m), aw = c.x - a.x, ah = a.y - c.y, r = out.height / out.width;
+  const w = Math.min(aw, ah / r), h = w * r;
+  push(); F.ph = { k, x: +(a.x + (aw - w) / 2).toFixed(3), y: +(c.y + (ah - h) / 2).toFixed(3), w: +w.toFixed(3), h: +h.toFixed(3), o: 1 };
+  build(); setTool("seg");
+  say("Décalque : touche 2 points sur la photo.\nUn trait les relie." + (kept ? "" : " (Photo gardée pour cette séance seulement.)"));
+}
+/* la carte du départ, sur une feuille vide : la photo d'abord (on part toujours de l'exercice du livre) */
+let startOff = false;
+function startUI() { const c = $("#start"); if (c) c.hidden = startOff || F.P.length > 0 || !!F.ph; }
+function menuUI() { const ph = !!F.ph; $("#m-pale").hidden = !ph; $("#m-unph").hidden = !ph; $("#m-pale").textContent = ph && F.ph.o < 1 ? "Photo plus nette" : "Photo plus pâle"; }
+
 /* après un glissé : les nouvelles places vont dans le modèle */
 function readBack() { for (const p of F.P) { const e = E[p.n]; if ((p.t === "f" || p.t === "o") && okPt(e)) { p.x = +e.X().toFixed(3); p.y = +e.Y().toFixed(3); } } }
 
@@ -258,7 +296,9 @@ function viewTo(bx, animate = true) {
   requestAnimationFrame(step);
 }
 const ptsBox = names => { const ps = names.map(n => E[n]).filter(okPt); if (!ps.length) return null; const xs = ps.map(p => p.X()), ys = ps.map(p => p.Y()); return { x1: Math.min(...xs), x2: Math.max(...xs), y1: Math.min(...ys), y2: Math.max(...ys) }; };
-function fitAll(animate = true) { const b = ptsBox(F.P.map(p => p.n)); if (b) viewTo(b, animate); else board.setBoundingBox([-1, 8, 11, -1], true); }
+function fitAll(animate = true) { let b = ptsBox(F.P.map(p => p.n)); const ph = F.ph && PHU[F.ph.k] ? F.ph : null;
+  if (ph) { const q = { x1: ph.x, x2: ph.x + ph.w, y1: ph.y, y2: ph.y + ph.h }; b = b ? { x1: Math.min(b.x1, q.x1), x2: Math.max(b.x2, q.x2), y1: Math.min(b.y1, q.y1), y2: Math.max(b.y2, q.y2) } : q; }
+  if (b) viewTo(b, animate); else board.setBoundingBox([-1, 8, 11, -1], true); }
 /* s'approcher d'un point jusqu'à ce que ses voisins soient à ~110 px (la place d'une mesure) */
 function zoomOn(v0, also = []) {
   const P0 = E[v0], ps = F.P.map(p => E[p.n]).filter(e => okPt(e) && e !== P0);
@@ -321,9 +361,13 @@ function ui() {
   $("#more").setAttribute("aria-pressed", String(MORE.includes(tool))); $("#more").setAttribute("aria-expanded", String(!$("#more-list").hidden));
   $("#all").setAttribute("aria-pressed", String(!!F.all));
   $("#undo").disabled = !H.length; $("#redo").disabled = !RE.length;
+  menuUI(); startUI();
 }
-function setTool(t) { tool = t; sel = null; renClose(); $("#more-list").hidden = true; setFixed(); say(HINT[t]); ui(); draw(); }
-const nextName = () => { const used = new Set(F.P.map(p => p.n)); for (let k = 0; k < 9; k++) for (let i = 0; i < 26; i++) { const n = String.fromCharCode(65 + i) + (k ? k : ""); if (!used.has(n)) return n; } return "P"; };
+function setTool(t) { tool = t; sel = null; if (F.P.length === 0 && !F.ph && t !== "move") { startOff = true; startUI(); } renClose(); $("#more-list").hidden = true; setFixed(); say(HINT[t]); ui(); draw(); }
+const nextName = () => { const used = new Set(F.P.map(p => p.n));
+  /* la lettre d'après celle que l'adulte vient de choisir (E → F → G…), comme les lettres du livre */
+  if (F.nx) { const s0 = F.nx.charCodeAt(0) - 65; for (let i = 1; i < 26; i++) { const n = String.fromCharCode(65 + ((s0 + i) % 26)); if (!used.has(n)) return n; } }
+  for (let k = 0; k < 9; k++) for (let i = 0; i < 26; i++) { const n = String.fromCharCode(65 + i) + (k ? k : ""); if (!used.has(n)) return n; } return "P"; };
 const newLid = () => { let i = 1; while (F.L.some(l => l.id === "l" + i)) i++; return "l" + i; };
 
 /* ce qui est sous le doigt (en pixels) */
@@ -459,11 +503,12 @@ function renOk() {
   if (!/^[A-Z][0-9']{0,2}$/.test(v)) { $("#ren-msg").textContent = "Une lettre de A à Z (avec un chiffre ou ' si tu veux)."; return; }
   if (v === renFor) { renClose(); return; }
   if (F.P.some(p => p.n === v)) { $("#ren-msg").textContent = `Il y a déjà un point ${v}. Choisis une autre lettre.`; return; }
-  const o = renFor; push(); rename(o, v); renClose(); build();
-  say(`${o} s'appelle maintenant ${v}.` + (typeof sel === "string" ? ` Touche le 2e point.` : ""));
+  const o = renFor; push(); rename(o, v); if (/^[A-Z]$/.test(v)) F.nx = v; renClose(); build();
+  say(`${o} s'appelle maintenant ${v}.` + (typeof sel === "string" ? ` Touche le 2e point.` : "") + (/^[A-Z]$/.test(v) ? `\nLe point d'après : ${nextName()}.` : ""));
 }
 function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* pas de voix : rien */ } }
 function onTap(p) {
+  if (!startOff && !$("#start").hidden) { startOff = true; startUI(); }
   /* le panneau « Plus » ouvert : toucher la feuille le referme, sans rien poser derrière (comme un menu) */
   if (!$("#more-list").hidden) { $("#more-list").hidden = true; ui(); draw(); return; }
   /* 🔍 N à côté d'une figure : elle vient au milieu ; déjà au milieu : on s'approche de ses mesures cachées */
@@ -594,11 +639,17 @@ $("#redo").addEventListener("click", () => { if (!RE.length) return; renClose();
 $("#home").addEventListener("click", () => fitAll());
 $("#menu").addEventListener("click", () => { const m = $("#menu-list"); m.hidden = !m.hidden; });
 document.querySelectorAll("[data-fig]").forEach(b => b.addEventListener("click", () => {
-  push(); F = JSON.parse(JSON.stringify(FIGS[b.dataset.fig])); focus = null; $("#menu-list").hidden = true; build(); fitAll(false); setTool("move");
+  push(); F = JSON.parse(JSON.stringify(FIGS[b.dataset.fig])); focus = null; startOff = false; $("#menu-list").hidden = true; build(); fitAll(false); setTool("move");
+  if (b.dataset.fig === "vide") say("Nouvel exercice.");
 }));
+document.querySelectorAll("[data-photo]").forEach(b => b.addEventListener("click", photoNew));
+$("#start-draw").addEventListener("click", () => setTool("seg"));
+$("#m-pale").addEventListener("click", () => { if (!F.ph) return; push(); F.ph.o = F.ph.o < 1 ? 1 : 0.45; $("#menu-list").hidden = true; build(); say(F.ph.o < 1 ? "Photo plus pâle : la figure se voit mieux." : "Photo nette."); });
+$("#m-unph").addEventListener("click", () => { if (!F.ph) return; push(); delete F.ph; $("#menu-list").hidden = true; build(); say("Photo enlevée. ↶ la remet."); });
 window.addEventListener("resize", () => setTimeout(draw, 80));
 
 /* départ : la figure gardée sur cet appareil, sinon celle de l'utilisateur */
 try { const g = JSON.parse(localStorage.getItem(KEY) || "null"); F = g && Array.isArray(g.P) && Array.isArray(g.L) ? g : JSON.parse(JSON.stringify(FIGS.efhg)); } catch (e) { F = JSON.parse(JSON.stringify(FIGS.efhg)); }
 build(); fitAll(false); setTool("move");
+phClean();
 window.__api = { rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };

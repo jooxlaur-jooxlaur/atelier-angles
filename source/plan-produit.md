@@ -1,6 +1,6 @@
 # Plan produit — Atelier des angles
 
-Écrit le 8 décembre 2026, quand l'utilisateur a délégué toute la conception (« je ne suis plus trop ce qui se passe… prends le rôle de bâtisseur expert »). **À lire en premier.** Ce fichier dit ce qu'on construit et dans quel ordre. Les fichiers d'audit disent ce qui est fait.
+Écrit le 8 décembre 2026, quand l'utilisateur a délégué toute la conception (« je ne suis plus trop ce qui se passe… prends le rôle de bâtisseur expert »). Le même jour : **carte blanche pour tout**, l'existant comme la suite (« C'est toi qui crées l'app »). **À lire en premier.** Ce fichier dit ce qu'on construit et dans quel ordre. Les fichiers d'audit disent ce qui est fait.
 
 ## 1. En une phrase
 Un adulte et un élève, devant **n'importe quel exercice d'angles de 5e** :
@@ -75,7 +75,7 @@ Chaque étape se termine publiée, testée et regardée avec l'œil d'un élève
 | Étape | Ce qui change en séance | Test qui tranche |
 |---|---|---|
 | **E1. Figure juste** (nouveau Tableau = le proto) — **fait le 8 décembre** (`tests/e1.js`) | 3 droites par un point : il les connaît toutes. Angle choisi par 3 points (H → J → E). Lettres comme le livre (on tape ou on suit l'ordre). Hors ligne, police Lexend, un seul style avec l'appli. | Refaire la figure du 8 décembre : ^HJE^ se colorie du premier coup. |
-| **E2. Photo + décalque** | 📷 en premier bouton de « Nouvel exercice » ; on touche les points sur la photo. | Une fausse photo de test : la figure décalquée en moins de 10 touchers. |
+| **E2. Photo + décalque** — **fait le 8 décembre** (`tests/e2.js`) | 📷 en premier bouton de « Nouvel exercice » ; on touche les points sur la photo. | Une fausse photo de test : la figure décalquée en moins de 10 touchers. |
 | **E3. On sait / On cherche** | Toucher 3 points, taper la mesure ou « ? ». | Les exercices du banc se posent tous. |
 | **E4. Le guide** | Pas à pas à 4 niveaux d'aide, « ça marche aussi », « il me manque… ». | Les exercices du banc se résolvent tous, comme le prof, en mots de 5e. |
 | **E5. Rédiger + Mes exercices** | Rédaction à recopier ; exercice gardé, à refaire seul. | Rédaction refaite en calcul pour tout le banc. |
@@ -83,6 +83,10 @@ Chaque étape se termine publiée, testée et regardée avec l'œil d'un élève
 | Ensuite | Instruments (rapporteur, règle, équerre) portés sur le nouveau Tableau. | Tests de l'ancien repris. |
 
 **Gel** : aucun nouvel outil hors de cette liste avant E5. Les ateliers et « Préparer le contrôle » restent tels quels (on n'y touche que pour un bug).
+
+**Décisions prises en route** :
+- E2 : pas de rangée de lettres ouverte après chaque point (elle cacherait la photo à chaque toucher). À la place, la lettre choisie donne la suivante (E → F → G), et « Autre lettre » reste à côté de la consigne.
+- E2 → E3 : sur une photo, les mesures affichées sont celles du décalque (à 1 ou 2° près), pas celles de l'énoncé. En E3, une mesure donnée par l'énoncé (« On sait ») remplace la mesure lue, et la figure n'est jamais une preuve (programme : « la mesure n'est plus une preuve »).
 
 ## 6. Hors ligne
 - Tout marche sans internet, une fois l'appli ouverte une première fois avec internet (ou installée).
