@@ -1,0 +1,7 @@
+{
+  "name": "atelier-tableau-proto",
+  "private": true,
+  "description": "Prototype du Tableau : feuille infinie (JSXGraph), mesures lisibles. Construit en un seul fichier hors ligne par build.mjs.",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "esbuild": "0.28.2", "jsxgraph": "1.14.4" }
+}
