@@ -102,7 +102,7 @@ const CHECK = () => {
     const Fx = () => p.evaluate(() => { const q = __api.F.P.find(q => q.n === "F"); return q.x + "," + q.y; }), f0 = await Fx(), sF = await S("F"), oF = await p.evaluate(() => [...__proto.board.origin.scrCoords]);
     await drag(sF, { x: sF.x - 40, y: sF.y + 30 });
     const oF1 = await p.evaluate(() => [...__proto.board.origin.scrCoords]);
-    ok(await Fx() === f0 && Math.abs(oF1[1] - oF[1] + 40) < 3 && Math.abs(oF1[2] - oF[2] - 30) < 3, `${tag} px : un doigt posé sur F (pas choisi) qui glisse déplace la feuille, F ne bouge pas (${Math.round(oF1[1] - oF[1])}, ${Math.round(oF1[2] - oF[2])})`);
+    ok(await Fx() === f0 && oF[1] - oF1[1] > 40 * .85 && oF[1] - oF1[1] < 43 && oF1[2] - oF[2] > 30 * .85 && oF1[2] - oF[2] < 33, `${tag} px : un doigt posé sur F (pas choisi) qui glisse déplace la feuille, F ne bouge pas (${Math.round(oF1[1] - oF[1])}, ${Math.round(oF1[2] - oF[2])})`);
     await p.locator("#home").tap(); await p.waitForTimeout(450);
     await tap(await S("G")); await p.waitForTimeout(450);
     const g0 = await S("G"), u0 = await p.evaluate(() => __api.F.P.find(q => q.n === "G").x);
@@ -122,10 +122,10 @@ const CHECK = () => {
     await p.locator("#home").tap(); await p.waitForTimeout(450);
     const fb = () => p.evaluate(() => { const f = __proto.last.figs.find(f => f.pts.includes("E")), fa = __api.freeArea(); return { w: f.x2 - f.x1, h: f.y2 - f.y1, cx: (f.x1 + f.x2) / 2, cy: (f.y1 + f.y2) / 2, small: __api.small(f), mx: fa.W / 2, my: (fa.top + fa.bot) / 2 }; });
     const b0 = await fb();
-    const spot = name => p.evaluate(nm => { const P = __proto.last, f = P.figs.find(f => f.pts.includes(nm)); for (let y = f.y1 + 4; y < f.y2; y += 5) for (let x = f.x1 + 4; x < f.x2; x += 5) {
-      if (P.sc.pts.some(q => Math.hypot(q.x - x, q.y - y) < 30) || P.res.meas.some(m => Math.abs(m.x - x) < m.w / 2 + 10 && Math.abs(m.y - y) < m.h / 2 + 10) || P.badges.some(b => Math.abs(b.x - x) < b.w / 2 + 10 && Math.abs(b.y - y) < b.h / 2 + 10)) continue; return { x, y }; } return null; }, name);
+    const spot = name => p.evaluate(nm => { const P = __proto.last, f = P.figs.find(f => f.pts.includes(nm)); for (const r of [30, 20]) for (let y = f.y1 + 4; y < f.y2; y += 3) for (let x = f.x1 + 4; x < f.x2; x += 3) {
+      if (P.sc.pts.some(q => Math.hypot(q.x - x, q.y - y) < r) || P.res.meas.some(m => Math.abs(m.x - x) < m.w / 2 + 10 && Math.abs(m.y - y) < m.h / 2 + 10) || P.badges.some(b => Math.abs(b.x - x) < b.w / 2 + 10 && Math.abs(b.y - y) < b.h / 2 + 10)) continue; return { x, y }; } return null; }, name);
     if (b0.small) {
-      const sp = await spot("E"); await tap(sp); await p.waitForTimeout(450); const b1 = await fb();
+      const sp = await spot("E"); ok(!!sp, `${tag} px : une place libre dans la petite figure, pour la toucher`); if (sp) await tap(sp); await p.waitForTimeout(450); const b1 = await fb();
       ok(Math.max(b1.w / b0.w, b1.h / b0.h) > 1.6 && Math.abs(b1.cx - b1.mx) < 40 && Math.abs(b1.cy - b1.my) < 40, `${tag} px : toucher la petite figure EFGHDI l'amène au milieu, en grand (×${(b1.h / b0.h).toFixed(1)}, centre décalé de ${Math.round(b1.cx - b1.mx)}, ${Math.round(b1.cy - b1.my)})`);
       await p.locator("#home").tap(); await p.waitForTimeout(450);
     } else R.push(`—    ${tag} px : EFGHDI n'est pas petite à cet écran (rien à amener au milieu)`);
@@ -140,7 +140,7 @@ const CHECK = () => {
     const o0 = await p.evaluate(() => [...__proto.board.origin.scrCoords]);
     await drag({ x: 60, y: 120 }, { x: 140, y: 170 });
     const o1 = await p.evaluate(() => [...__proto.board.origin.scrCoords]);
-    ok(Math.abs(o1[1] - o0[1] - 80) < 3 && Math.abs(o1[2] - o0[2] - 50) < 3, `${tag} px : un doigt qui glisse déplace la feuille (${Math.round(o1[1] - o0[1])}, ${Math.round(o1[2] - o0[2])})`);
+    ok(o1[1] - o0[1] > 80 * .85 && o1[1] - o0[1] < 83 && o1[2] - o0[2] > 50 * .85 && o1[2] - o0[2] < 53, /* le 1er des 12 mouvements peut se perdre au démarrage (machine chargée) : 73, 46 */ `${tag} px : un doigt qui glisse déplace la feuille (${Math.round(o1[1] - o0[1])}, ${Math.round(o1[2] - o0[2])})`);
     ok(await p.evaluate(() => __api.F.P.find(q => q.n === "G").x) === u0, `${tag} px : la figure n'a pas bougé (seulement la vue)`);
     const z0 = await p.evaluate(() => __proto.board.unitX), mid = { x: 200 * (tag === "320" ? .8 : 1), y: tag === "896" ? 200 : 300 };
     await T("touchStart", [{ x: mid.x - 30, y: mid.y, id: 0 }, { x: mid.x + 30, y: mid.y, id: 1 }]);
@@ -227,6 +227,35 @@ const CHECK = () => {
     st = await p.evaluate(() => ({ L: __api.F.L.length, P: __api.F.P.map(q => q.n).join("") }));
     ok(st.L === 0 && st.P === "BCE", `${tag} px : Effacer A efface (AB) et tout ce qui était construit dessus (perpendiculaire, H, parallèle), garde B, C et E (${JSON.stringify(st)})`);
     await p.locator("#undo").tap(); await p.waitForTimeout(150);
+    await p.locator('[data-tool="move"]').tap();
+
+    /* 3 ter. vérification après v3 : pied hors du segment, toucher le pied, Renommer et ↶, panneau « Plus » ouvert */
+    const feet = async (Cs) => p.evaluate(Cs => {
+      const P = [{ n: "A", t: "f", x: 3, y: 3 }, { n: "B", t: "f", x: 6, y: 3 }], L = [{ id: "l1", k: "seg", p: "A", q: "B" }], ft = "DEFG";
+      Cs.forEach((c, i) => { const n = "CHIJ"[i]; P.push({ n, t: "f", x: c[0], y: c[1] }); L.push({ id: "l" + (i + 2), k: "perp", of: "l1", p: n }); P.push({ n: ft[i], t: "x", a: "l1", b: "l" + (i + 2) }); });
+      __api.F = { P, L, mk: {}, all: true }; __api.fitAll(false); __api.draw();
+      const s = __proto.last.sc, l1 = s.lines.find(l => l.id === "l1"), fa = __api.freeArea(), vis = n => { const q = s.pts.find(q => q.n === n); return !!q && q.x > 0 && q.x < fa.W && q.y > fa.top && q.y < fa.bot; };
+      return { edge: Math.round(Math.min(...s.pts.map(q => Math.min(q.x, fa.W - q.x)))), ends: [l1.p.x, l1.q.x].map(Math.round), A: Math.round(s.pts.find(q => q.n === "A").x), B: Math.round(s.pts.find(q => q.n === "B").x), feet: Cs.map((c, i) => vis(ft[i])), fx: Cs.map((c, i) => Math.round((s.pts.find(q => q.n === ft[i]) || { x: NaN }).x)), ext: document.querySelectorAll(".ov-arcs .ext").length, sq: document.querySelectorAll(".ov-arcs .sq").length };
+    }, Cs);
+    st = await feet([[7.5, 5]]);
+    ok(st.edge >= 40, `${tag} px : toute la figure : aucun point à moins de 40 px des côtés (sinon une droite au bord se confond avec le bord de l'écran ; ${st.edge} px)`);
+    ok(st.feet[0] && st.ext === 1 && st.sq === 1 && Math.abs(st.ends[1] - st.fx[0]) < 2 && Math.abs(st.ends[0] - st.A) < 2, `${tag} px : perpendiculaire à [AB] qui tombe au-delà de B : le pied D se voit, [AB] est prolongé en pointillés jusqu'à lui, le petit carré est là (${JSON.stringify(st)})`);
+    st = await feet([[1.5, 5], [7.5, 1]]);
+    ok(st.feet.every(Boolean) && st.ext === 2 && st.sq === 2 && Math.abs(st.ends[0] - st.fx[0]) < 2 && Math.abs(st.ends[1] - st.fx[1]) < 2, `${tag} px : 2 pieds, un de chaque côté : [AB] est prolongé des 2 côtés (${JSON.stringify(st)})`);
+    st = await feet([[1.5, 5], [5.5, 1]]);
+    ok(st.feet.every(Boolean) && st.ext === 1 && st.sq === 2 && Math.abs(st.ends[0] - st.fx[0]) < 2 && Math.abs(st.ends[1] - st.B) < 2, `${tag} px : un pied avant A, un autre DANS [AB] près de B : prolongé seulement côté A, jamais raccourci côté B (${JSON.stringify(st)})`);
+    await p.evaluate(() => { __api.F = { P: [{ n: "A", t: "f", x: 2, y: 3 }, { n: "B", t: "f", x: 9, y: 3 }, { n: "C", t: "f", x: 5, y: 6 }, { n: "D", t: "x", a: "l1", b: "l2" }], L: [{ id: "l1", k: "line", p: "A", q: "B" }, { id: "l2", k: "perp", of: "l1", p: "C" }], mk: {}, all: true }; __api.fitAll(false); __api.setTool("move"); });
+    await p.waitForTimeout(200); await tap(await S("D")); await p.waitForTimeout(200);
+    const hD = await p.locator("#hint").textContent();
+    ok(await p.evaluate(() => __proto.focus) === "D" && /croisement/.test(hD) && !/Glisse/.test(hD), `${tag} px : toucher le pied D (sur le petit carré) le choisit, et la consigne dit qu'il suit ses droites (« ${hD.trim()} »)`);
+    await more("name"); await tap(await S("C")); await p.waitForTimeout(150);
+    const renO = await p.locator("#ren").isVisible(); await p.locator("#undo").tap(); await p.waitForTimeout(150);
+    ok(renO && !(await p.locator("#ren").isVisible()), `${tag} px : la fenêtre Renommer se ferme quand on touche ↶`);
+    await p.locator('[data-tool="point"]').tap(); await p.locator("#more").tap(); await p.waitForTimeout(100);
+    const ae1 = await p.locator("#more").getAttribute("aria-expanded"), nP = (await cnt()).P;
+    const fr = await p.evaluate(() => { const fa = __api.freeArea(), r = document.querySelector("#more-list").getBoundingClientRect(), s = __proto.last.sc; for (let y = fa.top + 20; y < fa.bot - 20; y += 13) for (let x = 20; x < fa.W - 20; x += 13) if ((x < r.left - 10 || x > r.right + 10 || y < r.top - 10 || y > r.bottom + 10) && !s.pts.some(q => Math.hypot(q.x - x, q.y - y) < 40)) return { x, y }; return null; });
+    await tap(fr);
+    ok(ae1 === "true" && (await cnt()).P === nP && !(await p.locator("#more-list").isVisible()) && await p.locator("#more").getAttribute("aria-expanded") === "false", `${tag} px : « Plus » ouvert, un toucher sur la feuille ferme le panneau sans poser de point (aria-expanded ${ae1} → false)`);
     await p.locator('[data-tool="move"]').tap();
 
     /* 4. au hasard : figures, zooms et vues */

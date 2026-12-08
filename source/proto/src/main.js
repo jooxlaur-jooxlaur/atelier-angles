@@ -54,7 +54,7 @@ function build() {
       const pst = { name: "", withLabel: false, face: "x", size: 5, strokeColor: INK, fillColor: INK, strokeWidth: 2.6, highlight: false, showInfobox: false };
       if (o.t === "f") el = board.create("point", [o.x, o.y], pst);
       else if (o.t === "o") { if (!E[o.l]) { todo.push(it); continue; } el = board.create("glider", [o.x, o.y, E[o.l]], pst); }
-      else if (o.t === "x") { if (!E[o.a] || !E[o.b]) { todo.push(it); continue; } el = board.create("intersection", [E[o.a], E[o.b], 0], { ...pst, alwaysIntersect: false }); }
+      else if (o.t === "x") { if (!E[o.a] || !E[o.b]) { todo.push(it); continue; } el = board.create("intersection", [E[o.a], E[o.b], 0], { ...pst, alwaysIntersect: isFoot(o) }); }
       if (el) el.on("drag", () => { dragging = true; });
     }
     if (el) { E[o.n || o.id] = el; made.push(el); }
@@ -62,6 +62,9 @@ function build() {
   board.unsuspendUpdate(); setFixed(); draw(); save();
 }
 const okPt = el => el && isFinite(el.X()) && isFinite(el.Y());
+/* le pied d'une perpendiculaire : il existe toujours, même au-delà du bout du segment (on prolonge alors le segment en pointillés, comme sur la feuille) */
+function isFoot(P) { if (P.t !== "x") return false; const La = F.L.find(l => l.id === P.a), Lb = F.L.find(l => l.id === P.b);
+  return !!((La && La.k === "perp" && La.of === P.b) || (Lb && Lb.k === "perp" && Lb.of === P.a)); }
 /* après un glissé : les nouvelles places vont dans le modèle */
 function readBack() { for (const p of F.P) { const e = E[p.n]; if ((p.t === "f" || p.t === "o") && okPt(e)) { p.x = +e.X().toFixed(3); p.y = +e.Y().toFixed(3); } } }
 
@@ -77,6 +80,20 @@ function scene() {
     id: L.id, k: L.k === "perp" || L.k === "par" ? "line" : L.k, of: L.of, p: scr(E[L.p].X(), E[L.p].Y()), q: q2(L),
     on: F.P.filter(p => p.n === L.p || p.n === L.q || (p.t === "o" && p.l === L.id) || (p.t === "x" && (p.a === L.id || p.b === L.id))).map(p => p.n).filter(n => okPt(E[n])),
   }));
+  /* segment (ou demi-droite) prolongé jusqu'au pied d'une perpendiculaire tombé au-delà de son bout : la partie en plus est en pointillés */
+  for (const L of lines) {
+    if (L.k !== "seg" && L.k !== "ray") continue;
+    const p0 = L.p, q0 = L.q, dx = q0.x - p0.x, dy = q0.y - p0.y, len = Math.hypot(dx, dy); if (len < 1) continue;
+    let lo = null, hi = null; /* le pied le plus loin avant le début, le plus loin après la fin (mesurés depuis les bouts d'origine) */
+    for (const P of F.P) {
+      if (!isFoot(P) || (P.a !== L.id && P.b !== L.id) || !okPt(E[P.n])) continue;
+      const f = scr(E[P.n].X(), E[P.n].Y()), t = ((f.x - p0.x) * dx + (f.y - p0.y) * dy) / len;
+      if (t < -0.5 && (!lo || t < lo.t)) lo = { f, t };
+      else if (L.k === "seg" && t > len + 0.5 && (!hi || t > hi.t)) hi = { f, t };
+    }
+    if (lo) { (L.ext = L.ext || []).push({ a: lo.f, b: p0 }); L.p = lo.f; }
+    if (hi) { (L.ext = L.ext || []).push({ a: q0, b: hi.f }); L.q = hi.f; }
+  }
   return { pts, lines };
 }
 
@@ -170,6 +187,7 @@ function draw() {
   const sp = typeof sel === "string" ? sel : sel && sel.p, sl = sel && sel.l;
   if (sp) { const p = sc.pts.find(q => q.n === sp); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
   if (sl) { const L = sc.lines.find(m => m.id === sl), c = L && clipSeg(drawnSeg(L), -20, -20, av.W + 20, av.H + 20); if (c) arcs += `<path class="selL" d="M${R2(c.a.x)} ${R2(c.a.y)}L${R2(c.b.x)} ${R2(c.b.y)}"/>`; }
+  for (const L of sc.lines) for (const x of L.ext || []) arcs += `<path class="ext" d="M${R2(x.a.x)} ${R2(x.a.y)}L${R2(x.b.x)} ${R2(x.b.y)}"/>`;
   for (const q of rt.sqs) { const a = q.a, A = pol(a.V, SQ, a.a), C = pol(a.V, SQ, a.a + a.span), B = pol(A, SQ, a.a + a.span); if (sc.pts.find(p => p.n === a.v)) arcs += `<path class="sq" data-key="${esc(a.key)}" d="M${R2(A.x)} ${R2(A.y)}L${R2(B.x)} ${R2(B.y)}L${R2(C.x)} ${R2(C.y)}"/>`; }
   for (const h of chev) { const n = { x: -h.u.y, y: h.u.x };
     for (let j = 0; j < h.k; j++) { const c = { x: h.c.x + (j - (h.k - 1) / 2) * 7 * h.u.x, y: h.c.y + (j - (h.k - 1) / 2) * 7 * h.u.y };
@@ -195,7 +213,7 @@ function freeArea() {
 }
 function viewTo(bx, animate = true) {
   /* bx : boîte de la figure en coordonnées de la feuille ; on la met dans la place libre, avec la place des noms autour */
-  const fa = freeArea(), av = fa, top = fa.top + 22, bot = fa.bot - 22, lw = 28, rw = av.W - 28;
+  const fa = freeArea(), av = fa, top = fa.top + 22, bot = fa.bot - 22, lw = 44, rw = av.W - 44; /* 44 : un trait au bord de la figure ne se confond pas avec le bord de l'écran */
   const aw = rw - lw, ah = Math.max(80, bot - top), bw = Math.max(bx.x2 - bx.x1, 0.5), bh = Math.max(bx.y2 - bx.y1, 0.5);
   const u = Math.min(aw / bw, ah / bh, 420), L = bx.x1 - (lw + (aw - bw * u) / 2) / u, T = bx.y2 + (top + (ah - bh * u) / 2) / u;
   const to = [L, T, L + av.W / u, T - av.H / u], from = board.getBoundingBox();
@@ -227,6 +245,9 @@ function small(f) { const fa = freeArea(); return f.x2 - f.x1 < fa.aw * 0.5 && f
 /* la part de la figure qu'on voit (1 = toute) */
 function seenPart(f) { const fa = freeArea(), w = Math.max(f.x2 - f.x1, 1), h = Math.max(f.y2 - f.y1, 1);
   const ix = Math.max(0, Math.min(f.x2 + .5, fa.W) - Math.max(f.x1 - .5, 0)), iy = Math.max(0, Math.min(f.y2 + .5, fa.bot) - Math.max(f.y1 - .5, fa.top)); return (ix * iy) / ((w + 1) * (h + 1)); }
+/* les sommets où des mesures manquent sont-ils tous dans la place libre ? (alors la 🔍 s'en approche, elle ne recule jamais vers toute la figure) */
+function hidSeen(f) { const fa = freeArea(), hid = (last.res && last.res.hidden || []).filter(a => f.pts.includes(a.v));
+  return hid.length > 0 && hid.every(a => a.V.x >= 0 && a.V.x <= fa.W && a.V.y >= fa.top && a.V.y <= fa.bot); }
 function centerFig(f) { const b = ptsBox(f.pts); if (!b) return false; viewTo(b); return true; }
 function zoomHidden(f) {
   const hid = last.res && last.res.hidden.filter(a => !f || f.pts.includes(a.v)); if (!hid || !hid.length) return;
@@ -256,7 +277,7 @@ function setFixed() { for (const p of F.P) { const e = E[p.n]; if (e && p.t !== 
 function say(t) { const h = $("#hint"); h.textContent = t; }
 function ui() {
   document.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tool === tool)));
-  $("#more").setAttribute("aria-pressed", String(MORE.includes(tool)));
+  $("#more").setAttribute("aria-pressed", String(MORE.includes(tool))); $("#more").setAttribute("aria-expanded", String(!$("#more-list").hidden));
   $("#all").setAttribute("aria-pressed", String(!!F.all));
   $("#undo").disabled = !H.length; $("#redo").disabled = !RE.length;
 }
@@ -327,16 +348,19 @@ function renOk() {
 }
 function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* pas de voix : rien */ } }
 function onTap(p) {
+  /* le panneau « Plus » ouvert : toucher la feuille le referme, sans rien poser derrière (comme un menu) */
+  if (!$("#more-list").hidden) { $("#more-list").hidden = true; ui(); draw(); return; }
   /* 🔍 N à côté d'une figure : elle vient au milieu ; déjà au milieu : on s'approche de ses mesures cachées */
   const bd = hitBadge(p);
-  if (bd) { if (small(bd.f) || seenPart(bd.f) < 0.5) { centerFig(bd.f); say("La figure est au milieu. ⌂ : tout voir."); } else { zoomHidden(bd.f); say("Les mesures cachées sont là. ⌂ : tout voir."); } return; }
+  if (bd) { if (small(bd.f) || (seenPart(bd.f) < 0.5 && !hidSeen(bd.f))) { centerFig(bd.f); say("La figure est au milieu. ⌂ : tout voir."); } else { zoomHidden(bd.f); say("Les mesures cachées sont là. ⌂ : tout voir."); } return; }
   if (tool === "move") {
     const m = hitMeas(p); if (m) { speak(m.t === "?" ? "Angle à trouver" : m.a.val + " degrés"); flash(m.key); return; }
-    if ((last.sqs || []).some(q => Math.abs(p.x - q.box.x) < 14 && Math.abs(p.y - q.box.y) < 14)) { speak("Angle droit : 90 degrés"); say("Le petit carré : un angle droit (90°)."); return; }
+    if ((last.sqs || []).some(q => Math.abs(p.x - q.box.x) < 14 && Math.abs(p.y - q.box.y) < 14 && dist(p, q.a.V) > 7)) { speak("Angle droit : 90 degrés"); say("Le petit carré : un angle droit (90°)."); return; }
     const h = hitPoint(p);
     if (h) {
       focus = h === focus ? null : h; setFixed(); draw();
-      say(focus ? `${focus} choisi : ses angles. Glisse-le pour le bouger.` : HINT.move);
+      const fx = focus && (F.P.find(q => q.n === focus) || {}).t === "x";
+      say(focus ? (fx ? `${focus} choisi : ses angles. C'est un croisement : il suit ses droites.` : `${focus} choisi : ses angles. Glisse-le pour le bouger.`) : HINT.move);
       /* ses angles ne tiennent pas à ce zoom : la feuille s'approche de lui (comme une loupe), ⌂ ramène toute la figure */
       if (focus && last.res.meas.some(q => q.a.v === focus && q.forced)) zoomOn(focus);
       return;
@@ -418,12 +442,12 @@ board.on("down", () => { pendingSnap = tool === "move" ? snap() : null; });
 
 /* ---------- boutons ---------- */
 document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
-$("#more").addEventListener("click", () => { const m = $("#more-list"); m.hidden = !m.hidden; draw(); });
+$("#more").addEventListener("click", () => { const m = $("#more-list"); m.hidden = !m.hidden; ui(); draw(); });
 $("#ren").addEventListener("submit", e => { e.preventDefault(); renOk(); });
 $("#ren-x").addEventListener("click", () => { renClose(); say(HINT[tool]); });
-$("#all").addEventListener("click", () => { F.all = !F.all; ui(); draw(); save(); say(F.all ? "Toutes les mesures : celles qui tiennent. Zoome pour voir les autres." : "Seulement les angles coloriés."); });
-$("#undo").addEventListener("click", () => { if (!H.length) return; RE.push(snap()); F = JSON.parse(H.pop()); focus = null; sel = null; build(); ui(); });
-$("#redo").addEventListener("click", () => { if (!RE.length) return; H.push(snap()); F = JSON.parse(RE.pop()); build(); ui(); });
+$("#all").addEventListener("click", () => { F.all = !F.all; ui(); draw(); save(); say(F.all ? "Toutes les mesures : celles qui tiennent. 🔍 ou zoomer : les autres." : "Seulement les angles coloriés."); });
+$("#undo").addEventListener("click", () => { if (!H.length) return; renClose(); RE.push(snap()); F = JSON.parse(H.pop()); focus = null; sel = null; build(); ui(); });
+$("#redo").addEventListener("click", () => { if (!RE.length) return; renClose(); H.push(snap()); F = JSON.parse(RE.pop()); build(); ui(); });
 $("#home").addEventListener("click", () => fitAll());
 $("#menu").addEventListener("click", () => { const m = $("#menu-list"); m.hidden = !m.hidden; });
 document.querySelectorAll("[data-fig]").forEach(b => b.addEventListener("click", () => {

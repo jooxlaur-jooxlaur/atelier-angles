@@ -28,6 +28,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
 .k-b.meas{fill:var(--kbt)}.k-b.arc{stroke:var(--kb)}.k-b.wedge{fill:var(--kb)}
 .k-c.meas{fill:var(--kct)}.k-c.arc{stroke:var(--kc)}.k-c.wedge{fill:var(--kc)}
 .focus{fill:var(--accent);opacity:.16}
+.ext{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5}
 .sq,.chev{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .selL{stroke:var(--accent);stroke-width:8;opacity:.3;stroke-linecap:round}
 .badge rect{fill:#fff;stroke:var(--accent);stroke-width:1.6}
@@ -48,7 +49,8 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
 /* le bas : une phrase, la barre d'outils */
 .bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 6px calc(var(--safeb) + 6px);pointer-events:none}
 .bottom>*{pointer-events:auto}
-#hint{margin:0;font-size:15px;line-height:1.35;text-align:center;white-space:pre-line;background:rgba(255,255,255,.92);border-radius:12px;padding:6px 12px;max-width:520px}
+#hint{margin:0;font-size:15px;line-height:1.35;text-align:center;white-space:pre-line;background:rgba(255,255,255,.92);border-radius:12px;padding:6px 12px;max-width:520px;box-sizing:border-box;min-height:calc(2.7em + 12px);display:flex;align-items:center;justify-content:center}
+/* toujours la hauteur de 2 lignes : la consigne ne saute pas quand la 2e ligne (🔍) va et vient, et rien ne bascule dessous */
 #bar{display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 16px rgba(31,42,68,.14);padding:4px;max-width:100%}
 #bar button{font:inherit;flex:1 1 0;min-width:0;width:62px;height:58px;border:0;background:none;border-radius:13px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:0 2px;cursor:pointer}
 #bar button svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -57,6 +59,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
 #more-list[hidden]{display:none}
 #more-list button{font:inherit;font-size:15px;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
 #more-list button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#bar #more[aria-expanded=true]{background:#f1f4fb}
 #more-list button[aria-pressed=true]{background:#e6ecfb;color:var(--accent);font-weight:700;border-color:#c4d0f3}
 #ren{position:fixed;z-index:7;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(31,42,68,.18);padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:min(340px,calc(100vw - 16px))}
 #ren[hidden]{display:none}
@@ -67,7 +70,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
 #ren p{margin:0;flex:1 1 100%;font-size:14px;color:var(--kct)}
 #ren p:empty{display:none}
 #bar .sep{width:1px;background:var(--line);margin:8px 2px}
-@media (max-width:360px){#bar button{width:50px;height:52px;font-size:11px}#hint{font-size:14px;padding:4px 10px}}
+@media (max-width:360px){#bar button{width:50px;height:52px;font-size:11px}#hint{font-size:14px;padding:4px 10px;min-height:calc(2.7em + 8px)}}
 /* téléphone couché : la phrase monte entre les boutons du haut (la figure garde la hauteur, qui manque) */
 @media (orientation:landscape) and (max-height:500px){#hint{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 280px)}#bar button{height:52px}}
 </style>
@@ -112,7 +115,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
     <button data-tool="seg"><svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><path d="m3 17 4 4M7 17l-4 4M17 3l4 4M21 3l-4 4"/></svg>Segment</button>
     <button data-tool="line"><svg viewBox="0 0 24 24"><path d="M2 22 22 2"/><path d="m6 14 4 4M10 14l-4 4M14 6l4 4M18 6l-4 4"/></svg>Droite</button>
     <button data-tool="angle"><svg viewBox="0 0 24 24"><path d="M20 19H4L15 5"/><path d="M11 19a7 7 0 0 0-2.3-5.2"/></svg>Angle</button>
-    <button id="more" aria-label="Plus d'outils"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Plus</button>
+    <button id="more" aria-label="Plus d'outils" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Plus</button>
   </nav>
 </div>
 <script>/*APP*/</script>
