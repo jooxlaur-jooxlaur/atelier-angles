@@ -2,16 +2,19 @@
    Ce que JSXGraph fait pour nous : points, traits, croisements, glisser au doigt, zoom 2 doigts, déplacer la feuille.
    Ce que nous faisons : les outils (barre du bas), les noms et les mesures (calque à nous, en pixels de l'écran). */
 import JXG from "jsxgraph";
-import { atoms, place, dist, pol, dirOf, inArc, n360, drawnSeg, boxOver, R_ARC, RAD } from "./geom.js";
+import { atoms, place, dist, pol, dirOf, inArc, drawnSeg, boxOver, boxHitsSeg, arcHitsBox, R_ARC, RAD } from "./geom.js";
 import { FIGS } from "./figures.js";
 
 const $ = s => document.querySelector(s);
 const box = $("#board");
 JXG.Options.text.display = "internal";
+
 const board = JXG.JSXGraph.initBoard("board", {
   boundingbox: [-1, 8, 11, -1], keepAspectRatio: true, axis: false, showCopyright: false, showNavigation: false,
   pan: { enabled: true, needShift: false, needTwoFingers: false },
   zoom: { enabled: true, wheel: true, needShift: false, pinch: true, pinchHorizontal: false, pinchVertical: false, min: 0.05, max: 40, factorX: 1.15, factorY: 1.15 },
+  /* pas de clavier JSXGraph : aucun trait « sélectionnable », donc pas de rectangle bleu de l'iPhone quand on le touche (retour du 8 décembre) */
+  keyboard: { enabled: false },
   resize: { enabled: true, throttle: 60 }, precision: { touch: 24, mouse: 6, pen: 6, hasPoint: 6 }, showInfobox: false,
 });
 board.create("grid", [], { majorStep: 1, minorElements: 0, strokeColor: "#c9d8ef", strokeOpacity: 1, strokeWidth: 1, highlight: false });
@@ -22,6 +25,8 @@ let F = { P: [], L: [], mk: {}, all: true };
 const H = [], RE = [];
 const snap = () => JSON.stringify(F);
 const push = () => { H.push(snap()); if (H.length > 80) H.shift(); RE.length = 0; ui(); };
+/* la figure est gardée sur cet appareil (rien n'est envoyé) : un rechargement de la page ne la perd pas */
+const KEY = "proto-tableau-v1", save = () => { try { localStorage.setItem(KEY, snap()); } catch (e) { /* stockage plein ou interdit : tant pis */ } };
 
 /* ---------- du modèle à JSXGraph ---------- */
 let E = {}, made = [];
@@ -47,7 +52,7 @@ function build() {
     }
     if (el) { E[o.n || o.id] = el; made.push(el); }
   }
-  board.unsuspendUpdate(); setFixed(); draw();
+  board.unsuspendUpdate(); setFixed(); draw(); save();
 }
 const okPt = el => el && isFinite(el.X()) && isFinite(el.Y());
 /* après un glissé : les nouvelles places vont dans le modèle */
@@ -65,6 +70,15 @@ function scene() {
   return { pts, lines };
 }
 
+/* les figures de la page : des points reliés par des traits (une figure = un morceau qui se tient) */
+function figures(sc) {
+  const up = {}, find = n => (up[n] === undefined || up[n] === n ? (up[n] = n) : (up[n] = find(up[n])));
+  sc.pts.forEach(p => find(p.n));
+  sc.lines.forEach(L => L.on.forEach(n => { up[find(n)] = find(L.on[0]); }));
+  const g = {}; sc.pts.forEach(p => { const r = find(p.n); (g[r] = g[r] || []).push(p); });
+  return Object.values(g).map(ps => ({ pts: ps.map(p => p.n), x1: Math.min(...ps.map(p => p.x)), x2: Math.max(...ps.map(p => p.x)), y1: Math.min(...ps.map(p => p.y)), y2: Math.max(...ps.map(p => p.y)) }));
+}
+
 /* ---------- le calque des noms et des mesures ---------- */
 const NS = "http://www.w3.org/2000/svg", svg = board.renderer.svgRoot;
 const gArc = document.createElementNS(NS, "g"), gLab = document.createElementNS(NS, "g");
@@ -76,37 +90,56 @@ const arcPath = (V, r, a, s) => { const A = pol(V, r, a), B = pol(V, r, a + s); 
 /* la place de l'interface : rien ne s'écrit dessous */
 function avoid() {
   const W = box.clientWidth, H = box.clientHeight, r = box.getBoundingClientRect(), o = [];
-  document.querySelectorAll("[data-avoid]").forEach(e => { if (e.hidden || !e.offsetParent) return; const b = e.getBoundingClientRect(); o.push({ x: b.left - r.left + b.width / 2, y: b.top - r.top + b.height / 2, w: b.width + 6, h: b.height + 6 }); });
+  /* (un bouton fixé à l'écran n'a pas d'offsetParent : on regarde s'il a une boîte) */
+  document.querySelectorAll("[data-avoid]").forEach(e => { if (e.hidden || !e.getClientRects().length) return; const b = e.getBoundingClientRect(); o.push({ x: b.left - r.left + b.width / 2, y: b.top - r.top + b.height / 2, w: b.width + 6, h: b.height + 6 }); });
   return { W, H, o };
 }
 function draw() {
-  const sc = scene(), at = atoms(sc), chip = $("#chip"), run = () => { const av = avoid(); return place(sc, at, { W: av.W, H: av.H, avoid: av.o, marks: F.mk, focus, all: F.all }); };
-  /* la pastille « mesures cachées » prend de la place : si elle apparaît (ou part), on replace tout */
-  let res = run();
-  if (!!res.hidden.length === chip.hidden) { chip.hidden = !res.hidden.length; res = run(); }
-  /* sans elle, il en manquait ; avec elle, on la garde (la cacher ensuite ne fait que libérer de la place) */
-  if (res.hidden.length && chip.hidden) { chip.hidden = false; res = run(); }
-  last = { sc, at, res };
+  const sc = scene(), at = atoms(sc), av = avoid(), res = place(sc, at, { W: av.W, H: av.H, avoid: av.o, marks: F.mk, focus, all: F.all });
+  /* 🔍 N : à côté de chaque figure où des mesures ne tiennent pas (pas en bas de l'écran : on sait de quelle figure on parle) */
+  const figs = figures(sc), taken = [...av.o, ...res.names, ...res.meas], badges = [], segs = sc.lines.map(drawnSeg);
+  for (const f of figs) {
+    const n = res.hidden.filter(a => f.pts.includes(a.v)).length; if (!n) continue;
+    /* autour de ce qu'on voit de la figure (si elle dépasse de l'écran, on se colle à la partie visible) */
+    const g = { x1: Math.max(f.x1, 0), x2: Math.min(f.x2, av.W), y1: Math.max(f.y1, 0), y2: Math.min(f.y2, av.H) }; if (g.x1 > g.x2 || g.y1 > g.y2) continue;
+    const t = "🔍 " + n, w = 22 + String(n).length * 10 + 14, h = 30, m = 10;
+    const cand = [[g.x2 + m + w / 2, g.y1 - m - h / 2], [g.x1 - m - w / 2, g.y1 - m - h / 2], [g.x2 + m + w / 2, g.y2 + m + h / 2], [g.x1 - m - w / 2, g.y2 + m + h / 2],
+      [(g.x1 + g.x2) / 2, g.y1 - m - h / 2], [(g.x1 + g.x2) / 2, g.y2 + m + h / 2], [g.x2 + m + w / 2, (g.y1 + g.y2) / 2], [g.x1 - m - w / 2, (g.y1 + g.y2) / 2],
+      [g.x2 - w / 2 - m, g.y1 + h / 2 + m], [g.x1 + w / 2 + m, g.y1 + h / 2 + m], [g.x2 - w / 2 - m, g.y2 - h / 2 - m], [g.x1 + w / 2 + m, g.y2 - h / 2 - m]];
+    for (let r = 20; r <= 160; r += 20) for (let d = 0; d < 360; d += 30) cand.push([g.x2 + r * Math.cos(d * RAD), g.y1 + r * Math.sin(d * RAD)]);
+    const okB = b => b.x - b.w / 2 >= 4 && b.x + b.w / 2 <= av.W - 4 && b.y - b.h / 2 >= 4 && b.y + b.h / 2 <= av.H - 4 && !taken.some(q => boxOver(b, q, 3)) && !segs.some(s2 => boxHitsSeg(b, s2, 2))
+      && !sc.pts.some(p => Math.abs(p.x - b.x) < b.w / 2 + 6 && Math.abs(p.y - b.y) < b.h / 2 + 6) && !res.meas.some(q => arcHitsBox(q.a.V, q.r, q.a.a, q.a.span, b));
+    const c = cand.map(([x, y]) => ({ x, y, w, h })).find(okB);
+    if (c) { taken.push(c); badges.push({ ...c, t, f, n }); }
+  }
+  last = { sc, at, res, figs, badges };
   let arcs = "", labs = "";
-  /* angles coloriés : secteur plein ; mesures montrées : leur arc, de la couleur de leur nombre */
+  /* angles coloriés : secteur plein ; mesure montrée : son arc va jusqu'à son nombre, de la même couleur (on voit à quel angle il est) */
   for (const a of at) { const m = F.mk[a.key]; if (m) arcs += `<path class="wedge k-${m}" d="M${R2(a.V.x)} ${R2(a.V.y)}L${arcPath(a.V, R_ARC + 4, a.a, a.span).slice(1)}Z"/>`; }
-  for (const m of res.meas) { const a = m.a, r = F.mk[a.key] ? R_ARC + 4 : R_ARC; arcs += `<path class="arc k-${m.c}" d="${arcPath(a.V, r, a.a, a.span)}"/>`; }
-  if (focus) { const p = sc.pts.find(q => q.n === focus); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="14"/>`; }
-  for (const m of res.meas) labs += `<text class="meas k-${m.c}" x="${R2(m.x)}" y="${R2(m.y)}" data-key="${esc(m.key)}">${esc(m.t)}</text>`;
+  for (const m of res.meas) arcs += `<path class="arc k-${m.c}" data-key="${esc(m.key)}" d="${arcPath(m.a.V, R2(m.r), m.a.a, m.a.span)}"/>`;
+  if (focus) { const p = sc.pts.find(q => q.n === focus); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
+  for (const m of res.meas) labs += `<text class="meas k-${m.c}" x="${R2(m.x)}" y="${R2(m.y)}" data-key="${esc(m.key)}" data-r="${R2(m.r)}">${esc(m.t)}</text>`;
   for (const n of res.names) labs += `<text class="name" x="${R2(n.x)}" y="${R2(n.y)}">${esc(n.n)}</text>`;
+  for (const b of badges) labs += `<g class="badge" data-fig="${esc(b.f.pts.join(""))}"><rect x="${R2(b.x - b.w / 2)}" y="${R2(b.y - b.h / 2)}" width="${b.w}" height="${b.h}" rx="15"/><text x="${R2(b.x)}" y="${R2(b.y)}">${esc(b.t)}</text></g>`;
   gArc.innerHTML = arcs; gLab.innerHTML = labs;
-  /* ce qui ne tient pas : un bouton qui zoome là où ça se cache (on n'a pas besoin de savoir pincer) */
-  const nh = res.hidden.length;
-  chip.hidden = !nh; if (nh) chip.innerHTML = `🔍 Voir ${nh > 1 ? "les" : "la"} <b>${nh}</b> mesure${nh > 1 ? "s" : ""} cachée${nh > 1 ? "s" : ""}`;
+  /* « 🔍 16 » seul ne se comprend pas : la consigne de Bouger l'explique tant qu'il y en a une */
+  const h = $("#hint").textContent; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) say(want); }
   window.__proto = { F, last, board, focus, E };
 }
 const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
 board.on("update", redraw); board.on("boundingbox", redraw);
 
 /* ---------- voir toute la figure / zoomer sur ce qui se cache ---------- */
+/* la place libre de l'écran, entre les boutons du haut et ceux du bas (lue sur la page : elle change si le téléphone est couché) */
+function freeArea() {
+  const W = box.clientWidth, H = box.clientHeight, r0 = box.getBoundingClientRect(); let top = 0, bot = H;
+  for (const e of document.querySelectorAll(".top, #hint, #bar")) { if (!e.getClientRects().length) continue; const b = e.getBoundingClientRect(); if (!b.height) continue;
+    if (b.top - r0.top + b.height / 2 < H / 2) top = Math.max(top, b.bottom - r0.top); else bot = Math.min(bot, b.top - r0.top); }
+  return { W, H, top, bot, aw: W - 56, ah: Math.max(80, bot - top - 44) };
+}
 function viewTo(bx, animate = true) {
-  /* bx : boîte de la figure en coordonnées de la feuille ; on la met dans la place libre (entre les barres) */
-  const av = avoid(), top = 64, bot = av.H - ($("#bar").offsetHeight + $("#hint").offsetHeight + 24), lw = 16, rw = av.W - 16;
+  /* bx : boîte de la figure en coordonnées de la feuille ; on la met dans la place libre, avec la place des noms autour */
+  const fa = freeArea(), av = fa, top = fa.top + 22, bot = fa.bot - 22, lw = 28, rw = av.W - 28;
   const aw = rw - lw, ah = Math.max(80, bot - top), bw = Math.max(bx.x2 - bx.x1, 0.5), bh = Math.max(bx.y2 - bx.y1, 0.5);
   const u = Math.min(aw / bw, ah / bh, 420), L = bx.x1 - (lw + (aw - bw * u) / 2) / u, T = bx.y2 + (top + (ah - bh * u) / 2) / u;
   const to = [L, T, L + av.W / u, T - av.H / u], from = board.getBoundingBox();
@@ -121,14 +154,26 @@ function fitAll(animate = true) { const b = ptsBox(F.P.map(p => p.n)); if (b) vi
 function zoomOn(v0, also = []) {
   const P0 = E[v0], ps = F.P.map(p => E[p.n]).filter(e => okPt(e) && e !== P0);
   const dmin = Math.min(...ps.map(e => Math.hypot(e.X() - P0.X(), e.Y() - P0.Y())).filter(d => d > 1e-6), 3);
-  const av = avoid(), aw = av.W - 32, ah = av.H - 64 - ($("#bar").offsetHeight + $("#hint").offsetHeight + 60);
-  const u = Math.min(420, Math.max(board.unitX * 1.4, 110 / dmin)), vw = aw / u, vh = ah / u;
-  const vs = [P0, ...also.map(n => E[n])].filter(e => okPt(e) && Math.abs(e.X() - P0.X()) < vw / 2 && Math.abs(e.Y() - P0.Y()) < vh / 2);
+  const fa = freeArea(), aw = fa.aw, ah = fa.ah - 30;
+  const u = Math.min(420, Math.max(board.unitX * 1.4, 110 / dmin)), vw = aw / u, vh = ah / u, mg = 70 / u;
+  /* les autres sommets à mesures cachées qui tiennent avec lui, pas collés au bord (leurs mesures n'y tiendraient pas) */
+  const vs = [P0, ...also.map(n => E[n])].filter(e => okPt(e) && Math.abs(e.X() - P0.X()) < vw / 2 - mg && Math.abs(e.Y() - P0.Y()) < vh / 2 - mg);
   const cx = vs.reduce((s, e) => s + e.X(), 0) / vs.length, cy = vs.reduce((s, e) => s + e.Y(), 0) / vs.length;
-  viewTo({ x1: cx - vw / 2, x2: cx + vw / 2, y1: cy - vh / 2, y2: cy + vh / 2 });
+  /* pas de vide pour rien : si la figure est plus grande que l'écran, la vue reste sur la figure (comme une carte qu'on ne fait pas sortir du cadre) */
+  let x1 = cx - vw / 2, y1 = cy - vh / 2; const fg = (last.figs || []).find(f => f.pts.includes(v0)), fb = fg && ptsBox(fg.pts), pad = 34 / u;
+  if (fb && fb.x2 - fb.x1 + 2 * pad >= vw) x1 = Math.min(Math.max(x1, fb.x1 - pad), fb.x2 + pad - vw);
+  if (fb && fb.y2 - fb.y1 + 2 * pad >= vh) y1 = Math.min(Math.max(y1, fb.y1 - pad), fb.y2 + pad - vh);
+  viewTo({ x1, x2: x1 + vw, y1, y2: y1 + vh });
 }
-function zoomHidden() {
-  const hid = last.res && last.res.hidden; if (!hid || !hid.length) return;
+/* une petite figure (moins de la moitié de la place, dans les 2 sens) : la toucher l'amène au milieu, en grand.
+   Une grande figure ne bouge jamais quand on la touche (on zoome ou on déplace la feuille soi-même : pas de vue qui saute pour rien). */
+function small(f) { const fa = freeArea(); return f.x2 - f.x1 < fa.aw * 0.5 && f.y2 - f.y1 < fa.ah * 0.5; }
+/* la part de la figure qu'on voit (1 = toute) */
+function seenPart(f) { const fa = freeArea(), w = Math.max(f.x2 - f.x1, 1), h = Math.max(f.y2 - f.y1, 1);
+  const ix = Math.max(0, Math.min(f.x2 + .5, fa.W) - Math.max(f.x1 - .5, 0)), iy = Math.max(0, Math.min(f.y2 + .5, fa.bot) - Math.max(f.y1 - .5, fa.top)); return (ix * iy) / ((w + 1) * (h + 1)); }
+function centerFig(f) { const b = ptsBox(f.pts); if (!b) return false; viewTo(b); return true; }
+function zoomHidden(f) {
+  const hid = last.res && last.res.hidden.filter(a => !f || f.pts.includes(a.v)); if (!hid || !hid.length) return;
   /* le coin où il en manque le plus, et les autres sommets à mesures cachées qui tiennent dans l'écran avec lui */
   const cnt = {}; hid.forEach(a => { cnt[a.v] = (cnt[a.v] || 0) + 1; });
   const vs = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
@@ -138,13 +183,15 @@ function zoomHidden() {
 /* ---------- les outils ---------- */
 let tool = "move", sel = null, dragging = false;
 const HINT = {
-  move: "Glisse un point. Touche-le : ses angles.",
+  move: "Touche un point, puis glisse-le.",  // + HINT_B s'il y a une 🔍
   point: "Touche la feuille : un point.",
   seg: "Touche 2 points : un segment.",
   line: "Touche 2 points : une droite.",
   angle: "Touche un angle près du sommet : il se colorie.",
 };
-function setFixed() { for (const p of F.P) { const e = E[p.n]; if (e && p.t !== "x") e.setAttribute({ fixed: tool !== "move" }); } }
+const HINT_B = "\n🔍 : voir les mesures cachées.";
+/* seul le point choisi se glisse ; partout ailleurs, le doigt déplace la feuille (pas de point bougé sans le vouloir) */
+function setFixed() { for (const p of F.P) { const e = E[p.n]; if (e && p.t !== "x") e.setAttribute({ fixed: !(tool === "move" && p.n === focus) }); } }
 function say(t) { const h = $("#hint"); h.textContent = t; }
 function ui() {
   document.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tool === tool)));
@@ -157,6 +204,9 @@ const newLid = () => { let i = 1; while (F.L.some(l => l.id === "l" + i)) i++; r
 
 /* ce qui est sous le doigt (en pixels) */
 function hitPoint(p, r = 22) { let best = null, bd = r; for (const q of last.sc.pts) { const d = dist(p, q); if (d < bd) { bd = d; best = q.n; } } return best; }
+/* la 🔍 : seulement un toucher dessus (elle est à plus de 6 px de tout point : toucher un point ne la prend jamais) */
+function hitBadge(p) { return (last.badges || []).find(b => Math.abs(p.x - b.x) < b.w / 2 + 4 && Math.abs(p.y - b.y) < b.h / 2 + 4) || null; }
+function hitFig(p) { const fs = (last.figs || []).filter(f => p.x > f.x1 - 14 && p.x < f.x2 + 14 && p.y > f.y1 - 14 && p.y < f.y2 + 14); return fs.sort((a, b) => (a.x2 - a.x1) * (a.y2 - a.y1) - (b.x2 - b.x1) * (b.y2 - b.y1))[0] || null; }
 function hitMeas(p) { const m = last.res && last.res.meas.find(m => Math.abs(p.x - m.x) < m.w / 2 + 6 && Math.abs(p.y - m.y) < m.h / 2 + 6); return m || null; }
 function hitLine(p, r = 14) {
   let best = null, bd = r;
@@ -183,11 +233,23 @@ function pointAt(p) {
 }
 function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* pas de voix : rien */ } }
 function onTap(p) {
-  if (tool === "move") { const m = hitMeas(p); if (m) { speak(m.t === "?" ? "Angle à trouver" : m.a.val + " degrés"); flash(m.key); return; } }
+  /* 🔍 N à côté d'une figure : elle vient au milieu ; déjà au milieu : on s'approche de ses mesures cachées */
+  const bd = hitBadge(p);
+  if (bd) { if (small(bd.f) || seenPart(bd.f) < 0.5) { centerFig(bd.f); say("La figure est au milieu. ⌂ : tout voir."); } else { zoomHidden(bd.f); say("Les mesures cachées sont là. ⌂ : tout voir."); } return; }
   if (tool === "move") {
-    const h = hitPoint(p); focus = h && h !== focus ? h : null; say(focus ? `Les angles de ${focus}. Touche ailleurs pour revenir.` : HINT.move); draw();
-    /* ses angles ne tiennent pas à ce zoom : la feuille s'approche de lui (comme une loupe), ⌂ ramène toute la figure */
-    if (focus && last.res.meas.some(m => m.a.v === focus && m.forced)) zoomOn(focus);
+    const m = hitMeas(p); if (m) { speak(m.t === "?" ? "Angle à trouver" : m.a.val + " degrés"); flash(m.key); return; }
+    const h = hitPoint(p);
+    if (h) {
+      focus = h === focus ? null : h; setFixed(); draw();
+      say(focus ? `${focus} choisi : ses angles. Glisse-le pour le bouger.` : HINT.move);
+      /* ses angles ne tiennent pas à ce zoom : la feuille s'approche de lui (comme une loupe), ⌂ ramène toute la figure */
+      if (focus && last.res.meas.some(q => q.a.v === focus && q.forced)) zoomOn(focus);
+      return;
+    }
+    const was = focus; focus = null; setFixed();
+    const f = hitFig(p);
+    if (f && small(f)) { draw(); centerFig(f); say("La figure est au milieu. ⌂ : tout voir."); return; }
+    say(HINT.move); if (was) draw();
     return;
   }
   if (tool === "point") { push(); const n = pointAt(p); build(); say(`Point ${n}.`); return; }
@@ -218,7 +280,7 @@ box.addEventListener("pointermove", e => { if (down && Math.hypot(e.clientX - do
 const up = e => {
   nPtr = Math.max(0, nPtr - 1);
   /* un point vient d'être glissé : ses nouvelles places vont dans le modèle, et la figure d'avant dans ↶ */
-  if (dragging) { dragging = false; readBack(); if (pendingSnap) { H.push(pendingSnap); RE.length = 0; } pendingSnap = null; ui(); draw(); }
+  if (dragging) { dragging = false; readBack(); if (pendingSnap) { H.push(pendingSnap); RE.length = 0; } pendingSnap = null; ui(); draw(); save(); }
   if (down && nPtr === 0 && performance.now() - down.t < 600) { const r = box.getBoundingClientRect(); onTap({ x: e.clientX - r.left, y: e.clientY - r.top }); }
   down = null;
 };
@@ -229,18 +291,17 @@ board.on("down", () => { pendingSnap = tool === "move" ? snap() : null; });
 
 /* ---------- boutons ---------- */
 document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
-$("#all").addEventListener("click", () => { F.all = !F.all; ui(); draw(); say(F.all ? "Toutes les mesures : celles qui tiennent. Zoome pour voir les autres." : "Seulement les angles coloriés."); });
+$("#all").addEventListener("click", () => { F.all = !F.all; ui(); draw(); save(); say(F.all ? "Toutes les mesures : celles qui tiennent. Zoome pour voir les autres." : "Seulement les angles coloriés."); });
 $("#undo").addEventListener("click", () => { if (!H.length) return; RE.push(snap()); F = JSON.parse(H.pop()); focus = null; sel = null; build(); ui(); });
 $("#redo").addEventListener("click", () => { if (!RE.length) return; H.push(snap()); F = JSON.parse(RE.pop()); build(); ui(); });
 $("#home").addEventListener("click", () => fitAll());
-$("#chip").addEventListener("click", zoomHidden);
 $("#menu").addEventListener("click", () => { const m = $("#menu-list"); m.hidden = !m.hidden; });
 document.querySelectorAll("[data-fig]").forEach(b => b.addEventListener("click", () => {
-  push(); F = JSON.parse(JSON.stringify(FIGS[b.dataset.fig])); focus = null; $("#menu-list").hidden = true; build(); fitAll(false); ui();
+  push(); F = JSON.parse(JSON.stringify(FIGS[b.dataset.fig])); focus = null; $("#menu-list").hidden = true; build(); fitAll(false); setTool("move");
 }));
 window.addEventListener("resize", () => setTimeout(draw, 80));
 
-/* départ : la figure de l'utilisateur */
-F = JSON.parse(JSON.stringify(FIGS.efhg));
+/* départ : la figure gardée sur cet appareil, sinon celle de l'utilisateur */
+try { const g = JSON.parse(localStorage.getItem(KEY) || "null"); F = g && Array.isArray(g.P) && Array.isArray(g.L) ? g : JSON.parse(JSON.stringify(FIGS.efhg)); } catch (e) { F = JSON.parse(JSON.stringify(FIGS.efhg)); }
 build(); fitAll(false); setTool("move");
-window.__api = { fitAll, zoomHidden, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };
+window.__api = { fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };

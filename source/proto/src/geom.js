@@ -82,12 +82,24 @@ export function atoms(scene) {
 
 /* Placer les noms des points et les mesures.
    o = { W, H, avoid:[boîtes de l'interface], marks:{clé:"a"|"b"|"c"}, focus:nom|null, all:bool }
-   Retour : { names:[{n,x,y,w,h}], meas:[{key,x,y,w,h,t,c,forced}], hidden:[atomes cachés] }. */
+   Retour : { names:[{n,x,y,w,h}], meas:[{key,x,y,w,h,t,c,forced,r}], hidden:[atomes cachés] }.
+   r = rayon de l'arc : il va jusqu'à sa mesure (on voit à quel angle est le nombre). */
 export const NAME_FS = 17, MEAS_FS = 16, R_ARC = 18;
 export const nameBox = n => ({ w: n.length * 10.5 + 6, h: 20 });
 export const measBox = t => ({ w: t.length * 9.6 + 8, h: 21 });
+/* un arc (sommet V, rayon r, de la direction a sur span degrés) passe-t-il dans la boîte b ? */
+export function arcHitsBox(V, r, a, span, b, m = 1) {
+  const dx = Math.max(Math.abs(b.x - V.x) - b.w / 2 - m, 0), dy = Math.max(Math.abs(b.y - V.y) - b.h / 2 - m, 0);
+  if (Math.hypot(dx, dy) > r) return false;
+  const fx = Math.abs(b.x - V.x) + b.w / 2 + m, fy = Math.abs(b.y - V.y) + b.h / 2 + m; if (Math.hypot(fx, fy) < r) return false;
+  const n = Math.max(2, Math.ceil(r * span * RAD / 3));
+  for (let i = 0; i <= n; i++) { const q = pol(V, r, a + span * i / n); if (Math.abs(q.x - b.x) <= b.w / 2 + m && Math.abs(q.y - b.y) <= b.h / 2 + m) return true; }
+  return false;
+}
+/* le rayon de l'arc d'une mesure posée en b : jusqu'à 4 px du bord de son nombre */
+export function arcR(V, b, rA) { const d = dirOf(V, b), ext = Math.abs(Math.cos(d * RAD)) * b.w / 2 + Math.abs(Math.sin(d * RAD)) * b.h / 2; return Math.max(rA, Math.min(dist(V, b) - ext - 4, 260)); }
 export function place(scene, ats, o) {
-  const segs = scene.lines.map(drawnSeg), placed = [...(o.avoid || [])], names = [], meas = [], hidden = [];
+  const segs = scene.lines.map(drawnSeg), placed = [...(o.avoid || [])], names = [], meas = [], hidden = [], arcs = [];
   const inView = b => b.x - b.w / 2 >= 4 && b.x + b.w / 2 <= o.W - 4 && b.y - b.h / 2 >= 4 && b.y + b.h / 2 <= o.H - 4;
   const onPt = (b, m = 6) => scene.pts.some(p => boxPtDist(b, p) < m);
   /* un point hors de l'écran ou sous un bouton : ni nom ni mesure (ce n'est pas « caché », on ne le voit pas) */
@@ -120,12 +132,16 @@ export function place(scene, ats, o) {
   for (const { a, pr } of order) {
     const m = mk[a.key], t = m === "c" ? "?" : a.val + "°", { w, h } = measBox(t), rA = m ? R_ARC + 4 : R_ARC, mid = a.a + a.span / 2;
     /* à qui est cette mesure ? toujours plus près de son sommet que de tout autre point (sinon on la croit à l'autre) */
-    const mine = b => scene.pts.every(q => q.n === a.v || dist(b, q) > dist(b, a.V) * 1.15);
+    const mine = b => scene.pts.every(q => q.n === a.v || dist(b, q) > dist(b, a.V) * 1.3);
     const fits = (b, strict) => corners(b).every(c => inArc(dirOf(a.V, c), a.a, a.span, strict ? 1.5 : 0) && dist(a.V, c) >= rA + 3) && seen(a, b) && mine(b);
+    /* son arc va jusqu'à elle : il ne passe sur aucun texte, ni tout près d'un autre point ; et aucun arc déjà tracé ne passe sur elle */
+    const arcOk = b => { const r = arcR(a.V, b, rA);
+      return !placed.some(q => q !== b && arcHitsBox(a.V, r, a.a, a.span, q)) && !scene.pts.some(q => q.n !== a.v && arcHitsBox(a.V, r, a.a, a.span, { x: q.x, y: q.y, w: 0, h: 0 }, 6))
+        && !arcs.some(c => arcHitsBox(c.V, c.r, c.a, c.s, b)); };
     let got = null;
     outer: for (const r of [6, 10, 15, 21, 28, 36, 46, 58, 72, 90]) for (const f of [0, 0.15, -0.15, 0.3, -0.3]) {
       const d = mid + f * a.span, ext = Math.abs(Math.cos(d * RAD)) * w / 2 + Math.abs(Math.sin(d * RAD)) * h / 2, c = pol(a.V, rA + r + ext, d), b = { x: c.x, y: c.y, w, h };
-      if (fits(b, true) && free(b, true)) { got = b; break outer; }
+      if (fits(b, true) && free(b, true) && arcOk(b)) { got = b; break outer; }
     }
     if (!got && pr < 2) {
       /* une mesure qu'on a demandée (point touché, angle colorié) : on la montre quand même, au plus près, sur l'ouverture de l'angle */
@@ -133,7 +149,7 @@ export function place(scene, ats, o) {
       forced: for (const r of [4, 8, 14, 22, 32, 44, 60]) for (const f of [0, 0.25, -0.25]) { const d = mid + f * a.span, ext = Math.max(w, h) / 2, c = pol(a.V, rA + r + ext, d), b = { x: c.x, y: c.y, w, h }; if (inView(b) && !placed.some(q => boxOver(b, q, 1)) && !onPt(b, 4) && mine(b)) { got = { ...b, forced: true }; break forced; } }
       if (!got) { const c = pol(a.V, rA + 14, mid); got = { x: c.x, y: c.y, w, h, forced: true }; }
     }
-    if (got) { placed.push(got); meas.push({ key: a.key, ...got, t, c: m || ("p" + a.col), a }); }
+    if (got) { const r = arcR(a.V, got, rA); placed.push(got); arcs.push({ V: a.V, r, a: a.a, s: a.span }); meas.push({ key: a.key, ...got, t, c: m || ("p" + a.col), a, r }); }
     else hidden.push(a);
   }
   return { names, meas, hidden };

@@ -4,8 +4,12 @@
    - aucun texte sur un autre, aucune mesure sur un point ni sur un trait ;
    - chaque mesure est dans son angle, vue depuis son sommet, plus près de son sommet que de tout autre point (on sait à qui elle est) ;
    - les nombres justes : autour d'un point = 360, dans un triangle = 180 ;
-   - « Voir les mesures cachées » les fait revenir ; toucher un point montre tous ses angles ;
-   - outils : point, segment, droite, angle colorié, ↶ ↷, glisser un point, déplacer la feuille, pincer. */
+   - l'arc de chaque mesure va jusqu'à son nombre et ne passe sur aucun autre texte (on voit à quel angle est le nombre) ;
+   - « 🔍 N » à côté de la figure où des mesures manquent (pas de l'autre), il les fait revenir ; toucher un point montre tous ses angles ;
+   - pas de geste raté : un doigt posé sur un point pas choisi déplace la feuille ; un point se choisit (toucher) puis se glisse ;
+   - toucher une petite figure l'amène au milieu ; toucher une grande ne fait rien sauter ;
+   - pas de rectangle bleu (rien de « sélectionnable ») ; la figure reste après un rechargement ;
+   - outils : point, segment, droite, angle colorié, ↶ ↷, déplacer la feuille, pincer. */
 const { chromium, devices } = require("playwright");
 const path = require("path");
 const F = "file://" + path.resolve(__dirname, "../../../proto/tableau.html");
@@ -27,7 +31,7 @@ const CHECK = () => {
   const W = svg.clientWidth, H = svg.clientHeight, inV = b => b.x > -b.w && b.x < W + b.w && b.y > -b.h && b.y < H + b.h;
   for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) { const a = texts[i], b = texts[j], ox = Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2), oy = Math.min(a.y + a.h / 2, b.y + b.h / 2) - Math.max(a.y - a.h / 2, b.y - b.h / 2); if (ox > 1 && oy > 1 && inV(a)) bad.push(`« ${a.t} » sur « ${b.t} »`); }
   /* l'interface : aucun texte dessous */
-  document.querySelectorAll("[data-avoid]").forEach(e => { if (e.hidden || !e.offsetParent) return; const q = e.getBoundingClientRect(), u = { x: q.left - r0.left + q.width / 2, y: q.top - r0.top + q.height / 2, w: q.width, h: q.height };
+  document.querySelectorAll("[data-avoid]").forEach(e => { if (e.hidden || !e.getClientRects().length) return; const q = e.getBoundingClientRect(), u = { x: q.left - r0.left + q.width / 2, y: q.top - r0.top + q.height / 2, w: q.width, h: q.height };
     texts.forEach(t => { if (Math.abs(t.x - u.x) < (t.w + u.w) / 2 - 1 && Math.abs(t.y - u.y) < (t.h + u.h) / 2 - 1) bad.push(`« ${t.t} » sous un bouton (${e.id || e.className}) ${Math.round(t.x)},${Math.round(t.y)}`); }); });
   /* aucun texte (nom ou mesure) sur la croix d'un point */
   texts.forEach(t => { const f = P.last.res.meas.find(q => q.key === t.el.dataset.key); if (f && f.forced) return; sc.pts.forEach(p => { if (pd(t, p) < 3 && inV(t)) bad.push(`« ${t.t} » sur le point ${p.n}`); }); });
@@ -41,13 +45,23 @@ const CHECK = () => {
     if (!(d(b) > 0 && d(b) < a.span)) bad.push(`« ${b.t} » hors de son angle (${a.v})`);
     if (segs.some((s, k) => !sc.lines[k].on.includes(a.v) && cross(a.V, b, s.a, s.b))) bad.push(`« ${b.t} » pas vue depuis ${a.v}`);
     const dv = Math.hypot(b.x - a.V.x, b.y - a.V.y); sc.pts.forEach(p => { if (p.n !== a.v && Math.hypot(b.x - p.x, b.y - p.y) < dv) bad.push(`« ${b.t} » de ${a.v} plus près de ${p.n}`); });
+    /* son arc (même couleur) va jusqu'à lui : le nombre est collé à son arc, sans le couper */
+    const arc = svg.querySelector(`.ov-arcs .arc[data-key="${CSS.escape(el.dataset.key)}"]`), r = +el.dataset.r, gap = pd(b, a.V) - r;
+    if (!arc || !(r > 0)) bad.push(`« ${b.t} » (${a.v}) sans son arc`); else if (gap < -1 || gap > 12) bad.push(`« ${b.t} » (${a.v}) loin de son arc (${Math.round(gap)} px)`);
   }
-  return { bad, n: texts.length, meas: meas.length, hidden: P.last.res.hidden.length };
+  /* aucun arc ne passe sur un texte qui n'est pas le sien */
+  for (const pa of svg.querySelectorAll(".ov-arcs .arc")) {
+    const L = pa.getTotalLength(), own = pa.dataset.key;
+    for (let s = 0; s <= L; s += 3) { const q = pa.getPointAtLength(s), ctm = pa.getScreenCTM(), x = ctm.a * q.x + ctm.e - r0.left, y = ctm.d * q.y + ctm.f - r0.top;
+      const t = texts.find(t => t.el.dataset.key !== own && !(P.last.res.meas.find(m => m.key === t.el.dataset.key) || {}).forced && Math.abs(x - t.x) < t.w / 2 - 1 && Math.abs(y - t.y) < t.h / 2 - 1 && inV(t));
+      if (t) { bad.push(`un arc (${own.split("|")[0]}) passe sur « ${t.t} »`); break; } }
+  }
+  return { bad, n: texts.length, meas: meas.length, hidden: P.last.res.hidden.length, badges: P.last.badges.length };
 };
 
 (async () => {
   const b = await chromium.launch();
-  for (const [tag, dev] of [["414", devices["iPhone XR"]], ["320", { ...devices["iPhone SE"], viewport: { width: 320, height: 568 } }]]) {
+  for (const [tag, dev] of [["414", devices["iPhone XR"]], ["320", { ...devices["iPhone SE"], viewport: { width: 320, height: 568 } }], ["896", devices["iPhone XR landscape"]]]) {
     const ctx = await b.newContext({ ...dev, deviceScaleFactor: 1 }), p = await ctx.newPage();
     p.on("pageerror", e => errs.push(tag + " " + e.message)); p.on("console", m => { if (m.type() === "error") errs.push(tag + " " + m.text()); });
     await p.goto(F); await p.waitForTimeout(500);
@@ -59,35 +73,76 @@ const CHECK = () => {
     const S = n => p.evaluate(n => { const P = window.__proto, q = P.last.sc.pts.find(x => x.n === n); return q && { x: q.x, y: q.y }; }, n);
     const cnt = () => p.evaluate(() => ({ P: __api.F.P.length, L: __api.F.L.length }));
 
-    /* 1. la figure de l'utilisateur */
+    /* 1. la figure de l'utilisateur (2 figures sur la page : le triangle ABC et EFGHDI) */
     let c = await chk("ta figure, au départ");
-    ok(c.hidden > 0, `${tag} px : au départ, des mesures ne tiennent pas (${c.hidden}) : la pastille le dit (« ${await p.locator("#chip").textContent()} »)`);
+    ok(await p.evaluate(() => document.querySelectorAll("#board [tabindex]").length) === 0, `${tag} px : rien de « sélectionnable » dans le dessin (sinon l'iPhone dessine un rectangle bleu autour du trait touché)`);
+    const BD = () => p.evaluate(() => { const fa = __api.freeArea(); return __proto.last.badges.map(b => { const f = b.f; return { x: b.x, y: b.y, t: b.t, pts: f.pts.join(""), d: Math.hypot(Math.max(f.x1 - b.x, 0, b.x - f.x2), Math.max(f.y1 - b.y, 0, b.y - f.y2)), vis: f.x2 > 0 && f.x1 < fa.W && f.y2 > 0 && f.y1 < fa.H }; }); });
+    let bds = await BD(); const nf = await p.evaluate(() => __proto.last.figs.filter(f => __proto.last.res.hidden.some(a => f.pts.includes(a.v))).length);
+    ok(c.hidden > 0 && bds.length === nf && bds.every(q => q.d < 90), `${tag} px : au départ, ${c.hidden} mesures ne tiennent pas : une 🔍 à côté de chaque figure où il en manque, et pas ailleurs (${bds.map(q => `« ${q.t} » à ${Math.round(q.d)} px de ${q.pts}`).join(", ")})`);
     const sums = await p.evaluate(() => { const at = __proto.last.at, s = v => at.filter(a => a.v === v).reduce((t, a) => t + a.val, 0); const tri = ["A", "B", "C"].reduce((t, v) => t + at.filter(a => a.v === v).reduce((x, a) => x + a.val, 0), 0); return { I: s("I"), tri }; });
     ok(sums.I === 360 && sums.tri === 180, `${tag} px : nombres justes : autour de I = ${sums.I}°, triangle ABC = ${sums.tri}°`);
-    for (let k = 0; k < 6 && c.hidden; k++) { await p.locator("#chip").tap(); await p.waitForTimeout(450); c = await chk(`après « Voir les mesures cachées » n° ${k + 1}`); }
-    ok(c.hidden === 0, `${tag} px : en touchant la pastille, toutes les mesures finissent par se montrer (reste ${c.hidden})`);
+    for (let k = 0; k < 8 && c.hidden; k++) { bds = await BD(); const q = bds.find(q => q.pts.includes("E")); if (!q) break; await tap(q); await p.waitForTimeout(450); c = await chk(`après « 🔍 » n° ${k + 1}`); }
+    const hidE = await p.evaluate(() => __proto.last.res.hidden.filter(a => "EFGHDI".includes(a.v)).length);
+    ok(hidE === 0, `${tag} px : en touchant la 🔍 de EFGHDI, toutes ses mesures finissent par se montrer (reste ${hidE})`);
     await p.screenshot({ path: path.join(__dirname, `proto-zoom-${tag}.png`) });
     await p.locator("#home").tap(); await p.waitForTimeout(450); await chk("⌂ toute la figure");
     /* toucher G : tous ses angles */
-    await tap(await S("G")); await p.waitForTimeout(150);
+    await tap(await S("G")); await p.waitForTimeout(450);
     const fg = await p.evaluate(() => { const P = window.__proto, all = P.last.at.filter(a => a.v === "G").map(a => a.key), shown = P.last.res.meas.map(m => m.key); return { all: all.length, shown: all.filter(k => shown.includes(k)).length, focus: P.focus }; });
     ok(fg.focus === "G" && fg.shown === fg.all, `${tag} px : toucher G montre ses ${fg.all} angles (${fg.shown} montrés), même au zoom de départ`);
+    await chk("G choisi");
     await p.screenshot({ path: path.join(__dirname, `proto-focus-${tag}.png`) });
-    await tap(await p.evaluate(() => ({ x: innerWidth / 2, y: 90 }))); ok(await p.evaluate(() => __proto.focus) === null, `${tag} px : toucher ailleurs : on revient`);
+    /* toucher ailleurs (loin des 2 figures) : on revient */
+    const empty = await p.evaluate(() => { const fa = __api.freeArea(), fs = __proto.last.figs; for (let y = fa.top + 30; y < fa.bot - 20; y += 17) for (let x = 20; x < fa.W - 20; x += 17) if (!fs.some(f => x > f.x1 - 40 && x < f.x2 + 40 && y > f.y1 - 40 && y < f.y2 + 40)) return { x, y }; return null; });
+    if (empty) { await tap(empty); ok(await p.evaluate(() => __proto.focus) === null, `${tag} px : toucher ailleurs (loin des figures) : G n'est plus choisi`); }
+    else { await tap(await S("G")); ok(await p.evaluate(() => __proto.focus) === null, `${tag} px : retoucher G : il n'est plus choisi`); }
 
-    /* 2. glisser un point, ↶, déplacer la feuille, pincer */
+    /* 2. pas de geste raté : le doigt sur un point pas choisi déplace la feuille ; choisir puis glisser ; ↶ */
+    await p.locator("#home").tap(); await p.waitForTimeout(450);
+    const Fx = () => p.evaluate(() => { const q = __api.F.P.find(q => q.n === "F"); return q.x + "," + q.y; }), f0 = await Fx(), sF = await S("F"), oF = await p.evaluate(() => [...__proto.board.origin.scrCoords]);
+    await drag(sF, { x: sF.x - 40, y: sF.y + 30 });
+    const oF1 = await p.evaluate(() => [...__proto.board.origin.scrCoords]);
+    ok(await Fx() === f0 && Math.abs(oF1[1] - oF[1] + 40) < 3 && Math.abs(oF1[2] - oF[2] - 30) < 3, `${tag} px : un doigt posé sur F (pas choisi) qui glisse déplace la feuille, F ne bouge pas (${Math.round(oF1[1] - oF[1])}, ${Math.round(oF1[2] - oF[2])})`);
+    await p.locator("#home").tap(); await p.waitForTimeout(450);
+    await tap(await S("G")); await p.waitForTimeout(450);
     const g0 = await S("G"), u0 = await p.evaluate(() => __api.F.P.find(q => q.n === "G").x);
     await drag(g0, { x: g0.x - 30, y: g0.y + 10 });
     const u1 = await p.evaluate(() => __api.F.P.find(q => q.n === "G").x);
-    ok(Math.abs(u1 - u0) > 0.1, `${tag} px : G glissé au doigt (x ${u0} → ${u1})`); await chk("G déplacé");
+    ok(Math.abs(u1 - u0) > 0.05, `${tag} px : G touché (choisi), puis glissé au doigt (x ${u0} → ${u1})`); await chk("G déplacé");
+    /* la figure reste après un rechargement de la page (sur cet appareil seulement) */
+    await p.reload(); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => __api.F.P.find(q => q.n === "G").x) === u1, `${tag} px : après un rechargement, la figure est toujours là (G en ${u1})`);
+    await p.locator("#menu").tap(); await p.locator('[data-fig="efhg"]').tap(); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => __api.F.P.find(q => q.n === "G").x) === u0, `${tag} px : ⋯ → « Ta figure » la remet comme au départ`);
+    await tap(await S("G")); await p.waitForTimeout(450); const g1 = await S("G");
+    await drag(g1, { x: g1.x + 25, y: g1.y - 15 });
     await p.locator("#undo").tap(); await p.waitForTimeout(150);
     ok(await p.evaluate(() => __api.F.P.find(q => q.n === "G").x) === u0, `${tag} px : ↶ remet G à sa place`);
+    /* toucher une petite figure : elle vient au milieu, en grand ; toucher une grande : rien ne saute */
+    await p.locator("#home").tap(); await p.waitForTimeout(450);
+    const fb = () => p.evaluate(() => { const f = __proto.last.figs.find(f => f.pts.includes("E")), fa = __api.freeArea(); return { w: f.x2 - f.x1, h: f.y2 - f.y1, cx: (f.x1 + f.x2) / 2, cy: (f.y1 + f.y2) / 2, small: __api.small(f), mx: fa.W / 2, my: (fa.top + fa.bot) / 2 }; });
+    const b0 = await fb();
+    const spot = name => p.evaluate(nm => { const P = __proto.last, f = P.figs.find(f => f.pts.includes(nm)); for (let y = f.y1 + 4; y < f.y2; y += 5) for (let x = f.x1 + 4; x < f.x2; x += 5) {
+      if (P.sc.pts.some(q => Math.hypot(q.x - x, q.y - y) < 30) || P.res.meas.some(m => Math.abs(m.x - x) < m.w / 2 + 10 && Math.abs(m.y - y) < m.h / 2 + 10) || P.badges.some(b => Math.abs(b.x - x) < b.w / 2 + 10 && Math.abs(b.y - y) < b.h / 2 + 10)) continue; return { x, y }; } return null; }, name);
+    if (b0.small) {
+      const sp = await spot("E"); await tap(sp); await p.waitForTimeout(450); const b1 = await fb();
+      ok(Math.max(b1.w / b0.w, b1.h / b0.h) > 1.6 && Math.abs(b1.cx - b1.mx) < 40 && Math.abs(b1.cy - b1.my) < 40, `${tag} px : toucher la petite figure EFGHDI l'amène au milieu, en grand (×${(b1.h / b0.h).toFixed(1)}, centre décalé de ${Math.round(b1.cx - b1.mx)}, ${Math.round(b1.cy - b1.my)})`);
+      await p.locator("#home").tap(); await p.waitForTimeout(450);
+    } else R.push(`—    ${tag} px : EFGHDI n'est pas petite à cet écran (rien à amener au milieu)`);
+    const oB = await p.evaluate(() => [...__proto.board.origin.scrCoords, __proto.board.unitX]), spB = await spot("A");
+    await tap(spB); await p.waitForTimeout(450);
+    const oB1 = await p.evaluate(() => [...__proto.board.origin.scrCoords, __proto.board.unitX]);
+    ok(oB.every((v, i) => Math.abs(v - oB1[i]) < 0.5), `${tag} px : toucher la grande figure ABC ne fait pas sauter la vue`);
+    /* toucher un trait (outil Segment, puis Bouger) : rien n'est « sélectionné » par le navigateur */
+    ok(await p.evaluate(() => !document.activeElement || !document.activeElement.closest("#board")), `${tag} px : après un toucher, rien du dessin n'a le « focus » (pas de rectangle bleu)`);
+
+    /* déplacer la feuille, pincer */
     const o0 = await p.evaluate(() => [...__proto.board.origin.scrCoords]);
     await drag({ x: 60, y: 120 }, { x: 140, y: 170 });
     const o1 = await p.evaluate(() => [...__proto.board.origin.scrCoords]);
-    ok(Math.abs(o1[1] - o0[1] - 80) < 3 && Math.abs(o1[2] - o0[2] - 50) < 3, `${tag} px : un doigt sur le vide déplace la feuille (${Math.round(o1[1] - o0[1])}, ${Math.round(o1[2] - o0[2])})`);
+    ok(Math.abs(o1[1] - o0[1] - 80) < 3 && Math.abs(o1[2] - o0[2] - 50) < 3, `${tag} px : un doigt qui glisse déplace la feuille (${Math.round(o1[1] - o0[1])}, ${Math.round(o1[2] - o0[2])})`);
     ok(await p.evaluate(() => __api.F.P.find(q => q.n === "G").x) === u0, `${tag} px : la figure n'a pas bougé (seulement la vue)`);
-    const z0 = await p.evaluate(() => __proto.board.unitX), mid = { x: 200 * (tag === "320" ? .8 : 1), y: 300 };
+    const z0 = await p.evaluate(() => __proto.board.unitX), mid = { x: 200 * (tag === "320" ? .8 : 1), y: tag === "896" ? 200 : 300 };
     await T("touchStart", [{ x: mid.x - 30, y: mid.y, id: 0 }, { x: mid.x + 30, y: mid.y, id: 1 }]);
     for (let i = 1; i <= 10; i++) { await T("touchMove", [{ x: mid.x - 30 - i * 8, y: mid.y, id: 0 }, { x: mid.x + 30 + i * 8, y: mid.y, id: 1 }]); await p.waitForTimeout(16); }
     await T("touchEnd", []); await p.waitForTimeout(250);

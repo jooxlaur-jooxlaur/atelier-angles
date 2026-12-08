@@ -10,9 +10,10 @@
   --p0:#2f9e44;--p0t:#1f7a33;--p1:#7950f2;--p1t:#5a36c9;--p2:#1098ad;--p2t:#0b6f80;
   --ka:#f08c00;--kat:#b35c00;--kb:#1c7ed6;--kbt:#145ea8;--kc:#e64980;--kct:#b02a5e;--safeb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--sheet);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overscroll-behavior:none}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin:0;height:100%;overflow:hidden;background:var(--sheet);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overscroll-behavior:none}
 #board{position:fixed;inset:0;touch-action:none;background:var(--sheet);border:0!important;border-radius:0!important}
 #board svg{touch-action:none}
+#board :focus,#board svg *:focus{outline:none}
 /* le calque des noms et des mesures */
 .ov-labs text{font-weight:700;dominant-baseline:central;text-anchor:middle;paint-order:stroke;stroke:var(--sheet);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 .ov-labs .name{font-size:17px;fill:var(--ink)}
@@ -26,29 +27,33 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sheet);color:var
 .k-a.meas{fill:var(--kat)}.k-a.arc{stroke:var(--ka)}.k-a.wedge{fill:var(--ka)}
 .k-b.meas{fill:var(--kbt)}.k-b.arc{stroke:var(--kb)}.k-b.wedge{fill:var(--kb)}
 .k-c.meas{fill:var(--kct)}.k-c.arc{stroke:var(--kc)}.k-c.wedge{fill:var(--kc)}
-.focus{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:4 3}
+.focus{fill:var(--accent);opacity:.16}
+.badge rect{fill:#fff;stroke:var(--accent);stroke-width:1.6}
+.ov-labs .badge text{font-size:15px;fill:var(--accent);stroke:none}
 /* boutons ronds du haut */
 .top{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;gap:8px;z-index:5}
-.top.l{left:8px}.top.r{right:8px}
+.top.l{left:calc(env(safe-area-inset-left,0px) + 8px)}.top.r{right:calc(env(safe-area-inset-right,0px) + 8px)}
 .rb{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:22px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(31,42,68,.12);cursor:pointer;padding:0}
 .rb:disabled{opacity:.35}
 .rb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #menu-list{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:8px;z-index:6;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(31,42,68,.18);padding:6px;display:flex;flex-direction:column;min-width:210px}
-#menu-list[hidden],#chip[hidden]{display:none}
+#menu-list[hidden]{display:none}
 #menu-list button{font:inherit;font-size:16px;text-align:left;padding:12px 12px;border:0;background:none;border-radius:10px;color:var(--ink)}
 #menu-list button:active{background:#eef2fb}
 #menu-list small{color:var(--ink2);padding:8px 12px 4px;font-size:12px}
-/* le bas : une phrase, la pastille « mesures cachées », la barre d'outils */
+/* le bas : une phrase, la barre d'outils */
 .bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 6px calc(var(--safeb) + 6px);pointer-events:none}
 .bottom>*{pointer-events:auto}
-#chip{font:inherit;font-size:15px;font-weight:600;width:270px;max-width:calc(100vw - 16px);white-space:nowrap;border:1.5px solid var(--accent);color:var(--accent);background:#fff;border-radius:999px;padding:9px 14px;box-shadow:0 2px 8px rgba(31,42,68,.12)}
 #hint{margin:0;font-size:15px;line-height:1.35;text-align:center;white-space:pre-line;background:rgba(255,255,255,.92);border-radius:12px;padding:6px 12px;max-width:520px}
 #bar{display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 16px rgba(31,42,68,.14);padding:4px;max-width:100%}
 #bar button{font:inherit;flex:1 1 0;min-width:0;width:62px;height:58px;border:0;background:none;border-radius:13px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:0 2px;cursor:pointer}
 #bar button svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #bar button[aria-pressed=true]{background:#e6ecfb;color:var(--accent);font-weight:700}
+#bar .ico-t{font-size:17px;font-weight:700;line-height:26px;height:26px}
 #bar .sep{width:1px;background:var(--line);margin:8px 2px}
-@media (max-width:360px){#bar button{width:50px;height:52px;font-size:11px}#hint{font-size:14px;padding:4px 10px}#chip{font-size:14px;padding:7px 12px}}
+@media (max-width:360px){#bar button{width:50px;height:52px;font-size:11px}#hint{font-size:14px;padding:4px 10px}}
+/* téléphone couché : la phrase monte entre les boutons du haut (la figure garde la hauteur, qui manque) */
+@media (orientation:landscape) and (max-height:500px){#hint{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 280px)}#bar button{height:52px}}
 </style>
 </head>
 <body>
@@ -70,7 +75,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sheet);color:var
 </div>
 
 <div class="bottom">
-  <button id="chip" hidden data-avoid></button>
   <p id="hint" data-avoid aria-live="polite"></p>
   <nav id="bar" data-avoid aria-label="Outils">
     <button data-tool="move"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Bouger</button>
@@ -79,7 +83,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sheet);color:var
     <button data-tool="line"><svg viewBox="0 0 24 24"><path d="M2 22 22 2"/><path d="m6 14 4 4M10 14l-4 4M14 6l4 4M18 6l-4 4"/></svg>Droite</button>
     <button data-tool="angle"><svg viewBox="0 0 24 24"><path d="M20 19H4L15 5"/><path d="M11 19a7 7 0 0 0-2.3-5.2"/></svg>Angle</button>
     <span class="sep"></span>
-    <button id="all"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20h12"/></svg>Mesures</button>
+    <button id="all"><span class="ico-t" aria-hidden="true">45°</span>Mesures</button>
   </nav>
 </div>
 <script>/*APP*/</script>
