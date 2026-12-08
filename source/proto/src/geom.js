@@ -141,7 +141,7 @@ export function place(scene, ats, o) {
   const through = Object.fromEntries(scene.lines.map(L => [L.id, L.on]));
   const seen = (a, c) => !segs.some(s => !through[s.id].includes(a.v) && segCross(a.V, c, s.a, s.b));
   for (const { a, pr } of order) {
-    const m = mk[a.key], t = m === "c" ? "?" : a.val + "°", { w, h } = measBox(t), rA = m ? R_ARC + 4 : R_ARC, mid = a.a + a.span / 2;
+    const m = mk[a.key], t = m === "c" ? "?" : a.val + "°", { w, h } = measBox(t), rA = a.rw || (m ? R_ARC + 4 : R_ARC), mid = a.a + a.span / 2;
     /* à qui est cette mesure ? toujours plus près de son sommet que de tout autre point (sinon on la croit à l'autre) */
     const mine = b => scene.pts.every(q => q.n === a.v || dist(b, q) > dist(b, a.V) * 1.3);
     const fits = (b, strict) => corners(b).every(c => inArc(dirOf(a.V, c), a.a, a.span, strict ? 1.5 : 0) && dist(a.V, c) >= rA + 3) && seen(a, b) && mine(b);

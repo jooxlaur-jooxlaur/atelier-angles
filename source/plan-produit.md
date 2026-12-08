@@ -59,6 +59,14 @@ Un adulte et un élève, devant **n'importe quel exercice d'angles de 5e** :
   - parallèles : alternes-internes et correspondants, dans les 2 sens (prouver que des droites sont parallèles, ou pas : « mais a ≠ b ») ;
   - triangle (180°), triangle isocèle, triangle équilatéral.
 - **Ce qu'il ne fera pas** : lire l'énoncé tout seul. Lire du texte sur une photo, hors ligne, n'est pas fiable. On lui dit « on sait / on cherche » en touchant la figure (30 secondes).
+- **Pas seulement calculer des angles (question de l'utilisateur, 8 décembre)**. Le programme de 5e (géométrie) demande aussi :
+  - *prouver* : des droites parallèles ou pas (par les angles) ; la nature d'un triangle (isocèle, équilatéral, rectangle) ; la nature d'un quadrilatère (parallélogramme, rectangle, losange, carré) « en justifiant » ;
+  - *construire* : un triangle avec des données (et l'inégalité triangulaire), hauteurs, médianes, médiatrices, parallélogrammes, symétrique (demi-tour) ;
+  - *calculer* : angles, aires (triangle, parallélogramme) ;
+  - et, pour tout : chercher la preuve d'abord, la rédiger ensuite ; « la mesure n'est plus une preuve » ; preuves à compléter ou à remettre dans l'ordre.
+  - **Décision** : le moteur est un moteur « faits + règles » général. « On sait » = des faits (mesures, alignés, parallèles, côtés codés égaux, angle droit codé) ; « On cherche » = un fait à trouver : une mesure, **ou** une phrase à prouver (« (d) // (d') », « ABC est isocèle », « ABCD est un parallélogramme »). Les règles sont rangées par chapitre ; ajouter un chapitre = ajouter ses règles et ses exercices au banc, pas refaire le moteur. Tout reste hors ligne (règles finies, aucune IA).
+  - Ordre : angles d'abord (le chapitre en cours), avec dès E4 les deux sortes de questions (calculer, prouver) ; puis triangles, parallélogrammes, demi-tour, au rythme des chapitres du prof. Les constructions demandent un compas : il viendra avec les instruments (après E5).
+  - Hors du Tableau : solides et volumes, repérage (d'autres outils, pas maintenant).
 - **Banc d'exercices** : les exercices du livre et du prof déjà relevés (24, 26 p. 205 ; 7-8 p. 201 ; 40 p. 206 ; 52 p. 207 ; 11, 12, 13 p. 203 ; 67 p. 209 ; 16, 20, 21, 25 du cours). Le guide doit tous les résoudre **comme le prof**. Un test les refait à chaque changement.
 
 ## 5. Feuille de route (dans cet ordre)

@@ -2,7 +2,7 @@
    Ce que JSXGraph fait pour nous : points, traits, croisements, glisser au doigt, zoom 2 doigts, déplacer la feuille.
    Ce que nous faisons : les outils (barre du bas), les noms et les mesures (calque à nous, en pixels de l'écran). */
 import JXG from "jsxgraph";
-import { atoms, place, dist, pol, dirOf, inArc, drawnSeg, boxOver, boxHitsSeg, arcHitsBox, clipSeg, R_ARC, RAD } from "./geom.js";
+import { atoms, rays, place, dist, pol, dirOf, inArc, n360, drawnSeg, boxOver, boxHitsSeg, arcHitsBox, clipSeg, R_ARC, RAD } from "./geom.js";
 import { FIGS } from "./figures.js";
 
 const $ = s => document.querySelector(s);
@@ -22,7 +22,9 @@ board.create("grid", [], { majorStep: 1, minorElements: 0, strokeColor: "#c9d8ef
 /* ---------- le modèle (ce qu'on enregistre, ce qu'on annule) ---------- */
 /* P : {n, t:"f", x, y} libre · {n, t:"o", l, x, y} sur un trait · {n, t:"x", a, b} au croisement ;
    L : {id, k:"seg"|"line"|"ray", p, q} · {id, k:"perp"|"par", of (la droite de départ), p (le point par où elle passe)} :
-   la perpendiculaire et la parallèle restent vraies quand on bouge la figure (c'est le moteur qui les tient). */
+   la perpendiculaire et la parallèle restent vraies quand on bouge la figure (c'est le moteur qui les tient).
+   Un trait tracé tout près d'un point déjà là passe exactement par lui, et pour toujours (3 droites par un même point, comme au collège) :
+   L.via = ce point, L.pin = le bout libre du trait, qui glisse alors sur la droite (autre bout, via) ; ou bien le point libre est posé sur le trait. */
 let F = { P: [], L: [], mk: {}, all: true };
 const H = [], RE = [];
 const snap = () => JSON.stringify(F);
@@ -52,7 +54,10 @@ function build() {
       }
     } else {
       const pst = { name: "", withLabel: false, face: "x", size: 5, strokeColor: INK, fillColor: INK, strokeWidth: 2.6, highlight: false, showInfobox: false };
-      if (o.t === "f") el = board.create("point", [o.x, o.y], pst);
+      const pin = o.t === "f" && F.L.find(L => L.via && L.pin === o.n);
+      if (pin) { const ot = pin.p === o.n ? pin.q : pin.p; if (!E[ot] || !E[pin.via]) { todo.push(it); continue; }
+        const hl = board.create("line", [E[ot], E[pin.via]], { visible: false, fixed: true, highlight: false }); made.push(hl); el = board.create("glider", [o.x, o.y, hl], pst); }
+      else if (o.t === "f") el = board.create("point", [o.x, o.y], pst);
       else if (o.t === "o") { if (!E[o.l]) { todo.push(it); continue; } el = board.create("glider", [o.x, o.y, E[o.l]], pst); }
       else if (o.t === "x") { if (!E[o.a] || !E[o.b]) { todo.push(it); continue; } el = board.create("intersection", [E[o.a], E[o.b], 0], { ...pst, alwaysIntersect: isFoot(o) }); }
       if (el) el.on("drag", () => { dragging = true; });
@@ -78,8 +83,12 @@ function scene() {
     const a = el.stdform[1], b = el.stdform[2], n = Math.hypot(a, b); if (!(n > 1e-12)) return null; return scr(E[L.p].X() - b / n, E[L.p].Y() + a / n); };
   const lines = F.L.filter(L => okPt(E[L.p]) && q2(L)).map(L => ({
     id: L.id, k: L.k === "perp" || L.k === "par" ? "line" : L.k, of: L.of, p: scr(E[L.p].X(), E[L.p].Y()), q: q2(L),
-    on: F.P.filter(p => p.n === L.p || p.n === L.q || (p.t === "o" && p.l === L.id) || (p.t === "x" && (p.a === L.id || p.b === L.id))).map(p => p.n).filter(n => okPt(E[n])),
+    on: F.P.filter(p => p.n === L.p || p.n === L.q || p.n === L.via || (p.t === "o" && p.l === L.id) || (p.t === "x" && (p.a === L.id || p.b === L.id))).map(p => p.n).filter(n => okPt(E[n])),
   }));
+  /* un point qui est exactement sur un trait (à un demi-pixel près) est sur lui, même si on ne l'a pas dit (sinon ses angles avec ce trait manquent) */
+  for (const L of lines) { const dx = L.q.x - L.p.x, dy = L.q.y - L.p.y, len = Math.hypot(dx, dy); if (len < 1) continue;
+    for (const P of pts) { if (L.on.includes(P.n)) continue; const t = ((P.x - L.p.x) * dx + (P.y - L.p.y) * dy) / len, d = Math.abs((P.x - L.p.x) * dy - (P.y - L.p.y) * dx) / len;
+      if (d < 0.5 && (L.k === "line" || (t > -0.5 && (L.k === "ray" || t < len + 0.5)))) L.on.push(P.n); } }
   /* segment (ou demi-droite) prolongé jusqu'au pied d'une perpendiculaire tombé au-delà de son bout : la partie en plus est en pointillés */
   for (const L of lines) {
     if (L.k !== "seg" && L.k !== "ray") continue;
@@ -144,10 +153,25 @@ function parFams() {
   const g = {}; F.L.forEach(L => { if (up[L.id] !== undefined) { const r = find(L.id); (g[r] = g[r] || []).push(L.id); } });
   return Object.values(g).filter(f => f.length > 1);
 }
+/* les angles coloriés faits de plusieurs petits (^HJE^ quand une droite passe entre [JH) et [JE)) : on les reconstruit depuis leurs 2 côtés.
+   Leur secteur est plus grand que celui des petits angles : on voit les deux. */
+function bigs(sc, at) {
+  const have = new Set(at.map(a => a.key)), out = [];
+  for (const key of Object.keys(F.mk)) {
+    if (have.has(key)) continue;
+    const [v, n1, n2] = key.split("|"), V = sc.pts.find(q => q.n === v); if (!V) continue;
+    const R = rays(sc, V); let r1 = R.find(r => r.n === n1), r2 = R.find(r => r.n === n2); if (!r1 || !r2) continue;
+    let span = n360(r2.d - r1.d); if (span > 180) { [r1, r2] = [r2, r1]; span = 360 - span; }
+    if (span < 0.5 || span >= 179.5) continue;
+    const val = n360(Math.round(r2.d) - Math.round(r1.d)), inside = R.filter(r => r !== r1 && r !== r2 && n360(r.d - r1.d) < span).length;
+    out.push({ v, V: { x: V.x, y: V.y }, a: r1.d, span, val, n1: r1.n, n2: r2.n, key, col: 0, l1: r1.line, l2: r2.line, rw: R_ARC + 4 + 10 * Math.min(inside, 3) });
+  }
+  return out;
+}
 let again = false;
 function draw() {
-  const sc = scene(), at = atoms(sc), av = avoid(), rt = rightOf(sc, at);
-  const res = place(sc, at, { W: av.W, H: av.H, avoid: av.o, obst: rt.sqs.map(q => q.box), right: rt.right, marks: F.mk, focus, all: F.all });
+  const sc = scene(), at = atoms(sc), av = avoid(), rt = rightOf(sc, at), big = bigs(sc, at);
+  const res = place(sc, [...big, ...at], { W: av.W, H: av.H, avoid: av.o, obst: rt.sqs.map(q => q.box), right: rt.right, marks: F.mk, focus, all: F.all });
   /* 🔍 N : à côté de chaque figure où des mesures ne tiennent pas (pas en bas de l'écran : on sait de quelle figure on parle) */
   const figs = figures(sc), taken = [...av.o, ...res.names, ...res.meas], badges = [], segs = sc.lines.map(drawnSeg);
   for (const f of figs) {
@@ -180,12 +204,12 @@ function draw() {
   last = { sc, at, res, figs, badges, sqs: rt.sqs, chev };
   let arcs = "", labs = "";
   /* angles coloriés : secteur plein ; mesure montrée : son arc va jusqu'à son nombre, de la même couleur (on voit à quel angle il est) */
-  for (const a of at) { const m = F.mk[a.key]; if (m) arcs += `<path class="wedge k-${m}" d="M${R2(a.V.x)} ${R2(a.V.y)}L${arcPath(a.V, R_ARC + 4, a.a, a.span).slice(1)}Z"/>`; }
+  for (const a of [...big, ...at]) { const m = F.mk[a.key]; if (m) arcs += `<path class="wedge k-${m}${a.rw ? " big" : ""}" d="M${R2(a.V.x)} ${R2(a.V.y)}L${arcPath(a.V, a.rw || R_ARC + 4, a.a, a.span).slice(1)}Z"/>`; }
   for (const m of res.meas) arcs += `<path class="arc k-${m.c}" data-key="${esc(m.key)}" d="${arcPath(m.a.V, R2(m.r), m.a.a, m.a.span)}"/>`;
   if (focus) { const p = sc.pts.find(q => q.n === focus); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
   /* ce qu'on vient de toucher avec un outil (1er point d'un segment, droite de départ d'une parallèle…) */
   const sp = typeof sel === "string" ? sel : sel && sel.p, sl = sel && sel.l;
-  if (sp) { const p = sc.pts.find(q => q.n === sp); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
+  for (const n of sp ? [sp] : (sel && sel.ang) || []) { const p = sc.pts.find(q => q.n === n); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
   if (sl) { const L = sc.lines.find(m => m.id === sl), c = L && clipSeg(drawnSeg(L), -20, -20, av.W + 20, av.H + 20); if (c) arcs += `<path class="selL" d="M${R2(c.a.x)} ${R2(c.a.y)}L${R2(c.b.x)} ${R2(c.b.y)}"/>`; }
   for (const L of sc.lines) for (const x of L.ext || []) arcs += `<path class="ext" d="M${R2(x.a.x)} ${R2(x.a.y)}L${R2(x.b.x)} ${R2(x.b.y)}"/>`;
   for (const q of rt.sqs) { const a = q.a, A = pol(a.V, SQ, a.a), C = pol(a.V, SQ, a.a + a.span), B = pol(A, SQ, a.a + a.span); if (sc.pts.find(p => p.n === a.v)) arcs += `<path class="sq" data-key="${esc(a.key)}" d="M${R2(A.x)} ${R2(A.y)}L${R2(B.x)} ${R2(B.y)}L${R2(C.x)} ${R2(C.y)}"/>`; }
@@ -197,7 +221,7 @@ function draw() {
   for (const b of badges) labs += `<g class="badge" data-fig="${esc(b.f.pts.join(""))}"><rect x="${R2(b.x - b.w / 2)}" y="${R2(b.y - b.h / 2)}" width="${b.w}" height="${b.h}" rx="15"/><text x="${R2(b.x)}" y="${R2(b.y)}">${esc(b.t)}</text></g>`;
   gArc.innerHTML = arcs; gLab.innerHTML = labs;
   /* « 🔍 16 » seul ne se comprend pas : la consigne de Bouger l'explique tant qu'il y en a une */
-  const h = $("#hint").textContent; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) { say(want); /* la consigne a changé de hauteur : on replace tout (une fois) */ if (!again) { again = true; draw(); again = false; } } }
+  const h = hintT; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) { say(want); /* la consigne a changé de hauteur : on replace tout (une fois) */ if (!again) { again = true; draw(); again = false; } } }
   window.__proto = { F, last, board, focus, E };
 }
 const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
@@ -264,7 +288,7 @@ const HINT = {
   point: "Touche la feuille : un point.",
   seg: "Touche 2 points : un segment.",
   line: "Touche 2 points : une droite.",
-  angle: "Touche un angle près du sommet : il se colorie.",
+  angle: "Touche l'ouverture d'un angle,\nou 3 points : côté, sommet, côté.",
   perp: "Touche une droite, puis un point : la perpendiculaire passe par lui.",
   par: "Touche une droite, puis un point : la parallèle passe par lui.",
   name: "Touche un point pour changer sa lettre.",
@@ -274,7 +298,13 @@ const MORE = ["perp", "par", "name", "del"];
 const HINT_B = "\n🔍 : voir les mesures cachées.";
 /* seul le point choisi se glisse ; partout ailleurs, le doigt déplace la feuille (pas de point bougé sans le vouloir) */
 function setFixed() { for (const p of F.P) { const e = E[p.n]; if (e && p.t !== "x") e.setAttribute({ fixed: !(tool === "move" && p.n === focus) }); } }
-function say(t) { const h = $("#hint"); h.textContent = t; }
+/* la consigne, et parfois un bouton qui va avec (« Autre lettre » juste après un point nouveau) */
+let hintT = "";
+function say(t, act) { const h = $("#hint"); hintT = t; h.textContent = t;
+  if (act) { const b = document.createElement("button"); b.type = "button"; b.className = "act"; b.textContent = act.label; b.addEventListener("click", act.fn); h.append(b); } }
+/* le point n vient d'être posé : on propose de lui donner la lettre du livre */
+let lastNew = null;
+const newPt = n => (n && n === lastNew ? { label: "Autre lettre", fn: () => renOpen(n) } : null);
 function ui() {
   document.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tool === tool)));
   $("#more").setAttribute("aria-pressed", String(MORE.includes(tool))); $("#more").setAttribute("aria-expanded", String(!$("#more-list").hidden));
@@ -307,8 +337,8 @@ function hitCross(p, r = 18) {
 }
 /* un point là où on touche : un point déjà là, sinon au croisement, sinon sur un trait, sinon libre */
 function pointAt(p) {
-  const h = hitPoint(p); if (h) return h;
-  const n = nextName(), c = hitCross(p);
+  const h = hitPoint(p); if (h) { lastNew = null; return h; }
+  const n = nextName(), c = hitCross(p); lastNew = n;
   if (c && !F.P.some(q => q.t === "x" && [q.a, q.b].sort().join() === c.slice().sort().join())) { F.P.push({ n, t: "x", a: c[0], b: c[1] }); return n; }
   const u = usr(p.x, p.y), L = hitLine(p);
   if (L) F.P.push({ n, t: "o", l: L.id, x: +u.x.toFixed(3), y: +u.y.toFixed(3) }); else F.P.push({ n, t: "f", x: +u.x.toFixed(3), y: +u.y.toFixed(3) });
@@ -317,12 +347,48 @@ function pointAt(p) {
 /* le point n est-il sur la droite lid ? */
 function onL(n, lid) { const L = F.L.find(l => l.id === lid), P = F.P.find(q => q.n === n); if (!L || !P) return false;
   return L.p === n || L.q === n || (P.t === "o" && P.l === lid) || (P.t === "x" && (P.a === lid || P.b === lid)); }
+/* tout ce qui bouge quand n bouge (les traits par lui, les points posés dessus, les croisements…) */
+function deps(n) {
+  const s = new Set([n]); let more = true;
+  while (more) { more = false;
+    for (const L of F.L) if (!s.has(L.id) && (s.has(L.p) || s.has(L.q) || s.has(L.of) || s.has(L.via))) { s.add(L.id); more = true; }
+    for (const P of F.P) { if (s.has(P.n)) continue; const pin = F.L.find(L => L.via && L.pin === P.n);
+      if ((P.t === "o" && s.has(P.l)) || (P.t === "x" && (s.has(P.a) || s.has(P.b))) || (pin && (s.has(pin.via) || s.has(pin.p === P.n ? pin.q : pin.p)))) { s.add(P.n); more = true; } } }
+  return s;
+}
+const isPinned = n => F.L.some(L => L.via && L.pin === n);
+/* le trait [ab] (ou la droite) qu'on vient de tracer passe tout près d'un point déjà là (à 10 px) : on le fait passer exactement par lui.
+   (le 8 décembre, la droite (HG) passait « à l'œil » par J : l'appli ne le savait pas, et l'angle HJE ne se choisissait pas) */
+function thru(L) {
+  const sc = scene(), P = Object.fromEntries(sc.pts.map(q => [q.n, q])), A = P[L.p], B = P[L.q]; if (!A || !B) return "";
+  const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy); if (len < 20) return "";
+  let c = null, bd = 10;
+  for (const q of sc.pts) { if (q.n === L.p || q.n === L.q) continue;
+    const t = ((q.x - A.x) * dx + (q.y - A.y) * dy) / len, d = Math.abs((q.x - A.x) * dy - (q.y - A.y) * dx) / len;
+    if (d < bd && (L.k === "line" || (t > 12 && t < len - 12))) { bd = d; c = q.n; } }
+  if (!c) return "";
+  const C = F.P.find(q => q.n === c), U = n => ({ x: E[n].X(), y: E[n].Y() });
+  /* 1. le point est libre (et ne dépend pas du trait) : on le pose sur le trait */
+  if (C.t === "f" && !isPinned(c)) { const dc = deps(c); if (!dc.has(L.p) && !dc.has(L.q)) {
+    const a = U(L.p), b = U(L.q), cc = U(c), vx = b.x - a.x, vy = b.y - a.y, k = ((cc.x - a.x) * vx + (cc.y - a.y) * vy) / (vx * vx + vy * vy);
+    Object.assign(C, { t: "o", l: L.id, x: +(a.x + k * vx).toFixed(3), y: +(a.y + k * vy).toFixed(3) }); return c; } }
+  /* 2. sinon un bout libre du trait tourne autour de l'autre bout pour passer par le point, et glisse ensuite sur cette droite */
+  for (const [e, o] of [[L.q, L.p], [L.p, L.q]]) {
+    const Pe = F.P.find(q => q.n === e); if (Pe.t !== "f" || isPinned(e)) continue;
+    const de = deps(e); if (de.has(c) || de.has(o)) continue;
+    const a = U(o), b = U(e), cc = U(c), r = Math.hypot(b.x - a.x, b.y - a.y), ux = cc.x - a.x, uy = cc.y - a.y, n = Math.hypot(ux, uy); if (n < 1e-9) continue;
+    const sg = (b.x - a.x) * ux + (b.y - a.y) * uy < 0 ? -1 : 1;
+    Object.assign(Pe, { x: +(a.x + sg * r * ux / n).toFixed(3), y: +(a.y + sg * r * uy / n).toFixed(3) }); L.via = c; L.pin = e; return c;
+  }
+  return "";
+}
 /* changer la lettre d'un point : les traits et les angles coloriés suivent */
 function rename(o, n) {
   F.P.forEach(p => { if (p.n === o) p.n = n; });
-  F.L.forEach(L => { if (L.p === o) L.p = n; if (L.q === o) L.q = n; });
+  F.L.forEach(L => { if (L.p === o) L.p = n; if (L.q === o) L.q = n; if (L.via === o) L.via = n; if (L.pin === o) L.pin = n; });
   const mk = {}; for (const [k, v] of Object.entries(F.mk)) { const [V, a, b] = k.split("|").map(x => (x === o ? n : x)); mk[V + "|" + [a, b].sort().join("|")] = v; } F.mk = mk;
   if (focus === o) focus = n;
+  if (sel === o) sel = n; else if (sel && sel.p === o) sel.p = n; else if (sel && sel.ang) sel.ang = sel.ang.map(x => (x === o ? n : x));
 }
 /* effacer un point ou un trait, et tout ce qui en dépend (points posés dessus, croisements, perpendiculaires et parallèles tracées depuis lui) */
 function erase(what) {
@@ -331,20 +397,28 @@ function erase(what) {
     for (const L of F.L) if (!gone.has(L.id) && (gone.has(L.p) || gone.has(L.q) || gone.has(L.of))) { gone.add(L.id); more = true; }
     for (const P of F.P) if (!gone.has(P.n) && ((P.t === "o" && gone.has(P.l)) || (P.t === "x" && (gone.has(P.a) || gone.has(P.b))))) { gone.add(P.n); more = true; } }
   F.P = F.P.filter(p => !gone.has(p.n)); F.L = F.L.filter(L => !gone.has(L.id));
+  /* le point par où passait un trait est effacé : le trait reste, son bout redevient libre */
+  for (const L of F.L) if (gone.has(L.via)) { delete L.via; delete L.pin; }
   for (const k of Object.keys(F.mk)) if (k.split("|").some(x => gone.has(x.replace(/[+-]$/, "")))) delete F.mk[k];
   if (gone.has(focus)) focus = null;
   return gone.size;
 }
 /* la petite fenêtre « nouvelle lettre » (en haut : le clavier du téléphone prend le bas) */
 let renFor = null;
-function renOpen(n) { renFor = n; $("#ren-o").textContent = n; $("#ren-msg").textContent = ""; const i = $("#ren-in"); i.value = ""; $("#ren").hidden = false; i.focus(); }
+/* les lettres libres en boutons : un toucher suffit, le clavier ne s'ouvre pas (il cacherait la figure) ; le champ reste pour H' ou A1 */
+function renOpen(n) { renFor = n; $("#ren-o").textContent = n; $("#ren-msg").textContent = ""; const i = $("#ren-in"); i.value = "";
+  const used = new Set(F.P.map(p => p.n)), ch = $("#ren-chips"); ch.innerHTML = "";
+  for (let k = 0; k < 26; k++) { const L = String.fromCharCode(65 + k); if (used.has(L)) continue;
+    const b = document.createElement("button"); b.type = "button"; b.textContent = L; b.addEventListener("click", () => { i.value = L; renOk(); }); ch.append(b); }
+  $("#ren").hidden = false; }
 function renClose() { renFor = null; const f = $("#ren"); if (f) { f.hidden = true; $("#ren-in").blur(); } }
 function renOk() {
   let v = $("#ren-in").value.trim().replace(/′/g, "'"); v = v.charAt(0).toUpperCase() + v.slice(1);
   if (!/^[A-Z][0-9']{0,2}$/.test(v)) { $("#ren-msg").textContent = "Une lettre de A à Z (avec un chiffre ou ' si tu veux)."; return; }
   if (v === renFor) { renClose(); return; }
   if (F.P.some(p => p.n === v)) { $("#ren-msg").textContent = `Il y a déjà un point ${v}. Choisis une autre lettre.`; return; }
-  const o = renFor; push(); rename(o, v); renClose(); build(); say(`${o} s'appelle maintenant ${v}.`);
+  const o = renFor; push(); rename(o, v); renClose(); build();
+  say(`${o} s'appelle maintenant ${v}.` + (typeof sel === "string" ? ` Touche le 2e point.` : ""));
 }
 function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* pas de voix : rien */ } }
 function onTap(p) {
@@ -371,7 +445,7 @@ function onTap(p) {
     say(HINT.move); if (was) draw();
     return;
   }
-  if (tool === "point") { push(); const n = pointAt(p); build(); say(`Point ${n}.`); return; }
+  if (tool === "point") { push(); const n = pointAt(p); build(); say(`Point ${n}.`, newPt(n)); return; }
   if (tool === "perp" || tool === "par") {
     const nm = tool === "perp" ? "perpendiculaire" : "parallèle", h = hitPoint(p), L = h ? null : hitLine(p, 20);
     if (!sel) {
@@ -405,22 +479,49 @@ function onTap(p) {
     say(`${h ? "Point " + h : "Trait"} effacé${n > 1 ? " (avec ce qui en dépendait)" : ""}. ↶ le remet.`); return;
   }
   if (tool === "seg" || tool === "line") {
-    if (!sel) { push(); sel = pointAt(p); build(); say(`Depuis ${sel} : touche le 2e point.`); return; }
+    if (!sel) { push(); sel = pointAt(p); build(); say(`Depuis ${sel} : touche le 2e point.`, newPt(sel)); return; }
     const a = sel, b = pointAt(p); sel = null;
     if (a === b) { sel = a; say("Touche un autre point."); return; }
-    if (!F.L.some(l => [l.p, l.q].sort().join() === [a, b].sort().join())) F.L.push({ id: newLid(), k: tool === "seg" ? "seg" : "line", p: a, q: b });
-    build(); say(tool === "seg" ? `Segment [${a}${b}].` : `Droite (${a}${b}).`); return;
+    let via = "";
+    if (!F.L.some(l => [l.p, l.q].sort().join() === [a, b].sort().join())) { const L = { id: newLid(), k: tool === "seg" ? "seg" : "line", p: a, q: b }; build(); via = thru(L); F.L.push(L); }
+    build(); say((tool === "seg" ? `Segment [${a}${b}]` : `Droite (${a}${b})`) + (via ? ` : ${tool === "seg" ? "il" : "elle"} passe par ${via}.` : "."), newPt(b)); return;
   }
   if (tool === "angle") {
+    /* 3 points touchés, comme on lit ^HJE^ : un côté, le sommet, l'autre côté (aussi un angle fait de plusieurs petits) */
+    const hp = hitPoint(p, 16);
+    if (hp) {
+      const g = sel && sel.ang ? sel.ang : []; if (g[g.length - 1] === hp) return;
+      g.push(hp); sel = { ang: g };
+      if (g.length === 1) { say(`${hp} : sur un côté.\nTouche le sommet de l'angle.`); draw(); return; }
+      if (g.length === 2) {
+        if (!rayAt(g[1], g[0])) { sel = { ang: [hp] }; say(`${g[0]} et ${hp} ne sont pas sur un même trait.\n${hp} : sur un côté. Touche le sommet.`); draw(); return; }
+        say(`Sommet ${hp}.\nTouche un point de l'autre côté.`); draw(); return;
+      }
+      const [n1, v, n2] = g, r1 = rayAt(v, n1), r2 = rayAt(v, n2); sel = null;
+      if (!r2) { sel = { ang: [n1, v] }; say(`${n2} n'est pas sur un trait qui passe par ${v}.\nTouche un point de l'autre côté.`); draw(); return; }
+      const sp = n360(r2.d - r1.d), sp2 = Math.min(sp, 360 - sp);
+      if (sp2 < 0.5) { sel = { ang: [n1, v] }; say(`${n1} et ${n2} sont du même côté de ${v}.\nTouche un point de l'autre côté.`); draw(); return; }
+      if (sp2 > 179.5) { say(`${n1}, ${v} et ${n2} sont alignés : angle plat (180°).`); draw(); return; }
+      return mark(v + "|" + [r1.n, r2.n].sort().join("|"), n1 + v + n2);
+    }
+    sel = null;
     /* toucher la mesure d'un angle, c'est toucher cet angle */
     const hm = hitMeas(p); let best = hm ? hm.a : null, bd = 80;
     if (!best) for (const a of last.at) { const d = dist(a.V, p); if (d > 6 && d < bd && inArc(dirOf(a.V, p), a.a, a.span)) { bd = d; best = a; } }
-    if (!best) { say("Touche plus près du sommet, entre les 2 côtés."); return; }
-    push(); const c = F.mk[best.key], nx = { undefined: "a", a: "b", b: "c", c: undefined }[c];
-    if (nx) F.mk[best.key] = nx; else delete F.mk[best.key];
-    const nm = `${best.n1.length < 3 ? best.n1 : ""}${best.v}${best.n2.length < 3 ? best.n2 : ""}`;
-    say(nx === "c" ? `Angle ${nm} : à trouver (?).` : nx ? `Angle ${nm} colorié.` : `Angle ${nm} : plus colorié.`); draw();
+    if (!best) { say("Touche l'ouverture de l'angle, près du sommet,\nou 3 points : côté, sommet, côté."); draw(); return; }
+    mark(best.key, `${best.n1.length < 3 ? best.n1 : ""}${best.v}${best.n2.length < 3 ? best.n2 : ""}`);
   }
+}
+/* colorier un angle : 1 fois orange (donné), 2 fois bleu, 3 fois rose « ? » (à trouver), 4 fois plus rien */
+function mark(key, nm) {
+  push(); const c = F.mk[key], nx = { undefined: "a", a: "b", b: "c", c: undefined }[c];
+  if (nx) F.mk[key] = nx; else delete F.mk[key];
+  say(nx === "c" ? `Angle ${nm} : à trouver (?).` : nx ? `Angle ${nm} colorié.` : `Angle ${nm} : plus colorié.`); draw();
+}
+/* la demi-droite de sommet v qui passe par le point n (null si aucun trait ne les relie) */
+function rayAt(v, n) {
+  const sc = last.sc, V = sc.pts.find(q => q.n === v), N = sc.pts.find(q => q.n === n); if (!V || !N || dist(V, N) < 1) return null;
+  const d = dirOf(V, N); return rays(sc, V).find(r => Math.abs(n360(r.d - d + 180) - 180) < 0.5) || null;
 }
 function flash(key) { const t = gLab.querySelector(`[data-key="${CSS.escape(key)}"]`); if (t) { t.classList.add("said"); setTimeout(() => t.classList.remove("said"), 700); } }
 
