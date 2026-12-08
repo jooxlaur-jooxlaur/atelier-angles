@@ -47,6 +47,10 @@ Un adulte et un élève, devant **n'importe quel exercice d'angles de 5e** :
   4. *La réponse à recopier*, avec le pourquoi.
 - **L'élève propose, le guide vérifie** : une autre raison ou un autre ordre juste = « ✓ Ça marche aussi » ; sinon, pourquoi ça ne va pas.
 - **Jamais bloqué** : « Il me manque un angle en I : touche-le pour me le donner. »
+- **Programme 2026 de 5e** (BO du 5 mars 2026, en vigueur en 5e depuis la rentrée 2026 ; lu dans la présentation de l'académie de Bordeaux) :
+  - *Automatismes* : reconnaître et citer angle plein, plat, nul, droit, opposés par le sommet, adjacents, supplémentaires, aigus, obtus ; angle droit = 90°, plat = 180° ; reconnaître une bissectrice ; **connaître les angles de son équerre** (30°, 60°, 90° ou 45°, 45°, 90°) ; reconnaître un triangle isocèle, équilatéral ou rectangle sur un schéma codé ; somme des angles d'un triangle, calculer le 3e.
+  - *Objectifs* : caractériser le parallélisme par les angles (alternes-internes, correspondants) ; **savoir démontrer** la somme des angles d'un triangle.
+  - « Complémentaires » n'est pas dans la liste du programme, mais le prof l'emploie : on le garde.
 - **Règles connues** (programme de 5e et cours du prof) :
   - angle plat (points alignés) ;
   - opposés par le sommet ;
@@ -62,7 +66,7 @@ Chaque étape se termine publiée, testée et regardée avec l'œil d'un élève
 
 | Étape | Ce qui change en séance | Test qui tranche |
 |---|---|---|
-| **E1. Figure juste** (nouveau Tableau = le proto) | 3 droites par un point : il les connaît toutes. Angle choisi par 3 points (H → J → E). Lettres comme le livre (on tape ou on suit l'ordre). | Refaire la figure du 8 décembre : ^HJE^ se colorie du premier coup. |
+| **E1. Figure juste** (nouveau Tableau = le proto) | 3 droites par un point : il les connaît toutes. Angle choisi par 3 points (H → J → E). Lettres comme le livre (on tape ou on suit l'ordre). Hors ligne, police Lexend, un seul style avec l'appli. | Refaire la figure du 8 décembre : ^HJE^ se colorie du premier coup. |
 | **E2. Photo + décalque** | 📷 en premier bouton de « Nouvel exercice » ; on touche les points sur la photo. | Une fausse photo de test : la figure décalquée en moins de 10 touchers. |
 | **E3. On sait / On cherche** | Toucher 3 points, taper la mesure ou « ? ». | Les exercices du banc se posent tous. |
 | **E4. Le guide** | Pas à pas à 4 niveaux d'aide, « ça marche aussi », « il me manque… ». | Les exercices du banc se résolvent tous, comme le prof, en mots de 5e. |
@@ -87,3 +91,24 @@ Chaque étape se termine publiée, testée et regardée avec l'œil d'un élève
 - **Testeur** : vrais gestes au doigt, 3 tailles d'écran, bugs remis exprès pour vérifier que les tests les voient.
 - **Chercheur** : je regarde comment les bons outils font (`banc-essai.md`) avant de coder, sans qu'on me le demande.
 - **L'utilisateur** : retours de séance seulement (photo ou capture + une phrase). Veto sur ce qui gêne en séance.
+
+## 8. « Instinctif et agréable » : ma définition, et comment je la vérifie
+**Professionnel** = ça marche du premier coup, ça ne surprend jamais, ça répond tout de suite, ça a l'air soigné et pareil partout, et on ne peut rien casser.
+
+| Critère | Mesure | Vérifié par |
+|---|---|---|
+| Rien à apprendre | Les 3 gestes clés (décalquer, choisir un angle, demander de l'aide) réussis sans mode d'emploi | « Test du nouveau venu » : un agent qui ne voit que les captures dit où il toucherait ; puis ton test de 2 minutes en séance |
+| Gestes connus | Pincer = zoom, glisser = déplacer, toucher = choisir, ↶ = annuler (comme Photos, Plans, GeoGebra) | Banc d'essai avant chaque outil |
+| Réponse immédiate | Un retour visible en moins de 100 ms ; le glisser suit le doigt sans à-coup (60 images/s) | Test : temps de chaque image pendant un glisser |
+| Rien ne saute | Aucun bouton, texte ou figure qui bouge sans qu'on l'ait demandé | Test : positions avant / après chaque action |
+| Gros boutons | Chaque cible au moins 44 × 44 px (Apple), 48 px pour les boutons de l'élève | Test automatique sur chaque écran |
+| Lisible | Contraste AA (4,5 pour 1), police Lexend partout (celle de l'appli, pensée pour la lecture), 15 px au moins | Test automatique + regard d'élève dys |
+| Rien de cassable | Tout s'annule (↶), aucun cul-de-sac, aucun message sans « quoi faire » | Test : chaque action suivie de ↶ |
+| Soigné | Un seul style (couleurs, icônes, coins, ombres) entre l'appli et le nouveau Tableau ; animations de 150 à 300 ms ; mouvement réduit respecté | Captures regardées à 320, 414, 1024 et couché |
+
+## 9. Ce qui manque, et ce que j'en fais
+- **Les vrais exercices.** Je n'ai que la forme des rédactions du prof (les pages ne sont pas dans le dépôt, il est public). Il me faut les figures et les nombres pour le banc. → Je demande le manuel (titre). S'il est libre (Sésamath), je trouve tout seul ; sinon, des photos une fois dans la conversation, et je n'en garde que la figure redessinée et les nombres. En plus, je prends des exercices libres (Sésamath, Coopmaths) pour varier.
+- **Safari (iPhone, iPad) et Android.** Ici, je ne teste qu'avec Chrome sur un ordinateur qui imite un téléphone : le rectangle bleu de Safari m'avait échappé. → Après chaque étape, un « test de 2 minutes » pour l'utilisateur (3 gestes à faire, une capture si ça coince).
+- **Le nouveau Tableau n'est pas encore hors ligne** (le proto n'est pas dans l'appli installée) ni dans la police de l'appli (Lexend). → Fait dans E1, avant toute séance avec le nouveau Tableau.
+- **Ma mémoire.** Chaque conversation repart de zéro, et une longue conversation se résume. → Ce plan, `audit-angles.md` et `CLAUDE.md` sont tenus à jour à chaque étape ; une nouvelle session repart d'ici sans aide.
+- **Le temps de calcul.** Le travail en autonomie consomme le forfait de l'utilisateur ; les longues batteries de tests aussi. → Tests ciblés pendant le travail, batterie complète à la fin de chaque étape.
