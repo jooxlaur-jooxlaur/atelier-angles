@@ -8,7 +8,7 @@
    - police Lexend ; effacer J garde (HG). */
 const { chromium, devices } = require("playwright");
 const path = require("path");
-const F = "file://" + path.resolve(__dirname, "../../../proto/tableau.html");
+const F = process.env.URL || "file://" + path.resolve(__dirname, "../../../proto/tableau.html");
 const R = [], errs = [];
 const ok = (c, m) => { R.push((c ? "OK   " : "ÉCHEC ") + m); if (!c) process.exitCode = 1; };
 
