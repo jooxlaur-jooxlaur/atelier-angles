@@ -40,9 +40,11 @@ function build() {
   for (const o of made.slice().reverse()) board.removeObject(o);
   made = []; E = {};
   const todo = [...F.P.map(p => ({ t: "p", o: p })), ...F.L.map(l => ({ t: "l", o: l }))];
-  let guard = 0;
-  while (todo.length && guard++ < 200) {
-    const it = todo.shift(), o = it.o; let el = null;
+  /* un objet qui attend un autre pas encore construit repasse en fin de file ; on s'arrête seulement si un tour entier n'avance plus
+     (avant : 200 objets au plus, une grande figure était coupée) */
+  let stall = 0;
+  while (todo.length && stall <= todo.length) {
+    const it = todo.shift(), o = it.o; let el = null; stall++;
     if (it.t === "l") {
       const st = { strokeColor: INK, strokeWidth: 2.4, highlight: false, fixed: true, straightFirst: o.k === "line", straightLast: o.k !== "seg" };
       if (o.k === "perp" || o.k === "par") {
@@ -54,15 +56,17 @@ function build() {
       }
     } else {
       const pst = { name: "", withLabel: false, face: "x", size: 5, strokeColor: INK, fillColor: INK, strokeWidth: 2.6, highlight: false, showInfobox: false };
-      const pin = o.t === "f" && F.L.find(L => L.via && L.pin === o.n);
-      if (pin) { const ot = pin.p === o.n ? pin.q : pin.p; if (!E[ot] || !E[pin.via]) { todo.push(it); continue; }
-        const hl = board.create("line", [E[ot], E[pin.via]], { visible: false, fixed: true, highlight: false }); made.push(hl); el = board.create("glider", [o.x, o.y, hl], pst); }
+      const pin = (o.t === "f" || o.t === "o") && F.L.find(L => L.via && L.pin === o.n);
+      if (pin) { const ot = pin.p === o.n ? pin.q : pin.p; if (!E[ot] || !E[pin.via] || (o.t === "o" && !E[o.l])) { todo.push(it); continue; }
+        /* le bout tenu : sur la droite (autre bout, via) ; s'il était déjà sur un trait, au croisement de ce trait et de cette droite */
+        const hl = board.create("line", [E[ot], E[pin.via]], { visible: false, fixed: true, highlight: false }); made.push(hl);
+        el = o.t === "o" ? board.create("intersection", [E[o.l], hl, 0], pst) : board.create("glider", [o.x, o.y, hl], pst); }
       else if (o.t === "f") el = board.create("point", [o.x, o.y], pst);
       else if (o.t === "o") { if (!E[o.l]) { todo.push(it); continue; } el = board.create("glider", [o.x, o.y, E[o.l]], pst); }
       else if (o.t === "x") { if (!E[o.a] || !E[o.b]) { todo.push(it); continue; } el = board.create("intersection", [E[o.a], E[o.b], 0], { ...pst, alwaysIntersect: isFoot(o) }); }
       if (el) el.on("drag", () => { dragging = true; });
     }
-    if (el) { E[o.n || o.id] = el; made.push(el); }
+    if (el) { E[o.n || o.id] = el; made.push(el); stall = 0; }
   }
   board.unsuspendUpdate(); setFixed(); draw(); save();
 }
@@ -142,6 +146,13 @@ function rightOf(sc, at) {
     const rs = at.filter(a => (a.l1 === L.id && a.l2 === L.of) || (a.l1 === L.of && a.l2 === L.id));
     rs.forEach(a => right.add(a.key));
     const byV = {}; rs.forEach(a => { (byV[a.v] = byV[a.v] || []).push(a); });
+    /* d'autres droites passent entre la perpendiculaire et sa droite (3 droites ou plus par le pied) : l'angle droit n'est pas un « petit » angle,
+       mais on le code quand même dans son coin, comme au collège */
+    const S1 = sc.lines.find(m => m.id === L.id), S2 = sc.lines.find(m => m.id === L.of);
+    if (S1 && S2) for (const v of S1.on) { if (byV[v] || !S2.on.includes(v)) continue; const V = sc.pts.find(q => q.n === v); if (!V) continue;
+      const R = rays(sc, V), r1 = R.filter(r => r.line === L.id), r2 = R.filter(r => r.line === L.of);
+      const pr = r1.flatMap(x => r2.map(y => ({ x, y, s: n360(y.d - x.d) }))).filter(o => Math.abs(o.s - 90) < 1).sort((a, b) => a.x.d - b.x.d)[0];
+      if (pr) byV[v] = [{ v, V: { x: V.x, y: V.y }, a: pr.x.d, span: pr.s, key: v + "|" + [pr.x.n, pr.y.n].sort().join("|") }]; }
     for (const v in byV) { const a = byV[v].sort((x, y) => x.a - y.a)[0], c = pol(pol(a.V, SQ / 2, a.a), SQ / 2, a.a + a.span); sqs.push({ a, box: { x: c.x, y: c.y, w: SQ + 4, h: SQ + 4 } }); }
   }
   return { right, sqs };
@@ -346,7 +357,9 @@ function pointAt(p) {
 }
 /* le point n est-il sur la droite lid ? */
 function onL(n, lid) { const L = F.L.find(l => l.id === lid), P = F.P.find(q => q.n === n); if (!L || !P) return false;
-  return L.p === n || L.q === n || (P.t === "o" && P.l === lid) || (P.t === "x" && (P.a === lid || P.b === lid)); }
+  if (L.p === n || L.q === n || L.via === n || (P.t === "o" && P.l === lid) || (P.t === "x" && (P.a === lid || P.b === lid))) return true;
+  /* et ce que l'écran sait (un point exactement sur le trait) */
+  const S = last.sc && last.sc.lines.find(m => m.id === lid); return !!(S && S.on.includes(n)); }
 /* tout ce qui bouge quand n bouge (les traits par lui, les points posés dessus, les croisements…) */
 function deps(n) {
   const s = new Set([n]); let more = true;
@@ -371,14 +384,17 @@ function thru(L) {
   /* 1. le point est libre (et ne dépend pas du trait) : on le pose sur le trait */
   if (C.t === "f" && !isPinned(c)) { const dc = deps(c); if (!dc.has(L.p) && !dc.has(L.q)) {
     const a = U(L.p), b = U(L.q), cc = U(c), vx = b.x - a.x, vy = b.y - a.y, k = ((cc.x - a.x) * vx + (cc.y - a.y) * vy) / (vx * vx + vy * vy);
-    Object.assign(C, { t: "o", l: L.id, x: +(a.x + k * vx).toFixed(3), y: +(a.y + k * vy).toFixed(3) }); return c; } }
-  /* 2. sinon un bout libre du trait tourne autour de l'autre bout pour passer par le point, et glisse ensuite sur cette droite */
+    Object.assign(C, { t: "o", l: L.id, x: +(a.x + k * vx).toFixed(3), y: +(a.y + k * vy).toFixed(3), was: "f" }); return c; } }
+  /* 2. le point est sur un autre trait : il devient le croisement des deux (il bouge de quelques pixels au plus) */
+  if (C.t === "o") { const dc = deps(c); if (!dc.has(L.p) && !dc.has(L.q)) { const m = C.l; delete C.l; delete C.x; delete C.y; Object.assign(C, { t: "x", a: m, b: L.id, was: "o" }); return c; } }
+  /* 3. sinon un bout libre du trait tourne autour de l'autre bout pour passer par le point, et glisse ensuite sur cette droite
+     (un bout déjà posé sur un trait va au croisement de ce trait et de la droite qui passe par le point) */
   for (const [e, o] of [[L.q, L.p], [L.p, L.q]]) {
-    const Pe = F.P.find(q => q.n === e); if (Pe.t !== "f" || isPinned(e)) continue;
+    const Pe = F.P.find(q => q.n === e); if ((Pe.t !== "f" && Pe.t !== "o") || isPinned(e)) continue;
     const de = deps(e); if (de.has(c) || de.has(o)) continue;
     const a = U(o), b = U(e), cc = U(c), r = Math.hypot(b.x - a.x, b.y - a.y), ux = cc.x - a.x, uy = cc.y - a.y, n = Math.hypot(ux, uy); if (n < 1e-9) continue;
     const sg = (b.x - a.x) * ux + (b.y - a.y) * uy < 0 ? -1 : 1;
-    Object.assign(Pe, { x: +(a.x + sg * r * ux / n).toFixed(3), y: +(a.y + sg * r * uy / n).toFixed(3) }); L.via = c; L.pin = e; return c;
+    if (Pe.t === "f") Object.assign(Pe, { x: +(a.x + sg * r * ux / n).toFixed(3), y: +(a.y + sg * r * uy / n).toFixed(3) }); L.via = c; L.pin = e; return c;
   }
   return "";
 }
@@ -395,7 +411,13 @@ function erase(what) {
   const gone = new Set([what]); let more = true;
   while (more) { more = false;
     for (const L of F.L) if (!gone.has(L.id) && (gone.has(L.p) || gone.has(L.q) || gone.has(L.of))) { gone.add(L.id); more = true; }
-    for (const P of F.P) if (!gone.has(P.n) && ((P.t === "o" && gone.has(P.l)) || (P.t === "x" && (gone.has(P.a) || gone.has(P.b))))) { gone.add(P.n); more = true; } }
+    for (const P of F.P) {
+      if (gone.has(P.n)) continue;
+      /* un point qui était là avant le trait (posé dessus parce que le trait passait par lui) reste, libre ; pareil pour un croisement créé ainsi */
+      if (P.was && okPt(E[P.n]) && ((P.t === "o" && gone.has(P.l)) || (P.t === "x" && (gone.has(P.a) || gone.has(P.b))))) { const e = E[P.n], o = P.t === "x" && (gone.has(P.a) ? P.b : P.a);
+        if (P.t === "x" && !gone.has(o)) Object.assign(P, { t: "o", l: o, x: +e.X().toFixed(3), y: +e.Y().toFixed(3) }); else Object.assign(P, { t: "f", x: +e.X().toFixed(3), y: +e.Y().toFixed(3) });
+        delete P.a; delete P.b; if (P.t === "f") delete P.l; delete P.was; continue; }
+      if ((P.t === "o" && gone.has(P.l)) || (P.t === "x" && (gone.has(P.a) || gone.has(P.b)))) { gone.add(P.n); more = true; } } }
   F.P = F.P.filter(p => !gone.has(p.n)); F.L = F.L.filter(L => !gone.has(L.id));
   /* le point par où passait un trait est effacé : le trait reste, son bout redevient libre */
   for (const L of F.L) if (gone.has(L.via)) { delete L.via; delete L.pin; }
@@ -453,7 +475,7 @@ function onTap(p) {
     const h = hitPoint(p);
     if (h) {
       focus = h === focus ? null : h; setFixed(); draw();
-      const fx = focus && (F.P.find(q => q.n === focus) || {}).t === "x";
+      const ft = (F.P.find(q => q.n === focus) || {}).t, fx = focus && (ft === "x" || (ft === "o" && isPinned(focus)));
       say(focus ? (fx ? `${focus} choisi : ses angles. C'est un croisement : il suit ses droites.` : `${focus} choisi : ses angles. Glisse-le pour le bouger.`) : HINT.move);
       /* ses angles ne tiennent pas à ce zoom : la feuille s'approche de lui (comme une loupe), ⌂ ramène toute la figure */
       if (focus && last.res.meas.some(q => q.a.v === focus && q.forced)) zoomOn(focus);
@@ -520,7 +542,7 @@ function onTap(p) {
       const [n1, v, n2] = g, r1 = rayAt(v, n1), r2 = rayAt(v, n2); sel = null;
       if (!r2) { sel = { ang: [n1, v] }; say(`${n2} n'est pas sur un trait qui passe par ${v}.\nTouche un point de l'autre côté.`); draw(); return; }
       const sp = n360(r2.d - r1.d), sp2 = Math.min(sp, 360 - sp);
-      if (sp2 < 0.5) { sel = { ang: [n1, v] }; say(`${n1} et ${n2} sont du même côté de ${v}.\nTouche un point de l'autre côté.`); draw(); return; }
+      if (sp2 < 0.5) { sel = { ang: [n1, v] }; say((n1 === n2 ? `${n1} est déjà touché.` : `${n1} et ${n2} sont du même côté de ${v}.`) + `\nTouche un point de l'autre côté.`); draw(); return; }
       if (sp2 > 179.5) { say(`${n1}, ${v} et ${n2} sont alignés : angle plat (180°).`); draw(); return; }
       return mark(v + "|" + [r1.n, r2.n].sort().join("|"), n1 + v + n2);
     }

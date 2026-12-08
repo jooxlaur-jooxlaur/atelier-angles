@@ -138,6 +138,47 @@ const ok = (c, m) => { R.push((c ? "OK   " : "ÉCHEC ") + m); if (!c) process.ex
     await p.waitForTimeout(300);
     const inc = await p.evaluate(() => { const P = __proto.last; return P.at.filter(a => a.v === "M").map(a => a.val).sort((a, b) => a - b); });
     ok(inc.length === 2 && inc[0] + inc[1] === 180, `${tag} px : M posé exactement sur [AB] (sans le dire) : ses 2 angles avec [MC] existent, total 180° (${inc.join(" + ")})`);
+    /* 7. vérification du 8 décembre (après E1) */
+    const st7 = await p.evaluate(() => { const P = []; for (let i = 0; i < 210; i++) P.push({ n: "P" + i, t: "f", x: i % 15, y: Math.floor(i / 15) }); __api.F = { P, L: [], mk: {}, all: true }; return Object.keys(__proto.E).length; });
+    ok(st7 === 210, `${tag} px : une grande figure (210 points) est construite en entier (${st7}) — avant : 200 au plus`);
+    const base = () => ({ P: [{ n: "A", t: "f", x: 0, y: 0 }, { n: "B", t: "f", x: 8, y: 0 }, { n: "C", t: "f", x: 0, y: 4 }, { n: "D", t: "f", x: 8, y: 4 }, { n: "J", t: "x", a: "l1", b: "l2" }, { n: "H", t: "f", x: 4, y: -3 }, { n: "G", t: "f", x: 4, y: 7 }],
+      L: [{ id: "l1", k: "line", p: "A", q: "D" }, { id: "l2", k: "line", p: "C", q: "B" }, { id: "l3", k: "seg", p: "H", q: "G", via: "J", pin: "G" }], mk: {}, all: true });
+    await p.evaluate(b => { __api.F = b; __api.fitAll(false); __api.setTool("perp"); }, base()); await p.waitForTimeout(200);
+    const L3s = await p.evaluate(() => __proto.last.sc.lines.find(l => l.id === "l3")), Jq = await S("J");
+    await p.evaluate(q => __api.onTap(q), { x: L3s.p.x + (L3s.q.x - L3s.p.x) * 0.2, y: L3s.p.y + (L3s.q.y - L3s.p.y) * 0.2 }); await p.evaluate(q => __api.onTap(q), Jq);
+    const pp = await p.evaluate(() => ({ P: __api.F.P.length, sq: document.querySelectorAll(".ov-arcs .sq").length }));
+    ok(pp.P === 7 && pp.sq === 1, `${tag} px : perpendiculaire à [HG] par J (J sur [HG] parce que [HG] passe par lui) : pas de 2e point sur J, le petit carré en J (${JSON.stringify(pp)})`);
+    /* un point posé sur une droite, tout près d'un nouveau segment : il devient le croisement des deux */
+    await p.evaluate(() => { __api.F = { P: [{ n: "A", t: "f", x: 0, y: 0 }, { n: "B", t: "f", x: 8, y: 0 }, { n: "K", t: "o", l: "l1", x: 4, y: 0 }, { n: "U", t: "o", l: "l1", x: 1, y: 0 }, { n: "V", t: "f", x: 7, y: 5 }], L: [{ id: "l1", k: "line", p: "A", q: "B" }], mk: {}, all: true }; __api.fitAll(false); __api.setTool("seg"); });
+    await p.waitForTimeout(200);
+    const V = await S("V"), Kq = await S("K"), far = { x: Kq.x + (Kq.x - V.x) * 0.6 + 4, y: Kq.y + (Kq.y - V.y) * 0.6 };
+    await p.evaluate(q => __api.onTap(q), V); await p.evaluate(q => __api.onTap(q), far);
+    const kk = await p.evaluate(() => { const K = __api.F.P.find(q => q.n === "K"), L = __api.F.L[__api.F.L.length - 1]; return { K, L }; });
+    ok(kk.K.t === "x" && [kk.K.a, kk.K.b].sort().join() === ["l1", kk.kk = kk.L.id].sort().join() && await off("K", kk.L.id) < 1e-6, `${tag} px : K (sur (AB)), un segment tracé tout près : K devient le croisement de (AB) et du segment (${JSON.stringify(kk.K)})`);
+    /* effacer ce segment : K reste, sur (AB) */
+    await p.evaluate(id => __api.erase(id), kk.L.id); await p.evaluate(() => __api.build());
+    const k2 = await p.evaluate(() => __api.F.P.find(q => q.n === "K"));
+    ok(k2 && k2.t === "o" && k2.l === "l1", `${tag} px : le segment effacé, K n'est pas effacé avec lui : il reste sur (AB) (${JSON.stringify(k2)})`);
+    /* le point seul du test 3 (posé sur un segment tracé ensuite) : le segment effacé, il reste, libre */
+    await p.evaluate(() => { __api.F = { P: [{ n: "A", t: "f", x: 0, y: 0 }, { n: "B", t: "f", x: 8, y: 2 }, { n: "K", t: "f", x: 4, y: 1.03 }], L: [], mk: {}, all: true }; __api.fitAll(false); __api.setTool("seg"); });
+    await p.waitForTimeout(200); await p.evaluate(async () => { const S = n => __proto.last.sc.pts.find(q => q.n === n); __api.onTap(S("A")); __api.onTap(S("B")); });
+    const k3 = await p.evaluate(() => __api.F.P.find(q => q.n === "K")); await p.evaluate(() => { __api.erase(__api.F.L[0].id); __api.build(); });
+    const k4 = await p.evaluate(() => __api.F.P.find(q => q.n === "K"));
+    ok(k3.t === "o" && k4 && k4.t === "f", `${tag} px : K libre, posé sur [AB] parce que [AB] passait par lui ; [AB] effacé : K reste, libre (${k3.t} → ${k4 && k4.t})`);
+    /* les 2 bouts du segment déjà posés sur des droites : il passe quand même exactement par le croisement J (un bout va au croisement de sa droite et de (HJ)) */
+    await p.evaluate(() => { __api.F = { P: [{ n: "A", t: "f", x: 0, y: 0 }, { n: "B", t: "f", x: 8, y: 0 }, { n: "C", t: "f", x: 0, y: 4 }, { n: "D", t: "f", x: 8, y: 4 }, { n: "J", t: "x", a: "l1", b: "l2" },
+      { n: "M", t: "f", x: 0, y: -2 }, { n: "N", t: "f", x: 8, y: -2 }, { n: "R", t: "f", x: 0, y: 6 }, { n: "T", t: "f", x: 8, y: 6 }, { n: "H", t: "o", l: "l3", x: 3.9, y: -2 }, { n: "G", t: "o", l: "l4", x: 4.15, y: 6 }],
+      L: [{ id: "l1", k: "line", p: "A", q: "D" }, { id: "l2", k: "line", p: "C", q: "B" }, { id: "l3", k: "line", p: "M", q: "N" }, { id: "l4", k: "line", p: "R", q: "T" }], mk: {}, all: true }; __api.fitAll(false); __api.setTool("seg"); });
+    await p.waitForTimeout(200); await p.evaluate(() => { const S = n => __proto.last.sc.pts.find(q => q.n === n); __api.onTap(S("H")); __api.onTap(S("G")); });
+    const L6 = await p.evaluate(() => __api.F.L[__api.F.L.length - 1]), o6 = await off("J", L6.id);
+    const on6 = await p.evaluate(id => { const L = __proto.last.sc.lines, a = L.find(l => l.id === id); return a.on.includes("J"); }, L6.id);
+    ok(L6.via === "J" && o6 < 1e-6 && on6, `${tag} px : segment entre 2 points déjà posés sur des droites, tracé près du croisement J : il passe exactement par J (${JSON.stringify(L6)}, écart ${o6.toExponential(1)})`);
+    const pinT = await p.evaluate(n => { const P = __api.F.P.find(q => q.n === n), L = __proto.last.sc.lines.find(l => l.id === P.l); return { t: P.t, on: L.on.includes(n) }; }, L6.pin);
+    ok(pinT.t === "o" && pinT.on, `${tag} px : son bout ${L6.pin} reste sur sa droite (au croisement de sa droite et de (${L6.pin === "H" ? "G" : "H"}J))`);
+    /* H, J, H : on dit que H est déjà touché */
+    await p.evaluate(b => { __api.F = b; __api.fitAll(false); __api.setTool("angle"); }, base()); await p.waitForTimeout(200);
+    for (const n of ["H", "J", "H"]) await p.evaluate(q => __api.onTap(q), await S(n));
+    const h7 = await hint(); ok(/H est déjà touché/.test(h7) && !/H et H/.test(h7), `${tag} px : H, J, puis H de nouveau : « ${h7.split("\n")[0]} »`);
     await ctx.close();
   }
   ok(!errs.length, "aucune erreur dans la page" + (errs.length ? " → " + errs.slice(0, 4).join(" ; ") : ""));

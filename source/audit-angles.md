@@ -365,6 +365,15 @@ Légende :
   - 🟠 Le test hors ligne passait même sans la correction (le cache normal du navigateur rouvrait la page) : adresse avec `?hors-ligne`, il attrape maintenant l'ancien service worker.
   - Bugs remis exprès : 9 sur 10 attrapés par `e1.js` ; le 10e (clic fantôme) par `proto.js` à 320 px.
   - Limite : le Tableau est vérifié dans Chrome (Android, PC). Safari (iPad) n'existe pas ici : le « test de 2 minutes » de l'utilisateur le vérifie.
+- **Vérification après E1** (8 décembre, « Vérifie si pas d'erreur… » ; test de 2 minutes réussi par l'utilisateur sur les 5 étapes).
+  - 🔴 Perpendiculaire par J à (HG), quand (HG) passe par J grâce à E1 : un 2e point était créé sur J (`onL` ne connaissait pas `via`). Corrigé.
+  - 🔴 Dans ce cas, pas de petit carré : d'autres droites passent entre la perpendiculaire et (HG), l'angle droit n'est pas un « petit » angle. Carré codé quand même dans son coin.
+  - 🔴 (ancien) Une figure de plus de 200 objets n'était construite qu'en partie (limite de la boucle de `build`). Corrigé.
+  - 🟠 Effacer un segment effaçait aussi un point qui existait avant lui (posé dessus parce que le segment passait par lui). Il reste maintenant (`was`).
+  - 🟠 Un point déjà sur un trait, tout près d'un nouveau segment : le segment ne passait pas par lui. Il devient le croisement des deux.
+  - 🟢 H, J, puis H de nouveau : « H et H sont du même côté » → « H est déjà touché ».
+  - 🔴 Un segment dont les 2 bouts sont déjà sur d'autres traits, tracé près d'un croisement, ne passait pas par lui (le bug ^HJE^ en plus rare). Maintenant un bout va au croisement de son trait et de la droite qui passe par le croisement.
+  - Reste : les 2 bouts du segment sont eux-mêmes des croisements (aucun ne peut bouger) : le segment ne passe pas par le 3e croisement. Très rare.
   - 🟢 Le test « un doigt qui glisse déplace la feuille » échouait 1 fois sur 3 environ (73, 46 au lieu de 80, 50 : toujours le 1er des 12 mouvements perdu au démarrage, selon la charge de la machine ; sur un téléphone, 7 px de retard, invisible). Le test demande maintenant que la feuille suive au moins 85 % du doigt, jamais plus.
   - 🟢 Pas encore de tutoriel pour les outils du proto (une phrase de consigne seulement) : la règle « chaque outil a son tutoriel » sera tenue au portage dans l'appli (`trTuto`).
   - Test `source/proto/tests/proto.js` : section 3 ter (pied au-delà de B, 2 pieds, toucher le pied, Renommer + ↶, « Plus » ouvert + toucher, aucun point à moins de 40 px des côtés) : 165 vérifications à 414, 320 et 896, 60 figures au hasard × 3 zooms. **11 bugs remis un par un, 11 attrapés** : pied invisible, pas de pointillés côté A, ancien calcul qui raccourcit le segment (attrapé seulement après l'ajout du cas « un pied dans le segment près de B » : le 1er test ne le voyait pas), toucher le pied = voix du carré, « glisse-le » pour un croisement, Renommer ouvert après ↶, point posé derrière « Plus », `aria-expanded` figé, consigne qui change de hauteur, 🔍 qui recule, marge de 28 px.
