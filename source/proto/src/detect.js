@@ -16,11 +16,11 @@ export function detectSegs(src) {
   /* 1. l'encre : plus sombre que la moyenne autour (carré de 31 px) de 40 au moins */
   const S = new Float64Array((w + 1) * (h + 1));
   for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += gr[y * w + x]; S[(y + 1) * (w + 1) + x + 1] = S[y * (w + 1) + x + 1] + row; } }
-  const R = 15, ink = new Uint8Array(N);
+  const R = 15, ink = new Uint8Array(N), dk = new Float32Array(N);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const x0 = Math.max(0, x - R), x1 = Math.min(w, x + R + 1), y0 = Math.max(0, y - R), y1 = Math.min(h, y + R + 1);
     const m = (S[y1 * (w + 1) + x1] - S[y0 * (w + 1) + x1] - S[y1 * (w + 1) + x0] + S[y0 * (w + 1) + x0]) / ((x1 - x0) * (y1 - y0));
-    if (m - gr[y * w + x] > 40) ink[y * w + x] = 1;
+    if (m - gr[y * w + x] > 40) { ink[y * w + x] = 1; dk[y * w + x] = Math.min(160, m - gr[y * w + x]) - 30; }
   }
   const isInk = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < w && y < h && ink[y * w + x] === 1; };
   /* une encre « près » de (x, y) : à 2 px au plus en travers (traits épais, petits défauts) */
@@ -35,7 +35,7 @@ export function detectSegs(src) {
   const alive = new Uint8Array(N); for (const i of pix) alive[i] = 1;
   /* 3. les traits, du mieux voté au moins bien voté */
   const M = Math.max(w, h), Lmin = Math.max(40, 0.07 * M), out = [];
-  for (let it = 0; it < 60; it++) {
+  for (let it = 0; it < 120; it++) {
     let best = -1, bv = 0; for (let j = 0; j < acc.length; j++) if (acc[j] > bv) { bv = acc[j]; best = j; }
     if (bv < Lmin * 0.6) break;
     const t = Math.floor(best / NR), r = (best % NR) - D, c = CS[t], s = SN[t];
@@ -64,12 +64,21 @@ export function detectSegs(src) {
       let sA = 0, sB = 0, nS = 0; const G = (x, y) => gr[Math.min(h - 1, Math.max(0, Math.round(y))) * w + Math.min(w - 1, Math.max(0, Math.round(x)))];
       for (let u = u0; u <= u1; u += 3) { const x = ox + u * dx, y = oy + u * dy; for (const o of [5, 8]) { sA += G(x + o * nx, y + o * ny); sB += G(x - o * nx, y - o * ny); nS++; } }
       if (Math.abs(sA - sB) / nS > 18) continue;
-      /* le trait au plus juste : droite des moindres carrés sur l'encre de la bande */
-      let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, cnt = 0;
-      for (let u = u0; u <= u1; u++) for (let o = -3; o <= 3; o++) { const x = Math.round(ox + u * dx + o * nx), y = Math.round(oy + u * dy + o * ny); if (x >= 0 && y >= 0 && x < w && y < h && ink[y * w + x]) { sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y; cnt++; } }
-      if (cnt < 4) continue;
-      const mx = sx / cnt, my = sy / cnt, a = sxx / cnt - mx * mx, b = sxy / cnt - mx * my, d2 = syy / cnt - my * my, th = 0.5 * Math.atan2(2 * b, a - d2), ex = Math.cos(th), ey = Math.sin(th);
-      const P = u => { const x = ox + u * dx, y = oy + u * dy, q = (x - mx) * ex + (y - my) * ey; return { x: mx + q * ex, y: my + q * ey }; };
+      /* le trait au plus juste : droite des moindres carrés sur l'encre de la bande, pondérée par la noirceur (un quadrillage gris tout près
+         ne tire pas le trait de travers), en 2 passes : la 2e sur une bande plus étroite autour de la 1re */
+      let fx = ox, fy = oy, ex = dx, ey = dy, fnx = nx, fny = ny, okFit = true;
+      for (const band of [3, 2]) {
+        let sw = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+        for (let u = u0; u <= u1; u++) for (let o = -band; o <= band; o++) {
+          const qx = ox + u * dx, qy = oy + u * dy, t0 = (qx - fx) * ex + (qy - fy) * ey, x = Math.round(fx + t0 * ex + o * fnx), y = Math.round(fy + t0 * ey + o * fny);
+          if (x >= 0 && y >= 0 && x < w && y < h && ink[y * w + x]) { const wt = dk[y * w + x]; sw += wt; sx += wt * x; sy += wt * y; sxx += wt * x * x; syy += wt * y * y; sxy += wt * x * y; } }
+        if (sw < 4) { okFit = false; break; }
+        const mx = sx / sw, my = sy / sw, va = sxx / sw - mx * mx, cb = sxy / sw - mx * my, vd = syy / sw - my * my, th = 0.5 * Math.atan2(2 * cb, va - vd);
+        let nex = Math.cos(th), ney = Math.sin(th); if (nex * dx + ney * dy < 0) { nex = -nex; ney = -ney; }
+        fx = mx; fy = my; ex = nex; ey = ney; fnx = -ey; fny = ex;
+      }
+      if (!okFit) continue;
+      const P = u => { const x = ox + u * dx, y = oy + u * dy, q = (x - fx) * ex + (y - fy) * ey; return { x: fx + q * ex, y: fy + q * ey }; };
       out.push({ a: P(u0), b: P(u1) }); took = true;
       /* ses votes s'en vont (l'encre de la bande ne vote plus) */
       for (let u = u0 - 2; u <= u1 + 2; u++) for (let o = -4; o <= 4; o++) { const x = Math.round(ox + u * dx + o * nx), y = Math.round(oy + u * dy + o * ny); if (x >= 0 && y >= 0 && x < w && y < h) { const i = y * w + x; if (alive[i]) { alive[i] = 0; vote(i, -1); } } }
@@ -89,7 +98,23 @@ export function detectSegs(src) {
     const lo = Math.min(0, tt(s.a), tt(s.b)), hi = Math.max(Lq, tt(s.a), tt(s.b)), A = { ...m.a };
     m.a = { x: A.x + lo * vx, y: A.y + lo * vy }; m.b = { x: A.x + hi * vx, y: A.y + hi * vy };
   }
-  return merged.map(s => ({ a: { x: s.a.x / k, y: s.a.y / k }, b: { x: s.b.x / k, y: s.b.y / k } }));
+  /* un quadrillage (cahier, carreaux, page photographiée sur un écran) : 2 familles de traits à peu près perpendiculaires,
+     chacune d'au moins 3 traits parallèles régulièrement espacés (une figure de 5e n'a jamais ça) */
+  const dirOf = q => { const L = Math.hypot(q.b.x - q.a.x, q.b.y - q.a.y); let a = Math.atan2(q.b.y - q.a.y, q.b.x - q.a.x); if (a < 0) a += Math.PI; if (a >= Math.PI) a -= Math.PI; return { a, ux: (q.b.x - q.a.x) / L, uy: (q.b.y - q.a.y) / L }; };
+  const fams = [];
+  for (const q of merged) { const d = dirOf(q), f = fams.find(f => { const da = Math.abs(f.a - d.a); return Math.min(da, Math.PI - da) < 2 * Math.PI / 180; }); if (f) f.m.push(q); else fams.push({ a: d.a, m: [q] }); }
+  /* le plus grand groupe de la famille à espacement régulier (un trait de la figure presque parallèle n'en fait pas partie) */
+  const regular = f => { if (f.m.length < 3) return null; const d = dirOf(f.m[0]), off = f.m.map(q => ({ q, o: (q.a.x - f.m[0].a.x) * -d.uy + (q.a.y - f.m[0].a.y) * d.ux }));
+    let best = null;
+    for (const A of off) for (const B of off) { const g = B.o - A.o; if (g <= 6) continue;
+      const set = off.filter(c => { const r = (c.o - A.o) / g; return Math.abs(r - Math.round(r)) < 0.12; }); if (set.length >= 3 && (!best || set.length > best.length)) best = set; }
+    return best && best.map(c => c.q); };
+  fams.forEach(f => { f.r = regular(f); });
+  const grid = new Set(), reg = fams.filter(f => f.r);
+  for (const f of reg) if (reg.some(o => { const da = Math.abs(o.a - f.a); return Math.abs(Math.min(da, Math.PI - da) - Math.PI / 2) < 10 * Math.PI / 180; })) f.r.forEach(q => grid.add(q));
+  const res = merged.filter(s => !grid.has(s)).map(s => ({ a: { x: s.a.x / k, y: s.a.y / k }, b: { x: s.b.x / k, y: s.b.y / k } }));
+  /* l'encre, pour chercher ensuite les petits carrés des angles droits (segsToFig) */
+  Object.defineProperty(res, "ink", { value: { isInk, k } }); return res;
 }
 
 /* des traits à la figure : les points où ils se rencontrent (croisements, coins), les bouts libres, et pour chaque trait
@@ -107,18 +132,37 @@ export function segsToFig(segs, size) {
     const t = ((b.a.x - a.a.x) * b.uy - (b.a.y - a.a.y) * b.ux) / den, X = { x: a.a.x + t * a.ux, y: a.a.y + t * a.uy }, u = tOf(b, X);
     if (t > -tol && t < a.L + tol && u > -tol && u < b.L + tol) add(X.x, X.y);
   }
-  const lines = [];
+  const lines = [], segOf = [];
   for (const s of S) {
     let on = pts.map((p, i) => ({ i, t: tOf(s, p), d: Math.abs((p.x - s.a.x) * s.uy - (p.y - s.a.y) * s.ux) })).filter(q => q.d < tol && q.t > -tol && q.t < s.L + tol);
-    /* un bout libre (loin de toute rencontre) : un point à lui (c'est souvent une lettre du livre : le bout d'une demi-droite) */
-    if (!on.some(q => q.t < ext)) on.push({ i: add(s.a.x, s.a.y), t: 0 });
-    if (!on.some(q => q.t > s.L - ext)) on.push({ i: add(s.b.x, s.b.y), t: s.L });
+    const trim = 0.06 * size, t0 = on.length ? Math.min(...on.map(q => q.t)) : 0, t1 = on.length ? Math.max(...on.map(q => q.t)) : 0;
+    /* un bout libre (loin de toute rencontre) : un point à lui (c'est souvent une lettre du livre) ; un bout qui dépasse à peine d'une rencontre
+       (il entre dans la lettre du sommet, ou le trait est mal coupé) s'arrête à la rencontre */
+    if (!on.length || (t0 > ext && t0 >= trim)) on.push({ i: add(s.a.x, s.a.y), t: 0 });
+    if (!on.length || on.length < 2 || (t1 < s.L - ext && s.L - t1 >= trim)) { if (!on.some(q => q.t > s.L - ext)) on.push({ i: add(s.b.x, s.b.y), t: s.L }); }
     on = on.sort((p, q) => p.t - q.t);
     if (on.length < 2) continue;
-    const lo = on[0].t > ext, hi = on[on.length - 1].t < s.L - ext;
-    let ids = on.map(q => q.i).filter((v, i, a) => a.indexOf(v) === i), k = "seg";
-    if (lo && hi) k = "line"; else if (lo) { k = "ray"; ids = ids.reverse(); } else if (hi) k = "ray";
-    if (ids.length >= 2) lines.push({ k, on: ids });
+    /* toujours un segment : il s'arrête où s'arrête l'encre (une droite du livre se prolonge à la main, outil Droite) */
+    const ids = on.map(q => q.i).filter((v, i, a) => a.indexOf(v) === i), k = "seg";
+    if (ids.length >= 2) { lines.push({ k, on: ids }); segOf.push(s); }
   }
-  return { pts: pts.map(p => ({ x: p.x, y: p.y })), lines };
+  /* les angles droits codés : un petit carré dans le coin de 2 traits presque perpendiculaires (comme au collège) */
+  const right = [], inkM = segs.ink;
+  if (inkM) { const { isInk, k } = inkM, M = size * k;
+    const near1 = (x, y) => isInk(x, y) || isInk(x + 1, y) || isInk(x - 1, y) || isInk(x, y + 1) || isInk(x, y - 1);
+    pts.forEach((p, pi) => {
+      const ls = lines.map((l, li) => ({ l, li, S: segOf[li] })).filter(o => o.l.on.includes(pi)); if (ls.length < 2) return;
+      const dirs = []; for (const o of ls) { const t = tOf(o.S, p); if (t > 0.04 * size) dirs.push({ x: -o.S.ux, y: -o.S.uy, li: o.li }); if (t < o.S.L - 0.04 * size) dirs.push({ x: o.S.ux, y: o.S.uy, li: o.li }); }
+      let best = null;
+      for (let i = 0; i < dirs.length; i++) for (let j = i + 1; j < dirs.length; j++) { const d1 = dirs[i], d2 = dirs[j]; if (d1.li === d2.li) continue;
+        if (Math.abs(d1.x * d2.x + d1.y * d2.y) > Math.sin(12 * Math.PI / 180)) continue;
+        const V = { x: p.x * k, y: p.y * k };
+        for (let sd = 6; sd <= 0.09 * M; sd += 1) { let c = 0, n = 0;
+          for (let u = 0.15; u <= 0.95; u += 0.05) { n += 2; if (near1(V.x + sd * d1.x + u * sd * d2.x, V.y + sd * d1.y + u * sd * d2.y)) c++; if (near1(V.x + sd * d2.x + u * sd * d1.x, V.y + sd * d2.y + u * sd * d1.y)) c++; }
+          /* le milieu du carré est vide (sinon c'est une tache, du texte) */
+          const mid = isInk(V.x + 0.5 * sd * (d1.x + d2.x), V.y + 0.5 * sd * (d1.y + d2.y));
+          if (c / n >= 0.85 && !mid && (!best || c / n > best.c)) best = { c: c / n, d1: { x: d1.x, y: d1.y }, d2: { x: d2.x, y: d2.y } }; } }
+      if (best) right.push({ p: pi, d1: best.d1, d2: best.d2 });
+    }); }
+  return { pts: pts.map(p => ({ x: p.x, y: p.y })), lines, right };
 }
