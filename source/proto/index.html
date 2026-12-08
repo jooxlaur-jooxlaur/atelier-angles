@@ -28,6 +28,8 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
 .k-b.meas{fill:var(--kbt)}.k-b.arc{stroke:var(--kb)}.k-b.wedge{fill:var(--kb)}
 .k-c.meas{fill:var(--kct)}.k-c.arc{stroke:var(--kc)}.k-c.wedge{fill:var(--kc)}
 .focus{fill:var(--accent);opacity:.16}
+.sq,.chev{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.selL{stroke:var(--accent);stroke-width:8;opacity:.3;stroke-linecap:round}
 .badge rect{fill:#fff;stroke:var(--accent);stroke-width:1.6}
 .ov-labs .badge text{font-size:15px;fill:var(--accent);stroke:none}
 /* boutons ronds du haut */
@@ -35,6 +37,8 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
 .top.l{left:calc(env(safe-area-inset-left,0px) + 8px)}.top.r{right:calc(env(safe-area-inset-right,0px) + 8px)}
 .rb{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:22px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(31,42,68,.12);cursor:pointer;padding:0}
 .rb:disabled{opacity:.35}
+#all{font-size:15px;font-weight:700;color:var(--ink2)}
+#all[aria-pressed=true]{background:#e6ecfb;color:var(--accent);border-color:#c4d0f3}
 .rb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #menu-list{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:8px;z-index:6;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(31,42,68,.18);padding:6px;display:flex;flex-direction:column;min-width:210px}
 #menu-list[hidden]{display:none}
@@ -49,7 +53,19 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
 #bar button{font:inherit;flex:1 1 0;min-width:0;width:62px;height:58px;border:0;background:none;border-radius:13px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:0 2px;cursor:pointer}
 #bar button svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #bar button[aria-pressed=true]{background:#e6ecfb;color:var(--accent);font-weight:700}
-#bar .ico-t{font-size:17px;font-weight:700;line-height:26px;height:26px}
+#more-list{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px rgba(31,42,68,.14);padding:6px;max-width:100%}
+#more-list[hidden]{display:none}
+#more-list button{font:inherit;font-size:15px;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+#more-list button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#more-list button[aria-pressed=true]{background:#e6ecfb;color:var(--accent);font-weight:700;border-color:#c4d0f3}
+#ren{position:fixed;z-index:7;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(31,42,68,.18);padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:min(340px,calc(100vw - 16px))}
+#ren[hidden]{display:none}
+#ren label{font-size:16px;flex:1 1 100%}
+#ren input{-webkit-user-select:text;user-select:text;font:inherit;font-size:22px;font-weight:700;width:80px;text-align:center;padding:6px;border:2px solid var(--accent);border-radius:10px}
+#ren button{font:inherit;font-size:16px;min-height:44px;min-width:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff}
+#ren button[type=submit]{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+#ren p{margin:0;flex:1 1 100%;font-size:14px;color:var(--kct)}
+#ren p:empty{display:none}
 #bar .sep{width:1px;background:var(--line);margin:8px 2px}
 @media (max-width:360px){#bar button{width:50px;height:52px;font-size:11px}#hint{font-size:14px;padding:4px 10px}}
 /* téléphone couché : la phrase monte entre les boutons du haut (la figure garde la hauteur, qui manque) */
@@ -64,6 +80,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
   <button class="rb" id="redo" aria-label="Rétablir" title="Rétablir"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
 </div>
 <div class="top r" data-avoid>
+  <button class="rb" id="all" aria-label="Toutes les mesures" title="Toutes les mesures">45°</button>
   <button class="rb" id="home" aria-label="Voir toute la figure" title="Voir toute la figure"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></button>
   <button class="rb" id="menu" aria-label="Autres figures" title="Autres figures"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
 </div>
@@ -74,16 +91,28 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
   <small>Prototype · moteur de géométrie : JSXGraph (licence MIT)</small>
 </div>
 
+<form id="ren" hidden data-avoid autocomplete="off">
+  <label for="ren-in">Nouvelle lettre pour <b id="ren-o"></b> :</label>
+  <input id="ren-in" maxlength="3" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done">
+  <button type="submit">OK</button><button type="button" id="ren-x" aria-label="Fermer">✕</button>
+  <p id="ren-msg" aria-live="polite"></p>
+</form>
+
 <div class="bottom">
   <p id="hint" data-avoid aria-live="polite"></p>
+  <div id="more-list" hidden data-avoid>
+    <button data-tool="perp"><svg viewBox="0 0 24 24"><path d="M3 20h18M12 20V3"/><path d="M12 15h5v5"/></svg>Perpendiculaire</button>
+    <button data-tool="par"><svg viewBox="0 0 24 24"><path d="M3 17 17 3M7 21 21 7"/></svg>Parallèle</button>
+    <button data-tool="name"><svg viewBox="0 0 24 24"><path d="M4 20 9 5l5 15M6 15h6"/><path d="m15 19 5-5-2-2-5 5v2z"/></svg>Renommer</button>
+    <button data-tool="del"><svg viewBox="0 0 24 24"><path d="m4 15 9-9 7 7-7 7H8z"/><path d="M9 11l6 6M8 20h12"/></svg>Effacer</button>
+  </div>
   <nav id="bar" data-avoid aria-label="Outils">
     <button data-tool="move"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Bouger</button>
     <button data-tool="point"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg>Point</button>
     <button data-tool="seg"><svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><path d="m3 17 4 4M7 17l-4 4M17 3l4 4M21 3l-4 4"/></svg>Segment</button>
     <button data-tool="line"><svg viewBox="0 0 24 24"><path d="M2 22 22 2"/><path d="m6 14 4 4M10 14l-4 4M14 6l4 4M18 6l-4 4"/></svg>Droite</button>
     <button data-tool="angle"><svg viewBox="0 0 24 24"><path d="M20 19H4L15 5"/><path d="M11 19a7 7 0 0 0-2.3-5.2"/></svg>Angle</button>
-    <span class="sep"></span>
-    <button id="all"><span class="ico-t" aria-hidden="true">45°</span>Mesures</button>
+    <button id="more" aria-label="Plus d'outils"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Plus</button>
   </nav>
 </div>
 <script>/*APP*/</script>

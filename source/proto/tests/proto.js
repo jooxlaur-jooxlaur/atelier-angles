@@ -177,6 +177,58 @@ const CHECK = () => {
     c = await chk("triangle colorié");
     await p.screenshot({ path: path.join(__dirname, `proto-tri-${tag}.png`) });
 
+    /* 3 bis. outils du collège (sous « Plus ») : perpendiculaire (petit carré), parallèle (flèches), renommer, effacer */
+    await p.locator("#menu").tap(); await p.locator('[data-fig="vide"]').tap(); await p.waitForTimeout(200);
+    const W = await p.evaluate(() => innerWidth), yb = tag === "896" ? 300 : 330;
+    await p.locator('[data-tool="line"]').tap(); await tap({ x: 40, y: yb - 40 }); await tap({ x: W - 40, y: yb - 20 });
+    await p.locator('[data-tool="point"]').tap(); await tap({ x: W * 0.55, y: tag === "896" ? 120 : 150 });
+    const more = async t => { await p.locator("#more").tap(); await p.waitForTimeout(80); await p.locator(`#more-list [data-tool="${t}"]`).tap(); await p.waitForTimeout(80); };
+    const onAB = async t => { const a = await S("A"), b = await S("B"); return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; };
+    await more("perp"); await tap(await onAB(0.2)); await tap(await S("C"));
+    const perp = () => p.evaluate(() => { const P = __proto.last, L = P.sc.lines.find(l => __api.F.L.find(m => m.id === l.id).k === "perp"), M = P.sc.lines.find(l => l.id === "l1"); if (!L || !M) return null;
+      const u = { x: L.q.x - L.p.x, y: L.q.y - L.p.y }, v = { x: M.q.x - M.p.x, y: M.q.y - M.p.y }; return (u.x * v.x + u.y * v.y) / Math.hypot(u.x, u.y) / Math.hypot(v.x, v.y); });
+    let st = await p.evaluate(() => { const F = __api.F, foot = F.P.find(q => q.t === "x"), P = __proto.last, right = P.at.filter(a => a.v === (foot && foot.n));
+      return { foot: foot && foot.n, n90: right.filter(a => a.val === 90).length, sq: document.querySelectorAll(".ov-arcs .sq").length, t90: [...document.querySelectorAll(".ov-labs .meas")].filter(t => right.some(a => a.key === t.dataset.key)).length, hid: P.res.hidden.filter(a => a.v === (foot && foot.n)).length }; });
+    ok(st.foot === "D" && st.n90 === 4 && st.sq === 1 && st.t90 === 0 && st.hid === 0 && Math.abs(await perp()) < 1e-9, `${tag} px : Perpendiculaire à (AB) par C : elle coupe (AB) en D, 4 angles de 90°, un seul petit carré, pas de « 90° » écrit en plus (${JSON.stringify(st)})`);
+    await p.locator('[data-tool="move"]').tap(); await tap(await S("C")); const c0 = await S("C"); await drag(c0, { x: c0.x + 50, y: c0.y + 15 });
+    ok(Math.abs(await perp()) < 1e-9 && await p.evaluate(() => __api.F.P.find(q => q.n === "C").x) !== null, `${tag} px : C glissé : la perpendiculaire suit, toujours à 90°`);
+    await more("par"); await tap(await onAB(0.9)); await tap({ x: W * 0.25, y: tag === "896" ? 110 : 140 });
+    st = await p.evaluate(() => { const F = __api.F, L = F.L.find(l => l.k === "par"), P = __proto.last, a = P.sc.lines.find(l => l.id === L.id), b = P.sc.lines.find(l => l.id === "l1");
+      const cr = (a.q.x - a.p.x) * (b.q.y - b.p.y) - (a.q.y - a.p.y) * (b.q.x - b.p.x); return { p: L.p, cr: cr / Math.hypot(a.q.x - a.p.x, a.q.y - a.p.y) / Math.hypot(b.q.x - b.p.x, b.q.y - b.p.y), chev: [...document.querySelectorAll(".ov-arcs .chev")].map(c => c.dataset.line).sort().join(",") }; });
+    ok(st.p === "E" && Math.abs(st.cr) < 1e-9 && st.chev === ["l1", "l3"].sort().join(","), `${tag} px : Parallèle à (AB) par un nouveau point E : même direction, une flèche sur chacune (${JSON.stringify(st)})`);
+    const nL = await p.evaluate(() => __api.F.L.length); await more("par"); await tap(await onAB(0.9)); await tap(await S("A"));
+    const hp = await p.locator("#hint").textContent();
+    ok(await p.evaluate(() => __api.F.L.length) === nL && /sur la droite/.test(hp), `${tag} px : une parallèle par un point de la droite elle-même est refusée, avec la raison (« ${hp} »)`);
+    await p.locator('[data-tool="move"]').tap();
+    await chk("perpendiculaire et parallèle");
+    await p.screenshot({ path: path.join(__dirname, `proto-perp-${tag}.png`) });
+    /* colorier un angle en D, puis renommer D : l'angle colorié suit */
+    await p.locator('[data-tool="angle"]').tap(); const d0 = await S("D"), cC = await S("C"), bB = await S("B");
+    const ang = (u, v) => Math.atan2(v.y - u.y, v.x - u.x); const md = (ang(d0, cC) + ang(d0, bB)) / 2; await tap({ x: d0.x + 40 * Math.cos(md), y: d0.y + 40 * Math.sin(md) });
+    const mk0 = await p.evaluate(() => Object.keys(__api.F.mk));
+    await more("name"); await tap(await S("D")); await p.waitForTimeout(150);
+    ok(await p.locator("#ren").isVisible(), `${tag} px : Renommer, toucher D : la petite fenêtre « Nouvelle lettre pour D » s'ouvre`);
+    await p.locator("#ren-in").fill("A"); await p.locator('#ren button[type="submit"]').tap(); await p.waitForTimeout(100);
+    const msg = await p.locator("#ren-msg").textContent();
+    ok(/déjà un point A/.test(msg) && await p.locator("#ren").isVisible(), `${tag} px : une lettre déjà prise est refusée avec la raison (« ${msg} »)`);
+    await p.locator("#ren-in").fill("h"); await p.locator('#ren button[type="submit"]').tap(); await p.waitForTimeout(150);
+    st = await p.evaluate(() => ({ n: __api.F.P.map(q => q.n).join(""), mk: Object.keys(__api.F.mk), open: !document.querySelector("#ren").hidden }));
+    ok(mk0.length === 1 && mk0[0].startsWith("D|") && st.n.includes("H") && !st.n.includes("D") && st.mk.length === 1 && st.mk[0].startsWith("H|") && !st.open, `${tag} px : D devient H (minuscule acceptée), l'angle colorié suit (${mk0[0]} → ${st.mk[0]})`);
+    /* effacer la perpendiculaire : son pied H et l'angle colorié partent avec ; ↶ remet tout */
+    await more("del"); const pl = await p.evaluate(() => { const P = __proto.last, L = P.sc.lines.find(l => __api.F.L.find(m => m.id === l.id).k === "perp"), c = P.sc.pts.find(q => q.n === "C"), u = { x: L.q.x - L.p.x, y: L.q.y - L.p.y }, n = Math.hypot(u.x, u.y); return { x: c.x - u.x / n * 60, y: c.y - u.y / n * 60, x2: c.x + u.x / n * 60, y2: c.y + u.y / n * 60 }; });
+    const ty = pl.y > 80 && pl.y < 400 ? { x: pl.x, y: pl.y } : { x: pl.x2, y: pl.y2 };
+    await tap(ty);
+    st = await p.evaluate(() => ({ L: __api.F.L.map(l => l.k).join(","), P: __api.F.P.map(q => q.n).join(""), mk: Object.keys(__api.F.mk).length }));
+    ok(st.L === "line,par" && !st.P.includes("H") && st.mk === 0, `${tag} px : Effacer la perpendiculaire : son pied H et l'angle colorié partent avec (${JSON.stringify(st)})`);
+    await p.locator("#undo").tap(); await p.waitForTimeout(150);
+    st = await p.evaluate(() => ({ L: __api.F.L.map(l => l.k).join(","), P: __api.F.P.map(q => q.n).join(""), mk: Object.keys(__api.F.mk).length }));
+    ok(st.L === "line,perp,par" && st.P.includes("H") && st.mk === 1, `${tag} px : ↶ remet la perpendiculaire, H et l'angle colorié`);
+    await tap(await S("A"));
+    st = await p.evaluate(() => ({ L: __api.F.L.length, P: __api.F.P.map(q => q.n).join("") }));
+    ok(st.L === 0 && st.P === "BCE", `${tag} px : Effacer A efface (AB) et tout ce qui était construit dessus (perpendiculaire, H, parallèle), garde B, C et E (${JSON.stringify(st)})`);
+    await p.locator("#undo").tap(); await p.waitForTimeout(150);
+    await p.locator('[data-tool="move"]').tap();
+
     /* 4. au hasard : figures, zooms et vues */
     let worst = [];
     for (let i = 0; i < NR; i++) {

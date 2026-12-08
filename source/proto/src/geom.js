@@ -40,6 +40,16 @@ export function drawnSeg(L) {
   return { a: L.p, b: L.q, id: L.id };
 }
 
+/* le morceau d'un trait qu'on voit dans le rectangle (x0,y0)-(x1,y1) ; null s'il n'y passe pas */
+export function clipSeg(s, x0, y0, x1, y1) {
+  const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y; let t0 = 0, t1 = 1;
+  for (const [p, q] of [[-dx, s.a.x - x0], [dx, x1 - s.a.x], [-dy, s.a.y - y0], [dy, y1 - s.a.y]]) {
+    if (p === 0) { if (q < 0) return null; }
+    else { const r = q / p; if (p < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; } }
+  }
+  return { a: { x: s.a.x + t0 * dx, y: s.a.y + t0 * dy }, b: { x: s.a.x + t1 * dx, y: s.a.y + t1 * dy } };
+}
+
 /* les demi-droites qui partent d'un point (une par côté de chaque trait qui passe par lui) */
 export function rays(scene, V) {
   const out = [], P = Object.fromEntries(scene.pts.map(p => [p.n, p]));
@@ -74,14 +84,15 @@ export function atoms(scene) {
       const key = V.n + "|" + [r.n, nx.n].sort().join("|");
       /* couleur : 3 couleurs qui alternent autour du point, jamais 2 angles voisins de la même couleur */
       const col = i === R.length - 1 && R.length % 3 === 1 ? 1 : i % 3;
-      out.push({ v: V.n, V: { x: V.x, y: V.y }, a: r.d, span, val, n1: r.n, n2: nx.n, key, col });
+      out.push({ v: V.n, V: { x: V.x, y: V.y }, a: r.d, span, val, n1: r.n, n2: nx.n, key, col, l1: r.line, l2: nx.line });
     });
   }
   return out;
 }
 
 /* Placer les noms des points et les mesures.
-   o = { W, H, avoid:[boîtes de l'interface], marks:{clé:"a"|"b"|"c"}, focus:nom|null, all:bool }
+   o = { W, H, avoid:[boîtes de l'interface], obst:[autres boîtes à éviter : petits carrés], right:Set(clés des angles droits codés),
+         marks:{clé:"a"|"b"|"c"}, focus:nom|null, all:bool }
    Retour : { names:[{n,x,y,w,h}], meas:[{key,x,y,w,h,t,c,forced,r}], hidden:[atomes cachés] }.
    r = rayon de l'arc : il va jusqu'à sa mesure (on voit à quel angle est le nombre). */
 export const NAME_FS = 17, MEAS_FS = 16, R_ARC = 18;
@@ -99,7 +110,7 @@ export function arcHitsBox(V, r, a, span, b, m = 1) {
 /* le rayon de l'arc d'une mesure posée en b : jusqu'à 4 px du bord de son nombre */
 export function arcR(V, b, rA) { const d = dirOf(V, b), ext = Math.abs(Math.cos(d * RAD)) * b.w / 2 + Math.abs(Math.sin(d * RAD)) * b.h / 2; return Math.max(rA, Math.min(dist(V, b) - ext - 4, 260)); }
 export function place(scene, ats, o) {
-  const segs = scene.lines.map(drawnSeg), placed = [...(o.avoid || [])], names = [], meas = [], hidden = [], arcs = [];
+  const segs = scene.lines.map(drawnSeg), placed = [...(o.avoid || []), ...(o.obst || [])], names = [], meas = [], hidden = [], arcs = [];
   const inView = b => b.x - b.w / 2 >= 4 && b.x + b.w / 2 <= o.W - 4 && b.y - b.h / 2 >= 4 && b.y + b.h / 2 <= o.H - 4;
   const onPt = (b, m = 6) => scene.pts.some(p => boxPtDist(b, p) < m);
   /* un point hors de l'écran ou sous un bouton : ni nom ni mesure (ce n'est pas « caché », on ne le voit pas) */
@@ -124,7 +135,7 @@ export function place(scene, ats, o) {
     placed.push(got); names.push({ n: V.n, ...got });
   }
   /* 2. les mesures : la place à toi d'abord (focus), puis les angles coloriés, puis les autres (les plus serrés d'abord) */
-  const mk = o.marks || {}, foc = o.focus, order = ats.filter(a => vis(a.V)).map(a => ({ a, pr: a.v === foc ? 0 : mk[a.key] ? 1 : 2 })).filter(x => x.pr < 2 || o.all)
+  const mk = o.marks || {}, foc = o.focus, order = ats.filter(a => vis(a.V) && !(o.right && o.right.has(a.key) && !mk[a.key])).map(a => ({ a, pr: a.v === foc ? 0 : mk[a.key] ? 1 : 2 })).filter(x => x.pr < 2 || o.all)
     .sort((x, y) => x.pr - y.pr || x.a.span - y.a.span);
   /* vue depuis le sommet : aucun trait entre les deux (sauf les traits qui passent par le sommet : le calcul les croirait coupés, à un arrondi près) */
   const through = Object.fromEntries(scene.lines.map(L => [L.id, L.on]));

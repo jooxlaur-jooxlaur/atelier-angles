@@ -2,7 +2,7 @@
    Ce que JSXGraph fait pour nous : points, traits, croisements, glisser au doigt, zoom 2 doigts, déplacer la feuille.
    Ce que nous faisons : les outils (barre du bas), les noms et les mesures (calque à nous, en pixels de l'écran). */
 import JXG from "jsxgraph";
-import { atoms, place, dist, pol, dirOf, inArc, drawnSeg, boxOver, boxHitsSeg, arcHitsBox, R_ARC, RAD } from "./geom.js";
+import { atoms, place, dist, pol, dirOf, inArc, drawnSeg, boxOver, boxHitsSeg, arcHitsBox, clipSeg, R_ARC, RAD } from "./geom.js";
 import { FIGS } from "./figures.js";
 
 const $ = s => document.querySelector(s);
@@ -20,7 +20,9 @@ const board = JXG.JSXGraph.initBoard("board", {
 board.create("grid", [], { majorStep: 1, minorElements: 0, strokeColor: "#c9d8ef", strokeOpacity: 1, strokeWidth: 1, highlight: false });
 
 /* ---------- le modèle (ce qu'on enregistre, ce qu'on annule) ---------- */
-/* P : {n, t:"f", x, y} libre · {n, t:"o", l, x, y} sur un trait · {n, t:"x", a, b} au croisement ; L : {id, k:"seg"|"line"|"ray", p, q} */
+/* P : {n, t:"f", x, y} libre · {n, t:"o", l, x, y} sur un trait · {n, t:"x", a, b} au croisement ;
+   L : {id, k:"seg"|"line"|"ray", p, q} · {id, k:"perp"|"par", of (la droite de départ), p (le point par où elle passe)} :
+   la perpendiculaire et la parallèle restent vraies quand on bouge la figure (c'est le moteur qui les tient). */
 let F = { P: [], L: [], mk: {}, all: true };
 const H = [], RE = [];
 const snap = () => JSON.stringify(F);
@@ -40,9 +42,14 @@ function build() {
   while (todo.length && guard++ < 200) {
     const it = todo.shift(), o = it.o; let el = null;
     if (it.t === "l") {
-      if (!E[o.p] || !E[o.q]) { todo.push(it); continue; }
       const st = { strokeColor: INK, strokeWidth: 2.4, highlight: false, fixed: true, straightFirst: o.k === "line", straightLast: o.k !== "seg" };
-      el = board.create(o.k === "seg" ? "segment" : "line", [E[o.p], E[o.q]], st);
+      if (o.k === "perp" || o.k === "par") {
+        if (!E[o.of] || !E[o.p]) { todo.push(it); continue; }
+        el = board.create(o.k === "perp" ? "perpendicular" : "parallel", [E[o.of], E[o.p]], { ...st, straightFirst: true, straightLast: true });
+      } else {
+        if (!E[o.p] || !E[o.q]) { todo.push(it); continue; }
+        el = board.create(o.k === "seg" ? "segment" : "line", [E[o.p], E[o.q]], st);
+      }
     } else {
       const pst = { name: "", withLabel: false, face: "x", size: 5, strokeColor: INK, fillColor: INK, strokeWidth: 2.6, highlight: false, showInfobox: false };
       if (o.t === "f") el = board.create("point", [o.x, o.y], pst);
@@ -63,8 +70,11 @@ const scr = (x, y) => ({ x: board.origin.scrCoords[1] + x * board.unitX, y: boar
 const usr = (sx, sy) => ({ x: (sx - board.origin.scrCoords[1]) / board.unitX, y: (board.origin.scrCoords[2] - sy) / board.unitY });
 function scene() {
   const pts = F.P.filter(p => okPt(E[p.n])).map(p => ({ n: p.n, ...scr(E[p.n].X(), E[p.n].Y()) }));
-  const lines = F.L.filter(L => okPt(E[L.p]) && okPt(E[L.q])).map(L => ({
-    id: L.id, k: L.k, p: scr(E[L.p].X(), E[L.p].Y()), q: scr(E[L.q].X(), E[L.q].Y()),
+  /* perpendiculaire, parallèle : un 2e point sur la droite, pris dans sa direction (stdform = [c, a, b] : c + a x + b y = 0) */
+  const q2 = L => { if (L.q) return okPt(E[L.q]) ? scr(E[L.q].X(), E[L.q].Y()) : null; const el = E[L.id]; if (!el || !el.stdform) return null;
+    const a = el.stdform[1], b = el.stdform[2], n = Math.hypot(a, b); if (!(n > 1e-12)) return null; return scr(E[L.p].X() - b / n, E[L.p].Y() + a / n); };
+  const lines = F.L.filter(L => okPt(E[L.p]) && q2(L)).map(L => ({
+    id: L.id, k: L.k === "perp" || L.k === "par" ? "line" : L.k, of: L.of, p: scr(E[L.p].X(), E[L.p].Y()), q: q2(L),
     on: F.P.filter(p => p.n === L.p || p.n === L.q || (p.t === "o" && p.l === L.id) || (p.t === "x" && (p.a === L.id || p.b === L.id))).map(p => p.n).filter(n => okPt(E[n])),
   }));
   return { pts, lines };
@@ -75,6 +85,8 @@ function figures(sc) {
   const up = {}, find = n => (up[n] === undefined || up[n] === n ? (up[n] = n) : (up[n] = find(up[n])));
   sc.pts.forEach(p => find(p.n));
   sc.lines.forEach(L => L.on.forEach(n => { up[find(n)] = find(L.on[0]); }));
+  /* une perpendiculaire ou une parallèle fait partie de la figure de sa droite de départ, même sans croisement */
+  sc.lines.forEach(L => { const M = L.of && sc.lines.find(m => m.id === L.of); if (M && M.on.length && L.on.length) up[find(L.on[0])] = find(M.on[0]); });
   const g = {}; sc.pts.forEach(p => { const r = find(p.n); (g[r] = g[r] || []).push(p); });
   return Object.values(g).map(ps => ({ pts: ps.map(p => p.n), x1: Math.min(...ps.map(p => p.x)), x2: Math.max(...ps.map(p => p.x)), y1: Math.min(...ps.map(p => p.y)), y2: Math.max(...ps.map(p => p.y)) }));
 }
@@ -94,8 +106,31 @@ function avoid() {
   document.querySelectorAll("[data-avoid]").forEach(e => { if (e.hidden || !e.getClientRects().length) return; const b = e.getBoundingClientRect(); o.push({ x: b.left - r.left + b.width / 2, y: b.top - r.top + b.height / 2, w: b.width + 6, h: b.height + 6 }); });
   return { W, H, o };
 }
+/* les angles droits codés : au pied de chaque perpendiculaire, les 4 angles sont droits ; un seul petit carré les dit (comme au collège),
+   et pas de « 90° » en plus (le carré, c'est 90°) */
+const SQ = 13;
+function rightOf(sc, at) {
+  const right = new Set(), sqs = [];
+  for (const L of F.L) {
+    if (L.k !== "perp") continue;
+    const rs = at.filter(a => (a.l1 === L.id && a.l2 === L.of) || (a.l1 === L.of && a.l2 === L.id));
+    rs.forEach(a => right.add(a.key));
+    const byV = {}; rs.forEach(a => { (byV[a.v] = byV[a.v] || []).push(a); });
+    for (const v in byV) { const a = byV[v].sort((x, y) => x.a - y.a)[0], c = pol(pol(a.V, SQ / 2, a.a), SQ / 2, a.a + a.span); sqs.push({ a, box: { x: c.x, y: c.y, w: SQ + 4, h: SQ + 4 } }); }
+  }
+  return { right, sqs };
+}
+/* les familles de parallèles (une droite et ses parallèles) : 1 flèche sur chaque droite de la 1re famille, 2 sur la 2e… */
+function parFams() {
+  const up = {}, find = x => (up[x] === undefined || up[x] === x ? (up[x] = x) : (up[x] = find(up[x])));
+  F.L.filter(L => L.k === "par").forEach(L => { up[find(L.id)] = find(L.of); });
+  const g = {}; F.L.forEach(L => { if (up[L.id] !== undefined) { const r = find(L.id); (g[r] = g[r] || []).push(L.id); } });
+  return Object.values(g).filter(f => f.length > 1);
+}
+let again = false;
 function draw() {
-  const sc = scene(), at = atoms(sc), av = avoid(), res = place(sc, at, { W: av.W, H: av.H, avoid: av.o, marks: F.mk, focus, all: F.all });
+  const sc = scene(), at = atoms(sc), av = avoid(), rt = rightOf(sc, at);
+  const res = place(sc, at, { W: av.W, H: av.H, avoid: av.o, obst: rt.sqs.map(q => q.box), right: rt.right, marks: F.mk, focus, all: F.all });
   /* 🔍 N : à côté de chaque figure où des mesures ne tiennent pas (pas en bas de l'écran : on sait de quelle figure on parle) */
   const figs = figures(sc), taken = [...av.o, ...res.names, ...res.meas], badges = [], segs = sc.lines.map(drawnSeg);
   for (const f of figs) {
@@ -112,18 +147,39 @@ function draw() {
     const c = cand.map(([x, y]) => ({ x, y, w, h })).find(okB);
     if (c) { taken.push(c); badges.push({ ...c, t, f, n }); }
   }
-  last = { sc, at, res, figs, badges };
+  /* flèches des parallèles : sur la partie visible de chaque droite, loin des points et des textes */
+  const chev = [];
+  parFams().forEach((fam, k) => fam.forEach(id => {
+    const L = sc.lines.find(m => m.id === id); if (!L) return;
+    const c0 = clipSeg(drawnSeg(L), 10, 10, av.W - 10, av.H - 10); if (!c0) return;
+    let u = { x: c0.b.x - c0.a.x, y: c0.b.y - c0.a.y }; const len = Math.hypot(u.x, u.y); if (len < 40) return; u = { x: u.x / len, y: u.y / len };
+    if (u.x < -1e-9 || (Math.abs(u.x) < 1e-9 && u.y < 0)) u = { x: -u.x, y: -u.y };
+    for (const t of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82]) {
+      const c = { x: c0.a.x + t * (c0.b.x - c0.a.x), y: c0.a.y + t * (c0.b.y - c0.a.y) }, b = { x: c.x, y: c.y, w: 12 + k * 7, h: 12 + k * 7 };
+      if (sc.pts.some(q => dist(q, c) < 26) || taken.some(q => boxOver(b, q, 4)) || rt.sqs.some(q => boxOver(b, q.box, 4))) continue;
+      chev.push({ c, u, k: k + 1, id }); taken.push(b); break;
+    }
+  }));
+  last = { sc, at, res, figs, badges, sqs: rt.sqs, chev };
   let arcs = "", labs = "";
   /* angles coloriés : secteur plein ; mesure montrée : son arc va jusqu'à son nombre, de la même couleur (on voit à quel angle il est) */
   for (const a of at) { const m = F.mk[a.key]; if (m) arcs += `<path class="wedge k-${m}" d="M${R2(a.V.x)} ${R2(a.V.y)}L${arcPath(a.V, R_ARC + 4, a.a, a.span).slice(1)}Z"/>`; }
   for (const m of res.meas) arcs += `<path class="arc k-${m.c}" data-key="${esc(m.key)}" d="${arcPath(m.a.V, R2(m.r), m.a.a, m.a.span)}"/>`;
   if (focus) { const p = sc.pts.find(q => q.n === focus); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
+  /* ce qu'on vient de toucher avec un outil (1er point d'un segment, droite de départ d'une parallèle…) */
+  const sp = typeof sel === "string" ? sel : sel && sel.p, sl = sel && sel.l;
+  if (sp) { const p = sc.pts.find(q => q.n === sp); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
+  if (sl) { const L = sc.lines.find(m => m.id === sl), c = L && clipSeg(drawnSeg(L), -20, -20, av.W + 20, av.H + 20); if (c) arcs += `<path class="selL" d="M${R2(c.a.x)} ${R2(c.a.y)}L${R2(c.b.x)} ${R2(c.b.y)}"/>`; }
+  for (const q of rt.sqs) { const a = q.a, A = pol(a.V, SQ, a.a), C = pol(a.V, SQ, a.a + a.span), B = pol(A, SQ, a.a + a.span); if (sc.pts.find(p => p.n === a.v)) arcs += `<path class="sq" data-key="${esc(a.key)}" d="M${R2(A.x)} ${R2(A.y)}L${R2(B.x)} ${R2(B.y)}L${R2(C.x)} ${R2(C.y)}"/>`; }
+  for (const h of chev) { const n = { x: -h.u.y, y: h.u.x };
+    for (let j = 0; j < h.k; j++) { const c = { x: h.c.x + (j - (h.k - 1) / 2) * 7 * h.u.x, y: h.c.y + (j - (h.k - 1) / 2) * 7 * h.u.y };
+      arcs += `<path class="chev" data-line="${h.id}" d="M${R2(c.x - 5 * h.u.x + 5 * n.x)} ${R2(c.y - 5 * h.u.y + 5 * n.y)}L${R2(c.x + 3 * h.u.x)} ${R2(c.y + 3 * h.u.y)}L${R2(c.x - 5 * h.u.x - 5 * n.x)} ${R2(c.y - 5 * h.u.y - 5 * n.y)}"/>`; } }
   for (const m of res.meas) labs += `<text class="meas k-${m.c}" x="${R2(m.x)}" y="${R2(m.y)}" data-key="${esc(m.key)}" data-r="${R2(m.r)}">${esc(m.t)}</text>`;
   for (const n of res.names) labs += `<text class="name" x="${R2(n.x)}" y="${R2(n.y)}">${esc(n.n)}</text>`;
   for (const b of badges) labs += `<g class="badge" data-fig="${esc(b.f.pts.join(""))}"><rect x="${R2(b.x - b.w / 2)}" y="${R2(b.y - b.h / 2)}" width="${b.w}" height="${b.h}" rx="15"/><text x="${R2(b.x)}" y="${R2(b.y)}">${esc(b.t)}</text></g>`;
   gArc.innerHTML = arcs; gLab.innerHTML = labs;
   /* « 🔍 16 » seul ne se comprend pas : la consigne de Bouger l'explique tant qu'il y en a une */
-  const h = $("#hint").textContent; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) say(want); }
+  const h = $("#hint").textContent; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) { say(want); /* la consigne a changé de hauteur : on replace tout (une fois) */ if (!again) { again = true; draw(); again = false; } } }
   window.__proto = { F, last, board, focus, E };
 }
 const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
@@ -188,17 +244,23 @@ const HINT = {
   seg: "Touche 2 points : un segment.",
   line: "Touche 2 points : une droite.",
   angle: "Touche un angle près du sommet : il se colorie.",
+  perp: "Touche une droite, puis un point : la perpendiculaire passe par lui.",
+  par: "Touche une droite, puis un point : la parallèle passe par lui.",
+  name: "Touche un point pour changer sa lettre.",
+  del: "Touche un point ou un trait : il s'efface. ↶ le remet.",
 };
+const MORE = ["perp", "par", "name", "del"];
 const HINT_B = "\n🔍 : voir les mesures cachées.";
 /* seul le point choisi se glisse ; partout ailleurs, le doigt déplace la feuille (pas de point bougé sans le vouloir) */
 function setFixed() { for (const p of F.P) { const e = E[p.n]; if (e && p.t !== "x") e.setAttribute({ fixed: !(tool === "move" && p.n === focus) }); } }
 function say(t) { const h = $("#hint"); h.textContent = t; }
 function ui() {
   document.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tool === tool)));
+  $("#more").setAttribute("aria-pressed", String(MORE.includes(tool)));
   $("#all").setAttribute("aria-pressed", String(!!F.all));
   $("#undo").disabled = !H.length; $("#redo").disabled = !RE.length;
 }
-function setTool(t) { tool = t; sel = null; setFixed(); say(HINT[t]); ui(); draw(); }
+function setTool(t) { tool = t; sel = null; renClose(); $("#more-list").hidden = true; setFixed(); say(HINT[t]); ui(); draw(); }
 const nextName = () => { const used = new Set(F.P.map(p => p.n)); for (let k = 0; k < 9; k++) for (let i = 0; i < 26; i++) { const n = String.fromCharCode(65 + i) + (k ? k : ""); if (!used.has(n)) return n; } return "P"; };
 const newLid = () => { let i = 1; while (F.L.some(l => l.id === "l" + i)) i++; return "l" + i; };
 
@@ -231,6 +293,38 @@ function pointAt(p) {
   if (L) F.P.push({ n, t: "o", l: L.id, x: +u.x.toFixed(3), y: +u.y.toFixed(3) }); else F.P.push({ n, t: "f", x: +u.x.toFixed(3), y: +u.y.toFixed(3) });
   return n;
 }
+/* le point n est-il sur la droite lid ? */
+function onL(n, lid) { const L = F.L.find(l => l.id === lid), P = F.P.find(q => q.n === n); if (!L || !P) return false;
+  return L.p === n || L.q === n || (P.t === "o" && P.l === lid) || (P.t === "x" && (P.a === lid || P.b === lid)); }
+/* changer la lettre d'un point : les traits et les angles coloriés suivent */
+function rename(o, n) {
+  F.P.forEach(p => { if (p.n === o) p.n = n; });
+  F.L.forEach(L => { if (L.p === o) L.p = n; if (L.q === o) L.q = n; });
+  const mk = {}; for (const [k, v] of Object.entries(F.mk)) { const [V, a, b] = k.split("|").map(x => (x === o ? n : x)); mk[V + "|" + [a, b].sort().join("|")] = v; } F.mk = mk;
+  if (focus === o) focus = n;
+}
+/* effacer un point ou un trait, et tout ce qui en dépend (points posés dessus, croisements, perpendiculaires et parallèles tracées depuis lui) */
+function erase(what) {
+  const gone = new Set([what]); let more = true;
+  while (more) { more = false;
+    for (const L of F.L) if (!gone.has(L.id) && (gone.has(L.p) || gone.has(L.q) || gone.has(L.of))) { gone.add(L.id); more = true; }
+    for (const P of F.P) if (!gone.has(P.n) && ((P.t === "o" && gone.has(P.l)) || (P.t === "x" && (gone.has(P.a) || gone.has(P.b))))) { gone.add(P.n); more = true; } }
+  F.P = F.P.filter(p => !gone.has(p.n)); F.L = F.L.filter(L => !gone.has(L.id));
+  for (const k of Object.keys(F.mk)) if (k.split("|").some(x => gone.has(x.replace(/[+-]$/, "")))) delete F.mk[k];
+  if (gone.has(focus)) focus = null;
+  return gone.size;
+}
+/* la petite fenêtre « nouvelle lettre » (en haut : le clavier du téléphone prend le bas) */
+let renFor = null;
+function renOpen(n) { renFor = n; $("#ren-o").textContent = n; $("#ren-msg").textContent = ""; const i = $("#ren-in"); i.value = ""; $("#ren").hidden = false; i.focus(); }
+function renClose() { renFor = null; const f = $("#ren"); if (f) { f.hidden = true; $("#ren-in").blur(); } }
+function renOk() {
+  let v = $("#ren-in").value.trim().replace(/′/g, "'"); v = v.charAt(0).toUpperCase() + v.slice(1);
+  if (!/^[A-Z][0-9']{0,2}$/.test(v)) { $("#ren-msg").textContent = "Une lettre de A à Z (avec un chiffre ou ' si tu veux)."; return; }
+  if (v === renFor) { renClose(); return; }
+  if (F.P.some(p => p.n === v)) { $("#ren-msg").textContent = `Il y a déjà un point ${v}. Choisis une autre lettre.`; return; }
+  const o = renFor; push(); rename(o, v); renClose(); build(); say(`${o} s'appelle maintenant ${v}.`);
+}
 function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* pas de voix : rien */ } }
 function onTap(p) {
   /* 🔍 N à côté d'une figure : elle vient au milieu ; déjà au milieu : on s'approche de ses mesures cachées */
@@ -238,6 +332,7 @@ function onTap(p) {
   if (bd) { if (small(bd.f) || seenPart(bd.f) < 0.5) { centerFig(bd.f); say("La figure est au milieu. ⌂ : tout voir."); } else { zoomHidden(bd.f); say("Les mesures cachées sont là. ⌂ : tout voir."); } return; }
   if (tool === "move") {
     const m = hitMeas(p); if (m) { speak(m.t === "?" ? "Angle à trouver" : m.a.val + " degrés"); flash(m.key); return; }
+    if ((last.sqs || []).some(q => Math.abs(p.x - q.box.x) < 14 && Math.abs(p.y - q.box.y) < 14)) { speak("Angle droit : 90 degrés"); say("Le petit carré : un angle droit (90°)."); return; }
     const h = hitPoint(p);
     if (h) {
       focus = h === focus ? null : h; setFixed(); draw();
@@ -253,6 +348,38 @@ function onTap(p) {
     return;
   }
   if (tool === "point") { push(); const n = pointAt(p); build(); say(`Point ${n}.`); return; }
+  if (tool === "perp" || tool === "par") {
+    const nm = tool === "perp" ? "perpendiculaire" : "parallèle", h = hitPoint(p), L = h ? null : hitLine(p, 20);
+    if (!sel) {
+      if (L) { sel = { l: L.id }; say(`Droite choisie. Touche un point : la ${nm} passe par lui.`); draw(); return; }
+      if (h) { sel = { p: h }; say(`${h} choisi. Touche la droite de départ.`); draw(); return; }
+      say("Touche d'abord une droite."); return;
+    }
+    let lid = sel.l, pn = sel.p;
+    if (lid) {
+      if (tool === "par" && ((h && onL(h, lid)) || (!h && L && L.id === lid))) { say("Ce point est sur la droite. Touche un point à côté."); return; }
+      push(); pn = pointAt(p);
+    } else {
+      if (!L) { say(h ? "Touche une droite (pas un point)." : "Touche une droite."); return; }
+      lid = L.id; if (tool === "par" && onL(pn, lid)) { say("Ce point est sur la droite. Touche une autre droite."); return; }
+      push();
+    }
+    if (F.L.some(l => l.k === tool && l.of === lid && l.p === pn)) { sel = null; H.pop(); say(`Elle est déjà tracée.`); draw(); return; }
+    const id = newLid(); F.L.push({ id, k: tool, of: lid, p: pn });
+    /* le pied de la perpendiculaire : un point, pour que l'angle droit ait son sommet */
+    let foot = "";
+    if (tool === "perp" && !onL(pn, lid)) { foot = nextName(); F.P.push({ n: foot, t: "x", a: lid, b: id }); }
+    sel = null; build();
+    say(tool === "perp" ? `Perpendiculaire par ${pn}${foot ? ` : elle coupe la droite en ${foot}` : ""}. Le petit carré : angle droit.` : `Parallèle par ${pn}. Les flèches : droites parallèles.`);
+    return;
+  }
+  if (tool === "name") { const h = hitPoint(p); if (h) renOpen(h); else say("Touche un point (sa croix)."); return; }
+  if (tool === "del") {
+    const h = hitPoint(p), L = h ? null : hitLine(p, 16);
+    if (!h && !L) { say("Touche un point ou un trait."); return; }
+    push(); const n = erase(h || L.id); build();
+    say(`${h ? "Point " + h : "Trait"} effacé${n > 1 ? " (avec ce qui en dépendait)" : ""}. ↶ le remet.`); return;
+  }
   if (tool === "seg" || tool === "line") {
     if (!sel) { push(); sel = pointAt(p); build(); say(`Depuis ${sel} : touche le 2e point.`); return; }
     const a = sel, b = pointAt(p); sel = null;
@@ -291,6 +418,9 @@ board.on("down", () => { pendingSnap = tool === "move" ? snap() : null; });
 
 /* ---------- boutons ---------- */
 document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
+$("#more").addEventListener("click", () => { const m = $("#more-list"); m.hidden = !m.hidden; draw(); });
+$("#ren").addEventListener("submit", e => { e.preventDefault(); renOk(); });
+$("#ren-x").addEventListener("click", () => { renClose(); say(HINT[tool]); });
 $("#all").addEventListener("click", () => { F.all = !F.all; ui(); draw(); save(); say(F.all ? "Toutes les mesures : celles qui tiennent. Zoome pour voir les autres." : "Seulement les angles coloriés."); });
 $("#undo").addEventListener("click", () => { if (!H.length) return; RE.push(snap()); F = JSON.parse(H.pop()); focus = null; sel = null; build(); ui(); });
 $("#redo").addEventListener("click", () => { if (!RE.length) return; H.push(snap()); F = JSON.parse(RE.pop()); build(); ui(); });
@@ -304,4 +434,4 @@ window.addEventListener("resize", () => setTimeout(draw, 80));
 /* départ : la figure gardée sur cet appareil, sinon celle de l'utilisateur */
 try { const g = JSON.parse(localStorage.getItem(KEY) || "null"); F = g && Array.isArray(g.P) && Array.isArray(g.L) ? g : JSON.parse(JSON.stringify(FIGS.efhg)); } catch (e) { F = JSON.parse(JSON.stringify(FIGS.efhg)); }
 build(); fitAll(false); setTool("move");
-window.__api = { fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };
+window.__api = { rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };
