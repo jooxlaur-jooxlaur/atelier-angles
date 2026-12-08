@@ -8,7 +8,11 @@
    - les lettres du livre en 2 touchers par point ; une lettre déjà prise s'échange ;
    - 📷 en haut : cacher / montrer, repérer les traits d'une photo déjà là ;
    - Bouger : toucher un trait le choisit, ses 2 points se glissent, il tourne ; ↶ le remet ;
-   - Segment / Droite : la consigne dit la différence. */
+   - Segment / Droite : la consigne dit la différence ;
+   - ↶ enlève le repassage (la photo reste), ↷ le remet ; « + Un trait qui manque » ;
+   - le petit carré d'un angle droit sur la photo ; quadrillage ; côtés qui dépassent des sommets ;
+   - la mesure du livre : toucher la mesure, taper (clavier de l'appli), « ? », Enlever, 180 refusé, gardée au rechargement ;
+   - la droite qui passe par un croisement : la consigne dit autour de quoi elle tourne. */
 const { chromium, devices } = require("playwright");
 const path = require("path");
 const URL0 = process.env.URL || "file://" + path.resolve(__dirname, "../../../proto/tableau.html");
@@ -18,12 +22,14 @@ const ok = (c, m) => { R.push((c ? "OK   " : "ÉCHEC ") + m); if (!c) process.ex
 const RADD = Math.PI / 180;
 
 /* la fausse photo : une page (1200 × 900), du texte, des traits, des lettres ; optionnellement un encadré coloré */
-const makePage = ({ lines, letters = [], text = true, box = false }) => {
+const makePage = ({ lines, letters = [], text = true, box = false, grid = false, sq = [] }) => {
   const c = document.createElement("canvas"); c.width = 1200; c.height = 900; const g = c.getContext("2d");
   g.fillStyle = "#fbfaf4"; g.fillRect(0, 0, 1200, 900);
   const gr = g.createLinearGradient(0, 0, 1200, 0); gr.addColorStop(0, "rgba(0,0,0,0.18)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 1200, 900);
   if (box) { g.fillStyle = "#f2b872"; g.fillRect(70, 40, 1060, 150); g.fillStyle = "#c9c9c9"; g.fillRect(70, 230, 760, 9); } /* un encadré coloré, et une bande grise fine sous le titre */
   if (text) { g.fillStyle = "#333"; g.font = "28px sans-serif"; g.fillText("Calcule la mesure de l'angle. Justifie ta réponse.", 90, 90); g.fillText("Exercice 24 : les droites sont sécantes.", 90, 140); }
+  if (grid) { g.lineWidth = 2; g.strokeStyle = "rgb(150,150,150)"; for (let x = 105; x < 1200; x += 90) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 900); g.stroke(); } for (let y = 45; y < 900; y += 90) { g.beginPath(); g.moveTo(0, y); g.lineTo(1200, y); g.stroke(); } } /* un quadrillage gris, comme sur une fiche */
+  g.strokeStyle = "#222"; g.lineWidth = 3; for (const pl of sq) { g.beginPath(); pl.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); } /* le petit carré d'un angle droit */
   g.strokeStyle = "#222"; g.lineWidth = 4; g.lineCap = "round";
   for (const [x1, y1, x2, y2] of lines) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
   g.fillStyle = "#222"; g.font = "bold 40px serif"; for (const [t, x, y] of letters) g.fillText(t, x, y);
@@ -77,7 +83,7 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     ok(fig.L === "seg seg seg" && fig.P.split(" ").length === 3, `${tag} px : triangle : 3 segments et 3 points repérés tout seuls (${fig.P} ; ${fig.L})`);
     ok(ms < 4000, `${tag} px : repérés en ${ms} ms (photo comprise)`);
     const h1 = await hint();
-    ok(/repassé 3 traits/.test(h1) && /lettre du livre/.test(h1) && /À la main/.test(h1) && await toolOn() === "name", `${tag} px : la consigne : « ${h1} » ; l'outil Renommer est prêt`);
+    ok(/repassé 3 traits/.test(h1) && /lettre du livre/.test(h1) && /↶/.test(h1) && /Un trait qui manque/.test(await p.locator("#hint .act").textContent()) && await toolOn() === "name", `${tag} px : la consigne : « ${h1} » ; l'outil Renommer est prêt`);
     let far = 0; const map = {};
     for (const n of "EFG") { const s = await onScr(TRI[n]), q = await nearest(s); far = Math.max(far, q.d); map[n] = q.n; }
     ok(far < 4, `${tag} px : chaque point repéré est sur un sommet de la photo (écart ${far.toFixed(1)} px à l'écran)`);
@@ -132,11 +138,14 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     await p.reload(); await p.waitForTimeout(800);
     ok(await p.evaluate(() => !!document.querySelector("#board image") && __api.F.P.length === 3), `${tag} px : après rechargement : la photo et la figure`);
 
-    /* 4. « Repérer les traits » sur une photo déjà là (sans figure : « À la main » d'abord) */
+    /* 4. « Repérer les traits » sur une photo déjà là (sans figure : ↶ d'abord) */
     await p.locator("#menu").tap(); await p.locator('[data-fig="vide"]').tap(); await p.waitForTimeout(150);
     await photo({ lines: TROIS, letters: [["J", 625, 450]] });
-    await p.locator("#hint .act").tap(); await p.waitForTimeout(150);
-    ok(await p.evaluate(() => __api.F.P.length === 0 && !!__api.F.ph) && await toolOn() === "seg", `${tag} px : « Pas ça ? À la main » : rien de repassé, la photo reste, l'outil Segment`);
+    await p.locator("#undo").tap(); await p.waitForTimeout(150);
+    ok(await p.evaluate(() => __api.F.P.length === 0 && !!__api.F.ph) && /↷/.test(await hint()), `${tag} px : ↶ : rien de repassé, la photo reste, la consigne dit ↷ (« ${(await hint()).replace(/\n/g, " ")} »)`);
+    await p.locator("#redo").tap(); await p.waitForTimeout(150);
+    ok(await p.evaluate(() => __api.F.P.length > 0 && __api.F.L.length === 3) && /Remis/.test(await hint()), `${tag} px : ↷ : le repassage revient (on peut changer d'avis)`);
+    await p.locator("#undo").tap(); await p.waitForTimeout(150);
     await p.locator("#phb").tap(); await p.locator("#ph-det").tap();
     await p.waitForFunction(() => /repassé/.test(document.querySelector("#hint").textContent), null, { timeout: 8000 }).catch(() => {});
     /* 3 droites par un point : elles passent EXACTEMENT par lui (le point d'après E1), et les angles sont ceux de la photo */
@@ -151,13 +160,15 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     const moveLine = async lid => { await p.locator('#bar [data-tool="move"]').tap(); await p.waitForTimeout(80);
       const L = await p.evaluate(id => __api.F.L.find(l => l.id === id), lid), Q0 = await pts(), a = Q0.find(q => q.n === L.p), z = Q0.find(q => q.n === L.q);
       /* un endroit du trait loin de tout point (sinon on toucherait le point) */
-      let at = null, bd = 0; for (let t = 0.1; t <= 0.9; t += 0.05) { const c = { x: a.x + t * (z.x - a.x), y: a.y + t * (z.y - a.y) }, d = Math.min(...Q0.map(q => Math.hypot(q.x - c.x, q.y - c.y))); if (d > bd) { bd = d; at = c; } }
-      await tap(at); await p.waitForTimeout(450); const Q = Object.fromEntries((await pts()).map(q => [q.n, q]));
+      let at = null, bd = 0; const TX = await p.evaluate(() => [...document.querySelectorAll("#board text, .ov-labs text, .badge")].map(e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }));
+      for (let t = 0.1; t <= 0.9; t += 0.05) { const c = { x: a.x + t * (z.x - a.x), y: a.y + t * (z.y - a.y) }, d = Math.min(...Q0.map(q => Math.hypot(q.x - c.x, q.y - c.y)), ...TX.map(q => Math.hypot(q.x - c.x, q.y - c.y) + 6)); if (d > bd) { bd = d; at = c; } }
+      await tap(at); await p.waitForTimeout(450); const Q = Object.fromEntries((await pts()).map(q => [q.n, q])), h = await hint();
       const ends = await p.evaluate(() => [...document.querySelectorAll("#board circle.focus")].length);
       const free = await p.evaluate(id => { const L = __api.F.L.find(l => l.id === id); return [L.q, L.p].find(n => { const P = __api.F.P.find(q => q.n === n); return P.t === "f" || P.t === "o"; }); }, lid);
-      if (free) await drag(Q[free], { x: Q[free].x + 40, y: Q[free].y - 12 }); return { ends, free }; };
-    const lid3 = await p.evaluate(c => __api.F.L.find(L => L.p !== c && L.q !== c).id, t3.c[0].slice(0, -1));
+      if (free) await drag(Q[free], { x: Q[free].x + 40, y: Q[free].y - 12 }); return { ends, free, h }; };
+    const lid3 = await p.evaluate(() => __api.F.L.find(L => L.via).id);
     const mv3 = await moveLine(lid3);
+    ok(new RegExp("tourne autour de " + t3.c[0].slice(0, -1)).test(mv3.h), `${tag} px : la droite qui passe par le croisement : la consigne dit autour de quoi elle tourne (« ${mv3.h} »)`);
     const t3b = await p.evaluate(() => { const sc = __proto.last.sc; return __api.F.P.filter(q => sc.lines.filter(L => L.on.includes(q.n)).length === 3).map(q => q.n); });
     ok(mv3.free && t3b.length === 1 && t3b[0] === t3.c[0].slice(0, -1), `${tag} px : un trait choisi, ${mv3.free} glissé : les 3 traits passent encore exactement par ${t3b.join()} (la figure reste juste)`);
 
@@ -184,6 +195,67 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     await photo({ lines: [] });
     const h7 = await hint();
     ok(await p.evaluate(() => __api.F.L.length === 0) && /pas trouvé/.test(h7) && /Décalque/.test(h7) && await toolOn() === "seg", `${tag} px : page sans figure : « ${h7} », l'outil Segment est prêt`);
+
+    /* 8. angle droit codé sur la photo (petit carré) : un angle droit connu de la figure, avec son petit carré */
+    const RT = { A: [300, 750], B: [950, 750], C: [300, 300] };
+    await photo({ lines: [[...RT.A, ...RT.B], [...RT.B, ...RT.C], [...RT.C, ...RT.A]], sq: [[[345, 750], [345, 705], [300, 705]]] });
+    const sAq = await nearest(await onScr(RT.A)), sBq = await nearest(await onScr(RT.B)), sCq = await nearest(await onScr(RT.C));
+    const r8 = await p.evaluate(v => ({ val: Object.entries(__api.F.val || {}), sq: [...document.querySelectorAll("#board path.sq, svg path.sq")].map(e => e.dataset.key) }), sAq.n);
+    ok(r8.val.length === 1 && r8.val[0][1] === 90 && r8.val[0][0].startsWith(sAq.n + "|") && r8.sq.includes(r8.val[0][0]) && /angle droit/.test(await hint()),
+      `${tag} px : le petit carré de la photo : l'angle droit en ${sAq.n} est connu (90°) et codé par un petit carré (« ${await hint()} »)`);
+    await shot("8-angle-droit");
+
+    /* 9. taper la mesure du livre : toucher la mesure, le clavier, OK ; « ? » ; Enlever ; ↶ ; 180 refusé avec la raison ; rechargement */
+    await p.locator('#bar [data-tool="move"]').tap(); await p.waitForTimeout(120);
+    const kB = await p.evaluate(v => __proto.last.at.find(a => a.v === v && a.span < 90).key, sBq.n);
+    const lab = async () => p.evaluate(k => { const t = document.querySelector(`text.meas[data-key="${CSS.escape(k)}"]`); if (!t) return null; const r = t.getBoundingClientRect(); return { t: t.textContent, c: t.getAttribute("class"), x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, kB);
+    /* la mesure cachée faute de place (320 px) : toucher le sommet montre ses angles, comme le ferait l'adulte */
+    const openVal = async () => { let l = await lab(); if (!l) { await tap(await nearest(await onScr(RT.B))); await p.waitForTimeout(500); l = await lab(); } await tap(l); await p.waitForTimeout(450); return l; };
+    const key = async k => { await p.locator(`#val-keys [data-k="${k}"]`).tap(); await p.waitForTimeout(60); };
+    const l0 = await openVal();
+    const vr = await p.evaluate(() => { const f = document.querySelector("#val"), r = f.getBoundingClientRect(); return { open: !f.hidden, r: { l: r.left, t: r.top, rr: r.right, b: r.bottom }, W: innerWidth, H: innerHeight, read: document.querySelector("#val-r").textContent }; });
+    const vB = await nearest(await onScr(RT.B));
+    ok(vr.open && vr.read === l0.t && vr.r.l >= 0 && vr.r.rr <= vr.W && vr.r.t >= 0 && vr.r.b <= vr.H && !(vB.x > vr.r.l && vB.x < vr.r.rr && vB.y > vr.r.t && vB.y < vr.r.b),
+      `${tag} px : toucher la mesure ${l0.t} ouvre « la mesure du livre » : dans l'écran, sans cacher le sommet ${sBq.n} (sur la figure : ${vr.read})`);
+    await key("3"); await key("7"); await p.locator("#val button[type=submit]").tap(); await p.waitForTimeout(200);
+    const l1 = await lab(), v1 = await p.evaluate(k => __api.F.val[k], kB);
+    ok(v1 === 37 && l1.t === "37°" && /k-a/.test(l1.c) && await p.locator("#val").isHidden() && /37°/.test(await hint()), `${tag} px : 3, 7, OK : l'angle porte 37° en orange (la mesure du livre) (« ${await hint()} »)`);
+    await openVal(); await key("?"); await p.waitForTimeout(150);
+    const l2 = await lab();
+    ok(l2.t.includes("?") && /k-c/.test(l2.c) && !(await p.evaluate(k => k in (__api.F.val || {}), kB)), `${tag} px : « ? » : l'angle est à trouver (${l2.t})`);
+    await openVal(); await p.locator("#val-del").tap(); await p.waitForTimeout(150);
+    const l3 = await lab();
+    ok(l3.t === l0.t && !/k-[abc]\b/.test(l3.c), `${tag} px : « Enlever » : la mesure de la figure revient (${l3.t})`);
+    await p.locator("#undo").tap(); await p.waitForTimeout(150);
+    ok((await lab()).t.includes("?"), `${tag} px : ↶ : le « ? » revient`);
+    await openVal(); await key("1"); await key("8"); await key("0"); await p.locator("#val button[type=submit]").tap(); await p.waitForTimeout(150);
+    const m180 = await p.locator("#val-msg").textContent();
+    ok(await p.locator("#val").isVisible() && /180/.test(m180), `${tag} px : 180 : la fenêtre reste, elle dit pourquoi (« ${m180} »)`);
+    await shot("9-mesure");
+    await key("<"); await key("<"); await key("<"); await key("4"); await key("2"); await p.locator("#val button[type=submit]").tap(); await p.waitForTimeout(150);
+    await p.reload(); await p.waitForTimeout(800);
+    ok((await lab())?.t === "42°", `${tag} px : après rechargement : 42° (la mesure du livre est gardée)`);
+
+    /* 10. « + Un trait qui manque » : la photo n'a que 2 côtés repérés ; on ajoute le 3e, accroché aux points bleus */
+    await photo({ lines: [[...RT.A, ...RT.B], [...RT.C, ...RT.A]] });
+    const n10 = await p.evaluate(() => ({ P: __api.F.P.length, L: __api.F.L.length }));
+    await btn("#hint .act");
+    const h10 = await hint();
+    ok(n10.L === 2 && await toolOn() === "seg" && /trait qui manque/.test(h10) && /2 bouts/.test(h10), `${tag} px : « + Un trait qui manque » : l'outil Segment, la figure reste (« ${h10} »)`);
+    await tap(await nearest(await onScr(RT.B))); await tap(await nearest(await onScr(RT.C)));
+    const n10b = await p.evaluate(() => ({ P: __api.F.P.length, L: __api.F.L.length }));
+    ok(n10b.L === 3 && n10b.P === n10.P, `${tag} px : le 3e côté est ajouté, accroché aux 2 points bleus (${n10b.P} points, ${n10b.L} traits)`);
+
+    /* 11. un quadrillage gris (fiche) : seuls les 3 traits noirs */
+    await photo({ grid: true, lines: [[600, 150, 612, 800], [300, 200, 900, 650], [300, 650, 900, 210]] });
+    const g11 = await p.evaluate(() => __api.F.L.length);
+    ok(g11 === 3, `${tag} px : sur un quadrillage : 3 traits repérés, le quadrillage ne compte pas (${g11})`);
+
+    /* 12. des côtés qui dépassent un peu des sommets (dessin à la main) : pas de point en trop */
+    const ov = (a, z, e) => { const d = Math.hypot(z[0] - a[0], z[1] - a[1]), u = [(z[0] - a[0]) / d, (z[1] - a[1]) / d]; return [a[0] - e * u[0], a[1] - e * u[1], z[0] + e * u[0], z[1] + e * u[1]].map(Math.round); };
+    await photo({ lines: [ov(TRI.E, TRI.F, 28), ov(TRI.F, TRI.G, 28), ov(TRI.G, TRI.E, 28)], letters: [["E", 205, 800], ["F", 995, 735], ["G", 545, 235]] });
+    const o12 = await p.evaluate(() => ({ P: __api.F.P.length, L: __api.F.L.length }));
+    ok(o12.P === 3 && o12.L === 3, `${tag} px : côtés qui dépassent des sommets : ${o12.P} points, ${o12.L} traits (3 et 3 attendus)`);
     await ctx.close();
   }
   } catch (e) { ok(false, "le test s'est arrêté : " + e.message.split("\n")[0]); }

@@ -91,12 +91,15 @@ const makePage = ({ V, skew }) => {
     const lay = await p.evaluate(() => { const B = __proto.board, g = B.objectsList.find(o => o.elType === "grid"), im = B.objectsList.find(o => o.elType === "image");
       return !!(g && im && (g.rendNode.compareDocumentPosition(im.rendNode) & Node.DOCUMENT_POSITION_FOLLOWING)); });
     ok(lay, `${tag} px : la photo est dessinée par-dessus le quadrillage (pas de carreaux sur la page du livre)`);
-    /* l'appli repère les traits elle-même (E2 bis) ; « Pas ça ? À la main » : on revient à la photo seule, pour décalquer à la main */
+    /* l'appli repère les traits elle-même (E2 bis) ; ↶ les enlève (la photo reste), puis Segment : on décalque à la main */
     const hd = await hint(), fd = await p.evaluate(() => ({ P: __api.F.P.length, L: __api.F.L.length }));
-    ok(/repassé 3 traits/.test(hd) && fd.P === 3 && fd.L === 3 && ph.tool === "name", `${tag} px : les 3 traits de la photo sont repérés et repassés tout seuls (« ${hd.replace(/\n/g, " ")} »)`);
-    await btn("#hint .act"); await p.waitForTimeout(150);
-    const h0 = await hint(), t0 = await p.evaluate(() => ({ tool: document.querySelector('#bar [aria-pressed="true"]').dataset.tool, P: __api.F.P.length, ph: !!__api.F.ph }));
-    ok(t0.tool === "seg" && t0.P === 0 && t0.ph && /Décalque/.test(h0), `${tag} px : « Pas ça ? À la main » : la photo reste, le repassage s'en va, l'outil Segment est prêt (« ${h0.replace(/\n/g, " ")} »)`);
+    ok(/repassé 3 traits/.test(hd) && /↶/.test(hd) && fd.P === 3 && fd.L === 3 && ph.tool === "name", `${tag} px : les 3 traits de la photo sont repérés et repassés tout seuls (« ${hd.replace(/\n/g, " ")} »)`);
+    ok(/Un trait qui manque/.test(await p.locator("#hint .act").textContent().catch(() => "")), `${tag} px : la consigne propose « + Un trait qui manque » (pas « tout effacer »)`);
+    await btn("#undo"); await p.waitForTimeout(150);
+    const t0 = await p.evaluate(() => ({ P: __api.F.P.length, ph: !!__api.F.ph }));
+    ok(t0.P === 0 && t0.ph, `${tag} px : ↶ : le repassage s'en va, la photo reste`);
+    const h0 = await hint();
+    ok(await p.evaluate(() => document.querySelector('#bar [data-tool][aria-pressed="true"]').dataset.tool) === "seg" && /↷/.test(h0) && /Décalque/.test(h0), `${tag} px : la photo seule : l'outil Segment est prêt, la consigne dit comment remettre (« ${h0.replace(/\n/g, " ")} »)`);
     await shot("3-photo");
     const sE = await onScr(V.E), sF = await onScr(V.F), sG = await onScr(V.G);
     await tap(sE);
@@ -107,7 +110,7 @@ const makePage = ({ V, skew }) => {
     await tap(sF); await tap(sF); await tap(sG); await tap(sG); await tap(sE);
     const fig = await p.evaluate(() => ({ P: __api.F.P.map(q => q.n + q.t).join(" "), L: __api.F.L.map(l => l.k + l.p + l.q).join(" ") }));
     ok(fig.P === "Ef Ff Gf" && fig.L === "segEF segFG segGE", `${tag} px : le triangle EFG décalqué, avec les lettres du livre (${fig.P} ; ${fig.L})`);
-    ok(taps <= 11, `${tag} px : à la main, de la feuille vide au triangle EFG : ${taps} touchers (11 au plus, dont « À la main »)`);
+    ok(taps <= 11, `${tag} px : à la main, de la feuille vide au triangle EFG : ${taps} touchers (11 au plus, dont ↶)`);
     let far = 0; for (const [n, s] of [["E", sE], ["F", sF], ["G", sG]]) { const q = await S(n); far = Math.max(far, q ? Math.hypot(q.x - s.x, q.y - s.y) : Infinity); }
     ok(far < 2, `${tag} px : chaque point est sur le sommet de la photo (écart ${far.toFixed(2)} px)`);
     const sum = await p.evaluate(() => { const at = __proto.last.at.filter(a => "EFG".includes(a.v) && a.span < 180); return at.reduce((s, a) => s + a.val, 0); });

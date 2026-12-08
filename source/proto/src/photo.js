@@ -68,7 +68,7 @@ export const phBlob = cv => new Promise(res => cv.toBlob(b => res(b), "image/jpe
 export function phCorners(cv) {
   return new Promise(res => {
     const d = document.createElement("div"); d.className = "ph-crop"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Recadrer la photo");
-    d.innerHTML = `<p class="ph-h">Glisse les 4 ronds sur les coins de l'exercice.</p><div class="ph-box"><img alt="Photo de l'exercice"><svg class="ph-q" aria-hidden="true"></svg></div>
+    d.innerHTML = `<p class="ph-h">Glisse les 4 ronds autour de la figure :<br>l'appli cherche ses traits dedans.</p><div class="ph-box"><img alt="Photo de l'exercice"><svg class="ph-q" aria-hidden="true"></svg></div>
       <div class="ph-row"><button type="button" data-ph="no">Annuler</button><button type="button" data-ph="all">Toute la photo</button><button type="button" class="pri" data-ph="ok">Redresser</button></div>`;
     document.body.appendChild(d);
     const img = d.querySelector("img"), bx = d.querySelector(".ph-box"), ql = d.querySelector(".ph-q");
