@@ -77,6 +77,7 @@ Chaque étape se termine publiée, testée et regardée avec l'œil d'un élève
 | **E1. Figure juste** (nouveau Tableau = le proto) — **fait le 8 décembre** (`tests/e1.js`) | 3 droites par un point : il les connaît toutes. Angle choisi par 3 points (H → J → E). Lettres comme le livre (on tape ou on suit l'ordre). Hors ligne, police Lexend, un seul style avec l'appli. | Refaire la figure du 8 décembre : ^HJE^ se colorie du premier coup. |
 | **E2. Photo + décalque** — **fait le 8 décembre** (`tests/e2.js`) | 📷 en premier bouton de « Nouvel exercice » ; on touche les points sur la photo. | Une fausse photo de test : la figure décalquée en moins de 10 touchers. |
 | **E3. On sait / On cherche** | Toucher 3 points, taper la mesure ou « ? ». | Les exercices du banc se posent tous. |
+| **E3 bis. Exercice écrit (sans figure)** | « Nouvel exercice » → « ✍️ Exercice sans figure » : on choisit la sorte d'exercice (complémentaire, supplémentaire, 3e angle d'un triangle, isocèle, opposés, parallèles + sécante, bissectrice, angles collés), on tape les lettres et les nombres du livre ; l'appli **dessine la figure juste** (mesures exactes, lettres du livre, « On sait » / « On cherche » déjà posés). Puis le même guide (E4). | Les 3 exercices écrits du 8 décembre (ci-dessous) se posent en moins de 30 secondes chacun. |
 | **E4. Le guide** | Pas à pas à 4 niveaux d'aide, « ça marche aussi », « il me manque… ». | Les exercices du banc se résolvent tous, comme le prof, en mots de 5e. |
 | **E5. Rédiger + Mes exercices** | Rédaction à recopier ; exercice gardé, à refaire seul. | Rédaction refaite en calcul pour tout le banc. |
 | **E6. Un seul Tableau** | L'ancien Tableau est retiré ; Aide à jour ; un tutoriel par outil. | Tout ce que faisait l'ancien se fait dans le nouveau. |
@@ -87,6 +88,13 @@ Chaque étape se termine publiée, testée et regardée avec l'œil d'un élève
 **Décisions prises en route** :
 - E2 : pas de rangée de lettres ouverte après chaque point (elle cacherait la photo à chaque toucher). À la place, la lettre choisie donne la suivante (E → F → G), et « Autre lettre » reste à côté de la consigne.
 - E2 → E3 : sur une photo, les mesures affichées sont celles du décalque (à 1 ou 2° près), pas celles de l'énoncé. En E3, une mesure donnée par l'énoncé (« On sait ») remplace la mesure lue, et la figure n'est jamais une preuve (programme : « la mesure n'est plus une preuve »).
+
+- **Exercices sans figure (question de l'utilisateur, 8 décembre, avec une capture d'exercices écrits)** : « sans internet ni IA, l'appli peut-elle donner le pas à pas, avec les figures ? » → **Oui, sauf lire le texte toute seule.**
+  - Lire l'énoncé sur une photo, hors ligne : pas fiable (chapeaux, °, indices d₁ ; et une erreur de lecture = un faux exercice, contre la règle n° 1). Non.
+  - À la place : l'adulte choisit la sorte d'exercice et tape les nombres (formulaire court, lettres et nombres seulement). Les sortes d'exercices de 5e sont en nombre fini : c'est un moteur à règles, pas une IA. L'appli dessine la figure **à la bonne mesure** : rien ne contredit l'énoncé.
+  - Banc : les 3 exercices de la capture (seulement les nombres) : ^AOB^ = 37°, complémentaire → 53° ; ^COD^ = 118°, supplémentaire → 62° ; triangle MNP, ^MNP^ = 52°, ^MPN^ = 74° → ^NMP^ = 54° ; (d₁) // (d₂), sécante (Δ) en A et B, 63° en A → l'alterne-interne en B = 63°.
+  - Remarque : l'énoncé de la capture (fait par une IA) parle d'un angle « alterné-interne correspondant ». Il mélange 2 mots du cours (les bons mots : *alternes-internes*, *correspondants*). C'est exactement pourquoi le guide est un moteur à règles qui ne fait pas ce genre d'erreur, et pas une IA.
+  - Plus tard, peut-être : coller le texte de l'énoncé pour préremplir le formulaire (phrases connues de 5e). Toujours à vérifier par l'adulte.
 
 ## 6. Hors ligne
 - Tout marche sans internet, une fois l'appli ouverte une première fois avec internet (ou installée).
