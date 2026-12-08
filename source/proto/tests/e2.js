@@ -99,7 +99,7 @@ const makePage = ({ V, skew }) => {
     const t0 = await p.evaluate(() => ({ P: __api.F.P.length, ph: !!__api.F.ph }));
     ok(t0.P === 0 && t0.ph, `${tag} px : ↶ : le repassage s'en va, la photo reste`);
     const h0 = await hint();
-    ok(await p.evaluate(() => document.querySelector('#bar [data-tool][aria-pressed="true"]').dataset.tool) === "seg" && /↷/.test(h0) && /Décalque/.test(h0), `${tag} px : la photo seule : l'outil Segment est prêt, la consigne dit comment remettre (« ${h0.replace(/\n/g, " ")} »)`);
+    ok(await p.evaluate(() => document.querySelector('[data-tool][aria-pressed="true"]')?.dataset.tool) === "seg" && /↷/.test(h0) && /Décalque/.test(h0), `${tag} px : la photo seule : l'outil Segment est prêt, la consigne dit comment remettre (« ${h0.replace(/\n/g, " ")} »)`);
     await shot("3-photo");
     const sE = await onScr(V.E), sF = await onScr(V.F), sG = await onScr(V.G);
     await tap(sE);
