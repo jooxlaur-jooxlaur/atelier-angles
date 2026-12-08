@@ -209,8 +209,10 @@ const CHECK = () => {
     await more("name"); await tap(await S("D")); await p.waitForTimeout(450);
     ok(await p.locator("#ren").isVisible(), `${tag} px : Renommer, toucher D : la petite fenêtre « Nouvelle lettre pour D » s'ouvre`);
     await p.locator("#ren-in").fill("A"); await p.locator('#ren button[type="submit"]').tap(); await p.waitForTimeout(100);
-    const msg = await p.locator("#ren-msg").textContent();
-    ok(/déjà un point A/.test(msg) && await p.locator("#ren").isVisible(), `${tag} px : une lettre déjà prise est refusée avec la raison (« ${msg} »)`);
+    /* une lettre déjà prise : les 2 points échangent leur lettre (E2 bis : les points repérés sur la photo ont des lettres au hasard) */
+    const sw = await p.evaluate(() => ({ mk: Object.keys(__api.F.mk), open: !document.querySelector("#ren").hidden, h: document.querySelector("#hint").textContent })), a1 = await S("A");
+    ok(/échangé/.test(sw.h) && !sw.open && Math.hypot(a1.x - d0.x, a1.y - d0.y) < 2 && sw.mk.length === 1 && sw.mk[0].startsWith("A|"), `${tag} px : lettre déjà prise (A pour D) : les 2 points échangent leur lettre, l'angle colorié suit (« ${sw.h.split("\n")[0]} », ${sw.mk[0]})`);
+    await p.locator("#undo").tap(); await p.waitForTimeout(200); await tap(await S("D")); await p.waitForTimeout(450);
     await p.locator("#ren-in").fill("h"); await p.locator('#ren button[type="submit"]').tap(); await p.waitForTimeout(150);
     st = await p.evaluate(() => ({ n: __api.F.P.map(q => q.n).join(""), mk: Object.keys(__api.F.mk), open: !document.querySelector("#ren").hidden }));
     ok(mk0.length === 1 && mk0[0].startsWith("D|") && st.n.includes("H") && !st.n.includes("D") && st.mk.length === 1 && st.mk[0].startsWith("H|") && !st.open, `${tag} px : D devient H (minuscule acceptée), l'angle colorié suit (${mk0[0]} → ${st.mk[0]})`);

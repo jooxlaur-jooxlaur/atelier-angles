@@ -105,9 +105,10 @@ const ok = (c, m) => { R.push((c ? "OK   " : "ÉCHEC ") + m); if (!c) process.ex
     const ab = await act.boundingBox(); ok(ab.height >= 44, `${tag} px : il fait au moins 44 px de haut (${Math.round(ab.height)})`);
     const bb0 = await p.evaluate(() => __proto.board.getBoundingBox().map(v => +v.toFixed(4)).join());
     await act.tap(); await p.waitForTimeout(450);
-    const chips = await p.$$eval("#ren-chips button", bs => bs.map(b => b.textContent));
+    const chips = await p.$$eval("#ren-chips button", bs => bs.map(b => ({ t: b.textContent, u: b.classList.contains("used") })));
     const used = await p.evaluate(() => __api.F.P.map(q => q.n));
-    ok(await p.locator("#ren").isVisible() && chips.length === 26 - used.filter(n => /^[A-Z]$/.test(n)).length && !chips.some(c => used.includes(c)), `${tag} px : la fenêtre montre les ${chips.length} lettres libres en boutons (pas celles déjà prises)`);
+    ok(await p.locator("#ren").isVisible() && chips.length === (/^[A-Z]$/.test(nN) ? 25 : 26) && !chips.some(c => c.t === nN) && chips.every(c => c.u === used.includes(c.t)),
+      `${tag} px : la fenêtre montre les ${chips.length} lettres en boutons, toujours à la même place ; celles déjà prises en pointillés (elles s'échangent)`);
     ok(await p.evaluate(() => document.activeElement && document.activeElement.id) !== "ren-in", `${tag} px : le clavier ne s'ouvre pas tout seul (rien n'a le focus dans le champ)`);
     const cb = await p.locator("#ren-chips button").first().boundingBox(); ok(cb.height >= 44 && cb.width >= 40, `${tag} px : chaque lettre est assez grande pour le doigt (${Math.round(cb.width)} × ${Math.round(cb.height)})`);
     const vis = await p.evaluate(n => { const q = __proto.last.sc.pts.find(x => x.n === n), r0 = document.querySelector("#board").getBoundingClientRect(), r = document.querySelector("#ren").getBoundingClientRect(), y = q.y + r0.top;

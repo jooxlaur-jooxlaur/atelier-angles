@@ -86,13 +86,17 @@ const makePage = ({ V, skew }) => {
     ok(cr.k === 4 && cr.kmin >= 44 && cr.bmin >= 44 && cr.fit, `${tag} px : recadrer : 4 ronds de ${cr.kmin} px, boutons de ${Math.round(cr.bmin)} px, tout dans l'écran`);
     await shot("2-recadrer");
     await btn('.ph-crop [data-ph="all"]'); await p.waitForTimeout(500);
-    const ph = await p.evaluate(() => ({ ph: __api.F.ph, img: (document.querySelector("#board image") || {}).getAttribute && document.querySelector("#board image").getAttribute("href") || (document.querySelector("#board image") || { getAttributeNS: () => "" }).getAttributeNS("http://www.w3.org/1999/xlink", "href"), tool: document.querySelector('#bar [aria-pressed="true"]').dataset.tool }));
+    const ph = await p.evaluate(() => ({ ph: __api.F.ph, img: (document.querySelector("#board image") || {}).getAttribute && document.querySelector("#board image").getAttribute("href") || (document.querySelector("#board image") || { getAttributeNS: () => "" }).getAttributeNS("http://www.w3.org/1999/xlink", "href"), tool: document.querySelector('[data-tool][aria-pressed="true"]').dataset.tool }));
     ok(ph.ph && /^ph-/.test(ph.ph.k) && /^blob:/.test(ph.img || "") && Math.abs(ph.ph.h / ph.ph.w - 0.75) < 0.01, `${tag} px : la photo est en fond de la feuille (image ${String(ph.img).slice(0, 10)}…, clé ${ph.ph && ph.ph.k}, ${ph.ph && ph.ph.w.toFixed(1)} × ${ph.ph && ph.ph.h.toFixed(1)})`);
     const lay = await p.evaluate(() => { const B = __proto.board, g = B.objectsList.find(o => o.elType === "grid"), im = B.objectsList.find(o => o.elType === "image");
       return !!(g && im && (g.rendNode.compareDocumentPosition(im.rendNode) & Node.DOCUMENT_POSITION_FOLLOWING)); });
     ok(lay, `${tag} px : la photo est dessinée par-dessus le quadrillage (pas de carreaux sur la page du livre)`);
-    const h0 = await hint();
-    ok(ph.tool === "seg" && /Décalque/.test(h0), `${tag} px : l'outil Segment est prêt, la consigne dit quoi faire (« ${h0} »)`);
+    /* l'appli repère les traits elle-même (E2 bis) ; « Pas ça ? À la main » : on revient à la photo seule, pour décalquer à la main */
+    const hd = await hint(), fd = await p.evaluate(() => ({ P: __api.F.P.length, L: __api.F.L.length }));
+    ok(/repassé 3 traits/.test(hd) && fd.P === 3 && fd.L === 3 && ph.tool === "name", `${tag} px : les 3 traits de la photo sont repérés et repassés tout seuls (« ${hd.replace(/\n/g, " ")} »)`);
+    await btn("#hint .act"); await p.waitForTimeout(150);
+    const h0 = await hint(), t0 = await p.evaluate(() => ({ tool: document.querySelector('#bar [aria-pressed="true"]').dataset.tool, P: __api.F.P.length, ph: !!__api.F.ph }));
+    ok(t0.tool === "seg" && t0.P === 0 && t0.ph && /Décalque/.test(h0), `${tag} px : « Pas ça ? À la main » : la photo reste, le repassage s'en va, l'outil Segment est prêt (« ${h0.replace(/\n/g, " ")} »)`);
     await shot("3-photo");
     const sE = await onScr(V.E), sF = await onScr(V.F), sG = await onScr(V.G);
     await tap(sE);
@@ -103,7 +107,7 @@ const makePage = ({ V, skew }) => {
     await tap(sF); await tap(sF); await tap(sG); await tap(sG); await tap(sE);
     const fig = await p.evaluate(() => ({ P: __api.F.P.map(q => q.n + q.t).join(" "), L: __api.F.L.map(l => l.k + l.p + l.q).join(" ") }));
     ok(fig.P === "Ef Ff Gf" && fig.L === "segEF segFG segGE", `${tag} px : le triangle EFG décalqué, avec les lettres du livre (${fig.P} ; ${fig.L})`);
-    ok(taps <= 10, `${tag} px : de la feuille vide au triangle EFG : ${taps} touchers (10 au plus)`);
+    ok(taps <= 11, `${tag} px : à la main, de la feuille vide au triangle EFG : ${taps} touchers (11 au plus, dont « À la main »)`);
     let far = 0; for (const [n, s] of [["E", sE], ["F", sF], ["G", sG]]) { const q = await S(n); far = Math.max(far, q ? Math.hypot(q.x - s.x, q.y - s.y) : Infinity); }
     ok(far < 2, `${tag} px : chaque point est sur le sommet de la photo (écart ${far.toFixed(2)} px)`);
     const sum = await p.evaluate(() => { const at = __proto.last.at.filter(a => "EFG".includes(a.v) && a.span < 180); return at.reduce((s, a) => s + a.val, 0); });
@@ -127,17 +131,19 @@ const makePage = ({ V, skew }) => {
     ok(pv.key && !pv.data && pv.len < 3000 && pv.blob > 10000, `${tag} px : vie privée : la photo (${Math.round(pv.blob / 1024)} Ko) est dans IndexedDB, le stockage local ne garde que sa clé (${pv.len} caractères)`);
 
     /* 6. Plus pâle, Enlever + ↶ */
-    await p.locator("#menu").tap(); await p.waitForTimeout(80);
-    const m1 = await p.$$eval("#menu-list button:not([hidden])", bs => bs.map(b => b.textContent.trim()));
-    ok(m1.includes("Photo plus pâle") && m1.includes("Enlever la photo"), `${tag} px : avec une photo, le menu ⋯ propose « Photo plus pâle » et « Enlever la photo »`);
+    ok(await p.locator("#phb").isVisible(), `${tag} px : avec une photo, un bouton 📷 en haut`);
+    await p.locator("#phb").tap(); await p.waitForTimeout(80);
+    const m1 = await p.$$eval("#ph-list button:not([hidden])", bs => bs.map(b => b.textContent.trim()));
+    ok(m1.some(t => /Cacher la photo/.test(t)) && m1.some(t => /Photo plus pâle/.test(t)) && m1.some(t => /Repérer les traits/.test(t)) && m1.some(t => /Enlever la photo/.test(t)), `${tag} px : 📷 propose ${m1.join(" | ")}`);
     await p.locator("#m-pale").tap(); await p.waitForTimeout(150);
     const op = await p.evaluate(() => ({ o: __api.F.ph.o, a: document.querySelector("#board image").getAttribute("opacity") || getComputedStyle(document.querySelector("#board image")).opacity }));
     ok(op.o < 1 && Math.abs(+op.a - op.o) < 0.01, `${tag} px : « Photo plus pâle » : la photo à ${op.a}`);
-    await p.locator("#menu").tap(); await p.locator("#m-unph").tap(); await p.waitForTimeout(150);
+    await p.locator("#phb").tap(); await p.locator("#m-unph").tap(); await p.waitForTimeout(150);
     const gone = await p.evaluate(() => ({ ph: !!__api.F.ph, img: !!document.querySelector("#board image"), P: __api.F.P.length }));
     ok(!gone.ph && !gone.img && gone.P === 3 && /↶/.test(await hint()), `${tag} px : « Enlever la photo » : la photo s'en va, la figure reste (« ${await hint()} »)`);
     await p.locator("#undo").tap(); await p.waitForTimeout(300);
     ok(await p.evaluate(() => !!__api.F.ph && !!document.querySelector("#board image")), `${tag} px : ↶ remet la photo`);
+    ok(!(await p.locator("#phb").isHidden()), `${tag} px : … et le bouton 📷`);
 
     /* 7. rechargement : la photo revient, la vue la montre */
     await p.reload(); await p.waitForTimeout(800);

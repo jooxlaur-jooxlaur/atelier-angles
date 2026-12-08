@@ -5,6 +5,7 @@ import JXG from "jsxgraph";
 import { atoms, rays, place, dist, pol, dirOf, inArc, n360, drawnSeg, boxOver, boxHitsSeg, arcHitsBox, clipSeg, R_ARC, RAD } from "./geom.js";
 import { FIGS } from "./figures.js";
 import { phPick, phCanvas, phCorners, phWarp, phBlob, phPut, phGet, phKey, phClean } from "./photo.js";
+import { detectSegs, segsToFig } from "./detect.js";
 
 const $ = s => document.querySelector(s);
 const box = $("#board");
@@ -44,7 +45,7 @@ function build() {
   for (const o of made.slice().reverse()) board.removeObject(o);
   made = []; E = {};
   phShow();
-  const ink = F.ph ? PH_INK : INK;
+  const ink = F.ph && !F.ph.hid ? PH_INK : INK;
   const todo = [...F.P.map(p => ({ t: "p", o: p })), ...F.L.map(l => ({ t: "l", o: l }))];
   /* un objet qui attend un autre pas encore construit repasse en fin de file ; on s'arrête seulement si un tour entier n'avance plus
      (avant : 200 objets au plus, une grande figure était coupée) */
@@ -84,7 +85,7 @@ function isFoot(P) { if (P.t !== "x") return false; const La = F.L.find(l => l.i
 /* PHU[clé] = l'adresse de la photo dans la page (undefined : pas encore cherchée ; null : pas sur cet appareil) */
 const PHU = {}; let phMiss = "", phFit = true; /* phFit : au chargement de la page, la vue se cale sur la photo dès qu'elle est là */
 function phShow() {
-  const ph = F.ph; if (!ph) return;
+  const ph = F.ph; if (!ph || ph.hid) return;
   const u = PHU[ph.k];
   if (u === undefined) { PHU[ph.k] = false; phGet(ph.k).then(b => { PHU[ph.k] = b ? URL.createObjectURL(b) : null; }, () => { PHU[ph.k] = null; }).then(() => { if (F.ph && F.ph.k === ph.k) { build(); if (phFit) fitAll(false); } phFit = false; }); return; }
   if (u === null) { if (phMiss !== ph.k) { phMiss = ph.k; say("La photo n'est pas sur cet appareil.\nLa figure est là."); } return; }
@@ -104,13 +105,54 @@ async function photoNew(cam) {
   const fa = freeArea(), m = 24, a = usr(m, fa.top + m), c = usr(fa.W - m, fa.bot - m), aw = c.x - a.x, ah = a.y - c.y, r = out.height / out.width;
   const w = Math.min(aw, ah / r), h = w * r;
   push(); F.ph = { k, x: +(a.x + (aw - w) / 2).toFixed(3), y: +(c.y + (ah - h) / 2).toFixed(3), w: +w.toFixed(3), h: +h.toFixed(3), o: 1 };
-  build(); setTool("seg");
-  say("Décalque : touche 2 points sur la photo.\nUn trait les relie." + (kept ? "" : " (Photo gardée pour cette séance seulement.)"));
+  build(); await detectOn(out, kept ? "" : "\n(Photo gardée pour cette séance seulement.)");
+}
+/* E2 bis : l'appli repère elle-même les traits de la photo (sur l'appareil, sans internet) et les repasse en bleu.
+   Retour du 8 décembre : « je pensais que l'outil détectait les tracés », « je n'ai pas réussi à mettre les traits exactement dessus ». */
+const tick = () => new Promise(r => setTimeout(r, 30));
+async function detectOn(cv, more = "") {
+  say("Je cherche les traits de la figure…"); await tick();
+  let fig = { pts: [], lines: [] };
+  try { fig = segsToFig(detectSegs(cv), Math.max(cv.width, cv.height)); } catch (e) { /* rien trouvé : on décalque à la main */ }
+  if (!fig.lines.length || !F.ph) { setTool("seg"); say("Je n'ai pas trouvé de trait net.\nDécalque : touche 2 points sur la photo." + more); return 0; }
+  push(); const n = fromPhoto(fig, cv.width, cv.height); build(); setTool("name");
+  say(`J'ai repassé ${n} trait${n > 1 ? "s" : ""} en bleu.\nTouche un point : la lettre du livre.` + more, { label: "Pas ça ? À la main", fn: handTrace });
+  return n;
+}
+/* « Pas ça ? » : on enlève ce que l'appli a repassé (la photo reste), et on décalque à la main */
+function handTrace() { if (!H.length) return; RE.length = 0; F = JSON.parse(H.pop()); focus = null; focusL = null; build(); setTool("seg"); say("Décalque à la main : touche 2 points sur la photo.\nUn trait les relie."); }
+/* les traits repérés (en pixels de l'image) deviennent des points et des traits de la figure, avec ce qui les tient ensemble :
+   un point au milieu d'un trait est posé dessus, un point sur 2 traits est leur croisement, un 3e trait par un croisement passe par lui (via) */
+function fromPhoto(fig, iw, ih) {
+  const ph = F.ph, toB = q => ({ x: +(ph.x + q.x / iw * ph.w).toFixed(3), y: +(ph.y + ph.h - q.y / ih * ph.h).toFixed(3) });
+  /* les lettres dans l'ordre de lecture : de haut en bas, puis de gauche à droite */
+  const ord = fig.pts.map((q, i) => i).sort((i, j) => (Math.abs(fig.pts[i].y - fig.pts[j].y) < 0.03 * ih ? fig.pts[i].x - fig.pts[j].x : fig.pts[i].y - fig.pts[j].y));
+  const nm = []; for (const i of ord) { const n = nextName(); nm[i] = n; F.P.push({ n, t: "f", ...toB(fig.pts[i]) }); }
+  const len = l => Math.hypot(fig.pts[l.on[0]].x - fig.pts[l.on[l.on.length - 1]].x, fig.pts[l.on[0]].y - fig.pts[l.on[l.on.length - 1]].y);
+  let n = 0;
+  for (const l of fig.lines.slice().sort((a, b) => len(b) - len(a))) {
+    const p = nm[l.on[0]], q = nm[l.on[l.on.length - 1]];
+    if (F.L.some(L => [L.p, L.q].sort().join() === [p, q].sort().join())) continue;
+    const L = { id: newLid(), k: l.k, p, q }; F.L.push(L); n++;
+    for (const i of l.on.slice(1, -1)) {
+      const c = nm[i], C = F.P.find(o => o.n === c), dc = deps(c); if (dc.has(L.p) || dc.has(L.q)) continue;
+      if (C.t === "f" && !isPinned(c)) { Object.assign(C, { t: "o", l: L.id }); continue; }
+      if (C.t === "o" && C.l !== L.id) { const m = C.l; delete C.l; delete C.x; delete C.y; Object.assign(C, { t: "x", a: m, b: L.id }); continue; }
+      if (L.via) continue;
+      for (const [e, o] of [[L.q, L.p], [L.p, L.q]]) { const Pe = F.P.find(r => r.n === e); if ((Pe.t !== "f" && Pe.t !== "o") || isPinned(e)) continue;
+        const de = deps(e); if (de.has(c) || de.has(o)) continue; L.via = c; L.pin = e; break; }
+    }
+  }
+  return n;
 }
 /* la carte du départ, sur une feuille vide : la photo d'abord (on part toujours de l'exercice du livre) */
 let startOff = false;
 function startUI() { const c = $("#start"); if (c) c.hidden = startOff || F.P.length > 0 || !!F.ph; }
-function menuUI() { const ph = !!F.ph; $("#m-pale").hidden = !ph; $("#m-unph").hidden = !ph; $("#m-pale").textContent = ph && F.ph.o < 1 ? "Photo plus nette" : "Photo plus pâle"; }
+/* 📷 en haut, seulement s'il y a une photo (retour du 8 décembre : « je ne savais pas comment enlever l'image en arrière-plan ») */
+function menuUI() { const ph = !!F.ph; $("#phb").hidden = !ph; if (!ph) $("#ph-list").hidden = true;
+  $("#phb").setAttribute("aria-expanded", String(!$("#ph-list").hidden));
+  if (!ph) return; $("#ph-hide").textContent = F.ph.hid ? "👁️ Montrer la photo" : "🙈 Cacher la photo";
+  $("#m-pale").hidden = !!F.ph.hid; $("#m-pale").textContent = F.ph.o < 1 ? "◐ Photo plus nette" : "◐ Photo plus pâle"; }
 
 /* après un glissé : les nouvelles places vont dans le modèle */
 function readBack() { for (const p of F.P) { const e = E[p.n]; if ((p.t === "f" || p.t === "o") && okPt(e)) { p.x = +e.X().toFixed(3); p.y = +e.Y().toFixed(3); } } }
@@ -257,7 +299,9 @@ function draw() {
   for (const m of res.meas) arcs += `<path class="arc k-${m.c}" data-key="${esc(m.key)}" d="${arcPath(m.a.V, R2(m.r), m.a.a, m.a.span)}"/>`;
   if (focus) { const p = sc.pts.find(q => q.n === focus); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
   /* ce qu'on vient de toucher avec un outil (1er point d'un segment, droite de départ d'une parallèle…) */
-  const sp = typeof sel === "string" ? sel : sel && sel.p, sl = sel && sel.l;
+  if (focusL && !F.L.some(L => L.id === focusL)) focusL = null;
+  const sp = typeof sel === "string" ? sel : sel && sel.p, sl = (sel && sel.l) || (tool === "move" && focusL);
+  if (tool === "move" && focusL) for (const n of lineEnds(F.L.find(L => L.id === focusL))) { const p = sc.pts.find(q => q.n === n); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
   for (const n of [...(sp ? [sp] : (sel && sel.ang) || []), ...(renFor ? [renFor] : [])]) { const p = sc.pts.find(q => q.n === n); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
   if (sl) { const L = sc.lines.find(m => m.id === sl), c = L && clipSeg(drawnSeg(L), -20, -20, av.W + 20, av.H + 20); if (c) arcs += `<path class="selL" d="M${R2(c.a.x)} ${R2(c.a.y)}L${R2(c.b.x)} ${R2(c.b.y)}"/>`; }
   for (const L of sc.lines) for (const x of L.ext || []) arcs += `<path class="ext" d="M${R2(x.a.x)} ${R2(x.a.y)}L${R2(x.b.x)} ${R2(x.b.y)}"/>`;
@@ -333,12 +377,15 @@ function zoomHidden(f) {
 }
 
 /* ---------- les outils ---------- */
-let tool = "move", sel = null, dragging = false;
+let tool = "move", sel = null, dragging = false, focusL = null;
+/* une droite choisie (Bouger) : les points qu'on peut glisser pour la faire tourner */
+function lineEnds(L) { if (!L) return []; const ends = L.k === "perp" || L.k === "par" ? [L.p] : [L.p, L.q];
+  return ends.filter(n => { const P = F.P.find(q => q.n === n); return P && (P.t === "f" || P.t === "o"); }); }
 const HINT = {
-  move: "Touche un point, puis glisse-le.",  // + HINT_B s'il y a une 🔍
+  move: "Touche un point ou un trait, puis glisse.",  // + HINT_B s'il y a une 🔍
   point: "Touche la feuille : un point.",
-  seg: "Touche 2 points : un segment.",
-  line: "Touche 2 points : une droite.",
+  seg: "Touche 2 points : un segment.\nIl s'arrête aux 2 points.",
+  line: "Touche 2 points : une droite.\nElle continue des 2 côtés.",
   angle: "Touche l'ouverture d'un angle,\nou 3 points : côté, sommet, côté.",
   perp: "Touche une droite, puis un point : la perpendiculaire passe par lui.",
   par: "Touche une droite, puis un point : la parallèle passe par lui.",
@@ -348,7 +395,8 @@ const HINT = {
 const MORE = ["perp", "par", "name", "del"];
 const HINT_B = "\n🔍 : voir les mesures cachées.";
 /* seul le point choisi se glisse ; partout ailleurs, le doigt déplace la feuille (pas de point bougé sans le vouloir) */
-function setFixed() { for (const p of F.P) { const e = E[p.n]; if (e && p.t !== "x") e.setAttribute({ fixed: !(tool === "move" && p.n === focus) }); } }
+function setFixed() { const fl = tool === "move" ? lineEnds(F.L.find(L => L.id === focusL)) : [];
+  for (const p of F.P) { const e = E[p.n]; if (e && p.t !== "x") e.setAttribute({ fixed: !(tool === "move" && (p.n === focus || fl.includes(p.n))) }); } }
 /* la consigne, et parfois un bouton qui va avec (« Autre lettre » juste après un point nouveau) */
 let hintT = "";
 function say(t, act) { const h = $("#hint"); hintT = t; h.textContent = t;
@@ -363,7 +411,7 @@ function ui() {
   $("#undo").disabled = !H.length; $("#redo").disabled = !RE.length;
   menuUI(); startUI();
 }
-function setTool(t) { tool = t; sel = null; if (F.P.length === 0 && !F.ph && t !== "move") { startOff = true; startUI(); } renClose(); $("#more-list").hidden = true; setFixed(); say(HINT[t]); ui(); draw(); }
+function setTool(t) { tool = t; sel = null; focusL = null; if (F.P.length === 0 && !F.ph && t !== "move") { startOff = true; startUI(); } renClose(); $("#more-list").hidden = true; setFixed(); say(HINT[t]); ui(); draw(); }
 const nextName = () => { const used = new Set(F.P.map(p => p.n));
   /* la lettre d'après celle que l'adulte vient de choisir (E → F → G…), comme les lettres du livre */
   if (F.nx) { const s0 = F.nx.charCodeAt(0) - 65; for (let i = 1; i < 26; i++) { const n = String.fromCharCode(65 + ((s0 + i) % 26)); if (!used.has(n)) return n; } }
@@ -474,8 +522,11 @@ let renFor = null;
 /* les lettres libres en boutons : un toucher suffit, le clavier ne s'ouvre pas (il cacherait la figure) ; le champ reste pour H' ou A1 */
 function renOpen(n) { renFor = n; $("#ren-o").textContent = n; $("#ren-msg").textContent = ""; const i = $("#ren-in"); i.value = "";
   const used = new Set(F.P.map(p => p.n)), ch = $("#ren-chips"); ch.innerHTML = "";
-  for (let k = 0; k < 26; k++) { const L = String.fromCharCode(65 + k); if (used.has(L)) continue;
-    const b = document.createElement("button"); b.type = "button"; b.textContent = L; b.addEventListener("click", () => { if (ghost()) return; i.value = L; renOk(); }); ch.append(b); }
+  /* toutes les lettres, toujours à la même place ; une lettre déjà prise (en pointillés) s'échange (E2 bis : l'appli a nommé les points repérés
+     A, B, C… ; le livre dit peut-être A pour celui qu'elle a appelé C) */
+  for (let k = 0; k < 26; k++) { const L = String.fromCharCode(65 + k); if (L === n) continue;
+    const b = document.createElement("button"); b.type = "button"; b.textContent = L; if (used.has(L)) { b.className = "used"; b.setAttribute("aria-label", `${L} (échanger avec ${n})`); }
+    b.addEventListener("click", () => { if (ghost()) return; i.value = L; renOk(); }); ch.append(b); }
   const f = $("#ren"); f.style.top = ""; f.hidden = false; renT = performance.now(); renSpot(n); draw(); }
 /* la fenêtre ne cache jamais le point qu'on renomme : on la met dans l'autre moitié de l'écran ;
    si elle le cache encore (petit téléphone), la feuille glisse pour amener le point juste à côté d'elle */
@@ -502,8 +553,9 @@ function renOk() {
   let v = $("#ren-in").value.trim().replace(/′/g, "'"); v = v.charAt(0).toUpperCase() + v.slice(1);
   if (!/^[A-Z][0-9']{0,2}$/.test(v)) { $("#ren-msg").textContent = "Une lettre de A à Z (avec un chiffre ou ' si tu veux)."; return; }
   if (v === renFor) { renClose(); return; }
-  if (F.P.some(p => p.n === v)) { $("#ren-msg").textContent = `Il y a déjà un point ${v}. Choisis une autre lettre.`; return; }
-  const o = renFor; push(); rename(o, v); if (/^[A-Z]$/.test(v)) F.nx = v; renClose(); build();
+  const o = renFor;
+  if (F.P.some(p => p.n === v)) { push(); rename(v, "§"); rename(o, v); rename("§", o); renClose(); build(); say(`${o} et ${v} ont échangé leur lettre.\n${v} est là où était ${o}.`); return; }
+  push(); rename(o, v); if (/^[A-Z]$/.test(v)) F.nx = v; renClose(); build();
   say(`${o} s'appelle maintenant ${v}.` + (typeof sel === "string" ? ` Touche le 2e point.` : "") + (/^[A-Z]$/.test(v) ? `\nLe point d'après : ${nextName()}.` : ""));
 }
 function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* pas de voix : rien */ } }
@@ -519,14 +571,25 @@ function onTap(p) {
     if ((last.sqs || []).some(q => Math.abs(p.x - q.box.x) < 14 && Math.abs(p.y - q.box.y) < 14 && dist(p, q.a.V) > 7)) { speak("Angle droit : 90 degrés"); say("Le petit carré : un angle droit (90°)."); return; }
     const h = hitPoint(p);
     if (h) {
-      focus = h === focus ? null : h; setFixed(); draw();
+      focus = h === focus ? null : h; focusL = null; setFixed(); draw();
       const ft = (F.P.find(q => q.n === focus) || {}).t, fx = focus && (ft === "x" || (ft === "o" && isPinned(focus)));
       say(focus ? (fx ? `${focus} choisi : ses angles. C'est un croisement : il suit ses droites.` : `${focus} choisi : ses angles. Glisse-le pour le bouger.`) : HINT.move);
       /* ses angles ne tiennent pas à ce zoom : la feuille s'approche de lui (comme une loupe), ⌂ ramène toute la figure */
       if (focus && last.res.meas.some(q => q.a.v === focus && q.forced)) zoomOn(focus);
       return;
     }
-    const was = focus; focus = null; setFixed();
+    /* toucher une droite (pas un point) : elle est choisie, ses points se glissent (retour du 8 décembre : « ouvrir ou fermer l'angle de cette droite ») */
+    const Lh = hitLine(p, 16);
+    if (Lh) { const L = F.L.find(m => m.id === Lh.id), fg = hitFig(p); focus = null; focusL = focusL === L.id ? null : L.id; setFixed(); draw();
+      /* une petite figure vient aussi au milieu (on la voit en grand pour la bouger) */
+      if (fg && small(fg)) centerFig(fg);
+      if (!focusL) { say(HINT.move); return; }
+      const nm = L.k === "seg" ? `Segment [${L.p}${L.q}]` : L.k === "perp" || L.k === "par" ? `La ${L.k === "perp" ? "perpendiculaire" : "parallèle"} par ${L.p}` : `Droite (${L.p}${L.q})`, en = lineEnds(L);
+      say(L.k === "perp" || L.k === "par" ? (en.length ? `${nm} : elle suit sa droite.\nGlisse ${L.p} pour la déplacer.` : `${nm} : elle suit sa droite.\nBouge la droite de départ.`)
+        : en.length === 2 ? `${nm} choisi${L.k === "seg" ? "" : "e"}.\nGlisse ${en[0]} ou ${en[1]} : ${L.k === "seg" ? "il" : "elle"} tourne.` : en.length ? `${nm} choisi${L.k === "seg" ? "" : "e"}.\nGlisse ${en[0]} : ${L.k === "seg" ? "il" : "elle"} tourne.`
+        : `${nm} : ses points sont des croisements.\nBouge les autres traits.`);
+      return; }
+    const was = focus || focusL; focus = null; focusL = null; setFixed();
     const f = hitFig(p);
     if (f && small(f)) { draw(); centerFig(f); say("La figure est au milieu. ⌂ : tout voir."); return; }
     say(HINT.move); if (was) draw();
@@ -634,7 +697,7 @@ $("#more").addEventListener("click", () => { const m = $("#more-list"); m.hidden
 $("#ren").addEventListener("submit", e => { e.preventDefault(); if (!ghost()) renOk(); });
 $("#ren-x").addEventListener("click", () => { if (ghost()) return; renClose(); say(HINT[tool]); });
 $("#all").addEventListener("click", () => { F.all = !F.all; ui(); draw(); save(); say(F.all ? "Toutes les mesures : celles qui tiennent. 🔍 ou zoomer : les autres." : "Seulement les angles coloriés."); });
-$("#undo").addEventListener("click", () => { if (!H.length) return; renClose(); RE.push(snap()); F = JSON.parse(H.pop()); focus = null; sel = null; build(); ui(); });
+$("#undo").addEventListener("click", () => { if (!H.length) return; renClose(); RE.push(snap()); F = JSON.parse(H.pop()); focus = null; focusL = null; sel = null; build(); ui(); });
 $("#redo").addEventListener("click", () => { if (!RE.length) return; renClose(); H.push(snap()); F = JSON.parse(RE.pop()); build(); ui(); });
 $("#home").addEventListener("click", () => fitAll());
 $("#menu").addEventListener("click", () => { const m = $("#menu-list"); m.hidden = !m.hidden; });
@@ -644,12 +707,21 @@ document.querySelectorAll("[data-fig]").forEach(b => b.addEventListener("click",
 }));
 document.querySelectorAll("[data-photo]").forEach(b => b.addEventListener("click", () => photoNew(b.dataset.photo === "cam")));
 $("#start-draw").addEventListener("click", () => setTool("seg"));
-$("#m-pale").addEventListener("click", () => { if (!F.ph) return; push(); F.ph.o = F.ph.o < 1 ? 1 : 0.45; $("#menu-list").hidden = true; build(); say(F.ph.o < 1 ? "Photo plus pâle : la figure se voit mieux." : "Photo nette."); });
-$("#m-unph").addEventListener("click", () => { if (!F.ph) return; push(); delete F.ph; $("#menu-list").hidden = true; build(); say("Photo enlevée. ↶ la remet."); });
+$("#phb").addEventListener("click", () => { const m = $("#ph-list"); m.hidden = !m.hidden; $("#menu-list").hidden = true; ui(); });
+$("#menu").addEventListener("click", () => { $("#ph-list").hidden = true; ui(); });
+const phDone = t => { $("#ph-list").hidden = true; build(); ui(); say(t); };
+$("#ph-hide").addEventListener("click", () => { if (!F.ph) return; push(); F.ph.hid = !F.ph.hid; if (!F.ph.hid) delete F.ph.hid; phDone(F.ph.hid ? "Photo cachée : la figure seule.\n📷 → Montrer la photo." : "Photo remise."); });
+$("#m-pale").addEventListener("click", () => { if (!F.ph) return; push(); F.ph.o = F.ph.o < 1 ? 1 : 0.45; phDone(F.ph.o < 1 ? "Photo plus pâle : la figure se voit mieux." : "Photo nette."); });
+$("#m-unph").addEventListener("click", () => { if (!F.ph) return; push(); delete F.ph; phDone("Photo enlevée. ↶ la remet."); });
+/* repérer les traits d'une photo déjà là (photo prise avant cette version, ou traits effacés) */
+$("#ph-det").addEventListener("click", async () => { if (!F.ph) return; $("#ph-list").hidden = true; ui();
+  const b = await phGet(F.ph.k).catch(() => null); if (!b) { say("La photo n'est pas sur cet appareil."); return; }
+  if (F.ph.hid) { push(); delete F.ph.hid; build(); }
+  try { await detectOn(await phCanvas(b, 1400)); } catch (e) { say("Cette photo ne s'ouvre pas."); } });
 window.addEventListener("resize", () => setTimeout(draw, 80));
 
 /* départ : la figure gardée sur cet appareil, sinon celle de l'utilisateur */
 try { const g = JSON.parse(localStorage.getItem(KEY) || "null"); F = g && Array.isArray(g.P) && Array.isArray(g.L) ? g : JSON.parse(JSON.stringify(FIGS.efhg)); } catch (e) { F = JSON.parse(JSON.stringify(FIGS.efhg)); }
 build(); fitAll(false); setTool("move");
 phClean();
-window.__api = { rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };
+window.__api = { detectOn, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };
