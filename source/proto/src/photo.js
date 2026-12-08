@@ -4,11 +4,13 @@
    Vie privée : la photo ne quitte jamais l'appareil. Jamais dans le stockage local (la figure ne garde que la clé), jamais envoyée,
    jamais dans le dépôt. Les tests fabriquent une fausse photo dans la page (window.__trPick = un Blob). */
 
-/* prendre ou choisir une photo (l'appareil propose l'appareil photo ou la galerie) ; null si on annule */
-export function phPick() {
+/* prendre une photo (cam : l'appareil photo s'ouvre tout de suite) ou en choisir une déjà prise (la galerie) ; null si on annule.
+   Il faut les 2 : sans « capture », Android 14 et plus n'ouvre que la galerie (retour du 8 décembre, tablette Android) ;
+   avec « capture », l'iPad et Android ouvrent l'appareil photo ; un ordinateur ouvre le choix d'un fichier dans les 2 cas. */
+export function phPick(cam) {
   if (window.__trPick) { const b = window.__trPick; window.__trPick = null; return Promise.resolve(b); }
   return new Promise(res => {
-    const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0"; document.body.appendChild(i);
+    const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; if (cam) i.setAttribute("capture", "environment"); i.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0"; document.body.appendChild(i);
     let done = false; const end = v => { if (done) return; done = true; i.remove(); res(v); };
     i.addEventListener("change", () => end((i.files && i.files[0]) || null)); i.addEventListener("cancel", () => end(null)); i.click();
   });

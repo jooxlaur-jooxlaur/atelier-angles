@@ -51,11 +51,22 @@ const makePage = ({ V, skew }) => {
     /* 1. Nouvel exercice : la carte de départ, la photo d'abord */
     await p.locator("#menu").tap(); await p.waitForTimeout(100);
     const m0 = await p.$$eval("#menu-list button:not([hidden])", bs => bs.map(b => b.textContent.trim()));
-    ok(/Photo de l'exercice/.test(m0[0]) && /Nouvel exercice/.test(m0[1]), `${tag} px : le menu ⋯ commence par « 📷 Photo de l'exercice », puis « Nouvel exercice » (${m0.join(" | ")})`);
+    ok(/Prendre la photo/.test(m0[0]) && /galerie/.test(m0[1]) && /Nouvel exercice/.test(m0[2]), `${tag} px : le menu ⋯ commence par « 📷 Prendre la photo », « 🖼️ Photo de la galerie », puis « Nouvel exercice » (${m0.join(" | ")})`);
     await p.locator('[data-fig="vide"]').tap(); await p.waitForTimeout(200);
     const st = await p.evaluate(() => { const c = document.querySelector("#start"), r = c.getBoundingClientRect(), bs = [...c.querySelectorAll("button")].map(b => b.getBoundingClientRect());
-      return { vis: !c.hidden && r.width > 0, first: c.querySelector("button").textContent, minH: Math.min(...bs.map(b => b.height)), inside: r.left >= 0 && r.right <= innerWidth }; });
-    ok(st.vis && /📷 Photo de l'exercice/.test(st.first) && st.minH >= 48 && st.inside, `${tag} px : feuille vide : une carte « 📷 Photo de l'exercice » au milieu, boutons de ${Math.round(st.minH)} px (${JSON.stringify(st)})`);
+      return { vis: !c.hidden && r.width > 0, first: c.querySelector("button").textContent, second: c.querySelectorAll("button")[1].textContent, minH: Math.min(...bs.map(b => b.height)), inside: r.left >= 0 && r.right <= innerWidth }; });
+    ok(st.vis && /📷 Prendre la photo/.test(st.first) && /Photo déjà prise/.test(st.second) && st.minH >= 48 && st.inside, `${tag} px : feuille vide : une carte « 📷 Prendre la photo » / « 🖼️ Photo déjà prise » au milieu, boutons de ${Math.round(st.minH)} px (${JSON.stringify(st)})`);
+    /* le vrai choix de fichier (sans fausse photo) : « Prendre la photo » ouvre l'appareil photo (capture), « déjà prise » la galerie
+       (retour du 8 décembre : sur Android 14, sans capture, seule la galerie s'ouvrait) */
+    for (const [w, cap] of [["gal", null], ["cam", "environment"]]) {
+      const [fc] = await Promise.all([p.waitForEvent("filechooser", { timeout: 5000 }), p.locator(`#start [data-photo="${w}"]`).tap()]);
+      const c = await fc.element().getAttribute("capture"), acc = await fc.element().getAttribute("accept");
+      ok(c === cap && acc === "image/*", `${tag} px : « ${w === "cam" ? "Prendre la photo" : "Photo déjà prise"} » : ${cap ? "l'appareil photo s'ouvre (capture=environment)" : "la galerie (pas de capture)"} (${c}, ${acc})`);
+      if (w === "gal") { await fc.setFiles([]); await p.waitForTimeout(200); ok(/Pas de photo/.test(await hint()) && await p.locator("#start").isVisible(), `${tag} px : rien choisi : la carte reste (« ${await hint()} »)`); }
+      else { const b64 = await p.evaluate(() => { const c = document.createElement("canvas"); c.width = 400; c.height = 300; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 400, 300); g.strokeRect(50, 50, 300, 200); return c.toDataURL("image/jpeg").split(",")[1]; });
+        await fc.setFiles({ name: "page.jpg", mimeType: "image/jpeg", buffer: Buffer.from(b64, "base64") }); await p.waitForSelector(".ph-crop", { timeout: 5000 }).catch(() => {});
+        ok(await p.locator(".ph-crop").isVisible(), `${tag} px : la photo prise arrive dans « recadrer »`); await p.locator('.ph-crop [data-ph="no"]').tap(); await p.waitForTimeout(150); }
+    }
     await shot("1-depart");
     /* « Dessiner sans photo » : la carte s'en va, on dessine */
     await p.locator("#start-draw").tap(); await p.waitForTimeout(120);
@@ -63,13 +74,13 @@ const makePage = ({ V, skew }) => {
     await p.locator("#menu").tap(); await p.locator('[data-fig="vide"]').tap(); await p.waitForTimeout(200);
 
     /* 2. Annuler le recadrage : rien ne change, et la consigne dit comment réessayer */
-    await p.evaluate(makePage, { V }); await p.locator("#start [data-photo]").tap(); await p.waitForSelector(".ph-crop"); await p.waitForTimeout(250);
+    await p.evaluate(makePage, { V }); await p.locator("#start [data-photo=cam]").tap(); await p.waitForSelector(".ph-crop"); await p.waitForTimeout(250);
     await p.locator('.ph-crop [data-ph="no"]').tap(); await p.waitForTimeout(150);
     ok(!(await p.evaluate(() => !!__api.F.ph)) && /réessayer/.test(await hint()) && await p.locator("#start").isVisible(), `${tag} px : recadrage annulé : pas de photo, la carte reste, la consigne dit comment réessayer (« ${await hint()} »)`);
 
     /* 3. la photo, puis le décalque du triangle EFG : 10 touchers au plus */
     taps = 0; await p.evaluate(makePage, { V });
-    await btn("#start [data-photo]"); await p.waitForSelector(".ph-crop"); await p.waitForTimeout(250);
+    await btn("#start [data-photo=cam]"); await p.waitForSelector(".ph-crop"); await p.waitForTimeout(250);
     const cr = await p.evaluate(() => { const ks = [...document.querySelectorAll(".ph-k")].map(k => k.getBoundingClientRect()), bs = [...document.querySelectorAll(".ph-row button")].map(b => b.getBoundingClientRect());
       return { k: ks.length, kmin: Math.min(...ks.map(k => k.width)), bmin: Math.min(...bs.map(b => b.height)), fit: bs.every(b => b.right <= innerWidth && b.bottom <= innerHeight) }; });
     ok(cr.k === 4 && cr.kmin >= 44 && cr.bmin >= 44 && cr.fit, `${tag} px : recadrer : 4 ronds de ${cr.kmin} px, boutons de ${Math.round(cr.bmin)} px, tout dans l'écran`);
@@ -149,7 +160,7 @@ const makePage = ({ V, skew }) => {
     /* 10. une page photographiée de biais : les 4 ronds sur ses coins, « Redresser » : un rectangle aux bonnes proportions */
     await p.locator("#menu").tap(); await p.locator('[data-fig="vide"]').tap(); await p.waitForTimeout(150);
     const Q = await p.evaluate(makePage, { V, skew: true });
-    await p.locator("#start [data-photo]").tap(); await p.waitForSelector(".ph-crop"); await p.waitForTimeout(300);
+    await p.locator("#start [data-photo=cam]").tap(); await p.waitForSelector(".ph-crop"); await p.waitForTimeout(300);
     const toS = await p.evaluate(Q => { const r = document.querySelector(".ph-box img").getBoundingClientRect(), k = r.width / 1200; return Q.map(([x, y]) => ({ x: r.left + x * k, y: r.top + y * k })); }, Q);
     const ks = await p.$$eval(".ph-k", hs => hs.map(h => { const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }));
     for (let i = 0; i < 4; i++) await drag(ks[i], toS[i], 8);

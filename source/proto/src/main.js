@@ -93,9 +93,9 @@ function phShow() {
   const im = board.create("image", [u, [ph.x, ph.y], [ph.w, ph.h]], { fixed: true, highlight: false, layer: 2, fillOpacity: ph.o, highlightFillOpacity: ph.o, cssClass: "ph-img", highlightCssClass: "ph-img" });
   im.hasPoint = () => false; made.push(im);
 }
-async function photoNew() {
+async function photoNew(cam) {
   $("#menu-list").hidden = true;
-  const b = await phPick(); if (!b) { say("Pas de photo. ⋯ → 📷 pour réessayer."); return; }
+  const b = await phPick(cam); if (!b) { say("Pas de photo. ⋯ → 📷 pour réessayer."); return; }
   let cv; try { cv = await phCanvas(b); } catch (e) { say("Cette photo ne s'ouvre pas. Essaie une autre photo."); return; }
   const q = await phCorners(cv); if (!q) { say("Pas de photo. ⋯ → 📷 pour réessayer."); return; }
   const out = (q !== "all" && phWarp(cv, q)) || cv, blob = await phBlob(out), k = phKey();
@@ -642,7 +642,7 @@ document.querySelectorAll("[data-fig]").forEach(b => b.addEventListener("click",
   push(); F = JSON.parse(JSON.stringify(FIGS[b.dataset.fig])); focus = null; startOff = false; $("#menu-list").hidden = true; build(); fitAll(false); setTool("move");
   if (b.dataset.fig === "vide") say("Nouvel exercice.");
 }));
-document.querySelectorAll("[data-photo]").forEach(b => b.addEventListener("click", photoNew));
+document.querySelectorAll("[data-photo]").forEach(b => b.addEventListener("click", () => photoNew(b.dataset.photo === "cam")));
 $("#start-draw").addEventListener("click", () => setTool("seg"));
 $("#m-pale").addEventListener("click", () => { if (!F.ph) return; push(); F.ph.o = F.ph.o < 1 ? 1 : 0.45; $("#menu-list").hidden = true; build(); say(F.ph.o < 1 ? "Photo plus pâle : la figure se voit mieux." : "Photo nette."); });
 $("#m-unph").addEventListener("click", () => { if (!F.ph) return; push(); delete F.ph; $("#menu-list").hidden = true; build(); say("Photo enlevée. ↶ la remet."); });

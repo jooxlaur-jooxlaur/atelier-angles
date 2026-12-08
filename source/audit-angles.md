@@ -446,4 +446,4 @@ Légende :
   - 🟠 Regardé à 320 px : la consigne du décalque faisait 3 lignes, le message « photo absente » 4 lignes. Raccourcis à 2 lignes.
   - 🟢 La consigne « Nouvel exercice » redisait ce que dit la carte : « Nouvel exercice. » seulement.
   - 🟢 À 320 px, la photo fait 270 px de large : pincer pour s'approcher d'un point (les points se posent à 2 px près une fois zoomé). À revoir avec le test de 2 minutes.
-
+  - 🔴 Retour de l'utilisateur (tablette Android, 8 décembre) : « 📷 Photo de l'exercice » ouvrait la galerie, pas l'appareil photo. Cause : sans `capture`, Android 14 et plus ouvre son sélecteur de photos, sans appareil photo. Corrigé : 2 boutons, « 📷 Prendre la photo » (`capture="environment"` : l'appareil photo s'ouvre directement) et « 🖼️ Photo déjà prise ». Le test ouvre le vrai choix de fichier et vérifie `capture` (bug remis : attrapé).
