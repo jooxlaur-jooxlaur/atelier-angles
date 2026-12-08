@@ -10,7 +10,7 @@ Un adulte et un élève, devant **n'importe quel exercice d'angles de 5e** :
 **Réussite** = l'élève trouve et justifie seul. L'adulte (ou l'élève) peut aussi suivre le pas à pas pour faire la figure et trouver ce qui est demandé.
 
 ## 2. Ce qu'on sait du terrain
-- **Supports** : tous (téléphone, tablette, ordinateur, TNI). **Hors ligne.**
+- **Supports** : tous. Sa tablette est Android ; au collège ce sont des iPads ; les collègues ont des tablettes inconnues ; aussi les PC. **Hors ligne.** → Tests sur Chrome (Android, PC) ici ; Safari (iPad) par le test de 2 minutes de l'utilisateur.
 - **Qui touche** : parfois l'élève, parfois l'adulte. Donc un seul écran pour les deux, sans « mode » à changer.
 - **Élèves** : dys (dyscalculie, dyspraxie, dyslexie) et TDAH. Une action à la fois, peu de nombres, couleur de l'arc = couleur du nombre, voix, rien qui saute.
 - **Séance du 8 décembre** (photo de l'ancien Tableau sur tablette) :
@@ -107,6 +107,7 @@ Chaque étape se termine publiée, testée et regardée avec l'œil d'un élève
 | Soigné | Un seul style (couleurs, icônes, coins, ombres) entre l'appli et le nouveau Tableau ; animations de 150 à 300 ms ; mouvement réduit respecté | Captures regardées à 320, 414, 1024 et couché |
 
 ## 9. Ce qui manque, et ce que j'en fais
+- **Le manuel** (8 décembre) : « un Sésamath, je crois ». Les 2 manuels Sésamath libres ne collent pas avec les pages du prof : Manuel 5e 2010, angles à partir de la p. 149 ; Cycle 4 2016, « Angles et triangles » à partir de la p. 235 ; les cahiers 5e n'ont pas d'exercice 67. → Photo de la couverture demandée.
 - **Les vrais exercices.** Je n'ai que la forme des rédactions du prof (les pages ne sont pas dans le dépôt, il est public). Il me faut les figures et les nombres pour le banc. → Je demande le manuel (titre). S'il est libre (Sésamath), je trouve tout seul ; sinon, des photos une fois dans la conversation, et je n'en garde que la figure redessinée et les nombres. En plus, je prends des exercices libres (Sésamath, Coopmaths) pour varier.
 - **Safari (iPhone, iPad) et Android.** Ici, je ne teste qu'avec Chrome sur un ordinateur qui imite un téléphone : le rectangle bleu de Safari m'avait échappé. → Après chaque étape, un « test de 2 minutes » pour l'utilisateur (3 gestes à faire, une capture si ça coince).
 - **Le nouveau Tableau n'est pas encore hors ligne** (le proto n'est pas dans l'appli installée) ni dans la police de l'appli (Lexend). → Fait dans E1, avant toute séance avec le nouveau Tableau.
