@@ -3,7 +3,7 @@
 Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec un élève : figures à manipuler, parcours pas à pas, « Préparer le contrôle » (test, entraînement, contrôle blanc), fiche mémo.
 
 ## Où est quoi
-- **`source/diagnostic.md` : À LIRE AVEC LE PLAN (9 décembre).** Top 1 vérifié, « fonctionnel » = utile, utilisable, fiable, acceptée ; audit à froid (10 constats) ; cible (3 portes = 3 fils, Tableau unique, guide qui estompe l'aide) ; ordre P1 à P6. Il fait foi sur l'ordre.
+- **`source/diagnostic.md` : À LIRE AVEC LE PLAN (9 décembre).** Top 1 vérifié, « fonctionnel » = utile, utilisable, fiable, acceptée ; audit à froid (13 constats) ; cible (3 portes = 3 fils, Tableau unique, guide qui estompe l'aide) ; ordre P1 à P6. Il fait foi sur l'ordre.
 - **`source/plan-produit.md` : À LIRE EN PREMIER.** L'utilisateur a délégué toute la conception (8 décembre 2026). Ce qu'on construit (le Tableau qui part de l'exercice du livre + un guide pas à pas hors ligne), l'ordre (étapes E1 à E6), ce qui est gelé, comment on travaille. Le tenir à jour à chaque étape.
 - `source/atelier-angles.html` : LE fichier source (HTML, CSS et JS dans un seul fichier). C'est le seul à modifier.
 - Racine du dépôt (`index.html`, `sw.js`, `manifest.webmanifest`, icônes, `fiche-memo-angles.pdf`) : fichiers générés, publiés par GitHub Pages. Ne pas les modifier à la main.
@@ -19,6 +19,13 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 
 ## Comment on travaille (les 2 applis) — à lire en premier dans une nouvelle conversation
 - **Reprendre où on en est** : `source/fractions/audit-fractions.md` (fractions, section 0 « Où on en est ») et `source/audit-angles.md` (angles, section 4 « Avancement »). Les tenir à jour à chaque étape : c'est la mémoire du projet d'une conversation à l'autre.
+- **Prise de recul avant chaque étape (règle de l'utilisateur, 9 décembre : « garde-la absolument à chaque étape, dans toutes tes créations »)**. Avant de créer ou de changer quoi que ce soit :
+  1. Relire le **top 1** (`diagnostic.md`, section 1) et se demander : cette étape le sert-elle ? sinon, pourquoi maintenant ?
+  2. Regarder l'existant **à froid**, comme quelqu'un qui ne l'a jamais vu : captures **regardées**, et des **mesures** (boutons, mots, tailles, étapes qui font agir), pas des impressions.
+  3. Chercher comment les bons outils et la recherche le font (sources citées), puis faire des **hypothèses** et les **tester** avant de coder.
+  4. Écrire les chemins (bouger, enlever, annuler, se tromper, recharger, changer d'appareil) et ce que ça casse ailleurs.
+  5. Évaluer avec les 4 mots : **utile** (complète, juste, adaptée), **utilisable**, **fiable**, **acceptée**. L'utile d'abord.
+  6. **Se relire** : chercher ses propres erreurs (exagération, chiffre pas mesuré, interprétation donnée comme une citation, oubli) et les écrire, corrigées.
 - **Méthode** (suivie pour les 8 lots des angles, à suivre pour les fractions) :
   1. Audit : parcours **visuel** de chaque notion (captures à 320, 414 = iPhone XR, 1024 px, en **regardant** les images) et **contenu** (chaque étape, message, indice, correction, calcul refait).
   2. Constats écrits dans le fichier d'audit : 🔴 bloque ou fait se sentir nul / 🟠 gêne / 🟢 détail ; constat, cause, proposition.

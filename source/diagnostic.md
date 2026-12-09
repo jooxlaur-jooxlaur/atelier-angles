@@ -38,11 +38,11 @@ Une appli peut être utilisable sans être utile (joli, mais ne sert pas le top 
 
 Méthode : chaque porte de l'accueil, suivie comme une AESH fatiguée qui n'a jamais vu l'appli. Mesures prises dans la page (boutons visibles, mots, hauteur). 🔴 empêche le top 1 · 🟠 gêne · 🟢 détail.
 
-### A. 🔴 Le chemin du top 1 est cassé
+### A. 🔴 Le chemin du top 1 est coupé en deux
 - Porte « Un exercice du livre » → **l'ancien Tableau** : une grille vide, 9 boutons d'outils, et un mode d'emploi de 6 lignes avec des flèches (« Plus… » → « Mettre au propre »…). La photo de l'exercice est cachée dans « Plus… ».
-- Le **bon** Tableau (photo d'abord, lettres du livre lues, mesures tenues) existe, mais **hors de l'appli** (le proto, sans lien).
-- Le **guide pas à pas sur l'exercice du livre** (E4) n'existe nulle part. Ce qui existe : « Exercice sur la figure », sur les figures des leçons, pas sur la figure du livre.
-- Donc aujourd'hui, devant l'exercice du livre, l'appli ne mène **pas** à la réponse justifiée.
+- L'ancien Tableau **a** le guide : on refait la figure à la main, on colorie les angles, « Exercice sur la figure » → pas à pas et « Rédiger ». Mais refaire la figure à la main, avec les bonnes lettres, a échoué en séance le 8 décembre.
+- Le **nouveau** Tableau (photo d'abord, lettres du livre lues, mesures tenues) fait bien la 1re moitié, mais il est **hors de l'appli** (le proto, sans lien) et **n'a pas le guide**.
+- Donc aucun des deux ne fait tout le chemin : l'un a la figure, l'autre a le guide. Il faut **les réunir** (le moteur du guide existe ; il ne faut pas le réécrire).
 
 ### B. 🔴 Trois endroits pour faire un exercice
 - Le Tableau ; « Exercice sur la figure » (sur chaque leçon) ; « Préparer le contrôle ».
@@ -55,16 +55,17 @@ Méthode : chaque porte de l'accueil, suivie comme une AESH fatiguée qui n'a ja
 - « À retenir » fait 13 lignes (la règle du projet en dit 4).
 
 ### D. 🔴 Le pas à pas **raconte** au lieu de **faire faire**, et n'estompe jamais
-- Opposés, étapes 2 et 3 : « a et c sont face à face : ils sont opposés par le sommet. » Pendant ce temps, **55° et 55° sont écrits 3 fois à l'écran** (sur la figure, dans les pastilles, dans le texte). L'élève lit une conclusion qu'il n'a pas eu à trouver.
+- Opposés (mesuré : les 11 étapes parcourues) : **2 étapes sur 11 demandent quelque chose** à l'élève. À l'étape 3, « a et c sont face à face : ils sont opposés par le sommet », alors que 55° est écrit pour a et pour c sur la figure **et** dans les pastilles. L'élève lit une conclusion qu'il n'a pas eu à trouver.
+- L'étape 5 dit « Pourquoi ? » sans case pour répondre : la réponse arrive à l'étape d'après, que l'élève ait cherché ou pas.
 - La recherche sur les applis éducatives (Hirsh-Pasek, 2015) : une appli fait apprendre si l'élève est **actif dans sa tête** (il prévoit, il choisit, il vérifie), pas s'il touche « Suivant ».
 - Aucune mémoire de ce que l'élève sait déjà faire : la même aide à la 1re et à la 10e fois (voir section 1, l'estompage).
 
 ### E. 🟠 Les figures disent trop
-- Gros ronds bleus avec un halo sur chaque point qu'on peut bouger (tu as dit le 9 décembre : « les gros cercles bleus, je n'en veux pas »). Ils cachent les lettres et attirent l'œil plus que l'angle.
+- Gros ronds bleus avec un halo sur chaque point qu'on peut bouger. Tu l'as dit le 9 décembre pour le Tableau (« les gros cercles bleus, je n'en veux pas ») ; je l'étends aux leçons (mon interprétation : même raison, ils cachent les lettres). Ils cachent les lettres et attirent l'œil plus que l'angle.
 - Opposés : **8 étiquettes** sur la figure (4 mesures + 4 lettres a, b, c, d) et 4 pastilles en dessous. Pour un élève dyscalculique, c'est 12 nombres ou lettres à la fois.
 
 ### F. 🟠 Préparer le contrôle est un tableau de bord d'adulte
-- **49 boutons**, dont **40 de moins de 40 px** (trop petits pour un doigt dyspraxique), **3 900 px de haut**.
+- **47 choses à toucher** dans la page, dont **40 de 38 px de haut** (en dessous des 44 px conseillés pour un doigt, et des 48 px du projet pour les boutons de l'élève), **3 900 px de haut**.
 - 15 compétences × 2 boutons (« S'entraîner », « Leçon ») montrés à l'élève.
 - Ce que l'élève a besoin de voir : **un** bouton (« La séance du jour »). Le reste est pour l'adulte.
 
@@ -82,6 +83,18 @@ Méthode : chaque porte de l'accueil, suivie comme une AESH fatiguée qui n'a ja
 ### J. 🟠 Fiabilité pas assez prouvée là où ça compte
 - Tous les tests tournent sur Chrome d'ordinateur qui imite un téléphone. Jamais sur un vrai iPad ni une vraie tablette Android (le rectangle bleu de Safari nous avait échappé).
 - Le code est coupé en 3 : l'appli (un fichier de 587 Ko), le proto (petits fichiers, construit à part), et le code commun recopié. Plus il y a de copies, plus une correction risque d'en oublier une.
+
+### K. 🔴 La mémoire de l'élève peut disparaître (ajouté à la relecture)
+- Tout est gardé sur l'appareil (c'est voulu : vie privée). Mais **Safari (iPad, iPhone) efface ce que garde un site après 7 jours sans visite**, sauf si l'appli est **installée sur l'écran d'accueil** (elle a alors son propre compteur).
+- Et au collège, les iPads sont **partagés** : l'élève n'a pas toujours le même.
+- Aujourd'hui ça coûte peu (des réglages, des figures). Avec le guide qui retire l'aide (4.2), la mémoire de l'élève **devient le cœur** : la perdre = repartir de zéro sans le savoir.
+- → À traiter **avant** l'estompage : demander au navigateur de garder les données (`navigator.storage.persist`), dire à l'adulte d'installer l'appli (et vérifier qu'elle l'est), une sauvegarde par élève en un fichier ou un code court, et le dire honnêtement à l'écran (« gardé sur cette tablette »). Tester sur un vrai iPad.
+
+### L. 🟠 Les exercices sans figure (ajouté à la relecture)
+- Le top 1 dit « **n'importe quel** exercice du livre ». Beaucoup d'exercices n'ont **pas de figure** (« ^AOB^ = 37°, calcule son complémentaire »). Le diagnostic les avait oubliés : c'est E3 bis du plan. → Juste après P2.
+
+### M. 🟠 Le poids (ajouté à la relecture)
+- L'appli fait 587 Ko ; le nouveau Tableau, 1,1 Mo (le moteur de figures). Ensemble, l'ouverture sur une vieille tablette peut ralentir. → Mesurer le temps d'ouverture avant et après P2 (tablette lente simulée) ; charger le Tableau seulement quand on ouvre sa porte.
 
 ### Fractions
 Même structure, donc probablement les mêmes constats (C, D, F, G). À refaire avec la même méthode avant d'y toucher. La « brique » demandée (« pourquoi 4 devient 100 ? ») **existe** dans le pas à pas « Fraction ⇄ décimal » ; ce qui n'existe pas, c'est un **test** qui garantit qu'aucune brique ne manque nulle part (P2 de la carte).
@@ -125,17 +138,25 @@ Règle : **le chemin du top 1 d'abord**, même imparfait, puis on le rend agréa
 | # | Chantier | Pourquoi maintenant | Test qui tranche |
 |---|---|---|---|
 | **P1** | Finir la navigation (fractions, doublon retour/maison) | Presque fait ; petit et sans risque. | Retour = page d'avant, dans les 2 applis ; test des 5 secondes. |
-| **P2** | **Le chemin du top 1, de bout en bout** : la porte « Exercice du livre » ouvre le Tableau unique (proto dans l'appli, à son apparence) ; le guide E4 y est branché (le moteur `fxModel` / `fxSolve` / `fxText` existe déjà) ; rédiger. L'ancien Tableau reste accessible (« Ancien Tableau », sous « Pour l'adulte ») jusqu'à ce que le nouveau fasse tout ce qu'il faisait. | C'est le constat A : sans lui, le top 1 n'existe pas. | Les exercices du banc (24, 26 p. 205 ; 40, 52 p. 207 ; 67 p. 209…) : photo → réponse rédigée comme le prof, sans blocage, en moins de 5 minutes. |
+| **P2** | **Le chemin du top 1, de bout en bout** (accord de l'utilisateur le 9 décembre : sans attendre le test de 2 minutes) : la porte « Exercice du livre » ouvre le Tableau unique (proto dans l'appli, à son apparence) ; le guide de l'ancien Tableau y est branché (le moteur `fxModel` / `fxSolve` / `fxText` existe déjà : on le réunit, on ne le réécrit pas) ; rédiger. Puis **P2 bis** : les exercices sans figure (E3 bis, constat L). L'ancien Tableau reste accessible (« Ancien Tableau », sous « Pour l'adulte ») jusqu'à ce que le nouveau fasse tout ce qu'il faisait. | C'est le constat A : sans lui, le top 1 n'existe pas. | Les exercices du banc (24, 26 p. 205 ; 40, 52 p. 207 ; 67 p. 209…) : photo → réponse rédigée comme le prof, sans blocage, en moins de 5 minutes. |
 | **P3** | **Leçons actives** : prévoir avant de voir, mesures cachées pendant la découverte, page allégée (Explorer replié), « Essayer » dans le même guide ; et **aucune brique manquante** (test des mots expliqués avant d'être employés). | Constats C et D. | Chaque étape demande quelque chose ou montre une seule chose nouvelle ; 0 brique manquante au test. |
-| **P4** | **Estompage** (4.2) + Préparer allégé (un bouton pour l'élève). | Le mot « seul » du top 1 ; constat F. | Un élève simulé qui réussit voit l'aide baisser ; qui se trompe la voit revenir. |
+| **P4** | **Mémoire durable** (constat K) **puis estompage** (4.2) + Préparer allégé (un bouton pour l'élève). | Le mot « seul » du top 1 ; constats F et K. | Un élève simulé qui réussit voit l'aide baisser ; qui se trompe la voit revenir. |
 | **P5** | **Outils complets** et portés sur le Tableau unique. | Constat H. | Rapporteur : 100 % des angles de toutes les figures. |
 | **P6** | **Une seule apparence** + chasse aux malfaçons (flèches, textes coupés, cibles < 44 px) sur tous les écrans. | Constats E et G. | Détecteur automatique : 0 malfaçon ; captures 320 / 414 / tablette. |
 
 **Fractions** : chaque chantier qui vaut pour les 2 applis (navigation, leçons actives, estompage, apparence) est fait aussi dans les fractions, juste après les angles.
 
-**Ce qui change par rapport au plan d'avant** : le Tableau unique (E6) passe de « après ton test de 2 minutes » à **P2**, parce que la porte « Exercice du livre » mène aujourd'hui à l'outil qui a échoué en séance le 8 décembre. L'ancien Tableau reste là, à côté, donc on ne perd rien.
+**Ce qui change par rapport au plan d'avant** (accepté par l'utilisateur le 9 décembre) : le Tableau unique (E6) passe de « après ton test de 2 minutes » à **P2**, parce que la porte « Exercice du livre » mène aujourd'hui à l'outil qui a échoué en séance le 8 décembre. L'ancien Tableau reste là, à côté, donc on ne perd rien.
 
 ---
+
+## 6. Relecture du diagnostic (mes erreurs, corrigées)
+- **Exagération** : j'avais écrit « le guide sur l'exercice du livre n'existe nulle part ». Faux : l'ancien Tableau l'a (« Exercice sur la figure »). Le vrai problème : la figure et le guide sont dans 2 outils différents (constat A corrigé). Conséquence : P2 réunit, il ne réécrit pas.
+- **Chiffre pas mesuré** : « 55° écrit 3 fois » venait d'un coup d'œil. Remplacé par une mesure (2 étapes sur 11 demandent quelque chose).
+- **Chiffre approximatif** : « 40 cibles de moins de 40 px » comptait aussi la barre du haut. Remesuré dans la page seule : 40 sur 47, à 38 px.
+- **Interprétation présentée comme une citation** : les ronds bleus (constat E), maintenant dite comme mon interprétation.
+- **Oublis** : la mémoire effacée par Safari et les iPads partagés (K, grave pour l'estompage), les exercices sans figure (L), le poids (M).
+- **Limite de l'audit** : j'ai regardé Nature, Opposés, Parallèles, le Tableau et Préparer en entier ; pas encore chaque leçon une à une, ni les fractions. Les constats C, D et F sont donc à confirmer leçon par leçon au début de P3.
 
 ## Sources
 - Tricot et al. (2003), utilité / utilisabilité / acceptabilité des EIAH : [revue d'évaluation, LIG Hubble](https://lig-hubblelearn.imag.fr/wp-content/uploads/2017/07/L2.5-RevueEvaluation.pdf)
@@ -147,4 +168,5 @@ Règle : **le chemin du top 1 d'abord**, même imparfait, puis on le rend agréa
 - Aleven et Koedinger, tuteur de géométrie qui fait justifier chaque réponse par une règle : [AIED 1999](https://pact.cs.cmu.edu/koedinger/pubs/Aleven-et-al-AIED99.pdf)
 - Duval, les façons de « voir » une figure (perceptive, discursive, opératoire) : [Springer 2024](https://link.springer.com/article/10.1007/s10649-024-10317-5)
 - Rôle de l'AESH (autonomie, ne pas faire à la place) : [Eduscol, fiche AESH](https://eduscol.education.gouv.fr/sites/default/files/document/fiches-de-acteurs-strategie-fonctionnement-ecole-aesh-131025.pdf), [DSDEN 55](https://sites.ac-nancy-metz.fr/dsden55/?p=4046)
+- Safari et les 7 jours (stockage effacé, sauf appli installée) : [WebKit, bug 237350](https://bugs.webkit.org/show_bug.cgi?id=237350), [Apple Developer Forums](https://developer.apple.com/forums/thread/710157)
 - Dyspraxie et géométrie, séparer comprendre et tracer : [Eduscol, accessibilité en maths](https://eduscol.education.gouv.fr/6861/accessibilite-et-handicap-en-mathematiques-au-college-et-lycee)
