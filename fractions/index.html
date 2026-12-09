@@ -9,7 +9,7 @@
    Code couleur constant : numérateur (parts prises) = orange, dénominateur (coupe) = bleu, ×/÷ = violet,
    dixièmes = rose, centièmes = vert, millièmes = sarcelle. */
 :root{
-  --paper:#EFF3F9;--sheet:#FFFFFF;--ink:#172033;--ink-2:#4A5672;--muted:#8A94AB;--line:#D3DBE8;
+  --paper:#F4EFE4;--sheet:#FFFCF5;--ink:#1E2230;--ink-2:#4E5466;--muted:#878B97;--line:#DCD4C3;
   --grid:rgba(48,92,190,.07);--grid-2:rgba(48,92,190,.15);
   --accent:#2445B5;--accent-soft:#E2E8FA;--on-accent:#FFFFFF;
   --num:#C94A0A;--num-fill:#F7B27E;--num-soft:rgba(221,90,12,.14);
@@ -42,13 +42,9 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-ui
 body.eleve .teacher{display:none!important}
 q{quotes:"« " " »"}
 .wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-/* En-tête */
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
+/* Logo (barre du haut) */
 .logo{width:46px;height:46px;flex:none}
 h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.65rem,4.6vw,2.35rem);line-height:1.02;margin:0;letter-spacing:-.015em}
-.sub{margin:3px 0 0;color:var(--ink-2);font-size:.95rem}
-.switches{display:flex;flex-wrap:wrap;gap:8px}
 .switch{display:flex;align-items:center;gap:12px;cursor:pointer;padding:9px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);flex:1 1 220px}
 .switch input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;margin:0;flex:none;cursor:pointer;transition:background .2s}
 .switch input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
@@ -56,14 +52,7 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.65rem,4.6vw
 .switch input:checked::after{transform:translateX(18px)}
 .switch b{display:block;font-weight:600}
 .switch small{display:block;color:var(--ink-2);font-size:.8rem;line-height:1.3}
-/* Onglets */
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.tabs a{flex:none;text-decoration:none;color:var(--ink-2);font-weight:500;font-size:.95rem;padding:9px 14px;border-radius:11px;border:1.5px solid var(--line);background:var(--sheet);white-space:nowrap}
-.tabs a:hover{border-color:var(--accent);color:var(--accent)}
-.tabs a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
-.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);padding-top:8px;box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
-.tabs a[href="#sommaire"]{font-weight:700}
 /* Module */
 .mod{display:flex;flex-direction:column;gap:14px}
 .mod-head h2{font-family:var(--font-display);font-weight:700;font-size:1.55rem;line-height:1.15;margin:0;text-wrap:balance}
@@ -158,6 +147,45 @@ g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
 .tr-gr .tr-hit{stroke:var(--accent);stroke-width:2.4;stroke-linecap:round}
 .tr-gr .tr-gv{font-size:11px}
 /* ==== FIN TROUSSE ==== */
+/* ==== NAV (source/commun/nav.css ; ne pas modifier dans une appli : node source/commun/sync.js --ecrire) ==== */
+/* La barre du haut : toujours au même endroit, 3 choses au plus (retour ou nom de l'appli, maison, réglages) */
+.nv-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:4px;min-height:52px;margin:0 -4px;padding:4px;background:var(--paper);border-bottom:1.5px solid var(--line)}
+.nv-bar svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nv-back{display:inline-flex;align-items:center;gap:2px;min-height:44px;min-width:44px;max-width:62%;padding:4px 10px 4px 2px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-weight:600;font-size:1rem;cursor:pointer}
+.nv-back svg{width:26px;height:26px}
+.nv-to{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nv-brand{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--ink);text-decoration:none;font-weight:700;font-size:1.1rem}
+.nv-brand svg,.nv-brand .logo{width:30px;height:30px}
+.nv-sp{flex:1}
+.nv-ico{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--ink)}
+.nv-bar .nv-set{display:inline-flex;align-items:center;gap:6px;min-height:44px;border-color:transparent;background:none;box-shadow:none;color:var(--ink)}
+.nv-back:hover,.nv-ico:hover,.nv-set:hover{background:var(--sheet)}
+.nv-back:focus-visible,.nv-ico:focus-visible,.nv-brand:focus-visible,.nv-set:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+@media (max-width:400px){.nv-set span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.nv-set{padding:0 10px}}
+/* L'accueil : une phrase à lire, des portes qu'on reconnaît sans lire, le reste fermé */
+.nv-home-page{max-width:560px;margin:0 auto;padding:18px 0 28px}
+.nv-resume-row{margin:0 0 22px}
+.nv-resume{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:10px 18px;text-decoration:none;font-size:1.1rem;box-sizing:border-box}
+.nv-resume svg{width:22px;height:22px;fill:currentColor;stroke:none;flex:none}
+.nv-resume span{font-weight:700}
+.nv-resume small{font-size:1rem;font-weight:500;opacity:.92;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.nv-resume small::before{content:"· "}
+.nv-ask{font-family:var(--font-ui);font-size:1.25rem;font-weight:600;margin:0 0 12px;letter-spacing:0}
+.nv-doors{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.nv-door{display:flex;align-items:center;gap:16px;min-height:84px;padding:10px 14px 10px 12px;border:1.5px solid var(--line);border-radius:16px;background:var(--sheet);color:var(--ink);text-decoration:none;box-sizing:border-box}
+.nv-door .pic{width:58px;height:50px;flex:none;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nv-door b{flex:1;font-size:1.15rem;font-weight:600;line-height:1.25}
+.nv-door .nv-arr{width:22px;height:22px;fill:none;stroke:var(--ink-2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nv-door:hover{border-color:var(--ink-2)}
+.nv-door:active{transform:translateY(1px)}
+.nv-door:focus-visible,.nv-adult summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.nv-adult{margin-top:30px;border-top:1.5px solid var(--line);padding-top:6px}
+.nv-adult summary{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--ink-2);font-weight:500;cursor:pointer}
+.nv-adult ul{list-style:none;margin:4px 0 10px;padding:0}
+.nv-adult li a{display:flex;align-items:center;min-height:44px;padding:0 6px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.nv-adult-more>.card{margin:8px 0 0}
+@media print{.nv-bar{display:none!important}}
+/* ==== FIN NAV ==== */
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .under{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
 .tools .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
@@ -170,7 +198,7 @@ g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
 .btn.ghost{border-style:dashed;color:var(--ink-2)}
 .btn.danger{color:var(--bad)}
 .btn:disabled{opacity:.4;cursor:default}
-.btn:focus-visible,.tabs a:focus-visible,summary:focus-visible,.switch input:focus-visible,.lex:focus-visible,.prog a:focus-visible,.dots button:focus-visible,.pcard:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn:focus-visible,summary:focus-visible,.switch input:focus-visible,.lex:focus-visible,.prog a:focus-visible,.dots button:focus-visible,.pcard:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .chip-btn{min-height:40px;padding:5px 11px;font-weight:600}
 /* Compteurs − n + */
 .stepper{display:inline-flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:12px;background:var(--sheet);overflow:hidden}
@@ -342,10 +370,6 @@ g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
 .lex b{display:block;font-family:var(--font-display);font-size:1.02rem;line-height:1.2}
 .lex p{margin:3px 0 0;font-size:.88rem;color:var(--ink-2);line-height:1.4}
 .done-badge{display:inline-block;margin-top:4px;font-size:.8rem;font-weight:700;color:var(--ok)}
-.prep-banner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--sheet))}
-.prep-banner>div{flex:1 1 260px}
-.prep-banner b{font-family:var(--font-display);font-size:1.1rem}
-.prep-banner svg{width:96px;height:auto;flex:none}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
 .cta-msg{flex:1 1 100%;order:4;margin:0;color:var(--ink);font-weight:600;border-left:4px solid var(--hlb);padding-left:10px}
 .h-row{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
@@ -360,7 +384,7 @@ g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
   .grid .stage,.grid .under{order:1}.grid .ps.running{order:2}.grid .ro{order:3}.grid .tools,.grid .free{order:4}.grid .ps{order:5}.grid .retenir{order:6}.grid .ask{order:7}
 }
 @media (min-width:861px){.side .ps.running{order:0}.side .ro{order:1}.side .ps{order:2}.side .retenir{order:3}.side .ask{order:4}}
-@media (max-width:560px){.switch small{display:none}.switch{padding:7px 10px;flex:1 1 140px}.logo{width:36px;height:36px}.sub{font-size:.85rem}}
+@media (max-width:560px){.switch small{display:none}.switch{padding:7px 10px;flex:1 1 140px}}
 /* Dessins SVG */
 svg text{font-family:var(--font-ui)}
 .unit{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
@@ -453,13 +477,6 @@ text.pk{text-decoration:underline dotted}
 .mini .cut{stroke-width:1.1}
 @media (prefers-reduced-motion: reduce){.draw{animation:none;stroke-dashoffset:0}.fadein,.chain>li.new,.tnum td.pop{animation:none}}
 /* Réglages, accueil, aide */
-.intro{border:2px solid var(--accent);display:flex;flex-direction:column;gap:10px}
-.intro-head b{font-family:var(--font-display);font-size:1.15rem}
-.who{display:flex;flex-wrap:wrap;gap:8px}
-.who .btn{flex:1 1 220px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 16px}
-.who .btn b{font-size:1.05rem}
-.who .btn small{font-weight:400;opacity:.9}
-.set-btn{align-self:center}
 .set-panel{position:fixed;z-index:60;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 36px rgba(0,0,0,.22)}
 .set-panel .switch{flex:none}
 .coach{position:fixed;inset:0;z-index:100}
@@ -574,7 +591,7 @@ html.big body{line-height:1.6}
 .paper-card{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .paper-card>div:first-child{flex:1 1 280px}
 .paper-card b{font-family:var(--font-display);font-size:1.05rem}
-body.prep-run #intro,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{display:none!important}
+body.prep-run #data-card,body.prep-run #m-prep .mod-head p{display:none!important}
 .prep-back{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 /* Fiche mémo */
 .memo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -611,8 +628,8 @@ body.prep-run #intro,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{
 :root{--shadow:0 1px 2px rgba(23,32,51,.05),0 6px 18px -8px rgba(23,32,51,.14);--shadow-hi:0 2px 4px rgba(23,32,51,.06),0 14px 30px -12px rgba(23,32,51,.24)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shadow:0 1px 2px rgba(0,0,0,.35),0 8px 22px -10px rgba(0,0,0,.6);--shadow-hi:0 2px 6px rgba(0,0,0,.4),0 16px 34px -12px rgba(0,0,0,.7)}}
 .card,.stage,.lex,.kt>div,.switch,.pager a,.mbox{box-shadow:var(--shadow)}
-.btn,.seg button,.stepper button,.tabs a,.pcard,.lex,.pager a{transition:background-color .15s,border-color .15s,color .15s,transform .1s,box-shadow .15s}
-.btn:active:not(:disabled),.stepper button:active:not(:disabled),.seg button:active,.tabs a:active,.pcard:active:not(:disabled){transform:scale(.96)}
+.btn,.seg button,.stepper button,.pcard,.lex,.pager a{transition:background-color .15s,border-color .15s,color .15s,transform .1s,box-shadow .15s}
+.btn:active:not(:disabled),.stepper button:active:not(:disabled),.seg button:active,.pcard:active:not(:disabled){transform:scale(.96)}
 .btn.primary{box-shadow:0 4px 12px -5px color-mix(in srgb,var(--accent) 75%,transparent)}
 @media (hover:hover){.lex:hover,.pager a:hover{transform:translateY(-2px);box-shadow:var(--shadow-hi)}.btn.primary:hover{filter:brightness(1.08)}}
 .mod:not([hidden]){animation:modin .28s ease-out}
@@ -665,7 +682,7 @@ body.prep-run #intro,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{
 .frin .fixd{font-size:1.3rem;font-weight:800;color:var(--den);min-height:48px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
 /* Liste « Par cœur » modifiable */
 .kt-ed{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:12px;border-radius:12px;background:var(--paper)}
-@media (prefers-reduced-motion: reduce){.mod:not([hidden]),#prep .res.ok,#flash-box .res.ok,#pairs-msg .res.ok,.fin{animation:none}.cheer{display:none}.btn:active:not(:disabled),.stepper button:active:not(:disabled),.seg button:active,.tabs a:active,.pcard:active:not(:disabled){transform:none}}
+@media (prefers-reduced-motion: reduce){.mod:not([hidden]),#prep .res.ok,#flash-box .res.ok,#pairs-msg .res.ok,.fin{animation:none}.cheer{display:none}.btn:active:not(:disabled),.stepper button:active:not(:disabled),.seg button:active,.pcard:active:not(:disabled){transform:none}}
 .day-card{border:2px solid color-mix(in srgb,var(--accent) 35%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--sheet)),var(--sheet) 65%)}
 .day-main{display:flex;gap:12px;align-items:center}
 .day-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:22px;flex:none;box-shadow:var(--shadow)}
@@ -705,7 +722,7 @@ body.has-timer{padding-bottom:84px}
   body.print-tab>*:not(#tab-print){display:none!important}
   body.print-tab #tab-print{display:block!important}
   body{padding:0!important}
-  body::before,.top,.tabs,#intro,#data-card,.pager,.memo-actions,#m-memo .mod-head,.help-btn,.coach,.set-panel,.prep-back,.cheer,.timer{display:none!important}
+  body::before,.nv-bar,#data-card,.pager,.memo-actions,#m-memo .mod-head,.help-btn,.coach,.set-panel,.prep-back,.cheer,.timer{display:none!important}
   .card,.mbox{box-shadow:none!important}
   .mod{animation:none!important}
   html.big{font-size:100%}
@@ -724,50 +741,27 @@ body.has-timer{padding-bottom:84px}
 </style>
 
 <div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="12" width="40" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><rect x="5.5" y="13.5" width="28.5" height="21" fill="#F08A3C"/><path d="M14 12V36M24 12V36M34 12V36" stroke="currentColor" stroke-width="2.4"/><rect x="4" y="12" width="40" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="3"/></svg>
-      <div>
-        <h1>Atelier des fractions</h1>
-        <p class="sub">5e · coupe, zoome, comprends</p>
-      </div>
-    </div>
-    <div class="switches">
-      <label class="switch" for="guess">
-        <input type="checkbox" id="guess">
-        <span><b>Mode devinette</b><small>Cache les résultats : l'élève cherche d'abord.</small></span>
-      </label>
-      <button class="btn set-btn" id="set-btn" type="button" aria-expanded="false" aria-controls="set-panel">Réglages</button>
-    </div>
-    <div class="card set-panel" id="set-panel" hidden role="dialog" aria-label="Réglages">
-      <label class="switch" for="eleve">
-        <input type="checkbox" id="eleve">
-        <span><b>Vue élève</b><small>Cache les outils de l'adulte.</small></span>
-      </label>
-      <label class="switch" for="bigtxt">
-        <input type="checkbox" id="bigtxt">
-        <span><b>Texte plus grand</b><small>Pour lire plus facilement.</small></span>
-      </label>
-      <label class="switch" for="tryon">
-        <input type="checkbox" id="tryon">
-        <span><b>L'élève répond dans l'appli</b><small>Pas à pas : une case, des choix ou le dessin. L'appli vérifie et donne un indice.</small></span>
-      </label>
-      <div class="timer-set"><b>Minuteur visuel</b><small>Le temps qui reste, en couleur. Pour annoncer la pause.</small><span class="seg" role="group" aria-label="Minuteur visuel"><button type="button" data-tm="0">Non</button><button type="button" data-tm="5">5 min</button><button type="button" data-tm="10">10</button><button type="button" data-tm="15">15</button><button type="button" data-tm="20">20</button></span></div>
-      <button class="btn" id="fs-btn" type="button" hidden>Plein écran</button>
-    </div>
-  </header>
-
-  <section class="card intro" id="intro" hidden>
-    <div class="intro-head"><b>Bienvenue ! Que veux-tu faire ?</b></div>
-    <div class="who">
-      <button class="btn primary" data-who="prep"><b>Préparer un contrôle</b><small>L'appli teste l'élève et choisit les exercices.</small></button>
-      <button class="btn primary" data-who="expl"><b>Expliquer une notion</b><small>Des dessins à manipuler, pas à pas.</small></button>
-      <button class="btn" data-who="eleve"><b>Je suis l'élève</b><small>Une page simple, sans les outils de l'adulte.</small></button>
-    </div>
-    <p class="small">Sur chaque page, le bouton « Aide » montre comment s'en servir.</p>
-  </section>
-
-  <nav class="tabs" id="tabs" aria-label="Notions"></nav>
+  <nav id="tabs"></nav>
+  <div class="card set-panel" id="set-panel" hidden role="dialog" aria-label="Réglages">
+    <label class="switch" for="guess">
+      <input type="checkbox" id="guess">
+      <span><b>Mode devinette</b><small>Cache les résultats : l'élève cherche d'abord.</small></span>
+    </label>
+    <label class="switch" for="eleve">
+      <input type="checkbox" id="eleve">
+      <span><b>Vue élève</b><small>Cache les outils de l'adulte.</small></span>
+    </label>
+    <label class="switch" for="bigtxt">
+      <input type="checkbox" id="bigtxt">
+      <span><b>Texte plus grand</b><small>Pour lire plus facilement.</small></span>
+    </label>
+    <label class="switch" for="tryon">
+      <input type="checkbox" id="tryon">
+      <span><b>L'élève répond dans l'appli</b><small>Pas à pas : une case, des choix ou le dessin. L'appli vérifie et donne un indice.</small></span>
+    </label>
+    <div class="timer-set"><b>Minuteur visuel</b><small>Le temps qui reste, en couleur. Pour annoncer la pause.</small><span class="seg" role="group" aria-label="Minuteur visuel"><button type="button" data-tm="0">Non</button><button type="button" data-tm="5">5 min</button><button type="button" data-tm="10">10</button><button type="button" data-tm="15">15</button><button type="button" data-tm="20">20</button></span></div>
+    <button class="btn" id="fs-btn" type="button" hidden>Plein écran</button>
+  </div>
   <main id="main"></main>
   <div class="timer" id="timer" hidden><button type="button" class="timer-btn" id="timer-btn" aria-label="Minuteur : toucher pour mettre en pause"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" class="tm-bg"/><path class="tm-pie" d=""/><circle cx="32" cy="32" r="5" class="tm-dot"/></svg><span class="tm-txt"></span></button><button type="button" class="x tm-x" id="timer-x" aria-label="Arrêter le minuteur">×</button></div>
   <a class="btn primary prep-back" id="prep-back" href="#prep" hidden>↩ Revenir au contrôle</a>
@@ -1618,6 +1612,55 @@ const trAgain=f=>f().catch(()=>new Promise(r=>setTimeout(r,120)).then(f));
 const trPhotoPut=async(k,b)=>{const v={t:b.type||"image/jpeg",d:await trBytes(b)};return trAgain(()=>trIDB("readwrite",st=>st.put(v,k)));},
   trPhotoGet=k=>trAgain(()=>trIDB("readonly",st=>st.get(k))).then(v=>!v?null:v instanceof Blob?v:v.d?new Blob([v.d],{type:v.t||"image/jpeg"}):null),trPhotoDel=k=>trIDB("readwrite",st=>st.delete(k)),trPhotoKeys=()=>trIDB("readonly",st=>st.getAllKeys());
 /* ==== FIN TROUSSE ==== */
+/* ==== NAV : accueil et barre du haut, code commun aux applis (source/commun/nav.js) ====
+   Ne pas modifier dans une appli : modifier source/commun/nav.js puis « node source/commun/sync.js --ecrire ».
+   La barre du haut (#tabs) : « ‹ Retour » qui dit où il mène, la maison (accueil), Réglages.
+   Retour = la page d'avant (comme le bouton du navigateur) ; arrivé par un lien ou après un
+   rechargement sans page d'avant : la page parente, jamais une page hors de l'appli.
+   Revenir sur une page la remet où on l'avait laissée (même hauteur).
+   L'accueil (#m-accueil) : « Reprendre », 3 portes, « Pour l'adulte » (fermé).
+   L'appli appelle NAV.init({...}) avant son premier route(), puis NAV.track(page) au début de route(). */
+const NAV={st:[],mem:null,cfg:null,cur:null,
+  init(o){NAV.cfg=o;NAV.st=NAV.load();
+    const bar=document.getElementById("tabs");bar.className="nv-bar";bar.setAttribute("aria-label","Navigation");
+    bar.innerHTML=`<button type="button" class="nv-back" data-nv="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span class="nv-to"></span></button>`
+      +`<a class="nv-brand" href="#${o.home}" data-nv="brand">${o.logo||""}<span>${o.name}</span></a><span class="nv-sp"></span>`
+      +`<a class="nv-ico nv-home" href="#${o.home}" data-nv="home" aria-label="Accueil" title="Accueil" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v8.5h11V10"/><path d="M10.2 18.5v-4.6h3.6v4.6"/></svg></a>`
+      +`<button type="button" class="btn nv-set" id="set-btn" aria-expanded="false" aria-controls="set-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Réglages</span></button>`;
+    bar.querySelector('[data-nv="back"]').addEventListener("click",NAV.back);
+    let sec=document.getElementById("m-"+o.home);
+    if(!sec){sec=document.createElement("section");sec.className="mod nv-home-page";sec.id="m-"+o.home;sec.hidden=true;const m=document.querySelector("main");m.insertBefore(sec,m.firstChild);}
+    sec.classList.add("nv-home-page");
+    sec.innerHTML=`<p class="nv-resume-row" hidden><a class="btn primary nv-resume" href="#" data-nv="resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg><span>Reprendre</span><small></small></a></p>`
+      +`<h2 class="nv-ask">${o.ask}</h2>`
+      +`<ul class="nv-doors">${o.doors.map(d=>`<li><a class="nv-door" href="#${d.to}" data-nv="door"${d.act?` data-act="${d.act}"`:""}>${d.pic}<b>${d.t}</b><svg class="nv-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></a></li>`).join("")}</ul>`
+      +`<details class="nv-adult"><summary>Pour l'adulte</summary><ul>${o.adult.map(a=>`<li><a href="#${a.to}">${a.t}</a></li>`).join("")}</ul><div class="nv-adult-more"></div></details>`;
+    if(o.onDoor)sec.addEventListener("click",e=>{const d=e.target.closest("[data-act]");if(d)o.onDoor(d.dataset.act);});
+    return sec;},
+  load(){try{const v=JSON.parse(sessionStorage.getItem(NAV.cfg.app+"-nav"));if(Array.isArray(v))return v.filter(x=>x&&typeof x.h==="string");}catch(e){}return NAV.mem||[];},
+  save(){NAV.mem=NAV.st;try{sessionStorage.setItem(NAV.cfg.app+"-nav",JSON.stringify(NAV.st));}catch(e){}},
+  /* route() l'appelle quand la page change : rend la hauteur à remettre (retour) ou null */
+  track(h){const st=NAV.st;let back=false;NAV.cur=h;
+    if(!(st.length&&st[st.length-1].h===h)){
+      if(st.length)st[st.length-1].y=Math.round(window.scrollY);
+      if(st.length>=2&&st[st.length-2].h===h){st.pop();back=true;}else st.push({h,y:0});
+      if(st.length>40)st.splice(0,st.length-40);NAV.save();}
+    if(h!==NAV.cfg.home&&NAV.cfg.keep&&NAV.cfg.keep(h))try{localStorage.setItem(NAV.cfg.app+"-last",h);}catch(e){}
+    NAV.paint(h);
+    return back?(st[st.length-1].y||0):null;},
+  prev(){return NAV.st.length>=2?NAV.st[NAV.st.length-2].h:null;},
+  target(h){return h===NAV.cfg.home?null:(NAV.prev()||NAV.cfg.parent(h));},
+  paint(h){const bar=document.getElementById("tabs"),q=k=>bar.querySelector(`[data-nv="${k}"]`),t=NAV.target(h),b=q("back");
+    b.hidden=!t;q("brand").hidden=!!t;q("home").hidden=h===NAV.cfg.home||t===NAV.cfg.home;
+    if(t){b.querySelector(".nv-to").textContent=NAV.cfg.title(t);b.setAttribute("aria-label","Retour : "+NAV.cfg.title(t));}
+    if(h===NAV.cfg.home){let last=null;try{last=localStorage.getItem(NAV.cfg.app+"-last");}catch(e){}
+      const ok=last&&NAV.cfg.keep&&NAV.cfg.keep(last),row=document.querySelector(".nv-resume-row");
+      if(row){row.hidden=!ok;if(ok){const a=row.querySelector("a");a.href="#"+last;a.querySelector("small").textContent=NAV.cfg.title(last);}}}},
+  back(){const h=NAV.cur;if(NAV.prev()){history.back();return;}
+    const p=NAV.cfg.parent(h);if(!p)return;NAV.st.pop();NAV.save();
+    location.replace(location.href.split("#")[0]+"#"+p);}
+};
+/* ==== FIN NAV ==== */
 function setupMod(m){
   m.svg=document.getElementById("sv-"+m.id);m.ro=document.getElementById("ro-"+m.id);m.tl=document.getElementById("tl-"+m.id);
   m.un=document.getElementById("un-"+m.id);
@@ -4097,13 +4140,12 @@ const SEC={
     ask:["<q>5 fois 3 cinquièmes, ça fait combien de cinquièmes ?</q>","<q>Combien de cinquièmes pour faire une tablette ?</q>","<q>Quel nombre, multiplié par 5, donne 3 ?</q>"]}
 };
 const MODS=["sommaire","prep","parts","entiers","egales","tableau","carre","convert","droite","flash","comparer","quantite","ajouter","fois","lexique","memo"];
-const TABN={sommaire:"Sommaire",prep:"Préparer le contrôle",parts:"Couper et prendre",entiers:"Plus grand que 1",egales:"Fractions égales",tableau:"Des tablettes au tableau",carre:"Carré de 100",convert:"Fraction ⇄ décimal",droite:"Droite et zoom",flash:"Par cœur",comparer:"Comparer",quantite:"Fraction d'une quantité",ajouter:"Additionner",fois:"Multiplier",lexique:"Méthodes et mots",memo:"Fiche mémo"};
+const TABN={sommaire:"Leçons",accueil:"Accueil",prep:"Préparer le contrôle",parts:"Couper et prendre",entiers:"Plus grand que 1",egales:"Fractions égales",tableau:"Des tablettes au tableau",carre:"Carré de 100",convert:"Fraction ⇄ décimal",droite:"Droite et zoom",flash:"Par cœur",comparer:"Comparer",quantite:"Fraction d'une quantité",ajouter:"Additionner",fois:"Multiplier",lexique:"Méthodes et mots",memo:"Fiche mémo"};
 const FIGS=["parts","entiers","egales","tableau","carre","convert","droite","comparer","quantite","ajouter","fois"];
 /* Les compétences à travailler depuis une notion (bouton « S'entraîner ») */
 const trainOf=id=>id==="tableau"?"f2d":COMPS.filter(c=>c.tab===id).map(c=>c.id).join(",");
 function buildPages(){
-  $("#tabs").innerHTML=MODS.map(id=>`<a href="#${id}">${TABN[id]}</a>`).join("");
-  let h=`<section class="mod" id="m-sommaire" hidden><div class="mod-head"><h2>Sommaire</h2><p>Touche une notion pour l'ouvrir.</p></div><div id="somm"></div></section>
+  let h=`<section class="mod" id="m-sommaire" hidden><div class="mod-head"><h2>Les leçons</h2><p>Dans l'ordre du cours.</p></div><div id="somm"></div></section>
   <section class="mod" id="m-prep" hidden><div class="mod-head"><h2>Préparer le contrôle</h2><p>Test, entraînement, contrôle blanc : des exercices toujours nouveaux.</p></div><div id="prep"></div></section>`;
   FIGS.forEach(id=>{const c=SEC[id];
     h+=`<section class="mod" id="m-${id}" hidden><div class="mod-head"><h2>${c.t}</h2><p>${fmtText(c.lead)}</p><div class="cta-row" id="cta-${id}" hidden></div></div><div class="grid"><div class="work">
@@ -4723,9 +4765,8 @@ FIGS.forEach(id=>{const m=ALL[id];setupMod(m);bindPS(id);bindMine(id);bindFree(i
 setupTabPrint();
 FIGS.forEach(id=>{renderMine(id);renderPS(id);renderFree(id);});
 bindPrep();
-$("#somm").innerHTML=`<div class="card prep-banner">${mini("prep")}<div><b>Préparer le contrôle</b><p class="small">L'appli teste l'élève, choisit les exercices, puis propose un contrôle blanc noté. Tu peux aussi y recopier les calculs du prof.</p></div><a class="btn primary" href="#prep">Commencer</a></div>`
-  +PARTS.map(([n,t,items])=>`<div class="part"><h3><b>${n}</b> · ${t}</h3><div class="tiles">${items.map(([h,d])=>`<a class="lex" href="#${h}">${mini(h)}<div><b>${TABN[h]}</b><p>${fmtText(d)}</p></div></a>`).join("")}</div></div>`).join("");
-{const seq=MODS.filter(x=>x!=="sommaire"&&x!=="prep");seq.forEach((id,i)=>{const sec=document.getElementById("m-"+id);if(!sec)return;const pv=seq[i-1],nx=seq[i+1];const nav=document.createElement("nav");nav.className="pager";nav.setAttribute("aria-label","Changer de notion");nav.innerHTML=`${pv?`<a href="#${pv}">← ${TABN[pv]}</a>`:"<span></span>"}<a class="home" href="#sommaire">Sommaire</a>${nx?`<a class="next" href="#${nx}">${TABN[nx]} →</a>`:"<span></span>"}`;sec.appendChild(nav);});}
+$("#somm").innerHTML=PARTS.map(([n,t,items])=>`<div class="part"><h3><b>${n}</b> · ${t}</h3><div class="tiles">${items.map(([h,d])=>`<a class="lex" href="#${h}">${mini(h)}<div><b>${TABN[h]}</b><p>${fmtText(d)}</p></div></a>`).join("")}</div></div>`).join("");
+{const seq=MODS.filter(x=>x!=="sommaire"&&x!=="prep");seq.forEach((id,i)=>{const sec=document.getElementById("m-"+id);if(!sec)return;const pv=seq[i-1],nx=seq[i+1];const nav=document.createElement("nav");nav.className="pager";nav.setAttribute("aria-label","Changer de notion");nav.innerHTML=`${pv?`<a href="#${pv}">← ${TABN[pv]}</a>`:"<span></span>"}<a class="home" href="#sommaire">Toutes les leçons</a>${nx?`<a class="next" href="#${nx}">${TABN[nx]} →</a>`:"<span></span>"}`;sec.appendChild(nav);});}
 $("#meth").innerHTML=METH.map(([see,doit,ex,h])=>`<article><span class="see">${fmtText(see)}</span><span class="do">${fmtText(doit)}</span><span class="ex">Exemple : ${fmtText(ex)}</span><a href="#${h}">S'entraîner : ${TABN[h]}</a></article>`).join("");
 $("#prog").innerHTML=PROG.map(([t,h],i)=>`<li><span class="n">${i+1}</span><span>${fmtText(t)} <a href="#${h}">${TABN[h]}</a></span></li>`).join("");
 $("#lex").innerHTML=LEX.map(([k,h,t,d])=>`<a class="lex" href="#${h}">${mini(k)}<div><b>${t}</b><p>${fmtText(d)}</p></div></a>`).join("");
@@ -4784,21 +4825,34 @@ function takeCalcLink(){const m=/^#calculs=([A-Za-z0-9_-]{1,12000})$/.exec(locat
   try{const L=calcLinesOf(b64d(m[1]));if(L.length)INCALC=L;}catch(e){}
   try{history.replaceState(null,"",location.href.split("#")[0]+"#prep");}catch(e){}return true;}
 takeCalcLink();
+/* Accueil et barre du haut (code commun : NAV). Les pages = l'accueil + les modules. */
+const PAGES=["accueil",...MODS],PIC=(d,v="0 0 64 56")=>`<svg class="pic" viewBox="${v}" aria-hidden="true">${d}</svg>`;
+let navGo=null;
+NAV.init({app:"fractions",home:"accueil",name:"Les fractions",
+  logo:'<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="13" width="38" height="22" rx="4"/><path d="M17.7 13v22M30.3 13v22"/></svg>',
+  ask:"Qu'est-ce que tu as devant toi\u00a0?",
+  doors:[{to:"prep",act:"calc",t:"Un exercice du cahier",pic:PIC('<path d="M12 5h40v46H12z"/><path d="M12 15h40M12 25h40M12 35h40M22 5v46M32 5v46M42 5v46" stroke-opacity=".3"/><path d="M23 14v8M18 27h10M23 32v8"/><path d="M33 25h8M33 30h8"/><path d="M45 23a3 3 0 1 1 3 3v3M48 33.5v.5"/>')},
+    {to:"sommaire",t:"Une leçon à revoir",pic:PIC('<path d="M14 6h40v44H14z"/><path d="M14 13H9M14 21H9M14 29H9M14 37H9M14 45H9"/><path d="M22 6v44" stroke-opacity=".5"/><path d="M28 17h19M28 24h19M28 31h14"/>')},
+    {to:"prep",t:"Un contrôle qui arrive",pic:PIC('<path d="M10 5h32l9 9v37H10z"/><path d="M42 5v9h9"/><path d="M17 22h18M17 29h26M17 36h22"/><circle cx="44" cy="42" r="9.5" fill="var(--sheet)"/><path d="M44 36.5V42l3.6 2.4"/>')}],
+  adult:[{to:"lexique",t:"Méthodes et mots"},{to:"memo",t:"Fiche mémo à imprimer"}],
+  parent:h=>h==="accueil"?null:["sommaire","prep","lexique","memo"].includes(h)?"accueil":"sommaire",
+  title:h=>TABN[h]||h,keep:h=>MODS.includes(h)&&!["sommaire","lexique","memo"].includes(h),
+  onDoor:a=>{if(a==="calc"){prepUI.calcOpen=true;navGo="calc";}}});
+$(".nv-adult-more").appendChild($("#data-card"));
 let current=null;
 function route(fromNav){
-  let h=location.hash.replace("#","");if(!MODS.includes(h))h="sommaire";
+  let h=location.hash.replace("#","");if(!PAGES.includes(h))h="accueil";const backY=NAV.track(h);
   if(LS.mod&&LS.mod!==h)stopLesson();
   if(current&&ALL[current]&&current!==h)ALL[current].stop();
   current=h;
-  MODS.forEach(id=>{const s=document.getElementById("m-"+id);if(s)s.hidden=id!==h;});
-  {const dc=$("#data-card");if(dc)dc.hidden=!(h==="sommaire"||h==="prep");}
-  const nav=$("#tabs");
-  nav.querySelectorAll("a").forEach(a=>{if(a.getAttribute("href")==="#"+h){a.setAttribute("aria-current","page");const ar=a.getBoundingClientRect(),nr=nav.getBoundingClientRect();if(ar.left<nr.left||ar.right>nr.right)nav.scrollBy({left:ar.left-nr.left-16,behavior:reduceMotion?"auto":"smooth"});}else a.removeAttribute("aria-current");});
+  PAGES.forEach(id=>{const s=document.getElementById("m-"+id);if(s)s.hidden=id!==h;});
   if(ALL[h])ALL[h].render();
   if(h==="prep")renderPrep();else prepFocus();
   if(h==="flash"&&!FL.on)renderFlash();
   {const pb=$("#prep-back");if(pb)pb.hidden=!(PS&&!PS.done&&h!=="prep");}
-  if(fromNav){const mt=$("main").getBoundingClientRect().top+window.scrollY;window.scrollTo(0,Math.max(0,mt-nav.offsetHeight-4));}
+  if(fromNav)window.scrollTo(0,backY!=null?backY:0);
+  /* porte « Un exercice du cahier » : « Les calculs du prof », ouverts et à l'écran */
+  if(navGo==="calc"&&h==="prep"){navGo=null;const c=$("#prep .calc-card");if(c){c.open=true;const nb=$("#tabs").offsetHeight;window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+window.scrollY-nb-8));}}else navGo=null;
   if(lastDone&&lastDone.id!==h)lastDone=null;
   sayStop();
 }
@@ -4814,10 +4868,6 @@ document.addEventListener("click",e=>{
 window.addEventListener("hashchange",()=>{if(takeCalcLink()&&location.hash!=="#prep"){location.hash="#prep";return;}route(true);});
 route(false);
 Object.values(ALL).forEach(m=>{if(m.id!==current)m.render();});
-/* Accueil */
-(()=>{const box=$("#intro");let ok=false;try{ok=localStorage.getItem("fr-intro")==="1";}catch(e){}box.hidden=ok;
-  box.addEventListener("click",e=>{const b=e.target.closest("[data-who]");if(!b)return;const w=b.dataset.who,dest=w==="prep"?"prep":(current&&current!=="prep"?current:"sommaire");eEl.checked=w==="eleve";eEl.dispatchEvent(new Event("change"));box.hidden=true;try{localStorage.setItem("fr-intro","1");}catch(err){}
-    if(location.hash==="#"+dest)route(true);else location.hash="#"+dest;setTimeout(()=>coachOpen(dest),350);});})();
 (()=>{const b=$("#set-btn"),pn=$("#set-panel");
   const place=()=>{const r=b.getBoundingClientRect(),w=Math.min(330,innerWidth-32);pn.style.width=w+"px";pn.style.top=(r.bottom+8)+"px";pn.style.left=Math.max(16,Math.min(r.right-w,innerWidth-16-w))+"px";};
   const set=o=>{pn.hidden=!o;b.setAttribute("aria-expanded",o?"true":"false");if(o)place();};
@@ -4845,7 +4895,7 @@ Object.values(ALL).forEach(m=>{if(m.id!==current)m.render();});
   if(T)run();else draw();})();
 /* Aide : au plus 3 bulles qui montrent les vrais boutons */
 const HELP={
-  sommaire:[["#tabs","Les notions, dans l'ordre. Cette barre reste toujours en haut."],["#somm .prep-banner","Avant un contrôle : l'appli teste l'élève et choisit les exercices."],["#somm .tiles .lex","Touche une carte pour ouvrir la notion."]],
+  sommaire:[["#tabs","En haut, toujours : « ‹ » revient à la page d'avant, la maison ramène à l'accueil."],["#somm .tiles .lex","Touche une carte pour ouvrir la notion."]],
   tableau:[["#m-tableau .stage","L'élève colorie la fraction, comme sur sa feuille. Puis « Étape suivante » : les tablettes pleines → les unités, le morceau → les dixièmes, le bout qui dépasse → les centièmes."],["#tl-tableau","Les exemples de la feuille du cahier. Ou « En haut », « En bas » pour une autre fraction."],["#tprint","Feuille à imprimer : les tablettes à colorier et le tableau à remplir, sur papier. Tu choisis les fractions, le corrigé est à la fin."]],
   flash:[["#kt","Le tableau à connaître. « Cacher les décimaux » : l'élève devine, puis touche le « ? »."],["#pairs","Le jeu des paires : l'élève retourne 2 cartes et dit si elles vont ensemble AVANT de vérifier. « Visibles » : toutes les cartes à l'endroit."],["#flash-box","Flash : chaque erreur s'explique tout de suite, se refait en fin de série, et revient en premier la fois suivante."]],
   lexique:[["#meth","Face à un exercice : ce que tu vois, et le réflexe à avoir."],["#prog","Le programme de 5e, avec un lien vers chaque notion."]],

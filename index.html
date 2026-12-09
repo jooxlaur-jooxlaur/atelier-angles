@@ -7,12 +7,12 @@
 /* Layout : cahier de géométrie. Onglets de notions en haut, plan de travail quadrillé + « pas à pas » à gauche,
    fiche « à retenir » à droite. Tout s'empile en une colonne sur téléphone. */
 :root{
-  --paper:#EFF3F9;
-  --sheet:#FFFFFF;
-  --ink:#172033;
-  --ink-2:#4A5672;
-  --muted:#8A94AB;
-  --line:#D3DBE8;
+  --paper:#F4EFE4;
+  --sheet:#FFFCF5;
+  --ink:#1E2230;
+  --ink-2:#4E5466;
+  --muted:#878B97;
+  --line:#DCD4C3;
   --grid:rgba(48,92,190,.07);
   --grid-2:rgba(48,92,190,.15);
   --accent:#2445B5;
@@ -65,15 +65,11 @@ body.eleve .teacher{display:none!important}
 q{quotes:"« " " »"}
 .wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 
-/* En-tête */
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
+/* Logo (barre du haut) */
 .logo{width:46px;height:46px;flex:none}
 .logo path{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round}
 .logo .logo-arc{stroke:var(--a)}
 h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.65rem,4.6vw,2.35rem);line-height:1.02;margin:0;letter-spacing:-.015em}
-.sub{margin:3px 0 0;color:var(--ink-2);font-size:.95rem}
-.switches{display:flex;flex-wrap:wrap;gap:8px}
 .switch{display:flex;align-items:center;gap:12px;cursor:pointer;padding:9px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);flex:1 1 220px}
 .switch input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;margin:0;flex:none;cursor:pointer;transition:background .2s}
 .switch input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
@@ -82,11 +78,6 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.65rem,4.6vw
 .switch b{display:block;font-weight:600}
 .switch small{display:block;color:var(--ink-2);font-size:.8rem;line-height:1.3}
 
-/* Onglets */
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.tabs a{flex:none;text-decoration:none;color:var(--ink-2);font-weight:500;font-size:.95rem;padding:9px 14px;border-radius:11px;border:1.5px solid var(--line);background:var(--sheet);white-space:nowrap}
-.tabs a:hover{border-color:var(--accent);color:var(--accent)}
-.tabs a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 
 /* Module */
 .mod{display:flex;flex-direction:column;gap:14px}
@@ -113,7 +104,7 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.65rem,4.6vw
 .btn.ghost{border-style:dashed;color:var(--ink-2)}
 .btn.danger{color:var(--bad)}
 .btn:disabled{opacity:.4;cursor:default}
-.btn:focus-visible,.tabs a:focus-visible,summary:focus-visible,.switch input:focus-visible,.lex:focus-visible,.prog a:focus-visible,.dots button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn:focus-visible,summary:focus-visible,.switch input:focus-visible,.lex:focus-visible,.prog a:focus-visible,.dots button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .card{background:var(--sheet);border:1.5px solid var(--line);border-radius:16px;padding:16px}
 .card p{margin:0}
@@ -157,8 +148,6 @@ body.copy-only .redac .aide,body.copy-only .redac-key .k-aide{display:none}
 
 /* Navigation toujours visible */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
-.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);padding-top:8px;box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
-.tabs a[href="#sommaire"]{font-weight:700}
 .pager{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border-top:1.5px dashed var(--line);padding-top:14px;margin-top:4px}
 .pager a{flex:1 1 140px;text-decoration:none;color:var(--accent);font-weight:600;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);min-height:44px;display:flex;align-items:center}
 .pager a.next{justify-content:flex-end;text-align:right}
@@ -230,8 +219,6 @@ body.eleve .ps.quiet{display:none}
 .done-badge{display:inline-block;margin-top:4px;font-size:.8rem;font-weight:700;color:var(--ok)}
 .fin{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 13%,transparent)}
 .fin b{color:var(--ok);font-size:1.05rem}
-.who{display:flex;flex-wrap:wrap;gap:8px}
-.who .btn{flex:1 1 220px}
 .fs-btn{align-self:center}
 
 /* Bande des natures d'angle */
@@ -320,7 +307,6 @@ body.eleve .ps.quiet{display:none}
 .lex{display:flex;gap:12px;align-items:center;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);text-decoration:none;color:inherit;min-width:0}
 .lex:hover{border-color:var(--accent)}
 .lex svg{width:100px;height:auto;flex:none}
-.prep-banner svg{width:96px;height:auto;flex:none}
 .lex div{min-width:0}
 .lex b{display:block;font-family:var(--font-display);font-size:1.02rem;line-height:1.2}
 .lex p{margin:3px 0 0;font-size:.88rem;color:var(--ink-2);line-height:1.4}
@@ -340,11 +326,6 @@ body.eleve .ps.quiet{display:none}
 .ptL.on{fill:var(--accent)}
 .tapchip{display:inline-block;padding:4px 10px;border-radius:9px;border:1.5px dashed var(--line);color:var(--ink-2);font-size:.9rem}
 .tapchip.on{border-style:solid;border-color:var(--accent);color:var(--ink);background:var(--accent-soft)}
-.intro{border:2px solid var(--accent);display:flex;flex-direction:column;gap:10px}
-.intro-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.intro-head b{font-family:var(--font-display);font-size:1.15rem}
-.intro ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
-.intro li::marker{font-weight:700;color:var(--accent)}
 .sec-h{font-family:var(--font-display);font-weight:700;font-size:1.1rem;margin:0 0 12px}
 .meth{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
 .meth article{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--paper);min-width:0}
@@ -534,6 +515,45 @@ g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
 .tr-gr .tr-hit{stroke:var(--accent);stroke-width:2.4;stroke-linecap:round}
 .tr-gr .tr-gv{font-size:11px}
 /* ==== FIN TROUSSE ==== */
+/* ==== NAV (source/commun/nav.css ; ne pas modifier dans une appli : node source/commun/sync.js --ecrire) ==== */
+/* La barre du haut : toujours au même endroit, 3 choses au plus (retour ou nom de l'appli, maison, réglages) */
+.nv-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:4px;min-height:52px;margin:0 -4px;padding:4px;background:var(--paper);border-bottom:1.5px solid var(--line)}
+.nv-bar svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nv-back{display:inline-flex;align-items:center;gap:2px;min-height:44px;min-width:44px;max-width:62%;padding:4px 10px 4px 2px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-weight:600;font-size:1rem;cursor:pointer}
+.nv-back svg{width:26px;height:26px}
+.nv-to{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nv-brand{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--ink);text-decoration:none;font-weight:700;font-size:1.1rem}
+.nv-brand svg,.nv-brand .logo{width:30px;height:30px}
+.nv-sp{flex:1}
+.nv-ico{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--ink)}
+.nv-bar .nv-set{display:inline-flex;align-items:center;gap:6px;min-height:44px;border-color:transparent;background:none;box-shadow:none;color:var(--ink)}
+.nv-back:hover,.nv-ico:hover,.nv-set:hover{background:var(--sheet)}
+.nv-back:focus-visible,.nv-ico:focus-visible,.nv-brand:focus-visible,.nv-set:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+@media (max-width:400px){.nv-set span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.nv-set{padding:0 10px}}
+/* L'accueil : une phrase à lire, des portes qu'on reconnaît sans lire, le reste fermé */
+.nv-home-page{max-width:560px;margin:0 auto;padding:18px 0 28px}
+.nv-resume-row{margin:0 0 22px}
+.nv-resume{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:10px 18px;text-decoration:none;font-size:1.1rem;box-sizing:border-box}
+.nv-resume svg{width:22px;height:22px;fill:currentColor;stroke:none;flex:none}
+.nv-resume span{font-weight:700}
+.nv-resume small{font-size:1rem;font-weight:500;opacity:.92;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.nv-resume small::before{content:"· "}
+.nv-ask{font-family:var(--font-ui);font-size:1.25rem;font-weight:600;margin:0 0 12px;letter-spacing:0}
+.nv-doors{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.nv-door{display:flex;align-items:center;gap:16px;min-height:84px;padding:10px 14px 10px 12px;border:1.5px solid var(--line);border-radius:16px;background:var(--sheet);color:var(--ink);text-decoration:none;box-sizing:border-box}
+.nv-door .pic{width:58px;height:50px;flex:none;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nv-door b{flex:1;font-size:1.15rem;font-weight:600;line-height:1.25}
+.nv-door .nv-arr{width:22px;height:22px;fill:none;stroke:var(--ink-2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nv-door:hover{border-color:var(--ink-2)}
+.nv-door:active{transform:translateY(1px)}
+.nv-door:focus-visible,.nv-adult summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.nv-adult{margin-top:30px;border-top:1.5px solid var(--line);padding-top:6px}
+.nv-adult summary{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--ink-2);font-weight:500;cursor:pointer}
+.nv-adult ul{list-style:none;margin:4px 0 10px;padding:0}
+.nv-adult li a{display:flex;align-items:center;min-height:44px;padding:0 6px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.nv-adult-more>.card{margin:8px 0 0}
+@media print{.nv-bar{display:none!important}}
+/* ==== FIN NAV ==== */
 /* Tableau */
 .tb-hint{margin:0;padding:6px 10px;font-size:.84rem;color:var(--ink-2);border-top:1.5px solid var(--line);background:var(--sheet)}
 .tb-hint:empty{display:none}
@@ -546,13 +566,9 @@ g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
 .tb-ask{margin:0 0 10px;padding:8px 10px;border:1.5px solid var(--accent);border-radius:12px}.tb-ask label{display:block;font-weight:600;margin-bottom:4px}
 .tb-list{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}.tb-list li{display:flex;gap:6px;align-items:center}
 .tb-figs summary{cursor:pointer;font-weight:600;margin:6px 0}
-.set-btn{align-self:center}
 .set-panel{position:fixed;z-index:60;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 36px rgba(0,0,0,.22)}
 .set-panel .switch{flex:none}
 .set-panel .fs-btn{align-self:stretch}
-.who .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 16px}
-.who .btn b{font-size:1.05rem}
-.who .btn small{font-weight:400;opacity:.9}
 .h-row{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
 .help-btn{display:inline-flex;align-items:center;gap:6px}
 .help-btn .q{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:.8rem}
@@ -576,7 +592,7 @@ g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
 .paper-card{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .paper-card>div:first-child{flex:1 1 280px}
 .paper-card b{font-family:var(--font-display);font-size:1.05rem}
-body.prep-run #intro,body.prep-run .howto,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{display:none!important}
+body.prep-run .howto,body.prep-run #data-card,body.prep-run #m-prep .mod-head p{display:none!important}
 html.big{font-size:118.75%}
 html.big body{line-height:1.6}
 .ask-h{font-weight:700;font-size:.85rem;color:var(--ink-2);margin:12px 0 4px}
@@ -628,9 +644,6 @@ html.big body{line-height:1.6}
 .aesh{background:color-mix(in srgb,var(--bis) 7%,var(--sheet));border-color:color-mix(in srgb,var(--bis) 30%,var(--line))}
 .aesh summary{cursor:pointer;min-height:28px}
 .aesh p{margin-top:8px}
-.prep-banner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--sheet))}
-.prep-banner>div{flex:1 1 260px}
-.prep-banner b{font-family:var(--font-display);font-size:1.1rem}
 .prep-back{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.18);text-decoration:none;display:inline-flex;align-items:center}
 @media print{.prep-back{display:none!important}html.big{font-size:100%}}
 @media print{
@@ -641,7 +654,7 @@ html.big body{line-height:1.6}
     --bis:#6A44DB;--bis-fill:rgba(106,68,219,.15);--aigu:#23843A;--aigu-fill:rgba(35,132,58,.16);--marker:rgba(255,196,0,.5);--prot:rgba(36,69,181,.05);color-scheme:light}
   html,body{background:#fff!important}
   body{padding:0!important}
-  body::before,.top,.tabs,#intro,.howto,#data-card,.pager,.memo-actions,#m-memo .mod-head{display:none!important}
+  body::before,.nv-bar,.howto,#data-card,.pager,.memo-actions,#m-memo .mod-head{display:none!important}
   .wrap{max-width:none;gap:0}
   .memo{grid-template-columns:1fr 1fr;gap:3mm}
   .mhead b{font-size:24pt}
@@ -661,72 +674,34 @@ html.big body{line-height:1.6}
 </style>
 
 <div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40H43"/><path d="M6 40L35 11"/><path class="logo-arc" d="M21 40A15 15 0 0 0 16.6 29.4"/></svg>
-      <div>
-        <h1>Atelier des angles</h1>
-        <p class="sub">Géométrie 5e · manipule, observe, retiens</p>
-      </div>
-    </div>
-    <div class="switches">
-      <button class="btn set-btn" id="set-btn" type="button" aria-expanded="false" aria-controls="set-panel">Réglages</button>
-    </div>
-    <div class="card set-panel" id="set-panel" hidden role="dialog" aria-label="Réglages">
-      <label class="switch" for="guess">
-        <input type="checkbox" id="guess">
-        <span><b>Cacher les mesures</b><small>Les résultats deviennent « ? ». Aussi sur chaque figure, au-dessus du résultat.</small></span>
-      </label>
-      <label class="switch" for="eleve">
-        <input type="checkbox" id="eleve">
-        <span><b>Vue élève</b><small>Cache les outils de l'adulte.</small></span>
-      </label>
-      <label class="switch" for="bigtxt">
-        <input type="checkbox" id="bigtxt">
-        <span><b>Texte plus grand</b><small>Pour lire plus facilement.</small></span>
-      </label>
-      <label class="switch" for="tryon">
-        <input type="checkbox" id="tryon">
-        <span><b>L'élève répond dans l'appli</b><small>Pas à pas : une case ou des choix, l'appli vérifie et donne un indice.</small></span>
-      </label>
-      <button class="btn fs-btn" id="fs-btn" hidden>Plein écran</button>
-    </div>
-  </header>
+  <nav id="tabs"></nav>
+  <div class="card set-panel" id="set-panel" hidden role="dialog" aria-label="Réglages">
+    <label class="switch" for="guess">
+      <input type="checkbox" id="guess">
+      <span><b>Cacher les mesures</b><small>Les résultats deviennent « ? ». Aussi sur chaque figure, au-dessus du résultat.</small></span>
+    </label>
+    <label class="switch" for="eleve">
+      <input type="checkbox" id="eleve">
+      <span><b>Vue élève</b><small>Cache les outils de l'adulte.</small></span>
+    </label>
+    <label class="switch" for="bigtxt">
+      <input type="checkbox" id="bigtxt">
+      <span><b>Texte plus grand</b><small>Pour lire plus facilement.</small></span>
+    </label>
+    <label class="switch" for="tryon">
+      <input type="checkbox" id="tryon">
+      <span><b>L'élève répond dans l'appli</b><small>Pas à pas : une case ou des choix, l'appli vérifie et donne un indice.</small></span>
+    </label>
+    <button class="btn fs-btn" id="fs-btn" hidden>Plein écran</button>
+  </div>
 
-  <section class="card intro" id="intro" hidden>
-    <div class="intro-head"><b>Bienvenue ! Que veux-tu faire ?</b></div>
-    <div class="who">
-      <button class="btn primary" data-who="prep"><b>Préparer un contrôle</b><small>L'appli teste l'élève et choisit les exercices.</small></button>
-      <button class="btn primary" data-who="expl"><b>Expliquer une notion</b><small>Des figures à manipuler, pas à pas.</small></button>
-      <button class="btn" data-who="eleve"><b>Je suis l'élève</b><small>Une page simple, sans les outils de l'adulte.</small></button>
-    </div>
-    <p class="small">Sur chaque page, le bouton « Aide » montre comment s'en servir.</p>
-  </section>
-
-  <nav class="tabs" id="tabs" aria-label="Notions">
-    <a href="#sommaire">Sommaire</a>
-    <a href="#prep">Préparer le contrôle</a>
-    <a href="#nature">Nature et mesure</a>
-    <a href="#lire">Lire un angle</a>
-    <a href="#adjacents">Adjacents</a>
-    <a href="#complementaires">Complémentaires</a>
-    <a href="#supplementaires">Supplémentaires</a>
-    <a href="#somme">Somme et alignement</a>
-    <a href="#opposes">Opposés par le sommet</a>
-    <a href="#bissectrice">Bissectrice</a>
-    <a href="#paralleles">Parallèles et sécante</a>
-    <a href="#triangle">Triangle</a>
-    <a href="#tableau">Tableau</a>
-    <a href="#lexique">Méthodes et lexique</a>
-    <a href="#memo">Fiche mémo</a>
-  </nav>
 
   <main>
     <!-- SOMMAIRE -->
     <section class="mod" id="m-sommaire" hidden>
       <div class="mod-head">
-        <h2>Sommaire</h2>
-        <p>Les notions dans l'ordre du cours. Touche une carte pour l'ouvrir.</p>
+        <h2>Les leçons</h2>
+        <p>Dans l'ordre du cours.</p>
       </div>
       <div id="somm"></div>
     </section>
@@ -2039,6 +2014,55 @@ const trAgain=f=>f().catch(()=>new Promise(r=>setTimeout(r,120)).then(f));
 const trPhotoPut=async(k,b)=>{const v={t:b.type||"image/jpeg",d:await trBytes(b)};return trAgain(()=>trIDB("readwrite",st=>st.put(v,k)));},
   trPhotoGet=k=>trAgain(()=>trIDB("readonly",st=>st.get(k))).then(v=>!v?null:v instanceof Blob?v:v.d?new Blob([v.d],{type:v.t||"image/jpeg"}):null),trPhotoDel=k=>trIDB("readwrite",st=>st.delete(k)),trPhotoKeys=()=>trIDB("readonly",st=>st.getAllKeys());
 /* ==== FIN TROUSSE ==== */
+/* ==== NAV : accueil et barre du haut, code commun aux applis (source/commun/nav.js) ====
+   Ne pas modifier dans une appli : modifier source/commun/nav.js puis « node source/commun/sync.js --ecrire ».
+   La barre du haut (#tabs) : « ‹ Retour » qui dit où il mène, la maison (accueil), Réglages.
+   Retour = la page d'avant (comme le bouton du navigateur) ; arrivé par un lien ou après un
+   rechargement sans page d'avant : la page parente, jamais une page hors de l'appli.
+   Revenir sur une page la remet où on l'avait laissée (même hauteur).
+   L'accueil (#m-accueil) : « Reprendre », 3 portes, « Pour l'adulte » (fermé).
+   L'appli appelle NAV.init({...}) avant son premier route(), puis NAV.track(page) au début de route(). */
+const NAV={st:[],mem:null,cfg:null,cur:null,
+  init(o){NAV.cfg=o;NAV.st=NAV.load();
+    const bar=document.getElementById("tabs");bar.className="nv-bar";bar.setAttribute("aria-label","Navigation");
+    bar.innerHTML=`<button type="button" class="nv-back" data-nv="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span class="nv-to"></span></button>`
+      +`<a class="nv-brand" href="#${o.home}" data-nv="brand">${o.logo||""}<span>${o.name}</span></a><span class="nv-sp"></span>`
+      +`<a class="nv-ico nv-home" href="#${o.home}" data-nv="home" aria-label="Accueil" title="Accueil" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v8.5h11V10"/><path d="M10.2 18.5v-4.6h3.6v4.6"/></svg></a>`
+      +`<button type="button" class="btn nv-set" id="set-btn" aria-expanded="false" aria-controls="set-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Réglages</span></button>`;
+    bar.querySelector('[data-nv="back"]').addEventListener("click",NAV.back);
+    let sec=document.getElementById("m-"+o.home);
+    if(!sec){sec=document.createElement("section");sec.className="mod nv-home-page";sec.id="m-"+o.home;sec.hidden=true;const m=document.querySelector("main");m.insertBefore(sec,m.firstChild);}
+    sec.classList.add("nv-home-page");
+    sec.innerHTML=`<p class="nv-resume-row" hidden><a class="btn primary nv-resume" href="#" data-nv="resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg><span>Reprendre</span><small></small></a></p>`
+      +`<h2 class="nv-ask">${o.ask}</h2>`
+      +`<ul class="nv-doors">${o.doors.map(d=>`<li><a class="nv-door" href="#${d.to}" data-nv="door"${d.act?` data-act="${d.act}"`:""}>${d.pic}<b>${d.t}</b><svg class="nv-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></a></li>`).join("")}</ul>`
+      +`<details class="nv-adult"><summary>Pour l'adulte</summary><ul>${o.adult.map(a=>`<li><a href="#${a.to}">${a.t}</a></li>`).join("")}</ul><div class="nv-adult-more"></div></details>`;
+    if(o.onDoor)sec.addEventListener("click",e=>{const d=e.target.closest("[data-act]");if(d)o.onDoor(d.dataset.act);});
+    return sec;},
+  load(){try{const v=JSON.parse(sessionStorage.getItem(NAV.cfg.app+"-nav"));if(Array.isArray(v))return v.filter(x=>x&&typeof x.h==="string");}catch(e){}return NAV.mem||[];},
+  save(){NAV.mem=NAV.st;try{sessionStorage.setItem(NAV.cfg.app+"-nav",JSON.stringify(NAV.st));}catch(e){}},
+  /* route() l'appelle quand la page change : rend la hauteur à remettre (retour) ou null */
+  track(h){const st=NAV.st;let back=false;NAV.cur=h;
+    if(!(st.length&&st[st.length-1].h===h)){
+      if(st.length)st[st.length-1].y=Math.round(window.scrollY);
+      if(st.length>=2&&st[st.length-2].h===h){st.pop();back=true;}else st.push({h,y:0});
+      if(st.length>40)st.splice(0,st.length-40);NAV.save();}
+    if(h!==NAV.cfg.home&&NAV.cfg.keep&&NAV.cfg.keep(h))try{localStorage.setItem(NAV.cfg.app+"-last",h);}catch(e){}
+    NAV.paint(h);
+    return back?(st[st.length-1].y||0):null;},
+  prev(){return NAV.st.length>=2?NAV.st[NAV.st.length-2].h:null;},
+  target(h){return h===NAV.cfg.home?null:(NAV.prev()||NAV.cfg.parent(h));},
+  paint(h){const bar=document.getElementById("tabs"),q=k=>bar.querySelector(`[data-nv="${k}"]`),t=NAV.target(h),b=q("back");
+    b.hidden=!t;q("brand").hidden=!!t;q("home").hidden=h===NAV.cfg.home||t===NAV.cfg.home;
+    if(t){b.querySelector(".nv-to").textContent=NAV.cfg.title(t);b.setAttribute("aria-label","Retour : "+NAV.cfg.title(t));}
+    if(h===NAV.cfg.home){let last=null;try{last=localStorage.getItem(NAV.cfg.app+"-last");}catch(e){}
+      const ok=last&&NAV.cfg.keep&&NAV.cfg.keep(last),row=document.querySelector(".nv-resume-row");
+      if(row){row.hidden=!ok;if(ok){const a=row.querySelector("a");a.href="#"+last;a.querySelector("small").textContent=NAV.cfg.title(last);}}}},
+  back(){const h=NAV.cur;if(NAV.prev()){history.back();return;}
+    const p=NAV.cfg.parent(h);if(!p)return;NAV.st.pop();NAV.save();
+    location.replace(location.href.split("#")[0]+"#"+p);}
+};
+/* ==== FIN NAV ==== */
 function setup(m){
   m.svg=document.getElementById("sv-"+m.id);
   m.ro=document.getElementById("ro-"+m.id);
@@ -4548,7 +4572,7 @@ const PROG=[
 ];
 /* où on l'apprend : « l'atelier X », ou la page Méthodes et lexique */
 const whereT=t=>t==="lexique"?"la page « Méthodes et lexique »":`l'atelier « ${TABN[t]||t} »`;
-const TABN={tableau:"Tableau",memo:"Fiche mémo",sommaire:"Sommaire",prep:"Préparer le contrôle",lexique:"Méthodes et lexique",nature:"Nature et mesure",lire:"Lire un angle",somme:"Somme et alignement",adjacents:"Adjacents",complementaires:"Complémentaires",supplementaires:"Supplémentaires",opposes:"Opposés",bissectrice:"Bissectrice",paralleles:"Parallèles",triangle:"Triangle"};
+const TABN={tableau:"Tableau",memo:"Fiche mémo",sommaire:"Leçons",accueil:"Accueil",prep:"Préparer le contrôle",lexique:"Méthodes et lexique",nature:"Nature et mesure",lire:"Lire un angle",somme:"Somme et alignement",adjacents:"Adjacents",complementaires:"Complémentaires",supplementaires:"Supplémentaires",opposes:"Opposés",bissectrice:"Bissectrice",paralleles:"Parallèles",triangle:"Triangle"};
 $("#prog").innerHTML=PROG.map(([t,h],i)=>`<li><span class="n">${i+1}</span><span>${t} <a href="#${h}">${TABN[h]}</a></span></li>`).join("");
 function mini(kind){
   let s="";const O=(x,y)=>({x,y});
@@ -4669,8 +4693,8 @@ const PARTS=[
   ["Outil","Expliquer n'importe quel exercice",[["tableau","tab","Reproduis la figure du livre : prolonge, colorie, règle les mesures, dessine dessus. L'appli peut faire la correction."]]],
   ["Exercices","Méthodes et vocabulaire",[["lexique","co","Les notations de base. Que faire face à un exercice ? Le programme, le lexique."],["memo","nom","Tout le chapitre sur 2 pages A4, à télécharger ou imprimer."]]]
 ];
-$("#somm").innerHTML=`<div class="card prep-banner">${mini("ai")}<div><b>Préparer le contrôle</b><p class="small">Pas besoin de savoir ce qui a été fait en classe : l'appli teste l'élève, choisit les exercices, puis propose un contrôle blanc noté.</p></div><a class="btn primary" href="#prep" style="text-decoration:none;display:inline-flex;align-items:center">Commencer</a></div>`+PARTS.map(([n,t,items])=>`<div class="part"><h3><b>${n}</b> · ${t}</h3><div class="tiles">${items.map(([h,k,d])=>`<a class="lex" href="#${h}">${mini(k)}<div><b>${TABN[h]}</b><p>${d}</p></div></a>`).join("")}</div></div>`).join("");
-{const seq=MODS.filter(x=>x!=="sommaire"&&x!=="prep");seq.forEach((id,i)=>{const sec=document.getElementById("m-"+id);if(!sec)return;const pv=seq[i-1],nx=seq[i+1];const nav=document.createElement("nav");nav.className="pager";nav.setAttribute("aria-label","Changer de notion");nav.innerHTML=`${pv?`<a href="#${pv}">← ${TABN[pv]}</a>`:"<span></span>"}<a class="home" href="#sommaire">Sommaire</a>${nx?`<a class="next" href="#${nx}">${TABN[nx]} →</a>`:"<span></span>"}`;sec.appendChild(nav);});}
+$("#somm").innerHTML=PARTS.map(([n,t,items])=>`<div class="part"><h3><b>${n}</b> · ${t}</h3><div class="tiles">${items.map(([h,k,d])=>`<a class="lex" href="#${h}">${mini(k)}<div><b>${TABN[h]}</b><p>${d}</p></div></a>`).join("")}</div></div>`).join("");
+{const seq=MODS.filter(x=>x!=="sommaire"&&x!=="prep");seq.forEach((id,i)=>{const sec=document.getElementById("m-"+id);if(!sec)return;const pv=seq[i-1],nx=seq[i+1];const nav=document.createElement("nav");nav.className="pager";nav.setAttribute("aria-label","Changer de notion");nav.innerHTML=`${pv?`<a href="#${pv}">← ${TABN[pv]}</a>`:"<span></span>"}<a class="home" href="#sommaire">Toutes les leçons</a>${nx?`<a class="next" href="#${nx}">${TABN[nx]} →</a>`:"<span></span>"}`;sec.appendChild(nav);});}
 $("#meth").innerHTML=METH.map(([see,doit,ex,h])=>`<article><span class="see">${fmtText(see)}</span><span class="do">${fmtText(doit)}</span><span class="ex">Exemple : ${fmtText(ex)}</span><a href="#${h}">S'entraîner : ${TABN[h]}</a></article>`).join("");
 $("#lex").innerHTML=LEX.map(([k,h,t,d])=>`<a class="lex" href="#${h}">${mini(k)}<div><b>${t}</b><p>${d}</p></div></a>`).join("");
 
@@ -5553,25 +5577,30 @@ gEl.addEventListener("change",()=>{guess=gEl.checked;if(!trGuessTmp)try{localSto
 const tEl=$("#tryon");tEl.checked=tryOn;tEl.addEventListener("change",()=>{tryOn=tEl.checked;try{localStorage.setItem("angles-try",tryOn?"1":"0");}catch(e){}if(LS.mod){tryReset();ALL[LS.mod].render();renderPS(LS.mod);}});
 const eEl=$("#eleve");eEl.checked=eleve;document.body.classList.toggle("eleve",eleve);
 eEl.addEventListener("change",()=>{eleve=eEl.checked;document.body.classList.toggle("eleve",eleve);try{localStorage.setItem("angles-eleve",eleve?"1":"0");}catch(e){}});
+/* Accueil et barre du haut (code commun : NAV). Les pages = l'accueil + les modules. */
+const PAGES=["accueil",...MODS],PIC=(d,v="0 0 64 56")=>`<svg class="pic" viewBox="${v}" aria-hidden="true">${d}</svg>`;
+NAV.init({app:"angles",home:"accueil",name:"Les angles",
+  logo:'<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40H43"/><path d="M6 40L35 11"/><path class="logo-arc" d="M21 40A15 15 0 0 0 16.6 29.4"/></svg>',
+  ask:"Qu'est-ce que tu as devant toi\u00a0?",
+  doors:[{to:"tableau",t:"Un exercice du livre",pic:PIC('<path d="M5 13c10-4 19-3 27 2 8-5 17-6 27-2v33c-10-4-19-3-27 2-8-5-17-6-27-2z"/><path d="M32 15v33"/><path d="M10 21c5-1.6 10-1.4 16 .6M10 27c5-1.6 10-1.4 16 .6M10 33c5-1.6 10-1.4 16 .6"/><path d="M38 36l15-1.2M38 36l11-10"/><path d="M43 35.6a5 5 0 0 0-1.4-3.6"/>')},
+    {to:"sommaire",t:"Une leçon à revoir",pic:PIC('<path d="M14 6h40v44H14z"/><path d="M14 13H9M14 21H9M14 29H9M14 37H9M14 45H9"/><path d="M22 6v44" stroke-opacity=".5"/><path d="M28 17h19M28 24h19M28 31h14"/>')},
+    {to:"prep",t:"Un contrôle qui arrive",pic:PIC('<path d="M10 5h32l9 9v37H10z"/><path d="M42 5v9h9"/><path d="M17 22h18M17 29h26M17 36h22"/><circle cx="44" cy="42" r="9.5" fill="var(--sheet)"/><path d="M44 36.5V42l3.6 2.4"/>')}],
+  adult:[{to:"lexique",t:"Méthodes et lexique"},{to:"memo",t:"Fiche mémo à imprimer"}],
+  parent:h=>h==="accueil"?null:["sommaire","prep","tableau","lexique","memo"].includes(h)?"accueil":"sommaire",
+  title:h=>TABN[h]||h,keep:h=>MODS.includes(h)&&!["sommaire","lexique","memo"].includes(h)});
+$(".nv-adult-more").appendChild($("#data-card"));
 let current=null;
 function route(fromNav){
-  let h=location.hash.replace("#","");if(!MODS.includes(h))h="sommaire";
+  let h=location.hash.replace("#","");if(!PAGES.includes(h))h="accueil";const backY=NAV.track(h);
   /* un onglet touché en plein pas à pas : l'étape est gardée, « Reprendre » attend au retour */
   if(LS.mod&&LS.mod!==h){if(!LS.edit&&LS.i>0&&!(LS.resume&&LS.resume.id===LS.mod))LS.resume={id:LS.mod,pid:LS.pid,i:LS.i};stopLesson();}
   current=h;
-  MODS.forEach(id=>{document.getElementById("m-"+id).hidden=id!==h;});
-  const nav=$("#tabs");
-  nav.querySelectorAll("a").forEach(a=>{
-    if(a.getAttribute("href")==="#"+h){
-      a.setAttribute("aria-current","page");
-      const ar=a.getBoundingClientRect(),nr=nav.getBoundingClientRect();
-      if(ar.left<nr.left||ar.right>nr.right)nav.scrollBy({left:ar.left-nr.left-16,behavior:reduceMotion?"auto":"smooth"});
-    }else a.removeAttribute("aria-current");
-  });
+  PAGES.forEach(id=>{document.getElementById("m-"+id).hidden=id!==h;});
   if(ALL[h])ALL[h].render();
   if(h==="prep")renderPrep();else prepFocus();
   {const pb=$("#prep-back");if(pb)pb.hidden=!(PS&&!PS.done&&h!=="prep");}
-  if(fromNav){const mt=$("main").getBoundingClientRect().top+window.scrollY;window.scrollTo(0,Math.max(0,mt-nav.offsetHeight-4));}
+  /* une page qu'on retrouve (Retour) : là où on l'avait laissée ; une page nouvelle : en haut */
+  if(fromNav)window.scrollTo(0,backY!=null?backY:0);
   if(lastDone&&lastDone.id!==h)lastDone=null;
   try{speechSynthesis.cancel();}catch(e){}
 }
@@ -5621,9 +5650,6 @@ Object.values(ALL).forEach(m=>{if(m.id!==current)m.render();});
 })();
 
 /* Accueil des nouveaux utilisateurs */
-(()=>{const box=$("#intro");let ok=false;try{ok=localStorage.getItem("angles-intro")==="1";}catch(e){}box.hidden=ok;
-  box.addEventListener("click",e=>{const b=e.target.closest("[data-who]");if(!b)return;const w=b.dataset.who,dest=w==="prep"?"prep":(current&&current!=="prep"?current:"sommaire");eEl.checked=w==="eleve";eEl.dispatchEvent(new Event("change"));box.hidden=true;try{localStorage.setItem("angles-intro","1");}catch(err){}
-    if(location.hash==="#"+dest)route(true);else location.hash="#"+dest;setTimeout(()=>coachOpen(dest),350);});})();
 /* Réglages : un seul bouton, le panneau s'ouvre dessous */
 (()=>{const b=$("#set-btn"),pn=$("#set-panel");
   const place=()=>{const r=b.getBoundingClientRect(),w=Math.min(330,innerWidth-32);pn.style.width=w+"px";pn.style.top=(r.bottom+8)+"px";pn.style.left=Math.max(16,Math.min(r.right-w,innerWidth-16-w))+"px";};
@@ -5634,7 +5660,7 @@ Object.values(ALL).forEach(m=>{if(m.id!==current)m.render();});
   addEventListener("resize",()=>{if(!pn.hidden)place();});addEventListener("scroll",()=>{if(!pn.hidden)set(false);},{passive:true});})();
 /* Aide : au plus 3 bulles qui montrent les vrais boutons de la page */
 const HELP={
-  sommaire:[["#tabs","Les notions, dans l'ordre du cours. Cette barre reste toujours en haut de l'écran."],["#somm .prep-banner","Avant un contrôle : l'appli teste l'élève et choisit elle-même les exercices."],["#somm .tiles .lex","Touche une carte pour ouvrir la notion. En bas de chaque page, « Suivant » mène à la notion d'après."]],
+  sommaire:[["#tabs","En haut, toujours : « ‹ » revient à la page d'avant, la maison ramène à l'accueil."],["#somm .tiles .lex","Touche une carte pour ouvrir la notion. En bas de chaque page, « Suivant » mène à la notion d'après."]],
   lexique:[["#nota","Les notations de base : droite, demi-droite, segment, codages."],["#meth","Face à un exercice : ce que tu vois, et le réflexe à avoir."],["#lex","Le lexique : touche un mot pour ouvrir la notion."]],
   memo:[[".memo-actions","Pour télécharger ou imprimer la fiche."],["#memo","Tout le chapitre sur 2 pages A4, avec une figure par règle."]]
 };
