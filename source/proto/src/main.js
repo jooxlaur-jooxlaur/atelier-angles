@@ -6,6 +6,8 @@ import { atoms, rays, place, dist, pol, dirOf, inArc, n360, drawnSeg, boxOver, b
 import { FIGS } from "./figures.js";
 import { phPick, phCanvas, phCorners, phWarp, phBlob, phPut, phGet, phKey, phClean } from "./photo.js";
 import { detectSegs, segsToFig } from "./detect.js";
+import { bookFig, readFig } from "./book.js";
+import { readGlyph, templates } from "./letters.js";
 
 const $ = s => document.querySelector(s);
 const box = $("#board");
@@ -70,7 +72,7 @@ function build() {
         el = board.create(o.k === "seg" ? "segment" : "line", [E[o.p], E[o.q]], st);
       }
     } else {
-      const pst = { name: "", withLabel: false, face: "x", size: 5, strokeColor: ink, fillColor: ink, strokeWidth: 2.6, highlight: false, showInfobox: false };
+      const pst = { name: "", withLabel: false, face: "x", size: 5, strokeColor: ink, fillColor: ink, strokeWidth: 2.6, highlight: false, showInfobox: false, ...(isHid(o.n) ? { strokeOpacity: 0, fillOpacity: 0 } : {}) };
       const pin = (o.t === "f" || o.t === "o") && F.L.find(L => L.via && L.pin === o.n);
       if (pin) { const ot = pin.p === o.n ? pin.q : pin.p; if (!E[ot] || !E[pin.via] || (o.t === "o" && !E[o.l])) { todo.push(it); continue; }
         /* le bout tenu : sur la droite (autre bout, via) ; s'il était déjà sur un trait, au croisement de ce trait et de cette droite */
@@ -121,7 +123,8 @@ const tick = () => new Promise(r => setTimeout(r, 30));
 async function detectOn(cv, more = "") {
   say("Je cherche les traits de la figure…"); await tick();
   let fig = { pts: [], lines: [] };
-  try { fig = segsToFig(detectSegs(cv), Math.max(cv.width, cv.height)); } catch (e) { /* rien trouvé : on décalque à la main */ }
+  /* les traits, puis les points du livre : croisements, coins, croix × posées sur un trait, chacun avec la lettre imprimée à côté (book.js) */
+  try { fig = readFig(cv, detectSegs, segsToFig); } catch (e) { /* rien trouvé : on décalque à la main */ }
   if (!fig.lines.length || !F.ph) { setTool("seg"); say("Je n'ai pas trouvé de trait net.\nDécalque : touche 2 points sur la photo." + more); return 0; }
   push(); const { n, nm } = fromPhoto(fig, cv.width, cv.height); build();
   /* les angles droits codés sur la photo (petit carré) : des angles droits connus de la figure */
@@ -135,8 +138,11 @@ async function detectOn(cv, more = "") {
   F.all = false;
   setTool("name");
   /* ↶ enlève ce que l'appli a repassé (la photo reste) ; il manque un trait : on l'ajoute (retour du 8 décembre : « Pas ça ? » effaçait tout) */
-  say(`J'ai repassé ${n} trait${n > 1 ? "s" : ""} en bleu${nr ? ` et ${nr > 1 ? nr + " angles droits" : "l'angle droit"}` : ""} (↶ : les enlever).\nTouche un point : la lettre du livre.` + more,
-    { label: "+ Un trait qui manque", fn: addMissing });
+  /* 2 lignes (étape 4 du 9 décembre : 8 lignes à 414 px avant) : ce qui est fait, puis la seule chose à faire ; les boutons dessous */
+  const un = F.P.filter(p => isUnk(p.n)).length;
+  say(`${n} trait${n > 1 ? "s" : ""} repassé${n > 1 ? "s" : ""}${nr ? `, ${nr > 1 ? nr + " angles droits" : "l'angle droit"}` : ""}${un < F.P.length ? ", lettres lues" : ""}.\n`
+    + (un ? (un > 1 ? "Touche les points entourés : leur lettre." : "Touche le point entouré : sa lettre.") : "Une lettre fausse ? Touche son point.") + more,
+    [{ label: "Annuler", id: "undo", fn: doUndo }, { label: "+ Un trait qui manque", id: "miss", fn: addMissing }]);
   return n;
 }
 function addMissing() { setTool("seg"); say("Le trait qui manque : touche ses 2 bouts.\nSur un point bleu, il s'y accroche."); }
@@ -144,15 +150,19 @@ function addMissing() { setTool("seg"); say("Le trait qui manque : touche ses 2 
    un point au milieu d'un trait est posé dessus, un point sur 2 traits est leur croisement, un 3e trait par un croisement passe par lui (via) */
 function fromPhoto(fig, iw, ih) {
   const ph = F.ph, toB = q => ({ x: +(ph.x + q.x / iw * ph.w).toFixed(3), y: +(ph.y + ph.h - q.y / ih * ph.h).toFixed(3) });
-  /* les lettres dans l'ordre de lecture : de haut en bas, puis de gauche à droite */
-  const ord = fig.pts.map((q, i) => i).sort((i, j) => (Math.abs(fig.pts[i].y - fig.pts[j].y) < 0.03 * ih ? fig.pts[i].x - fig.pts[j].x : fig.pts[i].y - fig.pts[j].y));
-  const nm = []; for (const i of ord) { const n = nextName(); nm[i] = n; F.P.push({ n, t: "f", ...toB(fig.pts[i]) }); }
+  /* chaque point prend la lettre lue sur la photo (étape 2 du 9 décembre) ; pas lue, ou déjà prise : pas de lettre (« ?1 »), entouré, à toucher.
+     Jamais une lettre inventée : elle se mélangerait avec celles du livre (retour du 9 décembre : le « D » de l'appli était sur le P du livre) */
+  const used = new Set(F.P.map(p => p.n)), nm = [];
+  fig.pts.forEach((q, i) => { let n = q.name && !used.has(q.name) ? q.name : null; if (!n) n = q.kind === "hid" ? unkName(used, "~") : unkName(used); used.add(n); nm[i] = n;
+    /* lb : où est la lettre du livre par rapport au point (la nôtre s'écrit juste dessus : une seule lettre à lire, pas deux) */
+    const P = { n, t: "f", ...toB(q) }; if (q.lx !== undefined && !isUnk(n)) { const c = toB({ x: q.lx, y: q.ly }); P.lb = [+(c.x - P.x).toFixed(3), +(c.y - P.y).toFixed(3)]; } F.P.push(P); });
   const len = l => Math.hypot(fig.pts[l.on[0]].x - fig.pts[l.on[l.on.length - 1]].x, fig.pts[l.on[0]].y - fig.pts[l.on[l.on.length - 1]].y);
   let n = 0;
   for (const l of fig.lines.slice().sort((a, b) => len(b) - len(a))) {
     const p = nm[l.on[0]], q = nm[l.on[l.on.length - 1]];
     if (F.L.some(L => [L.p, L.q].sort().join() === [p, q].sort().join())) continue;
-    const L = { id: newLid(), k: l.k, p, q }; F.L.push(L); n++;
+    /* une droite du livre (ses bouts n'ont pas de point) reste une droite ; une demi-droite part de son point (l.on[0]) */
+    const L = { id: newLid(), k: l.k || "seg", p, q }; F.L.push(L); n++;
     for (const i of l.on.slice(1, -1)) {
       const c = nm[i], C = F.P.find(o => o.n === c), dc = deps(c); if (dc.has(L.p) || dc.has(L.q)) continue;
       if (C.t === "f" && !isPinned(c)) { Object.assign(C, { t: "o", l: L.id }); continue; }
@@ -162,8 +172,18 @@ function fromPhoto(fig, iw, ih) {
         const de = deps(e); if (de.has(c) || de.has(o)) continue; L.via = c; L.pin = e; break; }
     }
   }
-  return { n, nm };
+  return { n, nm, lines: fig.lines.length, kinds: fig.lines.map(l => l.k || "seg") };
 }
+/* un point sans lettre : « ?1 », « ?2 »… (jamais affiché : un rond en pointillés dit « touche-moi pour me donner ma lettre ») */
+const unkName = (used, c = "?") => { let i = 1; while (used.has(c + i)) i++; return c + i; };
+const isUnk = n => typeof n === "string" && n[0] === "?";
+/* une poignée « ~1 » : le bout d'une droite du livre qui n'a qu'un point (3 droites par J) ; invisible, sans lettre ; elle sert à tourner la droite */
+const isHid = n => typeof n === "string" && n[0] === "~";
+/* une poignée touchée pour tracer un trait devient un vrai point (sans lettre, entouré : à nommer) */
+const showHid = n => { if (!isHid(n)) return n; const u = unkName(new Set(F.P.map(q => q.n))); rename(n, u); return u; };
+/* comment la consigne appelle un point : sa lettre, sinon « le point entouré » ou « le rond » (jamais « ?1 ») */
+const ptNm = n => (isUnk(n) ? "le point entouré" : isHid(n) ? "le rond" : n);
+const lnNm = L => { const a = [L.p, L.q].filter(n => !isUnk(n) && !isHid(n)); return a.length === 2 ? null : a.length ? `la droite par ${a[0]}` : "cette droite"; };
 /* la carte du départ, sur une feuille vide : la photo d'abord (on part toujours de l'exercice du livre) */
 let startOff = false;
 function startUI() { const c = $("#start"); if (c) c.hidden = startOff || F.P.length > 0 || !!F.ph; }
@@ -183,7 +203,7 @@ function readBack() { for (const p of F.P) { const e = E[p.n]; if ((p.t === "f" 
 const scr = (x, y) => ({ x: board.origin.scrCoords[1] + x * board.unitX, y: board.origin.scrCoords[2] - y * board.unitY });
 const usr = (sx, sy) => ({ x: (sx - board.origin.scrCoords[1]) / board.unitX, y: (board.origin.scrCoords[2] - sy) / board.unitY });
 function scene() {
-  const pts = F.P.filter(p => okPt(E[p.n])).map(p => ({ n: p.n, ...scr(E[p.n].X(), E[p.n].Y()) }));
+  const pts = F.P.filter(p => okPt(E[p.n])).map(p => ({ n: p.n, ...scr(E[p.n].X(), E[p.n].Y()), ...(p.lb ? { lb: { x: p.lb[0] * board.unitX, y: -p.lb[1] * board.unitY } } : {}) }));
   /* perpendiculaire, parallèle : un 2e point sur la droite, pris dans sa direction (stdform = [c, a, b] : c + a x + b y = 0) */
   const q2 = L => { if (L.q) return okPt(E[L.q]) ? scr(E[L.q].X(), E[L.q].Y()) : null; const el = E[L.id]; if (!el || !el.stdform) return null;
     const a = el.stdform[1], b = el.stdform[2], n = Math.hypot(a, b); if (!(n > 1e-12)) return null; return scr(E[L.p].X() - b / n, E[L.p].Y() + a / n); };
@@ -337,7 +357,9 @@ function draw() {
     for (let j = 0; j < h.k; j++) { const c = { x: h.c.x + (j - (h.k - 1) / 2) * 7 * h.u.x, y: h.c.y + (j - (h.k - 1) / 2) * 7 * h.u.y };
       arcs += `<path class="chev" data-line="${h.id}" d="M${R2(c.x - 5 * h.u.x + 5 * n.x)} ${R2(c.y - 5 * h.u.y + 5 * n.y)}L${R2(c.x + 3 * h.u.x)} ${R2(c.y + 3 * h.u.y)}L${R2(c.x - 5 * h.u.x - 5 * n.x)} ${R2(c.y - 5 * h.u.y - 5 * n.y)}"/>`; } }
   for (const m of res.meas) labs += `<text class="meas k-${m.c}${m.a.off ? " off" : ""}" x="${R2(m.x)}" y="${R2(m.y)}" data-key="${esc(m.key)}" data-r="${R2(m.r)}">${esc(m.t)}</text>`;
-  for (const n of res.names) labs += `<text class="name" x="${R2(n.x)}" y="${R2(n.y)}">${esc(n.n)}</text>`;
+  /* un point sans lettre (pas lue sur la photo) : pas de nom inventé, un rond en pointillés « touche-moi » */
+  for (const n of res.names) if (!isUnk(n.n) && !isHid(n.n)) labs += `<text class="name" x="${R2(n.x)}" y="${R2(n.y)}">${esc(n.n)}</text>`;
+  for (const p of sc.pts) if (isUnk(p.n)) arcs += `<circle class="unk" data-unk="${esc(p.n)}" cx="${R2(p.x)}" cy="${R2(p.y)}" r="14"/>`;
   for (const b of badges) labs += `<g class="badge" data-fig="${esc(b.f.pts.join(""))}"><rect x="${R2(b.x - b.w / 2)}" y="${R2(b.y - b.h / 2)}" width="${b.w}" height="${b.h}" rx="15"/><text x="${R2(b.x)}" y="${R2(b.y)}">${esc(b.t)}</text></g>`;
   gArc.innerHTML = arcs; gLab.innerHTML = labs;
   /* « 🔍 16 » seul ne se comprend pas : la consigne de Bouger l'explique tant qu'il y en a une */
@@ -411,7 +433,9 @@ function pivotOf(L, e) { if (L.via) return L.via; const o = L.p === e ? L.q : L.
 /* une droite choisie (Bouger) : les points qu'on peut glisser pour la faire tourner */
 function lineEnds(L) { if (!L) return []; const ends = L.k === "perp" || L.k === "par" ? [L.p] : [L.p, L.q];
   /* un bout qui glisse sur la droite qui passe par un croisement (via) ne la fait pas tourner : seul l'autre bout est proposé */
-  return ends.filter(n => { const P = F.P.find(q => q.n === n); return P && (P.t === "f" || P.t === "o") && !isPinned(n) && !lockOf(n); }); }
+  const ok = ends.filter(n => { const P = F.P.find(q => q.n === n); return P && (P.t === "f" || P.t === "o") && !isPinned(n) && !lockOf(n); });
+  /* une droite du livre tenue par son point (J) et une poignée (le rond) : on tourne avec la poignée, autour du point */
+  return ok.some(isHid) ? ok.filter(isHid) : ok; }
 const HINT = {
   move: "Touche un point ou un trait, puis glisse.",  // + HINT_B s'il y a une 🔍
   point: "Touche la feuille : un point.",
@@ -421,7 +445,7 @@ const HINT = {
   perp: "Touche une droite, puis un point : la perpendiculaire passe par lui.",
   par: "Touche une droite, puis un point : la parallèle passe par lui.",
   name: "Touche un point pour changer sa lettre.",
-  del: "Touche un point ou un trait : il s'efface. ↶ le remet.",
+  del: "Touche un point ou un trait : il s'efface.\nLa flèche en haut à gauche le remet.",
 };
 const MORE = ["perp", "par", "name", "del"];
 const HINT_B = "\n🔍 : voir les mesures cachées.";
@@ -430,8 +454,13 @@ function setFixed() { const fl = tool === "move" ? lineEnds(F.L.find(L => L.id =
   for (const p of F.P) { const e = E[p.n]; if (e && p.t !== "x") e.setAttribute({ fixed: !(tool === "move" && (p.n === focus || fl.includes(p.n))) }); } }
 /* la consigne, et parfois un bouton qui va avec (« Autre lettre » juste après un point nouveau) */
 let hintT = "";
-function say(t, act) { const h = $("#hint"); hintT = t; h.textContent = t;
-  if (act) { const b = document.createElement("button"); b.type = "button"; b.className = "act"; b.textContent = act.label; b.addEventListener("click", act.fn); h.append(" ", b); } }
+/* act : un bouton à côté du texte ; une liste de boutons : en rangée sous le texte (message après le repérage : 2 lignes, puis les boutons) */
+function say(t, act) { const h = $("#hint"); hintT = t; h.textContent = ""; h.classList.toggle("col", Array.isArray(act));
+  const mk = a => { const b = document.createElement("button"); b.type = "button"; b.className = "act"; b.textContent = a.label; if (a.id) b.dataset.act = a.id; b.addEventListener("click", a.fn); return b; };
+  if (Array.isArray(act)) { const tx = document.createElement("span"); tx.className = "ht"; tx.textContent = t; const r = document.createElement("span"); r.className = "hb"; act.forEach(a => r.append(mk(a))); h.append(tx, r); return; }
+  h.textContent = t; if (act) h.append(" ", mk(act)); }
+/* « Annuler » et « Remettre » en mots (Lexend n'a pas les flèches ↶ ↷ : elles s'affichaient mal sur l'iPhone) */
+const doUndo = () => $("#undo").click(), doRedo = () => $("#redo").click();
 /* le point n vient d'être posé : on propose de lui donner la lettre du livre */
 let lastNew = null;
 const newPt = n => (n && n === lastNew ? { label: "Autre lettre", fn: () => renOpen(n) } : null);
@@ -609,7 +638,7 @@ function erase(what) {
 /* la petite fenêtre « nouvelle lettre » (en haut : le clavier du téléphone prend le bas) */
 let renFor = null;
 /* les lettres libres en boutons : un toucher suffit, le clavier ne s'ouvre pas (il cacherait la figure) ; le champ reste pour H' ou A1 */
-function renOpen(n) { renFor = n; $("#ren-o").textContent = n; $("#ren-msg").textContent = ""; const i = $("#ren-in"); i.value = "";
+function renOpen(n) { renFor = n; $("#ren-o").textContent = isUnk(n) ? "ce point" : n; $("#ren-msg").textContent = ""; const i = $("#ren-in"); i.value = "";
   const used = new Set(F.P.map(p => p.n)), ch = $("#ren-chips"); ch.innerHTML = "";
   /* toutes les lettres, toujours à la même place ; une lettre déjà prise (en pointillés) s'échange (E2 bis : l'appli a nommé les points repérés
      A, B, C… ; le livre dit peut-être A pour celui qu'elle a appelé C) */
@@ -644,9 +673,12 @@ function renOk() {
   if (!/^[A-Z][0-9']{0,2}$/.test(v)) { $("#ren-msg").textContent = "Une lettre de A à Z (avec un chiffre ou ' si tu veux)."; return; }
   if (v === renFor) { renClose(); return; }
   const o = renFor;
-  if (F.P.some(p => p.n === v)) { push(); rename(v, "§"); rename(o, v); rename("§", o); renClose(); build(); say(`${o} et ${v} ont échangé leur lettre.\n${v} est là où était ${o}.`); return; }
+  /* une lettre déjà prise s'échange ; si ce point n'avait pas de lettre, c'est l'autre qui n'en a plus (entouré : à toucher) */
+  if (F.P.some(p => p.n === v)) { push(); rename(v, "§"); rename(o, v); rename("§", o); renClose(); build();
+    say(isUnk(o) ? `Ce point s'appelle ${v}.\nL'ancien ${v} n'a plus de lettre : touche-le (rond en pointillés).` : `${o} et ${v} ont échangé leur lettre.\n${v} est là où était ${o}.`); return; }
   push(); rename(o, v); if (/^[A-Z]$/.test(v)) F.nx = v; renClose(); build();
-  say(`${o} s'appelle maintenant ${v}.` + (typeof sel === "string" ? ` Touche le 2e point.` : "") + (/^[A-Z]$/.test(v) ? `\nLe point d'après : ${nextName()}.` : ""));
+  const un = F.P.filter(p => isUnk(p.n)).length;
+  say(`${isUnk(o) ? "Ce point" : o} s'appelle maintenant ${v}.` + (typeof sel === "string" ? ` Touche le 2e point.` : "") + (un ? `\nEncore ${un} point${un > 1 ? "s" : ""} sans lettre (en pointillés).` : /^[A-Z]$/.test(v) ? `\nLe point d'après : ${nextName()}.` : ""));
 }
 /* ---------- la mesure du livre (« On sait ») : toucher une mesure, taper le nombre (E3, retour du 8 décembre : « je ne savais pas comment modifier les valeurs ») ---------- */
 let valFor = null, valS = "";
@@ -687,7 +719,7 @@ function onTap(p) {
       focus = h === focus ? null : h; focusL = null; setFixed(); draw();
       const ft = (F.P.find(q => q.n === focus) || {}).t, fx = focus && (ft === "x" || (ft === "o" && isPinned(focus)));
       const lk = focus && lockOf(focus), lv = lk && F.val && F.val[lk.key];
-      say(focus ? (lk && ft === "o" ? `${focus} choisi : il glisse sur son côté.\nL'angle en ${lk.v} garde ${lv}° (le livre).` : fx ? `${focus} choisi : ses angles. C'est un croisement : il suit ses droites.` : `${focus} choisi : ses angles. Glisse-le pour le bouger.`) : HINT.move);
+      say(focus ? (lk && ft === "o" ? `${ptNm(focus)} choisi : il glisse sur son côté.\nL'angle en ${lk.v} garde ${lv}° (le livre).` : fx ? `${ptNm(focus)} choisi : ses angles. C'est un croisement : il suit ses droites.` : `${ptNm(focus)} choisi : ses angles. Glisse-le pour le bouger.`) : HINT.move);
       /* ses angles ne tiennent pas à ce zoom : la feuille s'approche de lui (comme une loupe), ⌂ ramène toute la figure */
       if (focus && last.res.meas.some(q => q.a.v === focus && q.forced)) zoomOn(focus);
       return;
@@ -698,9 +730,9 @@ function onTap(p) {
       /* une petite figure vient aussi au milieu (on la voit en grand pour la bouger) */
       if (fg && small(fg)) centerFig(fg);
       if (!focusL) { say(HINT.move); return; }
-      const nm = L.k === "seg" ? `Segment [${L.p}${L.q}]` : L.k === "perp" || L.k === "par" ? `La ${L.k === "perp" ? "perpendiculaire" : "parallèle"} par ${L.p}` : `Droite (${L.p}${L.q})`, en = lineEnds(L);
+      const ln = lnNm(L), nm = L.k === "seg" ? (ln ? "Ce segment" : `Segment [${L.p}${L.q}]`) : L.k === "perp" || L.k === "par" ? `La ${L.k === "perp" ? "perpendiculaire" : "parallèle"} par ${L.p}` : ln ? ln[0].toUpperCase() + ln.slice(1) : `Droite (${L.p}${L.q})`, en = lineEnds(L).map(ptNm);
       say(L.k === "perp" || L.k === "par" ? (en.length ? `${nm} : elle suit sa droite.\nGlisse ${L.p} pour la déplacer.` : `${nm} : elle suit sa droite.\nBouge la droite de départ.`)
-        : en.length === 2 ? `${nm} choisi${L.k === "seg" ? "" : "e"}.\nGlisse ${en[0]} ou ${en[1]} : ${L.k === "seg" ? "il" : "elle"} tourne.` : en.length ? `${nm} choisi${L.k === "seg" ? "" : "e"}.\nGlisse ${en[0]} : ${L.k === "seg" ? "il" : "elle"} tourne autour de ${pivotOf(L, en[0])}.`
+        : en.length === 2 ? `${nm} choisi${L.k === "seg" ? "" : "e"}.\nGlisse ${en[0] === en[1] ? "un des 2 ronds" : `${en[0]} ou ${en[1]}`} : ${L.k === "seg" ? "il" : "elle"} tourne.` : en.length ? `${nm} choisi${L.k === "seg" ? "" : "e"}.\nGlisse ${en[0]} : ${L.k === "seg" ? "il" : "elle"} tourne autour de ${ptNm(pivotOf(L, lineEnds(L)[0]))}.`
         : [L.p, L.q].some(lockOf) ? `${nm} : il garde la mesure du livre.\nBouge le sommet ou l'autre côté.` : `${nm} : ses points sont des croisements.\nBouge les autres traits.`);
       return; }
     const was = focus || focusL; focus = null; focusL = null; setFixed();
@@ -740,15 +772,15 @@ function onTap(p) {
     const h = hitPoint(p), L = h ? null : hitLine(p, 16);
     if (!h && !L) { say("Touche un point ou un trait."); return; }
     push(); const n = erase(h || L.id); build();
-    say(`${h ? "Point " + h : "Trait"} effacé${n > 1 ? " (avec ce qui en dépendait)" : ""}. ↶ le remet.`); return;
+    say(`${h ? "Point " + ptNm(h) : "Trait"} effacé${n > 1 ? " (avec ce qui en dépendait)" : ""}.`, { label: "Annuler", fn: doUndo }); return;
   }
   if (tool === "seg" || tool === "line") {
-    if (!sel) { push(); sel = pointAt(p); build(); say(`Depuis ${sel} : touche le 2e point.`, newPt(sel)); return; }
-    const a = sel, b = pointAt(p); sel = null;
+    if (!sel) { push(); sel = showHid(pointAt(p)); build(); say(`Depuis ${ptNm(sel)} : touche le 2e point.`, newPt(sel)); return; }
+    const a = sel, b = showHid(pointAt(p)); sel = null;
     if (a === b) { sel = a; say("Touche un autre point."); return; }
     let via = "";
     if (!F.L.some(l => [l.p, l.q].sort().join() === [a, b].sort().join())) { const L = { id: newLid(), k: tool === "seg" ? "seg" : "line", p: a, q: b }; build(); via = thru(L); F.L.push(L); }
-    build(); say((tool === "seg" ? `Segment [${a}${b}]` : `Droite (${a}${b})`) + (via ? ` : ${tool === "seg" ? "il" : "elle"} passe par ${via}.` : "."), newPt(b)); return;
+    build(); const ab = isUnk(a) || isUnk(b) ? null : a + b; say((tool === "seg" ? (ab ? `Segment [${ab}]` : "Segment tracé") : ab ? `Droite (${ab})` : "Droite tracée") + (via ? ` : ${tool === "seg" ? "il" : "elle"} passe par ${ptNm(via)}.` : "."), newPt(b)); return;
   }
   if (tool === "angle") {
     /* 3 points touchés, comme on lit ^HJE^ : un côté, le sommet, l'autre côté (aussi un angle fait de plusieurs petits) */
@@ -822,8 +854,8 @@ $("#redo").addEventListener("click", () => { if (!RE.length) return; renClose();
 /* ↶ / ↷ disent ce qui s'est passé (sinon la consigne d'avant restait : « J'ai repassé 3 traits » sur une photo vide) */
 function afterUndo(back) {
   const h1 = HINT[tool].split("\n")[0];
-  if (back && F.ph && !F.P.length) { setTool("seg"); say("Plus de traits bleus : la photo seule (↷ : les remettre).\nDécalque : touche 2 points sur la photo."); return; }
-  say(back ? `Annulé (↷ : le remettre).\n${h1}` : `Remis (↶ : l'enlever).\n${h1}`);
+  if (back && F.ph && !F.P.length) { setTool("seg"); say("Plus de traits bleus : la photo seule.\nDécalque : touche 2 points sur la photo.", { label: "Les remettre", fn: doRedo }); return; }
+  say(back ? `Annulé.\n${h1}` : `Remis.\n${h1}`, back ? { label: "Remettre", fn: doRedo } : { label: "Annuler", fn: doUndo });
 }
 $("#home").addEventListener("click", () => fitAll());
 $("#menu").addEventListener("click", () => { const m = $("#menu-list"); m.hidden = !m.hidden; });
@@ -851,4 +883,4 @@ window.addEventListener("resize", () => setTimeout(draw, 80));
 try { const g = JSON.parse(localStorage.getItem(KEY) || "null"); F = g && Array.isArray(g.P) && Array.isArray(g.L) ? g : JSON.parse(JSON.stringify(FIGS.efhg)); } catch (e) { F = JSON.parse(JSON.stringify(FIGS.efhg)); }
 build(); fitAll(false); setTool("move");
 phClean();
-window.__api = { valOpen, detectOn, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };
+window.__api = { valOpen, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };

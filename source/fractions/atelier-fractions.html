@@ -1583,7 +1583,8 @@ function trWarp(cv,q,max=1400){const L=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let w=
     const a=(y0*SW+x0)*4,b2=(y0*SW+x1)*4,c=(y1*SW+x0)*4,d=(y1*SW+x1)*4,j=(y*w+x)*4;
     for(let n=0;n<3;n++)D[j+n]=(S[a+n]*(1-fx)+S[b2+n]*fx)*(1-fy)+(S[c+n]*(1-fx)+S[d+n]*fx)*fy;D[j+3]=255;}}
   oc.putImageData(oi,0,0);return o;}
-const trPhotoBlob=cv=>new Promise(res=>cv.toBlob(b=>res(b),"image/jpeg",.82));
+const trPhotoBlob=cv=>new Promise(res=>cv.toBlob(b=>{if(b)return res(b);/* toBlob rend null à court de mémoire : par le texte de l'image */
+  const u=cv.toDataURL("image/jpeg",.82),s=atob(u.split(",")[1]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);res(new Blob([a],{type:"image/jpeg"}));},"image/jpeg",.82));
 /* recadrer : la photo en grand, 4 ronds à faire glisser sur les coins de l'exercice */
 function trCorners(cv){return new Promise(res=>{const d=document.createElement("div");d.className="tr-ph";d.setAttribute("role","dialog");d.setAttribute("aria-label","Recadrer la photo");
   d.innerHTML=`<p class="tr-ph-h">Fais glisser les 4 ronds sur les 4 coins de l'exercice. Puis « Redresser ».</p><div class="tr-ph-box"><img alt="Photo de l'exercice"><svg class="tr-ph-q" aria-hidden="true"></svg></div>
@@ -1610,7 +1611,12 @@ const trDB=()=>new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error
   r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("photos"))r.result.createObjectStore("photos");};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
 const trIDB=(mode,f)=>trDB().then(db=>new Promise((res,rej)=>{const t=db.transaction("photos",mode),r=f(t.objectStore("photos"));
   t.oncomplete=()=>{db.close();res(r&&r.result);};t.onerror=t.onabort=()=>{db.close();rej(t.error);};}));
-const trPhotoPut=(k,b)=>trIDB("readwrite",st=>st.put(b,k)),trPhotoGet=k=>trIDB("readonly",st=>st.get(k)),trPhotoDel=k=>trIDB("readwrite",st=>st.delete(k)),trPhotoKeys=()=>trIDB("readonly",st=>st.getAllKeys());
+/* ranger les octets et leur type ({t,d}), pas le Blob (9 décembre : Safari refuse souvent un Blob dans IndexedDB, il accepte des octets) ;
+   un 2e essai avec une connexion neuve (Safari la perd parfois après une mise en veille). Lire rend toujours un Blob (aussi un ancien Blob). */
+const trBytes=b=>b.arrayBuffer?b.arrayBuffer():new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsArrayBuffer(b);});
+const trAgain=f=>f().catch(()=>new Promise(r=>setTimeout(r,120)).then(f));
+const trPhotoPut=async(k,b)=>{const v={t:b.type||"image/jpeg",d:await trBytes(b)};return trAgain(()=>trIDB("readwrite",st=>st.put(v,k)));},
+  trPhotoGet=k=>trAgain(()=>trIDB("readonly",st=>st.get(k))).then(v=>!v?null:v instanceof Blob?v:v.d?new Blob([v.d],{type:v.t||"image/jpeg"}):null),trPhotoDel=k=>trIDB("readwrite",st=>st.delete(k)),trPhotoKeys=()=>trIDB("readonly",st=>st.getAllKeys());
 /* ==== FIN TROUSSE ==== */
 function setupMod(m){
   m.svg=document.getElementById("sv-"+m.id);m.ro=document.getElementById("ro-"+m.id);m.tl=document.getElementById("tl-"+m.id);

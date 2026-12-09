@@ -7,6 +7,7 @@
    4. Rechargée : la photo revient (rangement de l'appareil) ; jamais dans le stockage local (seulement sa clé).
    5. Enlevée puis rechargée : la photo est effacée de l'appareil. « Annuler » au recadrage : rien ne change.
    6. Recadrage à 320 et 414 px : tout tient dans l'écran.
+   Tout le test se fait « comme Safari » : IndexedDB refuse un Blob (la photo est rangée en octets).
    Lancer depuis source/ : node tests/photo.js */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const S=process.env.SHOTS||'';
@@ -16,7 +17,10 @@ body='<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="vie
 const PG=path.resolve('test-photo.html');fs.writeFileSync(PG,body);
 const b=await chromium.launch();
 try{
-const ctx=await b.newContext({viewport:{width:414,height:896}});const p=await ctx.newPage();
+const ctx=await b.newContext({viewport:{width:414,height:896}});
+/* comme Safari (iPhone, 9 décembre : « pour cette séance seulement ») : IndexedDB refuse de ranger un Blob ; la photo doit revenir quand même */
+await ctx.addInitScript(()=>{const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(v,k){if(v instanceof Blob)throw new DOMException('Error preparing Blob/File data to be stored in object store','UnknownError');return put.call(this,v,k);};});
+const p=await ctx.newPage();
 p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\.g/,r=>r.abort());
 await p.goto('file://'+PG);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('angles-intro','1');});await p.reload();await p.waitForTimeout(300);
 const Q=[{x:200,y:150},{x:1000,y:100},{x:1050,y:800},{x:150,y:760}];

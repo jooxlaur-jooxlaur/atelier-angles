@@ -128,7 +128,9 @@ export function place(scene, ats, o) {
     ds.push(315, 225, 45, 135, 270, 0, 180, 90); for (let d = 15; d < 360; d += 30) ds.push(d);
     const at = (r, d) => { const ext = Math.abs(Math.cos(d * RAD)) * w / 2 + Math.abs(Math.sin(d * RAD)) * h / 2, c = pol(V, r + ext, d); return { x: c.x, y: c.y, w, h }; };
     let got = null;
-    for (const lines of [true, false]) { for (const r of [7, 10, 14]) { for (const d of ds) { const b = at(r, d); if (free(b, lines, 1)) { got = b; break; } } if (got) break; } if (got) break; }
+    /* la lettre lue sur la photo : juste sur celle du livre (une seule lettre à lire) si la place est libre */
+    if (V.lb) { const b = { x: V.x + V.lb.x, y: V.y + V.lb.y, w, h }; if (Math.hypot(V.lb.x, V.lb.y) < 80 && inView(b) && !placed.some(q => boxOver(b, q, 2)) && !onPt(b, 4)) got = b; }
+    if (!got) for (const lines of [true, false]) { for (const r of [7, 10, 14]) { for (const d of ds) { const b = at(r, d); if (free(b, lines, 1)) { got = b; break; } } if (got) break; } if (got) break; }
     /* rien de libre tout près : un peu plus loin, en tournant ; toujours rien : pas de nom (le point est coincé contre l'interface) */
     if (!got) for (let r = 18; r <= 60 && !got; r += 6) for (let d = 0; d < 360; d += 20) { const b = at(r, d); if (free(b, false)) { got = b; break; } }
     if (!got) continue;

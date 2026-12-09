@@ -61,7 +61,9 @@ export function phWarp(cv, q, max = 1400) {
     D[j + 3] = 255; } }
   oc.putImageData(oi, 0, 0); return o;
 }
-export const phBlob = cv => new Promise(res => cv.toBlob(b => res(b), "image/jpeg", 0.82));
+/* (toBlob peut rendre null sur un appareil à court de mémoire : on repasse alors par le texte de l'image) */
+export const phBlob = cv => new Promise(res => cv.toBlob(b => { if (b) return res(b);
+  const u = cv.toDataURL("image/jpeg", 0.82), s = atob(u.split(",")[1]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); res(new Blob([a], { type: "image/jpeg" })); }, "image/jpeg", 0.82));
 
 /* recadrer : la photo en grand, 4 ronds à faire glisser sur les coins de l'exercice.
    Rend les 4 coins (dans l'ordre), "all" (toute la photo) ou null (annulé). */
@@ -96,8 +98,15 @@ const DB = () => new Promise((res, rej) => { if (!window.indexedDB) return rej(n
   r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("photos")) r.result.createObjectStore("photos"); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 const IDB = (mode, f) => DB().then(db => new Promise((res, rej) => { const t = db.transaction("photos", mode), r = f(t.objectStore("photos"));
   t.oncomplete = () => { db.close(); res(r && r.result); }; t.onerror = t.onabort = () => { db.close(); rej(t.error); }; }));
-export const phPut = (k, b) => IDB("readwrite", st => st.put(b, k)), phGet = k => IDB("readonly", st => st.get(k)),
-  phDel = k => IDB("readwrite", st => st.delete(k)), phKeys = () => IDB("readonly", st => st.getAllKeys());
+/* Ranger : les octets de la photo et leur type ({t, d}), pas le Blob lui-même (retour du 9 décembre : sur l'iPhone, « Photo gardée pour
+   cette séance seulement ») : Safari refuse souvent un Blob dans IndexedDB (« Error preparing Blob/File data… », navigation privée,
+   appli posée sur l'écran d'accueil), il accepte toujours des octets. Et Safari perd parfois la connexion à la base après une mise
+   en veille : on réessaie une fois, avec une connexion neuve. Lire rend toujours un Blob (aussi une photo rangée avant, en Blob). */
+const phBytes = b => (b.arrayBuffer ? b.arrayBuffer() : new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsArrayBuffer(b); }));
+const again = f => f().catch(() => new Promise(r => setTimeout(r, 120)).then(f));
+export const phPut = async (k, b) => { const v = { t: b.type || "image/jpeg", d: await phBytes(b) }; return again(() => IDB("readwrite", st => st.put(v, k))); };
+export const phGet = k => again(() => IDB("readonly", st => st.get(k))).then(v => (!v ? null : v instanceof Blob ? v : v.d ? new Blob([v.d], { type: v.t || "image/jpeg" }) : null));
+export const phDel = k => IDB("readwrite", st => st.delete(k)), phKeys = () => IDB("readonly", st => st.getAllKeys());
 /* une clé nouvelle : ph-<heure>-<hasard> (l'heure dit l'âge de la photo, pour le ménage) */
 export const phKey = () => "ph-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
 const phAge = k => { const t = parseInt(String(k).split("-")[1], 36); return Number.isFinite(t) ? Date.now() - t : Infinity; };

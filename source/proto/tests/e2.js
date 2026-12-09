@@ -6,6 +6,7 @@
      (1re lettre choisie, les suivantes suivent : E → F → G) ;
    - les points tombent sur ceux de la photo ; le décalque est en bleu ; la photo ne prend pas le doigt (la feuille se déplace avec elle) ;
    - vie privée : la photo est dans IndexedDB, le stockage local ne garde que sa clé ;
+   - tout « comme Safari » : IndexedDB refuse un Blob (la photo est rangée en octets) ;
    - Plus pâle, Enlever + ↶, rechargement, photo absente (message), ménage des photos oubliées, Annuler, Redresser une photo prise de biais. */
 const { chromium, devices } = require("playwright");
 const path = require("path");
@@ -32,7 +33,10 @@ const makePage = ({ V, skew }) => {
   const b = await chromium.launch();
   try {
   for (const [tag, dev] of [["414", devices["iPhone XR"]], ["320", { ...devices["iPhone SE"], viewport: { width: 320, height: 568 } }]]) {
-    const ctx = await b.newContext({ ...dev, deviceScaleFactor: 1 }), p = await ctx.newPage();
+    const ctx = await b.newContext({ ...dev, deviceScaleFactor: 1 });
+    /* comme Safari (iPhone, 9 décembre : « Photo gardée pour cette séance seulement ») : IndexedDB refuse de ranger un Blob */
+    await ctx.addInitScript(() => { const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (v, k) { if (v instanceof Blob) throw new DOMException("Error preparing Blob/File data to be stored in object store", "UnknownError"); return put.call(this, v, k); }; });
+    const p = await ctx.newPage();
     p.on("pageerror", e => errs.push(tag + " " + e.message)); p.on("console", m => { if (m.type() === "error") errs.push(tag + " " + m.text()); });
     await p.goto(F); await p.waitForTimeout(500);
     const cdp = await ctx.newCDPSession(p);
@@ -93,17 +97,17 @@ const makePage = ({ V, skew }) => {
     ok(lay, `${tag} px : la photo est dessinée par-dessus le quadrillage (pas de carreaux sur la page du livre)`);
     /* l'appli repère les traits elle-même (E2 bis) ; ↶ les enlève (la photo reste), puis Segment : on décalque à la main */
     const hd = await hint(), fd = await p.evaluate(() => ({ P: __api.F.P.length, L: __api.F.L.length }));
-    ok(/repassé 3 traits/.test(hd) && /↶/.test(hd) && fd.P === 3 && fd.L === 3 && ph.tool === "name", `${tag} px : les 3 traits de la photo sont repérés et repassés tout seuls (« ${hd.replace(/\n/g, " ")} »)`);
-    ok(/Un trait qui manque/.test(await p.locator("#hint .act").textContent().catch(() => "")), `${tag} px : la consigne propose « + Un trait qui manque » (pas « tout effacer »)`);
+    ok(/3 traits repassés/.test(hd) && /Annuler/.test(hd) && !/[↶↷]/.test(hd) && fd.P === 3 && fd.L === 3 && ph.tool === "name", `${tag} px : les 3 traits de la photo sont repérés et repassés tout seuls (« ${hd.replace(/\n/g, " ")} »)`);
+    ok(/Un trait qui manque/.test(await p.locator('#hint [data-act="miss"]').textContent().catch(() => "")), `${tag} px : la consigne propose « + Un trait qui manque » (pas « tout effacer »)`);
     await btn("#undo"); await p.waitForTimeout(150);
     const t0 = await p.evaluate(() => ({ P: __api.F.P.length, ph: !!__api.F.ph }));
     ok(t0.P === 0 && t0.ph, `${tag} px : ↶ : le repassage s'en va, la photo reste`);
     const h0 = await hint();
-    ok(await p.evaluate(() => document.querySelector('[data-tool][aria-pressed="true"]')?.dataset.tool) === "seg" && /↷/.test(h0) && /Décalque/.test(h0), `${tag} px : la photo seule : l'outil Segment est prêt, la consigne dit comment remettre (« ${h0.replace(/\n/g, " ")} »)`);
+    ok(await p.evaluate(() => document.querySelector('[data-tool][aria-pressed="true"]')?.dataset.tool) === "seg" && /Les remettre/.test(h0) && !/[↶↷]/.test(h0) && /Décalque/.test(h0), `${tag} px : la photo seule : l'outil Segment est prêt, la consigne dit comment remettre (« ${h0.replace(/\n/g, " ")} »)`);
     await shot("3-photo");
     const sE = await onScr(V.E), sF = await onScr(V.F), sG = await onScr(V.G);
     await tap(sE);
-    ok(/Autre lettre/.test(await p.locator("#hint .act").textContent().catch(() => "")), `${tag} px : 1er point posé : « Autre lettre » propose la lettre du livre`);
+    ok(/Autre lettre/.test(await p.locator('#hint .act').textContent().catch(() => "")), `${tag} px : 1er point posé : « Autre lettre » propose la lettre du livre`);
     await btn("#hint .act"); await p.waitForTimeout(420); await btn('#ren-chips button:text-is("E")');
     const h1 = await hint();
     ok(/maintenant E/.test(h1) && /d'après : F/.test(h1) && /2e point/.test(h1), `${tag} px : la lettre E choisie, le point d'après sera F (« ${h1} »)`);
@@ -130,8 +134,8 @@ const makePage = ({ V, skew }) => {
     /* 5. vie privée : la photo est rangée dans IndexedDB ; le stockage local n'a que sa clé */
     const pv = await p.evaluate(async k => { const ls = localStorage.getItem("proto-tableau-v1") || "";
       const blob = await new Promise(res => { const r = indexedDB.open("tableau", 1); r.onsuccess = () => { const t = r.result.transaction("photos").objectStore("photos").get(k); t.onsuccess = () => res(t.result); }; });
-      return { len: ls.length, key: ls.includes(k), data: /data:|base64/.test(ls), blob: blob ? blob.size : 0 }; }, (await p.evaluate(() => __api.F.ph.k)));
-    ok(pv.key && !pv.data && pv.len < 3000 && pv.blob > 10000, `${tag} px : vie privée : la photo (${Math.round(pv.blob / 1024)} Ko) est dans IndexedDB, le stockage local ne garde que sa clé (${pv.len} caractères)`);
+      return { len: ls.length, key: ls.includes(k), data: /data:|base64/.test(ls), blob: blob ? blob.size || (blob.d && blob.d.byteLength) || 0 : 0, bytes: !!(blob && blob.d instanceof ArrayBuffer) }; }, (await p.evaluate(() => __api.F.ph.k)));
+    ok(pv.key && !pv.data && pv.len < 3000 && pv.blob > 10000 && pv.bytes, `${tag} px : vie privée : la photo (${Math.round(pv.blob / 1024)} Ko, rangée en octets : Safari les accepte toujours) est dans IndexedDB, le stockage local ne garde que sa clé (${pv.len} caractères)`);
 
     /* 6. Plus pâle, Enlever + ↶ */
     ok(await p.locator("#phb").isVisible(), `${tag} px : avec une photo, un bouton 📷 en haut`);
@@ -154,7 +158,7 @@ const makePage = ({ V, skew }) => {
     ok(rl.im && rl.w > 150 && rl.in && rl.P === 3, `${tag} px : après rechargement : la photo et la figure sont là, la photo dans l'écran (${Math.round(rl.w)} px de large)`);
 
     /* 8. le ménage : une photo oubliée (plus rien ne parle d'elle) est effacée au chargement ; celle de la figure reste */
-    await p.evaluate(() => new Promise(res => { const r = indexedDB.open("tableau", 1); r.onsuccess = () => { const t = r.result.transaction("photos", "readwrite"); t.objectStore("photos").put(new Blob(["x"]), "ph-1-oubli"); t.oncomplete = res; }; }));
+    await p.evaluate(() => new Promise(res => { const r = indexedDB.open("tableau", 1); r.onsuccess = () => { const t = r.result.transaction("photos", "readwrite"); t.objectStore("photos").put({ t: "image/jpeg", d: new ArrayBuffer(4) }, "ph-1-oubli"); t.oncomplete = res; }; }));
     await p.reload(); await p.waitForTimeout(800);
     const keys = await p.evaluate(() => new Promise(res => { const r = indexedDB.open("tableau", 1); r.onsuccess = () => { const t = r.result.transaction("photos").objectStore("photos").getAllKeys(); t.onsuccess = () => res(t.result); }; }));
     const k0 = await p.evaluate(() => __api.F.ph.k);

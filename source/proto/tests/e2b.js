@@ -87,16 +87,15 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     ok(fig.L === "seg seg seg" && fig.P.split(" ").length === 3, `${tag} px : triangle : 3 segments et 3 points repérés tout seuls (${fig.P} ; ${fig.L})`);
     ok(ms < 4000, `${tag} px : repérés en ${ms} ms (photo comprise)`);
     const h1 = await hint();
-    ok(/repassé 3 traits/.test(h1) && /lettre du livre/.test(h1) && /↶/.test(h1) && /Un trait qui manque/.test(await p.locator("#hint .act").textContent()) && await toolOn() === "name", `${tag} px : la consigne : « ${h1} » ; l'outil Renommer est prêt`);
+    ok(/3 traits repassés/.test(h1) && /lettres lues/.test(h1) && !/[↶↷]/.test(h1) && /Annuler/.test(await p.locator('#hint [data-act="undo"]').textContent()) && /Un trait qui manque/.test(await p.locator('#hint [data-act="miss"]').textContent()) && await toolOn() === "name", `${tag} px : la consigne : « ${h1} » ; l'outil Renommer est prêt`);
     let far = 0; const map = {};
     for (const n of "EFG") { const s = await onScr(TRI[n]), q = await nearest(s); far = Math.max(far, q.d); map[n] = q.n; }
     ok(far < 4, `${tag} px : chaque point repéré est sur un sommet de la photo (écart ${far.toFixed(1)} px à l'écran)`);
     await shot("1-repere");
-    /* les lettres du livre : toucher le point, toucher la lettre (2 touchers par point) */
-    for (const n of "EFG") { const q = (await pts()).find(x => x.n === map[n]); await tap(q); await p.waitForTimeout(420); await btn(`#ren-chips button:text-is("${n}")`); for (const k of Object.keys(map)) if (map[k] === n && k !== n) map[k] = map[n]; map[n] = n; }
-    fig = await p.evaluate(() => ({ P: __api.F.P.map(q => q.n).sort().join(""), L: __api.F.L.map(l => [l.p, l.q].sort().join("")).sort().join(" ") }));
-    ok(fig.P === "EFG" && fig.L === "EF EG FG", `${tag} px : le triangle EFG avec les lettres du livre (${fig.P} ; ${fig.L})`);
-    ok(taps <= 8, `${tag} px : de la feuille vide au triangle EFG nommé : ${taps} touchers (8 au plus ; à la main : 11)`);
+    /* les lettres du livre : lues sur la photo (étape 2 du 9 décembre), rien à toucher */
+    fig = await p.evaluate(() => ({ P: __api.F.P.map(q => q.n).sort().join(""), L: __api.F.L.map(l => [l.p, l.q].sort().join("")).sort().join(" "), unk: document.querySelectorAll("#board circle.unk").length }));
+    ok(fig.P === "EFG" && fig.L === "EF EG FG" && !fig.unk, `${tag} px : le triangle EFG avec les lettres du livre, lues sur la photo (${fig.P} ; ${fig.L})`);
+    ok(taps <= 3, `${tag} px : de la feuille vide au triangle EFG nommé : ${taps} touchers (3 au plus ; avant la lecture des lettres : 8 ; à la main : 11)`);
     const ang = await p.evaluate(() => Object.fromEntries(__proto.last.at.filter(a => "EFG".includes(a.v) && a.span < 180).map(a => [a.v, a.val])));
     const truth = v => { const o = Object.keys(TRI).filter(k => k !== v), V = TRI[v], a1 = Math.atan2(TRI[o[0]][1] - V[1], TRI[o[0]][0] - V[0]), a2 = Math.atan2(TRI[o[1]][1] - V[1], TRI[o[1]][0] - V[0]); let d = Math.abs(a1 - a2) / RADD; return d > 180 ? 360 - d : d; };
     const dE = Math.max(...["E", "F", "G"].map(v => Math.abs(ang[v] - truth(v))));
@@ -146,7 +145,7 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     await p.locator("#menu").tap(); await p.locator('[data-fig="vide"]').tap(); await p.waitForTimeout(150);
     await photo({ lines: TROIS, letters: [["J", 625, 450]] });
     await p.locator("#undo").tap(); await p.waitForTimeout(150);
-    ok(await p.evaluate(() => __api.F.P.length === 0 && !!__api.F.ph) && /↷/.test(await hint()), `${tag} px : ↶ : rien de repassé, la photo reste, la consigne dit ↷ (« ${(await hint()).replace(/\n/g, " ")} »)`);
+    ok(await p.evaluate(() => __api.F.P.length === 0 && !!__api.F.ph) && /Les remettre/.test(await hint()), `${tag} px : Annuler : rien de repassé, la photo reste, la consigne propose « Les remettre » (« ${(await hint()).replace(/\n/g, " ")} »)`);
     await p.locator("#redo").tap(); await p.waitForTimeout(150);
     ok(await p.evaluate(() => __api.F.P.length > 0 && __api.F.L.length === 3) && /Remis/.test(await hint()), `${tag} px : ↷ : le repassage revient (on peut changer d'avis)`);
     await p.locator("#undo").tap(); await p.waitForTimeout(150);
@@ -170,7 +169,7 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
       const ends = await p.evaluate(() => [...document.querySelectorAll("#board circle.focus")].length);
       const free = await p.evaluate(id => { const L = __api.F.L.find(l => l.id === id); return [L.q, L.p].find(n => { const P = __api.F.P.find(q => q.n === n); return P.t === "f" || P.t === "o"; }); }, lid);
       if (free) await drag(Q[free], { x: Q[free].x + 40, y: Q[free].y - 12 }); return { ends, free, h }; };
-    const lid3 = await p.evaluate(() => __api.F.L.find(L => L.via).id);
+    const lid3 = await p.evaluate(() => (__api.F.L.find(L => L.via) || __api.F.L[0]).id);
     const mv3 = await moveLine(lid3);
     ok(new RegExp("tourne autour de " + t3.c[0].slice(0, -1)).test(mv3.h), `${tag} px : la droite qui passe par le croisement : la consigne dit autour de quoi elle tourne (« ${mv3.h} »)`);
     const t3b = await p.evaluate(() => { const sc = __proto.last.sc; return __api.F.P.filter(q => sc.lines.filter(L => L.on.includes(q.n)).length === 3).map(q => q.n); });
@@ -249,7 +248,7 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     /* 10. « + Un trait qui manque » : la photo n'a que 2 côtés repérés ; on ajoute le 3e, accroché aux points bleus */
     await photo({ lines: [[...RT.A, ...RT.B], [...RT.C, ...RT.A]] });
     const n10 = await p.evaluate(() => ({ P: __api.F.P.length, L: __api.F.L.length }));
-    await btn("#hint .act");
+    await btn('#hint [data-act="miss"]');
     const h10 = await hint();
     ok(n10.L === 2 && await toolOn() === "seg" && /trait qui manque/.test(h10) && /2 bouts/.test(h10), `${tag} px : « + Un trait qui manque » : l'outil Segment, la figure reste (« ${h10} »)`);
     await tap(await nearest(await onScr(RT.B))); await tap(await nearest(await onScr(RT.C)));

@@ -29,6 +29,8 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
 .k-b.meas{fill:var(--kbt)}.k-b.arc{stroke:var(--kb)}.k-b.wedge{fill:var(--kb)}
 .k-c.meas{fill:var(--kct)}.k-c.arc{stroke:var(--kc)}.k-c.wedge{fill:var(--kc)}
 .focus{fill:var(--accent);opacity:.16}
+/* un point sans lettre (pas lue sur la photo) : un rond en pointillés, à toucher pour lui donner sa lettre */
+.unk{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-dasharray:4 3}
 .ext{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5}
 .sq,.chev{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .selL{stroke:var(--accent);stroke-width:8;opacity:.3;stroke-linecap:round}
@@ -90,6 +92,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
 .ren-or{font-size:14px;color:var(--ink2)}
 #ren input{width:64px}
 /* le bouton de la consigne (« Autre lettre », juste après un point nouveau) */
+#hint.col{flex-direction:column;gap:6px}#hint .hb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#hint.col .act{margin-left:0}
 #hint .act{font:inherit;font-size:14px;font-weight:700;margin-left:10px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #c4d0f3;background:#e6ecfb;color:var(--accent);cursor:pointer;flex:none}
 #ren p:empty{display:none}
 #bar .sep{width:1px;background:var(--line);margin:8px 2px}

@@ -122,7 +122,7 @@ export function detectSegs(src) {
   const res = merged.filter(s => !grid.has(s)).map(s => ({ a: { x: s.a.x / k, y: s.a.y / k }, b: { x: s.b.x / k, y: s.b.y / k } }));
   /* l'encre, pour chercher ensuite les petits carrés des angles droits (segsToFig) */
   /* et l'épaisseur des traits (en pixels de l'image) : les lettres du livre ont la taille qui va avec */
-  Object.defineProperty(res, "ink", { value: { isInk, k, T: Math.max(3, T0) / k } }); return res;
+  Object.defineProperty(res, "ink", { value: { isInk, k, T: Math.max(3, T0) / k, gr, data, w, h } }); return res;
 }
 
 /* l'épaisseur des traits (px) : pour chaque pixel d'encre (1 sur 5), la plus courte des 2 traversées, horizontale et verticale ; la médiane */
