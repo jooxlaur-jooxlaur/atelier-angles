@@ -4,6 +4,8 @@
    - Façon B : glisser un objet le déplace tout de suite ; glisser dans le vide déplace la feuille.
    - Façon C (après le 1er essai sur tablette, 9 décembre) : comme B, mais seulement le doigt posé exactement sur l'objet (2,5 mm d'un point, 1,5 mm d'un trait) ;
      un objet touché d'abord se glisse comme en A ; ailleurs, la feuille glisse.
+   - Façon D (2e essai, 9 décembre) : un objet se glisse après un court appui (250 ms, il s'entoure) ; un glissé rapide = la feuille, même sur un objet ;
+     un objet touché d'abord se glisse comme en A.
    SVG simple, sans JSXGraph : ici on veut tenir et mesurer chaque geste (seuils en mm), pas construire des figures justes.
    Rien n'est envoyé : les résultats sont un texte à copier. */
 
@@ -20,11 +22,11 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const f1 = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
 
 /* ---------- l'état gardé (rien de l'élève : des figures et des compteurs) ---------- */
-const FACS = ["A", "B", "C"];
-const D0 = { facon: "A", defi: 0, set: { grab: 4, att: 4, cg: 2.5 }, res: { A: {}, B: {}, C: {} }, fig: null, view: null, prog: null };
+const FACS = ["A", "B", "C", "D"];
+const D0 = { facon: "A", defi: 0, set: { grab: 4, att: 4, cg: 2.5, hold: 250 }, res: { A: {}, B: {}, C: {}, D: {} }, fig: null, view: null, prog: null };
 let S = load();
 function load() {
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.set) return { ...D0, ...o, set: { ...D0.set, ...o.set }, res: { A: {}, B: {}, C: {}, ...o.res } }; } catch (e) { /* rien */ }
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.set) return { ...D0, ...o, set: { ...D0.set, ...o.set }, res: { A: {}, B: {}, C: {}, D: {}, ...o.res } }; } catch (e) { /* rien */ }
   return JSON.parse(JSON.stringify(D0));
 }
 let saveT = 0;
@@ -216,25 +218,27 @@ const DEFIS = [
     on: (t, d, P) => { if (t === "angShow") P.steps[0] = true; if (t === "angHide" && P.steps[0]) P.steps[1] = true; } },
   { k: "accroche", titre: "Accrocher un point à une droite", fig: "pd", steps: ["P posé sur (d)", "P glissé le long de (d)"],
     txt: f => f === "A" ? "Touche le point P, puis glisse-le jusqu'à la droite (d). Elle s'allume : lâche. Puis fais glisser P le long de (d)."
+      : f === "D" ? "Appuie un instant sur le point P (il s'entoure), puis glisse-le jusqu'à la droite (d). Elle s'allume : lâche. Puis fais glisser P le long de (d)."
       : "Glisse le point P jusqu'à la droite (d). Elle s'allume : lâche. Puis fais glisser P le long de (d).",
     anchor: () => ptRect("pP"),
     on: (t, d, P) => { if (t === "attach" && d.id === "pP") P.steps[0] = true; if (t === "slide" && d.id === "pP" && P.steps[0] && d.mm > 6) P.steps[1] = true; } },
   { k: "decroche", titre: "Décrocher le point", fig: "pd1", steps: ["P décroché de (d)"],
-    txt: () => "P est accroché à (d). Décroche-le : touche P, sa bulle propose « Décrocher ». Ou tire-le loin de la droite.",
+    txt: f => "P est accroché à (d). Décroche-le : touche P, sa bulle propose « Décrocher ». Ou " + (f === "D" ? "appuie un instant sur P, puis tire-le" : "tire-le") + " loin de la droite.",
     anchor: () => ptRect("pP"),
     on: (t, d, P) => { if (t === "detach" && d.id === "pP") { P.steps[0] = true; P.notes.decrocher = d.how; } } },
   { k: "droite", titre: "Déplacer une droite, puis la tourner", fig: "d", steps: ["(d) déplacée sans tourner", "(d) tournée"],
-    txt: f => (f === "A" ? "Touche la droite (d), puis glisse-la par le milieu : elle se déplace sans tourner." : "Glisse la droite (d) par le milieu : elle se déplace sans tourner.")
+    txt: f => (f === "A" ? "Touche la droite (d), puis glisse-la par le milieu : elle se déplace sans tourner." : f === "D" ? "Appuie un instant sur le milieu de la droite (d), puis glisse : elle se déplace sans tourner." : "Glisse la droite (d) par le milieu : elle se déplace sans tourner.")
       + " Puis tourne-la avec le rond ↻ (il vient quand on la touche), ou 2 doigts sur elle une fois touchée.",
     anchor: () => lnRect("d"),
     on: (t, d, P) => { if (t === "movL" && d.id === "d" && d.mm > 6 && d.rot < 2) P.steps[0] = true; if (t === "rotL" && d.id === "d" && d.rot > 8) { P.steps[1] = true; P.notes.tourner = d.how; } } },
   { k: "passe", titre: "Faire passer une droite par un point", fig: "dm", steps: ["(d) passe par M"],
-    txt: f => (f === "A" ? "Touche la droite (d), puis glisse-la jusqu'au point M." : "Glisse la droite (d) jusqu'au point M.") + " Elle s'allume près de M : lâche, elle s'accroche à lui.",
+    txt: f => (f === "A" ? "Touche la droite (d), puis glisse-la jusqu'au point M." : f === "D" ? "Appuie un instant sur la droite (d), puis glisse-la jusqu'au point M." : "Glisse la droite (d) jusqu'au point M.") + " Elle s'allume près de M : lâche, elle s'accroche à lui.",
     anchor: () => ptRect("pM"),
     on: (t, d, P) => { if (t === "thru") P.notes.comment = "droite glissée"; if (t === "line" && d.ends && d.ends.includes("pM")) P.notes.comment = "nouvelle droite depuis M"; if (t === "attach" && d.id === "pM") P.notes.comment = "M glissé sur la droite"; },
     st: P => { P.steps[0] = lineThrough("pM"); } },
   { k: "figure", titre: "Déplacer, puis tourner une figure entière", fig: "tri", steps: ["Triangle déplacé", "Triangle tourné"],
     txt: f => (f === "A" ? "Touche un côté du triangle ABC : tout le triangle est choisi. Glisse-le, puis tourne-le avec le rond ↻."
+      : f === "D" ? "Appuie un instant sur un côté du triangle ABC, puis glisse : tout le triangle suit. Puis tourne-le avec le rond ↻ (il vient quand on le touche)."
       : "Glisse un côté du triangle ABC : tout le triangle suit. Puis tourne-le avec le rond ↻ (il vient quand on le touche).") + " Ou 2 doigts dessus, une fois touché.",
     anchor: () => figRect(["pA", "pB", "pC"]),
     on: (t, d, P) => { if (t === "movG") P.notes.deplacer = d.how; if (t === "rotG") P.notes.tourner = d.how; },
@@ -247,6 +251,7 @@ const DEFIS = [
   { k: "feuille", titre: "La feuille, puis le zoom", fig: "efhg", steps: ["Feuille déplacée : 0 sur 5", "Zoom"],
     txt: f => (f === "A" ? "Déplace la feuille 5 fois sans rien bouger : glisse n'importe où, même sur un point."
       : f === "B" ? "Déplace la feuille 5 fois sans rien bouger : glisse dans les vides (un point ou un trait sous le doigt bougerait)."
+      : f === "D" ? "Déplace la feuille 5 fois sans rien bouger : glisse tout de suite, n'importe où, même sur un point (sans appuyer avant)."
       : "Déplace la feuille 5 fois sans rien bouger : glisse n'importe où, sauf exactement sur un point ou un trait.")
       + " Puis zoome à 2 doigts (ou la molette).",
     anchor: () => { const r = figRect(); return r && { l: (r.l + r.r) / 2 - 10, r: (r.l + r.r) / 2 + 10, t: r.t + 4, b: r.t + 16 }; },   // la consigne parle de toute la feuille : au-dessus de la figure
@@ -478,18 +483,21 @@ sheet.addEventListener("pointerdown", e => {
   try { sheet.setPointerCapture(e.pointerId); } catch (x) { /* rien */ }
   const q = { x: e.clientX, y: e.clientY }; ptrs.set(e.pointerId, { ...q, x0: q.x, y0: q.y });
   count(); hideMsg();
-  if (ptrs.size === 1) G = { k: "wait", id: e.pointerId, s: q, hit: hit(q), snap: snap() };
-  else if (ptrs.size === 2 && G) two();
+  if (ptrs.size === 1) { G = { k: "wait", id: e.pointerId, s: q, hit: hit(q), snap: snap() }; if (S.facon === "D") holdArm(G); }
+  else if (ptrs.size === 2 && G) { holdOff(); two(); }
 });
 sheet.addEventListener("pointermove", e => {
   const r = ptrs.get(e.pointerId); if (!r) return; const prev = { x: r.x, y: r.y }; r.x = e.clientX; r.y = e.clientY;
   if (!G) return;
   if (G.k === "pinch" || G.k === "two") { twoMove(); return; }
   if (G.id !== e.pointerId || G.k === "after") return;
-  if (G.k === "wait") { if (Math.hypot(r.x - G.s.x, r.y - G.s.y) < mm(2.7)) return; begin(G); }
+  if (G.k === "wait") { const d = Math.hypot(r.x - G.s.x, r.y - G.s.y);
+    if (!G.held && d > mm(1.2)) clearTimeout(holdT);   // façon D : le doigt a déjà bougé, ce n'est pas un appui
+    if (d < mm(2.7)) return; begin(G); }
   drag(G, r, prev);
 });
 const up = (e, cancel) => {
+  holdOff();
   const r = ptrs.get(e.pointerId); if (!r) return; ptrs.delete(e.pointerId);
   if (!G) return;
   if (G.k === "pinch" || G.k === "two") { endTwo(G); G = ptrs.size ? { k: "after" } : null; return; }
@@ -506,7 +514,14 @@ sheet.addEventListener("contextmenu", e => e.preventDefault());
 /* prendre la figure entière (trait d'une figure, ou dans la figure choisie) */
 function grab(g, seed, k, how) { const C = comp(seed); g.k = k; g.seed = seed; g.ids = C.P.filter(id => !pt(id).on); g.base = baseOf(g.ids); const bb = bboxW(C.P); g.c = { x: (bb.l + bb.r) / 2, y: (bb.t + bb.b) / 2 }; g.d0 = dirL(ln(seed)); g.how = how; }
 /* glisser un objet tout de suite ? A : seulement s'il est choisi ; B : dans la zone pour prendre ; C : seulement le doigt posé exactement dessus */
-function direct(h) { const f = S.facon; return f === "B" || (f === "C" && h.d < mm(h.t === "pt" ? S.set.cg : S.set.cg * 0.6)); }
+function direct(h, g) { const f = S.facon; return f === "B" || (f === "C" && h.d < mm(h.t === "pt" ? S.set.cg : S.set.cg * 0.6)) || (f === "D" && !!g.held); }
+/* façon D : le doigt reste posé sur un objet sans bouger → au bout de S.set.hold ms, l'objet est « pris » (entouré, petite vibration si la tablette sait) */
+let holdT = 0, holdMark = null;
+function holdArm(g) {
+  clearTimeout(holdT); const h = g.hit; if (!h || (h.t !== "pt" && h.t !== "ln") || tool) return;
+  holdT = setTimeout(() => { if (G !== g || g.k !== "wait") return; g.held = true; holdMark = h; try { navigator.vibrate && navigator.vibrate(15); } catch (x) { /* rien */ } render(); }, S.set.hold);
+}
+function holdOff() { clearTimeout(holdT); if (holdMark) { holdMark = null; render(); } }
 function begin(g) {
   const h = g.hit; hideBub();
   if (tool === "droite") { g.k = "draw"; g.a = first || spec(g.s); first = null; return; }
@@ -518,11 +533,11 @@ function begin(g) {
     const onPt = h && h.t === "pt" && C.P.includes(h.id) && S.facon === "A";
     if (onPt || (h && h.t === "ln" && C.L.includes(h.id)) || (!h && inPoly(g.s, hull(C.P)))) { grab(g, sel.seed, "movG", h && h.t === "ln" ? "trait glissé" : h ? "point glissé" : "intérieur glissé"); return; } }
   const isSel = h && sel && sel.t === h.t && sel.id === h.id;
-  if (h && h.t === "pt" && (isSel || direct(h))) { const p = pt(h.id), w = wld(g.s); g.k = "movP"; g.pid = p.id; g.off = { x: p.x - w.x, y: p.y - w.y }; g.slid = 0; g.wasOn = !!p.on; g.how = "point glissé"; return; }
-  if (h && h.t === "ln" && (isSel || direct(h))) {
+  if (h && h.t === "pt" && (isSel || direct(h, g))) { const p = pt(h.id), w = wld(g.s); g.k = "movP"; g.pid = p.id; g.off = { x: p.x - w.x, y: p.y - w.y }; g.slid = 0; g.wasOn = !!p.on; g.how = "point glissé"; return; }
+  if (h && h.t === "ln" && (isSel || direct(h, g))) {
     if (!isSel && figOf(h.id)) { grab(g, h.id, "movG", "trait glissé"); return; }
     const L = ln(h.id); g.k = "movL"; g.L = L.id; g.ids = [L.a, L.b]; g.base = baseOf(g.ids); g.d0 = dirL(L); g.m0 = { x: (pt(L.a).x + pt(L.b).x) / 2, y: (pt(L.a).y + pt(L.b).y) / 2 }; g.how = "trait glissé"; return; }
-  g.k = "pan"; g.moved = 0; g.l = { ...g.s };   // depuis le 1er toucher : rien n'est perdu sous le seuil
+  holdOff(); g.k = "pan"; g.moved = 0; g.l = { ...g.s };   // depuis le 1er toucher : rien n'est perdu sous le seuil
 }
 function drag(g, r, prev) {
   if (g.k === "pan") { S.view.tx += r.x - g.l.x; S.view.ty += r.y - g.l.y; g.l = { x: r.x, y: r.y }; g.moved = Math.max(g.moved, Math.hypot(r.x - g.s.x, r.y - g.s.y)); placeCardSoon(); }
@@ -698,6 +713,8 @@ function draw() {
     }
     return { cls: "ms", s, cand, best: null };
   });
+  if (holdMark && holdMark.t === "pt" && pt(holdMark.id)) { const s = scr(pt(holdMark.id)); out.push(`<circle class="held" cx="${f(s.x)}" cy="${f(s.y)}" r="${f(Math.max(18, mm(S.set.grab)))}"/>`); }
+  if (holdMark && holdMark.t === "ln" && ln(holdMark.id)) { const c = lineScr(ln(holdMark.id)); if (c) out.push(`<line class="held" x1="${f(c.a.x)}" y1="${f(c.a.y)}" x2="${f(c.b.x)}" y2="${f(c.b.y)}"/>`); }
   if (hl && hl.p) { const s = scr(pt(hl.p)); out.push(`<circle class="ring2" cx="${f(s.x)}" cy="${f(s.y)}" r="16"/>`); }
   if (first) { const s = scr(specPos(first)); out.push(`<circle class="ring2" cx="${f(s.x)}" cy="${f(s.y)}" r="12"/>`); }
   if (preview) out.push(`<line class="pre" x1="${f(preview.a.x)}" y1="${f(preview.a.y)}" x2="${f(preview.b.x)}" y2="${f(preview.b.y)}"/>`);
@@ -770,7 +787,8 @@ $("#fac").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.dataset.f === S.facon) return; S.facon = b.dataset.f; facUI(); start(firstTodo(S.facon));
   say({ A: "<b>Façon A</b> : toucher un objet le choisit, puis on le glisse. Glisser ailleurs déplace la feuille.",
     B: "<b>Façon B</b> : glisser un objet le déplace tout de suite. Glisser dans le vide déplace la feuille.",
-    C: "<b>Façon C</b> : le doigt posé exactement sur un objet le glisse ; un objet touché d'abord aussi. Ailleurs, la feuille glisse." }[S.facon], elRect($("#fac")), 5000);
+    C: "<b>Façon C</b> : le doigt posé exactement sur un objet le glisse ; un objet touché d'abord aussi. Ailleurs, la feuille glisse.",
+    D: "<b>Façon D</b> : appuie un instant sur un objet (il s'entoure), puis glisse-le. Un glissé tout de suite déplace la feuille." }[S.facon], elRect($("#fac")), 5000);
 });
 /* changer de façon = le 1er défi pas encore fait dans cette façon (retour du 9 décembre : en passant à C depuis le défi 8, seul le défi 8 avait été fait) */
 function firstTodo(f) { const i = DEFIS.findIndex((D, k) => !S.res[f][k]); return i < 0 ? 0 : i; }
@@ -780,8 +798,8 @@ $("#panel").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const a = b.dataset.a;
   if (a === "close") $("#panel").hidden = true;
   if (a === "grab" || a === "att") { S.set[a] = +b.dataset.v; save(); settings(); }
-  if (a === "cg") { S.set.cg = +b.dataset.v; save(); settings(); }
-  if (a === "wipe") { S.res = { A: {}, B: {}, C: {} }; S.facon = "A"; facUI(); $("#panel").hidden = true; start(0); }
+  if (a === "cg" || a === "hold") { S.set[a] = +b.dataset.v; save(); settings(); }
+  if (a === "wipe") { S.res = { A: {}, B: {}, C: {}, D: {} }; S.facon = "A"; facUI(); $("#panel").hidden = true; start(0); }
   if (a === "copy") { const t = $("#panel textarea"); t.select(); try { navigator.clipboard.writeText(t.value).then(() => { b.textContent = "Copié ✓"; }, () => { document.execCommand("copy"); b.textContent = "Copié ✓"; }); } catch (x) { document.execCommand("copy"); b.textContent = "Copié ✓"; } }
   if (a === "other") { S.facon = b.dataset.v; facUI(); $("#panel").hidden = true; start(firstTodo(S.facon)); }
   if (a === "go") { $("#panel").hidden = true; start(+b.dataset.v); }
@@ -792,14 +810,15 @@ function settings() {
     <h3>Prendre un point ou un trait : le doigt à moins de…</h3>${seg("grab", [3, 4, 5, 6])}
     <h3>Un point s'accroche à un trait à moins de…</h3>${seg("att", [3, 4, 5, 6])}
     <h3>Façon C : glisser un point pas choisi, le doigt à moins de…</h3>${seg("cg", [2, 2.5, 3])}
-    <small>Un trait : ${f1(S.set.cg * 0.6)} mm. Ici, 1 mm ≈ ${f1(PXMM)} px (estimé : ${coarse ? "écran tactile" : "souris"}).</small>
+    <h3>Façon D : un objet se prend après un appui de…</h3><div class="seg">${[150, 250, 400].map(v => `<button data-a="hold" data-v="${v}" aria-pressed="${S.set.hold === v}">${f1(v / 1000)} s</button>`).join("")}</div>
+    <small>Façon C, un trait : ${f1(S.set.cg * 0.6)} mm. Ici, 1 mm ≈ ${f1(PXMM)} px (estimé : ${coarse ? "écran tactile" : "souris"}).</small>
     <div class="row"><button data-a="close" class="go">Fermer</button><button data-a="wipe">Tout recommencer (efface les résultats)</button></div>`);
 }
 $("#setb").addEventListener("click", settings);
 $("#resb").addEventListener("click", results);
 function resText() {
   const L = [`Labo des gestes (${new Date().toISOString().slice(0, 10)})`, `Écran ${innerWidth} × ${innerHeight}, ${coarse ? "tactile" : "souris"}, 1 mm ≈ ${f1(PXMM)} px`,
-    `Réglages : prendre ${f1(S.set.grab)} mm, accrocher ${f1(S.set.att)} mm, façon C exactement sur : ${f1(S.set.cg)} mm (trait ${f1(S.set.cg * 0.6)} mm)`];
+    `Réglages : prendre ${f1(S.set.grab)} mm, accrocher ${f1(S.set.att)} mm, façon C exactement sur : ${f1(S.set.cg)} mm (trait ${f1(S.set.cg * 0.6)} mm), façon D appui : ${f1(S.set.hold / 1000)} s`];
   const PL = { "point glissé": "points glissés", "trait glissé": "traits glissés", "intérieur glissé": "intérieurs glissés" };
   const errd = r => Object.entries(r.errd || {}).map(([k, v]) => `${v} ${v > 1 && PL[k] ? PL[k] : k}`).join(", ");
   for (const f of FACS) {

@@ -20,14 +20,15 @@ const HARSH = /faux|erreur|raté|nul\b|mauvais/i;
   const b = await chromium.launch();
   const sizes = [["414", { ...devices["iPhone XR"] }], ["320", { ...devices["iPhone SE"], viewport: { width: 320, height: 568 } }],
     ["1024", { viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true }], ["1920", { viewport: { width: 1920, height: 1080 }, hasTouch: true, isMobile: false }]];
-  for (const [tag, dev] of sizes.filter(s => !process.env.ONLY || s[0] === process.env.ONLY)) for (const fac of ["A", "B", "C"]) {
+  for (const [tag, dev] of sizes.filter(s => !process.env.ONLY || s[0] === process.env.ONLY)) for (const fac of ["A", "B", "C", "D"].filter(f => !process.env.FAC || f === process.env.FAC)) {
     const ctx = await b.newContext({ ...dev, deviceScaleFactor: 1 }), p = await ctx.newPage(), T0 = `${tag} px, façon ${fac}`;
     p.on("pageerror", e => errs.push(T0 + " " + e.message)); p.on("console", m => { if (m.type() === "error") errs.push(T0 + " " + m.text()); });
     await p.goto(F); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(300);
     const cdp = await ctx.newCDPSession(p);
     const T = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map((q, i) => ({ x: q.x, y: q.y, id: i })) });
     const tap = async q => { await T("touchStart", [q]); await T("touchEnd", []); await p.waitForTimeout(90); };
-    const drag = async (a, z, n = 14) => { await T("touchStart", [a]); for (let i = 1; i <= n; i++) { await T("touchMove", [{ x: a.x + (z.x - a.x) * i / n, y: a.y + (z.y - a.y) * i / n }]); await p.waitForTimeout(12); } await T("touchEnd", []); await p.waitForTimeout(330); };
+    /* façon D : le doigt reste posé un instant avant de glisser (hold en ms ; 0 = glissé tout de suite) */
+    const drag = async (a, z, n = 14, hold = fac === "D" ? 330 : 0) => { await T("touchStart", [a]); if (hold) await p.waitForTimeout(hold); for (let i = 1; i <= n; i++) { await T("touchMove", [{ x: a.x + (z.x - a.x) * i / n, y: a.y + (z.y - a.y) * i / n }]); await p.waitForTimeout(12); } await T("touchEnd", []); await p.waitForTimeout(330); };
     /* 2 doigts : de (a0, b0) à (a1, b1) */
     const two = async (a0, b0, a1, b1, n = 14) => { await T("touchStart", [a0]); await T("touchStart", [a0, b0]);
       for (let i = 1; i <= n; i++) { const k = i / n; await T("touchMove", [{ x: a0.x + (a1.x - a0.x) * k, y: a0.y + (a1.y - a0.y) * k }, { x: b0.x + (b1.x - b0.x) * k, y: b0.y + (b1.y - b0.y) * k }]); await p.waitForTimeout(12); }
@@ -111,6 +112,23 @@ const HARSH = /faux|erreur|raté|nul\b|mauvais/i;
       Pp = P2; foot = { x: foot.x + 30, y: foot.y + 25 };
       await tap(Pp); ok(await p.evaluate(() => __labo.sel && __labo.sel.t === "pt"), `${T0}, défi 3 : toucher P le choisit`);
       await bubOK("bulle de P", { l: Pp.x - 8, r: Pp.x + 8, t: Pp.y - 8, b: Pp.y + 8 });
+    }
+    if (fac === "D") {
+      /* glissé tout de suite depuis P : la feuille ; P ne bouge pas dans la figure */
+      await drag(Pp, { x: Pp.x + 30, y: Pp.y + 25 }, 14, 0); const P2 = await S("P");
+      ok(Math.hypot(P2.w.x - Pp.w.x, P2.w.y - Pp.w.y) < 1e-6 && Math.hypot(P2.x - Pp.x - 30, P2.y - Pp.y - 25) < 3 && (await p.evaluate(() => !__labo.sel)), `${T0}, défi 3 : glisser P tout de suite déplace la feuille (P reste à sa place)`);
+      Pp = P2; foot = { x: foot.x + 30, y: foot.y + 25 };
+      /* appui un instant : P s'entoure */
+      await T("touchStart", [Pp]); await p.waitForTimeout(330); const held = await p.evaluate(() => document.querySelectorAll("#sheet circle.held").length);
+      await T("touchEnd", []); await p.waitForTimeout(120); const after = await p.evaluate(() => document.querySelectorAll("#sheet circle.held").length);
+      ok(held === 1 && after === 0, `${T0}, défi 3 : un appui sur P l'entoure, lâché le rond s'en va (${held} → ${after})`);
+      await p.evaluate(() => __labo.start(2)); await p.waitForTimeout(200); Pp = await S("P");
+      foot = await p.evaluate(() => { const L = __labo.ln("d"), P = __labo.pt("pP"), a = __labo.pt(L.a), b = __labo.pt(L.b), t = ((P.x - a.x) * (b.x - a.x) + (P.y - a.y) * (b.y - a.y)) / ((b.x - a.x) ** 2 + (b.y - a.y) ** 2); return __labo.scr({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }); });
+      /* 120 ms (moins que l'appui) puis glissé : la feuille */
+      await drag(Pp, { x: Pp.x + 20, y: Pp.y }, 10, 120); const P3 = await S("P");
+      ok(Math.hypot(P3.w.x - Pp.w.x, P3.w.y - Pp.w.y) < 1e-6, `${T0}, défi 3 : un appui trop court puis glissé = la feuille`);
+      await p.evaluate(() => __labo.start(2)); await p.waitForTimeout(200); Pp = await S("P");
+      foot = await p.evaluate(() => { const L = __labo.ln("d"), P = __labo.pt("pP"), a = __labo.pt(L.a), b = __labo.pt(L.b), t = ((P.x - a.x) * (b.x - a.x) + (P.y - a.y) * (b.y - a.y)) / ((b.x - a.x) ** 2 + (b.y - a.y) ** 2); return __labo.scr({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }); });
     }
     await drag(Pp, { x: foot.x + 2, y: foot.y - 6 });
     const on = await S("P"), lit = await p.evaluate(() => __labo.S.fig.P.find(q => q.n === "P").on);
@@ -224,7 +242,7 @@ const HARSH = /faux|erreur|raté|nul\b|mauvais/i;
         if (L.S.fig.P.every(p => { const s = L.scr(p); return Math.hypot(s.x - x, s.y - y) > gr + 14; }) && segs.every(([a, b]) => dS(q, a, b) > gr + 10) && segs.some(([a, b]) => dS(q, a, b) < 120)) return q; } return null; }, await p.evaluate(() => __labo.mm(__labo.S.set.grab)));
     for (let i = 0; i < 5; i++) {
       let a;
-      if (fac === "A") { a = await S(names[i]); const on = await p.evaluate(q => !!document.elementFromPoint(q.x, q.y).closest("#sheet"), a); ok(on, `${T0}, défi 8 : le point ${names[i]} est à toucher (rien dessus)`); }
+      if (fac === "A" || fac === "D") { a = await S(names[i]); const on = await p.evaluate(q => !!document.elementFromPoint(q.x, q.y).closest("#sheet"), a); ok(on, `${T0}, défi 8 : le point ${names[i]} est à toucher (rien dessus)`); }
       else if (fac === "C") { /* à 3,6 mm du point : la façon B le prendrait, la façon C laisse glisser la feuille */
         const q = await S(names[i]), d = await p.evaluate(() => __labo.mm(3.6)), cand = [0, 1, 2, 3, 4, 5, 6, 7].map(k => ({ x: q.x + d * Math.cos(k * Math.PI / 4 + 0.3), y: q.y + d * Math.sin(k * Math.PI / 4 + 0.3) }));
         a = await p.evaluate(([cand, d]) => { const segs = __labo.S.fig.L.map(l => [__labo.scr(__labo.pt(l.a)), __labo.scr(__labo.pt(l.b))]), dS = (q, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(q.x - a.x - dx * t, q.y - a.y - dy * t); };
@@ -232,10 +250,10 @@ const HARSH = /faux|erreur|raté|nul\b|mauvais/i;
           return cand.find(q => segs.every(([a, b]) => dS(q, a, b) > __labo.mm(1.2)) && __labo.S.fig.P.every(p => { const s = __labo.scr(p); return Math.hypot(s.x - q.x, s.y - q.y) > __labo.mm(2.7); }) && !(q.x > c.left && q.x < c.right && q.y > c.top && q.y < c.bottom)) || null; }, [cand, d]);
         ok(!!a, `${T0}, défi 8 : une place à 3,6 mm de ${names[i]}`); if (!a) a = await free(); }
       else a = await free();
-      await drag({ x: a.x, y: a.y }, { x: a.x + (i % 2 ? -18 : 18), y: a.y + (i % 2 ? -14 : 14) });
+      await drag({ x: a.x, y: a.y }, { x: a.x + (i % 2 ? -18 : 18), y: a.y + (i % 2 ? -14 : 14) }, 14, 0);
     }
     P = await prog();
-    ok(P.pans === 5 && P.err === 0 && P.steps[0], `${T0}, défi 8 : 5 glissés ${fac === "A" ? "partis des points E, F, G, H, A" : fac === "C" ? "partis à 3,6 mm des points" : "dans les espaces vides"} = la feuille, rien n'a bougé (feuille ${P.pans}, bougés ${P.err})`);
+    ok(P.pans === 5 && P.err === 0 && P.steps[0], `${T0}, défi 8 : 5 glissés ${fac === "A" || fac === "D" ? "partis des points E, F, G, H, A" : fac === "C" ? "partis à 3,6 mm des points" : "dans les espaces vides"} = la feuille, rien n'a bougé (feuille ${P.pans}, bougés ${P.err})`);
     if (fac === "A") { /* 2 doigts dont l'un sur un trait pas choisi : le zoom, rien ne bouge (retour du 9 décembre) */
       const m = await lineMid("l1"), s0 = await p.evaluate(() => __labo.S.view.s), f0 = await p.evaluate(() => JSON.stringify(__labo.S.fig.P));
       await two({ x: m.x, y: m.y }, { x: m.x + 30, y: m.y + 30 }, { x: m.x - 10, y: m.y - 10 }, { x: m.x + 45, y: m.y + 45 });

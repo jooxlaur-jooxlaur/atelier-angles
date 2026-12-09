@@ -22,6 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #sheet .x{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;fill:none}
 #sheet .x.on{stroke:var(--accent)}
 #sheet .ring{fill:var(--accent);opacity:.16}
+#sheet circle.held{fill:var(--accent);opacity:.28}#sheet line.held{stroke:var(--accent);stroke-width:14;opacity:.3;stroke-linecap:round}
 #sheet .ring2{fill:none;stroke:var(--accent);stroke-width:3;opacity:.7}
 #sheet text{font-family:inherit;font-weight:700;dominant-baseline:central;text-anchor:middle;paint-order:stroke;stroke:var(--sheet);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 #sheet .nm{font-size:17px;fill:var(--ink)}
@@ -42,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tb{min-height:44px;min-width:44px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 10px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;flex:none}
 .tb svg,#bar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 @media (max-width:420px){#top .ttl{display:none}#top{justify-content:space-between}}
-@media (max-width:360px){#fac .fl{display:none}#fac button{padding:0 8px}.tb{padding:0 8px;font-size:14px}#top{gap:4px;padding-left:4px;padding-right:4px}}
+@media (max-width:360px){#fac .fl{display:none}#fac button{padding:0 4px;min-width:40px}.tb{padding:0 8px;font-size:14px}#top{gap:4px;padding-left:4px;padding-right:4px}}
 /* la barre d'outils, en bas */
 #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 16px rgba(31,42,68,.14);padding:4px;z-index:5;max-width:calc(100vw - 12px)}
 #bar button{border:0;background:none;border-radius:13px;width:66px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:0 2px;flex:1 1 0;min-width:0}
@@ -99,7 +100,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <svg id="sheet" aria-label="La feuille"></svg>
 <header id="top">
   <b class="ttl">Labo des gestes</b>
-  <div id="fac" role="radiogroup" aria-label="Façon de toucher"><span class="fl" aria-hidden="true">Façon</span><button role="radio" data-f="A" aria-label="Façon A">A</button><button role="radio" data-f="B" aria-label="Façon B">B</button><button role="radio" data-f="C" aria-label="Façon C">C</button></div>
+  <div id="fac" role="radiogroup" aria-label="Façon de toucher"><span class="fl" aria-hidden="true">Façon</span><button role="radio" data-f="A" aria-label="Façon A">A</button><button role="radio" data-f="B" aria-label="Façon B">B</button><button role="radio" data-f="C" aria-label="Façon C">C</button><button role="radio" data-f="D" aria-label="Façon D">D</button></div>
   <button class="tb" id="resb">Résultats</button>
   <button class="tb" id="setb" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="#fff"/><circle cx="15" cy="17" r="2.4" fill="#fff"/></svg></button>
 </header>

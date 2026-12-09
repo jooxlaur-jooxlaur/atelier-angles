@@ -174,6 +174,27 @@ Ce que ça dit :
   - Piste suivante, si la réponse est « je visais le vide » : un objet ne se glisse qu'après un **court appui** (environ 0,2 s, comme les icônes d'une tablette) ; un glissé rapide = toujours la feuille. À mesurer avant de l'adopter.
 - Aussi corrigé : « 6 point glissé » → « 6 points glissés ».
 
+## 13. 3e essai (9 décembre, nuit) : C complète, tes réponses, la façon D
+- **Tes résultats** (1024 × 489, autre navigateur) : C, les 8 défis faits (défi 8 : 21 touchers, 18 s, 9 bougés). A : défi 7 seulement (7 touchers, 5 s).
+- **À ne pas lire comme une erreur** : au défi 8, tu visais **exprès** tantôt un point, tantôt le vide, « pour voir ce qui bougeait vraiment ». Les 9 « bougés » de C mélangent les deux : ce chiffre ne dit rien sur les gestes ratés. Il dit seulement que C fait ce qu'elle annonce (sur le point = il bouge).
+- « 8 point glissé » sur ta capture : ce navigateur avait encore la version d'avant la correction du pluriel (il se met à jour à sa prochaine ouverture avec internet).
+- **Ta décision** : les 2 comportements sont acceptables (« la feuille défile, aucun point ne bouge si je le touche par accident » = A ; « la feuille défile, et un point bouge si je le touche et le déplace » = B / C), le court appui aussi peut-être. **Donc ce sera un réglage**, pas un choix imposé. Mon rôle : choisir le réglage **de départ** (celui qu'un collègue qui n'ouvre jamais les réglages aura) et le mesurer.
+- **Façon D ajoutée (le court appui)** : le doigt reste posé un instant sur un objet (0,25 s ; 0,15 / 0,25 / 0,4 s dans les réglages du labo) → l'objet s'entoure (et la tablette vibre un peu si elle sait) → il se glisse. Un glissé tout de suite = la feuille, même parti d'un point. Un objet touché d'abord se glisse comme en A. Le doigt qui bouge de plus de 1,2 mm pendant l'appui l'annule (sinon un glissé lent comptait comme un appui : bug trouvé par le test).
+  - Pourquoi 0,25 s : plus court que l'« appui long » des tablettes (0,5 s par défaut sur iPad, `UILongPressGestureRecognizer` ; 0,4 à 0,5 s sur Android, `ViewConfiguration`), qui ouvre des menus : on ne veut pas qu'il ressemble à un menu. À régler d'après ton essai.
+  - Ce que D promet : la feuille ne bouge jamais un point par accident (comme A), et on n'a pas besoin de toucher avant de glisser (presque comme B). Ce qu'elle coûte : un temps d'attente à chaque objet, et il faut le découvrir (la consigne le dit, le rond qui apparaît le montre).
+- **Test** : façon D dans la boucle (414 / 320 / 1024 / 1920) : glisser P tout de suite = la feuille ; appui = P entouré, lâché = le rond s'en va ; appui trop court (0,12 s) puis glissé = la feuille ; défi 8 : 5 glissés rapides partis des points E, F, G, H, A = la feuille, rien n'a bougé ; appui puis glissé sur G = G bouge. Bug remis exprès (D qui prend l'objet sans appui) : 5 échecs.
+- **Les réglages prévus pour le Tableau** (« Réglages » → « Les gestes », pour l'adulte ; chaque réglage dit ce qu'il change avec une phrase et un petit dessin animé) :
+  1. **Glisser un point ou un trait** : « Le toucher d'abord » (A) / « Tout de suite » (B) / « Exactement dessus » (C) / « Après un court appui » (D). Départ : choisi après ton essai de D (mon pari : D ou A, les 2 qui ne bougent rien par accident).
+  2. **Taille de prise** (le doigt prend un objet à … mm) et **distance d'accroche** (un point s'accroche à une droite à … mm) : déjà dans le labo (4 mm).
+  3. **Durée de l'appui** (façon D) : 0,15 / 0,25 / 0,4 s.
+  4. **2 doigts sur l'objet choisi** : le tourner / toujours zoomer.
+  5. **Taille des lettres et des mesures** : normale / grande (une vue de près sur la tablette du collège, un TNI vu du fond de la classe).
+  6. **La voix** : lire ce qu'on touche (« angle A, 35 degrés ») oui / non.
+  7. **Vibration** quand un objet est pris ou accroché : oui / non (les tablettes qui ne savent pas l'ignorent ; l'iPad ne vibre pas).
+  8. **Le stylet écrit, le doigt déplace** : déjà dans la Trousse (`INKP`), à reprendre ici tel quel.
+  - Règle pour ces réglages : chacun a un bouton « Essayer » sur une petite figure (on sent la différence avant de choisir), un « Remettre comme au départ », et rien n'est perdu en changeant (règle n° 2 : l'adulte ne doit jamais croire qu'il a « cassé » quelque chose). Gardés sur l'appareil, sans donnée d'élève.
+- **Ce que je te demande** : refaire les défis en **D** (« Faire en façon D » ou le bouton D en haut), en visant cette fois **comme en vrai** (le vide pour la feuille, un point quand tu veux le bouger). Puis me dire si l'appui te paraît trop long, trop court, ou naturel.
+
 ## Sources
 - TI-Nspire, « Creating Points and Lines » : https://education.ti.com/html/eguides/nspire/EG_Nspire/EN/content/m_graphs/gra_creating_points_and_lines.HTML
 - GeoGebra, outil Droite : https://geogebra.github.io/docs/manual/en/tools/Line
@@ -181,4 +202,5 @@ Ce que ça dit :
 - Microsoft, guide du toucher : https://learn.microsoft.com/en-us/windows/apps/design/input/touch-developer-guide
 - Anthony, Brown et coll., ITS 2012 (DOI 10.1145/2396636.2396671) ; suite : Woodward et coll., CHI 2016 : https://init.cise.ufl.edu/wp-content/uploads/sites/378/2017/05/Woodward-et-al-CHI2016_0.pdf
 - sketchometry : essai du 9 décembre (`diagnostic.md`, 11.7).
+- Appui long des systèmes : Apple, `UILongPressGestureRecognizer.minimumPressDuration` (0,5 s par défaut) : https://developer.apple.com/documentation/uikit/uilongpressgesturerecognizer/minimumpressduration ; Android, `ViewConfiguration.getLongPressTimeout` : https://developer.android.com/reference/android/view/ViewConfiguration
 - Placement des textes : Christensen, Marks et Shieber, « An empirical study of algorithms for point-feature label placement », ACM Transactions on Graphics, 1995 (déjà la méthode de `labPlace` dans l'appli).
