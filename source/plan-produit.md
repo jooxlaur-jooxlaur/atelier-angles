@@ -159,7 +159,7 @@ Demande de l'utilisateur : « refaire le visuel des 2 applis » ; consignes : pa
 - **Diagnostic** : tout est au même niveau. L'accueil des angles montre 37 choses à toucher (fractions : 41), avec 3 boutons bleus de même poids. Des emojis servent d'icônes (ils changent d'une tablette à l'autre).
 - **L'âme = la trousse et le cahier** :
   - papier crème, encre graphite ;
-  - **le crayon vert** : chaque aide ou correction s'écrit en vert, dans la marge rose ;
+  - ~~le crayon vert~~ (retour du 9 décembre : « le vert ne me dit pas que c'est faux ») → voir « Version 2 » plus bas ;
   - **le surligneur** : une seule chose surlignée par écran, celle à toucher maintenant ;
   - instruments dessinés au trait (rapporteur, équerre, règle, trousse) ;
   - angles = calque scotché sur la page du livre ; fractions = tablette de chocolat sur papier quadrillé, le quadrillé seulement sous le dessin.
@@ -179,4 +179,15 @@ Demande de l'utilisateur : « refaire le visuel des 2 applis » ; consignes : pa
   - construite par `cd source/maquette && npm install && node build.mjs` → `maquette/index.html` à la racine (fichier généré), publiée sans lien depuis les applis.
   - Test : `node tests/budget.js` (5 choses à toucher au plus par écran sans compter Retour, une seule surlignée, 44 px, rien qui déborde, police chargée, les gestes de la maquette ; 320, 414, 1024 px). Il a trouvé 6 à 7 boutons sur le Tableau des angles avant correction.
   - Captures : `node tests/shots.js dossier`.
+- **Version 2 (retour de l'utilisateur, 9 décembre)** : « déjà pas mal, donne-lui une âme ».
+  - **Le verdict d'abord** : une pastille dit tout de suite si c'est juste (« Pas encore juste », « Presque ! » : ambre + flèche qui recommence ; « C'est juste ! » : vert + coche ; « D'accord, pour plus tard ») puis la phrase sympa qui dit pourquoi. Vert = juste, seulement.
+  - **L'aide est violette** (`--aide`) : mots de l'aide, anneaux et bandes sur la figure, flèches « × 25 » sur la fraction. Ce que l'aide nomme est entouré sur la figure (gardé : « je sais où poser l'œil »). Trouvé : « x = 55° » s'écrit sur la figure.
+  - **Pas de numéro ni de page d'exercice.**
+  - **Pas à pas dans la question** : une idée par étape (20 mots au plus), points d'avancée, la figure montre ce dont l'étape parle (angles : 6 étapes ; fractions : 5, les flèches se dessinent).
+  - **Surligneur jamais par-dessus** : un trait sous la case (`.hlu`), autour de la case dans une fraction (le trait de fraction est déjà dessous), sous les mots d'une consigne (`.hlt`). Fini le « scotch » sur la fraction.
+  - **La réponse fausse reste dans la case** (bordure ambre en tirets ; un toucher la sélectionne) ; au 3e essai, la case se vide pour recopier la réponse.
+  - **Tablette refaite** : vrai chocolat (reliefs, rainure), un carré pris **sort** de la tablette (ressort), son empreinte reste ; la fraction juste dessous.
+  - **Rapporteur** : plus grand que les branches (nombres de 10 en 10 à l'endroit, jamais l'un sur l'autre), rangé petit sous la figure au repos, à sa taille une fois calé sur O ; posé, les mesures de la figure pâlissent et un anneau violet montre où lire.
+  - **Figures adaptatives** : la figure prend la place de son contenant (`adapt()` : `--k`, traits et textes à taille constante à l'écran, ResizeObserver) ; question sur 2 colonnes quand **le contenant** est large (`@container`), pas l'écran ; téléphone couché : outils à droite. `tests/budget.js` sur 6 tailles (414, 320, 896 × 414, 768, 1024, 667 × 375).
+  - Reste : téléphone couché, les nombres du rapporteur sont petits (la feuille n'a que 200 px de haut).
 - **Suite** : à l'utilisateur de juger (le regarder sur sa tablette, le montrer 5 secondes à la collègue). Si oui : le système (papier, encre, crayon vert, surligneur, Andika, budget de 5) passe dans les 2 applis écran par écran, avec la batterie de tests, le Tableau d'abord (E6). Lexend reste la police des applis jusque-là.

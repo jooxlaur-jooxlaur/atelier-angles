@@ -7,7 +7,7 @@
 <title>Maquette — nouveau visuel des ateliers</title>
 <style>
 /*FONTS*/
-/* ============ Le papier, l'encre, le crayon vert, le surligneur ============
+/* ============ Le papier, l'encre, l'encre violette de l'aide, le surligneur ============
    Une seule famille de lettres : Andika (SIL, faite pour les lecteurs débutants : I l 1 bien distincts, a et g comme
    à l'écriture de l'école, 0 non barré comme sur la copie ; beaucoup de langues, pour les élèves allophones).
    Pas de blanc pur (éblouit), pas de noir pur : un papier crème et une encre graphite. */
@@ -15,7 +15,7 @@
   --paper:#F6F0E1; --paper-hi:#FBF7EC; --desk:#E9DFC8;
   --ink:#2F2A24; --ink-2:#5B5348; --ink-3:#9A9081;
   --rule:#DCD2BB; --margin:#E39AA2;
-  --green:#2C7449; --hl:#FFE53D; --hl-deep:#F2CF00;
+  --green:#2C7449; --aide:#5B3FA6; --amber:#8A4B00; --amber-bg:#FBE6CC; --ok-bg:#DDEFE2; --hl:#FFE53D; --hl-deep:#F2CF00;
   --calque:#3B76A6; --orange:#C9581A; --pink:#B93C73;
   --num:#C9581A; --den:#2C65AA;
   --choc:#5E3820; --choc-2:#7E4E2E; --choc-3:#9C6A44;
@@ -42,7 +42,7 @@ button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulati
 @media (max-width:360px){#chrome b{display:none}#chrome button{padding:5px 7px}}
 
 /* ---------- la feuille ---------- */
-#app{position:relative;min-height:calc(100dvh - var(--chrome-h));max-width:1100px;margin:0 auto;background:var(--paper);
+#app{position:relative;min-height:calc(100vh - var(--chrome-h));min-height:calc(100dvh - var(--chrome-h));max-width:1100px;margin:0 auto;background:var(--paper);
   display:flex;flex-direction:column;isolation:isolate}
 @media (min-width:1101px){#app{box-shadow:0 0 0 1px #d6cbb2, 0 18px 40px -24px #6b5a3a}}
 /* le grain du papier : à peine visible (3 %), jamais derrière un texte assez fort pour gêner */
@@ -109,104 +109,145 @@ button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulati
 
 /* ---------- consigne : 2 lignes, hauteur fixe (rien ne saute) ---------- */
 .say{display:flex;gap:10px;align-items:flex-start;padding:2px 16px 8px;min-height:3.6em}
-.say button.voice{flex:none;width:44px;height:44px;display:grid;place-items:center;margin-top:-6px;border-radius:10px;color:var(--ink-2)}
+.say button.voice{flex:none;width:44px;height:44px;display:grid;place-items:center;margin-top:-8px;border-radius:10px;color:var(--ink-2)}
 .say button.voice svg{width:24px;height:24px}
-.say{align-items:center}
 .say p{margin:0;font-size:1.12rem;line-height:1.4}
 .say p span{display:block}
 .say p .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px}
 
-/* ---------- la table : calque scotché sur la page du livre ---------- */
+/* ---------- le surligneur sous une case à remplir, ou sur les mots de la consigne (jamais par-dessus) ---------- */
+.hlu{position:relative;display:inline-block}
+.hlu::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-11px;height:10px;background:var(--hl);border-radius:3px 9px 4px 10px;transform:rotate(-1deg);mix-blend-mode:multiply;animation:swipe .45s cubic-bezier(.3,.7,.2,1) both}
+.say p .hlt{display:inline}
+.hlt{background:linear-gradient(transparent 55%,var(--hl) 55%,var(--hl) 92%,transparent 92%);padding:0 .1em}
+
+/* ---------- la table : la figure prend toute la place libre, et s'adapte à son contenant ---------- */
+#app.fill{height:calc(100vh - var(--chrome-h));height:calc(100dvh - var(--chrome-h));min-height:0;overflow:hidden}
 .board{flex:1;display:flex;flex-direction:column;min-height:0}
-.stage{position:relative;flex:none;margin:4px 10px 12px;display:flex;align-items:center;justify-content:center;padding:16px 10px 12px}
-.stage>svg{position:relative;z-index:1;width:100%;max-height:62dvh;display:block;touch-action:none;overflow:visible}
-.calque{position:absolute;inset:6px 4px 8px;background:#FCFAF4;
-  border:1px solid #fff;box-shadow:0 1px 0 #c9bfa6, 0 10px 24px -18px #6b5a3a;transform:rotate(-.5deg);pointer-events:none}
-.tape{position:absolute;z-index:2;width:74px;height:22px;background:#EFE3B8D9;top:-4px;box-shadow:0 1px 1px #0000001a;pointer-events:none}
-.tape.l{left:18px;transform:rotate(-8deg)} .tape.r{right:18px;transform:rotate(6deg)}
-.tools{margin-top:auto;position:sticky;bottom:0;z-index:5;display:flex;justify-content:center;gap:2px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));border-top:1.5px solid var(--rule);background:var(--paper)}
-.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:72px;min-height:64px;padding:4px 6px;border-radius:12px;font-size:.88rem;color:var(--ink-2)}
+.stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 8px 6px;gap:6px}
+.stage>svg{flex:1;min-height:0;width:100%;height:100%;display:block;touch-action:none;overflow:visible}
+.tools{display:flex;justify-content:center;align-items:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));border-top:1.5px solid var(--rule);background:var(--paper)}
+.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:76px;min-height:64px;padding:4px 6px;border-radius:12px;font-size:.88rem;color:var(--ink-2)}
 .tool svg{width:40px;height:30px;color:var(--ink)}
 .tool[aria-pressed=true]{background:var(--desk);color:var(--ink);font-weight:700}
-@media (max-width:360px){.tool{min-width:60px;font-size:.8rem}}
+/* téléphone couché : les outils passent à droite, la figure garde la hauteur */
+@media (orientation:landscape) and (max-height:560px){
+  .top{min-height:48px;padding-top:4px}
+  .board{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr)}
+  .board>.say{grid-column:1;min-height:0;padding-bottom:2px}
+  .board>.stage{grid-column:1;grid-row:2}
+  .board>.tools{grid-column:2;grid-row:1 / 3;flex-direction:column;border-top:0;border-left:1.5px solid var(--rule);padding:6px}
+}
 
-/* figure : encre, lettres, mesures (nombre et arc de la même couleur) */
+/* la figure : les traits et les textes gardent leur taille à l'écran, quelle que soit la taille du dessin (--k, posé par adapt()) */
+svg[data-adapt] .ink line,svg[data-adapt] .ink path,svg[data-adapt] .arc,svg[data-adapt] .sq,svg[data-adapt] .mk *{vector-effect:non-scaling-stroke}
+.ks{transform:scale(var(--k,1))}
+.sheet{fill:#FCFAF4;stroke:#fff;stroke-width:1}
+.tape{fill:#EDE2BE;opacity:.85}
 .book text{font-family:Georgia,'Times New Roman',serif;fill:#A79E8E}
-.book line,.book path{stroke:#C7BEAD;stroke-width:3.2;fill:none;stroke-linecap:round}
-.ink line,.ink path.t{stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round}
-.ink .x{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
-.ink text.pt{font:700 18px var(--m);fill:var(--ink);dominant-baseline:central;text-anchor:middle}
-.ink text.ms{font:700 18px var(--f);font-variant-numeric:tabular-nums;dominant-baseline:central;text-anchor:middle}
+.book line{stroke:#CBC2B1;stroke-width:3.2;fill:none;stroke-linecap:round}
+.ink line{stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round}
+.ink .x{stroke:var(--ink);stroke-width:2;stroke-linecap:round;fill:none}
+.ink text{font-family:var(--f);font-weight:700;dominant-baseline:central;text-anchor:middle;font-variant-numeric:tabular-nums}
+.ink text.pt{font-size:calc(19px * var(--k,1));fill:var(--ink)}
+.ink text.ms{font-size:calc(18px * var(--k,1))}
 .arc{fill:none;stroke-width:2.6}
 .or{stroke:var(--orange);fill:var(--orange)} .or.arc{fill:none}
 .pk{stroke:var(--pink);fill:var(--pink)} .pk.arc{fill:none}
+.ink text.or,.ink text.pk{stroke:none}
 .sq{fill:none;stroke:var(--ink);stroke-width:1.8}
 .hit{fill:transparent;stroke:none;cursor:pointer}
 .hlmark{fill:var(--hl);mix-blend-mode:multiply}
-.ring{fill:none;stroke:var(--green);stroke-width:2.6;stroke-linecap:round}
+/* l'aide montre sur la figure ce dont elle parle : même encre violette */
+.mk .ring{fill:none;stroke:var(--aide);stroke-width:2.8;stroke-linecap:round}
+.mk .band{stroke:var(--aide);stroke-width:10;stroke-opacity:.22;stroke-linecap:round}
+.mk .flat{fill:none;stroke:var(--aide);stroke-width:2.2;stroke-dasharray:7 6}
+.mk text{fill:var(--aide);stroke:none;font-size:calc(18px * var(--k,1))}
 .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .6s .1s cubic-bezier(.4,.2,.2,1) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
+.fade{animation:fade .35s ease-out both}
+@keyframes fade{from{opacity:0}}
 
-/* rapporteur : un objet transparent posé sur la feuille */
+/* rapporteur : un objet transparent posé sur la feuille ; dessous, les mesures de la figure pâlissent (on lit le rapporteur) */
+.ink.under-pr text.ms{opacity:.18;transition:opacity .3s}
+.ink.on-pr text.pt{paint-order:stroke;stroke:var(--paper-hi);stroke-width:5px;stroke-linejoin:round}
 .pr{cursor:grab;transform-box:view-box;transform-origin:0 0}
 .pr .body{fill:#BFDDF2;fill-opacity:.42;stroke:var(--calque);stroke-width:1.6}
 .pr .tk{stroke:var(--calque);stroke-width:1}
 .pr .tk.b{stroke-width:1.6}
-.pr text{font:700 11.5px var(--f);fill:#245A85;text-anchor:middle;dominant-baseline:central}
+.pr text{font-family:var(--f);font-weight:700;font-size:calc(11.5px * min(var(--k,1), 1.15));fill:#245A85;text-anchor:middle;dominant-baseline:central}
+.pr text.g{fill:#9aa7b3}
 .pr .base{stroke:var(--calque);stroke-width:1.6}
 .pr .ctr{fill:none;stroke:var(--calque);stroke-width:1.4}
 
-/* ---------- question ---------- */
-.q{flex:1;display:grid;grid-template-columns:1fr;align-content:start;padding:0 16px 20px;gap:4px}
-.q .fig svg{width:100%;max-height:34dvh;display:block}
-.ans{display:flex;align-items:center;gap:10px;font:700 1.6rem var(--f);margin:6px 0 2px}
+/* ---------- question : une colonne, deux quand le CONTENANT est large (pas l'écran) ---------- */
+.q{flex:1;container-type:inline-size;padding:0 16px 20px}
+.qg{display:grid;grid-template-columns:1fr;align-content:start;gap:4px}
+.q .fig svg{width:100%;max-height:36vh;max-height:36dvh;display:block}
+@container (min-width:700px){
+  .qg{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:40px}
+  .qg>*{grid-column:2}
+  .qg>.fig{grid-column:1;grid-row:1 / span 6}
+  .q .fig svg{max-height:62vh;max-height:62dvh}
+}
+.ans{display:flex;align-items:center;gap:10px;font:700 1.6rem var(--f);margin:6px 0 10px}
 .ans input{width:6.4em;max-width:52vw;height:60px;border:0;border-bottom:3px solid var(--ink);background:var(--paper-hi);text-align:center;font:700 1.6rem var(--f);font-variant-numeric:tabular-nums;border-radius:6px 6px 0 0;padding:0 6px}
-.hl>input{background:transparent!important}
-.ans input.no{border-bottom-style:dashed;border-bottom-color:var(--ink-2)}
-.ans input:focus{outline:none;background:#fffbe6}
-.acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:6px}
-/* la marge rose du cahier : c'est là que le crayon vert écrit */
-.marge{position:relative;padding:6px 0 4px 18px;min-height:2em}
+.ans input.no{border-bottom-style:dashed;border-bottom-color:var(--amber)}
+.ans input:focus,.fr input:focus{outline:none;background:#fffbe6}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:6px}
+/* la marge rose du cahier : c'est là que l'aide s'écrit */
+.marge{position:relative;padding:4px 0 4px 18px}
 .marge::before{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:var(--margin);opacity:.7}
-.note{color:var(--green);font-size:1.08rem;line-height:1.45}
-.note p{margin:0 0 .3em}
+.note{font-size:1.08rem;line-height:1.45}
+.note p{margin:0 0 .35em}
 .note .calc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.note .tick{width:34px;height:28px;vertical-align:-6px;margin-right:4px}
-.note .tick path{stroke:var(--green);stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.frq{display:flex;align-items:center;gap:14px;font:700 2.2rem var(--f);font-variant-numeric:tabular-nums;margin:10px 0}
+.note .see{color:var(--aide);font-weight:700}
+/* le verdict : on sait tout de suite si c'est juste ou pas encore (mots + couleur + forme) */
+.verdict{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 10px;border-radius:999px;font-weight:700;font-size:1.1rem;margin:2px 0 8px!important}
+.verdict svg{width:24px;height:24px;flex:none}
+.verdict.no{background:var(--amber-bg);color:var(--amber)}
+.verdict.ok{background:var(--ok-bg);color:var(--green)}
+.verdict.skip{background:#ECE6F6;color:var(--aide)}
+.verdict.ok path.t{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .5s .15s ease-out forwards}
+/* pas à pas : une idée par étape, la figure montre ce dont on parle */
+.ps{border-left:2px solid var(--margin);padding:2px 0 4px 16px}
+.ps small{display:block;color:var(--ink-2);font-size:.92rem;margin-bottom:2px}
+.ps .txt{font-size:1.15rem;line-height:1.45;margin:0 0 6px;min-height:3em}
+.ps .dots{display:flex;gap:6px;margin:2px 0 6px}
+.ps .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)}
+.ps .dots i.on{background:var(--aide)}
+
+/* ---------- fractions ---------- */
+.frq{position:relative;display:inline-flex;align-items:center;gap:16px;font:700 2.2rem var(--f);font-variant-numeric:tabular-nums;margin:6px 0;padding:44px 34px 46px 6px}
 .fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05}
 .fr .n{color:var(--num)} .fr .d{color:var(--den)}
-.fr .bar{width:100%;min-width:1.4em;height:3px;background:var(--ink);border-radius:2px;margin:5px 0}
-.fr input{width:2.8em;height:54px;border:0;border-bottom:3px solid var(--num);background:var(--paper-hi);text-align:center;font:700 2rem var(--f);color:var(--num);border-radius:6px 6px 0 0}
-.fr input.no{border-bottom-style:dashed}
-.fr input:focus{outline:none;background:#fffbe6}
-@media (min-width:820px){
-  .q{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:40px;padding:0 40px 24px}
-  .q>*{grid-column:2}
-  .q .fig{grid-column:1;grid-row:1 / span 5}
-  .q .fig svg{max-height:60dvh}
-}
-
-/* ---------- fractions : la tablette sur papier quadrillé (seulement le dessin : c'est là qu'on mesure) ---------- */
-.grid-paper{position:absolute;inset:6px 4px 8px;border:1px solid var(--rule);background-color:var(--paper-hi);
-  background-image:linear-gradient(#d7e3ee 1px,transparent 1px),linear-gradient(90deg,#d7e3ee 1px,transparent 1px);background-size:20px 20px;pointer-events:none}
-.sqc{cursor:pointer}
-.sqc rect.c{fill:var(--choc-2);stroke:var(--choc);stroke-width:2}
-.sqc rect.e{fill:none;stroke:#ffffff2e;stroke-width:2}
-.sqc.took rect.c{fill:var(--choc-3)}
-.sqc.took rect.o{fill:none;stroke:var(--num);stroke-width:4}
-.tag{font:700 2rem var(--f)}
-.fr.big{font:700 2.4rem var(--f)}
-.stage.col{flex-direction:column}
-.stage.col>svg{max-height:30dvh;max-width:560px}
-.took{position:relative;z-index:1;display:flex;align-items:center;gap:16px;margin:4px 0 0;color:var(--ink-2);font-size:1.05rem}
-.cut{display:flex;align-items:center;justify-content:center;gap:6px;font-size:1rem;color:var(--ink-2)}
+.fr .bar{width:100%;min-width:1.4em;height:3px;background:var(--ink);border-radius:2px;margin:6px 0}
+.fr input{width:2.8em;height:54px;border:2px solid var(--rule);background:var(--paper-hi);text-align:center;font:700 2rem var(--f);color:var(--num);border-radius:10px}
+.fr input.no{border:2px dashed var(--amber)}
+/* dans une fraction, le trait de fraction est déjà sous la case : le surligneur l'entoure (jamais par-dessus) */
+.fr .hlu::after{left:-6px;right:-6px;top:-6px;bottom:-6px;height:auto;background:none;border:4px solid var(--hl);border-radius:14px;transform:rotate(-1.2deg)}
+.frline{display:flex;align-items:center;gap:10px;font:700 1.35rem var(--f);font-variant-numeric:tabular-nums}
+.frline .fr .bar{margin:3px 0}
+.frq svg.arrows{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.arrows path{fill:none;stroke:var(--aide);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.arrows text{fill:var(--aide);font:700 18px var(--f);text-anchor:middle;dominant-baseline:central}
+.fr.big{font:700 2.3rem var(--f)}
+.stage:has(.tab){justify-content:center}
+.stage>svg.tab{flex:0 1 auto;height:auto;max-height:62%}
+.took{display:flex;align-items:center;gap:14px;margin:0;color:var(--ink-2);font-size:1.05rem;min-height:5.6rem}
+/* la tablette : du vrai chocolat (reliefs, rainures), pas des boîtes */
+.tab .base{fill:#4A2814}
+.tab .sqc{cursor:pointer}
+.tab .mold{fill:#5A3219;stroke:#7A5236;stroke-width:1.2;stroke-dasharray:4 4}
+.tab .halo{fill:none;stroke:var(--num);stroke-width:3}
+.cut{display:flex;align-items:center;justify-content:center;gap:8px;font-size:1rem;color:var(--ink-2)}
 .cut b{font:700 1.5rem var(--f);color:var(--den);min-width:1.4em;text-align:center}
 .step{width:52px;height:52px;border-radius:50%;border:1.8px solid var(--ink-2);display:grid;place-items:center;font:700 1.6rem var(--f);color:var(--ink)}
 .step:active{background:var(--desk)}
-.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:.98rem;max-width:min(92vw,420px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+@media (orientation:landscape) and (max-height:560px){.board>.tools.cut{flex-direction:column}.stage:has(.took){flex-direction:row}.took{min-height:0;flex-direction:column;max-width:34%}}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:.98rem;max-width:min(92vw,420px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
-@media (prefers-reduced-motion:reduce){*,*::before{animation-duration:.001s!important;transition-duration:.001s!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
 </style>
 </head>
 <body>

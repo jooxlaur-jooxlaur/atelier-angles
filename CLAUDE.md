@@ -9,6 +9,7 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 - `source/maquette/` : **maquette du nouveau visuel des 2 applis (9 décembre 2026, proposition)**. Écrans : accueil à 3 portes + tiroir du prof, Tableau (calque + rapporteur aimanté) / Manipuler (tablette), une question avec le crayon vert. Le pourquoi est dans `plan-produit.md`, section 10.
   - Construite par `cd source/maquette && npm install && node build.mjs` → `maquette/index.html` (racine, fichier généré, sans lien depuis les applis).
   - Test : `node tests/budget.js` (5 choses à toucher au plus par écran, une seule surlignée).
+  - Version 2 (9 décembre) : verdict en pastille (vert = juste seulement), aide violette entourée sur la figure, surligneur jamais par-dessus, tablette refaite, figures adaptatives (`adapt()`, `@container`). Détail : `plan-produit.md` section 10.
   - Rien n'est changé dans les applis tant que l'utilisateur n'a pas jugé.
 - `source/commun/` : le code commun aux 2 applis (la Trousse : `trousse.js`, `trousse.css`, `sync.js`) et les tests communs (`commun/tests/`).
 - `source/vision-trousse.md` : la « Trousse » proposée (rapporteur, règle, équerre, compas, photo de l'exercice, projecteur, séance gardée ; code commun aux 2 applis ; Atelier de 5e, Tableau de l'AESH). Proposition du 7 décembre 2026 ; réponses de l'utilisateur et ordre choisi en section 9 (lot A, T1 à T4 faits ; puis T5 à T8 ; T9 = tutoriels : Aide à jour + un tutoriel par outil, section 4.10).
