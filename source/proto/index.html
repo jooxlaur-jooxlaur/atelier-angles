@@ -25,7 +25,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
 .k-p0.meas{fill:var(--p0t)}.k-p0.arc{stroke:var(--p0)}
 .k-p1.meas{fill:var(--p1t)}.k-p1.arc{stroke:var(--p1)}
 .k-p2.meas{fill:var(--p2t)}.k-p2.arc{stroke:var(--p2)}
-.k-a.meas{fill:var(--kat)}.k-a.arc{stroke:var(--ka)}.k-a.wedge{fill:var(--ka)}
+.arc.off{stroke-dasharray:5 4}.k-a.meas{fill:var(--kat)}.k-a.arc{stroke:var(--ka)}.k-a.wedge{fill:var(--ka)}
 .k-b.meas{fill:var(--kbt)}.k-b.arc{stroke:var(--kb)}.k-b.wedge{fill:var(--kb)}
 .k-c.meas{fill:var(--kct)}.k-c.arc{stroke:var(--kc)}.k-c.wedge{fill:var(--kc)}
 .focus{fill:var(--accent);opacity:.16}
@@ -147,6 +147,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
   <button id="m-pale">◐ Photo plus pâle</button>
   <button id="ph-det">✨ Repérer les traits</button>
   <button id="m-unph">🗑️ Enlever la photo</button>
+  <button id="ph-back" hidden>📷 Remettre la photo</button>
 </div>
 
 <form id="ren" hidden data-avoid autocomplete="off">

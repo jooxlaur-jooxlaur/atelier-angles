@@ -22,17 +22,19 @@ const ok = (c, m) => { R.push((c ? "OK   " : "ÉCHEC ") + m); if (!c) process.ex
 const RADD = Math.PI / 180;
 
 /* la fausse photo : une page (1200 × 900), du texte, des traits, des lettres ; optionnellement un encadré coloré */
-const makePage = ({ lines, letters = [], text = true, box = false, grid = false, sq = [] }) => {
+const makePage = ({ lines, letters = [], text = true, box = false, grid = false, sq = [], lw = 4, checker = false, wedges = [], big = false }) => {
   const c = document.createElement("canvas"); c.width = 1200; c.height = 900; const g = c.getContext("2d");
   g.fillStyle = "#fbfaf4"; g.fillRect(0, 0, 1200, 900);
   const gr = g.createLinearGradient(0, 0, 1200, 0); gr.addColorStop(0, "rgba(0,0,0,0.18)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 1200, 900);
   if (box) { g.fillStyle = "#f2b872"; g.fillRect(70, 40, 1060, 150); g.fillStyle = "#c9c9c9"; g.fillRect(70, 230, 760, 9); } /* un encadré coloré, et une bande grise fine sous le titre */
   if (text) { g.fillStyle = "#333"; g.font = "28px sans-serif"; g.fillText("Calcule la mesure de l'angle. Justifie ta réponse.", 90, 90); g.fillText("Exercice 24 : les droites sont sécantes.", 90, 140); }
+  if (checker) for (let x = 0; x < 1200; x += 40) for (let y = 0; y < 900; y += 40) if ((x + y) / 40 % 2) { g.fillStyle = "#dcdcdc"; g.fillRect(x, y, 40, 40); } /* le damier gris d'une image « transparente » */
+  for (const [cx, cy, r, a0, a1, col] of wedges) { g.fillStyle = col; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, a0, a1); g.closePath(); g.fill(); } /* angles coloriés */
   if (grid) { g.lineWidth = 2; g.strokeStyle = "rgb(150,150,150)"; for (let x = 105; x < 1200; x += 90) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 900); g.stroke(); } for (let y = 45; y < 900; y += 90) { g.beginPath(); g.moveTo(0, y); g.lineTo(1200, y); g.stroke(); } } /* un quadrillage gris, comme sur une fiche */
   g.strokeStyle = "#222"; g.lineWidth = 3; for (const pl of sq) { g.beginPath(); pl.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); } /* le petit carré d'un angle droit */
-  g.strokeStyle = "#222"; g.lineWidth = 4; g.lineCap = "round";
+  g.strokeStyle = "#222"; g.lineWidth = lw; g.lineCap = "round";
   for (const [x1, y1, x2, y2] of lines) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
-  g.fillStyle = "#222"; g.font = "bold 40px serif"; for (const [t, x, y] of letters) g.fillText(t, x, y);
+  g.fillStyle = "#222"; g.font = `bold ${big ? 80 : 40}px serif`; for (const [t, x, y] of letters) g.fillText(t, x, y);
   return new Promise(res => c.toBlob(b => { window.__trPick = b; res(); }, "image/jpeg", 0.9));
 };
 /* 3 droites par C = (600, 470), à 20°, 75° et 140° */
@@ -225,7 +227,8 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     ok(l2.t.includes("?") && /k-c/.test(l2.c) && !(await p.evaluate(k => k in (__api.F.val || {}), kB)), `${tag} px : « ? » : l'angle est à trouver (${l2.t})`);
     await openVal(); await p.locator("#val-del").tap(); await p.waitForTimeout(150);
     const l3 = await lab();
-    ok(l3.t === l0.t && !/k-[abc]\b/.test(l3.c), `${tag} px : « Enlever » : la mesure de la figure revient (${l3.t})`);
+    /* (la figure avait tourné jusqu'à 37° pour le livre : elle garde cette forme, la mesure redevient celle qu'on lit, sans couleur) */
+    ok(l3.t === "37°" && !/k-[abc]\b/.test(l3.c), `${tag} px : « Enlever » : la mesure lue sur la figure revient, sans couleur (${l3.t} : la figure avait pris la mesure du livre)`);
     await p.locator("#undo").tap(); await p.waitForTimeout(150);
     ok((await lab()).t.includes("?"), `${tag} px : ↶ : le « ? » revient`);
     await openVal(); await key("1"); await key("8"); await key("0"); await p.locator("#val button[type=submit]").tap(); await p.waitForTimeout(150);
@@ -256,6 +259,16 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     await photo({ lines: [ov(TRI.E, TRI.F, 28), ov(TRI.F, TRI.G, 28), ov(TRI.G, TRI.E, 28)], letters: [["E", 205, 800], ["F", 995, 735], ["G", 545, 235]] });
     const o12 = await p.evaluate(() => ({ P: __api.F.P.length, L: __api.F.L.length }));
     ok(o12.P === 3 && o12.L === 3, `${tag} px : côtés qui dépassent des sommets : ${o12.P} points, ${o12.L} traits (3 et 3 attendus)`);
+
+    /* 13. l'étoile d'un site (retour du 8 décembre, photo d'écran) : traits épais, fond en damier, angles coloriés, grandes lettres */
+    const ST = { A: [330, 150], B: [870, 150], E: [150, 760], D: [600, 760], C: [1050, 760] }, at2 = (P, Q) => Math.atan2(Q[1] - P[1], Q[0] - P[0]);
+    const wd = (V, P, Q, col) => { let a0 = at2(V, P), a1 = at2(V, Q); if (((a1 - a0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) > Math.PI) [a0, a1] = [a1, a0]; return [...V, 110, a0, a1, col]; };
+    await photo({ text: false, checker: true, lw: 13, big: true, lines: [[...ST.A, ...ST.D], [...ST.A, ...ST.C], [...ST.B, ...ST.E], [...ST.B, ...ST.D], [...ST.E, ...ST.C]],
+      wedges: [wd(ST.A, ST.D, ST.C, "#5f8f4e"), wd(ST.B, ST.E, ST.D, "#5f8f4e"), wd(ST.E, ST.C, ST.B, "#6fa8dc"), wd(ST.C, ST.A, ST.E, "#6fa8dc"), wd(ST.D, ST.A, ST.B, "#e06666")],
+      letters: [["A", 250, 120], ["B", 890, 120], ["E", 70, 840], ["D", 570, 860], ["C", 1080, 840]] });
+    const st = await p.evaluate(() => ({ P: __api.F.P.length, L: __api.F.L.length }));
+    ok(st.L === 5 && st.P === 8, `${tag} px : étoile d'un site (traits épais, damier, angles coloriés) : ${st.L} traits, ${st.P} points (5 et 8 attendus)`);
+    await shot("13-etoile");
     await ctx.close();
   }
   } catch (e) { ok(false, "le test s'est arrêté : " + e.message.split("\n")[0]); }

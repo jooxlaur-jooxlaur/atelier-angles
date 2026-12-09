@@ -143,7 +143,7 @@ const makePage = ({ V, skew }) => {
     ok(op.o < 1 && Math.abs(+op.a - op.o) < 0.01, `${tag} px : « Photo plus pâle » : la photo à ${op.a}`);
     await p.locator("#phb").tap(); await p.locator("#m-unph").tap(); await p.waitForTimeout(150);
     const gone = await p.evaluate(() => ({ ph: !!__api.F.ph, img: !!document.querySelector("#board image"), P: __api.F.P.length }));
-    ok(!gone.ph && !gone.img && gone.P === 3 && /↶/.test(await hint()), `${tag} px : « Enlever la photo » : la photo s'en va, la figure reste (« ${await hint()} »)`);
+    ok(!gone.ph && !gone.img && gone.P === 3 && /Remettre/.test(await hint()), `${tag} px : « Enlever la photo » : la photo s'en va, la figure reste ; 📷 → Remettre la photo (« ${await hint()} »)`);
     await p.locator("#undo").tap(); await p.waitForTimeout(300);
     ok(await p.evaluate(() => !!__api.F.ph && !!document.querySelector("#board image")), `${tag} px : ↶ remet la photo`);
     ok(!(await p.locator("#phb").isHidden()), `${tag} px : … et le bouton 📷`);
