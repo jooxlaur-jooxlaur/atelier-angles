@@ -490,3 +490,12 @@ Légende :
     - 🟢 « Une lettre fausse ? Touche son point. » s'affichait sur une photo sans aucune lettre : remplacé par « Touche un trait pour le bouger. »
     - 🟢 Figure serrée après une mesure tenue (la figure tourne beaucoup) : une mesure peut alors passer près d'une lettre ; ⌂ ou toucher le point écarte. À regarder au test de 2 minutes.
     - Pas encore : repérer les secteurs colorés de la photo comme angles à nommer ; noms de droites (d).
+  - **2e vérification (9 décembre, demandée par l'utilisateur)** :
+    - 🔴 Donner une lettre déjà prise à un croisement sans lettre (poignée invisible) rendait l'autre point **invisible** et sans lettre. Corrigé : il devient « sans lettre », entouré. Test `e4.js` section 12.
+    - 🟠 Tenir 1 parallèle + 3 mesures dont une impossible : 4,2 s sur une tablette lente (processeur ralenti 4 fois). Corrigé : d'abord la 1re façon qui marche, puis 400 ms au plus pour les autres choix → 0,6 s, et le même résultat (parallèle + 70° tenus, les mesures impossibles en pointillés).
+    - 🟠 Téléphone couché : le résumé On sait coupait un fait en 2 lignes (« GHC = / 33° »), prenait toute la hauteur du haut (figure plus petite) et touchait la consigne. Corrigé : un fait ne se coupe pas, la figure va à côté du résumé, il descend sous la consigne s'il la touche.
+    - 🟠 Navigation privée : le message après le repérage repassait à 3 lignes. Corrigé (« 3 traits repassés (photo pas gardée). ») et testé (`e4.js` section 11 : IndexedDB refuse tout).
+    - 🟢 Déclarer parallèles 2 droites déjà parallèles par une chaîne (parallèle d'une parallèle, ou 2 faits du livre) disait « la figure ne peut pas » : maintenant « Elles sont déjà parallèles ».
+    - 🟢 La fenêtre Renommer d'un croisement sans lettre affichait « ~4 » : maintenant « ce point ».
+    - 🟢 `tests/proto.js` touchait la feuille sous le résumé (téléphone couché) : il évite maintenant les éléments de l'interface.
+    - 🟠 Oubli (noté « à faire en E3 » le 8 décembre) : un point posé sur un côté d'un angle changeait sa clé (sommet + point le plus proche de chaque côté) : la mesure du livre, la couleur et le nom â étaient perdus. Corrigé (`remapKeys` dans `build` : on retrouve chaque côté par sa direction). Test `e4.js` section 13 (et ↶).

@@ -142,8 +142,41 @@ const PERP = { P: [{ n: "A", t: "f", x: 0, y: 1 }, { n: "B", t: "f", x: 8, y: 1.
         const s = await pt(n); if (!s) continue; await drag(s, { x: s.x + 15, y: s.y - 40 }); res.push((await gap(ids[0], ids[1])).toFixed(3)); await tap(await lineSpot(ln)); }
       ok(res.length > 0 && res.every(x => +x < 0.01), `${tag} px : photo : on glisse les ronds des droites : toujours parallèles (${res.join(" ")})`);
     }
+    /* 12. un croisement sans lettre (poignée invisible) reçoit une lettre déjà prise : l'autre point devient « sans lettre » (entouré), jamais invisible */
+    await load({ P: [{ n: "A", t: "f", x: 0, y: 1 }, { n: "~1", t: "f", x: 8, y: 1.5 }, { n: "~2", t: "f", x: 3, y: -1 }, { n: "~3", t: "f", x: 5, y: 6 }, { n: "~4", t: "x", a: "l1", b: "l2" }],
+      L: [{ id: "l1", k: "line", p: "A", q: "~1" }, { id: "l2", k: "line", p: "~2", q: "~3" }], mk: {}, all: false });
+    await p.evaluate(() => __api.renOpen("~4")); await p.waitForTimeout(450);
+    const lab12 = await p.locator("#ren-o").textContent();
+    await p.locator("#ren-chips button", { hasText: /^A$/ }).tap(); await p.waitForTimeout(250);
+    const r12 = await p.evaluate(() => ({ x: __api.F.P.find(q => q.n === "A").t, old: __api.F.P.filter(q => q.n[0] === "?").map(q => q.t).join(), unk: document.querySelectorAll("circle.unk").length }));
+    ok(lab12 === "ce point" && r12.x === "x" && r12.old === "f" && r12.unk === 1, `${tag} px : croisement sans lettre renommé A (lettre prise) : A est au croisement, l'ancien A est entouré (« ${await hint()} »)`);
+    /* 13. un point posé sur un côté d'un angle nommé et mesuré : l'angle garde son nom, sa mesure et sa couleur (sa clé change) */
+    await load(PAR);
+    const k13 = await p.evaluate(() => { const a = __proto.last.at.find(a => a.v === "G" && a.n1 !== "H" && a.n2 !== "H"); __api.F.mk[a.key] = "a"; __api.F.an = { [a.key]: "a" }; __api.F.val = { [a.key]: 70 }; __api.holdAll(); __api.fitAll(false); return a.key; });
+    await p.waitForTimeout(300);
+    const side = k13.split("|")[1], mid = await p.evaluate(([s]) => { const r0 = document.querySelector("#board").getBoundingClientRect(), q = __proto.last.sc.pts, G = q.find(x => x.n === "G"), S = q.find(x => x.n === s); return { x: r0.left + G.x + (S.x - G.x) * 0.5, y: r0.top + G.y + (S.y - G.y) * 0.5 }; }, [side]);
+    await tool("point"); await tap(mid); await p.waitForTimeout(250);
+    const r13 = await p.evaluate(() => ({ an: JSON.stringify(__api.F.an), val: JSON.stringify(__api.F.val), lab: [...document.querySelectorAll("text.meas")].map(t => t.textContent).join() }));
+    const nk = Object.keys(JSON.parse(r13.an))[0] || "";
+    ok(nk !== k13 && nk.startsWith("G|") && JSON.parse(r13.val)[nk] === 70 && /a = 70°/.test(r13.lab), `${tag} px : point posé sur le côté [G${side}) : l'angle garde â = 70° (clé ${k13} → ${nk})`);
+    await p.locator("#undo").tap(); await p.waitForTimeout(250);
+    ok(await p.evaluate(k => __api.F.an && __api.F.an[k] === "a", k13), `${tag} px : ↶ : le point s'en va, â revient à sa clé d'avant`);
     await ctx.close();
   }
+  /* 11. navigation privée (la photo ne peut pas être rangée du tout) : le message le dit, et reste de 2 lignes */
+  { const ctx = await b.newContext({ ...devices["iPhone XR"] }), p = await ctx.newPage();
+    await ctx.addInitScript(() => { const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function () { throw new DOMException("refusé", "UnknownError"); }; });
+    p.on("pageerror", e => errs.push("privée " + e.message));
+    await p.goto(URL0); await p.waitForTimeout(500);
+    await p.locator("#menu").tap(); await p.locator('[data-fig="vide"]').tap(); await p.waitForTimeout(150);
+    await p.evaluate(() => { const c = document.createElement("canvas"); c.width = 1200; c.height = 900; const g = c.getContext("2d"); g.fillStyle = "#fbfaf4"; g.fillRect(0, 0, 1200, 900);
+      g.strokeStyle = "#222"; g.lineWidth = 4; for (const [x1, y1, x2, y2] of [[260, 760, 980, 700], [980, 700, 560, 260], [560, 260, 260, 760]]) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+      return new Promise(r => c.toBlob(bl => { window.__trPick = bl; r(); }, "image/jpeg", 0.9)); });
+    await p.locator("#start [data-photo=cam]").tap(); await p.waitForSelector(".ph-crop"); await p.waitForTimeout(250); await p.locator('.ph-crop [data-ph="all"]').tap();
+    await p.waitForFunction(() => /repassé/.test(document.querySelector("#hint").textContent), null, { timeout: 8000 }); await p.waitForTimeout(250);
+    const t = (await p.locator("#hint .ht").textContent()).trim(), n = await p.evaluate(() => { const ht = document.querySelector("#hint .ht"); return Math.round(ht.getBoundingClientRect().height / parseFloat(getComputedStyle(ht).lineHeight)); });
+    ok(/photo pas gardée/.test(t) && n <= 2, `414 px, navigation privée : « ${t.replace(/\n/g, " / ")} » (${n} lignes)`);
+    await ctx.close(); }
   } catch (e) { ok(false, "le test s'est arrêté : " + e.message.split("\n")[0]); }
   await b.close();
   console.log(R.join("\n")); console.log(errs.length ? "Erreurs de la page :\n" + errs.join("\n") : "Aucune erreur dans la page.");

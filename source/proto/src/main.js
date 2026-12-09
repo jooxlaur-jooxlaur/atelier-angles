@@ -45,7 +45,27 @@ const KEY = "proto-tableau-v1", save = () => { try { localStorage.setItem(KEY, s
 let E = {}, made = [];
 /* sur une photo, le décalque est en bleu (comme un calque au stylo bleu) : on voit ce qui est déjà repassé */
 const INK = "#1f2a44", PH_INK = "#1d4fd8";
+/* ---------- un angle garde sa mesure, sa couleur et son nom quand on pose un point sur un de ses côtés ----------
+   (la clé d'un angle = son sommet + le point le plus proche sur chaque côté : un point posé plus près change la clé) */
+const ANG = () => [...new Set([...Object.keys(F.mk || {}), ...Object.keys(F.val || {}), ...Object.keys(F.an || {})])];
+const udir = (v, n) => Math.atan2(E[n].Y() - E[v].Y(), E[n].X() - E[v].X()) / RAD;
+function keyDirs() { const o = {}; for (const k of ANG()) { const [v, a, b] = k.split("|"); if ([v, a, b].every(n => okPt(E[n]))) o[k] = { v, d: [udir(v, a), udir(v, b)] }; } return o; }
+function remapKeys(kd) {
+  let ch = false;
+  for (const [k, { v, d }] of Object.entries(kd)) {
+    if (!okPt(E[v])) continue;
+    /* sur chaque côté (même direction, à 0,5° près), le point le plus proche du sommet */
+    const near = dd => { let best = null, bd = Infinity; for (const P of F.P) { const n = P.n; if (n === v || !okPt(E[n])) continue; const e = Math.abs(((udir(v, n) - dd) % 360 + 540) % 360 - 180), r = Math.hypot(E[n].X() - E[v].X(), E[n].Y() - E[v].Y());
+      if (e < 0.5 && r > 1e-6 && r < bd) { bd = r; best = n; } } return best; };
+    const a = near(d[0]), b = near(d[1]); if (!a || !b || a === b) continue;
+    const nk = v + "|" + [a, b].sort().join("|"); if (nk === k) continue;
+    for (const o of [F.mk, F.val, F.an]) if (o && o[k] !== undefined && o[nk] === undefined) { o[nk] = o[k]; delete o[k]; ch = true; }
+    for (const K of F.lk || []) if (K.key === k) K.key = nk;
+  }
+  return ch;
+}
 function build() {
+  const kd = E && Object.keys(E).length ? keyDirs() : {};
   board.suspendUpdate();
   for (const o of made.slice().reverse()) board.removeObject(o);
   made = []; E = {};
@@ -91,7 +111,7 @@ function build() {
     }
     if (el) { E[o.n || o.id] = el; made.push(el); stall = 0; }
   }
-  board.unsuspendUpdate(); setFixed(); draw(); save(); startUI();
+  board.unsuspendUpdate(); setFixed(); draw(); if (remapKeys(kd)) draw(); save(); startUI();
 }
 const okPt = el => el && isFinite(el.X()) && isFinite(el.Y());
 /* le pied d'une perpendiculaire : il existe toujours, même au-delà du bout du segment (on prolonge alors le segment en pointillés, comme sur la feuille) */
@@ -146,8 +166,8 @@ async function detectOn(cv, more = "") {
   /* ↶ enlève ce que l'appli a repassé (la photo reste) ; il manque un trait : on l'ajoute (retour du 8 décembre : « Pas ça ? » effaçait tout) */
   /* 2 lignes (étape 4 du 9 décembre : 8 lignes à 414 px avant) : ce qui est fait, puis la seule chose à faire ; les boutons dessous */
   const un = F.P.filter(p => isUnk(p.n)).length;
-  say(`${n} trait${n > 1 ? "s" : ""} repassé${n > 1 ? "s" : ""}${nr ? `, ${nr > 1 ? nr + " angles droits" : "l'angle droit"}` : ""}${F.P.some(q => !isUnk(q.n) && !isHid(q.n)) ? ", lettres lues" : ""}.\n`
-    + (un ? (un > 1 ? "Touche les points entourés : leur lettre." : "Touche le point entouré : sa lettre.") : F.P.some(q => !isHid(q.n)) ? "Une lettre fausse ? Touche son point." : "Touche un trait pour le bouger.") + more,
+  say(`${n} trait${n > 1 ? "s" : ""} repassé${n > 1 ? "s" : ""}${more ? " (photo pas gardée)" : `${nr ? `, ${nr > 1 ? nr + " angles droits" : "l'angle droit"}` : ""}${F.P.some(q => !isUnk(q.n) && !isHid(q.n)) ? ", lettres lues" : ""}`}.\n`
+    + (un ? (un > 1 ? "Touche les points entourés : leur lettre." : "Touche le point entouré : sa lettre.") : F.P.some(q => !isHid(q.n)) ? "Une lettre fausse ? Touche son point." : "Touche un trait pour le bouger."),
     [{ label: "Annuler", id: "undo", fn: doUndo }, { label: "+ Un trait qui manque", id: "miss", fn: addMissing }]);
   return n;
 }
@@ -389,13 +409,17 @@ let sumMin = false, sumWas = "";
 function sumUI(sc, all) {
   const know = [], seek = [];
   for (const [k, v] of Object.entries(F.val || {})) if (typeof v === "number") know.push(`${angHTML(k, all)} = ${v}°`);
+  const nw = t => `<span class="f">${t}</span>`;
   for (const [x, y] of F.par || []) { const a = lineTxt(x), b = lineTxt(y); know.push(a && b ? `${esc(a)} // ${esc(b)}` : "2 droites parallèles (flèches)"); }
   for (const L of F.L) if (L.k === "perp" || L.k === "par") { const a = lineTxt(L.id), b = lineTxt(L.of); if (a && b) know.push(`${esc(a)} ${L.k === "perp" ? "⊥" : "//"} ${esc(b)}`); }
   for (const [k, m] of Object.entries(F.mk)) if (m === "c") seek.push(angHTML(k, all));
   const el = $("#sum"); if (!el) return;
   const html = !know.length && !seek.length ? "" : sumMin ? `<b>On sait</b> (${know.length}) · <b>On cherche</b> (${seek.length}) <span class="sm">▾</span>`
-    : (know.length ? `<p><b>On sait :</b> ${know.join(" ; ")}.</p>` : "") + (seek.length ? `<p><b>On cherche :</b> ${seek.join(" ; ")}.</p>` : "");
-  if (html === sumWas) return; sumWas = html; el.innerHTML = html; el.hidden = !html;
+    : (know.length ? `<p><b>On sait :</b> ${know.map(nw).join(" ; ")}.</p>` : "") + (seek.length ? `<p><b>On cherche :</b> ${seek.map(nw).join(" ; ")}.</p>` : "");
+  if (html !== sumWas) { sumWas = html; el.innerHTML = html; el.hidden = !html; }
+  if (el.hidden) return;
+  el.style.top = ""; const h = $("#hint").getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (h.height && r.left < h.right && r.right > h.left && r.top < h.bottom + 4 && r.bottom > h.top) el.style.top = Math.round(h.bottom + 8) + "px";
 }
 const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
 board.on("update", redraw); board.on("boundingbox", redraw);
@@ -405,6 +429,8 @@ board.on("update", redraw); board.on("boundingbox", redraw);
 function freeArea() {
   const W = box.clientWidth, H = box.clientHeight, r0 = box.getBoundingClientRect(); let top = 0, bot = H;
   for (const e of document.querySelectorAll(".top, #hint, #bar, #sum")) { if (!e.getClientRects().length) continue; const b = e.getBoundingClientRect(); if (!b.height) continue;
+    /* le résumé étroit (téléphone couché : à gauche) ne prend pas toute la largeur : la figure peut aller à côté (les textes l'évitent) */
+    if (e.id === "sum" && b.right - r0.left < W * 0.5) continue;
     if (b.top - r0.top + b.height / 2 < H / 2) top = Math.max(top, b.bottom - r0.top); else bot = Math.min(bot, b.top - r0.top); }
   return { W, H, top, bot, aw: W - 56, ah: Math.max(80, bot - top - 44) };
 }
@@ -623,11 +649,13 @@ function holdAll() {
   const items = [...(F.par || []).map((pr, i) => ({ n: 4, f: o => lockPar(i, o) })), ...want.map(([k, v]) => ({ n: 6, f: o => lockAng(k, v, o) }))];
   if (!items.length) return;
   /* on essaie les choix (64 au plus ; au-delà, les derniers prennent le premier qui marche) et on garde celui qui tient le plus de faits */
+  /* (1er essai : pour chaque fait, la 1re façon qui marche ; c'est presque toujours assez. Les autres choix : 400 ms au plus, une tablette lente
+     refait la figure en 30 ms, et un fait impossible les essaierait tous) */
   let tot = 1, nb = 0; while (nb < items.length && tot * items[nb].n <= 64) tot *= items[nb++].n;
-  const base = snap(); let best = null;
-  for (let m = 0; m < tot; m++) {
+  const base = snap(), t0 = performance.now(); let best = null;
+  for (let m = -1; m < tot && (m < 0 || performance.now() - t0 < 400); m++) {
     F = JSON.parse(base); build(); let held = 0, r = m; const hm = [];
-    items.forEach((it, i) => { let o; if (i < nb) { o = r % it.n; r = Math.floor(r / it.n); } const h = it.f(o); hm.push(h ? 1 : 0); if (h) { held++; build(); } });
+    items.forEach((it, i) => { let o; if (m >= 0 && i < nb) { o = r % it.n; r = Math.floor(r / it.n); } const h = it.f(o); hm.push(h ? 1 : 0); if (h) { held++; build(); } });
     /* à égalité, on garde les faits donnés en premier (le dernier tapé est celui qui ne tient pas : « le livre dit 50°, la figure fait 113° ») */
     const key = hm.join("");
     if (!best || held > best.held || (held === best.held && key > best.key)) best = { held, key, f: snap() };
@@ -735,12 +763,12 @@ function erase(what) {
 /* la petite fenêtre « nouvelle lettre » (en haut : le clavier du téléphone prend le bas) */
 let renFor = null;
 /* les lettres libres en boutons : un toucher suffit, le clavier ne s'ouvre pas (il cacherait la figure) ; le champ reste pour H' ou A1 */
-function renOpen(n) { renFor = n; $("#ren-o").textContent = isUnk(n) ? "ce point" : n; $("#ren-msg").textContent = ""; const i = $("#ren-in"); i.value = "";
+function renOpen(n) { renFor = n; $("#ren-o").textContent = isUnk(n) || isHid(n) ? "ce point" : n; $("#ren-msg").textContent = ""; const i = $("#ren-in"); i.value = "";
   const used = new Set(F.P.map(p => p.n)), ch = $("#ren-chips"); ch.innerHTML = "";
   /* toutes les lettres, toujours à la même place ; une lettre déjà prise (en pointillés) s'échange (E2 bis : l'appli a nommé les points repérés
      A, B, C… ; le livre dit peut-être A pour celui qu'elle a appelé C) */
   for (let k = 0; k < 26; k++) { const L = String.fromCharCode(65 + k); if (L === n) continue;
-    const b = document.createElement("button"); b.type = "button"; b.textContent = L; if (used.has(L)) { b.className = "used"; b.setAttribute("aria-label", `${L} (échanger avec ${n})`); }
+    const b = document.createElement("button"); b.type = "button"; b.textContent = L; if (used.has(L)) { b.className = "used"; b.setAttribute("aria-label", `${L} (échanger avec ${isUnk(n) || isHid(n) ? "ce point" : n})`); }
     b.addEventListener("click", () => { if (ghost()) return; i.value = L; renOk(); }); ch.append(b); }
   const f = $("#ren"); f.style.top = ""; f.hidden = false; renT = performance.now(); renSpot(n); draw(); }
 /* la fenêtre ne cache jamais le point qu'on renomme : on la met dans l'autre moitié de l'écran ;
@@ -771,11 +799,12 @@ function renOk() {
   if (v === renFor) { renClose(); return; }
   const o = renFor;
   /* une lettre déjà prise s'échange ; si ce point n'avait pas de lettre, c'est l'autre qui n'en a plus (entouré : à toucher) */
-  if (F.P.some(p => p.n === v)) { push(); rename(v, "§"); rename(o, v); rename("§", o); renClose(); build();
-    say(isUnk(o) ? `Ce point s'appelle ${v}.\nL'ancien ${v} n'a plus de lettre : touche-le (rond en pointillés).` : `${o} et ${v} ont échangé leur lettre.\n${v} est là où était ${o}.`); return; }
+  /* (un croisement sans lettre du livre est une poignée invisible : l'autre point ne doit pas devenir invisible, il est entouré) */
+  if (F.P.some(p => p.n === v)) { push(); const o2 = isHid(o) ? unkName(new Set(F.P.map(p => p.n))) : o; rename(v, "§"); rename(o, v); rename("§", o2); renClose(); build();
+    say(isUnk(o) || isHid(o) ? `Ce point s'appelle ${v}.\nL'ancien ${v} n'a plus de lettre : touche-le (rond en pointillés).` : `${o} et ${v} ont échangé leur lettre.\n${v} est là où était ${o}.`); return; }
   push(); rename(o, v); if (/^[A-Z]$/.test(v)) F.nx = v; renClose(); build();
   const un = F.P.filter(p => isUnk(p.n)).length;
-  say(`${isUnk(o) ? "Ce point" : o} s'appelle maintenant ${v}.` + (typeof sel === "string" ? ` Touche le 2e point.` : "") + (un ? `\nEncore ${un} point${un > 1 ? "s" : ""} sans lettre (en pointillés).` : /^[A-Z]$/.test(v) ? `\nLe point d'après : ${nextName()}.` : ""));
+  say(`${isUnk(o) || isHid(o) ? "Ce point" : o} s'appelle maintenant ${v}.` + (typeof sel === "string" ? ` Touche le 2e point.` : "") + (un ? `\nEncore ${un} point${un > 1 ? "s" : ""} sans lettre (en pointillés).` : /^[A-Z]$/.test(v) ? `\nLe point d'après : ${nextName()}.` : ""));
 }
 /* ---------- la mesure du livre (« On sait ») : toucher une mesure, taper le nombre (E3, retour du 8 décembre : « je ne savais pas comment modifier les valeurs ») ---------- */
 let valFor = null, valS = "", valN = "";
@@ -927,7 +956,7 @@ function parOk(a, b, S = last.sc) { const A = S && S.lines.find(m => m.id === a)
   const d = n360(dirOf(A.p, A.q) - dirOf(B.p, B.q)) % 180; return Math.min(d, 180 - d) < 0.3; }
 function declarePar(a, b) {
   sel = null;
-  if ((F.par || []).some(pr => pr.includes(a) && pr.includes(b)) || sameFam(a, b)) { say("Elles sont déjà parallèles (les flèches)."); draw(); return; }
+  if (famOf(a, b)) { say("Elles sont déjà parallèles (les flèches)."); draw(); return; }
   push(); (F.par = F.par || []).push([a, b]); holdAll();
   const t = parTxt(a, b);
   say(parOk(a, b) ? `${t} : le livre le dit.\nLa figure les garde parallèles quand tu bouges.` : `Le livre dit ${t}, la figure ne peut pas.\nSes droites tiennent déjà à d'autres traits.`);
@@ -1010,4 +1039,4 @@ window.addEventListener("resize", () => setTimeout(draw, 80));
 try { const g = JSON.parse(localStorage.getItem(KEY) || "null"); F = g && Array.isArray(g.P) && Array.isArray(g.L) ? g : JSON.parse(JSON.stringify(FIGS.efhg)); } catch (e) { F = JSON.parse(JSON.stringify(FIGS.efhg)); }
 build(); fitAll(false); setTool("move");
 phClean();
-window.__api = { valOpen, holdAll, declarePar, parOk, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };
+window.__api = { valOpen, renOpen, holdAll, declarePar, parOk, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };

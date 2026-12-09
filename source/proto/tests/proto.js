@@ -257,7 +257,10 @@ const CHECK = () => {
     ok(renO && !(await p.locator("#ren").isVisible()), `${tag} px : la fenêtre Renommer se ferme quand on touche ↶ (ouverte : ${renO}, ↶ ${unD ? "grisé" : "actif"})`);
     await p.locator('[data-tool="point"]').tap(); await p.locator("#more").tap(); await p.waitForTimeout(100);
     const ae1 = await p.locator("#more").getAttribute("aria-expanded"), nP = (await cnt()).P;
-    const fr = await p.evaluate(() => { const fa = __api.freeArea(), r = document.querySelector("#more-list").getBoundingClientRect(), s = __proto.last.sc; for (let y = fa.top + 20; y < fa.bot - 20; y += 13) for (let x = 20; x < fa.W - 20; x += 13) if ((x < r.left - 10 || x > r.right + 10 || y < r.top - 10 || y > r.bottom + 10) && !s.pts.some(q => Math.hypot(q.x - x, q.y - y) < 40)) return { x, y }; return null; });
+    const fr = await p.evaluate(() => { const fa = __api.freeArea(), r = document.querySelector("#more-list").getBoundingClientRect(), s = __proto.last.sc;
+      /* (pas sous un élément de l'interface : le résumé On sait, à gauche quand le téléphone est couché, en est un) */
+      const ui = [...document.querySelectorAll("[data-avoid]")].filter(e => !e.hidden && e.getClientRects().length).map(e => e.getBoundingClientRect()), under = (x, y) => ui.some(b => x > b.left - 6 && x < b.right + 6 && y > b.top - 6 && y < b.bottom + 6);
+      for (let y = fa.top + 20; y < fa.bot - 20; y += 13) for (let x = 20; x < fa.W - 20; x += 13) if ((x < r.left - 10 || x > r.right + 10 || y < r.top - 10 || y > r.bottom + 10) && !under(x, y) && !s.pts.some(q => Math.hypot(q.x - x, q.y - y) < 40)) return { x, y }; return null; });
     await tap(fr);
     ok(ae1 === "true" && (await cnt()).P === nP && !(await p.locator("#more-list").isVisible()) && await p.locator("#more").getAttribute("aria-expanded") === "false", `${tag} px : « Plus » ouvert, un toucher sur la feuille ferme le panneau sans poser de point (aria-expanded ${ae1} → false)`);
     await p.locator('[data-tool="move"]').tap();
