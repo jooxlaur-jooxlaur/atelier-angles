@@ -3,6 +3,7 @@
 Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec un élève : figures à manipuler, parcours pas à pas, « Préparer le contrôle » (test, entraînement, contrôle blanc), fiche mémo.
 
 ## Où est quoi
+- **`source/diagnostic.md` : À LIRE AVEC LE PLAN (9 décembre).** Top 1 vérifié, « fonctionnel » = utile, utilisable, fiable, acceptée ; audit à froid (10 constats) ; cible (3 portes = 3 fils, Tableau unique, guide qui estompe l'aide) ; ordre P1 à P6. Il fait foi sur l'ordre.
 - **`source/plan-produit.md` : À LIRE EN PREMIER.** L'utilisateur a délégué toute la conception (8 décembre 2026). Ce qu'on construit (le Tableau qui part de l'exercice du livre + un guide pas à pas hors ligne), l'ordre (étapes E1 à E6), ce qui est gelé, comment on travaille. Le tenir à jour à chaque étape.
 - `source/atelier-angles.html` : LE fichier source (HTML, CSS et JS dans un seul fichier). C'est le seul à modifier.
 - Racine du dépôt (`index.html`, `sw.js`, `manifest.webmanifest`, icônes, `fiche-memo-angles.pdf`) : fichiers générés, publiés par GitHub Pages. Ne pas les modifier à la main.

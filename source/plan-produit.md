@@ -3,6 +3,8 @@
 Écrit le 8 décembre 2026, quand l'utilisateur a délégué toute la conception (« je ne suis plus trop ce qui se passe… prends le rôle de bâtisseur expert »). Le même jour : **carte blanche pour tout**, l'existant comme la suite (« C'est toi qui crées l'app »). **À lire en premier.** Ce fichier dit ce qu'on construit et dans quel ordre. Les fichiers d'audit disent ce qui est fait.
 
 ## 0. Carte des priorités (9 décembre, demande de l'utilisateur) — à lire avant de choisir quoi faire
+> **Remplacé en partie par `diagnostic.md` (9 décembre, audit à froid)** : le top 1 vérifié, ce que veut dire « fonctionnel », 10 constats, la cible et **l'ordre recoupé P1 à P6** (le Tableau unique et le guide passent en P2). En cas de désaccord entre les deux, `diagnostic.md` fait foi.
+
 Question de l'utilisateur : « beaucoup de choses ont été commencées et pas achevées ; faut-il un arbre des priorités, pour que l'appli serve le plus vite possible à ce pourquoi elle est faite ? » **Oui.** Le nom : une **carte du parcours** (*story map*, Jeff Patton). Pas un *wireframe* (le croquis d'un écran). En haut, les moments d'une séance, de gauche à droite. Sous chaque moment, ce qui existe. On coupe ensuite une **tranche** : le minimum pour faire une séance entière sans blocage. On la finit avant d'ouvrir autre chose (**un seul chantier ouvert à la fois**).
 
 **Le parcours d'une séance** (les 2 applis) et où on en est (✅ marche en classe · 🟡 commencé · ⬜ manque) :

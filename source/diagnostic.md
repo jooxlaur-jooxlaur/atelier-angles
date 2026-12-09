@@ -1,0 +1,150 @@
+# Diagnostic à froid et cible — 9 décembre 2026
+
+Demande de l'utilisateur : « Prends énormément de recul. Ne pars pas du principe que l'appli actuelle est 100 % fonctionnelle. Réfléchis à comment la rendre 100 % fonctionnelle. »
+Ce fichier : (1) le top 1 vérifié, (2) ce que veut dire « fonctionnel », (3) ce que j'ai vu en regardant l'appli comme si je ne l'avais jamais faite, (4) la cible, (5) l'ordre. Il complète `plan-produit.md` (section 0) et le remplace là où ils divergent.
+
+---
+
+## 1. Le top 1, vérifié
+
+**Top 1 (validé par l'utilisateur le 9 décembre)** : devant n'importe quel exercice d'angles du livre, l'élève arrive à la réponse **justifiée**, en **comprenant**, sans décrocher ; réussite = un jour, il le fait **seul**.
+
+Vérifié contre 4 sources :
+- **Le plan** (`plan-produit.md`, section 1) : « Réussite = l'élève trouve et justifie seul. » ✔
+- **Le métier d'AESH** (Eduscol, fiches académiques) : l'AESH aide l'élève **sans faire à sa place** ; elle n'intervient que sur ce qu'il ne peut pas faire seul ; le but est son autonomie. ✔ L'appli doit donc être l'outil de l'AESH pour **aider sans faire à la place**.
+- **Le programme de 5e 2026** : « savoir démontrer » ; « la mesure n'est plus une preuve ». ✔ Le top 1 dit « justifiée », pas seulement « trouvée ».
+- **La recherche sur les tuteurs** (VanLehn 2011) : un tuteur qui aide **à chaque étape** fait presque aussi bien qu'un prof particulier. Un tuteur qui vérifie seulement la réponse finale fait 2 fois moins bien. ✔ Le guide « étape par étape » est le bon choix.
+
+**Une précision que la vérification ajoute** : le mot « **seul** ». La recherche sur les exemples résolus (Renkl et Atkinson) montre comment on y arrive : on **retire l'aide petit à petit**. D'abord l'exemple complet, puis l'exemple avec un trou, puis deux trous, puis l'élève fait tout. C'est l'**estompage** (*fading*), comme les petites roues d'un vélo qu'on remonte un peu à chaque sortie. Aujourd'hui, l'appli donne **la même aide à chaque fois** : elle ne remonte jamais les petites roues. Le top 1 n'est donc pas atteignable tel quel. → C'est un manque de fond (constat D).
+
+---
+
+## 2. « 100 % fonctionnel » : les mots justes
+
+Les ergonomes de l'éducation (Tricot, 2003) et la norme de qualité des logiciels (ISO 25010) disent la même chose avec 4 mots. Une appli est « fonctionnelle » si elle est :
+
+| Mot | Ce que ça veut dire | Image | Comment on le vérifie |
+|---|---|---|---|
+| **Utile** | Elle fait **ce qu'il faut** pour le but : tout ce qu'il faut (*complète*), sans erreur (*juste*), et ce qui sert vraiment (*adaptée*). | Un couteau qui coupe. | Le banc d'exercices du livre : chacun va de la photo à la rédaction, sans blocage. |
+| **Utilisable** | On y arrive **sans effort, sans se tromper**, même fatigué. | Un couteau qu'on prend par le manche sans réfléchir. | Test des 5 secondes, mots et boutons par écran, cibles de 44 px, gestes ratés réparables. |
+| **Fiable** | Elle marche **à chaque fois, partout** : iPad, Android, PC, hors ligne, après un rechargement. | Un couteau qui ne se plie pas. | Tests automatiques + ton test de 2 minutes sur les vraies tablettes. |
+| **Acceptée** | On a **confiance** et **envie** de la sortir en séance. | Le couteau qu'on prend en premier dans le tiroir. | Toi et la collègue : vous la sortez sans hésiter. |
+
+Une appli peut être utilisable sans être utile (joli, mais ne sert pas le top 1) : c'est le piège à éviter. On vérifie **l'utile d'abord**.
+
+---
+
+## 3. Ce que j'ai vu (audit à froid, 414 px, captures regardées)
+
+Méthode : chaque porte de l'accueil, suivie comme une AESH fatiguée qui n'a jamais vu l'appli. Mesures prises dans la page (boutons visibles, mots, hauteur). 🔴 empêche le top 1 · 🟠 gêne · 🟢 détail.
+
+### A. 🔴 Le chemin du top 1 est cassé
+- Porte « Un exercice du livre » → **l'ancien Tableau** : une grille vide, 9 boutons d'outils, et un mode d'emploi de 6 lignes avec des flèches (« Plus… » → « Mettre au propre »…). La photo de l'exercice est cachée dans « Plus… ».
+- Le **bon** Tableau (photo d'abord, lettres du livre lues, mesures tenues) existe, mais **hors de l'appli** (le proto, sans lien).
+- Le **guide pas à pas sur l'exercice du livre** (E4) n'existe nulle part. Ce qui existe : « Exercice sur la figure », sur les figures des leçons, pas sur la figure du livre.
+- Donc aujourd'hui, devant l'exercice du livre, l'appli ne mène **pas** à la réponse justifiée.
+
+### B. 🔴 Trois endroits pour faire un exercice
+- Le Tableau ; « Exercice sur la figure » (sur chaque leçon) ; « Préparer le contrôle ».
+- Trois façons, trois écrans différents, pour la même chose : l'adulte ne sait pas lequel prendre. C'est le contraire de « un seul chemin clair ».
+
+### C. 🔴 Les pages de leçon sont des boîtes à outils
+- « Nature et mesure » : **21 boutons, 455 mots, 3 000 px de haut** (plus de 3 écrans de téléphone). « Parallèles » : 23 boutons, 494 mots.
+- 8 boutons qui ont l'air **aussi importants** les uns que les autres : Rapporteur, Côtés courts, Construire au rapporteur, Nouveau défi, Remettre à zéro, Cacher les mesures, Exercice sur la figure, Créer mon parcours. L'œil ne sait pas où se poser.
+- **La réponse est écrite avant qu'on la cherche** : « ÂOB = 50° · angle aigu », en gros, sous la figure, dès l'arrivée.
+- « À retenir » fait 13 lignes (la règle du projet en dit 4).
+
+### D. 🔴 Le pas à pas **raconte** au lieu de **faire faire**, et n'estompe jamais
+- Opposés, étapes 2 et 3 : « a et c sont face à face : ils sont opposés par le sommet. » Pendant ce temps, **55° et 55° sont écrits 3 fois à l'écran** (sur la figure, dans les pastilles, dans le texte). L'élève lit une conclusion qu'il n'a pas eu à trouver.
+- La recherche sur les applis éducatives (Hirsh-Pasek, 2015) : une appli fait apprendre si l'élève est **actif dans sa tête** (il prévoit, il choisit, il vérifie), pas s'il touche « Suivant ».
+- Aucune mémoire de ce que l'élève sait déjà faire : la même aide à la 1re et à la 10e fois (voir section 1, l'estompage).
+
+### E. 🟠 Les figures disent trop
+- Gros ronds bleus avec un halo sur chaque point qu'on peut bouger (tu as dit le 9 décembre : « les gros cercles bleus, je n'en veux pas »). Ils cachent les lettres et attirent l'œil plus que l'angle.
+- Opposés : **8 étiquettes** sur la figure (4 mesures + 4 lettres a, b, c, d) et 4 pastilles en dessous. Pour un élève dyscalculique, c'est 12 nombres ou lettres à la fois.
+
+### F. 🟠 Préparer le contrôle est un tableau de bord d'adulte
+- **49 boutons**, dont **40 de moins de 40 px** (trop petits pour un doigt dyspraxique), **3 900 px de haut**.
+- 15 compétences × 2 boutons (« S'entraîner », « Leçon ») montrés à l'élève.
+- Ce que l'élève a besoin de voir : **un** bouton (« La séance du jour »). Le reste est pour l'adulte.
+
+### G. 🟠 Trois apparences différentes
+- L'appli, le proto du Tableau et la maquette n'ont ni les mêmes boutons, ni les mêmes points (ronds bleus / croix), ni les mêmes couleurs de réponse. Passer de l'un à l'autre = réapprendre.
+
+### H. 🟠 « Un outil fait tout son travail » n'est pas prouvé
+- Le rapporteur mesure-t-il **chaque** angle de **chaque** figure, dans les 2 sens ? Les tests vérifient qu'il donne une mesure, pas qu'il les donne **toutes**. Même question pour la règle et l'équerre. Et le nouveau Tableau n'a encore aucun instrument.
+
+### I. 🟢 Navigation (P1, en cours)
+- L'accueil à 3 portes est propre : 6 choses à toucher, 21 mots.
+- Petit défaut vu : sur « Les leçons », « ‹ Accueil » et la maison font la même chose (2 boutons pour 1 action). → Cacher la maison quand le retour mène déjà à l'accueil.
+- Fractions : pas encore faite (16 onglets + 3 gros boutons d'intro = **27 choses à toucher** sur le 1er écran).
+
+### J. 🟠 Fiabilité pas assez prouvée là où ça compte
+- Tous les tests tournent sur Chrome d'ordinateur qui imite un téléphone. Jamais sur un vrai iPad ni une vraie tablette Android (le rectangle bleu de Safari nous avait échappé).
+- Le code est coupé en 3 : l'appli (un fichier de 587 Ko), le proto (petits fichiers, construit à part), et le code commun recopié. Plus il y a de copies, plus une correction risque d'en oublier une.
+
+### Fractions
+Même structure, donc probablement les mêmes constats (C, D, F, G). À refaire avec la même méthode avant d'y toucher. La « brique » demandée (« pourquoi 4 devient 100 ? ») **existe** dans le pas à pas « Fraction ⇄ décimal » ; ce qui n'existe pas, c'est un **test** qui garantit qu'aucune brique ne manque nulle part (P2 de la carte).
+
+---
+
+## 4. La cible : ce que l'appli devient
+
+Une image : aujourd'hui, l'appli est **une grande boîte à outils** ; tout y est, mais il faut savoir quoi prendre. La cible est **un GPS** : on dit d'où on part (l'exercice), il montre une seule route, et il parle moins quand on connaît le chemin.
+
+### 4.1 Trois portes, trois fils (pas de cul-de-sac)
+1. **« Un exercice du livre »** → le **Tableau unique** (le proto, à l'apparence de l'appli) : 📷 photo → figure avec les lettres du livre → On sait / On cherche → **le guide** → rédiger comme le prof → garder. **Le seul endroit où l'on fait un exercice.**
+2. **« Une leçon à revoir »** → une leçon = **un fil court** :
+   - *Découvrir* : le pas à pas, où l'élève **prévoit avant de voir** (« Bouge F. Que va faire l'angle c ? ») ; les mesures sont cachées tant qu'il cherche ;
+   - *Essayer* : un exercice sur la figure, **dans le même guide** que le Tableau (pas un 2e moteur à l'écran) ;
+   - *À retenir* : 4 lignes ;
+   - le reste (rapporteur, défis, construire, créer un parcours) sous **« Explorer la figure »**, replié.
+3. **« Un contrôle qui arrive »** → **un** gros bouton « La séance du jour » (l'appli choisit). Le tableau des 15 compétences, les élèves, le bilan : sous « Pour l'adulte ».
+
+### 4.2 Le guide qui retire les petites roues (estompage)
+- Pour chaque règle (opposés, supplémentaires, alternes-internes…), l'appli retient **sur l'appareil** combien de fois l'élève l'a réussie **sans aide**.
+- 1re rencontre : exemple complet à suivre. Puis le même raisonnement **avec un trou** (la raison à choisir). Puis 2 trous. Puis « À toi : écris la phrase ».
+- Une erreur ? L'aide revient d'un cran (jamais « tu as perdu tes points »).
+- L'adulte voit le cran de chaque règle (« Opposés : seul · Alternes-internes : avec un trou »). C'est **la mesure du top 1** : le mot « seul » devient visible.
+
+### 4.3 Une seule apparence (le visuel de la maquette, validé)
+- Points en **croix**, zone de toucher grande mais invisible (plus de gros ronds bleus).
+- Verdict en pastille (vert = juste ; « Pas encore juste » sans rouge), aide **violette entourée sur la figure** (« je sais où poser l'œil »).
+- Peu de nombres à la fois ; chaque nombre de la couleur de son arc.
+- Les mêmes boutons, couleurs et coins dans les leçons, le Tableau et Préparer.
+
+### 4.4 Chaque outil fait tout son travail
+- Un test « tous les angles de toutes les figures » pour le rapporteur (et l'équivalent pour la règle, l'équerre, le stylo), **avant** de les porter sur le Tableau unique.
+
+---
+
+## 5. L'ordre (carte des priorités recoupée)
+
+Règle : **le chemin du top 1 d'abord**, même imparfait, puis on le rend agréable. Un seul chantier ouvert à la fois. Chaque étape finit publiée, testée, regardée avec l'œil d'un élève dys, et notée ici.
+
+| # | Chantier | Pourquoi maintenant | Test qui tranche |
+|---|---|---|---|
+| **P1** | Finir la navigation (fractions, doublon retour/maison) | Presque fait ; petit et sans risque. | Retour = page d'avant, dans les 2 applis ; test des 5 secondes. |
+| **P2** | **Le chemin du top 1, de bout en bout** : la porte « Exercice du livre » ouvre le Tableau unique (proto dans l'appli, à son apparence) ; le guide E4 y est branché (le moteur `fxModel` / `fxSolve` / `fxText` existe déjà) ; rédiger. L'ancien Tableau reste accessible (« Ancien Tableau », sous « Pour l'adulte ») jusqu'à ce que le nouveau fasse tout ce qu'il faisait. | C'est le constat A : sans lui, le top 1 n'existe pas. | Les exercices du banc (24, 26 p. 205 ; 40, 52 p. 207 ; 67 p. 209…) : photo → réponse rédigée comme le prof, sans blocage, en moins de 5 minutes. |
+| **P3** | **Leçons actives** : prévoir avant de voir, mesures cachées pendant la découverte, page allégée (Explorer replié), « Essayer » dans le même guide ; et **aucune brique manquante** (test des mots expliqués avant d'être employés). | Constats C et D. | Chaque étape demande quelque chose ou montre une seule chose nouvelle ; 0 brique manquante au test. |
+| **P4** | **Estompage** (4.2) + Préparer allégé (un bouton pour l'élève). | Le mot « seul » du top 1 ; constat F. | Un élève simulé qui réussit voit l'aide baisser ; qui se trompe la voit revenir. |
+| **P5** | **Outils complets** et portés sur le Tableau unique. | Constat H. | Rapporteur : 100 % des angles de toutes les figures. |
+| **P6** | **Une seule apparence** + chasse aux malfaçons (flèches, textes coupés, cibles < 44 px) sur tous les écrans. | Constats E et G. | Détecteur automatique : 0 malfaçon ; captures 320 / 414 / tablette. |
+
+**Fractions** : chaque chantier qui vaut pour les 2 applis (navigation, leçons actives, estompage, apparence) est fait aussi dans les fractions, juste après les angles.
+
+**Ce qui change par rapport au plan d'avant** : le Tableau unique (E6) passe de « après ton test de 2 minutes » à **P2**, parce que la porte « Exercice du livre » mène aujourd'hui à l'outil qui a échoué en séance le 8 décembre. L'ancien Tableau reste là, à côté, donc on ne perd rien.
+
+---
+
+## Sources
+- Tricot et al. (2003), utilité / utilisabilité / acceptabilité des EIAH : [revue d'évaluation, LIG Hubble](https://lig-hubblelearn.imag.fr/wp-content/uploads/2017/07/L2.5-RevueEvaluation.pdf)
+- ISO/IEC 25010, aptitude fonctionnelle (complète, juste, adaptée) et fiabilité : [présentation SonarSource](https://www.sonarsource.com/resources/library/iso-iec-25010-explained/)
+- W3C, rendre un contenu utilisable par les personnes avec des troubles cognitifs et d'apprentissage : [coga-usable](https://www.w3.org/TR/coga-usable)
+- VanLehn (2011), efficacité des tuteurs étape par étape : [ERIC EJ946764](https://eric.ed.gov/?id=EJ946764)
+- Exemples résolus et estompage (Renkl, Atkinson) : [effet de l'exemple résolu](https://en.wikipedia.org/wiki/Worked-example_effect)
+- Hirsh-Pasek et al. (2015), les 4 piliers d'une appli éducative : [APS](https://www.psychologicalscience.org/publications/educational-apps.html)
+- Aleven et Koedinger, tuteur de géométrie qui fait justifier chaque réponse par une règle : [AIED 1999](https://pact.cs.cmu.edu/koedinger/pubs/Aleven-et-al-AIED99.pdf)
+- Duval, les façons de « voir » une figure (perceptive, discursive, opératoire) : [Springer 2024](https://link.springer.com/article/10.1007/s10649-024-10317-5)
+- Rôle de l'AESH (autonomie, ne pas faire à la place) : [Eduscol, fiche AESH](https://eduscol.education.gouv.fr/sites/default/files/document/fiches-de-acteurs-strategie-fonctionnement-ecole-aesh-131025.pdf), [DSDEN 55](https://sites.ac-nancy-metz.fr/dsden55/?p=4046)
+- Dyspraxie et géométrie, séparer comprendre et tracer : [Eduscol, accessibilité en maths](https://eduscol.education.gouv.fr/6861/accessibilite-et-handicap-en-mathematiques-au-college-et-lycee)
