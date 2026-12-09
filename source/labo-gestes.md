@@ -1,0 +1,125 @@
+# Le labo des gestes — le plan avant de coder (9 décembre 2026, soir)
+
+Étape 2 de `tableau-v2.md` (section 10). L'utilisateur a validé la barre aimantée (« ça fonctionne pour la barre ») et dit « ok » pour passer au labo.
+Rien n'est codé avant que l'utilisateur ait lu ce plan.
+
+## 1. Pourquoi maintenant (prise de recul n° 1)
+- **Top 1** : l'élève arrive à la réponse justifiée, en comprenant. Le Tableau est l'outil de l'adulte pour **montrer** (une figure qui bouge) et pour poser l'exercice du livre. Un geste qui rate pendant la séance, c'est l'élève qui attend et l'adulte qui se sent maladroit (point absolu n° 2).
+- Les gestes sont la **fondation** : les wireframes, le style et les tutoriels se posent dessus. Changer un geste après coup = refaire les écrans et les tutoriels (« plusieurs étapes pour rattraper »).
+- Donc on tranche les gestes **avant** de dessiner les écrans, en mesurant, pas à l'impression.
+
+## 2. Ce que fait le Tableau aujourd'hui (regardé à froid)
+Compté **en lisant le code** du proto (`source/proto/src/main.js`). Ce n'est pas une mesure au doigt : le labo la refait.
+
+| Tâche | Aujourd'hui | Touchers |
+|---|---|---|
+| Tracer 2 droites qui se coupent | outil Droite, 2 touchers, 2 touchers, revenir à Bouger | 6 |
+| Montrer un angle avec sa mesure | outil Angle, toucher l'angle, revenir à Bouger | 3 |
+| Le cacher | à mesurer (l'outil Angle change sa couleur à chaque toucher) | ? |
+| Bouger un point | le toucher (choisi), puis le glisser | 2 |
+| Accrocher un point **déjà posé** sur une droite | **impossible** (un point ne s'accroche qu'au moment où on le pose) | — |
+| Déplacer une droite **sans la tourner** | **impossible** (on glisse un bout : elle tourne autour de l'autre) | — |
+| Tourner une droite | la toucher, puis glisser un bout | 2 |
+| Déplacer ou tourner une **figure entière** | **impossible** | — |
+
+Ce que ça dit :
+- **Des outils qui restent allumés** (comme GeoGebra) : il faut penser à revenir à Bouger. C'était le constat de l'audit à froid (11.2 de `diagnostic.md`).
+- 3 demandes de l'utilisateur n'ont **aucun chemin** aujourd'hui : accrocher un point déjà posé, déplacer une droite sans la tourner, déplacer et tourner une figure entière.
+
+## 3. Comment les autres font (sources)
+- **sketchometry** (essayé le 9 décembre) : un trait à main levée devient une droite ; prendre une droite par le milieu la déplace, 2 doigts la tournent. Mais partir d'un point pour tracer a **déplacé le point** (conflit), et « fusionner / scinder » demande d'appuyer 3 s (geste caché).
+- **TI-Nspire** (guide officiel) : glisser un segment **par le milieu** le déplace ; glisser un **bout** change sa direction ou sa longueur. → Même idée que la demande de l'utilisateur.
+- **GeoGebra** (manuel, outil Droite) : on choisit l'outil, puis on touche 2 points. L'outil reste allumé ensuite (c'est le défaut constaté).
+- **Desmos Geometry** (aide officielle) : un outil Sélection à part ; plusieurs objets se choisissent avec Maj ou en dessinant un cadre.
+- **Microsoft, guide du toucher** : un toucher ne compte comme toucher que si le doigt bouge de **moins de 2,7 mm** ; les tailles se règlent en **millimètres**, pas en pixels ; éviter les changements de mode **au temps** (« appuyer longtemps pour… »).
+- **Enfants et toucher** (Anthony, Brown et coll., ITS 2012) : les enfants touchent **plus souvent à côté** des cibles que les adultes, et leurs gestes dessinés sont **moins bien reconnus**. → Zones de toucher larges ; un geste dessiné n'est jamais le seul chemin.
+
+## 4. Les questions à trancher, et ce que je pense avant de tester (hypothèses)
+### Q1. Le doigt posé sur un point : il le déplace, ou il trace ?
+- **A (aujourd'hui)** : toucher un point le choisit, puis on le glisse (2 gestes). Partir d'un point avec l'outil Trait = tracer.
+- **B** : glisser un point le déplace **tout de suite** (1 geste). On trace seulement avec le bouton Trait, qui **s'éteint tout seul** après un trait.
+- **Ce que je pense** : B est plus direct pour **expliquer** (on bouge beaucoup plus qu'on ne trace). Mais le 8 décembre, A est né d'un vrai problème : on voulait déplacer la feuille et on bougeait un point. B ne marche que si les points ne prennent le doigt que **tout près de la croix** (environ 5 mm) et si le reste de la feuille glisse.
+- **Test** : sur ta figure EFHG (la plus chargée), « déplace la feuille 10 fois sans rien bouger » et « bouge 5 points », en A puis en B. On compte les gestes ratés et les touchers.
+
+### Q2. Un point lâché sur un trait (décidé : il s'accroche)
+- À tester : à **quelle distance** il s'accroche (3 mm ? 5 mm ?), et comment on le **voit avant de lâcher** (le trait s'allume sous le doigt).
+- Le **décrocher** : par sa bulle (« Décrocher »). Je pense qu'un geste caché (secouer, appuyer longtemps) serait raté par les enfants.
+
+### Q3. Toucher dans un angle pour le montrer (décidé)
+- À tester : jusqu'où on peut toucher dans l'angle (près du sommet seulement, ou toute l'ouverture ?) ; un **petit angle** (10°) se touche-t-il encore ?
+- **Angle fait de plusieurs petits** (une demi-droite au milieu) : je pense que le 1er toucher montre le petit angle touché, et que sa bulle propose « Le grand angle ». À vérifier : est-ce que l'adulte s'y retrouve ?
+- Toucher encore = il se cache (décidé).
+
+### Q4. Une droite prise par le milieu
+- Glisser le milieu = **déplacer sans tourner** ; glisser un bout = tourner autour de l'autre bout ; 2 doigts = tourner autour de son milieu ; lâchée près d'un point = elle passe par lui.
+- **Souris du tableau au mur** (pas de 2 doigts) : un rond ↻ dans la bulle de la droite.
+- À tester : la droite qui **porte une mesure du livre** ou **une parallèle** : le déplacement garde la mesure (déjà vrai quand on bouge un point), la rotation est refusée **avec la raison**.
+
+### Q5. Déplacer et tourner une figure entière
+- Comment la choisir ? 3 façons à comparer :
+  - a. bulle d'un trait : « **Toute la figure** » (se voit, 2 touchers) ;
+  - b. appuyer longtemps sur un trait (rapide, mais caché : contre le principe 1) ;
+  - c. 2 doigts posés sur la figure : elle glisse et tourne d'un coup (comme une photo sur une tablette), mais le même geste dans le vide **zoome** la feuille.
+- **Ce que je pense** : a. dans « L'essentiel » (on le voit), c. en plus dans « Tous les outils ». À tester : est-ce que c. se confond avec le zoom ?
+- La figure choisie est entourée d'un cadre, avec ↻ et ✕ dessus (comme la règle et l'équerre de la Trousse : même façon de faire, déjà apprise).
+
+### Q6. La bulle d'actions (à côté de l'objet touché)
+- Point : Renommer · Décrocher · Effacer.
+- Trait : Segment / Demi-droite / Droite · Perpendiculaire · Parallèle · Toute la figure · Effacer.
+- Angle : sa mesure (35, ?) · Ma réponse · Le grand angle · Cacher.
+- 5 boutons au plus, le reste sous « ⋯ ». Jamais sur l'objet ni sur ses lettres.
+- À tester : où elle se met pour ne cacher ni le doigt ni la figure (au-dessus du doigt sur tablette ; à côté au mur).
+
+### Q7. Les seuils (réglés en mm, pas en pixels)
+- Toucher ou glisser : 2,7 mm (guide Microsoft) ; prendre un point : 5 mm ; accrocher : à tester (3 ou 5 mm) ; ces valeurs changent d'un écran à l'autre (tablette, iPhone, mur).
+
+## 5. Le labo lui-même (ce que je construirai si le plan te va)
+- **Une page à part**, `proto/labo.html`, faite avec le même moteur que le Tableau (JSXGraph, le code de `source/proto`). Rien ne change dans l'appli.
+- **En haut, un interrupteur visible** « Façon A / Façon B » (pour Q1 ; même chose pour Q5). On essaie l'un puis l'autre sur la même figure.
+- **8 défis**, un à la fois, chacun avec sa consigne **à côté de l'objet** (la règle de la barre aimantée) :
+  1. Trace 2 droites qui se coupent.
+  2. Montre un angle, puis cache-le.
+  3. Pose un point sur une droite, puis fais-le glisser dessus.
+  4. Décroche-le.
+  5. Déplace une droite sans la tourner, puis tourne-la.
+  6. Pose une droite pour qu'elle passe par un point.
+  7. Déplace, puis tourne une figure entière.
+  8. Sur une figure chargée : déplace la feuille sans rien bouger, puis zoome.
+- **Le labo compte tout seul** : touchers, retours en arrière (↶), temps, gestes qui ont bougé autre chose que prévu. À la fin, un petit texte « Résultats » à copier et me renvoyer (aucune donnée personnelle, rien n'est envoyé tout seul).
+- **Mes propres essais avant toi** : un test qui fait les 8 défis avec de vrais touchers, dans les 2 façons, à 414, 320, 1024 et 1920 px ; captures regardées.
+
+## 6. Les chemins (à tenir pour chaque geste)
+- **Bouger** : un point accroché glisse sur son trait ; un angle montré suit ; une mesure du livre reste tenue.
+- **Enlever** un trait : les points accrochés redeviennent libres là où ils sont (déjà en place).
+- **Annuler** : chaque geste s'annule en un toucher, y compris accrocher, décrocher, montrer un angle, tourner une figure.
+- **Se tromper** : un point bougé par erreur se répare par ↶ ; rien d'irréparable.
+- **Recharger** : la figure revient, et l'interrupteur A / B aussi.
+- **Changer d'appareil** : les seuils sont en mm, donc les mêmes sur tablette, iPhone et au mur.
+- **Souris ou stylet du tableau au mur** : tout marche sans 2 doigts (↻ dans les bulles).
+
+## 7. Ce que ça peut casser ailleurs
+- **Le guide « Aide-moi à trouver »** : pendant le guide, la figure ne bouge pas. On garde.
+- **Les mesures et parallèles tenues** (`F.lk`) : déplacer une droite entière doit les garder ; tourner peut être refusé, avec la raison.
+- **Le décalque d'une photo** : les points posés sur la photo ne doivent pas bouger quand on veut déplacer la feuille (c'est tout l'enjeu de Q1).
+- **Les tests existants** (`proto.js`, `e1` à `e4`, `guide.js`, `banc-livre.js`) : le labo est une page à part, il ne les touche pas. Le portage dans le vrai Tableau viendra après les wireframes, et les rejouera.
+
+## 8. Évaluation (les 4 mots)
+- **Utile** : répond aux 3 demandes sans chemin aujourd'hui (accrocher un point déjà posé, déplacer une droite sans la tourner, tourner une figure entière) et au conflit vu dans sketchometry.
+- **Utilisable** : c'est ce que le labo mesure.
+- **Fiable** : test au doigt dans les 2 façons, 4 tailles d'écran.
+- **Acceptée** : c'est toi qui choisis, après avoir essayé.
+
+## 9. Relecture (mes erreurs possibles, écrites)
+- Les touchers de la section 2 sont **comptés dans le code**, pas mesurés au doigt : le labo les remesure.
+- L'étude d'Anthony et coll. porte sur des enfants de 7 à 10 ans et des adultes, pas sur des collégiens dys : elle donne une **direction** (zones larges, pas de geste dessiné obligatoire), pas un chiffre.
+- Le seuil de 2,7 mm vient du guide de Windows : c'est un point de départ, à vérifier sur ta tablette Android et sur l'iPad.
+- Je n'ai pas pu vérifier sur leurs pages comment Desmos et Euclidea gèrent « bouger ou tracer » au doigt : je ne m'appuie pas sur eux pour Q1.
+- Q5 b (appuyer longtemps) est proposé seulement pour le comparer : il va contre le principe « rien de caché ».
+
+## Sources
+- TI-Nspire, « Creating Points and Lines » : https://education.ti.com/html/eguides/nspire/EG_Nspire/EN/content/m_graphs/gra_creating_points_and_lines.HTML
+- GeoGebra, outil Droite : https://geogebra.github.io/docs/manual/en/tools/Line
+- Desmos, « Getting Started: Desmos Geometry » : https://help.desmos.com/hc/en-us/articles/15316366009997
+- Microsoft, guide du toucher : https://learn.microsoft.com/en-us/windows/apps/design/input/touch-developer-guide
+- Anthony, Brown et coll., ITS 2012 (DOI 10.1145/2396636.2396671) ; suite : Woodward et coll., CHI 2016 : https://init.cise.ufl.edu/wp-content/uploads/sites/378/2017/05/Woodward-et-al-CHI2016_0.pdf
+- sketchometry : essai du 9 décembre (`diagnostic.md`, 11.7).

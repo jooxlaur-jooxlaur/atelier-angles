@@ -113,7 +113,7 @@ Nom vérifié : un *product tour* montre (on regarde, on clique « Suivant ») ;
 
 ## 10. L'ordre de travail (chaque étape est vue par l'utilisateur avant la suivante)
 1. **Ce plan** (fait) et la **démonstration de la barre aimantée** (`maquette/barre.html`, à essayer sur la tablette).
-2. **Labo des gestes** (sur notre moteur, `source/proto`) : trancher A / B (section 5), l'accrochage, montrer / cacher un angle, la droite prise par le milieu. Mesure : gestes ratés sur 10 figures, touchers pour chaque tâche.
+2. **Labo des gestes** (plan : `source/labo-gestes.md` ; sur notre moteur, `source/proto`) : trancher A / B (section 5), l'accrochage, montrer / cacher un angle, la droite prise par le milieu. Mesure : gestes ratés sur 10 figures, touchers pour chaque tâche.
 3. **Wireframes** (gris, sans style) de **tous** les écrans, des 2 versions : feuille vide, une figure, bulle d'un point / d'un trait / d'un angle, 4 états d'angle, pages, capture, photo, exercice du livre (3 temps), tutoriel, tablette / téléphone / mur. Test : `budget.js` (5 à 6 choses à toucher pour l'essentiel), rien sous un doigt, rien hors du cadre.
 4. L'utilisateur juge les wireframes ; on corrige.
 5. **Le style**, petit à petit (police à trancher : Andika de la maquette ou Lexend des applis), écran par écran, sur les wireframes validés.
