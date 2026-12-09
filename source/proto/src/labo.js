@@ -767,11 +767,13 @@ function drawNow() { cancelAnimationFrame(raf); draw(); }
 function facUI() { for (const b of document.querySelectorAll("#fac button")) b.setAttribute("aria-checked", String(b.dataset.f === S.facon)); }
 const elRect = el => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
 $("#fac").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b || b.dataset.f === S.facon) return; S.facon = b.dataset.f; facUI(); start(S.defi);
+  const b = e.target.closest("button"); if (!b || b.dataset.f === S.facon) return; S.facon = b.dataset.f; facUI(); start(firstTodo(S.facon));
   say({ A: "<b>Façon A</b> : toucher un objet le choisit, puis on le glisse. Glisser ailleurs déplace la feuille.",
     B: "<b>Façon B</b> : glisser un objet le déplace tout de suite. Glisser dans le vide déplace la feuille.",
     C: "<b>Façon C</b> : le doigt posé exactement sur un objet le glisse ; un objet touché d'abord aussi. Ailleurs, la feuille glisse." }[S.facon], elRect($("#fac")), 5000);
 });
+/* changer de façon = le 1er défi pas encore fait dans cette façon (retour du 9 décembre : en passant à C depuis le défi 8, seul le défi 8 avait été fait) */
+function firstTodo(f) { const i = DEFIS.findIndex((D, k) => !S.res[f][k]); return i < 0 ? 0 : i; }
 function panel(html) { const el = $("#panel"); el.innerHTML = `<div class="in">${html}</div>`; el.hidden = false; }
 $("#panel").addEventListener("click", e => {
   if (e.target === e.currentTarget) { $("#panel").hidden = true; return; }
@@ -781,7 +783,7 @@ $("#panel").addEventListener("click", e => {
   if (a === "cg") { S.set.cg = +b.dataset.v; save(); settings(); }
   if (a === "wipe") { S.res = { A: {}, B: {}, C: {} }; S.facon = "A"; facUI(); $("#panel").hidden = true; start(0); }
   if (a === "copy") { const t = $("#panel textarea"); t.select(); try { navigator.clipboard.writeText(t.value).then(() => { b.textContent = "Copié ✓"; }, () => { document.execCommand("copy"); b.textContent = "Copié ✓"; }); } catch (x) { document.execCommand("copy"); b.textContent = "Copié ✓"; } }
-  if (a === "other") { S.facon = b.dataset.v; facUI(); $("#panel").hidden = true; start(0); }
+  if (a === "other") { S.facon = b.dataset.v; facUI(); $("#panel").hidden = true; start(firstTodo(S.facon)); }
   if (a === "go") { $("#panel").hidden = true; start(+b.dataset.v); }
 });
 function settings() {
@@ -798,7 +800,8 @@ $("#resb").addEventListener("click", results);
 function resText() {
   const L = [`Labo des gestes (${new Date().toISOString().slice(0, 10)})`, `Écran ${innerWidth} × ${innerHeight}, ${coarse ? "tactile" : "souris"}, 1 mm ≈ ${f1(PXMM)} px`,
     `Réglages : prendre ${f1(S.set.grab)} mm, accrocher ${f1(S.set.att)} mm, façon C exactement sur : ${f1(S.set.cg)} mm (trait ${f1(S.set.cg * 0.6)} mm)`];
-  const errd = r => Object.entries(r.errd || {}).map(([k, v]) => `${v} ${k}`).join(", ");
+  const PL = { "point glissé": "points glissés", "trait glissé": "traits glissés", "intérieur glissé": "intérieurs glissés" };
+  const errd = r => Object.entries(r.errd || {}).map(([k, v]) => `${v} ${v > 1 && PL[k] ? PL[k] : k}`).join(", ");
   for (const f of FACS) {
     L.push("", `Façon ${f}`);
     DEFIS.forEach((D, i) => { const r = S.res[f][i]; if (!r) { L.push(`${i + 1}. ${D.titre} : pas fait`); return; }

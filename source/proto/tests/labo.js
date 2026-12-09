@@ -285,6 +285,12 @@ const HARSH = /faux|erreur|raté|nul\b|mauvais/i;
     await p.mouse.move(h.x, h.y); await p.mouse.down(); for (let i = 1; i <= 12; i++) { const r = i * 3 * Math.PI / 180, x = h.x - c.x, y = h.y - c.y; await p.mouse.move(c.x + x * Math.cos(r) - y * Math.sin(r), c.y + x * Math.sin(r) + y * Math.cos(r)); } await p.mouse.up(); await p.waitForTimeout(150);
     const P = await p.evaluate(() => __labo.S.prog);
     ok(P.done && P.notes.tourner === "rond ↻", `${T0}, défi 5 : à la souris, glisser puis ↻ (${JSON.stringify(P.notes)})`);
+    /* changer de façon au défi 8 : on part du 1er défi pas fait dans la nouvelle façon (retour du 9 décembre) */
+    await p.evaluate(() => __labo.start(7)); await p.waitForTimeout(200); await p.click('#fac [data-f="C"]'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => __labo.S.facon === "C" && __labo.S.defi === 0), `${T0} : passer à la façon C depuis le défi 8 ouvre le défi 1 (${await p.evaluate(() => __labo.S.defi + 1)})`);
+    await p.evaluate(() => { for (let i = 0; i < 5; i++) __labo.S.res.A[i] = { touch: 1, undo: 0, ms: 1000, err: 0, notes: {} }; });
+    await p.click('#fac [data-f="A"]'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => __labo.S.defi === 5), `${T0} : revenir en A ouvre le 1er défi pas fait en A (le 6e : ${await p.evaluate(() => __labo.S.defi + 1)})`);
     await p.evaluate(() => __labo.start(7)); await p.waitForTimeout(200);
     await p.mouse.move(400, 500); await p.mouse.wheel(0, -300); await p.waitForTimeout(150);
     ok((await p.evaluate(() => __labo.S.prog.steps[1])), `${T0}, défi 8 : la molette zoome`);

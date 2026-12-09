@@ -159,6 +159,21 @@ Ce que ça dit :
 - **Test** : `tests/labo.js` fait maintenant les 3 façons, et vérifie : angle à 2 mm du sommet (croix) et à 3,5 mm dans le coin A du triangle ; textes sans chevauchement (4 angles de la croix, 3 du triangle, 6 sommets de ta figure, aussi dézoomée) ; côté = triangle entier, « Ce côté seul », sommet qui déforme ; 2 doigts partis d'un trait pas choisi = zoom ; façon C : 5 glissés partis à 3,6 mm des points = la feuille, un glissé exactement sur G = G bouge (compté « point glissé »).
 - Le test attrape vraiment les bugs : remis exprès « 2 doigts sur un trait pas choisi le tournent » et « pas d'angle à moins de 3,2 mm du sommet » : 6 échecs (dont « 1 objet bougé » au défi 8 en façon A : ce qui t'est sans doute arrivé) ; enlevés, tout passe.
 
+## 12. 2e essai (9 décembre, nuit) : la façon C, seulement le défi 8
+- **Pourquoi un seul défi** : en changeant de façon, le labo reprenait le défi en cours (le 8), pas le défi 1. Corrigé : changer de façon (ou « Faire en façon … ») ouvre le **1er défi pas encore fait** dans cette façon. Le test le vérifie (bug remis exprès : 2 échecs).
+- **Le chiffre** (défi 8, ta figure chargée) :
+
+| | Façon A | Façon B | Façon C |
+|---|---|---|---|
+| Défi 8 | 33 touchers, 57 s, 2 bougés | 24 touchers, 18 s, 7 bougés | 18 touchers, 17 s, **7 bougés** (6 points glissés, 1 trait glissé) |
+
+- **Ce que j'en lis (avec prudence : un seul essai, C fait en dernier)** :
+  - C est aussi rapide que B, mais n'a pas bougé moins d'objets : mon hypothèse (« presque aussi sûr que A ») ne tient pas sur ce chiffre.
+  - 6 points glissés : le doigt est tombé 6 fois à moins de 2,5 mm d'une croix. Sur ta figure, les points E, F, G, H sont serrés : pour faire glisser la feuille, on pose naturellement le doigt **sur le dessin**.
+  - Question ouverte (seul toi as la réponse) : tu partais exprès des points (comme la consigne de A le demandait), ou tu visais le vide ?
+  - Piste suivante, si la réponse est « je visais le vide » : un objet ne se glisse qu'après un **court appui** (environ 0,2 s, comme les icônes d'une tablette) ; un glissé rapide = toujours la feuille. À mesurer avant de l'adopter.
+- Aussi corrigé : « 6 point glissé » → « 6 points glissés ».
+
 ## Sources
 - TI-Nspire, « Creating Points and Lines » : https://education.ti.com/html/eguides/nspire/EG_Nspire/EN/content/m_graphs/gra_creating_points_and_lines.HTML
 - GeoGebra, outil Droite : https://geogebra.github.io/docs/manual/en/tools/Line
