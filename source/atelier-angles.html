@@ -5666,6 +5666,8 @@ const livre={id:"livre",fx:null,fxM:null,stepHide:false,revealed:false};
     lastDone=null;LS.resume=null;TMPP.livre={id:"fx-livre",name:"Le livre, pas à pas",steps,origin:{}};startLesson("livre",TMPP.livre.id,false);};
 })(livre);
 ALL.livre=livre;bindPS("livre");
+/* pour les tests (banc du livre) : les étapes du pas à pas en cours */
+window.__angles.livreSteps=()=>TMPP.livre?clone(TMPP.livre.steps):null;
 /* la carte sous la figure : l'étape (pas à pas), la fin, ou « Reprendre » ; sans carte, la figure prend toute la place */
 const LVG={
   layout(){const el=document.getElementById("ps-livre"),on=current==="livre"&&!!el&&!!el.innerHTML.trim(),h=document.documentElement,was=h.classList.contains("lv-guide");

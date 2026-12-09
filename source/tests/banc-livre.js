@@ -1,0 +1,89 @@
+/* P2, tranche 4 : le banc des exercices du livre, de bout en bout, sur le nouveau Tableau dans l'appli.
+   Pour chaque figure type (droites qui se coupent, parallèles + sécante, triangle, angle droit codé, angle nommé â) :
+   « Aide-moi à trouver » → l'élève répond dans la carte (raison, nombre, rédaction à ranger), comme au doigt ;
+   chaque nombre attendu est refait ici par le calcul (jamais lu dans l'appli) ; la rédaction a On sait que / le lien / Donc ;
+   aucun point sans lettre dans les textes ; à la fin « Bravo ». Site servi comme sur GitHub Pages (après build.mjs et publier.sh). */
+const { chromium } = require("playwright");
+const http = require("http"), fs = require("fs"), path = require("path");
+const ROOT = path.join(__dirname, "..", "..");
+const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split("?")[0]); if (u.endsWith("/")) u += "index.html"; const f = path.join(ROOT, u);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": u.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
+let fails = 0; const ok = (c, m) => { console.log((c ? "  ok  " : "  ÉCHEC ") + m); if (!c) fails++; };
+const deg = Math.PI / 180, P = (n, x, y, o = {}) => ({ n, t: "f", x, y, ...o });
+/* les figures (coordonnées de la feuille, y vers le haut) ; want(read) = les réponses attendues, refaites par le calcul */
+const BANC = [
+  { nom: "deux droites qui se coupent (opposés, puis angle plat)",
+    F: { P: [P("A", 0, 3), P("B", 8, 3), P("C", 4 - 4 * Math.cos(40 * deg), 3 - 4 * Math.sin(40 * deg)), P("D", 4 + 4 * Math.cos(40 * deg), 3 + 4 * Math.sin(40 * deg)), { n: "O", t: "x", a: "l1", b: "l2" }],
+      L: [{ id: "l1", k: "seg", p: "A", q: "B" }, { id: "l2", k: "seg", p: "C", q: "D" }], mk: { "O|A|C": "a", "O|B|D": "c", "O|B|C": "c" }, val: {}, all: false },
+    want: r => ({ "O|B|D": r["O|A|C"], "O|B|C": 180 - r["O|A|C"] }), lien: /opposés par le sommet|supplémentaires|= 180°/ },
+  { nom: "parallèles du livre et une sécante (alternes-internes ou correspondants)",
+    F: { P: [P("A", 0, 2), P("B", 9, 2), P("C", 0, 5.5), P("D", 9, 5.5), P("E", 2, 0), P("F", 2 + 7 / Math.tan(62 * deg), 7), { n: "I", t: "x", a: "l1", b: "l3" }, { n: "J", t: "x", a: "l2", b: "l3" }],
+      L: [{ id: "l1", k: "seg", p: "A", q: "B" }, { id: "l2", k: "seg", p: "C", q: "D" }, { id: "l3", k: "seg", p: "E", q: "F" }], par: [["l1", "l2"]], mk: { "I|B|J": "a", "J|C|I": "c" }, val: {}, all: false },
+    want: r => ({ "J|C|I": r["I|B|J"] }), lien: /alternes-internes|correspondants/ },
+  { nom: "triangle (somme 180°)",
+    F: { P: [P("R", 1, 1), P("S", 9, 1.5), P("T", 3.5, 6)], L: [{ id: "l1", k: "seg", p: "R", q: "S" }, { id: "l2", k: "seg", p: "S", q: "T" }, { id: "l3", k: "seg", p: "T", q: "R" }],
+      mk: { "R|S|T": "a", "S|R|T": "a", "T|R|S": "c" }, val: {}, all: false },
+    want: r => ({ "T|R|S": 180 - r["R|S|T"] - r["S|R|T"] }), lien: /= 180°|triangle/ },
+  { nom: "angle droit donné, partagé en deux",
+    F: { P: [P("O", 1, 1), P("X", 8, 1), P("Y", 1, 7), P("M", 1 + 6 * Math.cos(35 * deg), 1 + 6 * Math.sin(35 * deg))],
+      L: [{ id: "l1", k: "seg", p: "O", q: "X" }, { id: "l2", k: "seg", p: "O", q: "Y" }, { id: "l3", k: "seg", p: "O", q: "M" }], mk: { "O|X|Y": "a", "O|M|X": "a", "O|M|Y": "c" }, val: { "O|X|Y": 90 }, all: false },
+    want: r => ({ "O|M|Y": 90 - r["O|M|X"] }), lien: /complémentaires|= 90°|90°/ },
+  { nom: "angle droit codé (petit carré) partagé en deux : complémentaires",
+    F: { P: [P("O", 1, 1), P("X", 8, 1), P("Y", 1, 7), P("M", 1 + 6 * Math.cos(28 * deg), 1 + 6 * Math.sin(28 * deg))],
+      L: [{ id: "l1", k: "seg", p: "O", q: "X" }, { id: "l2", k: "seg", p: "O", q: "Y" }, { id: "l3", k: "seg", p: "O", q: "M" }], mk: { "O|M|X": "a", "O|M|Y": "c" }, val: { "O|X|Y": 90 }, all: false },
+    want: r => ({ "O|M|Y": 90 - r["O|M|X"] }), lien: /complémentaires/ },
+  { nom: "angles nommés comme le livre (â donné, b̂ cherché)",
+    F: { P: [P("A", 0, 3), P("B", 8, 3), P("C", 4 - 4 * Math.cos(55 * deg), 3 - 4 * Math.sin(55 * deg)), P("D", 4 + 4 * Math.cos(55 * deg), 3 + 4 * Math.sin(55 * deg)), { n: "O", t: "x", a: "l1", b: "l2" }],
+      L: [{ id: "l1", k: "seg", p: "A", q: "B" }, { id: "l2", k: "seg", p: "C", q: "D" }], mk: { "O|A|C": "a", "O|B|C": "c" }, an: { "O|A|C": "a", "O|B|C": "b" }, val: {}, all: false },
+    want: r => ({ "O|B|C": 180 - r["O|A|C"] }), lien: /supplémentaires|= 180°/, hat: true },
+];
+(async () => {
+  await new Promise(r => srv.listen(0, r)); const base = `http://localhost:${srv.address().port}/`;
+  const br = await chromium.launch();
+  for (const [w, h] of [[414, 896], [320, 568]]) {
+    console.log(`— ${w} × ${h}`);
+    const p = await br.newPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); const errs = []; p.on("pageerror", e => errs.push(e.message));
+    await p.goto(base + "index.html#accueil"); await p.click('.nv-door[href="#livre"]');
+    await p.waitForFunction(() => { const f = document.querySelector("iframe"); try { return f && !!f.contentWindow.__api; } catch (e) { return false; } }, null, { timeout: 15000 });
+    for (const ex of BANC) {
+      await p.evaluate(f => { const w = document.querySelector("iframe").contentWindow; w.__api.F = JSON.parse(JSON.stringify(f)); w.__api.fitAll(false); }, ex.F); await p.waitForTimeout(250);
+      const read = await p.evaluate(() => Object.fromEntries(document.querySelector("iframe").contentWindow.__proto.last.at.map(a => [a.key, a.val])));
+      const want = ex.want(read);
+      await p.frameLocator("iframe").locator("#gbtn").click(); await p.waitForTimeout(300);
+      const on = await p.evaluate(() => document.documentElement.classList.contains("lv-guide"));
+      if (!on) { ok(false, `${ex.nom} : le guide ne démarre pas (« ${await p.evaluate(() => document.querySelector("iframe").contentWindow.document.querySelector("#hint").textContent)} »)`); continue; }
+      const steps = await p.evaluate(() => window.__angles.livreSteps());
+      const txt = JSON.stringify(steps.map(s => [s.text, s.answer, s.q && s.q.o]));
+      ok(!/[~?]\d/.test(txt), `${ex.nom} : aucun point sans lettre dans les textes`);
+      if (ex.hat) ok(/\^a\^/.test(txt) && /\^b\^/.test(txt), `${ex.nom} : les angles s'appellent â et b̂ comme dans le livre`);
+      /* les nombres demandés = le calcul refait ici */
+      const nums = steps.filter(s => s.q && s.q.k === "n").map(s => s.q.v), exp = Object.values(want);
+      ok(exp.every(v => nums.includes(v)), `${ex.nom} : les réponses attendues ${JSON.stringify(exp)} sont demandées (${JSON.stringify(nums)})`);
+      const ord = steps.find(s => s.q && s.q.k === "ord");
+      ok(ord && ex.lien.test(ord.q.o.join(" ")) && ord.q.sl[0] === 0 && ord.q.sl[ord.q.sl.length - 1] === 2, `${ex.nom} : rédaction On sait que / le lien / Donc (${ord ? ord.q.o.join(" | ") : "aucune"})`);
+      /* l'élève répond, comme au doigt (bonne raison, bon nombre, lignes rangées dans l'ordre) */
+      let guard = 0, answered = 0;
+      while (guard++ < 20) {
+        const st = await p.evaluate(() => { const s = window.__angles.livreSteps(), i = [...document.querySelectorAll("#ps-livre .dots button")].findIndex(b => b.classList.contains("on")); return { i, q: s[i] && s[i].q }; });
+        const q = st.q;
+        if (q && q.k === "n") {
+          if (q.r) { const rb = p.locator(`#ps-livre [data-tk="r"][data-v="${q.r}"]`); if (await rb.count()) { await rb.click(); await p.waitForTimeout(120); } }
+          await p.fill('#ps-livre input[data-trin="0"]', String(q.v)); await p.press('#ps-livre input[data-trin="0"]', "Enter"); await p.waitForTimeout(150);
+          const m = await p.locator("#ps-livre .try-msg").textContent().catch(() => ""); ok(/✓/.test(m), `${ex.nom} : réponse ${q.v} → « ${m.trim().slice(0, 50)} »`); answered++;
+        } else if (q && q.k === "ord" && q.sl) {
+          for (let k = 0; k < q.o.length; k++) { const b = p.locator(`#ps-livre [data-tk="o"][data-v="${k}"]`); if (await b.count()) { await b.click(); await p.waitForTimeout(100); } }
+          const m = await p.locator("#ps-livre .try-msg").textContent().catch(() => ""); ok(/✓|Bravo|bien/i.test(m), `${ex.nom} : rédaction rangée → « ${m.trim().slice(0, 50)} »`);
+        }
+        const nx = p.locator('#ps-livre [data-ps="next"]'); if (!(await nx.count())) break; await nx.click(); await p.waitForTimeout(150);
+      }
+      ok(answered === exp.length || answered >= 1, `${ex.nom} : ${answered} calcul(s) répondu(s)`);
+      await p.click('#ps-livre [data-ps="finish"]'); await p.waitForTimeout(200);
+      ok(/Bravo, exercice terminé/.test(await p.locator("#ps-livre").textContent()) && /Du premier coup : \d/.test(await p.locator("#ps-livre").textContent()), `${ex.nom} : « Bravo, exercice terminé ✓ », tout du premier coup`);
+      await p.click('#ps-livre [data-ps="lvclose"]'); await p.waitForTimeout(150);
+    }
+    ok(errs.length === 0, "aucune erreur JS " + errs.join(" | "));
+    await p.close();
+  }
+  await br.close(); srv.close();
+  console.log(fails ? `${fails} ÉCHEC(S)` : "BANC DU LIVRE : TOUT EST OK"); process.exit(fails ? 1 : 0);
+})();

@@ -305,6 +305,9 @@ function rightOf(sc, at) {
   }
   /* un angle droit donné (repéré sur la photo, ou 90 tapé) : le petit carré */
   for (const a of at) if (F.val && F.val[a.key] === 90 && !F.mk[a.key] && !right.has(a.key)) { right.add(a.key); const c = pol(pol(a.V, SQ / 2, a.a), SQ / 2, a.a + a.span); sqs.push({ a, box: { x: c.x, y: c.y, w: SQ + 4, h: SQ + 4 } }); }
+  /* l'angle droit codé est partagé par un autre trait (complémentaires) : le petit carré quand même, dans son coin */
+  const vk = Object.keys(F.val || {}).filter(k => F.val[k] === 90 && !F.mk[k] && !right.has(k) && !at.some(a => a.key === k));
+  if (vk.length) for (const a of bigs(sc, at, Object.fromEntries(vk.map(k => [k, 1])))) { right.add(a.key); const c = pol(pol(a.V, SQ / 2, a.a), SQ / 2, a.a + a.span); sqs.push({ a, box: { x: c.x, y: c.y, w: SQ + 4, h: SQ + 4 } }); }
   return { right, sqs };
 }
 /* les familles de parallèles (une droite et ses parallèles) : 1 flèche sur chaque droite de la 1re famille, 2 sur la 2e… */
@@ -1055,7 +1058,9 @@ function guideGeom() {
   const lines = sc.lines.filter(L => L.on.length >= 2).map(L => ({ id: L.id, p: L.on.slice(), k: L.k === "line" || L.k === "ray" ? L.k : "seg" }));
   const ix = id => lines.findIndex(L => L.id === id), par = [];
   for (const fam of parFams()) for (let i = 0; i < fam.length; i++) for (let j = i + 1; j < fam.length; j++) { const a = ix(fam[i]), b = ix(fam[j]); if (a >= 0 && b >= 0) par.push([a, b]); }
-  const right = [...rt.right].map(k => k.split("|")).filter(([v, a, b]) => pts[v] && pts[a] && pts[b]).map(([v, a, b]) => [a, v, b]);
+  /* un angle droit codé (petit carré : 90 sans couleur), même partagé par un autre trait (complémentaires) */
+  const rk = new Set(rt.right); for (const k of Object.keys(F.val || {})) if (F.val[k] === 90 && !F.mk[k]) rk.add(k);
+  const right = [...rk].map(k => k.split("|")).filter(([v, a, b]) => pts[v] && pts[a] && pts[b]).map(([v, a, b]) => [a, v, b]);
   const V = F.val || {}, given = {}, find = [], off = [];
   for (const a of [...at, ...big]) { const k = a.key, n = typeof V[k] === "number";
     if (n && Math.abs(a.val - V[k]) >= 2) off.push(k);
