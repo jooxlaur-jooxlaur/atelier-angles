@@ -23,3 +23,7 @@ const html = readFileSync(join(here, "index.html"), "utf8").replace("/*FONTS*/",
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "index.html"), html);
 console.log("maquette/index.html", (html.length / 1024).toFixed(0), "Ko");
+/* Démonstration de la barre aimantée (9 décembre) : une page à part, sans bibliothèque. */
+const bh = readFileSync(join(here, "barre.html"), "utf8").replace("/*FONTS*/", () => css);
+writeFileSync(join(out, "barre.html"), bh);
+console.log("maquette/barre.html", (bh.length / 1024).toFixed(0), "Ko");

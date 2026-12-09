@@ -4,6 +4,7 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 
 ## Où est quoi
 - **`source/diagnostic.md` : À LIRE AVEC LE PLAN (9 décembre).** Top 1 vérifié, « fonctionnel » = utile, utilisable, fiable, acceptée ; audit à froid (13 constats) ; cible (3 portes = 3 fils, Tableau unique, guide qui estompe l'aide) ; ordre P1 à P6. Il fait foi sur l'ordre.
+- **`source/tableau-v2.md` : le plan du Tableau vivant (9 décembre, soir)** : 2 usages (expliquer, exercice du livre), version « L'essentiel » / « Tous les outils », gestes, 4 états d'un angle (donné, à trouver, ma réponse, vérifiée), pages infinies, barre aimantée, visites guidées interactives, ordre de travail (labo des gestes → wireframes → style → construction). Rien n'est codé avant que l'utilisateur ait vu l'étape d'avant.
 - **`source/plan-produit.md` : À LIRE EN PREMIER.** L'utilisateur a délégué toute la conception (8 décembre 2026). Ce qu'on construit (le Tableau qui part de l'exercice du livre + un guide pas à pas hors ligne), l'ordre (étapes E1 à E6), ce qui est gelé, comment on travaille. Le tenir à jour à chaque étape.
 - `source/atelier-angles.html` : LE fichier source (HTML, CSS et JS dans un seul fichier). C'est le seul à modifier.
 - Racine du dépôt (`index.html`, `sw.js`, `manifest.webmanifest`, icônes, `fiche-memo-angles.pdf`) : fichiers générés, publiés par GitHub Pages. Ne pas les modifier à la main.
@@ -12,6 +13,7 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
   - Test : `node tests/budget.js` (5 choses à toucher au plus par écran, une seule surlignée).
   - Version 2 (9 décembre) : verdict en pastille (vert = juste seulement), aide violette entourée sur la figure, surligneur jamais par-dessus, tablette refaite, figures adaptatives (`adapt()`, `@container`). Détail : `plan-produit.md` section 10.
   - Rien n'est changé dans les applis tant que l'utilisateur n'a pas jugé.
+  - **Barre aimantée** (démonstration du 9 décembre, `source/maquette/barre.html` → `maquette/barre.html`, sans bibliothèque) : seule la poignée (languette ⠿ sur le bord intérieur) déplace la barre ; lâchée, elle se colle au bord le plus proche (gauche, droite, bas ; jamais en haut), verticale sur un côté ; la figure se met dans la place qui reste ; place gardée (`maquette-barre`) ; grand écran couché (mur) = à droite, boutons de 76 px. Test : `node tests/barre.js [dossier]` (414, 320, 896 couché, 1024, 1920).
 - `source/commun/` : le code commun aux 2 applis (la Trousse : `trousse.js`, `trousse.css`, `sync.js`) et les tests communs (`commun/tests/`).
 - `source/vision-trousse.md` : la « Trousse » proposée (rapporteur, règle, équerre, compas, photo de l'exercice, projecteur, séance gardée ; code commun aux 2 applis ; Atelier de 5e, Tableau de l'AESH). Proposition du 7 décembre 2026 ; réponses de l'utilisateur et ordre choisi en section 9 (lot A, T1 à T4 faits ; puis T5 à T8 ; T9 = tutoriels : Aide à jour + un tutoriel par outil, section 4.10).
 - Fichiers d'audit (la mémoire du travail) : `source/audit-angles.md` (angles, lots 1 à 8 faits) et `source/fractions/audit-fractions.md` (fractions : plan de transfert, audit à faire).
