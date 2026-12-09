@@ -35,11 +35,17 @@ shutil.copy('fiche-memo-angles.pdf', 'pwa/fiche-memo-angles.pdf')
 # le nouveau Tableau (proto/tableau.html, fait par source/proto/build.mjs) est gardé hors ligne avec l'appli (étape E1) :
 # il entre dans la version, pour que les tablettes prennent aussi ses mises à jour (relancer publier.sh après build.mjs)
 proto = open('../proto/tableau.html').read() if os.path.exists('../proto/tableau.html') else ''
-ver = hashlib.sha1((src + proto + open('fiche-memo-angles.pdf','rb').read().hex()[:2000]).encode()).hexdigest()[:10]
+# Le service worker est enregistré par le Tableau avec le territoire « ../ » : il voit tout le site (maquette/, essais…).
+# Il ne doit servir depuis sa réserve que SES fichiers (FILES). Avant (9 décembre) : il gardait toute page vue une fois
+# et la resservait pour toujours (la maquette de la barre restait à sa 1re version dans le navigateur de l'utilisateur).
+SW_RULE = 'own-files-only-1'
+ver = hashlib.sha1((SW_RULE + src + proto + open('fiche-memo-angles.pdf','rb').read().hex()[:2000]).encode()).hexdigest()[:10]
 files = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './fiche-memo-angles.pdf'] + (['./proto/tableau.html'] if proto else [])
 sw = '''/* Atelier des angles : garde l'appli sur l'appareil pour l'utiliser sans internet. */
 const V = "angles-%s";
 const FILES = %s;
+/* seulement les fichiers de l'appli : toute autre page du site (maquette, essais) va au réseau, jamais à la réserve */
+const OWN = new Set(FILES.map(f => new URL(f, location).pathname));
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
@@ -49,7 +55,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const r = e.request;
   const u = new URL(r.url);
-  if (r.method !== "GET" || u.origin !== location.origin || u.pathname.includes("/fractions/")) return;
+  if (r.method !== "GET" || u.origin !== location.origin || u.pathname.includes("/fractions/") || !OWN.has(u.pathname)) return;
   e.respondWith(caches.match(r, {ignoreSearch: true}).then(hit => hit || fetch(r).then(res => {
     if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); }
     return res;

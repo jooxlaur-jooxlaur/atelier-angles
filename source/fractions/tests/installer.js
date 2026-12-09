@@ -28,6 +28,14 @@ try{
   for(const [n,x] of [['Angles (lien partagé)',a],['Angles (index.html)',ai],['Fractions',f]])if(x.errs.length)bad(`${n} : pas installable (${x.errs.join(', ')})`);
   /* le nouveau Tableau (proto) : gardé par le service worker des angles, même ouvert sans passer par l'appli */
   const pr=await ctx.newPage();await pr.goto(A+'proto/tableau.html');await pr.evaluate(()=>navigator.serviceWorker.ready.then(()=>1));
+  /* une page d'essai du site (maquette) n'est jamais gardée par le service worker des angles : sinon elle reste à sa 1re version (9 décembre) */
+  {const p=await ctx.newPage();const res=await p.goto(A+'maquette/barre.html');await p.waitForTimeout(300);
+    const kept=await p.evaluate(async()=>{for(const k of await caches.keys()){const c=await caches.open(k);for(const r of await c.keys())if(r.url.includes('/maquette/'))return r.url;}return '';});
+    const ctl=await p.evaluate(()=>!!navigator.serviceWorker.controller);
+    if(!ctl)bad('la page de la maquette devrait être sous le service worker (sinon ce test ne prouve rien)');
+    if(res.fromServiceWorker())bad('la page de la maquette passe par le service worker (elle pourrait rester à une vieille version)');
+    if(kept)bad(`le service worker a gardé une page de la maquette : ${kept}`);
+    if(!kept&&!res.fromServiceWorker()&&ctl)console.log('maquette : jamais gardée par le service worker');}
   await ctx.setOffline(true);
   {const p=await ctx.newPage();let got='';try{await p.goto(A+'proto/tableau.html?hors-ligne',{timeout:8000});await p.waitForTimeout(400);got=await p.evaluate(()=>document.title+(window.__api?' (marche)':' (sans le code)'));}catch(e){got='(rien)';}
     if(got!=='Tableau — prototype (marche)')bad(`hors ligne, le Tableau : « ${got} »`);else console.log('Tableau (proto) : hors ligne, marche');}
