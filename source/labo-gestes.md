@@ -133,6 +133,32 @@ Ce que ça dit :
 - Aussi corrigé après les captures : le petit mot (« P est accroché ») se posait sur la carte « C'est fait » qui venait de grandir ; la carte se posait sur le rond ↻ (il apparaît après le toucher) ; le bouton « Copier » des résultats était tout en bas à 320 px (il est en haut).
 - **Limites (relecture)** : les lettres des points sont placées simplement (le plus grand espace entre les traits), sans le placeur du Tableau : sur la figure chargée à 414 px, G et H peuvent se toucher quand on les rapproche ; 1 mm ≈ 6,3 px au toucher et 3,8 px à la souris : une estimation, pas une mesure de l'écran (le navigateur ne donne pas la vraie taille) ; le temps compte aussi la lecture de la carte rouverte ; les touchers comptent chaque doigt (2 doigts = 2).
 
+## 11. 1er essai sur ta tablette (9 décembre, soir) et ce qui a changé
+- **Tes chiffres** (écran 640 × 889, tactile, réglages de départ) :
+
+| | Façon A | Façon B |
+|---|---|---|
+| Défis 1 à 7 | 40 touchers, 89 s | 25 touchers, 42 s |
+| Défi 8 (ta figure chargée) | 33 touchers, 57 s, **2** objets bougés sans le vouloir | 24 touchers, 18 s, **7** objets bougés |
+
+- **Ce que j'en lis** :
+  - B va 2 fois plus vite, sur tous les défis.
+  - Mais sur une figure chargée, B bouge des objets sans le vouloir (7 contre 2) : le doigt qui glisse tombe presque toujours à moins de 4 mm d'un point ou d'un trait.
+  - **Attention, biais** : tu as fait A puis B. En B, tu connaissais déjà les défis. Une part de l'écart vient de là (pas mesurable avec un seul essai).
+  - Les 2 objets bougés en A : le labo ne disait pas par quel geste. Mon hypothèse : 2 doigts pour zoomer, l'un posé sur un trait, qui l'ont tourné (le conflit prévu en Q5 c).
+- **Tes 3 remarques, et ce que j'ai changé** :
+  1. « Les lettres se confondent avec les mesures » (58° sur D et A, photo) : un **placeur de textes** (méthode des cartographes : une liste de places, la moins coûteuse). Une mesure : dans l'ouverture de son angle, **vue depuis son sommet** (aucun trait entre les deux), 1,3 fois plus près de son sommet que de tout autre point, jusqu'à 106 px ; plus petite (14 ou 12 px) s'il le faut. Une lettre : 16 directions, 6 distances, dans un espace entre les traits. Les noms de droites : le long de la droite. Tous les textes ensemble, en 3 tours (chacun replacé, les autres posés : l'ordre ne décide plus). Jamais un texte sur un autre ni sur un point ; un trait ou un arc sous un texte coûte, sans être interdit. **Une mesure sans place sûre ne s'écrit pas** (son arc reste, sa bulle dit le nombre), comme le Tableau : une mesure qu'on attribuerait à un autre angle est pire qu'une mesure absente.
+  - Mesuré : croix et triangle, chaque mesure écrite à 414, 1024, 1920 et sur ta tablette (640 px). Sur ta figure chargée à 640 px : 3 sommets montrés = 7 mesures écrites sur 9 ; 6 sommets = 9 sur 13. À 320 px, le petit triangle (80 px de haut, l'écran montre aussi (d)) n'en garde que 2 sur 3.
+  - Limite : des mesures en 12 px, petites pour un élève dys. La vraie réponse est de zoomer (dans le Tableau : 🔍 à côté de la figure). Le labo ne l'a pas.
+  2. « Difficile de faire apparaître l'angle sans sélectionner la droite, dans les coins » : avant, à moins de 3,2 mm du sommet, le toucher allait au trait ou au point. Maintenant : un toucher dans l'ouverture d'un angle (jusqu'à 18 mm du sommet) montre l'angle, sauf **tout près d'un trait** (1,2 mm, ou 0,35 fois la distance au sommet quand on est tout près de lui) ; le point seulement si le doigt est à moins de 2,5 mm de la croix.
+  3. « J'avais cliqué sur un segment et mis la flèche pour rotation : ça a modifié la figure » : **un côté d'une figure = toute la figure** (c'est ce que tu attendais ; pas vérifié chez les autres logiciels). Toucher un côté choisit le triangle (fond bleu pâle, ses côtés surlignés, son ↻) ; glisser un côté le déplace ; ↻ ou 2 doigts le tournent, sans le déformer. Glisser un sommet déforme (B et C ; en A, le sommet d'une figure choisie la déplace). « Ce côté seul » dans la bulle, pour l'ancien geste. Une droite seule (pas reliée à une autre) reste seule. Le réglage « figure à 2 doigts » est enlevé (inutile).
+- **2 doigts = la feuille** (zoom), sauf s'ils partent de l'objet choisi (droite ou figure). Avant, 2 doigts dont l'un sur un trait tournaient ce trait.
+- **Objets bougés : le détail** dans les résultats (« 2 point glissé, 1 trait glissé », « 2 doigts »…).
+- **Façon C (nouvelle, à essayer)** : un compromis entre A et B. Glisser un objet le déplace tout de suite **seulement si le doigt est posé exactement dessus** (2,5 mm d'un point, 1,5 mm d'un trait ; réglable : 2 / 2,5 / 3 mm) ; un objet touché d'abord se glisse comme en A ; ailleurs, la feuille glisse. Hypothèse : presque aussi rapide que B, presque aussi sûr que A sur la figure chargée.
+- **À faire pour comparer** : refaire les 8 défis en **C**, puis la figure chargée (défi 8) encore une fois en A et en B (l'ordre compte : l'idéal serait C d'abord, mais tu connais déjà les défis).
+- **Test** : `tests/labo.js` fait maintenant les 3 façons, et vérifie : angle à 2 mm du sommet (croix) et à 3,5 mm dans le coin A du triangle ; textes sans chevauchement (4 angles de la croix, 3 du triangle, 6 sommets de ta figure, aussi dézoomée) ; côté = triangle entier, « Ce côté seul », sommet qui déforme ; 2 doigts partis d'un trait pas choisi = zoom ; façon C : 5 glissés partis à 3,6 mm des points = la feuille, un glissé exactement sur G = G bouge (compté « point glissé »).
+- Le test attrape vraiment les bugs : remis exprès « 2 doigts sur un trait pas choisi le tournent » et « pas d'angle à moins de 3,2 mm du sommet » : 6 échecs (dont « 1 objet bougé » au défi 8 en façon A : ce qui t'est sans doute arrivé) ; enlevés, tout passe.
+
 ## Sources
 - TI-Nspire, « Creating Points and Lines » : https://education.ti.com/html/eguides/nspire/EG_Nspire/EN/content/m_graphs/gra_creating_points_and_lines.HTML
 - GeoGebra, outil Droite : https://geogebra.github.io/docs/manual/en/tools/Line
@@ -140,3 +166,4 @@ Ce que ça dit :
 - Microsoft, guide du toucher : https://learn.microsoft.com/en-us/windows/apps/design/input/touch-developer-guide
 - Anthony, Brown et coll., ITS 2012 (DOI 10.1145/2396636.2396671) ; suite : Woodward et coll., CHI 2016 : https://init.cise.ufl.edu/wp-content/uploads/sites/378/2017/05/Woodward-et-al-CHI2016_0.pdf
 - sketchometry : essai du 9 décembre (`diagnostic.md`, 11.7).
+- Placement des textes : Christensen, Marks et Shieber, « An empirical study of algorithms for point-feature label placement », ACM Transactions on Graphics, 1995 (déjà la méthode de `labPlace` dans l'appli).

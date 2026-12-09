@@ -1,8 +1,12 @@
 /* Le labo des gestes (depuis source/proto, après build.mjs : NODE_PATH=$(npm root -g) node tests/labo.js [dossier des captures]).
-   Les 8 défis faits avec de vrais touchers (CDP), dans les 2 façons, à 414, 320, 1024 et 1920 px ; à 1920, aussi à la souris (↻, molette).
+   Les 8 défis faits avec de vrais touchers (CDP), dans les 3 façons, à 414, 320, 1024 et 1920 px ; à 1920, aussi à la souris (↻, molette).
    On vérifie : chaque défi se termine ; la façon A ne bouge rien sans toucher d'abord ; la façon B bouge tout de suite ;
+   la façon C bouge seulement le doigt posé exactement sur l'objet ;
    accrocher / glisser / décrocher (bulle et tirer) ; droite déplacée sans tourner, tournée (2 doigts et ↻) ; droite qui passe par M ;
-   figure entière (bulle, et 2 doigts si réglé) sans se déformer ; défi 8 compté (feuille, zoom, objet bougé = message neutre + Annuler) ;
+   un angle se touche tout près du sommet et dans un coin de triangle (retour du 9 décembre) ;
+   un côté du triangle = tout le triangle (glissé, ↻, 2 doigts), « Ce côté seul » ; un sommet glissé déforme ;
+   2 doigts partis d'un trait pas choisi = le zoom (rien ne bouge) ; défi 8 compté (feuille, zoom, objet bougé = message neutre + Annuler + détail) ;
+   les textes (lettres, mesures, noms) jamais l'un sur l'autre ni sur un point, aussi la figure petite (dézoomée) ;
    la carte ne cache jamais ce dont elle parle ; la bulle ne cache pas son objet ; rien ne sort de l'écran ; rechargement ; résultats. */
 const { chromium, devices } = require("playwright");
 const path = require("path");
@@ -16,7 +20,7 @@ const HARSH = /faux|erreur|raté|nul\b|mauvais/i;
   const b = await chromium.launch();
   const sizes = [["414", { ...devices["iPhone XR"] }], ["320", { ...devices["iPhone SE"], viewport: { width: 320, height: 568 } }],
     ["1024", { viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true }], ["1920", { viewport: { width: 1920, height: 1080 }, hasTouch: true, isMobile: false }]];
-  for (const [tag, dev] of sizes.filter(s => !process.env.ONLY || s[0] === process.env.ONLY)) for (const fac of ["A", "B"]) {
+  for (const [tag, dev] of sizes.filter(s => !process.env.ONLY || s[0] === process.env.ONLY)) for (const fac of ["A", "B", "C"]) {
     const ctx = await b.newContext({ ...dev, deviceScaleFactor: 1 }), p = await ctx.newPage(), T0 = `${tag} px, façon ${fac}`;
     p.on("pageerror", e => errs.push(T0 + " " + e.message)); p.on("console", m => { if (m.type() === "error") errs.push(T0 + " " + m.text()); });
     await p.goto(F); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(300);
@@ -50,7 +54,22 @@ const HARSH = /faux|erreur|raté|nul\b|mauvais/i;
     const bubOK = async (lab, rect) => { const r = await p.evaluate(a => { const e = document.querySelector("#bub"); if (e.hidden) return { hidden: true }; const c = e.getBoundingClientRect();
       return { ov: Math.max(0, Math.min(a.r, c.right) - Math.max(a.l, c.left)) * Math.max(0, Math.min(a.b, c.bottom) - Math.max(a.t, c.top)), in: c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight, txt: e.textContent }; }, rect);
       ok(!r.hidden && r.ov === 0 && r.in, `${T0}, ${lab} : la bulle est à côté, dans l'écran, sans cacher l'objet (${JSON.stringify(r)})`); return r; };
-    if (fac === "B") { await p.locator('#fac [data-f="B"]').tap(); await p.waitForTimeout(200); }
+    if (fac !== "A") { await p.locator(`#fac [data-f="${fac}"]`).tap(); await p.waitForTimeout(200); }
+    /* les textes du dessin : aucun sur un autre, aucun sur un point (le rond de la croix) */
+    const labelsOK = async (lab, dense) => {
+      const r = await p.evaluate(() => { __labo.draw(); const T = [...document.querySelectorAll("#sheet text")].map(t => { const b = t.getBBox(); return { s: t.textContent, l: b.x, r: b.x + b.width, t: b.y, b: b.y + b.height }; });
+        const A = { t: document.querySelector("#top").getBoundingClientRect().bottom, b: document.querySelector("#bar").getBoundingClientRect().top };
+        const vis = T.filter(b => b.b > A.t && b.t < A.b && b.r > 0 && b.l < innerWidth), bad = [];
+        for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) { const a = vis[i], c = vis[j], o = Math.max(0, Math.min(a.r, c.r) - Math.max(a.l, c.l)) * Math.max(0, Math.min(a.b, c.b) - Math.max(a.t, c.t)); if (o > 3) bad.push(a.s + "/" + c.s); }
+        for (const q of __labo.S.fig.P) { const s = __labo.scr(q); for (const b of vis) if (s.x > b.l - 3 && s.x < b.r + 3 && s.y > b.t - 3 && s.y < b.b + 3) bad.push(b.s + " sur " + q.n); }
+        return { n: vis.length, bad, arcs: document.querySelectorAll("#sheet .arc").length, ms: document.querySelectorAll("#sheet .ms").length }; });
+      ok(!r.bad.length, `${T0}, ${lab} : ${r.n} textes, aucun sur un autre ni sur un point (${r.bad.join(", ")})`);
+      if (!dense && tag !== "320") ok(r.ms === r.arcs, `${T0}, ${lab} : chaque angle montré a sa mesure écrite (${r.ms} mesures, ${r.arcs} arcs)`);
+      else if (r.ms < r.arcs) console.log(`     (${T0}, ${lab} : ${r.arcs - r.ms} mesure(s) sur ${r.arcs} sans place sûre : pas écrite, dans la bulle)`);
+    };
+    const allAngles = (keys) => p.evaluate(keys => { for (const v of __labo.verts()) { if (keys && !keys.some(k => v.key === k)) continue; const R = v.rays;
+      for (let i = 0; i < R.length; i++) { const r1 = R[i], r2 = R[(i + 1) % R.length], sw = ((r2.a - r1.a) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); if (sw > 0 && sw < Math.PI - 1e-3) __labo.S.fig.A.push({ v: v.key, r1: r1.id, r2: r2.id }); } } __labo.draw(); }, keys || null);
+    const unzoom = k => p.evaluate(k => { const r = document.querySelector("#sheet").getBoundingClientRect(); __labo.zoomAt({ x: innerWidth / 2, y: innerHeight / 2 }, k); __labo.draw(); }, k);
     ok(await p.evaluate(f => __labo.S.facon === f && document.querySelector(`#fac [data-f="${f}"]`).getAttribute("aria-checked") === "true", fac), `${T0} : l'interrupteur montre la façon ${fac}`);
 
     /* ---- défi 1 : 2 droites qui se coupent ---- */
@@ -74,6 +93,13 @@ const HARSH = /faux|erreur|raté|nul\b|mauvais/i;
     await shot("angle");
     await tap(X); P = await prog();
     ok(P.done && await p.evaluate(() => __labo.S.fig.A.length === 0), `${T0}, défi 2 fait : touché encore, il se cache`);
+    /* tout près du sommet (2 mm, dans l'ouverture) : l'angle, pas la droite (retour du 9 décembre) */
+    const Xn = await p.evaluate(() => { const v = __labo.verts().find(v => v.key.startsWith("X:")), s = __labo.scr(v), r = v.rays, a = (r[1].a + r[2].a) / 2, d = __labo.mm(2.2); return { x: s.x + d * Math.cos(a), y: s.y + d * Math.sin(a) }; });
+    await tap(Xn); const an = await p.evaluate(() => ({ n: __labo.S.fig.A.length, sel: __labo.sel && __labo.sel.t }));
+    ok(an.n === 1 && an.sel === "ang", `${T0}, défi 2 : un toucher à 2 mm du sommet, dans l'ouverture, montre l'angle (pas la droite) (${JSON.stringify(an)})`);
+    await p.evaluate(() => { __labo.S.fig.A = []; }); await allAngles(); await labelsOK("défi 2, les 4 angles");
+    await shot("4angles");
+    await unzoom(0.4); await labelsOK("défi 2, les 4 angles, figure petite", true); await shot("4angles-petit");
 
     /* ---- défi 3 : accrocher P, le faire glisser ---- */
     await goto(2); await layoutOK("défi 3");
@@ -138,47 +164,88 @@ const HARSH = /faux|erreur|raté|nul\b|mauvais/i;
     ok(P.done && Mon.on && Mon.on.l === "d" && Math.hypot(Mon.w.x - M.w.x, Mon.w.y - M.w.y) < 1e-6, `${T0}, défi 6 fait : (d) lâchée à 6 px de M passe par lui, M n'a pas bougé (${P.notes.comment})`);
     await shot("passe");
 
-    /* ---- défi 7 : la figure entière ---- */
-    if (fac === "B") { await p.evaluate(() => { __labo.S.set.fig2 = true; }); }
+    /* ---- défi 7 : la figure entière (un côté = tout le triangle) ---- */
+    await goto(6);
+    /* d'abord : un angle dans un coin du triangle (à 3,5 mm du sommet A) se touche, puis les textes avec les 3 angles */
+    const cornA = await p.evaluate(() => { const v = __labo.verts().find(v => v.key === "P:pA"), s = __labo.scr(v), r = v.rays; let best = null;
+      for (let i = 0; i < r.length; i++) { const r2 = r[(i + 1) % r.length], sw = ((r2.a - r[i].a) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); if (sw < Math.PI) best = r[i].a + sw / 2; }
+      const d = __labo.mm(3.5); return { x: s.x + d * Math.cos(best), y: s.y + d * Math.sin(best) }; });
+    await tap(cornA); const ca = await p.evaluate(() => ({ n: __labo.S.fig.A.length, sel: __labo.sel && __labo.sel.t }));
+    ok(ca.n === 1 && ca.sel === "ang", `${T0}, défi 7 : un toucher dans le coin A (3,5 mm du sommet) montre l'angle, pas le point (${JSON.stringify(ca)})`);
+    await p.evaluate(() => { __labo.S.fig.A = []; }); await allAngles(["P:pA", "P:pB", "P:pC"]); await labelsOK("défi 7, les 3 angles du triangle"); await shot("triangle");
+    await unzoom(0.45); await labelsOK("défi 7, figure petite", true);
     await goto(6); await layoutOK("défi 7");
     const len0 = await p.evaluate(() => ["l1", "l2", "l3"].map(id => { const L = __labo.ln(id), a = __labo.pt(L.a), b = __labo.pt(L.b); return Math.hypot(b.x - a.x, b.y - a.y); }));
-    const mAB = await lineMid("l1"), Cc = await S("C"), Aa = await S("A"), Bb = await S("B"), cen = { x: (Aa.x + Bb.x + Cc.x) / 3, y: (Aa.y + Bb.y + Cc.y) / 3 };
+    const lens = () => p.evaluate(() => ["l1", "l2", "l3"].map(id => { const L = __labo.ln(id), a = __labo.pt(L.a), b = __labo.pt(L.b); return Math.hypot(b.x - a.x, b.y - a.y); }));
+    const same = (l, m) => l.every((v, i) => Math.abs(v - m[i]) < 1e-6);
+    let mAB = await lineMid("l1");
     if (fac === "A") {
-      await tap(mAB); await bubOK("bulle du côté [AB]", { l: mAB.x - 8, r: mAB.x + 8, t: mAB.y - 8, b: mAB.y + 8 }); await bub("Toute la figure");
-      const fr = await p.evaluate(() => __labo.UI.gframe); ok(!!fr && !!(await p.evaluate(() => __labo.UI.grot)), `${T0}, défi 7 : « Toute la figure » = un cadre et son ↻`);
+      await tap(mAB); const sg = await p.evaluate(() => __labo.sel);
+      ok(sg && sg.t === "grp" && !!(await p.evaluate(() => __labo.UI.grot)), `${T0}, défi 7 : toucher un côté choisit tout le triangle, avec son ↻ (${JSON.stringify(sg)})`);
+      const bt = await bubOK("bulle du triangle", { l: mAB.x - 8, r: mAB.x + 8, t: mAB.y - 8, b: mAB.y + 8 });
+      ok(/Triangle ABC/.test(bt.txt || "") && /Ce côté seul/.test(bt.txt || ""), `${T0}, défi 7 : la bulle dit « Triangle ABC » et propose « Ce côté seul » (${bt.txt})`);
       await shot("figure");
-      await drag(cen, { x: cen.x + 50, y: cen.y - 30 });
-      const g = await p.evaluate(() => __labo.UI.grot), c2 = { x: cen.x + 50, y: cen.y - 30 };
-      await drag(g, rot(g, c2, 35), 18);
-    } else {
-      const a0 = { x: mAB.x - mAB.ux * 40, y: mAB.y - mAB.uy * 40 }, b0 = { x: mAB.x + mAB.ux * 40, y: mAB.y + mAB.uy * 40 };
-      await two(a0, b0, { x: a0.x + 50, y: a0.y - 30 }, { x: b0.x + 50, y: b0.y - 30 });
-      const a1 = { x: a0.x + 50, y: a0.y - 30 }, b1 = { x: b0.x + 50, y: b0.y - 30 }, c1 = { x: (a1.x + b1.x) / 2, y: (a1.y + b1.y) / 2 };
-      await two(a1, b1, rot(a1, c1, 30), rot(b1, c1, 30));
+      /* « Ce côté seul » : glisser [AB] déforme (puis Annuler) */
+      await bub("Ce côté seul"); await drag(mAB, { x: mAB.x, y: mAB.y + 30 });
+      ok(!same(await lens(), len0) && await p.evaluate(() => __labo.sel.t === "ln"), `${T0}, défi 7 : « Ce côté seul », glisser [AB] le déplace seul (le triangle change)`);
+      await btn("undo"); mAB = await lineMid("l1"); await tap(mAB);
     }
-    P = await prog(); const len1 = await p.evaluate(() => ["l1", "l2", "l3"].map(id => { const L = __labo.ln(id), a = __labo.pt(L.a), b = __labo.pt(L.b); return Math.hypot(b.x - a.x, b.y - a.y); }));
-    const Ew = await S("E");
-    ok(P.done && len1.every((v, i) => Math.abs(v - len0[i]) < 1e-6) && Math.abs(Ew.w.x - 300) < 1e-6, `${T0}, défi 7 fait : triangle déplacé puis tourné, sans se déformer, (d) à part n'a pas bougé (${P.notes.figure})`);
+    /* glisser le côté = tout le triangle (A : choisi ; B : tout de suite ; C : le doigt exactement dessus) */
+    await drag(mAB, { x: mAB.x + 50, y: mAB.y - 30 });
+    P = await prog();
+    ok(P.steps[0] && same(await lens(), len0) && P.notes.deplacer === "trait glissé", `${T0}, défi 7 : glisser un côté déplace tout le triangle sans le déformer (${P.notes.deplacer})`);
+    const Ew0 = await S("E");
+    if (fac === "C") {
+      const m1 = await lineMid("l1"), a0 = { x: m1.x - m1.ux * 40, y: m1.y - m1.uy * 40 }, b0 = { x: m1.x + m1.ux * 40, y: m1.y + m1.uy * 40 };
+      await two(a0, b0, rot(a0, m1, 30), rot(b0, m1, 30));
+    } else {
+      const g = await p.evaluate(() => __labo.UI.grot), cc = await p.evaluate(() => { const b = ["pA", "pB", "pC"].map(id => __labo.scr(__labo.pt(id))); const xs = b.map(q => q.x), ys = b.map(q => q.y); return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }; });
+      ok(!!g, `${T0}, défi 7 : le triangle glissé reste choisi, avec son ↻`);
+      await drag(g, rot(g, cc, 35), 18);
+    }
+    P = await prog(); const Ew = await S("E");
+    ok(P.done && same(await lens(), len0) && Math.abs(Ew.w.x - 300) < 1e-6, `${T0}, défi 7 fait : triangle déplacé puis tourné, sans se déformer, (d) à part n'a pas bougé (${P.notes.tourner})`);
+    void Ew0;
+    if (fac === "B") {   /* un sommet glissé déforme (c'est voulu), Annuler le remet */
+      await p.evaluate(() => { __labo.S.fig.A = []; }); const Cp = await S("C"); await drag(Cp, { x: Cp.x + 30, y: Cp.y }); const l2 = await lens();
+      ok(!same(l2, len0) && (await S("C")).w.x !== Cp.w.x, `${T0}, défi 7 : glisser un sommet déforme le triangle`);
+      await btn("undo");
+    }
 
     /* ---- défi 8 : la feuille, sans rien bouger, puis zoomer ---- */
     await goto(7); await layoutOK("défi 8");
+    await allAngles(["P:pE", "P:pG", "P:pH", "P:pC", "P:pF", "P:pD"]); await labelsOK("défi 8, angles en E, F, G, H, D, C", true); await shot("dense");
+    await unzoom(0.6); await labelsOK("défi 8, figure plus petite", true); await shot("dense-petit");
+    await goto(7);
     const names = ["E", "F", "G", "H", "A"];
     const free = async () => p.evaluate(gr => { const L = __labo, A = { t: document.querySelector("#top").getBoundingClientRect().bottom + 20, b: document.querySelector("#bar").getBoundingClientRect().top - 20 }, c = document.querySelector("#card").getBoundingClientRect();
       const segs = L.S.fig.L.map(l => [L.scr(L.pt(l.a)), L.scr(L.pt(l.b))]), dS = (q, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(q.x - a.x - dx * t, q.y - a.y - dy * t); };
-      for (let y = A.t; y < A.b; y += 9) for (let x = 30; x < innerWidth - 30; x += 9) { const q = { x, y }; if (q.x > c.left - 10 && q.x < c.right + 10 && q.y > c.top - 10 && q.y < c.bottom + 10) continue;
+      for (let y = A.t; y < A.b; y += 9) for (let x = 30; x < innerWidth - 30; x += 9) { const q = { x, y }; if (q.x > c.left - 80 && q.x < c.right + 80 && q.y > c.top - 30 && q.y < c.bottom + 30) continue;   // 2 doigts écartés de 15 px autour : jamais sur la carte
         if (L.S.fig.P.every(p => { const s = L.scr(p); return Math.hypot(s.x - x, s.y - y) > gr + 14; }) && segs.every(([a, b]) => dS(q, a, b) > gr + 10) && segs.some(([a, b]) => dS(q, a, b) < 120)) return q; } return null; }, await p.evaluate(() => __labo.mm(__labo.S.set.grab)));
     for (let i = 0; i < 5; i++) {
       let a;
       if (fac === "A") { a = await S(names[i]); const on = await p.evaluate(q => !!document.elementFromPoint(q.x, q.y).closest("#sheet"), a); ok(on, `${T0}, défi 8 : le point ${names[i]} est à toucher (rien dessus)`); }
+      else if (fac === "C") { /* à 3,6 mm du point : la façon B le prendrait, la façon C laisse glisser la feuille */
+        const q = await S(names[i]), d = await p.evaluate(() => __labo.mm(3.6)), cand = [0, 1, 2, 3, 4, 5, 6, 7].map(k => ({ x: q.x + d * Math.cos(k * Math.PI / 4 + 0.3), y: q.y + d * Math.sin(k * Math.PI / 4 + 0.3) }));
+        a = await p.evaluate(([cand, d]) => { const segs = __labo.S.fig.L.map(l => [__labo.scr(__labo.pt(l.a)), __labo.scr(__labo.pt(l.b))]), dS = (q, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(q.x - a.x - dx * t, q.y - a.y - dy * t); };
+          const c = document.querySelector("#card").getBoundingClientRect();
+          return cand.find(q => segs.every(([a, b]) => dS(q, a, b) > __labo.mm(1.2)) && __labo.S.fig.P.every(p => { const s = __labo.scr(p); return Math.hypot(s.x - q.x, s.y - q.y) > __labo.mm(2.7); }) && !(q.x > c.left && q.x < c.right && q.y > c.top && q.y < c.bottom)) || null; }, [cand, d]);
+        ok(!!a, `${T0}, défi 8 : une place à 3,6 mm de ${names[i]}`); if (!a) a = await free(); }
       else a = await free();
       await drag({ x: a.x, y: a.y }, { x: a.x + (i % 2 ? -18 : 18), y: a.y + (i % 2 ? -14 : 14) });
     }
     P = await prog();
-    ok(P.pans === 5 && P.err === 0 && P.steps[0], `${T0}, défi 8 : 5 glissés ${fac === "A" ? "partis des points E, F, G, H, A" : "dans les espaces vides"} = la feuille, rien n'a bougé (feuille ${P.pans}, bougés ${P.err})`);
-    if (fac === "B") {
+    ok(P.pans === 5 && P.err === 0 && P.steps[0], `${T0}, défi 8 : 5 glissés ${fac === "A" ? "partis des points E, F, G, H, A" : fac === "C" ? "partis à 3,6 mm des points" : "dans les espaces vides"} = la feuille, rien n'a bougé (feuille ${P.pans}, bougés ${P.err})`);
+    if (fac === "A") { /* 2 doigts dont l'un sur un trait pas choisi : le zoom, rien ne bouge (retour du 9 décembre) */
+      const m = await lineMid("l1"), s0 = await p.evaluate(() => __labo.S.view.s), f0 = await p.evaluate(() => JSON.stringify(__labo.S.fig.P));
+      await two({ x: m.x, y: m.y }, { x: m.x + 30, y: m.y + 30 }, { x: m.x - 10, y: m.y - 10 }, { x: m.x + 45, y: m.y + 45 });
+      const r8 = await p.evaluate(() => ({ s: __labo.S.view.s, f: JSON.stringify(__labo.S.fig.P), err: __labo.S.prog.err }));
+      ok(r8.f === f0 && r8.err === 0 && r8.s > s0 * 1.1, `${T0}, défi 8 : 2 doigts partis d'un trait pas choisi = le zoom, rien ne bouge (×${(r8.s / s0).toFixed(2)}, bougés ${r8.err})`);
+    }
+    if (fac !== "A") {
       const Gp = await S("G"); await drag(Gp, { x: Gp.x + 20, y: Gp.y + 10 });
       P = await prog(); const m8 = await p.evaluate(() => !document.querySelector("#msg").hidden && document.querySelector("#msg").textContent);
-      ok(P.err === 1 && /G a bougé/.test(m8 || "") && /Annuler/.test(m8) && !HARSH.test(m8), `${T0}, défi 8 : glisser un point le bouge : compté, mot neutre à côté (« ${m8} »)`);
+      ok(P.err === 1 && P.errd && P.errd["point glissé"] === 1 && /G a bougé/.test(m8 || "") && /Annuler/.test(m8) && !HARSH.test(m8), `${T0}, défi 8 : glisser un point (exactement dessus) le bouge : compté (point glissé), mot neutre à côté (« ${m8} »)`);
       await shot("bouge");
       await btn("undo"); const G2 = await S("G");
       ok(Math.hypot(G2.w.x - Gp.w.x, G2.w.y - Gp.w.y) < 1e-6, `${T0}, défi 8 : « Annuler » remet G`);
@@ -192,6 +259,7 @@ const HARSH = /faux|erreur|raté|nul\b|mauvais/i;
     const lines = txt.split("\n"), sec = lines.slice(lines.indexOf(`Façon ${fac}`) + 1, lines.indexOf(`Façon ${fac}`) + 9);
     ok(!(await p.locator("#panel").isHidden()) && sec.length === 8 && sec.every(l => / : fait, \d+ touchers, \d+ s, \d+ annulation/.test(l)), `${T0} : « Voir les résultats » = 8 défis faits dans le texte à copier`);
     ok(!/@|\b(élève|prénom)\b/i.test(txt), `${T0} : le texte des résultats n'a rien de personnel`);
+    if (fac !== "A") ok(/bougés sans le vouloir : 1 \(1 point glissé\)/.test(txt), `${T0} : le texte dit ce qui a bougé (point glissé)`);
     await shot("resultats");
     await p.locator('#panel [data-a="close"]').tap();
 

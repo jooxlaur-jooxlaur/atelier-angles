@@ -2,6 +2,8 @@
    Une page à part : on essaie 2 façons de toucher sur 8 défis, et la page compte tout seule.
    - Façon A : toucher un objet le choisit, puis on le glisse ; glisser un objet pas choisi déplace la feuille.
    - Façon B : glisser un objet le déplace tout de suite ; glisser dans le vide déplace la feuille.
+   - Façon C (après le 1er essai sur tablette, 9 décembre) : comme B, mais seulement le doigt posé exactement sur l'objet (2,5 mm d'un point, 1,5 mm d'un trait) ;
+     un objet touché d'abord se glisse comme en A ; ailleurs, la feuille glisse.
    SVG simple, sans JSXGraph : ici on veut tenir et mesurer chaque geste (seuils en mm), pas construire des figures justes.
    Rien n'est envoyé : les résultats sont un texte à copier. */
 
@@ -18,10 +20,11 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const f1 = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
 
 /* ---------- l'état gardé (rien de l'élève : des figures et des compteurs) ---------- */
-const D0 = { facon: "A", defi: 0, set: { grab: 4, att: 4, fig2: false }, res: { A: {}, B: {} }, fig: null, view: null, prog: null };
+const FACS = ["A", "B", "C"];
+const D0 = { facon: "A", defi: 0, set: { grab: 4, att: 4, cg: 2.5 }, res: { A: {}, B: {}, C: {} }, fig: null, view: null, prog: null };
 let S = load();
 function load() {
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.set) return { ...D0, ...o, set: { ...D0.set, ...o.set }, res: { A: {}, B: {}, ...o.res } }; } catch (e) { /* rien */ }
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.set) return { ...D0, ...o, set: { ...D0.set, ...o.set }, res: { A: {}, B: {}, C: {}, ...o.res } }; } catch (e) { /* rien */ }
   return JSON.parse(JSON.stringify(D0));
 }
 let saveT = 0;
@@ -112,12 +115,17 @@ function verts() {
 }
 const sweep = (v, A) => { const r1 = v.rays.find(r => r.id === A.r1), r2 = v.rays.find(r => r.id === A.r2); return r1 && r2 ? { a1: r1.a, sw: norm(r2.a - r1.a) } : null; };
 
-/* toucher dans un angle : près d'un sommet (entre la zone du point et 15 mm), dans l'ouverture entre 2 demi-droites voisines (moins de 180°) */
+/* toucher dans un angle : dans l'ouverture entre 2 demi-droites voisines (moins de 180°), jusqu'à 18 mm du sommet, le sommet le plus proche ;
+   jamais à moins de 1,2 mm d'un trait (là, c'est le trait), ni à moins de 0,35 fois la distance au sommet tout près de lui. Retour du 9 décembre : « difficile de faire apparaître l'angle sans sélectionner
+   la droite, dans les coins » : avant, près du sommet (moins de 3,2 mm), le toucher allait au trait ou au point. */
+const ANG_MAX = 18, ANG_LN = 1.2;
+function nearLine(q) { let d = Infinity; for (const L of S.fig.L) { const c = lineScr(L); if (c) d = Math.min(d, dSeg(q, c.a, c.b)); } return d; }
 function angleAt(q) {
-  let best = null;
+  const dl = nearLine(q); let best = null;
   for (const v of verts()) {
     const s = scr(v), d = Math.hypot(q.x - s.x, q.y - s.y);
-    if (d < mm(S.set.grab) * 0.8 || d > mm(15) || (best && best.d < d)) continue;
+    /* près du sommet, l'ouverture est étroite : il suffit d'être un peu plus près du milieu de l'angle que du trait */
+    if (d > mm(ANG_MAX) || dl < Math.min(mm(ANG_LN), 0.35 * d) || (best && best.d < d)) continue;
     const th = norm(Math.atan2(q.y - s.y, q.x - s.x)), R = v.rays;
     for (let i = 0; i < R.length; i++) { const r1 = R[i], r2 = R[(i + 1) % R.length], sw = norm(r2.a - r1.a) || TAU;
       if (norm(th - r1.a) < sw && sw < Math.PI - 1e-3) best = { d, v, r1: r1.id, r2: r2.id }; }
@@ -144,6 +152,20 @@ function comp(seed) {
     for (const L of S.fig.L) if (!Ls.has(L.id) && (Ps.has(L.a) || Ps.has(L.b))) { Ls.add(L.id); grew = true; }
   }
   return { L: [...Ls], P: [...Ps] };
+}
+/* un trait d'une figure (relié à au moins un autre trait) : le toucher choisit toute la figure (retour du 9 décembre : un côté tourné seul déformait le triangle) */
+const figOf = lid => { const C = comp(lid); return C.L.length > 1 ? C : null; };
+function hull(ids) {   // l'enveloppe des points, à l'écran
+  const P = ids.map(id => scr(pt(id))).sort((a, b) => a.x - b.x || a.y - b.y); if (P.length < 3) return P;
+  const cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), lo = [], hi = [];
+  for (const p of P) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of P.slice().reverse()) { while (hi.length > 1 && cr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+  return lo.slice(0, -1).concat(hi.slice(0, -1));
+}
+function inPoly(q, H) { if (H.length < 3) return false; let o = false; for (let i = 0, j = H.length - 1; i < H.length; j = i++) { const a = H[i], b = H[j]; if ((a.y > q.y) !== (b.y > q.y) && q.x < (b.x - a.x) * (q.y - a.y) / (b.y - a.y) + a.x) o = !o; } return o; }
+function figName(C) {
+  const n = C.P.filter(id => !pt(id).on).map(id => pt(id).n), tri = C.L.length === 3 && n.length === 3 && C.L.every(id => ln(id).k === "seg");
+  return tri ? "Triangle " + n.join("") : "Figure " + (n.length > 6 ? n.slice(0, 6).join("") + "…" : n.join(""));
 }
 const baseOf = ids => Object.fromEntries(ids.map(id => [id, { x: pt(id).x, y: pt(id).y }]));
 /* bouger sans déformer : tourner de th autour de c, puis glisser de d (les points accrochés suivent leur trait) */
@@ -203,7 +225,7 @@ const DEFIS = [
     on: (t, d, P) => { if (t === "detach" && d.id === "pP") { P.steps[0] = true; P.notes.decrocher = d.how; } } },
   { k: "droite", titre: "Déplacer une droite, puis la tourner", fig: "d", steps: ["(d) déplacée sans tourner", "(d) tournée"],
     txt: f => (f === "A" ? "Touche la droite (d), puis glisse-la par le milieu : elle se déplace sans tourner." : "Glisse la droite (d) par le milieu : elle se déplace sans tourner.")
-      + " Puis tourne-la : 2 doigts dessus, ou le rond ↻ (il vient quand on la touche).",
+      + " Puis tourne-la avec le rond ↻ (il vient quand on la touche), ou 2 doigts sur elle une fois touchée.",
     anchor: () => lnRect("d"),
     on: (t, d, P) => { if (t === "movL" && d.id === "d" && d.mm > 6 && d.rot < 2) P.steps[0] = true; if (t === "rotL" && d.id === "d" && d.rot > 8) { P.steps[1] = true; P.notes.tourner = d.how; } } },
   { k: "passe", titre: "Faire passer une droite par un point", fig: "dm", steps: ["(d) passe par M"],
@@ -212,9 +234,10 @@ const DEFIS = [
     on: (t, d, P) => { if (t === "thru") P.notes.comment = "droite glissée"; if (t === "line" && d.ends && d.ends.includes("pM")) P.notes.comment = "nouvelle droite depuis M"; if (t === "attach" && d.id === "pM") P.notes.comment = "M glissé sur la droite"; },
     st: P => { P.steps[0] = lineThrough("pM"); } },
   { k: "figure", titre: "Déplacer, puis tourner une figure entière", fig: "tri", steps: ["Triangle déplacé", "Triangle tourné"],
-    txt: () => "Déplace le triangle ABC en entier, puis tourne-le. Touche un de ses côtés : sa bulle propose « Toute la figure »." + (S.set.fig2 ? " Ou pose 2 doigts sur un côté." : ""),
+    txt: f => (f === "A" ? "Touche un côté du triangle ABC : tout le triangle est choisi. Glisse-le, puis tourne-le avec le rond ↻."
+      : "Glisse un côté du triangle ABC : tout le triangle suit. Puis tourne-le avec le rond ↻ (il vient quand on le touche).") + " Ou 2 doigts dessus, une fois touché.",
     anchor: () => figRect(["pA", "pB", "pC"]),
-    on: (t, d, P) => { if (t === "movG" || t === "rotG") P.notes.figure = d.how; },
+    on: (t, d, P) => { if (t === "movG") P.notes.deplacer = d.how; if (t === "rotG") P.notes.tourner = d.how; },
     st: P => {
       const L = triLen(), same = L.every((v, i) => Math.abs(v - P.base.len[i]) < 0.01 * P.base.len[i]); if (!same) return;
       const g = ["pA", "pB", "pC"].map(pt), cx = (g[0].x + g[1].x + g[2].x) / 3, cy = (g[0].y + g[1].y + g[2].y) / 3;
@@ -223,10 +246,12 @@ const DEFIS = [
     } },
   { k: "feuille", titre: "La feuille, puis le zoom", fig: "efhg", steps: ["Feuille déplacée : 0 sur 5", "Zoom"],
     txt: f => (f === "A" ? "Déplace la feuille 5 fois sans rien bouger : glisse n'importe où, même sur un point."
-      : "Déplace la feuille 5 fois sans rien bouger : glisse dans les vides (un point ou un trait sous le doigt bougerait).")
+      : f === "B" ? "Déplace la feuille 5 fois sans rien bouger : glisse dans les vides (un point ou un trait sous le doigt bougerait)."
+      : "Déplace la feuille 5 fois sans rien bouger : glisse n'importe où, sauf exactement sur un point ou un trait.")
       + " Puis zoome à 2 doigts (ou la molette).",
     anchor: () => { const r = figRect(); return r && { l: (r.l + r.r) / 2 - 10, r: (r.l + r.r) / 2 + 10, t: r.t + 4, b: r.t + 16 }; },   // la consigne parle de toute la feuille : au-dessus de la figure
-    on: (t, d, P) => { if (t === "pan") { P.pans = (P.pans || 0) + 1; P.steps[0] = P.pans >= 5; } if (t === "zoom") P.steps[1] = true; if (t === "moved") P.err++; },
+    on: (t, d, P) => { if (t === "pan") { P.pans = (P.pans || 0) + 1; P.steps[0] = P.pans >= 5; } if (t === "zoom") P.steps[1] = true;
+      if (t === "moved") { P.err++; P.errd = P.errd || {}; P.errd[d.how] = (P.errd[d.how] || 0) + 1; } },
     lab: (P, i) => i === 0 ? `Feuille déplacée : ${Math.min(P.pans || 0, 5)} sur 5` : null },
 ];
 
@@ -309,7 +334,7 @@ $("#card").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const c = b.dataset.c, P = S.prog, f = S.facon;
   if (c === "open") { P.mini = false; drawCard(); placeCard(); }
   if (c === "again") start(S.defi);
-  if (c === "skip") { S.res[f][S.defi] = { skip: true, touch: P.touch, undo: P.undo, ms: P.t0 ? now() - P.t0 : 0, err: P.err, notes: P.notes }; next(); }
+  if (c === "skip") { S.res[f][S.defi] = { skip: true, touch: P.touch, undo: P.undo, ms: P.t0 ? now() - P.t0 : 0, err: P.err, errd: P.errd, notes: P.notes }; next(); }
   if (c === "next") next();
 });
 function next() { if (S.defi < DEFIS.length - 1) start(S.defi + 1); else { save(); results(); } }
@@ -321,7 +346,7 @@ function check() {
   if (D.st) D.st(P);
   if (P.steps.every(Boolean)) {
     P.done = true; P.ms = P.t0 ? now() - P.t0 : 0;
-    S.res[S.facon][S.defi] = { touch: P.touch, undo: P.undo, ms: P.ms, err: P.err, notes: P.notes };
+    S.res[S.facon][S.defi] = { touch: P.touch, undo: P.undo, ms: P.ms, err: P.err, errd: P.errd, notes: P.notes };
     drawCard(); placeCard();
   } else cardUpdate();
   /* un petit mot déjà là ne reste jamais sur la carte qui vient de changer de taille */
@@ -342,16 +367,20 @@ function showBub() {
   if (!sel || G && G.k !== "wait") { hideBub(); return; }
   let h = "", a = null;
   if (sel.t === "pt") { const p = pt(sel.id); if (!p) return hideBub();
-    h = `<span class="bt">Point <b>${esc(p.n)}</b>${p.on ? " · accroché" : ""}${S.facon === "A" ? " · glisse-le" : ""}</span>` + (p.on ? `<button data-b="det">Décrocher</button>` : "") + `<button data-b="del">Effacer</button>`;
+    h = `<span class="bt">Point <b>${esc(p.n)}</b>${p.on ? " · accroché" : ""}${S.facon !== "B" ? " · glisse-le" : ""}</span>` + (p.on ? `<button data-b="det">Décrocher</button>` : "") + `<button data-b="del">Effacer</button>`;
     a = ptRect(p.id); }
   if (sel.t === "ln") { const L = ln(sel.id); if (!L) return hideBub();
-    h = `<span class="bt">${L.k === "seg" ? "Segment" : "Droite"} ${esc(L.nm || "(" + pt(L.a).n + pt(L.b).n + ")")} · ↻ la tourne</span>`
-      + `<button data-b="kind">${L.k === "seg" ? "En droite" : "En segment"}</button><button data-b="grp">Toute la figure</button><button data-b="del">Effacer</button>`;
+    const F = figOf(L.id);
+    h = `<span class="bt">${L.k === "seg" ? "Segment" : "Droite"} ${esc(L.nm || (L.k === "seg" ? "[" + pt(L.a).n + pt(L.b).n + "]" : "(" + pt(L.a).n + pt(L.b).n + ")"))}${F ? " seul" : ""} · ↻ ${L.k === "seg" ? "le" : "la"} tourne</span>`
+      + (F ? `<button data-b="grp">Toute la figure</button>` : `<button data-b="kind">${L.k === "seg" ? "En droite" : "En segment"}</button>`) + `<button data-b="del">Effacer</button>`;
     a = sel.at ? { l: sel.at.x - 14, r: sel.at.x + 14, t: sel.at.y - 14, b: sel.at.y + 14 } : lnRect(L.id); }
   if (sel.t === "ang") { const A = S.fig.A.find(x => akey(x) === sel.k); if (!A) return hideBub(); const v = verts().find(x => x.key === A.v), sw = v && sweep(v, A);
     h = `<span class="bt">Angle de <b>${sw ? Math.round(deg(sw.sw)) : "?"}°</b></span>` + (bigger(A) ? `<button data-b="big">Le grand angle</button>` : "") + `<button data-b="hide">Cacher</button>`;
     const v0 = verts().find(x => x.key === A.v), c0 = v0 && scr(v0), rr = Math.max(60, mm(15)); a = c0 && { l: c0.x - rr, r: c0.x + rr, t: c0.y - rr, b: c0.y + rr }; }
-  if (sel.t === "grp") { h = `<span class="bt"><b>Toute la figure</b> · glisse dans le cadre ; ↻ la tourne</span><button data-b="fini">Fini</button>`; a = UI.gframe; }
+  if (sel.t === "grp") { const C = comp(sel.seed); if (!ln(sel.seed)) return hideBub();
+    const nm = figName(C), le = nm.startsWith("Triangle") ? "le" : "la";
+    h = `<span class="bt"><b>${esc(nm)}</b> · glisse-${le} ; ↻ ${le} tourne</span><button data-b="one">Ce côté seul</button>`;
+    a = sel.at ? { l: sel.at.x - 14, r: sel.at.x + 14, t: sel.at.y - 14, b: sel.at.y + 14 } : figRect(C.P); }
   if (!a) return hideBub();
   el.innerHTML = h; el.hidden = false; bubAt = place(el, a, [cardAt].filter(Boolean));
 }
@@ -360,10 +389,10 @@ $("#bub").addEventListener("click", e => {
   if (c === "det") { const p = pt(sel.id); p.on = null; ev("detach", { id: p.id, how: "bulle" }); }
   if (c === "del") { if (sel.t === "pt") { S.fig.P = S.fig.P.filter(p => p.id !== sel.id); } else { S.fig.L = S.fig.L.filter(L => L.id !== sel.id); } sel = null; cleanup(); }
   if (c === "kind") { const L = ln(sel.id); L.k = L.k === "seg" ? "line" : "seg"; for (const p of S.fig.P) if (p.on && p.on.l === L.id) p.on.t = clampT(L, p.on.t); settle(); cleanup(); }
-  if (c === "grp") { sel = { t: "grp", seed: sel.id }; }
+  if (c === "grp") { sel = { t: "grp", seed: sel.id, at: sel.at }; }
+  if (c === "one") { sel = { t: "ln", id: sel.seed, at: sel.at }; }
   if (c === "big") { const A = S.fig.A.find(x => akey(x) === sel.k), B = bigger(A); Object.assign(A, B); sel = { t: "ang", k: akey(A) }; }
   if (c === "hide") { S.fig.A = S.fig.A.filter(x => akey(x) !== sel.k); sel = null; ev("angHide"); }
-  if (c === "fini") sel = null;
   push(before); bar(); drawNow(); showBub(); check();
 });
 
@@ -388,11 +417,10 @@ $("#bar").addEventListener("click", e => {
 /* ---------- toucher la feuille ---------- */
 const sheet = $("#sheet"), ptrs = new Map();
 let G = null, sel = null, hl = null, preview = null;
-const UI = { rot: null, gframe: null, grot: null };
+const UI = { rot: null, grot: null };
 function hit(q) {
   if (sel && sel.t === "grp" && UI.grot && Math.hypot(q.x - UI.grot.x, q.y - UI.grot.y) < 26) return { t: "grot" };
   if (sel && sel.t === "ln" && UI.rot && Math.hypot(q.x - UI.rot.x, q.y - UI.rot.y) < 26) return { t: "rot", id: sel.id };
-  if (sel && sel.t === "grp" && UI.gframe && inR(q, UI.gframe)) return { t: "gframe" };
   const gr = mm(S.set.grab); let bp = null, bd = gr;
   for (const p of S.fig.P) { const s = scr(p), d = Math.hypot(s.x - q.x, s.y - q.y); if (d < bd) { bd = d; bp = p; } }
   if (bp) return { t: "pt", id: bp.id, d: bd };
@@ -475,13 +503,25 @@ sheet.addEventListener("pointercancel", e => up(e, true));
 sheet.addEventListener("wheel", e => { e.preventDefault(); zoomAt({ x: e.clientX, y: e.clientY }, Math.exp(-e.deltaY * 0.0015)); ev("zoom"); render(); placeCard(); showBub(); check(); save(); }, { passive: false });
 sheet.addEventListener("contextmenu", e => e.preventDefault());
 
+/* prendre la figure entière (trait d'une figure, ou dans la figure choisie) */
+function grab(g, seed, k, how) { const C = comp(seed); g.k = k; g.seed = seed; g.ids = C.P.filter(id => !pt(id).on); g.base = baseOf(g.ids); const bb = bboxW(C.P); g.c = { x: (bb.l + bb.r) / 2, y: (bb.t + bb.b) / 2 }; g.d0 = dirL(ln(seed)); g.how = how; }
+/* glisser un objet tout de suite ? A : seulement s'il est choisi ; B : dans la zone pour prendre ; C : seulement le doigt posé exactement dessus */
+function direct(h) { const f = S.facon; return f === "B" || (f === "C" && h.d < mm(h.t === "pt" ? S.set.cg : S.set.cg * 0.6)); }
 function begin(g) {
-  const h = g.hit, B = S.facon === "B"; hideBub();
+  const h = g.hit; hideBub();
   if (tool === "droite") { g.k = "draw"; g.a = first || spec(g.s); first = null; return; }
   if (h && h.t === "rot") { const L = ln(h.id), c = lineScr(L); g.k = "rotL"; g.L = L.id; g.ids = [L.a, L.b]; g.base = baseOf(g.ids); g.c = wld({ x: (c.a.x + c.b.x) / 2, y: (c.a.y + c.b.y) / 2 }); g.d0 = dirL(L); g.how = "rond ↻"; return; }
-  if (h && (h.t === "grot" || h.t === "gframe")) { const C = comp(sel.seed); g.ids = C.P.filter(id => !pt(id).on); g.base = baseOf(g.ids); const bb = bboxW(C.P); g.c = { x: (bb.l + bb.r) / 2, y: (bb.t + bb.b) / 2 }; g.k = h.t === "grot" ? "rotG" : "movG"; g.how = "bulle"; return; }
-  if (h && h.t === "pt" && (B || (sel && sel.t === "pt" && sel.id === h.id))) { const p = pt(h.id), w = wld(g.s); g.k = "movP"; g.pid = p.id; g.off = { x: p.x - w.x, y: p.y - w.y }; g.slid = 0; g.wasOn = !!p.on; return; }
-  if (h && h.t === "ln" && (B || (sel && sel.t === "ln" && sel.id === h.id))) { const L = ln(h.id); g.k = "movL"; g.L = L.id; g.ids = [L.a, L.b]; g.base = baseOf(g.ids); g.d0 = dirL(L); g.m0 = { x: (pt(L.a).x + pt(L.b).x) / 2, y: (pt(L.a).y + pt(L.b).y) / 2 }; return; }
+  if (h && h.t === "grot") { grab(g, sel.seed, "rotG", "rond ↻"); return; }
+  /* la figure choisie : un de ses traits, un de ses points, ou l'intérieur la déplacent */
+  if (sel && sel.t === "grp" && ln(sel.seed)) { const C = comp(sel.seed);
+    /* un sommet : A (on bouge ce qui est choisi) = la figure ; B et C (ce qui est sous le doigt) = le point, la figure se déforme */
+    const onPt = h && h.t === "pt" && C.P.includes(h.id) && S.facon === "A";
+    if (onPt || (h && h.t === "ln" && C.L.includes(h.id)) || (!h && inPoly(g.s, hull(C.P)))) { grab(g, sel.seed, "movG", h && h.t === "ln" ? "trait glissé" : h ? "point glissé" : "intérieur glissé"); return; } }
+  const isSel = h && sel && sel.t === h.t && sel.id === h.id;
+  if (h && h.t === "pt" && (isSel || direct(h))) { const p = pt(h.id), w = wld(g.s); g.k = "movP"; g.pid = p.id; g.off = { x: p.x - w.x, y: p.y - w.y }; g.slid = 0; g.wasOn = !!p.on; g.how = "point glissé"; return; }
+  if (h && h.t === "ln" && (isSel || direct(h))) {
+    if (!isSel && figOf(h.id)) { grab(g, h.id, "movG", "trait glissé"); return; }
+    const L = ln(h.id); g.k = "movL"; g.L = L.id; g.ids = [L.a, L.b]; g.base = baseOf(g.ids); g.d0 = dirL(L); g.m0 = { x: (pt(L.a).x + pt(L.b).x) / 2, y: (pt(L.a).y + pt(L.b).y) / 2 }; g.how = "trait glissé"; return; }
   g.k = "pan"; g.moved = 0; g.l = { ...g.s };   // depuis le 1er toucher : rien n'est perdu sous le seuil
 }
 function drag(g, r, prev) {
@@ -521,15 +561,16 @@ function finish(g, r) {
   }
   if (g.k === "movG") ev("movG", { how: g.how });
   if (g.k === "rotG") ev("rotG", { how: g.how });
+  if (g.k === "movG" || g.k === "rotG") sel = { t: "grp", seed: g.seed, at: r ? { x: r.x, y: r.y } : null };
   hl = null;
   if (g.k !== "pan" && g.k !== "draw" && push(g.snap)) moved(g);
   bar(); render(); hideBub(); check(); save();   // la bulle vient au toucher, pas après un glissé (elle cacherait la suite du geste)
 }
 /* quelque chose a bougé : au défi 8, c'est ce qu'on mesure (un mot neutre, à côté de l'objet) */
 function moved(g) {
-  ev("moved");
+  ev("moved", { how: g.how || "?" });
   if (S.prog.k !== "feuille") return;
-  const id = g.pid || (g.L && ln(g.L).a) || (g.ids && g.ids[0]), p = id && pt(id), what = g.pid ? `Le point <b>${esc(p.n)}</b> a bougé.` : g.L ? "Un trait a bougé." : "La figure a bougé.";
+  const id = g.pid || (g.L && ln(g.L).a) || (g.ids && g.ids[0]), p = id && pt(id), what = g.pid ? `Le point <b>${esc(p.n)}</b> a bougé.` : g.L && g.k !== "two" ? "Un trait a bougé." : g.L ? "Un trait a tourné." : "La figure a bougé.";
   say(`${what} « Annuler » le remet. Ce n'est pas grave : c'est ce que le labo mesure.`, p ? ptRect(p.id) : btnRect("undo"), 4500);
 }
 function tap(g) {
@@ -543,29 +584,32 @@ function tap(g) {
     const b = spec(q, first.pid); hideMsg(); makeLine(first, b); first = null; tool = null; bar(); render(); check(); return;
   }
   const h = g.hit, before = snap();
-  if (h && (h.t === "gframe" || h.t === "grot" || h.t === "rot")) return;
-  if (h && h.t === "pt") sel = { t: "pt", id: h.id };
-  else {
-    const a = angleAt(q);
-    if (a && !(h && h.t === "ln" && h.d < mm(1.2))) {
-      const k = akey(a), ex = S.fig.A.find(x => akey(x) === k);
-      if (ex) { S.fig.A = S.fig.A.filter(x => x !== ex); sel = null; ev("angHide"); }
-      else { S.fig.A.push({ v: a.v.key, r1: a.r1, r2: a.r2 }); sel = { t: "ang", k }; ev("angShow"); }
-      push(before);
-    } else if (h && h.t === "ln") sel = { t: "ln", id: h.id, at: q };
-    else sel = null;
-  }
+  if (h && (h.t === "grot" || h.t === "rot")) return;
+  /* le point si le doigt est tout près de lui ; sinon l'angle s'il est dans une ouverture (loin des traits) ; sinon le point, le trait */
+  const a = angleAt(q);
+  if (h && h.t === "pt" && (h.d < mm(2.5) || !a)) sel = { t: "pt", id: h.id };
+  else if (a) {
+    const k = akey(a), ex = S.fig.A.find(x => akey(x) === k);
+    if (ex) { S.fig.A = S.fig.A.filter(x => x !== ex); sel = null; ev("angHide"); }
+    else { S.fig.A.push({ v: a.v.key, r1: a.r1, r2: a.r2 }); sel = { t: "ang", k }; ev("angShow"); }
+    push(before);
+  } else if (h && h.t === "ln") {
+    const F = figOf(h.id);
+    sel = F && !(sel && sel.t === "ln" && sel.id === h.id) ? { t: "grp", seed: h.id, at: q } : { t: "ln", id: h.id, at: q };
+  } else sel = null;
   bar(); drawNow(); showBub(); check(); save();
 }
 function two() {
   const g = G; if (g.k !== "wait" && g.k !== "pan") return;   // on bouge déjà un objet : le 2e doigt ne change rien
   const [p1, p2] = [...ptrs.values()];
-  const pick = q => { let bl = null, bd = mm(6); for (const L of S.fig.L) { const c = lineScr(L); if (!c) continue; const d = dSeg(q, c.a, c.b); if (d < bd) { bd = d; bl = L; } } return bl; };
-  const L = pick({ x: p1.x0, y: p1.y0 }) || pick({ x: p2.x0, y: p2.y0 });
+  /* 2 doigts = la feuille (zoom), sauf s'ils partent de l'objet choisi (retour du 9 décembre : en façon A, 2 objets bougés en voulant zoomer) */
+  const near = (q, ids) => ids.some(id => { const c = lineScr(ln(id)); return c && dSeg(q, c.a, c.b) < mm(6); });
+  const f0 = [{ x: p1.x0, y: p1.y0 }, { x: p2.x0, y: p2.y0 }];
   hideBub();
-  if (L && S.set.fig2) { const C = comp(L.id); G = { k: "two", grp: true, seed: L.id, ids: C.P.filter(id => !pt(id).on), snap: g.snap, how: "2 doigts" }; sel = { t: "grp", seed: L.id }; }
-  else if (L) G = { k: "two", L: L.id, ids: [L.a, L.b], snap: g.snap, d0: dirL(L), m0: { x: (pt(L.a).x + pt(L.b).x) / 2, y: (pt(L.a).y + pt(L.b).y) / 2 } };
-  else if (sel && sel.t === "grp" && UI.gframe && inR(p1, UI.gframe)) { const C = comp(sel.seed); G = { k: "two", grp: true, seed: sel.seed, ids: C.P.filter(id => !pt(id).on), snap: g.snap, how: "2 doigts" }; }
+  const L = sel && sel.t === "ln" && ln(sel.id) && f0.some(q => near(q, [sel.id])) ? ln(sel.id) : null;
+  const C = !L && sel && sel.t === "grp" && ln(sel.seed) ? comp(sel.seed) : null;
+  if (L) G = { k: "two", L: L.id, ids: [L.a, L.b], snap: g.snap, d0: dirL(L), m0: { x: (pt(L.a).x + pt(L.b).x) / 2, y: (pt(L.a).y + pt(L.b).y) / 2 }, how: "2 doigts" };
+  else if (C && f0.some(q => near(q, C.L) || inPoly(q, hull(C.P)))) G = { k: "two", grp: true, seed: sel.seed, ids: C.P.filter(id => !pt(id).on), snap: g.snap, how: "2 doigts" };
   else G = { k: "pinch", snap: g.snap, v0: { ...S.view } };
   G.a0 = { x: p1.x, y: p1.y }; G.b0 = { x: p2.x, y: p2.y }; G.base = G.ids ? baseOf(G.ids) : null;
   if (G.grp) G.d0 = dirL(ln(G.seed));
@@ -593,51 +637,123 @@ function endTwo(g) {
 }
 
 /* ---------- dessiner ---------- */
+/* ---------- les textes du dessin : jamais l'un sur l'autre, ni sur un point, et hors des traits si possible ----------
+   Retour du 9 décembre (tablette) : « les lettres se confondent avec les mesures » (58° sur D et A). Méthode des cartographes
+   (Christensen, Marks et Shieber 1995) : pour chaque texte, une liste de places, on garde la moins coûteuse ; les mesures d'abord
+   (elles n'ont que l'ouverture de leur angle), puis les lettres, puis les noms de droites. */
+const TW = (s, fs) => [...String(s)].length * fs * 0.62 + 5;   // largeur estimée (Lexend gras), sans regarder la page (dessin rapide)
+const boxAt = (c, w, h) => ({ l: c.x - w / 2, r: c.x + w / 2, t: c.y - h / 2, b: c.y + h / 2 });
+const boxOv = (a, b, m) => a.l < b.r + m && a.r > b.l - m && a.t < b.b + m && a.b > b.t - m;
+const grow = (b, m) => ({ l: b.l - m, r: b.r + m, t: b.t - m, b: b.b + m });
+function segX(a, b, c, d) { const o = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)); return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b); }
+function segBox(a, b, r) {
+  if (inR(a, r) || inR(b, r)) return true;
+  const c = [{ x: r.l, y: r.t }, { x: r.r, y: r.t }, { x: r.r, y: r.b }, { x: r.l, y: r.b }];
+  return c.some((p, i) => segX(a, b, p, c[(i + 1) % 4]));
+}
+/* ce que coûte une place : sur un autre texte (interdit), sur un point (presque), hors de la place libre, sur un trait, sur un arc */
+function lcost(bx, O, not) {
+  let c = 0; const A = O.A;
+  if (bx.l < A.l || bx.r > A.r || bx.t < A.t || bx.b > A.b) c += 1e5;
+  for (const b of O.boxes) if (boxOv(bx, b, 3)) c += 1e6;
+  const bp = grow(bx, 7); for (const p of O.pts) if (p !== not && inR(p, bp)) c += 2e5;
+  const bs = grow(bx, 2); for (const s of O.segs) if (segBox(s.a, s.b, bs)) c += 4000;
+  for (const q of O.arcs) if (inR(q, bx)) c += 3000;
+  return c;
+}
+const ARC_R = 30;
 let raf = 0;
 function render() { if (!raf) raf = requestAnimationFrame(draw); }
 function draw() {
   raf = 0; settle();
   const V = verts(), Vm = new Map(V.map(v => [v.key, v])), out = [], f = n => n.toFixed(1);
   const lines = S.fig.L.map(L => ({ L, c: lineScr(L) }));
-  for (const { L, c } of lines) if (c && ((sel && sel.t === "ln" && sel.id === L.id) || (hl && hl.l === L.id)))
+  UI.grot = UI.rot = null;
+  let G1 = null;   // la figure choisie
+  if (sel && sel.t === "grp") { if (!ln(sel.seed)) sel = null; else G1 = comp(sel.seed); }
+  if (G1) { const H = hull(G1.P); if (H.length >= 3) out.push(`<path class="gsel" d="M${H.map(q => f(q.x) + " " + f(q.y)).join("L")}Z"/>`); }
+  for (const { L, c } of lines) if (c && ((sel && sel.t === "ln" && sel.id === L.id) || (hl && hl.l === L.id) || (G1 && G1.L.includes(L.id))))
     out.push(`<line class="${hl && hl.l === L.id ? "att" : "halo"}" x1="${f(c.a.x)}" y1="${f(c.a.y)}" x2="${f(c.b.x)}" y2="${f(c.b.y)}"/>`);
-  UI.gframe = UI.grot = UI.rot = null;
-  if (sel && sel.t === "grp") {
-    if (!ln(sel.seed)) sel = null;
-    else { const C = comp(sel.seed), r = figRect(C.P), A = area(); r.l -= 6; r.r += 6; r.t -= 6; r.b += 6; UI.gframe = r;
-      out.push(`<rect class="frame" x="${f(r.l)}" y="${f(r.t)}" width="${f(r.r - r.l)}" height="${f(r.b - r.t)}" rx="14"/>`);
-      UI.grot = { x: Math.max(A.l + 22, Math.min(A.r - 22, r.r)), y: Math.max(A.t + 22, Math.min(A.b - 22, r.t)) }; }
-  }
-  /* les angles montrés : secteur, arc et mesure de la même couleur */
+  /* ce que les textes évitent */
+  const O = { A: area(), boxes: [], pts: S.fig.P.map(scr), segs: lines.filter(x => x.c).map(x => x.c), arcs: [] }, txt = [];
+  const AN = [];
   for (const A of S.fig.A) {
-    const v = Vm.get(A.v); if (!v) continue; const sw = sweep(v, A); if (!sw) continue; const c = scr(v), R = 30, a2 = sw.a1 + sw.sw, big = sw.sw > Math.PI ? 1 : 0;
-    const P = a => ({ x: c.x + R * Math.cos(a), y: c.y + R * Math.sin(a) }), s1 = P(sw.a1), s2 = P(a2), mid = sw.a1 + sw.sw / 2;
-    out.push(`<path class="wedge" d="M${f(c.x)} ${f(c.y)}L${f(s1.x)} ${f(s1.y)}A${R} ${R} 0 ${big} 1 ${f(s2.x)} ${f(s2.y)}Z"/><path class="arc" d="M${f(s1.x)} ${f(s1.y)}A${R} ${R} 0 ${big} 1 ${f(s2.x)} ${f(s2.y)}"/>`);
-    const tr = sw.sw < 0.6 ? 58 : 50; out.push(`<text class="ms" x="${f(c.x + tr * Math.cos(mid))}" y="${f(c.y + tr * Math.sin(mid))}">${Math.round(deg(sw.sw))}°</text>`);
+    const v = Vm.get(A.v); if (!v) continue; const sw = sweep(v, A); if (!sw) continue; const c = scr(v);
+    AN.push({ c, sw }); for (let k = 0; k <= 12; k++) { const a = sw.a1 + sw.sw * k / 12; O.arcs.push({ x: c.x + ARC_R * Math.cos(a), y: c.y + ARC_R * Math.sin(a) }); }
   }
-  for (const { L, c } of lines) if (c) out.push(`<line class="ln ${L.k}" x1="${f(c.a.x)}" y1="${f(c.a.y)}" x2="${f(c.b.x)}" y2="${f(c.b.y)}"/>`);
-  for (const { L, c } of lines) if (c && L.nm) {
-    const u = { x: c.b.x - c.a.x, y: c.b.y - c.a.y }, n = Math.hypot(u.x, u.y) || 1, A = area(), cl = (x, a, b) => Math.max(a, Math.min(b, x));
-    const at = t => ({ x: cl(c.a.x + u.x * t - u.y / n * 16, A.l + 16, A.r - 16), y: cl(c.a.y + u.y * t + u.x / n * 16, A.t + 12, A.b - 12) });
-    const q = [0.86, 0.78, 0.93, 0.7, 0.14, 0.22, 0.6].map(at).find(q => S.fig.P.every(p => { const s = scr(p); return Math.hypot(s.x - q.x, s.y - q.y) > 34; })) || at(0.86);
-    out.push(`<text class="lnm" x="${f(q.x)}" y="${f(q.y)}">${esc(L.nm)}</text>`); }
+  const tips = V.map(scr).concat(O.pts);   // les sommets : une mesure est toujours plus près du sien
+  for (const { c, sw } of AN) {
+    const a2 = sw.a1 + sw.sw, big = sw.sw > Math.PI ? 1 : 0, P = a => ({ x: c.x + ARC_R * Math.cos(a), y: c.y + ARC_R * Math.sin(a) }), s1 = P(sw.a1), s2 = P(a2);
+    out.push(`<path class="wedge" d="M${f(c.x)} ${f(c.y)}L${f(s1.x)} ${f(s1.y)}A${ARC_R} ${ARC_R} 0 ${big} 1 ${f(s2.x)} ${f(s2.y)}Z"/><path class="arc" d="M${f(s1.x)} ${f(s1.y)}A${ARC_R} ${ARC_R} 0 ${big} 1 ${f(s2.x)} ${f(s2.y)}"/>`);
+  }
+  /* les mesures : dans l'ouverture de leur angle, vues depuis le sommet (aucun trait entre les deux), 1,3 fois plus près de lui que de tout autre point */
+  const MS = AN.map(({ c, sw }) => {
+    const s = Math.round(deg(sw.sw)) + "°", cand = [];
+    for (const fs of [17, 14, 12]) for (const r of (fs < 17 ? [38, 42] : []).concat([46, 54, 64, 76, 90, 106])) for (const fr of [0.5, 0.38, 0.62, 0.26, 0.74, 0.15, 0.85]) {
+      const a = sw.a1 + sw.sw * fr, m = { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) }, bx = boxAt(m, TW(s, fs), fs * 1.15);
+      let k = (r - 46) * 6 + Math.abs(fr - 0.5) * 60 + (17 - fs) * 300;
+      const dOwn = Math.hypot(m.x - c.x, m.y - c.y); if (tips.some(t => Math.hypot(t.x - c.x, t.y - c.y) > 1 && Math.hypot(m.x - t.x, m.y - t.y) * 1.3 < dOwn)) k += 1e5;
+      const st = { x: c.x + 8 * Math.cos(a), y: c.y + 8 * Math.sin(a) }; if (O.segs.some(g => segX(st, m, g.a, g.b))) k += 1e5;   // pas vue depuis le sommet : on la croirait à un autre angle
+      cand.push({ k, m, bx, fs });
+    }
+    return { cls: "ms", s, cand, best: null };
+  });
   if (hl && hl.p) { const s = scr(pt(hl.p)); out.push(`<circle class="ring2" cx="${f(s.x)}" cy="${f(s.y)}" r="16"/>`); }
   if (first) { const s = scr(specPos(first)); out.push(`<circle class="ring2" cx="${f(s.x)}" cy="${f(s.y)}" r="12"/>`); }
   if (preview) out.push(`<line class="pre" x1="${f(preview.a.x)}" y1="${f(preview.a.y)}" x2="${f(preview.b.x)}" y2="${f(preview.b.y)}"/>`);
-  /* les points : une croix, comme au collège ; le nom dans le plus grand espace entre les traits */
+  for (const { L, c } of lines) if (c) out.push(`<line class="ln ${L.k}" x1="${f(c.a.x)}" y1="${f(c.a.y)}" x2="${f(c.b.x)}" y2="${f(c.b.y)}"/>`);
+  /* les points : une croix, comme au collège ; la lettre dans un espace entre les traits, sur aucun autre texte */
   for (const p of S.fig.P) {
     const s = scr(p);
     if (sel && sel.t === "pt" && sel.id === p.id) out.push(`<circle class="ring" cx="${f(s.x)}" cy="${f(s.y)}" r="${f(Math.max(16, mm(S.set.grab)))}"/>`);
     out.push(`<path class="x${p.on ? " on" : ""}" d="M${f(s.x - 6)} ${f(s.y - 6)}L${f(s.x + 6)} ${f(s.y + 6)}M${f(s.x - 6)} ${f(s.y + 6)}L${f(s.x + 6)} ${f(s.y - 6)}"/>`);
-    const rays = raysAt(p).map(r => r.a); let best = -Math.PI / 4, bs = -1;
-    for (let i = 0; i < 16; i++) { const a = -Math.PI / 4 + i * TAU / 16, sc = rays.length ? Math.min(...rays.map(r => { const d = norm(a - r); return Math.min(d, TAU - d); })) : 1; if (sc > bs + 1e-6) { bs = sc; best = a; } }
-    out.push(`<text class="nm" x="${f(s.x + 18 * Math.cos(best))}" y="${f(s.y + 18 * Math.sin(best))}">${esc(p.n)}</text>`);
   }
+  /* les lettres : dans un espace entre les traits ; les noms de droites : le long de la droite.
+     Puis 3 tours : chaque texte est replacé, les autres posés (l'ordre ne décide plus : sur ta figure à 320 px avec 6 angles montrés,
+     les mesures prenaient toute la place et H se posait sur F). */
+  const own = new Map(S.fig.P.map((p, i) => [p.id, O.pts[i]]));
+  const NS = S.fig.P.map(p => {
+    const s = own.get(p.id), rays = raysAt(p).map(r => r.a), w = TW(p.n, 17), cand = [];
+    for (const r of [17, 21, 26, 32, 40, 50]) for (let i = 0; i < 16; i++) {
+      const a = -Math.PI / 4 + i * TAU / 16, gap = rays.length ? Math.min(...rays.map(x => { const d = norm(a - x); return Math.min(d, TAU - d); })) : 1;
+      const m = { x: s.x + (r + w / 2 - 6) * Math.cos(a), y: s.y + r * Math.sin(a) };
+      cand.push({ k: 200 - gap * 160 + (r - 17) * 14, m, bx: boxAt(m, w, 19) });
+    }
+    return { cls: "nm", s: p.n, not: s, cand, best: null };
+  });
+  const LS = [];
+  for (const { L, c } of lines) if (c && L.nm) {
+    const u = { x: c.b.x - c.a.x, y: c.b.y - c.a.y }, n = Math.hypot(u.x, u.y) || 1, w = TW(L.nm, 16), cand = [];
+    [0.86, 0.78, 0.93, 0.7, 0.14, 0.22, 0.6, 0.4].forEach((t, i) => { for (const sd of [1, -1]) for (const o of [16, 24]) {
+      const m = { x: c.a.x + u.x * t - u.y / n * o * sd, y: c.a.y + u.y * t + u.x / n * o * sd }; cand.push({ k: i * 40 + (o - 16) * 10, m, bx: boxAt(m, w, 18) }); } });
+    LS.push({ cls: "lnm", s: L.nm, cand, best: null });
+  }
+  const ALL = MS.concat(NS, LS);
+  for (let pass = 0; pass < 3; pass++) for (const M of ALL) {
+    O.boxes = ALL.filter(x => x !== M && x.best).map(x => x.best.bx); let best = null;
+    for (const q of M.cand) { if (best && q.k - 400 >= best.t) continue; const t = q.k + lcost(q.bx, O, M.not); if (!best || t < best.t) best = { ...q, t }; }
+    M.best = best;
+  }
+  /* une mesure sans aucune place (sur un point, un autre texte, sous une barre, de l'autre côté d'un trait, plus près d'un autre sommet) ne s'écrit pas : son arc reste, sa bulle dit le nombre (comme le Tableau) */
+  for (const M of MS) if (M.best.t >= 1e5) M.hide = true;
+  O.boxes = ALL.filter(x => !x.hide).map(x => x.best.bx);
+  for (const M of ALL) if (!M.hide) txt.push(`<text class="${M.cls}" x="${f(M.best.m.x)}" y="${f(M.best.m.y)}"${M.best.fs && M.best.fs < 17 ? ` style="font-size:${M.best.fs}px"` : ""}>${esc(M.s)}</text>`);
+  out.push(...txt);
   /* le rond ↻ d'une droite choisie (pour la souris et le tableau au mur : pas de 2 doigts) */
   if (sel && sel.t === "ln" && ln(sel.id)) {
     const c = lineScr(ln(sel.id)); if (c) { const A = area(), m = { x: (Math.max(A.l, Math.min(A.r, c.a.x)) + Math.max(A.l, Math.min(A.r, c.b.x))) / 2, y: (Math.max(A.t, Math.min(A.b, c.a.y)) + Math.max(A.t, Math.min(A.b, c.b.y))) / 2 };
       const u = { x: c.b.x - c.a.x, y: c.b.y - c.a.y }, n = Math.hypot(u.x, u.y) || 1, cand = [1, -1].map(k => ({ x: m.x + u.x / n * 70 - u.y / n * 40 * k, y: m.y + u.y / n * 70 + u.x / n * 40 * k }));
       const okc = cand.find(q => q.x > A.l + 24 && q.x < A.r - 24 && q.y > A.t + 24 && q.y < A.b - 24) || cand[0]; UI.rot = okc; }
+  }
+  /* le rond ↻ de la figure choisie : à un coin, hors de la figure, sur aucun point ni texte */
+  if (G1) {
+    const r = figRect(G1.P), A = area(), H = hull(G1.P), e = 14; let best = null;
+    for (const q of [{ x: r.r + e, y: r.t - e }, { x: r.l - e, y: r.t - e }, { x: r.r + e, y: r.b + e }, { x: r.l - e, y: r.b + e }, { x: r.r + e, y: (r.t + r.b) / 2 }, { x: r.l - e, y: (r.t + r.b) / 2 }]) {
+      const c = { x: Math.max(A.l + 24, Math.min(A.r - 24, q.x)), y: Math.max(A.t + 24, Math.min(A.b - 24, q.y)) };
+      const k = lcost(boxAt(c, 40, 40), { ...O, segs: [], arcs: [] }) + (inPoly(c, H) ? 5e4 : 0) + Math.hypot(c.x - q.x, c.y - q.y);
+      if (!best || k < best.k) best = { k, c };
+    }
+    UI.grot = best.c;
   }
   for (const h of [UI.rot, UI.grot]) if (h) out.push(`<g class="hd"><circle cx="${f(h.x)}" cy="${f(h.y)}" r="20"/><path d="M${f(h.x + 8)} ${f(h.y - 5)}A9 9 0 1 0 ${f(h.x + 9)} ${f(h.y + 3)}M${f(h.x + 8)} ${f(h.y - 11)}V${f(h.y - 4)}H${f(h.x + 1)}"/></g>`);
   sheet.innerHTML = out.join("");
@@ -652,7 +768,9 @@ function facUI() { for (const b of document.querySelectorAll("#fac button")) b.s
 const elRect = el => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
 $("#fac").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.dataset.f === S.facon) return; S.facon = b.dataset.f; facUI(); start(S.defi);
-  say(S.facon === "A" ? "<b>Façon A</b> : toucher un objet le choisit, puis on le glisse. Glisser ailleurs déplace la feuille." : "<b>Façon B</b> : glisser un objet le déplace tout de suite. Glisser dans le vide déplace la feuille.", elRect($("#fac")), 5000);
+  say({ A: "<b>Façon A</b> : toucher un objet le choisit, puis on le glisse. Glisser ailleurs déplace la feuille.",
+    B: "<b>Façon B</b> : glisser un objet le déplace tout de suite. Glisser dans le vide déplace la feuille.",
+    C: "<b>Façon C</b> : le doigt posé exactement sur un objet le glisse ; un objet touché d'abord aussi. Ailleurs, la feuille glisse." }[S.facon], elRect($("#fac")), 5000);
 });
 function panel(html) { const el = $("#panel"); el.innerHTML = `<div class="in">${html}</div>`; el.hidden = false; }
 $("#panel").addEventListener("click", e => {
@@ -660,39 +778,40 @@ $("#panel").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const a = b.dataset.a;
   if (a === "close") $("#panel").hidden = true;
   if (a === "grab" || a === "att") { S.set[a] = +b.dataset.v; save(); settings(); }
-  if (a === "fig2") { S.set.fig2 = !S.set.fig2; save(); settings(); drawCard(); placeCard(); }
-  if (a === "wipe") { S.res = { A: {}, B: {} }; S.facon = "A"; facUI(); $("#panel").hidden = true; start(0); }
+  if (a === "cg") { S.set.cg = +b.dataset.v; save(); settings(); }
+  if (a === "wipe") { S.res = { A: {}, B: {}, C: {} }; S.facon = "A"; facUI(); $("#panel").hidden = true; start(0); }
   if (a === "copy") { const t = $("#panel textarea"); t.select(); try { navigator.clipboard.writeText(t.value).then(() => { b.textContent = "Copié ✓"; }, () => { document.execCommand("copy"); b.textContent = "Copié ✓"; }); } catch (x) { document.execCommand("copy"); b.textContent = "Copié ✓"; } }
-  if (a === "other") { S.facon = S.facon === "A" ? "B" : "A"; facUI(); $("#panel").hidden = true; start(0); }
+  if (a === "other") { S.facon = b.dataset.v; facUI(); $("#panel").hidden = true; start(0); }
   if (a === "go") { $("#panel").hidden = true; start(+b.dataset.v); }
 });
 function settings() {
-  const seg = (k, vals) => `<div class="seg">${vals.map(v => `<button data-a="${k}" data-v="${v}" aria-pressed="${S.set[k] === v}">${v} mm</button>`).join("")}</div>`;
+  const seg = (k, vals) => `<div class="seg">${vals.map(v => `<button data-a="${k}" data-v="${v}" aria-pressed="${S.set[k] === v}">${f1(v)} mm</button>`).join("")}</div>`;
   panel(`<h2>Réglages du labo</h2>
     <h3>Prendre un point ou un trait : le doigt à moins de…</h3>${seg("grab", [3, 4, 5, 6])}
     <h3>Un point s'accroche à un trait à moins de…</h3>${seg("att", [3, 4, 5, 6])}
-    <h3>Figure entière</h3><div class="seg"><button data-a="fig2" aria-pressed="${S.set.fig2}">Aussi avec 2 doigts sur un trait</button></div>
-    <small>Sinon, 2 doigts sur un trait tournent ce trait seul. Ici, 1 mm ≈ ${f1(PXMM)} px (estimé : ${coarse ? "écran tactile" : "souris"}).</small>
+    <h3>Façon C : glisser un point pas choisi, le doigt à moins de…</h3>${seg("cg", [2, 2.5, 3])}
+    <small>Un trait : ${f1(S.set.cg * 0.6)} mm. Ici, 1 mm ≈ ${f1(PXMM)} px (estimé : ${coarse ? "écran tactile" : "souris"}).</small>
     <div class="row"><button data-a="close" class="go">Fermer</button><button data-a="wipe">Tout recommencer (efface les résultats)</button></div>`);
 }
 $("#setb").addEventListener("click", settings);
 $("#resb").addEventListener("click", results);
 function resText() {
   const L = [`Labo des gestes (${new Date().toISOString().slice(0, 10)})`, `Écran ${innerWidth} × ${innerHeight}, ${coarse ? "tactile" : "souris"}, 1 mm ≈ ${f1(PXMM)} px`,
-    `Réglages : prendre ${S.set.grab} mm, accrocher ${S.set.att} mm, figure à 2 doigts : ${S.set.fig2 ? "oui" : "non"}`];
-  for (const f of ["A", "B"]) {
+    `Réglages : prendre ${f1(S.set.grab)} mm, accrocher ${f1(S.set.att)} mm, façon C exactement sur : ${f1(S.set.cg)} mm (trait ${f1(S.set.cg * 0.6)} mm)`];
+  const errd = r => Object.entries(r.errd || {}).map(([k, v]) => `${v} ${k}`).join(", ");
+  for (const f of FACS) {
     L.push("", `Façon ${f}`);
     DEFIS.forEach((D, i) => { const r = S.res[f][i]; if (!r) { L.push(`${i + 1}. ${D.titre} : pas fait`); return; }
       const notes = Object.entries(r.notes || {}).map(([k, v]) => `${k} : ${v}`).join(", ");
-      L.push(`${i + 1}. ${D.titre} : ${r.skip ? "passé" : "fait"}, ${r.touch} touchers, ${Math.round(r.ms / 1000)} s, ${r.undo} annulation${r.undo > 1 ? "s" : ""}${D.k === "feuille" ? `, objets bougés sans le vouloir : ${r.err}` : ""}${notes ? ", " + notes : ""}`); });
+      L.push(`${i + 1}. ${D.titre} : ${r.skip ? "passé" : "fait"}, ${r.touch} touchers, ${Math.round(r.ms / 1000)} s, ${r.undo} annulation${r.undo > 1 ? "s" : ""}${D.k === "feuille" ? `, objets bougés sans le vouloir : ${r.err}${r.err ? ` (${errd(r)})` : ""}` : ""}${notes ? ", " + notes : ""}`); });
   }
   return L.join("\n");
 }
 function results() {
-  const row = i => ["A", "B"].map(f => { const r = S.res[f][i]; return `<td>${r ? (r.skip ? "passé" : `✓ ${r.touch} touchers · ${Math.round(r.ms / 1000)} s${r.undo ? ` · ${r.undo} annul.` : ""}${DEFIS[i].k === "feuille" ? ` · bougés : ${r.err}` : ""}`) : "—"}</td>`; }).join("");
+  const row = i => FACS.map(f => { const r = S.res[f][i]; return `<td>${r ? (r.skip ? "passé" : `✓ ${r.touch} touchers · ${Math.round(r.ms / 1000)} s${r.undo ? ` · ${r.undo} annul.` : ""}${DEFIS[i].k === "feuille" ? ` · bougés : ${r.err}` : ""}`) : "—"}</td>`; }).join("");
   panel(`<h2>Résultats</h2><p>Rien n'est envoyé. Copie ce texte et envoie-le moi dans la conversation.</p>
-    <div class="row"><button data-a="copy" class="go">Copier</button><button data-a="other">Refaire en façon ${S.facon === "A" ? "B" : "A"}</button><button data-a="close">Fermer</button></div>
-    <h3>Défi par défi</h3><table><tr><th>Défi</th><th>Façon A</th><th>Façon B</th></tr>${DEFIS.map((D, i) => `<tr><td><button data-a="go" data-v="${i}" style="min-height:36px;padding:0 6px;border:0;text-align:left">${i + 1}. ${esc(D.titre)}</button></td>${row(i)}</tr>`).join("")}</table>
+    <div class="row"><button data-a="copy" class="go">Copier</button>${FACS.filter(f => f !== S.facon).map(f => `<button data-a="other" data-v="${f}">Faire en façon ${f}</button>`).join("")}<button data-a="close">Fermer</button></div>
+    <h3>Défi par défi</h3><table><tr><th>Défi</th>${FACS.map(f => `<th>${f}</th>`).join("")}</tr>${DEFIS.map((D, i) => `<tr><td><button data-a="go" data-v="${i}" style="min-height:36px;padding:0 6px;border:0;text-align:left">${i + 1}. ${esc(D.titre)}</button></td>${row(i)}</tr>`).join("")}</table>
     <h3>Le texte à copier</h3><textarea readonly>${esc(resText())}</textarea>`);
 }
 
@@ -702,4 +821,4 @@ facUI();
 if (S.fig && S.prog && S.view && S.prog.k === DEFIS[S.defi]?.k) { bar(); drawCard(); render(); placeCard(); } else start(S.defi || 0);
 addEventListener("pagehide", saveNow);
 /* pour les tests */
-window.__labo = { get S() { return S; }, verts, scr, wld, pt, ln, mm, PXMM, DEFIS, start, get sel() { return sel; }, get UI() { return UI; }, resText, angleAt };
+window.__labo = { get S() { return S; }, verts, scr, wld, pt, ln, mm, PXMM, DEFIS, start, get sel() { return sel; }, get UI() { return UI; }, resText, angleAt, draw: drawNow, zoomAt };

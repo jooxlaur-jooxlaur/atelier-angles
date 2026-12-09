@@ -29,19 +29,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 #sheet .wedge{fill:var(--ka);opacity:.25}
 #sheet .arc{fill:none;stroke:var(--ka);stroke-width:2.6}
 #sheet .ms{font-size:17px;fill:var(--kat)}
-#sheet .frame{fill:var(--accent);fill-opacity:.05;stroke:var(--accent);stroke-width:2;stroke-dasharray:8 6}
+#sheet .gsel{fill:var(--accent);fill-opacity:.07;stroke:none}
 #sheet .hd circle{fill:#fff;stroke:var(--accent);stroke-width:2}
 #sheet .hd path{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 /* le haut */
 #top{position:fixed;left:0;right:0;top:0;height:var(--top);padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 6px;display:flex;align-items:center;gap:8px;background:rgba(255,252,245,.94);border-bottom:1px solid var(--line);z-index:5}
 #top .ttl{font-size:15px;font-weight:700;white-space:nowrap;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
 #fac{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;flex:none}
-#fac button{border:0;background:none;min-height:44px;padding:0 12px;font-size:15px}
+#fac button{border:0;background:none;min-height:44px;min-width:44px;padding:0 10px;font-size:16px;font-weight:700}
+#fac .fl{align-self:center;padding:0 4px 0 10px;font-size:14px;color:var(--ink2)}
 #fac button[aria-checked=true]{background:var(--accent);color:#fff;font-weight:700}
 .tb{min-height:44px;min-width:44px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 10px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;flex:none}
 .tb svg,#bar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 @media (max-width:420px){#top .ttl{display:none}#top{justify-content:space-between}}
-@media (max-width:360px){#fac button{padding:0 8px;font-size:14px}.tb{padding:0 8px;font-size:14px}#top{gap:4px;padding-left:4px;padding-right:4px}}
+@media (max-width:360px){#fac .fl{display:none}#fac button{padding:0 8px}.tb{padding:0 8px;font-size:14px}#top{gap:4px;padding-left:4px;padding-right:4px}}
 /* la barre d'outils, en bas */
 #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 16px rgba(31,42,68,.14);padding:4px;z-index:5;max-width:calc(100vw - 12px)}
 #bar button{border:0;background:none;border-radius:13px;width:66px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:0 2px;flex:1 1 0;min-width:0}
@@ -98,7 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <svg id="sheet" aria-label="La feuille"></svg>
 <header id="top">
   <b class="ttl">Labo des gestes</b>
-  <div id="fac" role="radiogroup" aria-label="Façon de toucher"><button role="radio" data-f="A">Façon A</button><button role="radio" data-f="B">Façon B</button></div>
+  <div id="fac" role="radiogroup" aria-label="Façon de toucher"><span class="fl" aria-hidden="true">Façon</span><button role="radio" data-f="A" aria-label="Façon A">A</button><button role="radio" data-f="B" aria-label="Façon B">B</button><button role="radio" data-f="C" aria-label="Façon C">C</button></div>
   <button class="tb" id="resb">Résultats</button>
   <button class="tb" id="setb" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="#fff"/><circle cx="15" cy="17" r="2.4" fill="#fff"/></svg></button>
 </header>
