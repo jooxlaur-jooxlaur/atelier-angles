@@ -136,7 +136,7 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(1.65rem,4.6vw
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .steps{display:flex;flex-direction:column;gap:10px}
 .num{font-family:var(--font-display);font-weight:800;color:var(--accent)}
-.redac{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-radius:12px;border:1.5px dashed var(--line)}
+.redac{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line)}
 .redac h4{margin:0;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
 .redac .rk{color:var(--accent);font-weight:700}.redac .rk.lk{color:var(--ink-2);font-weight:600;font-style:italic}
 .redac p{margin:0}
@@ -1211,7 +1211,7 @@ html.big body{line-height:1.6}
         <div class="work">
           <div class="stage"><svg id="sv-tableau" viewBox="0 0 400 300" role="img" aria-label="Figure de l'exercice, à construire"></svg><p class="tb-hint" id="tbh" aria-live="polite"></p></div>
           <div class="tools" id="tl-tableau">
-            <button class="btn" data-act="move" aria-pressed="true">👆 Bouger</button>
+            <button class="btn" data-act="move" aria-pressed="true">Bouger</button>
             <button class="btn" data-act="pt" aria-pressed="false">• Point</button>
             <button class="btn" data-act="seg" aria-pressed="false">╱ Trait</button>
             <button class="btn" data-act="ext" aria-pressed="false">⟷ Prolonger</button>
@@ -5472,7 +5472,7 @@ ol.exs{padding-left:1.5em;margin:0}.exo{margin:0 0 20px;break-inside:avoid;page-
 .blank{display:inline-block;min-width:80px;border-bottom:1.5px dotted #333;height:1.1em;vertical-align:baseline}
 ul.box{list-style:none;padding:0;margin:8px 0 0}ul.box li{margin:5px 0;padding-left:1.7em;position:relative}ul.box li::before{content:"";position:absolute;left:0;top:.2em;width:.95em;height:.95em;border:1.5px solid #333;border-radius:3px}
 .corr{break-before:page;page-break-before:always;padding-top:24px}.corr li{margin:0 0 10px}
-.redac{border:1.5px dashed #ccc}
+.redac{border:1.5px solid #ccc}
 @page{size:A4;margin:12mm}@media print{.bar{display:none}.page{padding:0}}
 </style></head><body><div class="page"><div class="bar"><button onclick="window.print()">Imprimer</button><span>Le corrigé est sur la dernière page.</span></div>
 <h1>Contrôle blanc — Les angles (5e)</h1><p class="who"><span>Prénom : ……………………</span><span>Date : ……………</span></p>
