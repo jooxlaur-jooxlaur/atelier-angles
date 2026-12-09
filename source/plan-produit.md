@@ -153,3 +153,30 @@ Chaque étape se termine publiée, testée et regardée avec l'œil d'un élève
 - ~~Le nouveau Tableau n'est pas encore hors ligne ni en Lexend.~~ Fait dans E1 (8 décembre) : gardé par le service worker des angles, police dans le fichier.
 - **Ma mémoire.** Chaque conversation repart de zéro, et une longue conversation se résume. → Ce plan, `audit-angles.md` et `CLAUDE.md` sont tenus à jour à chaque étape ; une nouvelle session repart d'ici sans aide.
 - **Le temps de calcul.** Le travail en autonomie consomme le forfait de l'utilisateur ; les longues batteries de tests aussi. → Tests ciblés pendant le travail, batterie complète à la fin de chaque étape.
+
+## 10. Nouveau visuel : maquette du 9 décembre (proposition, rien ne change dans les 2 applis)
+Demande de l'utilisateur : « refaire le visuel des 2 applis » ; consignes : pas l'air fait par une IA, une âme, pas les bibliothèques à la mode, et une collègue s'est sentie perdue (« beaucoup d'éléments, des choses qu'elle ne maîtrise pas ») et a fermé l'appli.
+- **Diagnostic** : tout est au même niveau. L'accueil des angles montre 37 choses à toucher (fractions : 41), avec 3 boutons bleus de même poids. Des emojis servent d'icônes (ils changent d'une tablette à l'autre).
+- **L'âme = la trousse et le cahier** :
+  - papier crème, encre graphite ;
+  - **le crayon vert** : chaque aide ou correction s'écrit en vert, dans la marge rose ;
+  - **le surligneur** : une seule chose surlignée par écran, celle à toucher maintenant ;
+  - instruments dessinés au trait (rapporteur, équerre, règle, trousse) ;
+  - angles = calque scotché sur la page du livre ; fractions = tablette de chocolat sur papier quadrillé, le quadrillé seulement sous le dessin.
+- **Police** : Andika (SIL).
+  - Faite pour les lecteurs débutants : « a » et « g » comme à l'école, I l 1 distincts.
+  - **0 non barré, comme sur la copie.** Atkinson Hyperlegible, essayée d'abord, barre le 0.
+  - Beaucoup de langues, utile pour les élèves allophones.
+- **Fonctions** :
+  - accueil à 3 portes (« Qu'est-ce que tu as devant toi ? » : un exercice du livre / une leçon à revoir / un contrôle qui arrive) + « Reprendre » surligné ;
+  - tout ce qui est pour l'adulte dans un seul **tiroir du prof**, fermé ;
+  - en bas du Tableau, seulement l'instrument dont l'exercice a besoin + la Trousse.
+- **Outils extérieurs vérifiés** (9 décembre) :
+  - gardés : le détecteur d'impeccable (sans IA ; sur la maquette : 0 défaut, une seule remarque, le quadrillé des fractions, voulu) et Motion mini + ressort (licence MIT, seulement pour l'aimant du rapporteur et le carré de chocolat qu'on détache) ;
+  - écartés : GSAP (doublon de JSXGraph et du CSS) ; Magic UI, Aceternity, React Bits, RareUI, 21st.dev (React + Tailwind, le look « IA ») ; taste-skill (pour des sites vitrines) ; fluidfunctionalism (tout au survol de la souris, qui n'existe pas sur tablette ; idée gardée : chaque toucher répond tout de suite) ; Uiverse (licence pas vérifiable).
+- **Où** :
+  - source : `source/maquette/` (`index.html`, `src/main.js`, `build.mjs`) ;
+  - construite par `cd source/maquette && npm install && node build.mjs` → `maquette/index.html` à la racine (fichier généré), publiée sans lien depuis les applis.
+  - Test : `node tests/budget.js` (5 choses à toucher au plus par écran sans compter Retour, une seule surlignée, 44 px, rien qui déborde, police chargée, les gestes de la maquette ; 320, 414, 1024 px). Il a trouvé 6 à 7 boutons sur le Tableau des angles avant correction.
+  - Captures : `node tests/shots.js dossier`.
+- **Suite** : à l'utilisateur de juger (le regarder sur sa tablette, le montrer 5 secondes à la collègue). Si oui : le système (papier, encre, crayon vert, surligneur, Andika, budget de 5) passe dans les 2 applis écran par écran, avec la batterie de tests, le Tableau d'abord (E6). Lexend reste la police des applis jusque-là.

@@ -1,0 +1,8 @@
+{
+  "name": "atelier-maquette",
+  "private": true,
+  "description": "Maquette du nouveau visuel des 2 applis (accueil, Tableau / Manipuler, question). Construite en un seul fichier par build.mjs.",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "esbuild": "0.28.2" },
+  "dependencies": { "motion": "15.0.2" }
+}

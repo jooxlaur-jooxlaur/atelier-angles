@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F0E1">
+<title>Maquette — nouveau visuel des ateliers</title>
+<style>
+/*FONTS*/
+/* ============ Le papier, l'encre, le crayon vert, le surligneur ============
+   Une seule famille de lettres : Andika (SIL, faite pour les lecteurs débutants : I l 1 bien distincts, a et g comme
+   à l'écriture de l'école, 0 non barré comme sur la copie ; beaucoup de langues, pour les élèves allophones).
+   Pas de blanc pur (éblouit), pas de noir pur : un papier crème et une encre graphite. */
+:root{
+  --paper:#F6F0E1; --paper-hi:#FBF7EC; --desk:#E9DFC8;
+  --ink:#2F2A24; --ink-2:#5B5348; --ink-3:#9A9081;
+  --rule:#DCD2BB; --margin:#E39AA2;
+  --green:#2C7449; --hl:#FFE53D; --hl-deep:#F2CF00;
+  --calque:#3B76A6; --orange:#C9581A; --pink:#B93C73;
+  --num:#C9581A; --den:#2C65AA;
+  --choc:#5E3820; --choc-2:#7E4E2E; --choc-3:#9C6A44;
+  --f:'Andika', system-ui, sans-serif;
+  --m:var(--f);
+  --chrome-h:40px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 18px/1.5 var(--f);letter-spacing:.012em;
+  -webkit-tap-highlight-color:transparent;text-wrap:pretty}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--calque);outline-offset:3px;border-radius:4px}
+
+/* ---------- le bandeau de la maquette (pas l'appli) ---------- */
+#chrome{position:sticky;top:0;z-index:50;height:var(--chrome-h);display:flex;align-items:center;gap:6px;padding:0 8px;
+  background:#1E1B17;color:#EDE6D6;font-size:14px;overflow-x:auto;scrollbar-width:none}
+#chrome::-webkit-scrollbar{display:none}
+#chrome b{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px;color:#BDB3A0;margin-right:2px;white-space:nowrap}
+#chrome .grp{display:flex;border:1px solid #4A443B;border-radius:7px;overflow:hidden;flex:none}
+#chrome button{padding:5px 9px;white-space:nowrap;min-height:30px}
+#chrome button[aria-pressed=true]{background:#EDE6D6;color:#1E1B17;font-weight:700}
+@media (max-width:360px){#chrome b{display:none}#chrome button{padding:5px 7px}}
+
+/* ---------- la feuille ---------- */
+#app{position:relative;min-height:calc(100dvh - var(--chrome-h));max-width:1100px;margin:0 auto;background:var(--paper);
+  display:flex;flex-direction:column;isolation:isolate}
+@media (min-width:1101px){#app{box-shadow:0 0 0 1px #d6cbb2, 0 18px 40px -24px #6b5a3a}}
+/* le grain du papier : à peine visible (3 %), jamais derrière un texte assez fort pour gêner */
+#app::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- haut de page : retour, titre, annuler ---------- */
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px;min-height:60px}
+.top h1{flex:1;margin:0;font-size:1.05rem;font-weight:700;color:var(--ink-2);letter-spacing:.02em}
+.ico{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
+.ico svg{width:30px;height:30px}
+.ico:active,.tool:active,.door:active{background:var(--desk);transform:translateY(1px)}
+
+/* ---------- le surligneur : UNE seule chose par écran, celle à toucher maintenant ---------- */
+.hl{position:relative;isolation:isolate}
+.hl::before{content:"";position:absolute;z-index:-1;left:-.35em;right:-.35em;top:18%;bottom:10%;background:var(--hl);
+  border-radius:4px 14px 6px 12px / 12px 5px 10px 4px;transform:rotate(-1.2deg) skewX(-8deg);mix-blend-mode:multiply}
+.hl.swipe::before{animation:swipe .45s cubic-bezier(.3,.7,.2,1) both}
+@keyframes swipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+/* bouton principal = un mot surligné, assez grand pour un doigt */
+.go{display:inline-flex;align-items:center;gap:.5em;min-height:56px;padding:0 .9em;font-size:1.2rem;font-weight:700;color:var(--ink)}
+.go svg{width:26px;height:26px;flex:none}
+.go:active::before{background:var(--hl-deep)}
+.go[disabled]{color:var(--ink-3);cursor:default}
+.go[disabled]::before{display:none}
+/* bouton calme : souligné au crayon, pas de cadre */
+.quiet{min-height:48px;padding:0 .3em;font-size:1rem;color:var(--ink-2);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:var(--ink-3)}
+
+/* ---------- accueil : 3 portes, comme la table des matières d'un cahier ---------- */
+.home{flex:1;display:flex;flex-direction:column;padding:6px 20px 0}
+.brand{display:flex;align-items:center;gap:10px;margin:6px 0 18px;color:var(--ink-2)}
+.brand svg{width:34px;height:34px}
+.brand span{font-weight:700;font-size:1rem;letter-spacing:.03em}
+.resume{align-self:flex-start;margin:0 0 22px -.2em;text-align:left;line-height:1.25;padding:.45em .9em}
+.resume small{display:block;font-weight:400;font-size:.92rem;color:var(--ink-2);margin-top:2px}
+.ask{font-size:1.55rem;font-weight:700;line-height:1.2;margin:0 0 6px;letter-spacing:0}
+.doors{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--rule)}
+.door{width:100%;display:grid;grid-template-columns:64px 1fr 20px;align-items:center;gap:14px;text-align:left;
+  padding:14px 4px;border-bottom:1.5px solid var(--rule);min-height:88px}
+.door svg.pic{width:64px;height:56px}
+.door b{display:block;font-size:1.22rem;font-weight:700;line-height:1.25}
+.door span{display:block;color:var(--ink-2);font-size:.98rem;line-height:1.35;margin-top:2px}
+.door .arr{width:20px;height:20px;color:var(--ink-3)}
+.tiroir{margin:auto auto 0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 24px 14px;color:var(--ink-2);font-size:.95rem}
+.tiroir svg{width:64px;height:16px}
+@media (min-width:760px){
+  .home{padding:16px 48px 0;max-width:760px;margin:0 auto;width:100%}
+  .ask{font-size:1.9rem}
+}
+
+/* ---------- le tiroir du prof ---------- */
+#drawer{position:absolute;inset:auto 0 0 0;z-index:30;background:var(--paper-hi);border-top:2px solid var(--ink);
+  padding:8px 20px 22px;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 -20px 40px -24px #3b2f1c}
+#drawer.open{transform:none}
+#drawer .hd{display:flex;align-items:center;justify-content:space-between}
+#drawer h2{margin:0;font-size:1.1rem}
+#drawer ul{list-style:none;margin:6px 0 0;padding:0}
+#drawer li button{width:100%;text-align:left;min-height:52px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:12px}
+#drawer li span{color:var(--ink-2);font-size:.92rem}
+#veil{position:absolute;inset:0;z-index:25;background:#2f2a2440;opacity:0;pointer-events:none;transition:opacity .3s}
+#veil.on{opacity:1;pointer-events:auto}
+
+/* ---------- consigne : 2 lignes, hauteur fixe (rien ne saute) ---------- */
+.say{display:flex;gap:10px;align-items:flex-start;padding:2px 16px 8px;min-height:3.6em}
+.say button.voice{flex:none;width:44px;height:44px;display:grid;place-items:center;margin-top:-6px;border-radius:10px;color:var(--ink-2)}
+.say button.voice svg{width:24px;height:24px}
+.say{align-items:center}
+.say p{margin:0;font-size:1.12rem;line-height:1.4}
+.say p span{display:block}
+.say p .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px}
+
+/* ---------- la table : calque scotché sur la page du livre ---------- */
+.board{flex:1;display:flex;flex-direction:column;min-height:0}
+.stage{position:relative;flex:none;margin:4px 10px 12px;display:flex;align-items:center;justify-content:center;padding:16px 10px 12px}
+.stage>svg{position:relative;z-index:1;width:100%;max-height:62dvh;display:block;touch-action:none;overflow:visible}
+.calque{position:absolute;inset:6px 4px 8px;background:#FCFAF4;
+  border:1px solid #fff;box-shadow:0 1px 0 #c9bfa6, 0 10px 24px -18px #6b5a3a;transform:rotate(-.5deg);pointer-events:none}
+.tape{position:absolute;z-index:2;width:74px;height:22px;background:#EFE3B8D9;top:-4px;box-shadow:0 1px 1px #0000001a;pointer-events:none}
+.tape.l{left:18px;transform:rotate(-8deg)} .tape.r{right:18px;transform:rotate(6deg)}
+.tools{margin-top:auto;position:sticky;bottom:0;z-index:5;display:flex;justify-content:center;gap:2px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));border-top:1.5px solid var(--rule);background:var(--paper)}
+.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:72px;min-height:64px;padding:4px 6px;border-radius:12px;font-size:.88rem;color:var(--ink-2)}
+.tool svg{width:40px;height:30px;color:var(--ink)}
+.tool[aria-pressed=true]{background:var(--desk);color:var(--ink);font-weight:700}
+@media (max-width:360px){.tool{min-width:60px;font-size:.8rem}}
+
+/* figure : encre, lettres, mesures (nombre et arc de la même couleur) */
+.book text{font-family:Georgia,'Times New Roman',serif;fill:#A79E8E}
+.book line,.book path{stroke:#C7BEAD;stroke-width:3.2;fill:none;stroke-linecap:round}
+.ink line,.ink path.t{stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round}
+.ink .x{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.ink text.pt{font:700 18px var(--m);fill:var(--ink);dominant-baseline:central;text-anchor:middle}
+.ink text.ms{font:700 18px var(--f);font-variant-numeric:tabular-nums;dominant-baseline:central;text-anchor:middle}
+.arc{fill:none;stroke-width:2.6}
+.or{stroke:var(--orange);fill:var(--orange)} .or.arc{fill:none}
+.pk{stroke:var(--pink);fill:var(--pink)} .pk.arc{fill:none}
+.sq{fill:none;stroke:var(--ink);stroke-width:1.8}
+.hit{fill:transparent;stroke:none;cursor:pointer}
+.hlmark{fill:var(--hl);mix-blend-mode:multiply}
+.ring{fill:none;stroke:var(--green);stroke-width:2.6;stroke-linecap:round}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .6s .1s cubic-bezier(.4,.2,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* rapporteur : un objet transparent posé sur la feuille */
+.pr{cursor:grab;transform-box:view-box;transform-origin:0 0}
+.pr .body{fill:#BFDDF2;fill-opacity:.42;stroke:var(--calque);stroke-width:1.6}
+.pr .tk{stroke:var(--calque);stroke-width:1}
+.pr .tk.b{stroke-width:1.6}
+.pr text{font:700 11.5px var(--f);fill:#245A85;text-anchor:middle;dominant-baseline:central}
+.pr .base{stroke:var(--calque);stroke-width:1.6}
+.pr .ctr{fill:none;stroke:var(--calque);stroke-width:1.4}
+
+/* ---------- question ---------- */
+.q{flex:1;display:grid;grid-template-columns:1fr;align-content:start;padding:0 16px 20px;gap:4px}
+.q .fig svg{width:100%;max-height:34dvh;display:block}
+.ans{display:flex;align-items:center;gap:10px;font:700 1.6rem var(--f);margin:6px 0 2px}
+.ans input{width:6.4em;max-width:52vw;height:60px;border:0;border-bottom:3px solid var(--ink);background:var(--paper-hi);text-align:center;font:700 1.6rem var(--f);font-variant-numeric:tabular-nums;border-radius:6px 6px 0 0;padding:0 6px}
+.hl>input{background:transparent!important}
+.ans input.no{border-bottom-style:dashed;border-bottom-color:var(--ink-2)}
+.ans input:focus{outline:none;background:#fffbe6}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:6px}
+/* la marge rose du cahier : c'est là que le crayon vert écrit */
+.marge{position:relative;padding:6px 0 4px 18px;min-height:2em}
+.marge::before{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:var(--margin);opacity:.7}
+.note{color:var(--green);font-size:1.08rem;line-height:1.45}
+.note p{margin:0 0 .3em}
+.note .calc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note .tick{width:34px;height:28px;vertical-align:-6px;margin-right:4px}
+.note .tick path{stroke:var(--green);stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.frq{display:flex;align-items:center;gap:14px;font:700 2.2rem var(--f);font-variant-numeric:tabular-nums;margin:10px 0}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05}
+.fr .n{color:var(--num)} .fr .d{color:var(--den)}
+.fr .bar{width:100%;min-width:1.4em;height:3px;background:var(--ink);border-radius:2px;margin:5px 0}
+.fr input{width:2.8em;height:54px;border:0;border-bottom:3px solid var(--num);background:var(--paper-hi);text-align:center;font:700 2rem var(--f);color:var(--num);border-radius:6px 6px 0 0}
+.fr input.no{border-bottom-style:dashed}
+.fr input:focus{outline:none;background:#fffbe6}
+@media (min-width:820px){
+  .q{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:40px;padding:0 40px 24px}
+  .q>*{grid-column:2}
+  .q .fig{grid-column:1;grid-row:1 / span 5}
+  .q .fig svg{max-height:60dvh}
+}
+
+/* ---------- fractions : la tablette sur papier quadrillé (seulement le dessin : c'est là qu'on mesure) ---------- */
+.grid-paper{position:absolute;inset:6px 4px 8px;border:1px solid var(--rule);background-color:var(--paper-hi);
+  background-image:linear-gradient(#d7e3ee 1px,transparent 1px),linear-gradient(90deg,#d7e3ee 1px,transparent 1px);background-size:20px 20px;pointer-events:none}
+.sqc{cursor:pointer}
+.sqc rect.c{fill:var(--choc-2);stroke:var(--choc);stroke-width:2}
+.sqc rect.e{fill:none;stroke:#ffffff2e;stroke-width:2}
+.sqc.took rect.c{fill:var(--choc-3)}
+.sqc.took rect.o{fill:none;stroke:var(--num);stroke-width:4}
+.tag{font:700 2rem var(--f)}
+.fr.big{font:700 2.4rem var(--f)}
+.stage.col{flex-direction:column}
+.stage.col>svg{max-height:30dvh;max-width:560px}
+.took{position:relative;z-index:1;display:flex;align-items:center;gap:16px;margin:4px 0 0;color:var(--ink-2);font-size:1.05rem}
+.cut{display:flex;align-items:center;justify-content:center;gap:6px;font-size:1rem;color:var(--ink-2)}
+.cut b{font:700 1.5rem var(--f);color:var(--den);min-width:1.4em;text-align:center}
+.step{width:52px;height:52px;border-radius:50%;border:1.8px solid var(--ink-2);display:grid;place-items:center;font:700 1.6rem var(--f);color:var(--ink)}
+.step:active{background:var(--desk)}
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:.98rem;max-width:min(92vw,420px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before{animation-duration:.001s!important;transition-duration:.001s!important}}
+</style>
+</head>
+<body>
+<nav id="chrome" aria-label="Maquette">
+  <b>Maquette</b>
+  <div class="grp" role="group" aria-label="Appli">
+    <button data-app="angles">Angles</button><button data-app="fr">Fractions</button>
+  </div>
+  <div class="grp" role="group" aria-label="Écran">
+    <button data-scr="home">Accueil</button><button data-scr="board">Tableau</button><button data-scr="q">Question</button>
+  </div>
+</nav>
+<main id="app"></main>
+<script>/*APP*/</script>
+</body>
+</html>

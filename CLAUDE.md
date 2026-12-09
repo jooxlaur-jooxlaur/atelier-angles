@@ -6,6 +6,10 @@ Appli pour expliquer le chapitre des angles en 5e, utilisée par des AESH avec u
 - **`source/plan-produit.md` : À LIRE EN PREMIER.** L'utilisateur a délégué toute la conception (8 décembre 2026). Ce qu'on construit (le Tableau qui part de l'exercice du livre + un guide pas à pas hors ligne), l'ordre (étapes E1 à E6), ce qui est gelé, comment on travaille. Le tenir à jour à chaque étape.
 - `source/atelier-angles.html` : LE fichier source (HTML, CSS et JS dans un seul fichier). C'est le seul à modifier.
 - Racine du dépôt (`index.html`, `sw.js`, `manifest.webmanifest`, icônes, `fiche-memo-angles.pdf`) : fichiers générés, publiés par GitHub Pages. Ne pas les modifier à la main.
+- `source/maquette/` : **maquette du nouveau visuel des 2 applis (9 décembre 2026, proposition)**. Écrans : accueil à 3 portes + tiroir du prof, Tableau (calque + rapporteur aimanté) / Manipuler (tablette), une question avec le crayon vert. Le pourquoi est dans `plan-produit.md`, section 10.
+  - Construite par `cd source/maquette && npm install && node build.mjs` → `maquette/index.html` (racine, fichier généré, sans lien depuis les applis).
+  - Test : `node tests/budget.js` (5 choses à toucher au plus par écran, une seule surlignée).
+  - Rien n'est changé dans les applis tant que l'utilisateur n'a pas jugé.
 - `source/commun/` : le code commun aux 2 applis (la Trousse : `trousse.js`, `trousse.css`, `sync.js`) et les tests communs (`commun/tests/`).
 - `source/vision-trousse.md` : la « Trousse » proposée (rapporteur, règle, équerre, compas, photo de l'exercice, projecteur, séance gardée ; code commun aux 2 applis ; Atelier de 5e, Tableau de l'AESH). Proposition du 7 décembre 2026 ; réponses de l'utilisateur et ordre choisi en section 9 (lot A, T1 à T4 faits ; puis T5 à T8 ; T9 = tutoriels : Aide à jour + un tutoriel par outil, section 4.10).
 - Fichiers d'audit (la mémoire du travail) : `source/audit-angles.md` (angles, lots 1 à 8 faits) et `source/fractions/audit-fractions.md` (fractions : plan de transfert, audit à faire).
