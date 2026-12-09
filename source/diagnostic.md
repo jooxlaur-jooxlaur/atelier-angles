@@ -220,6 +220,30 @@ Règle : **le chemin du top 1 d'abord**, même imparfait, puis on le rend agréa
 1. **Maintenant** : le style commun (couleurs, tailles, icônes dessinées) dans `commun/`, et **ces 2 écrans en vrai**, pour que l'utilisateur juge sur pièce.
 2. Si c'est validé : chaque chantier (P2 Tableau, P3 leçons, P4 Préparer) arrive directement avec ce style ; ce qui n'est touché par aucun chantier (Leçons, Lexique, fiche) passe en P6.
 
+## 9. Avocat du diable contre mes propres propositions (9 décembre, demande de l'utilisateur)
+
+**Ce qui tombe ou change**
+- *Mes chiffres* : « 150 emojis » comptait aussi ✓ et ✕, qui s'écrivent comme des lettres. Les vrais emojis en couleur : **85** (angles) et **34** (fractions), comptés dans le code, pas à l'écran (à l'écran : 2 par leçon, plus les 💡 des rédactions). Et ma liste de « tics d'IA » vient du mode d'emploi d'un outil vendu pour ça : un indice, pas une preuve.
+- *La marge rouge* : à l'école, **rouge = faute**. Pour un élève qui a souvent été corrigé, elle dirait « attention » au lieu de « recopie ça ». **Abandonnée.** « À recopier » garde un repère, mais pas rouge (à essayer sur la maquette).
+- *Le stylo vert seul* : 8 % des garçons confondent vert et orange. **Le verdict ne repose jamais sur la couleur seule** : une coche dessinée et le mot « Juste » ; « Pas encore » a sa forme à lui.
+- *Points en croix sans rond* : un élève dyspraxique ne devine pas ce qui se déplace (règle de Nielsen : ce qu'on peut faire doit se voir). **Petit rond discret** sur ce qui bouge, pas de halo, pas de gros rond bleu.
+- *« Un nombre écrit une seule fois »* : les pastilles « a = 55° · c = 55° » rangent les angles par paires, en gros, côte à côte. C'est peut-être **l'outil de comparaison** du dyscalculique (la leçon dit « compare les angles de même couleur »). **Pas supprimées à l'aveugle** : la maquette montrera les 2, et l'utilisateur tranchera.
+- *Enlever le quadrillage des tablettes* : il sert peut-être à voir que 1/2 et 5/10 ont **la même longueur**. Garder un repère de longueur (une règle, ou le quadrillage très pâle) : à comparer sur la maquette.
+- *Plus aucun cadre* : un cadre regroupe ce qui va ensemble (ça aide le TDAH à découper la page). Sur des pages de 3 000 px, enlever les cadres ferait une coulée. **Les cadres partent seulement quand les pages sont courtes** (P3).
+- *Rien sous 15 px* : à 320 px, une figure qui rapetisse avec des lettres de 15 px se chevauche. La règle devient « 15 px pour le texte des pages ; dans les figures, la taille que permet le test des étiquettes, jamais moins de 12 px ».
+- *Changer encore le papier* : j'ai changé le fond ce matin ; le rechanger le soir, c'est le contraire de « rien ne surprend ». Le crème reste (raison de lecture, BDA) **jusqu'au test sur une vraie tablette**.
+- *Refaire les 2 écrans « en vrai » maintenant* : je venais d'écrire que c'est payer 2 fois (P2 et P3 les refont). **Je les fais dans la maquette** (rapide, sans risque pour l'appli), avec les variantes à trancher ; le style validé entre dans l'appli **avec** P2 et P3.
+- *Le guide qui retire l'aide tout seul* : l'AESH connaît son élève mieux qu'un compteur. **L'appli propose** (« 3 réussites sans aide : on enlève une aide ? »), **l'adulte décide** ; jamais de retrait silencieux.
+- *« Le pas à pas raconte »* : un mot nouveau (« opposés par le sommet ») ne se découvre pas, il se dit. Le but n'est pas « une question à chaque étape », mais « **aucune conclusion à l'écran avant que l'élève ait pu la chercher** » (ex. : les mesures cachées jusqu'à l'étape où on compare).
+- *Le visuel avant le top 1* : l'apparence est « acceptée », pas « utile ». **Temps limité** : une maquette, un avis, puis retour à P2.
+- *Mes comptes rendus* : trop longs pour un cerveau fatigué. 10 lignes au plus, le détail dans les fichiers.
+
+**Ce qui tient malgré l'attaque**
+- Le top 1 et l'ordre (P2 d'abord) : aucun argument ne les renverse.
+- Des icônes dessinées à la place des emojis : même dessin sur toutes les tablettes (fiabilité), même trait partout.
+- Pas de pointillés sur les boutons, un seul bouton principal par écran.
+- Une seule police.
+
 ## Sources
 - Tricot et al. (2003), utilité / utilisabilité / acceptabilité des EIAH : [revue d'évaluation, LIG Hubble](https://lig-hubblelearn.imag.fr/wp-content/uploads/2017/07/L2.5-RevueEvaluation.pdf)
 - ISO/IEC 25010, aptitude fonctionnelle (complète, juste, adaptée) et fiabilité : [présentation SonarSource](https://www.sonarsource.com/resources/library/iso-iec-25010-explained/)
