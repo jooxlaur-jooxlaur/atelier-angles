@@ -79,6 +79,18 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
 #val button[type=submit]{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;flex:1}
 #val button[hidden]{display:none}
 #val p{margin:0;flex:1 1 100%;font-size:14px;color:var(--kct)}
+#val-abc{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#val-abc[hidden],#val-keys[hidden]{display:none}
+#val-abc button{font-size:22px;font-weight:700;background:#f4f6fb;border-color:#e2e8f3;min-height:48px;padding:0}#val-abc button.sm{font-size:13px;font-weight:600}
+#val button.ab{flex:none;font-size:15px;padding:0 12px;color:var(--accent);background:#eef2fc;border-color:#c4d0f3}
+@media (max-height:640px){#val-keys button,#val-abc button{min-height:40px}#val-keys,#val-abc{gap:4px}#val output{font-size:26px;min-height:34px}#val label{font-size:15px}}
+.hat{position:relative;display:inline-block;padding-top:.1em}
+.hat::before{content:"";position:absolute;left:12%;right:12%;top:-.12em;height:.32em;background:linear-gradient(to bottom right,transparent calc(50% - 1.2px),currentColor calc(50% - 1.2px),currentColor calc(50% + .6px),transparent calc(50% + .6px)) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent calc(50% - 1.2px),currentColor calc(50% - 1.2px),currentColor calc(50% + .6px),transparent calc(50% + .6px)) right/50% 100% no-repeat}
+.hat.l::before{top:.12em}
+path.hat{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.k-a.hat{stroke:var(--kat)}.k-b.hat{stroke:var(--kbt)}.k-c.hat{stroke:var(--kct)}.k-p0.hat{stroke:var(--p0t)}.k-p1.hat{stroke:var(--p1t)}.k-p2.hat{stroke:var(--p2t)}
+.chev.off{stroke:var(--kat);stroke-dasharray:2 2}
+#sum{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%);z-index:5;max-width:min(520px,calc(100vw - 16px));box-sizing:border-box;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:12px;padding:5px 12px;font-size:15px;line-height:1.45;cursor:pointer;width:max-content}
+#sum p{margin:0}#sum b{font-weight:700}#sum .sm{color:var(--ink2)}
+@media (orientation:landscape) and (max-height:500px){#sum{left:calc(env(safe-area-inset-left,0px) + 8px);transform:none;max-width:34vw}}
 
 #ren label{font-size:16px;flex:1 1 100%}
 #ren input{-webkit-user-select:text;user-select:text;font:inherit;font-size:22px;font-weight:700;width:80px;text-align:center;padding:6px;border:2px solid var(--accent);border-radius:10px}
@@ -171,6 +183,8 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
     <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
     <button type="button" data-k="?" class="ask" aria-label="À trouver">?</button><button type="button" data-k="0">0</button><button type="button" data-k="&lt;" aria-label="Effacer un chiffre">⌫</button>
   </div>
+  <div id="val-abc" hidden role="group" aria-label="Nom de l'angle" translate="no"><button type="button" data-n="a"><span class="hat l">a</span></button><button type="button" data-n="b"><span class="hat l">b</span></button><button type="button" data-n="c"><span class="hat l">c</span></button><button type="button" data-n="d"><span class="hat l">d</span></button><button type="button" data-n="e"><span class="hat l">e</span></button><button type="button" data-n="f"><span class="hat l">f</span></button><button type="button" data-n="g"><span class="hat l">g</span></button><button type="button" data-n="h"><span class="hat l">h</span></button><button type="button" data-n="x"><span class="hat l">x</span></button><button type="button" data-n="y"><span class="hat l">y</span></button><button type="button" data-n="z"><span class="hat l">z</span></button><button type="button" data-n="" class="sm">Sans nom</button></div>
+  <button type="button" id="val-ab" class="ab"></button>
   <button type="submit">OK</button><button type="button" id="val-del">Enlever</button><button type="button" id="val-x" aria-label="Fermer">✕</button>
   <p id="val-msg" aria-live="polite"></p>
 </form>
@@ -181,6 +195,8 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
   <button data-photo="gal" class="sec">🖼️ Photo déjà prise</button>
   <button id="start-draw" class="sec plain">Dessiner sans photo</button>
 </div>
+
+<div id="sum" hidden data-avoid aria-live="polite"></div>
 
 <div class="bottom">
   <p id="hint" data-avoid aria-live="polite"></p>

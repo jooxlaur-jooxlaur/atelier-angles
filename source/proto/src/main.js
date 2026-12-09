@@ -57,7 +57,13 @@ function build() {
   let stall = 0;
   while (todo.length && stall <= todo.length) {
     const it = todo.shift(), o = it.o; let el = null; stall++;
-    if (it.t === "k") {
+    if (it.t === "k" && (o.t === "par" || o.t === "dir")) {
+      /* une parallèle du livre : une droite cachée par le bout qui reste, parallèle à la droite de référence ; l'autre bout glisse dessus */
+      if (!E[o.ref] || !E[o.p]) { todo.push(it); continue; }
+      const Rf = E[o.ref], th = () => Math.atan2(Rf.point2.Y() - Rf.point1.Y(), Rf.point2.X() - Rf.point1.X()) + (o.deg || 0) * RAD, P0 = E[o.p];
+      const hp = board.create("point", [() => P0.X() + Math.cos(th()), () => P0.Y() + Math.sin(th())], { visible: false, fixed: true, withLabel: false, highlight: false }); made.push(hp);
+      el = board.create("line", [P0, hp], { visible: false, fixed: true, highlight: false });
+    } else if (it.t === "k") {
       const V = E[o.v], A = E[o.a]; if (!V || !A) { todo.push(it); continue; }
       const th = () => Math.atan2(A.Y() - V.Y(), A.X() - V.X()) + o.deg * RAD;
       const hp = board.create("point", [() => V.X() + Math.cos(th()), () => V.Y() + Math.sin(th())], { visible: false, fixed: true, withLabel: false, highlight: false }); made.push(hp);
@@ -140,8 +146,8 @@ async function detectOn(cv, more = "") {
   /* ↶ enlève ce que l'appli a repassé (la photo reste) ; il manque un trait : on l'ajoute (retour du 8 décembre : « Pas ça ? » effaçait tout) */
   /* 2 lignes (étape 4 du 9 décembre : 8 lignes à 414 px avant) : ce qui est fait, puis la seule chose à faire ; les boutons dessous */
   const un = F.P.filter(p => isUnk(p.n)).length;
-  say(`${n} trait${n > 1 ? "s" : ""} repassé${n > 1 ? "s" : ""}${nr ? `, ${nr > 1 ? nr + " angles droits" : "l'angle droit"}` : ""}${un < F.P.length ? ", lettres lues" : ""}.\n`
-    + (un ? (un > 1 ? "Touche les points entourés : leur lettre." : "Touche le point entouré : sa lettre.") : "Une lettre fausse ? Touche son point.") + more,
+  say(`${n} trait${n > 1 ? "s" : ""} repassé${n > 1 ? "s" : ""}${nr ? `, ${nr > 1 ? nr + " angles droits" : "l'angle droit"}` : ""}${F.P.some(q => !isUnk(q.n) && !isHid(q.n)) ? ", lettres lues" : ""}.\n`
+    + (un ? (un > 1 ? "Touche les points entourés : leur lettre." : "Touche le point entouré : sa lettre.") : F.P.some(q => !isHid(q.n)) ? "Une lettre fausse ? Touche son point." : "Touche un trait pour le bouger.") + more,
     [{ label: "Annuler", id: "undo", fn: doUndo }, { label: "+ Un trait qui manque", id: "miss", fn: addMissing }]);
   return n;
 }
@@ -285,6 +291,7 @@ function rightOf(sc, at) {
 function parFams() {
   const up = {}, find = x => (up[x] === undefined || up[x] === x ? (up[x] = x) : (up[x] = find(up[x])));
   F.L.filter(L => L.k === "par").forEach(L => { up[find(L.id)] = find(L.of); });
+  for (const [a, b] of F.par || []) up[find(a)] = find(b);
   const g = {}; F.L.forEach(L => { if (up[L.id] !== undefined) { const r = find(L.id); (g[r] = g[r] || []).push(L.id); } });
   return Object.values(g).filter(f => f.length > 1);
 }
@@ -308,6 +315,8 @@ function draw() {
   const sc = scene(), at = atoms(sc), av = avoid(), big = bigs(sc, at);
   /* les mesures du livre (« On sait ») remplacent celles lues sur la figure ; 90 sans couleur = un angle droit codé (petit carré) */
   const GV = F.val || {}; for (const a of [...at, ...big]) if (typeof GV[a.key] === "number") { a.read = a.val; a.val = GV[a.key]; a.off = Math.abs(a.read - a.val) >= 2; }
+  /* un angle nommé comme le livre (â) : « â = 34° », « â = ? », ou « â » seul */
+  const AN = F.an || {}; for (const a of [...at, ...big]) { const an = AN[a.key]; if (an) a.lab = an + (F.mk[a.key] === "c" ? " = ?" : typeof GV[a.key] === "number" || F.all ? ` = ${a.val}°` : ""); }
   const rt = rightOf(sc, at);
   const res = place(sc, [...big, ...at], { W: av.W, H: av.H, avoid: av.o, obst: rt.sqs.map(q => q.box), right: rt.right, marks: F.mk, focus, all: F.all });
   /* 🔍 N : à côté de chaque figure où des mesures ne tiennent pas (pas en bas de l'écran : on sait de quelle figure on parle) */
@@ -327,7 +336,7 @@ function draw() {
     if (c) { taken.push(c); badges.push({ ...c, t, f, n }); }
   }
   /* flèches des parallèles : sur la partie visible de chaque droite, loin des points et des textes */
-  const chev = [];
+  const chev = [], offL = new Set(); for (const [x, y] of F.par || []) if (!parOk(x, y, sc)) { offL.add(x); offL.add(y); }
   parFams().forEach((fam, k) => fam.forEach(id => {
     const L = sc.lines.find(m => m.id === id); if (!L) return;
     const c0 = clipSeg(drawnSeg(L), 10, 10, av.W - 10, av.H - 10); if (!c0) return;
@@ -336,7 +345,7 @@ function draw() {
     for (const t of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82]) {
       const c = { x: c0.a.x + t * (c0.b.x - c0.a.x), y: c0.a.y + t * (c0.b.y - c0.a.y) }, b = { x: c.x, y: c.y, w: 12 + k * 7, h: 12 + k * 7 };
       if (sc.pts.some(q => dist(q, c) < 26) || taken.some(q => boxOver(b, q, 4)) || rt.sqs.some(q => boxOver(b, q.box, 4))) continue;
-      chev.push({ c, u, k: k + 1, id }); taken.push(b); break;
+      chev.push({ c, u, k: k + 1, id, off: offL.has(id) }); taken.push(b); break;
     }
   }));
   last = { sc, at, res, figs, badges, sqs: rt.sqs, chev };
@@ -355,16 +364,38 @@ function draw() {
   for (const q of rt.sqs) { const a = q.a, A = pol(a.V, SQ, a.a), C = pol(a.V, SQ, a.a + a.span), B = pol(A, SQ, a.a + a.span); if (sc.pts.find(p => p.n === a.v)) arcs += `<path class="sq" data-key="${esc(a.key)}" d="M${R2(A.x)} ${R2(A.y)}L${R2(B.x)} ${R2(B.y)}L${R2(C.x)} ${R2(C.y)}"/>`; }
   for (const h of chev) { const n = { x: -h.u.y, y: h.u.x };
     for (let j = 0; j < h.k; j++) { const c = { x: h.c.x + (j - (h.k - 1) / 2) * 7 * h.u.x, y: h.c.y + (j - (h.k - 1) / 2) * 7 * h.u.y };
-      arcs += `<path class="chev" data-line="${h.id}" d="M${R2(c.x - 5 * h.u.x + 5 * n.x)} ${R2(c.y - 5 * h.u.y + 5 * n.y)}L${R2(c.x + 3 * h.u.x)} ${R2(c.y + 3 * h.u.y)}L${R2(c.x - 5 * h.u.x - 5 * n.x)} ${R2(c.y - 5 * h.u.y - 5 * n.y)}"/>`; } }
-  for (const m of res.meas) labs += `<text class="meas k-${m.c}${m.a.off ? " off" : ""}" x="${R2(m.x)}" y="${R2(m.y)}" data-key="${esc(m.key)}" data-r="${R2(m.r)}">${esc(m.t)}</text>`;
+      arcs += `<path class="chev${h.off ? " off" : ""}" data-line="${h.id}" d="M${R2(c.x - 5 * h.u.x + 5 * n.x)} ${R2(c.y - 5 * h.u.y + 5 * n.y)}L${R2(c.x + 3 * h.u.x)} ${R2(c.y + 3 * h.u.y)}L${R2(c.x - 5 * h.u.x - 5 * n.x)} ${R2(c.y - 5 * h.u.y - 5 * n.y)}"/>`; } }
+  for (const m of res.meas) labs += `<text class="meas k-${m.c}${m.a.off ? " off" : ""}" x="${R2(m.x)}" y="${R2(m.y)}" data-key="${esc(m.key)}" data-r="${R2(m.r)}"${m.a.lab ? ' data-an="1"' : ""}>${esc(m.t)}</text>`;
   /* un point sans lettre (pas lue sur la photo) : pas de nom inventé, un rond en pointillés « touche-moi » */
   for (const n of res.names) if (!isUnk(n.n) && !isHid(n.n)) labs += `<text class="name" x="${R2(n.x)}" y="${R2(n.y)}">${esc(n.n)}</text>`;
   for (const p of sc.pts) if (isUnk(p.n)) arcs += `<circle class="unk" data-unk="${esc(p.n)}" cx="${R2(p.x)}" cy="${R2(p.y)}" r="14"/>`;
   for (const b of badges) labs += `<g class="badge" data-fig="${esc(b.f.pts.join(""))}"><rect x="${R2(b.x - b.w / 2)}" y="${R2(b.y - b.h / 2)}" width="${b.w}" height="${b.h}" rx="15"/><text x="${R2(b.x)}" y="${R2(b.y)}">${esc(b.t)}</text></g>`;
   gArc.innerHTML = arcs; gLab.innerHTML = labs;
+  /* le chapeau de â : dessiné au-dessus de la lettre (la police n'a pas toujours le petit accent seul) */
+  for (const t of gLab.querySelectorAll("[data-an]")) { try { const e = t.getExtentOfChar(0), y = e.y + e.height * 0.3, x0 = e.x + e.width * 0.12, x1 = e.x + e.width * 0.88, h = Math.max(3, e.height * 0.16);
+    const hp = document.createElementNS(NS, "path"); hp.setAttribute("class", "hat " + t.getAttribute("class")); hp.setAttribute("d", `M${R2(x0)} ${R2(y)}L${R2((x0 + x1) / 2)} ${R2(y - h)}L${R2(x1)} ${R2(y)}`); gLab.appendChild(hp); } catch (e) { /* pas encore à l'écran */ } }
+  sumUI(sc, [...at, ...big]);
   /* « 🔍 16 » seul ne se comprend pas : la consigne de Bouger l'explique tant qu'il y en a une */
   const h = hintT; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) { say(want); /* la consigne a changé de hauteur : on replace tout (une fois) */ if (!again) { again = true; draw(); again = false; } } }
   window.__proto = { F, last, board, focus, E };
+}
+/* ---------- le résumé « On sait / On cherche » (en haut : comme sur la copie, avant de chercher) ---------- */
+const hatH = (t, l) => `<span class="hat${l ? " l" : ""}" translate="no">${esc(t)}</span>`;
+const hatT = c => ({ a: "â", e: "ê", i: "î", o: "ô", u: "û" })[c] || c + "\u0302";
+function angHTML(key, all) { const an = F.an && F.an[key]; if (an) return hatH(an, true);
+  const a = all.find(q => q.key === key), [v, x, y] = key.split("|"), n1 = a ? a.n1 : x, n2 = a ? a.n2 : y;
+  return [n1, v, n2].every(n => n && !isUnk(n) && !isHid(n)) ? hatH(n1 + v + n2) : isUnk(v) || isHid(v) ? "un angle" : `l'angle en ${esc(v)}`; }
+let sumMin = false, sumWas = "";
+function sumUI(sc, all) {
+  const know = [], seek = [];
+  for (const [k, v] of Object.entries(F.val || {})) if (typeof v === "number") know.push(`${angHTML(k, all)} = ${v}°`);
+  for (const [x, y] of F.par || []) { const a = lineTxt(x), b = lineTxt(y); know.push(a && b ? `${esc(a)} // ${esc(b)}` : "2 droites parallèles (flèches)"); }
+  for (const L of F.L) if (L.k === "perp" || L.k === "par") { const a = lineTxt(L.id), b = lineTxt(L.of); if (a && b) know.push(`${esc(a)} ${L.k === "perp" ? "⊥" : "//"} ${esc(b)}`); }
+  for (const [k, m] of Object.entries(F.mk)) if (m === "c") seek.push(angHTML(k, all));
+  const el = $("#sum"); if (!el) return;
+  const html = !know.length && !seek.length ? "" : sumMin ? `<b>On sait</b> (${know.length}) · <b>On cherche</b> (${seek.length}) <span class="sm">▾</span>`
+    : (know.length ? `<p><b>On sait :</b> ${know.join(" ; ")}.</p>` : "") + (seek.length ? `<p><b>On cherche :</b> ${seek.join(" ; ")}.</p>` : "");
+  if (html === sumWas) return; sumWas = html; el.innerHTML = html; el.hidden = !html;
 }
 const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
 board.on("update", redraw); board.on("boundingbox", redraw);
@@ -373,7 +404,7 @@ board.on("update", redraw); board.on("boundingbox", redraw);
 /* la place libre de l'écran, entre les boutons du haut et ceux du bas (lue sur la page : elle change si le téléphone est couché) */
 function freeArea() {
   const W = box.clientWidth, H = box.clientHeight, r0 = box.getBoundingClientRect(); let top = 0, bot = H;
-  for (const e of document.querySelectorAll(".top, #hint, #bar")) { if (!e.getClientRects().length) continue; const b = e.getBoundingClientRect(); if (!b.height) continue;
+  for (const e of document.querySelectorAll(".top, #hint, #bar, #sum")) { if (!e.getClientRects().length) continue; const b = e.getBoundingClientRect(); if (!b.height) continue;
     if (b.top - r0.top + b.height / 2 < H / 2) top = Math.max(top, b.bottom - r0.top); else bot = Math.min(bot, b.top - r0.top); }
   return { W, H, top, bot, aw: W - 56, ah: Math.max(80, bot - top - 44) };
 }
@@ -517,7 +548,7 @@ function deps(n) {
   const s = new Set([n]); let more = true;
   while (more) { more = false;
     for (const L of F.L) if (!s.has(L.id) && (s.has(L.p) || s.has(L.q) || s.has(L.of) || s.has(L.via))) { s.add(L.id); more = true; }
-    for (const K of F.lk || []) if (!s.has(K.id) && (s.has(K.v) || s.has(K.a))) { s.add(K.id); more = true; }
+    for (const K of F.lk || []) if (!s.has(K.id) && (s.has(K.v) || s.has(K.a) || s.has(K.ref) || s.has(K.p))) { s.add(K.id); more = true; }
     for (const P of F.P) { if (s.has(P.n)) continue; const pin = F.L.find(L => L.via && L.pin === P.n);
       if ((P.t === "o" && s.has(P.l)) || (P.t === "x" && (s.has(P.a) || s.has(P.b))) || (pin && (s.has(pin.via) || s.has(pin.p === P.n ? pin.q : pin.p)))) { s.add(P.n); more = true; } } }
   return s;
@@ -532,9 +563,9 @@ function lockAng(key, val, only) {
   unlockKey(key);
   const a = [...last.at, ...bigs(last.sc, last.at)].find(q => q.key === key); if (!a || !E[a.v]) return false;
   const cands = [[a.n1, a.n2, a.l2], [a.n2, a.n1, a.l1]];
-  for (const [fix, mov, lm] of only === undefined ? cands : [cands[only]]) {
+  if (only === undefined || only < 2) for (const [fix, mov, lm] of only === undefined ? cands : [cands[only]]) {
     if (!E[fix] || !E[mov]) continue;
-    const L = F.L.find(l => l.id === lm); if (!L || L.via || L.k === "perp" || L.k === "par" || (L.p !== a.v && L.q !== a.v)) continue;
+    const L = F.L.find(l => l.id === lm); if (!L || L.via || L.k === "perp" || L.k === "par" || (L.p !== a.v && L.q !== a.v) || dirHeld(lm)) continue;
     const qn = L.p === a.v ? L.q : L.p, Q = F.P.find(p => p.n === qn);
     /* (un point qui tourne déjà pour une autre mesure peut tourner pour celle-ci : il va au croisement des 2 demi-droites, comme au compas) */
     if (!Q || (Q.t !== "f" && Q.t !== "o") || isPinned(qn) || (lockOf(qn) && Q.t !== "o") || !E[qn]) continue;
@@ -548,6 +579,28 @@ function lockAng(key, val, only) {
     if (Q.t === "f") Object.assign(Q, { t: "o", l: id, x: +(V.x + r * Math.cos(th)).toFixed(3), y: +(V.y + r * Math.sin(th)).toFixed(3) });
     else { const m = Q.l; delete Q.l; delete Q.x; delete Q.y; Object.assign(Q, { t: "x", a: m, b: id }); }
     return true;
+  }
+  /* le sommet est un croisement (une sécante coupe une droite) : aucun côté ne tourne autour de lui ; c'est une des 2 droites qui tourne
+     autour d'un de ses bouts, et garde ensuite son angle avec l'autre (le croisement glisse) */
+  if (a.l1 === a.l2 || !E[a.n1] || !E[a.n2] || !E[a.l1] || !E[a.l2]) return false;
+  const V = U(a.v), r1 = U(a.n1), r2 = U(a.n2), u1 = { x: r1.x - V.x, y: r1.y - V.y }, u2 = { x: r2.x - V.x, y: r2.y - V.y };
+  const ps = Math.atan2(u1.x * u2.y - u1.y * u2.x, u1.x * u2.x + u1.y * u2.y), want = (ps >= 0 ? 1 : -1) * val * RAD;
+  const dcs = [];
+  for (const [lm, ref, um, ur] of [[a.l2, a.l1, u2, u1], [a.l1, a.l2, u1, u2]]) { const L = F.L.find(l => l.id === lm); if (!L) continue;
+    /* la demi-droite qui tourne, vue depuis le côté fixe : à +want (ou -want) ; puis dans le sens de la droite (point1 → point2) */
+    const dm = dirV(lm), dr = dirV(ref), s2 = um.x * dm.x + um.y * dm.y < 0 ? -1 : 1, s1 = ur.x * dr.x + ur.y * dr.y < 0 ? -1 : 1;
+    const thR = Math.atan2(s1 * dr.y, s1 * dr.x), thM = thR + (lm === a.l2 ? want : -want) + (s2 < 0 ? Math.PI : 0);
+    const deg = (thM - Math.atan2(dr.y, dr.x)) / RAD;
+    dcs.push([L, ref, L.p, L.q, deg], [L, ref, L.q, L.p, deg]); }
+  /* une droite du livre dite parallèle tourne en dernier : c'est plutôt la sécante qui tourne (comme quand on trace la figure) */
+  const inPar = L => (F.par || []).some(pr => pr.includes(L.id)) ? 1 : 0; dcs.sort((x, y) => inPar(x[0]) - inPar(y[0]));
+  for (const [L, ref, fe, me, deg] of only === undefined ? dcs : [dcs[only - 2]].filter(Boolean)) {
+    /* seulement à un vrai croisement : si le sommet est un bout de la droite qui tourne, c'est un côté qui tourne (plus haut), pas ça */
+    if (L.p === a.v || L.q === a.v || !dirLock("dir", L, ref, fe, me, deg, { key, v: a.v })) continue;
+    /* on vérifie sur la figure : la mesure doit y être (sinon on lâche, la mesure restera en pointillés) */
+    build(); const g = [...last.at, ...bigs(last.sc, last.at)].find(q => q.key === key), rd = g && (g.read !== undefined ? g.read : g.val);
+    if (rd !== undefined && rd !== null && Math.abs(rd - val) <= 0.5) return true;
+    unlock(F.lk.find(K => K.key === key && K.t === "dir")); build();
   }
   return false;
 }
@@ -564,15 +617,56 @@ function unlock(K) {
    Une mesure qui ne peut pas tenir garde son nombre, avec son arc en pointillés (le triangle « pas traçable »). */
 function holdAll() {
   for (const K of (F.lk || []).slice()) unlock(K); build();
-  const want = Object.entries(F.val || {}).filter(([, v]) => typeof v === "number"); if (!want.length) return;
-  const base = snap(), n = Math.min(want.length, 5); let best = null;
-  for (let m = 0; m < (1 << n); m++) {
-    F = JSON.parse(base); build(); let held = 0;
-    want.forEach(([k, v], i) => { if (lockAng(k, v, i < n ? (m >> i) & 1 : undefined)) { held++; build(); } });
-    if (!best || held > best.held) best = { held, f: snap() };
-    if (held === want.length) break;
+  F.par = (F.par || []).filter(pr => pr.every(id => F.L.some(L => L.id === id))); if (!F.par.length) delete F.par;
+  const want = Object.entries(F.val || {}).filter(([, v]) => typeof v === "number");
+  /* chaque fait du livre a ses façons d'être tenu : une parallèle 4 (quelle droite tourne, autour de quel bout), une mesure 2 (quel côté tourne) */
+  const items = [...(F.par || []).map((pr, i) => ({ n: 4, f: o => lockPar(i, o) })), ...want.map(([k, v]) => ({ n: 6, f: o => lockAng(k, v, o) }))];
+  if (!items.length) return;
+  /* on essaie les choix (64 au plus ; au-delà, les derniers prennent le premier qui marche) et on garde celui qui tient le plus de faits */
+  let tot = 1, nb = 0; while (nb < items.length && tot * items[nb].n <= 64) tot *= items[nb++].n;
+  const base = snap(); let best = null;
+  for (let m = 0; m < tot; m++) {
+    F = JSON.parse(base); build(); let held = 0, r = m; const hm = [];
+    items.forEach((it, i) => { let o; if (i < nb) { o = r % it.n; r = Math.floor(r / it.n); } const h = it.f(o); hm.push(h ? 1 : 0); if (h) { held++; build(); } });
+    /* à égalité, on garde les faits donnés en premier (le dernier tapé est celui qui ne tient pas : « le livre dit 50°, la figure fait 113° ») */
+    const key = hm.join("");
+    if (!best || held > best.held || (held === best.held && key > best.key)) best = { held, key, f: snap() };
+    if (held === items.length) break;
   }
   F = JSON.parse(best.f); build();
+}
+/* la droite lid est-elle tenue parallèle (par le livre) ? sa direction est-elle déjà tenue (parallèle, ou angle avec une autre droite) ? */
+const parHeld = lid => (F.lk || []).some(K => K.t === "par" && K.line === lid);
+const dirHeld = lid => (F.lk || []).some(K => (K.t === "par" || K.t === "dir") && K.line === lid);
+const dirV = id => { const e = E[id]; return { x: e.point2.X() - e.point1.X(), y: e.point2.Y() - e.point1.Y() }; };
+/* tourner la droite L autour de son bout fe pour que sa direction soit à deg de celle de ref ; le bout me glisse ensuite sur cette direction.
+   Rend faux si me ne peut pas (il tient déjà à autre chose) ; sinon ajoute la contrainte (t, et les champs de extra) */
+function dirLock(t, L, ref, fe, me, deg, extra = {}) {
+  if (L.via || L.k === "perp" || L.k === "par" || dirHeld(L.id) || !L.q || !E[fe] || !E[me] || !E[ref] || ref === L.id) return false;
+  const Q = F.P.find(p => p.n === me); if (!Q || (Q.t !== "f" && Q.t !== "o") || isPinned(me) || lockOf(me)) return false;
+  const dm = deps(me); if (dm.has(ref) || dm.has(fe)) return false;
+  if (Q.t === "o") { const m = F.L.find(l => l.id === Q.l); if (!m || m.id === ref || m.id === L.id || famOf(m.id, ref)) return false; }
+  const d0 = dirV(ref), n0 = Math.hypot(d0.x, d0.y); if (n0 < 1e-9) return false;
+  const th = Math.atan2(d0.y, d0.x) + deg * RAD, d = { x: Math.cos(th), y: Math.sin(th) };
+  const A = U(fe), B = U(me), r = Math.hypot(B.x - A.x, B.y - A.y), sg = (B.x - A.x) * d.x + (B.y - A.y) * d.y < 0 ? -1 : 1;
+  let k = 1; while ((F.lk || []).some(K => K.id === "k" + k)) k++; const id = "k" + k;
+  (F.lk = F.lk || []).push({ id, t, ref, line: L.id, p: fe, b: me, deg, ...extra, was: { t: Q.t, l: Q.l } });
+  if (Q.t === "f") Object.assign(Q, { t: "o", l: id, x: +(A.x + sg * r * d.x).toFixed(3), y: +(A.y + sg * r * d.y).toFixed(3) });
+  else { const m = Q.l; delete Q.l; delete Q.x; delete Q.y; Object.assign(Q, { t: "x", a: m, b: id }); }
+  return true;
+}
+/* deux droites de la même famille de parallèles construites (l'une tracée « Parallèle » depuis l'autre) : déjà parallèles */
+const sameFam = (a, b) => F.L.some(L => L.k === "par" && ((L.id === a && L.of === b) || (L.id === b && L.of === a)));
+const famOf = (a, b) => parFams().some(f => f.includes(a) && f.includes(b));
+/* tenir la parallèle i du livre : une des 2 droites tourne autour d'un de ses bouts jusqu'à être parallèle à l'autre, et le reste quand on bouge.
+   only : 0..3 = (quelle droite) × (quel bout reste) ; rend faux si aucune ne peut (ses bouts tiennent déjà à d'autres traits) */
+function lockPar(i, only) {
+  const pr = F.par[i]; if (!pr) return false;
+  if (sameFam(pr[0], pr[1])) return true;
+  const opts = [];
+  for (const [h, ref] of [[pr[1], pr[0]], [pr[0], pr[1]]]) { const L = F.L.find(l => l.id === h); if (!L) continue; opts.push([L, ref, L.p, L.q], [L, ref, L.q, L.p]); }
+  for (const [L, ref, fe, me] of only === undefined ? opts : [opts[only]].filter(Boolean)) if (dirLock("par", L, ref, fe, me, 0)) return true;
+  return false;
 }
 function unlockKey(key) { for (const K of (F.lk || []).filter(k => k.key === key)) unlock(K); }
 /* le trait [ab] (ou la droite) qu'on vient de tracer passe tout près d'un point déjà là (à 10 px) : on le fait passer exactement par lui.
@@ -609,14 +703,15 @@ function rename(o, n) {
   F.L.forEach(L => { if (L.p === o) L.p = n; if (L.q === o) L.q = n; if (L.via === o) L.via = n; if (L.pin === o) L.pin = n; });
   const rk = obj => { const r = {}; for (const [k, v] of Object.entries(obj || {})) { const [V, a, b] = k.split("|").map(x => (x === o ? n : x)); r[V + "|" + [a, b].sort().join("|")] = v; } return r; };
   F.mk = rk(F.mk); if (F.val) F.val = rk(F.val);
-  for (const K of F.lk || []) { for (const f of ["v", "a", "b"]) if (K[f] === o) K[f] = n; K.key = Object.keys(rk({ [K.key]: 1 }))[0]; }
+  if (F.an) F.an = rk(F.an);
+  for (const K of F.lk || []) { for (const f of ["v", "a", "b", "p"]) if (K[f] === o) K[f] = n; if (K.key) K.key = Object.keys(rk({ [K.key]: 1 }))[0]; }
   if (focus === o) focus = n;
   if (sel === o) sel = n; else if (sel && sel.p === o) sel.p = n; else if (sel && sel.ang) sel.ang = sel.ang.map(x => (x === o ? n : x));
 }
 /* effacer un point ou un trait, et tout ce qui en dépend (points posés dessus, croisements, perpendiculaires et parallèles tracées depuis lui) */
 function erase(what) {
   /* une mesure tenue dont le sommet, un côté ou le point qui tourne s'en va : lâchée d'abord (le point reste où il est) */
-  { const dw = deps(what); for (const K of (F.lk || []).slice()) if ([K.v, K.a, K.b].some(x => dw.has(x))) unlock(K); }
+  { const dw = deps(what); for (const K of (F.lk || []).slice()) if ([K.v, K.a, K.b, K.p, K.ref, K.line].some(x => x && dw.has(x))) unlock(K); }
   const gone = new Set([what]); let more = true;
   while (more) { more = false;
     for (const L of F.L) if (!gone.has(L.id) && (gone.has(L.p) || gone.has(L.q) || gone.has(L.of))) { gone.add(L.id); more = true; }
@@ -632,6 +727,8 @@ function erase(what) {
   for (const L of F.L) if (gone.has(L.via)) { delete L.via; delete L.pin; }
   for (const k of Object.keys(F.mk)) if (k.split("|").some(x => gone.has(x.replace(/[+-]$/, "")))) delete F.mk[k];
   if (F.val) for (const k of Object.keys(F.val)) if (k.split("|").some(x => gone.has(x.replace(/[+-]$/, "")))) delete F.val[k];
+  if (F.an) for (const k of Object.keys(F.an)) if (k.split("|").some(x => gone.has(x.replace(/[+-]$/, "")))) delete F.an[k];
+  if (F.par) { F.par = F.par.filter(pr => !pr.some(id => gone.has(id))); if (!F.par.length) delete F.par; }
   if (gone.has(focus)) focus = null;
   return gone.size;
 }
@@ -681,27 +778,34 @@ function renOk() {
   say(`${isUnk(o) ? "Ce point" : o} s'appelle maintenant ${v}.` + (typeof sel === "string" ? ` Touche le 2e point.` : "") + (un ? `\nEncore ${un} point${un > 1 ? "s" : ""} sans lettre (en pointillés).` : /^[A-Z]$/.test(v) ? `\nLe point d'après : ${nextName()}.` : ""));
 }
 /* ---------- la mesure du livre (« On sait ») : toucher une mesure, taper le nombre (E3, retour du 8 décembre : « je ne savais pas comment modifier les valeurs ») ---------- */
-let valFor = null, valS = "";
+let valFor = null, valS = "", valN = "";
 const angName = a => (a.n1.length < 3 ? a.n1 : "") + a.v + (a.n2.length < 3 ? a.n2 : "");
 function valOpen(a) { if (!a) return; renClose(); valFor = { key: a.key, v: a.v, nm: angName(a), read: a.read !== undefined ? a.read : a.val };
-  const gv = F.val && F.val[a.key]; valS = typeof gv === "number" ? String(gv) : "";
+  const gv = F.val && F.val[a.key]; valS = typeof gv === "number" ? String(gv) : ""; valN = (F.an && F.an[a.key]) || ""; valAbc(false);
   $("#val-o").textContent = valFor.nm; $("#val-r").textContent = valFor.read + "°"; $("#val-msg").textContent = "";
-  $("#val-del").hidden = !(F.val && F.val[a.key] !== undefined) && F.mk[a.key] !== "c"; valShow();
+  $("#val-del").hidden = !(F.val && F.val[a.key] !== undefined) && F.mk[a.key] !== "c" && !valN; valShow();
   const f = $("#val"); f.style.top = ""; f.hidden = false; renT = performance.now(); spotFor(f, a.v); draw(); }
-function valShow() { $("#val-in").textContent = valS; }
+function valShow() { $("#val-in").innerHTML = (valN ? hatH(valN, true) + " = " : "") + esc(valS); }
+/* le clavier des lettres (â, b̂…) à la place des chiffres, le temps d'un toucher */
+function valAbc(on) { $("#val-keys").hidden = on; $("#val-abc").hidden = !on; const ab = $("#val-ab"); ab.innerHTML = on ? "123" : `Nom : ${hatH("a", true)}`; ab.setAttribute("aria-label", on ? "Revenir aux chiffres" : "Son nom dans le livre (â, b̂…)"); }
+/* un nom d'angle n'est qu'à un angle : s'il était ailleurs, il vient ici */
+function setAn(key, n) { F.an = F.an || {}; let was = null; for (const k of Object.keys(F.an)) if (F.an[k] === n && k !== key) { delete F.an[k]; was = k; }
+  if (n) F.an[key] = n; else delete F.an[key]; if (!Object.keys(F.an).length) delete F.an; return was; }
 function valClose() { valFor = null; const f = $("#val"); if (f) f.hidden = true; if (renPan) { board.setBoundingBox(renPan, false); renPan = null; } draw(); }
 function valOk() {
   if (!valFor) return; const v = +valS;
+  if (!valS && valN) { const { key, nm } = valFor; push(); const was = setAn(key, valN); if (!F.mk[key]) F.mk[key] = "b"; if (F.val) delete F.val[key]; valClose(); holdAll(); save();
+    say(`L'angle ${nm} s'appelle ${hatT(valN)}.${was ? `\n(${hatT(valN)} était sur un autre angle.)` : ""}`); return; }
   if (!valS) { $("#val-msg").textContent = "Tape la mesure avec les chiffres, ou touche ? si on la cherche."; return; }
   if (v < 1 || v > 179) { $("#val-msg").textContent = v >= 180 ? "Plus de 179° : ce n'est plus un angle de la figure (180° = angle plat)." : "Un angle de la figure mesure au moins 1°."; return; }
-  const { key, nm } = valFor; push(); F.val = F.val || {}; F.val[key] = v; const sq = v === 90 && F.mk[key] !== "a"; if (sq) delete F.mk[key]; else F.mk[key] = "a"; valClose();
+  const { key, nm } = valFor; push(); F.val = F.val || {}; F.val[key] = v; setAn(key, valN); const sq = v === 90 && F.mk[key] !== "a"; if (sq) delete F.mk[key]; else F.mk[key] = "a"; valClose();
   /* la figure obéit au livre : un côté tourne jusqu'à la mesure et la garde quand on bouge ; s'il ne peut pas, on le dit (pointillés) */
-  holdAll(); const held = (F.lk || []).some(K => K.key === key), m = readOf(key), dit = sq ? `Angle ${nm} : angle droit (90°).` : `Angle ${nm} = ${v}° (le livre le dit).`;
+  holdAll(); const held = (F.lk || []).some(K => K.key === key), m = readOf(key), dit = sq ? `Angle ${nm} : angle droit (90°).` : `${valN ? hatT(valN) : "Angle " + nm} = ${v}° (le livre le dit).`;
   say(held ? `${dit}\nLa figure le garde quand tu la bouges.` : m !== null && Math.abs(m - v) >= 2 ? `Le livre dit ${v}°, la figure fait ${m}° (arc en pointillés).\nSes côtés tiennent déjà à d'autres traits.` : dit); }
 /* la mesure que montre la figure (pas celle du livre) */
 function readOf(key) { const a = [...last.at, ...bigs(last.sc, last.at)].find(q => q.key === key); return a ? (a.read !== undefined ? a.read : a.val) : null; }
-function valAsk() { if (!valFor) return; const { key, nm } = valFor; push(); if (F.val) delete F.val[key]; F.mk[key] = "c"; valClose(); holdAll(); say(`Angle ${nm} : à trouver (?).`); }
-function valDel() { if (!valFor) return; const { key, nm } = valFor; push(); if (F.val) delete F.val[key]; delete F.mk[key]; valClose(); holdAll(); say(`Angle ${nm} : la mesure lue sur la figure.`); }
+function valAsk() { if (!valFor) return; const { key, nm } = valFor; push(); if (F.val) delete F.val[key]; F.mk[key] = "c"; setAn(key, valN); valClose(); holdAll(); say(`${valN ? hatT(valN) : "Angle " + nm} : à trouver (?).\nIl est dans « On cherche », en haut.`); }
+function valDel() { if (!valFor) return; const { key, nm } = valFor; push(); if (F.val) delete F.val[key]; delete F.mk[key]; setAn(key, ""); valClose(); holdAll(); say(`Angle ${nm} : la mesure lue sur la figure.`); }
 function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* pas de voix : rien */ } }
 function onTap(p) {
   if (!startOff && !$("#start").hidden) { startOff = true; startUI(); }
@@ -711,7 +815,7 @@ function onTap(p) {
   const bd = hitBadge(p);
   if (bd) { if (small(bd.f) || (seenPart(bd.f) < 0.5 && !hidSeen(bd.f))) { centerFig(bd.f); say("La figure est au milieu. ⌂ : tout voir."); } else { zoomHidden(bd.f); say("Les mesures cachées sont là. ⌂ : tout voir."); } return; }
   if (tool === "move") {
-    const m = hitMeas(p); if (m) { speak(m.t === "?" ? "Angle à trouver" : m.a.val + " degrés"); flash(m.key); valOpen(m.a); return; }
+    const m = hitMeas(p); if (m) { speak(m.a.lab ? "angle " + m.t.replace(" = ?", ", à trouver").replace(" = ", " : ").replace("°", " degrés") : m.t === "?" ? "Angle à trouver" : m.a.val + " degrés"); flash(m.key); valOpen(m.a); return; }
     const sqH = (last.sqs || []).find(q => Math.abs(p.x - q.box.x) < 14 && Math.abs(p.y - q.box.y) < 14 && dist(p, q.a.V) > 7);
     if (sqH) { speak("Angle droit : 90 degrés"); if (F.val && F.val[sqH.a.key] === 90) valOpen(sqH.a); else say("Le petit carré : un angle droit (90°)."); return; }
     const h = hitPoint(p);
@@ -719,7 +823,7 @@ function onTap(p) {
       focus = h === focus ? null : h; focusL = null; setFixed(); draw();
       const ft = (F.P.find(q => q.n === focus) || {}).t, fx = focus && (ft === "x" || (ft === "o" && isPinned(focus)));
       const lk = focus && lockOf(focus), lv = lk && F.val && F.val[lk.key];
-      say(focus ? (lk && ft === "o" ? `${ptNm(focus)} choisi : il glisse sur son côté.\nL'angle en ${lk.v} garde ${lv}° (le livre).` : fx ? `${ptNm(focus)} choisi : ses angles. C'est un croisement : il suit ses droites.` : `${ptNm(focus)} choisi : ses angles. Glisse-le pour le bouger.`) : HINT.move);
+      say(focus ? (lk && lk.t === "par" ? `${ptNm(focus)} choisi : il glisse.\n${cap(lineTxt(lk.line) || "sa droite")} reste parallèle (le livre).` : lk && ft === "o" ? `${ptNm(focus)} choisi : il glisse sur son côté.\nL'angle en ${lk.v} garde ${lv}° (le livre).` : fx ? `${ptNm(focus)} choisi : ses angles. C'est un croisement : il suit ses droites.` : `${ptNm(focus)} choisi : ses angles. Glisse-le pour le bouger.`) : HINT.move);
       /* ses angles ne tiennent pas à ce zoom : la feuille s'approche de lui (comme une loupe), ⌂ ramène toute la figure */
       if (focus && last.res.meas.some(q => q.a.v === focus && q.forced)) zoomOn(focus);
       return;
@@ -731,9 +835,13 @@ function onTap(p) {
       if (fg && small(fg)) centerFig(fg);
       if (!focusL) { say(HINT.move); return; }
       const ln = lnNm(L), nm = L.k === "seg" ? (ln ? "Ce segment" : `Segment [${L.p}${L.q}]`) : L.k === "perp" || L.k === "par" ? `La ${L.k === "perp" ? "perpendiculaire" : "parallèle"} par ${L.p}` : ln ? ln[0].toUpperCase() + ln.slice(1) : `Droite (${L.p}${L.q})`, en = lineEnds(L).map(ptNm);
+      const hk = (F.lk || []).find(K => K.t === "par" && K.line === L.id);
+      const hd = (F.lk || []).find(K => K.t === "dir" && K.line === L.id);
+      if (hd && en.length) { say(`${nm} : garde son angle avec ${lineTxt(hd.ref) || "l'autre droite"} (le livre).\nGlisse ${en[0]} : elle se déplace sans tourner.`); return; }
+      if (hk && en.length) { say(`${nm} : parallèle à ${lineTxt(hk.ref) || "l'autre droite"} (le livre).\nGlisse ${en[0]} : elle se déplace sans tourner.`); return; }
       say(L.k === "perp" || L.k === "par" ? (en.length ? `${nm} : elle suit sa droite.\nGlisse ${L.p} pour la déplacer.` : `${nm} : elle suit sa droite.\nBouge la droite de départ.`)
         : en.length === 2 ? `${nm} choisi${L.k === "seg" ? "" : "e"}.\nGlisse ${en[0] === en[1] ? "un des 2 ronds" : `${en[0]} ou ${en[1]}`} : ${L.k === "seg" ? "il" : "elle"} tourne.` : en.length ? `${nm} choisi${L.k === "seg" ? "" : "e"}.\nGlisse ${en[0]} : ${L.k === "seg" ? "il" : "elle"} tourne autour de ${ptNm(pivotOf(L, lineEnds(L)[0]))}.`
-        : [L.p, L.q].some(lockOf) ? `${nm} : il garde la mesure du livre.\nBouge le sommet ou l'autre côté.` : `${nm} : ses points sont des croisements.\nBouge les autres traits.`);
+        : [L.p, L.q].some(n => lockOf(n) && lockOf(n).t === "par") ? `${nm} : elle suit sa parallèle (le livre).\nBouge l'autre droite.` : [L.p, L.q].some(lockOf) ? `${nm} : il garde la mesure du livre.\nBouge le sommet ou l'autre côté.` : `${nm} : ses points sont des croisements.\nBouge les autres traits.`);
       return; }
     const was = focus || focusL; focus = null; focusL = null; setFixed();
     const f = hitFig(p);
@@ -745,12 +853,13 @@ function onTap(p) {
   if (tool === "perp" || tool === "par") {
     const nm = tool === "perp" ? "perpendiculaire" : "parallèle", h = hitPoint(p), L = h ? null : hitLine(p, 20);
     if (!sel) {
-      if (L) { sel = { l: L.id }; say(`Droite choisie. Touche un point : la ${nm} passe par lui.`); draw(); return; }
+      if (L) { sel = { l: L.id }; say(tool === "par" ? "Droite choisie. Touche un point : la parallèle passe par lui.\nOu une 2e droite : le livre dit qu'elles sont parallèles." : `Droite choisie. Touche un point : la ${nm} passe par lui.`); draw(); return; }
       if (h) { sel = { p: h }; say(`${h} choisi. Touche la droite de départ.`); draw(); return; }
       say("Touche d'abord une droite."); return;
     }
     let lid = sel.l, pn = sel.p;
     if (lid) {
+      if (tool === "par" && !h && L && L.id !== lid) { declarePar(lid, L.id); return; }
       if (tool === "par" && ((h && onL(h, lid)) || (!h && L && L.id === lid))) { say("Ce point est sur la droite. Touche un point à côté."); return; }
       push(); pn = pointAt(p);
     } else {
@@ -808,12 +917,27 @@ function onTap(p) {
     mark(best.key, `${best.n1.length < 3 ? best.n1 : ""}${best.v}${best.n2.length < 3 ? best.n2 : ""}`);
   }
 }
+const cap = t => t[0].toUpperCase() + t.slice(1);
+/* le nom d'une droite, avec 2 lettres du livre qui sont dessus : (AB) ; sinon null */
+function lineTxt(lid) { const S = last.sc && last.sc.lines.find(m => m.id === lid), L = F.L.find(l => l.id === lid); if (!L) return null;
+  const on = (S ? S.on : [L.p, L.q]).filter(n => n && !isUnk(n) && !isHid(n)); return on.length >= 2 ? `(${on[0]}${on[1]})` : null; }
+function parTxt(a, b) { const nm = id => { const t = lineTxt(id), L = F.L.find(l => l.id === id); return t || (L && (L.k === "perp" || L.k === "par") && !isUnk(L.p) && !isHid(L.p) ? `la ${L.k === "perp" ? "perpendiculaire" : "parallèle"} par ${L.p}` : null); }, x = nm(a), y = nm(b); return x && y ? `${x} // ${y}` : x || y ? `${x || y} // l'autre droite` : "Les 2 droites sont parallèles"; }
+/* sur la figure, les 2 droites sont-elles parallèles (à 0,3° près) ? */
+function parOk(a, b, S = last.sc) { const A = S && S.lines.find(m => m.id === a), B = S && S.lines.find(m => m.id === b); if (!A || !B) return false;
+  const d = n360(dirOf(A.p, A.q) - dirOf(B.p, B.q)) % 180; return Math.min(d, 180 - d) < 0.3; }
+function declarePar(a, b) {
+  sel = null;
+  if ((F.par || []).some(pr => pr.includes(a) && pr.includes(b)) || sameFam(a, b)) { say("Elles sont déjà parallèles (les flèches)."); draw(); return; }
+  push(); (F.par = F.par || []).push([a, b]); holdAll();
+  const t = parTxt(a, b);
+  say(parOk(a, b) ? `${t} : le livre le dit.\nLa figure les garde parallèles quand tu bouges.` : `Le livre dit ${t}, la figure ne peut pas.\nSes droites tiennent déjà à d'autres traits.`);
+}
 /* colorier un angle : 1 fois orange (donné), 2 fois bleu, 3 fois rose « ? » (à trouver), 4 fois plus rien */
 function mark(key, nm) {
   push(); const c = F.mk[key], nx = { undefined: "a", a: "b", b: "c", c: undefined }[c];
   if (nx) F.mk[key] = nx; else delete F.mk[key];
   const a = last.at.find(q => q.key === key) || bigs(last.sc, last.at).find(q => q.key === key);
-  say(nx === "c" ? `Angle ${nm} : à trouver (?).` : nx ? `Angle ${nm} colorié.` : `Angle ${nm} : plus colorié.`, a && nx ? { label: "Taper sa mesure", fn: () => valOpen(a) } : null); draw(); save();
+  say(nx === "c" ? `Angle ${nm} : à trouver (?).` : nx ? `Angle ${nm} colorié.` : `Angle ${nm} : plus colorié.`, a && nx ? { label: "Sa mesure, son nom", fn: () => valOpen(a) } : null); draw(); save();
 }
 /* la demi-droite de sommet v qui passe par le point n (null si aucun trait ne les relie) */
 function rayAt(v, n) {
@@ -846,6 +970,9 @@ $("#val").addEventListener("submit", e => { e.preventDefault(); if (!ghost()) va
 $("#val-keys").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || ghost()) return; const k = b.dataset.k;
   if (k === "?") return valAsk(); if (k === "<") valS = valS.slice(0, -1); else if (valS.length < 3) valS = (valS + k).replace(/^0+/, ""); $("#val-msg").textContent = ""; valShow(); });
 $("#val-del").addEventListener("click", () => { if (!ghost()) valDel(); });
+$("#val-ab").addEventListener("click", () => { if (!ghost()) valAbc($("#val-abc").hidden); });
+$("#val-abc").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || ghost()) return; valN = b.dataset.n; valAbc(false); $("#val-msg").textContent = valN && !valS ? "Tape sa mesure, ou ? (à trouver), ou OK (juste le nom)." : ""; valShow(); });
+$("#sum").addEventListener("click", () => { sumMin = !sumMin; draw(); });
 $("#val-x").addEventListener("click", () => { if (ghost()) return; valClose(); say(HINT[tool]); });
 $("#ren-x").addEventListener("click", () => { if (ghost()) return; renClose(); say(HINT[tool]); });
 $("#all").addEventListener("click", () => { F.all = !F.all; ui(); draw(); save(); say(F.all ? "Toutes les mesures : celles qui tiennent. 🔍 ou zoomer : les autres." : "Seulement les angles coloriés."); });
@@ -883,4 +1010,4 @@ window.addEventListener("resize", () => setTimeout(draw, 80));
 try { const g = JSON.parse(localStorage.getItem(KEY) || "null"); F = g && Array.isArray(g.P) && Array.isArray(g.L) ? g : JSON.parse(JSON.stringify(FIGS.efhg)); } catch (e) { F = JSON.parse(JSON.stringify(FIGS.efhg)); }
 build(); fitAll(false); setTool("move");
 phClean();
-window.__api = { valOpen, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };
+window.__api = { valOpen, holdAll, declarePar, parOk, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };
