@@ -257,16 +257,69 @@ Rangé par ce que ça apporte au top 1. Chaque ligne passera par la prise de rec
 | Quoi | Pourquoi | Quand |
 |---|---|---|
 | L'ancien Tableau disparaît de l'accueil (porte 1 = nouveau Tableau), puis du code quand le nouveau a ce qu'il faut (stylo, instruments, Mes figures) | Le fouillis de la capture ; 2 Tableaux = 2 façons de faire | P2 (porte), P5 (code) |
-| Guide gardé au rechargement (le pas à pas du livre est aujourd'hui en mémoire seulement) | Une tablette qui se met en veille = l'élève recommence | P2 bis |
+| Guide gardé au rechargement (le pas à pas du livre est aujourd'hui en mémoire seulement) | Une tablette qui se met en veille = l'élève recommence | P2 bis (11.6) |
 | Noms de droites (d), (d') dans le nouveau Tableau | Le guide doit dire « (d) et (d') sont parallèles » comme le livre ; aujourd'hui il refuse un point sans lettre | P2 bis |
 | Réglages de l'appli (texte plus grand, voix, thème sombre) transmis au Tableau | Ils ne marchent pas dedans | P2 bis |
 | Emojis des menus du Tableau (📷 🖼️ 🙈 ◐ ✨ 🗑️ 🔍) et des leçons → icônes dessinées, un seul jeu (trait 2 px, bouts ronds) ; jeu libre envisagé : Tabler Icons (MIT), recopié dans le fichier | Règle « pas d'emoji » ; un emoji change d'allure d'une tablette à l'autre | P6 |
-| « 45° » du Tableau → « Mesures » (mot, pas un nombre qui ressemble à une mesure) | On le prend pour une mesure de la figure | P2 bis |
+| « 45° » du Tableau → « Mesures » (mot, pas un nombre qui ressemble à une mesure) | On le prend pour une mesure de la figure | Refonte du Tableau (11.4, H4) |
 | Cartes blanches à ombre bleutée du Tableau → papier et ombres de l'appli | Deux apparences dans le même écran | P6 |
 | Figures des leçons : croix au lieu des gros ronds bleus, un rond discret seulement sur ce qui se bouge ; moins de nombres à la fois | Constat E | P3 |
 | Préparer le contrôle : un seul chemin pour l'élève, le tableau de bord pour l'adulte à part | Constat F | P4 |
 
 **Bibliothèques regardées** (à prendre seulement si elles battent ce qu'on a, mesurées sur l'iPhone XR et une vieille tablette) : JSXGraph (déjà là, figure) ; Tabler Icons (icônes, MIT) ; OpenCV.js (repérer les traits d'une photo : 8 Mo, trop lourd tant que notre repérage suffit sur les vraies photos de l'utilisateur).
+
+## 11. Avant la suite : mon plan relu, et le Tableau à revoir (9 décembre, soir, demande de l'utilisateur : « ne fonce pas tête baissée »)
+
+### 11.1 Ce qui était faux ou bancal dans mon plan (relu)
+- **« P2 fait » était trop tôt.** Le test qui tranche (section 5 : photo de l'exercice → réponse rédigée comme le prof, en moins de 5 minutes, sur les exercices 24, 26 p. 205, 40, 52 p. 207, 67 p. 209) **n'a pas été passé**. Le banc (`tests/banc-livre.js`) pose ses 6 figures **par le code**, pas par une photo ni au doigt. → P2 = fait côté code ; le vrai test se fait avec l'utilisateur, sur sa tablette, avec ses photos (elles restent hors du dépôt).
+- **« P2 bis » voulait dire 2 choses** : section 5 = les exercices sans figure ; section 10 = rechargement, (d), réglages, « Mesures ». Réunis ci-dessous (11.4).
+- **J'allais payer 2 fois** : « 45° → Mesures » et l'habillage des menus du Tableau (emojis) auraient été refaits par la refonte. Sortis de P2 bis, mis dans la refonte.
+- **La maquette V2 n'est pas jugée** (`plan-produit.md` section 10 : « rien ne change dans les applis tant que l'utilisateur n'a pas jugé ») et elle **contredit** la règle des applis sur la police (maquette : Andika ; `CLAUDE.md` : Lexend seule). À trancher **avant** de dessiner le nouveau Tableau, sinon on le dessine 2 fois.
+- **Le Tableau n'a été vu par personne en vrai** dans l'appli (tablette Android, iPad) : seules mes captures l'ont vu.
+
+### 11.2 Le Tableau regardé à froid (captures 414 et 320 regardées, comptages dans la page)
+- **12 choses à toucher** sur l'écran de base (budget de la maquette : 5). 16 avec « Plus » ouvert, 17 avec ⋯ ouvert.
+- **On arrive sur une figure qui n'est pas la sienne** (la figure d'exemple EFHG + un triangle, « 🔍 16 ») : la porte dit « Un exercice du livre », l'écran montre l'exercice de quelqu'un d'autre.
+- **Le gros bouton bleu « Aide-moi à trouver » est là avant que l'exercice soit posé** : touché trop tôt, il refuse (« Montre ce que cherche le livre… »). Pour l'adulte : « je n'ai pas su faire » (point absolu n° 2).
+- **La consigne est en bas, loin de la figure** : l'œil fait l'aller-retour (effet de « l'attention partagée », Mayer : on apprend mieux quand le texte est **à côté** de ce qu'il désigne ; méta-analyses Ginns 2006, Schroeder et Cenkci 2018).
+- **6 outils qui sont des modes** (Bouger, Point, Segment, Droite, Angle, Plus) : le même toucher fait 6 choses selon le bouton allumé. C'est la palette de GeoGebra, que j'ai prise **par défaut** (banc d'essai du 8 décembre). Les « modes » sont la 1re cause d'erreurs d'interface (Raskin ; Nielsen Norman Group : un toucher doit toujours faire la même chose).
+- **« 45° »** se lit comme une mesure de la figure. Et montrer les mesures lues va **contre le programme** (« la mesure n'est pas une preuve ») : l'élève lit 62° au lieu de le calculer.
+- À 320 px, « Plus » ouvert cache la moitié de la figure, et le bouton bleu est posé **sur** la figure.
+- Le menu ⋯ montre un texte de développeur (« Prototype · moteur de géométrie : JSXGraph (licence MIT) ») et des emojis (📷 🖼️ 🔍).
+
+### 11.3 Le vrai travail du Tableau (ce n'est pas un logiciel de géométrie)
+Le Tableau sert **un seul exercice : celui du livre**, en **3 temps** qui ont chacun leurs gestes :
+1. **La figure** : la recopier juste (photo → traits et lettres repérés ; corriger : un trait qui manque, une lettre fausse).
+2. **L'énoncé** : ce qu'on sait (mesures, parallèles, angle droit) et ce qu'on cherche (« ? »). C'est le fil « On sait / On cherche » qui existe déjà.
+3. **Chercher** : le guide (pas à pas, rédaction).
+Aujourd'hui les 3 temps partagent les mêmes 12 boutons. C'est la cause du « pas instinctif ».
+
+### 11.4 Hypothèses (chacune avec le test qui la tranche)
+- **H1 — Les 3 temps en haut** (« 1 Figure · 2 Énoncé · 3 Chercher »), comme les étapes d'une recette : chaque temps ne montre que ses 2 ou 3 actions. *Test* : `budget.js` (5 choses à toucher au plus).
+- **H2 — Toucher d'abord, agir ensuite** : on touche un point, un trait ou un angle ; **une bulle s'ouvre à côté de lui** avec ce qu'on peut en faire (point : sa lettre, l'effacer ; trait : le prolonger, dire « parallèle à… », l'effacer ; angle, au temps 2 : le clavier « 35 », « ? », « angle droit »). Plus de modes. Repris des barres « contextuelles » (Material, SAP : à côté de l'objet, 2 à 8 actions). *Test* : nombre de touchers pour poser les exercices du banc, avant / après ; 0 erreur de mode.
+- **H3 — Tracer comme sur la feuille** : glisser **depuis un point** = un trait droit (accroché au point d'arrivée) ; glisser dans le vide = bouger la feuille. Repris de Freeform (Apple : tracer puis garder le doigt immobile = le trait devient droit) et de QuickDraw (Cheema, CHI 2012 : un croquis au stylet devient une figure juste ; les participants ont préféré cette façon). *Risque* : glisser un point pour le déplacer ; réponse : un point se déplace par sa bulle (déjà « choisir puis glisser »). *Test* : la figure du 8 décembre refaite au doigt, en comptant les gestes ratés.
+- **H4 — Mesures lues cachées aux temps 2 et 3** ; seules celles du livre s'écrivent. « Mesures » reste pour l'adulte (vérifier la figure) ; le décalage se dit déjà (« Le livre dit 50°, la figure fait 113° »).
+- **H5 — On arrive sur la carte de départ** (photo), jamais sur une figure d'exemple ; la figure en cours revient si on en a une.
+- **H6 — « Aide-moi à trouver » n'existe qu'au temps 3**, quand l'énoncé est complet ; le temps 2 dit ce qui manque **avant**, sur la figure.
+- **Pas de nouvelle bibliothèque** : rien d'indispensable (la bulle, c'est 50 lignes ; JSXGraph reste). Icônes dessinées (jeu libre type Tabler, MIT) au moment de la refonte du Tableau, pas avant.
+
+### 11.5 Ce qui viendra ensuite, placé dès maintenant (pour ne pas recoller des boutons)
+| À venir | Où dans les 3 temps |
+|---|---|
+| Stylo, rapporteur, règle, équerre (P5) | Une seule « Trousse » aux temps 1 et 3 (mesurer, construire) |
+| Exercices sans figure (E3 bis) | Temps 1 : « Pas de figure ? Écris l'énoncé » → l'appli dessine une figure qui va avec |
+| Noms de droites (d), (d') | Temps 1 : bulle du trait (« son nom ») |
+| Mes figures, préparer à l'avance | ⋯ (adulte) |
+| Estompage (P4), plusieurs élèves sur une tablette | Temps 3 : le guide lit le niveau d'aide de l'élève du moment |
+| Tutoriels des outils | Un « ? » par temps, 3 étapes au plus |
+| Figures des leçons (P3) | Même moteur, même dessin que le Tableau : la refonte fixe le langage de toutes les figures |
+
+### 11.6 L'ordre corrigé
+1. **P2 bis, seulement ce qui ne se voit pas** (ne sera pas refait) : guide gardé au rechargement ; réglages de l'appli transmis au Tableau (texte plus grand, voix) ; noms de droites (d) compris par le guide.
+2. **Refonte du Tableau en maquette cliquable** (`source/maquette/`, rien ne change dans l'appli) : H1 à H6, 2 variantes là où j'hésite (H3 : tracer au doigt / outil Trait), mesurée (touchers pour poser le banc, budget de 5, 320 / 414 / tablette couchée). L'utilisateur juge sur sa tablette.
+3. Construite dans le Tableau ; tests `e1` à `e4`, `guide`, `banc-livre` rejoués.
+4. Le vrai test de P2 avec l'utilisateur (photo → rédigé < 5 min).
+5. Puis P3 (leçons), avec le langage de figure du Tableau.
 
 ## Sources
 - Tricot et al. (2003), utilité / utilisabilité / acceptabilité des EIAH : [revue d'évaluation, LIG Hubble](https://lig-hubblelearn.imag.fr/wp-content/uploads/2017/07/L2.5-RevueEvaluation.pdf)
@@ -279,4 +332,9 @@ Rangé par ce que ça apporte au top 1. Chaque ligne passera par la prise de rec
 - Duval, les façons de « voir » une figure (perceptive, discursive, opératoire) : [Springer 2024](https://link.springer.com/article/10.1007/s10649-024-10317-5)
 - Rôle de l'AESH (autonomie, ne pas faire à la place) : [Eduscol, fiche AESH](https://eduscol.education.gouv.fr/sites/default/files/document/fiches-de-acteurs-strategie-fonctionnement-ecole-aesh-131025.pdf), [DSDEN 55](https://sites.ac-nancy-metz.fr/dsden55/?p=4046)
 - Safari et les 7 jours (stockage effacé, sauf appli installée) : [WebKit, bug 237350](https://bugs.webkit.org/show_bug.cgi?id=237350), [Apple Developer Forums](https://developer.apple.com/forums/thread/710157)
+- Modes et erreurs : [Nielsen Norman Group, Modes](https://nngroup.com/articles/modes/), [Raskin Center, Modes are still harmful](https://www.raskincenter.org/ideas/modes-are-harmful/)
+- Barres d'actions à côté de l'objet : [Material, sélection](https://m2.material.io/design/interaction/selection), [SAP, contextual toolbar](https://www.sap.com/design-system/dna-design/components/context-toolbar/guidelines)
+- Tracer puis rendre droit : [Apple, Freeform/Notes](https://support.apple.com/en-mo/guide/ipad/add-shapes-lines-and-arrows-ipadb96d65cb/ipados) ; [QuickDraw, Cheema et al., CHI 2012](https://www.cs.ucf.edu/icerc/isuelab/publications/pubs/p1037-cheema.pdf) ; tuteur de géométrie au stylet : [IntuiGeo](https://www.researchgate.net/publication/344785372_IntuiGeo_Interactive_tutor_for_online_geometry_problems_resolution_on_pen-based_tablets)
+- Texte à côté de ce qu'il désigne (contiguïté spatiale) : [Mayer, principes](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf), [effet d'attention partagée](https://en.wikipedia.org/wiki/Split-attention_effect)
+- Desmos, « conçu d'abord pour les élèves en difficulté » : [The Desmos Geometry Tool](https://blog.desmos.com/articles/the-desmos-geometry-tool/)
 - Dyspraxie et géométrie, séparer comprendre et tracer : [Eduscol, accessibilité en maths](https://eduscol.education.gouv.fr/6861/accessibilite-et-handicap-en-mathematiques-au-college-et-lycee)
