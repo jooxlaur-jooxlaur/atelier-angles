@@ -259,7 +259,7 @@ if(J&&!(J.reglages&&/quarts/.test(J.reglages.calc)&&Array.isArray(J.reglages.kt)
 await p.evaluate(()=>{localStorage.clear();localStorage.setItem('fr-intro','1');});await p.reload();await p.waitForTimeout(400);
 if((await p.evaluate(()=>window.__fractions.set().exam))!==12)bad('réglages pas remis à zéro');
 await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(100);
-await p.click('[data-dact="import"]');await p.fill('#imp-ta',ex2);await p.click('[data-dact="doimport"]');await p.waitForTimeout(400);
+await p.evaluate(()=>{location.hash='#accueil';document.querySelector('#m-accueil details.nv-adult').open=true;});await p.waitForTimeout(200);await p.click('[data-dact="import"]');await p.fill('#imp-ta',ex2);await p.click('[data-dact="doimport"]');await p.waitForTimeout(400);
 st=await p.evaluate(()=>({s:window.__fractions.set(),k:window.__fractions.kt().length}));
 if(st.s.exam!==8||!/quarts/.test(st.s.calc)||st.k!==7)bad('import : réglages non retrouvés → '+JSON.stringify(st).slice(0,200));
 console.log('Sauvegarde des réglages : fait');
@@ -425,7 +425,7 @@ if(kept.e.tabSheet!=='3/5, 13/4, 7/3, 1/8, 14/7')bad('feuille : liste absente de
 if(kept.v!=='3/5, 13/4, 7/3, 1/8, 14/7'||kept.c)bad('feuille : réglages pas gardés après rechargement');
 // une vieille sauvegarde (sans les réglages de la feuille) ne remet pas la feuille à zéro
 await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(100);
-await p.click('[data-dact="import"]');await p.fill('#imp-ta',JSON.stringify({app:'atelier-fractions',version:2,reglages:{exam:12}}));await p.click('[data-dact="doimport"]');await p.waitForTimeout(300);
+await p.evaluate(()=>{location.hash='#accueil';document.querySelector('#m-accueil details.nv-adult').open=true;});await p.waitForTimeout(200);await p.click('[data-dact="import"]');await p.fill('#imp-ta',JSON.stringify({app:'atelier-fractions',version:2,reglages:{exam:12}}));await p.click('[data-dact="doimport"]');await p.waitForTimeout(300);
 const old=await p.evaluate(()=>window.__fractions.set());
 if(old.tabSheet!=='3/5, 13/4, 7/3, 1/8, 14/7'||old.tabCorr)bad('import d\'une vieille sauvegarde : la feuille est remise à zéro');
 await p.evaluate(()=>location.hash='#tableau');await p.waitForTimeout(150);

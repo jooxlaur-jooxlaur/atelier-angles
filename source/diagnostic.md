@@ -84,7 +84,7 @@ Méthode : chaque porte de l'accueil, suivie comme une AESH fatiguée qui n'a ja
 - Tous les tests tournent sur Chrome d'ordinateur qui imite un téléphone. Jamais sur un vrai iPad ni une vraie tablette Android (le rectangle bleu de Safari nous avait échappé).
 - Le code est coupé en 3 : l'appli (un fichier de 587 Ko), le proto (petits fichiers, construit à part), et le code commun recopié. Plus il y a de copies, plus une correction risque d'en oublier une.
 
-### K. 🔴 La mémoire de l'élève peut disparaître (ajouté à la relecture)
+### K. 🟢 La mémoire de l'élève peut disparaître (ajouté à la relecture ; **remis à plus tard par l'utilisateur le 9 décembre** : « pas important pour l'instant ». À garder en tête : **une même tablette sert à plusieurs élèves, pas en même temps** ; tout ce qui retient l'élève (estompage, erreurs) se range donc **par élève**, et l'élève du moment se choisit en 1 toucher)
 - Tout est gardé sur l'appareil (c'est voulu : vie privée). Mais **Safari (iPad, iPhone) efface ce que garde un site après 7 jours sans visite**, sauf si l'appli est **installée sur l'écran d'accueil** (elle a alors son propre compteur).
 - Et au collège, les iPads sont **partagés** : l'élève n'a pas toujours le même.
 - Aujourd'hui ça coûte peu (des réglages, des figures). Avec le guide qui retire l'aide (4.2), la mémoire de l'élève **devient le cœur** : la perdre = repartir de zéro sans le savoir.
@@ -186,6 +186,39 @@ Règle : **le chemin du top 1 d'abord**, même imparfait, puis on le rend agréa
 - Les figures gardées dans l'ancien Tableau (« Mes figures ») : elles restent dans l'ancien, ouvrables, jusqu'à ce qu'on décide de les convertir.
 - Version téléchargée (un seul fichier) et lien claude.ai : le moteur de figures y est rangé en texte, lu seulement à l'ouverture du Tableau.
 - Vieille tablette : mesurer le temps d'ouverture de l'appli avant / après (il ne doit pas bouger) et celui du Tableau.
+
+## 8. Ce qui « sent l'IA », et ce que je change (9 décembre, captures entourées par l'utilisateur)
+
+**Mesuré, pas ressenti** (pages réelles, 414 px ; script de comptage dans le carnet de travail) :
+- **Emojis en guise d'icônes** : 150 dans le code des angles (✓ 40, 💡 39, ✏️ 26, 📷 9, 📏 6, 👆…), 89 dans les fractions (dont ⭐ 💪). Un emoji n'a pas le même dessin sur iPad, Android et PC : c'est aussi un défaut de fiabilité.
+- **Boutons à bord pointillé** : 5 par leçon, 19 dans Préparer (angles). Un pointillé veut dire « vide » ou « pas encore là » : il brouille.
+- **Cadres dans des cadres** : jusqu'à 11 dans Préparer (fractions) ; des ombres sur 10 à 18 éléments par page (fractions).
+- **2 polices** (Lexend + Bricolage Grotesque pour les titres) : la 2e est une police « tendance », sans rôle pour la lecture.
+- **Texte minuscule** : « Chaque part recoupée en 5 : même quantité » fait moins de 13 px dans le dessin à 320 px ; 36 textes de moins de 14 px dans « Fraction ⇄ décimal », 69 dans Préparer.
+- **Mon erreur à moi** : le papier crème que je viens de mettre (P1) est cité tel quel dans les listes de « goût par défaut des IA » (page crème, boutons en pilule). Je l'avais choisi pour la lecture (British Dyslexia Association : pas de blanc éblouissant), mais la couleur seule ne donne pas d'âme.
+
+**Le parti pris : le cahier de l'élève, pas un tableau de bord.** L'âme vient de ce que l'élève a déjà sur sa table : la feuille quadrillée, le crayon à papier, les crayons de couleur, la marge rouge, le stylo vert de la correction. Chaque emprunt **veut dire quelque chose** (sinon il ne vient pas) :
+- **La marge rouge** = « ce qui s'écrit sur ta copie » (la rédaction à recopier). Nulle part ailleurs.
+- **Le quadrillage** = seulement sous les figures de géométrie (pas sous les tablettes de chocolat).
+- **Le trait noir de crayon, les points en croix**, les couleurs pleines et légères des crayons de couleur pour les angles.
+- **Le stylo vert** = « c'est juste » (le coche tracé à la main, comme la correction bienveillante au collège). Jamais de rouge.
+
+**Les règles de dessin** (une seule apparence pour les 2 applis et le Tableau, rangée dans le code commun) :
+1. Une seule police (Lexend), 3 tailles de texte, rien sous 15 px (dessins compris).
+2. Pas de cadre autour de tout : des espaces et un filet. Le seul objet qui a un bord, c'est la feuille de la figure.
+3. Un bouton principal par écran (plein, coins de 10 px, un verbe : « Commencer »). Les autres : un dessin + un mot, sans bord. **Aucun pointillé, aucune pilule.**
+4. Des icônes dessinées, toutes du même trait (comme les portes de l'accueil) : crayon, appareil photo, règle, équerre, rapporteur, haut-parleur, ampoule. **Aucun emoji** (ni ⭐ ni 💪 : on ne fait pas un jeu).
+5. La couleur dit toujours quelque chose (un angle et son nombre, le haut et le bas d'une fraction, l'action) ; jamais pour décorer. Pas d'ombre, pas de dégradé.
+6. Une valeur est écrite **une seule fois**, à côté de ce qu'elle mesure (pas « 55° » sur la figure **et** dans une pastille dessous).
+7. Rien ne rebondit : un fondu de 150 ms, c'est tout.
+
+**Les 2 écrans entourés**
+- *Opposés (tablette couchée)* : titre plus petit ; la phrase « Bouge les droites avec les ronds » devient la consigne collée en haut de la figure ; la figure prend la place (2/3 de l'écran), sans gros ronds bleus (points en croix, grande zone de toucher invisible) ; à droite, plus de pastilles ni de puces : **le fil** de la leçon (au repos « À retenir » en 4 lignes, pendant la leçon l'étape et sa question) ; les outils de la figure (crayon, cacher les mesures, exercice) en une rangée d'icônes avec leur mot, au bord de la feuille ; « 11 étapes » disparaît (la progression se voit pendant la leçon).
+- *Fractions égales* : plus de quadrillage ; les 2 tablettes en grand, l'une sous l'autre, même largeur ; les fractions à côté, à la hauteur de la tablette ; « ×5 » écrit **en haut et en bas** en violet, avec une flèche de 1/2 vers 5/10 (c'est exactement l'idée de la leçon) ; le petit texte du dessin part dans la phrase de l'étape ; les traits de découpe de même épaisseur dans les 2 parties ; plus de reflet brillant sur le chocolat.
+
+**Quand, sans travail en double** : les leçons seront refaites en P3 et le Tableau en P2. Les restyler maintenant, puis les refaire, c'est payer 2 fois. Donc :
+1. **Maintenant** : le style commun (couleurs, tailles, icônes dessinées) dans `commun/`, et **ces 2 écrans en vrai**, pour que l'utilisateur juge sur pièce.
+2. Si c'est validé : chaque chantier (P2 Tableau, P3 leçons, P4 Préparer) arrive directement avec ce style ; ce qui n'est touché par aucun chantier (Leçons, Lexique, fiche) passe en P6.
 
 ## Sources
 - Tricot et al. (2003), utilité / utilisabilité / acceptabilité des EIAH : [revue d'évaluation, LIG Hubble](https://lig-hubblelearn.imag.fr/wp-content/uploads/2017/07/L2.5-RevueEvaluation.pdf)
