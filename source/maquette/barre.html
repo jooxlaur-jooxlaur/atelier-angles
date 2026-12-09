@@ -22,11 +22,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sheet);color:var
 .arc{fill:none;stroke:var(--orange);stroke-width:2.4}
 .wedge{fill:var(--orange);opacity:.14}
 .ms{font:700 19px Andika,system-ui,sans-serif;fill:var(--orange)}
-/* la consigne, collée en haut, jamais sous la barre */
-#tip{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:min(92vw,520px);background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:center;color:var(--ink);z-index:5;transition:left .25s ease}
-#tip b{color:var(--accent)}
-#tip .grip-ic{display:inline-block;vertical-align:-4px;width:18px;height:18px}
-#reset{margin-top:6px;font:inherit;font-size:15px;color:var(--accent);background:none;border:0;padding:6px 8px;min-height:44px;cursor:pointer;text-decoration:underline}
+/* le titre de l'essai, en haut (la consigne, elle, est à côté de la poignée : #bub) */
+#tip{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:min(92vw,520px);background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:8px 14px 2px;text-align:center;color:var(--ink);z-index:5;transition:left .25s ease}
+#tip b{display:block}
+#tip span{display:block;font-size:15px;color:var(--ink2)}
+/* la bulle : toujours collée à ce dont elle parle (la poignée, un outil), avec sa pointe */
+#bub{position:fixed;z-index:12;width:max-content;background:var(--ink);color:var(--sheet);border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.35;pointer-events:none}
+#bub[hidden]{display:none}
+#bub b{color:#FFD9A8}
+#bub::after{content:"";position:absolute;width:14px;height:14px;background:var(--ink);transform:rotate(45deg)}
+#bub.down::after{bottom:-6px;left:calc(var(--ax) - 7px)}
+#bub.left::after{left:-6px;top:calc(var(--ay) - 7px)}
+#bub.right::after{right:-6px;top:calc(var(--ay) - 7px)}
+#bub .grip-ic{display:inline-block;vertical-align:-4px;width:18px;height:18px}
+/* le doigt qui montre le geste (3 fois, au départ seulement) */
+#ghost{position:fixed;z-index:11;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid var(--accent);background:rgba(36,69,181,.18);pointer-events:none;opacity:0}
+#ghost.go{animation:ghost 1.8s ease-in-out 3}
+@keyframes ghost{0%{opacity:0;transform:translate(0,0)}15%{opacity:1;transform:translate(0,0)}70%{opacity:1;transform:translate(var(--gx),var(--gy))}100%{opacity:0;transform:translate(var(--gx),var(--gy))}}
+#reset{margin-top:2px;font:inherit;font-size:15px;color:var(--accent);background:none;border:0;padding:6px 8px;min-height:44px;cursor:pointer;text-decoration:underline}
 /* la barre */
 #bar{position:fixed;z-index:10;display:flex;gap:2px;padding:6px;background:var(--sheet);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 0 rgba(30,34,48,.04)}
 #bar.bottom{left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);flex-direction:row}
@@ -49,6 +62,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sheet);color:var
 #bar.left .grip i{top:8px;bottom:8px;left:-1px;width:26px;border-left:0;border-radius:0 12px 12px 0}
 #bar.right .grip i{top:8px;bottom:8px;right:-1px;width:26px;border-right:0;border-radius:12px 0 0 12px}
 #bar.drag .grip{cursor:grabbing;color:var(--accent)}
+#bar button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #bar.drag .grip i{border-color:var(--accent)}
 @media (max-width:360px){:root{--b:48px}#bar button{font-size:12px}#bar{padding:4px}}
 /* les bords où elle peut aller */
@@ -61,7 +75,7 @@ body.dragging .zone{opacity:.55}
 #z-left{left:6px;top:14%;bottom:14%;width:calc(var(--b) + 20px)}
 #z-right{right:6px;top:14%;bottom:14%;width:calc(var(--b) + 20px)}
 #z-left span,#z-right span{writing-mode:vertical-rl}
-@media (prefers-reduced-motion:reduce){#fig,#bar.snap,#tip{transition:none}}
+@media (prefers-reduced-motion:reduce){#fig,#bar.snap,#tip{transition:none}#ghost{display:none}}
 </style>
 </head>
 <body>
@@ -76,18 +90,20 @@ body.dragging .zone{opacity:.55}
   <path class="pt" d="M334 204l12 12M346 204l-12 12"/><text class="lb" x="334" y="240">A</text>
   <path class="pt" d="M245 54l12 12M257 54l-12 12"/><text class="lb" x="262" y="56">B</text>
 </svg></div>
-<div id="tip" role="status"><span id="tip-t">Tire la poignée <svg class="grip-ic" viewBox="0 0 24 24"><g fill="#4E5466"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg> vers un bord : <b>la barre s'y colle</b>.</span><br><button id="reset" type="button">Remettre la barre à sa place de départ</button></div>
+<div id="tip"><b>Essai : la place de la barre d'outils</b><span>Les outils marcheront à l'étape suivante.</span><button id="reset" type="button">Remettre la barre à sa place de départ</button></div>
+<div id="bub" role="status" aria-live="polite" hidden><span id="bub-t"></span></div>
+<div id="ghost" aria-hidden="true"></div>
 <div class="zone" id="z-bottom"><span>En bas</span></div>
 <div class="zone" id="z-left"><span>À gauche</span></div>
 <div class="zone" id="z-right"><span>À droite</span></div>
 <nav id="bar" class="bottom" aria-label="Outils">
   <button class="grip" id="grip" type="button" aria-label="Déplacer la barre (flèches gauche, droite, bas)"><i><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></i></button>
-  <button type="button" data-t aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg>Point</button>
-  <button type="button" data-t aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20 20 4"/></svg>Trait</button>
-  <button type="button" data-t aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 19h16L9 6"/><path d="M12 19a8 8 0 0 0-2.2-5.6"/></svg>Mesures</button>
-  <button type="button" data-t aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>Stylo</button>
-  <button type="button" data-t aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo</button>
-  <button type="button" aria-label="Plus d'outils"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Plus</button>
+  <button type="button" data-t="Point"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg>Point</button>
+  <button type="button" data-t="Trait"><svg viewBox="0 0 24 24"><path d="M4 20 20 4"/></svg>Trait</button>
+  <button type="button" data-t="Mesures"><svg viewBox="0 0 24 24"><path d="M4 19h16L9 6"/><path d="M12 19a8 8 0 0 0-2.2-5.6"/></svg>Mesures</button>
+  <button type="button" data-t="Stylo"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>Stylo</button>
+  <button type="button" data-t="Photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo</button>
+  <button type="button" data-t="Plus" aria-label="Plus d'outils"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Plus</button>
 </nav>
 <script>
 (() => {
@@ -107,6 +123,7 @@ body.dragging .zone{opacity:.55}
     tip.style.left = ((L + R) / 2) + "px"; tip.style.maxWidth = Math.min(520, R - L + 2 * m - 8) + "px";
     Object.assign(fig.style, { left: L + "px", top: T + "px", width: Math.max(0, R - L) + "px", height: Math.max(0, B - T) + "px" });
     window.__barre = { side, fig: { L, T, R, B } };
+    place(); setTimeout(place, 220);   /* la barre glisse encore vers son bord : on recolle la bulle à la fin */
   }
   function nearest(x, y) {
     const d = { left: x, right: innerWidth - x, bottom: (innerHeight - y) * 0.8 };  /* le bas un peu favori : sous le pouce */
@@ -114,7 +131,7 @@ body.dragging .zone{opacity:.55}
   }
   let drag = null;
   grip.addEventListener("pointerdown", e => {
-    e.preventDefault(); grip.setPointerCapture(e.pointerId);
+    e.preventDefault(); grip.setPointerCapture(e.pointerId); quiet();
     const r = bar.getBoundingClientRect();
     drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, moved: false };
   });
@@ -129,21 +146,64 @@ body.dragging .zone{opacity:.55}
     if (!drag || e.pointerId !== drag.id) return;
     const moved = drag.moved; drag = null; document.body.classList.remove("dragging");
     for (const k in Z) Z[k].classList.remove("on");
-    if (!moved) { say("Garde le doigt sur la poignée et glisse vers un bord."); return; }
+    if (!moved) { say("Garde le doigt <b>posé</b> sur la languette, puis glisse vers un bord.", grip, 3500); return; }
     side = nearest(e.clientX, e.clientY); localStorage.setItem(KEY, side);
-    bar.removeAttribute("style"); layout(); say(side === "bottom" ? "La barre est en bas." : side === "left" ? "La barre est à gauche." : "La barre est à droite.");
+    bar.removeAttribute("style"); layout(); moved1();
   };
   grip.addEventListener("pointerup", end); grip.addEventListener("pointercancel", end);
   grip.addEventListener("keydown", e => {
     const k = { ArrowLeft: "left", ArrowRight: "right", ArrowDown: "bottom" }[e.key]; if (!k) return;
-    e.preventDefault(); side = k; localStorage.setItem(KEY, side); layout(); say("La barre est " + (k === "bottom" ? "en bas." : k === "left" ? "à gauche." : "à droite."));
+    e.preventDefault(); side = k; localStorage.setItem(KEY, side); layout(); moved1();
   });
-  document.getElementById("reset").addEventListener("click", () => { localStorage.removeItem(KEY); side = home(); layout(); say("La barre est revenue à sa place de départ."); });
-  for (const b of bar.querySelectorAll("[data-t]")) b.addEventListener("click", () => { const on = b.getAttribute("aria-pressed") !== "true"; for (const o of bar.querySelectorAll("[data-t]")) o.setAttribute("aria-pressed", "false"); b.setAttribute("aria-pressed", on); });
-  const tt = document.getElementById("tip-t"), first = tt.innerHTML; let timer = 0;
-  function say(t) { tt.textContent = t; clearTimeout(timer); timer = setTimeout(() => { tt.innerHTML = first; }, 2600); }
+  document.getElementById("reset").addEventListener("click", () => { localStorage.removeItem(KEY); sessionStorage.removeItem(DONE); side = home(); layout(); say("La barre est revenue à sa place de départ.", grip, 2500); setTimeout(ghost, 2500); });
+  /* les outils : ici ils ne font rien, et on le dit à côté de l'outil touché (jamais un bouton qui s'allume pour rien) */
+  for (const b of bar.querySelectorAll("[data-t]")) b.addEventListener("click", () => say("<b>" + b.dataset.t + "</b> marchera à l'étape suivante. Ici, on essaie seulement de déplacer la barre.", b, 4000));
+  /* la bulle : une seule, collée à ce dont elle parle */
+  const DONE = "maquette-barre-fait", bub = document.getElementById("bub"), bt = document.getElementById("bub-t"), gh = document.getElementById("ghost");
+  const GRIP = '<svg class="grip-ic" viewBox="0 0 24 24"><g fill="#FFFCF5"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg>';
+  const INTRO = () => "Pour déplacer la <b>barre d'outils</b> : pose le doigt sur sa languette " + GRIP + " ici, puis glisse vers " + (side === "bottom" ? "la gauche ou la droite." : "un autre bord.");
+  let about = null, timer = 0;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function say(html, el, ms) { bt.innerHTML = html; bub.hidden = false; about = el; place(); clearTimeout(timer); if (ms) timer = setTimeout(after, ms); }
+  function after() { if (sessionStorage.getItem(DONE)) { bub.hidden = true; about = null; } else say(INTRO(), grip, 0); }
+  function quiet() { clearTimeout(timer); bub.hidden = true; about = null; gh.classList.remove("go"); }
+  function moved1() { sessionStorage.setItem(DONE, "1"); gh.classList.remove("go"); say("C'est fait : la barre d'outils est " + (side === "bottom" ? "en bas." : side === "left" ? "à gauche." : "à droite."), grip, 3000); }
+  function place() {
+    if (bub.hidden || !about) return;
+    const a = about.getBoundingClientRect(), g = grip.getBoundingClientRect(), W = innerWidth, H = innerHeight, m = 8, gap = 14;
+    const cx = a.left + a.width / 2, cy = a.top + a.height / 2;
+    /* sur un côté, la bulle prend la place qui reste à côté de la barre (jamais par-dessus) */
+    const room = side === "left" ? W - Math.max(a.right, g.right) - gap - m : side === "right" ? Math.min(a.left, g.left) - gap - m : W - 2 * m;
+    let mw = Math.max(150, Math.min(290, room));
+    /* un outil à côté de la languette, en bas : la bulle tient entre le bord et la languette, au ras de l'outil */
+    if (side === "bottom" && about !== grip) { const lane = cx < (g.left + g.right) / 2 ? g.left - 4 - m : W - g.right - 4 - m; if (lane >= 150) mw = Math.min(mw, lane); }
+    bub.style.maxWidth = mw + "px";
+    const w = bub.offsetWidth, h = bub.offsetHeight, over = (x, y) => !(x + w <= g.left || g.right <= x || y + h <= g.top || g.bottom <= y);
+    let x, y, dir;
+    /* la languette gêne ? la bulle glisse à côté d'elle (la pointe reste sur l'outil) ; sinon elle passe au-dessus */
+    const fits = (v, len, max) => v >= m && v + len <= max - m;
+    if (side === "bottom") { dir = "down"; x = clamp(cx - w / 2, m, W - w - m); y = a.top - gap - h;
+      if (about !== grip && over(x, y)) { const x2 = cx < (g.left + g.right) / 2 ? g.left - 4 - w : g.right + 4; if (fits(x2, w, W) && cx - x2 >= 18 && cx - x2 <= w - 18) x = x2; }
+      if (over(x, y)) y = Math.min(a.top, g.top) - gap - h; }
+    else { dir = side; y = clamp(cy - h / 2, m, H - h - m); x = side === "left" ? a.right + gap : a.left - gap - w;
+      if (about !== grip && over(x, y)) { const y2 = cy < (g.top + g.bottom) / 2 ? g.top - 4 - h : g.bottom + 4; if (fits(y2, h, H) && cy - y2 >= 18 && cy - y2 <= h - 18) y = y2; }
+      if (over(x, y)) x = side === "left" ? Math.max(a.right, g.right) + gap : Math.min(a.left, g.left) - gap - w; }
+    x = clamp(x, m, W - w - m); y = clamp(y, m, H - h - m);
+    Object.assign(bub.style, { left: x + "px", top: y + "px" }); bub.className = dir;
+    bub.style.setProperty("--ax", clamp(cx - x, 18, w - 18) + "px"); bub.style.setProperty("--ay", clamp(cy - y, 18, h - 18) + "px");
+  }
+  /* le doigt qui montre le geste : part de la languette et glisse vers un bord, 3 fois, puis s'arrête */
+  function ghost() {
+    if (sessionStorage.getItem(DONE)) return;
+    const g = grip.getBoundingClientRect(), d = Math.min(120, innerWidth / 4);
+    Object.assign(gh.style, { left: (g.left + g.width / 2) + "px", top: (g.top + g.height / 2) + "px" });
+    gh.style.setProperty("--gx", (side === "right" ? -d : side === "left" ? d : -d) + "px"); gh.style.setProperty("--gy", side === "bottom" ? "-30px" : "0px");
+    gh.classList.remove("go"); void gh.offsetWidth; gh.classList.add("go");
+  }
   addEventListener("resize", layout); new ResizeObserver(layout).observe(tip);
   layout();
+  if (!sessionStorage.getItem(DONE)) { say(INTRO(), grip, 0); setTimeout(ghost, 150); }
+  window.__barreSay = () => ({ text: bub.hidden ? "" : bt.textContent, about: about && (about.id || about.dataset.t) });
 })();
 </script>
 </body>

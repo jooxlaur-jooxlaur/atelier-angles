@@ -8,6 +8,7 @@ const path = require("path");
 const FILE = "file://" + path.join(__dirname, "..", "..", "..", "maquette", "barre.html");
 const OUT = process.argv[2];
 let fails = 0; const ok = (c, m) => { console.log((c ? "  ok  " : "  ÉCHEC ") + m); if (!c) fails++; };
+const gapOf = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
 const inter = (a, b) => !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
 (async () => {
   const br = await chromium.launch();
@@ -32,16 +33,37 @@ const inter = (a, b) => !(a.right <= b.left || b.right <= a.left || a.bottom <= 
       else ok(Math.abs((s.b.top + s.b.bottom) / 2 - s.H / 2) < 2, `${name} : centrée sur le côté`);
       if (OUT) await p.screenshot({ path: path.join(OUT, `barre-${name}-${w}.png`) });
     };
+    /* la bulle : ce qu'elle dit, et collée à ce dont elle parle (retour du 9 décembre : la consigne était en haut, la barre en bas) */
+    const bub = async (sel) => p.evaluate(s => { const b = document.querySelector("#bub"), a = document.querySelector(s), r = b.getBoundingClientRect(), q = a.getBoundingClientRect(), bar = document.querySelector("#bar").getBoundingClientRect();
+      return { ...window.__barreSay(), shown: !b.hidden, r: { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, a: { left: q.left, right: q.right, top: q.top, bottom: q.bottom }, bar: { left: bar.left, right: bar.right, top: bar.top, bottom: bar.bottom }, W: innerWidth, H: innerHeight }; }, sel);
+    const near = (B, name, max = 30) => {
+      ok(B.shown, `${name} : la bulle est là`);
+      ok(gapOf(B.r, B.a) <= max, `${name} : collée à ce dont elle parle (${gapOf(B.r, B.a).toFixed(0)} px)`);
+      ok(!inter(B.r, B.bar), `${name} : elle ne cache pas la barre`);
+      ok(B.r.left >= 0 && B.r.right <= B.W && B.r.top >= 0 && B.r.bottom <= B.H, `${name} : dans l'écran`);
+    };
     const big = w >= 1200;
     await check(big ? "right" : "bottom", "départ");
+    { const B = await bub("#grip"); near(B, "départ"); ok(/barre d'outils/.test(B.text) && /languette/.test(B.text), `départ : la bulle nomme la barre d'outils et la languette (« ${B.text} »)`);
+      ok(!/Tire la barre/.test(await p.locator("body").innerText()), "plus de « Tire la barre » loin de la barre");
+      ok(await p.evaluate(() => matchMedia("(prefers-reduced-motion:reduce)").matches || document.querySelector("#ghost").classList.contains("go")), "un doigt montre le geste (sauf mouvement réduit)"); }
+    /* toucher un outil : il ne s'allume pas pour rien, une bulle à côté dit pourquoi */
+    { const tb = await p.locator('#bar [data-t="Trait"]').boundingBox(); await T("touchStart", [[tb.x + tb.width / 2, tb.y + tb.height / 2]]); await T("touchEnd", []); await p.waitForTimeout(250);
+      const B = await bub('#bar [data-t="Trait"]'); near(B, "outil Trait touché", 64);
+      ok(B.about === "Trait" && /Trait/.test(B.text) && /étape suivante/.test(B.text), `outil touché : la bulle dit qu'il marchera à l'étape suivante (« ${B.text} »)`);
+      ok(await p.evaluate(() => ![...document.querySelectorAll("#bar [data-t]")].some(b => b.getAttribute("aria-pressed") === "true")), "l'outil ne s'allume pas (il ne fait rien ici)");
+      ok(!/nul|faux|erreur/i.test(B.text), "pas de mot qui juge"); }
     /* toucher qui tremble : rien ne bouge */
     const g0 = await p.locator("#grip").boundingBox(); await T("touchStart", [[g0.x + 15, g0.y + 15]]); await T("touchMove", [[g0.x + 19, g0.y + 17]]); await T("touchEnd", []); await p.waitForTimeout(200);
     ok((await st()).side === (big ? "right" : "bottom"), "un toucher qui tremble sur la poignée ne déplace pas la barre");
-    ok(/Garde le doigt/.test(await p.locator("#tip").innerText()), "et la consigne dit comment faire");
+    { const B = await bub("#grip"); ok(/Garde le doigt/.test(B.text), "et la bulle dit comment faire"); near(B, "toucher qui tremble"); }
     /* toucher un outil ne déplace rien */
     const tb = await p.locator("#bar [data-t]").nth(1).boundingBox(); await T("touchStart", [[tb.x + 20, tb.y + 20]]); await T("touchMove", [[tb.x + 120, tb.y - 80]]); await T("touchEnd", []); await p.waitForTimeout(200);
     ok((await st()).side === (big ? "right" : "bottom"), "glisser depuis un outil ne déplace pas la barre (seule la poignée)");
     await drag([20, h / 2]); await check("left", "gauche");
+    { const B = await bub("#grip"); near(B, "après le glissé"); ok(/barre d'outils est à gauche/.test(B.text), `après le glissé, la bulle le dit à côté (« ${B.text} »)`);
+      await p.waitForTimeout(3300); ok(!(await bub("#grip")).shown, "puis elle s'en va (le geste est compris)");
+      ok(!(await p.evaluate(() => document.querySelector("#ghost").classList.contains("go"))), "le doigt qui montre s'arrête (le geste est fait)"); }
     /* pendant le glissé : les bords s'éclairent */
     { const g = await p.locator("#grip").boundingBox(); const a = [g.x + g.width / 2, g.y + g.height / 2]; await T("touchStart", [a]); for (let i = 1; i <= 8; i++) { await T("touchMove", [[a[0] + (w - 30 - a[0]) * i / 8, a[1]]]); await p.waitForTimeout(12); }
       const z = await p.evaluate(() => ({ on: [...document.querySelectorAll(".zone.on")].map(e => e.id), all: document.body.classList.contains("dragging") }));

@@ -78,9 +78,10 @@ La version essentielle tient en **6 boutons** : Point, Trait, Mesures, Stylo, Ph
 |---|---|---|
 | **Donné** (livre ou adulte) | mesure orange, pleine, petit livre dessiné à côté au toucher | protégé : seulement par l'adulte, dans la bulle |
 | **À trouver** | « ? » rose | — |
-| **Ma réponse** (l'élève l'a écrite, pas encore vérifiée) | mesure dans **sa** couleur (graphite), soulignée d'un trait de crayon : « c'est moi qui l'ai trouvée » | « Effacer mes réponses » (toutes, ou une par sa bulle) |
+| **Ma réponse** (l'élève l'a écrite, pas encore vérifiée) | mesure dans **sa** couleur (graphite), soulignée d'un trait de crayon : « c'est moi qui l'ai trouvée » | **une par une, celles qu'il choisit** : toucher sa réponse → « Effacer cette réponse » dans la bulle (décision de l'utilisateur, 9 décembre : « juste les réponses qu'il souhaite effacer ») ; pas de bouton qui efface tout |
 | **Vérifiée** | la même, avec une coche et le mot « juste » ; ou « pas encore juste » + pourquoi (le calcul refait, jamais rouge) | — |
 - La vérification n'est **jamais automatique** : bouton « Vérifier » dans la bulle (l'élève décide quand). Elle compare au calcul fait à partir des données (`fxSolve`), pas à la mesure lue (la mesure n'est pas une preuve) ; sans données, elle compare à la figure et le dit (« d'après la figure »).
+- Effacer une réponse ne touche ni aux données, ni aux autres réponses ; « Annuler » la remet. Une réponse vérifiée « pas encore juste » propose elle-même « Effacer cette réponse » à côté de son pourquoi (on répare là où on regarde).
 - Dans l'usage « expliquer », la même chose sert à l'adulte qui écrit une mesure pour l'exemple : elle est « donnée ».
 
 ## 7. Pages, place, jamais à moitié hors du cadre
@@ -96,6 +97,12 @@ La version essentielle tient en **6 boutons** : Point, Trait, Mesures, Stylo, Ph
 - **Pas en haut** : sur la tablette c'est loin du pouce, au mur c'est hors de portée.
 - **Seule la poignée** déplace la barre (sinon on la déplace en voulant toucher un outil : dyspraxie).
 - Par défaut : en bas sur tablette et téléphone ; sur un grand écran couché (mur), à droite.
+- **Retour de l'utilisateur sur la 1re démonstration (9 décembre)** : « Tire la barre : mais quelle barre ??? », la consigne était en haut et la barre en bas ; les outils s'allumaient en bleu mais ne faisaient rien. **Mes 2 erreurs** : (1) j'ai écrit le principe de contiguïté (section 3 : l'aide à côté de ce dont elle parle) et je ne l'ai pas appliqué à ma propre consigne ; (2) des boutons qui réagissent sans rien faire = « je ne sais pas m'en servir » (point absolu n° 2). Corrigé dans la démonstration :
+  - la consigne est une **bulle collée à la languette**, avec une pointe vers elle, qui nomme « la **barre d'outils** » et « sa **languette** ⠿ » ; un doigt dessiné montre le geste 3 fois (rien si l'appareil demande moins de mouvement) ;
+  - la carte du haut n'est plus une consigne : c'est le **titre de l'essai** (« Essai : la place de la barre d'outils. Les outils marcheront à l'étape suivante. ») ;
+  - toucher un outil : il **ne s'allume pas** ; une bulle **à côté de lui** dit « Trait marchera à l'étape suivante. Ici, on essaie seulement de déplacer la barre. » ;
+  - après le déplacement : « C'est fait : la barre d'outils est à gauche. », à côté de la languette, puis la bulle s'en va.
+  - **Règle pour la suite (wireframes, tutoriels, Tableau)** : une consigne est toujours **à côté** de ce qu'elle fait toucher (pointe vers lui, mesuré par le test : 30 px au plus) ; un bouton qu'on montre et qui ne marche pas encore le dit au toucher, sans s'allumer. `tests/barre.js` le vérifie (les 2 défauts remis exprès : 26 échecs).
 
 ## 9. Les tutoriels : des **visites guidées interactives**
 Nom vérifié : un *product tour* montre (on regarde, on clique « Suivant ») ; une **visite guidée interactive** (*interactive walkthrough*) **fait faire** : chaque étape attend le vrai geste. Les bulles qui pointent un bouton s'appellent des *coach marks*. Les tutoriels qu'on impose au démarrage sont **souvent sautés**, et ceux qui sont **dans le contexte** sont lus (NN/g ; une étude de cas Livefront : 6 sur 8 les lisent une fois placés au bon endroit).
