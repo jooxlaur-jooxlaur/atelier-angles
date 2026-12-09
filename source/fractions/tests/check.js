@@ -446,8 +446,10 @@ if(await say.count()){await say.click();await p.waitForTimeout(100);
   await say.click();await p.waitForTimeout(100);
   if((await say.innerText()).trim()!=='Écouter'||await p.evaluate(()=>window.__on))bad('« ■ Stop » n\'arrête pas la voix');}
 else bad('carré : pas de bouton Écouter');
-await p.evaluate(()=>location.hash='#sommaire');await p.waitForTimeout(150);
-if(!(await p.locator('#data-card').isVisible()))bad('carte de sauvegarde absente du sommaire');
+await p.evaluate(()=>location.hash='#accueil');await p.waitForTimeout(150);
+await p.evaluate(()=>{document.querySelector('#m-accueil details.nv-adult').open=true;});
+if(!(await p.locator('#data-card').isVisible()))bad('carte de sauvegarde absente de « Pour l\'adulte » (accueil)');
+await p.evaluate(()=>{document.querySelector('#m-accueil details.nv-adult').open=false;});
 console.log('Pages plus claires : fait');
 
 /* 13. Carré de 100 : le nombre s'écrit à côté, le découpage reste, on peut cacher */
