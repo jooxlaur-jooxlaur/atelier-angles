@@ -1,6 +1,7 @@
 /* ==== TROUSSE (source/commun/trousse.css ; ne pas modifier dans une appli : node source/commun/sync.js --ecrire) ==== */
-.ink-tog{position:absolute;right:8px;top:8px;z-index:4;min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);font-size:1.15rem;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;gap:2px;color:var(--ink)}
+.ink-tog{position:absolute;right:8px;top:8px;z-index:4;min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);font-size:1.15rem;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:2px;color:var(--ink)}
 .ink-tog[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ink-tog .ink-ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ink-tog .dotb{width:8px;height:8px;border-radius:50%;background:#E0322B}
 .ink-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-top:1.5px solid var(--line);background:var(--sheet)}
 .ink-bar .btn{min-height:40px;padding:6px 10px;font-size:.88rem;display:inline-flex;align-items:center;justify-content:center;gap:4px}

@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Lexend:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
 <style>
 /* Atelier des fractions (5e). Même cahier que l'Atelier des angles : onglets en haut, figure à manipuler à gauche,
    pas à pas + résultat + « à retenir » à droite. Une colonne sur téléphone.
@@ -19,7 +19,7 @@
   --two:#C0245B;--two-fill:#EFA3BF;
   --ok:#23843A;--bad:#C42B2B;--marker:rgba(255,196,0,.5);--hl:rgba(255,196,0,.2);--hlb:#C99400;
   --font-ui:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --font-display:"Bricolage Grotesque","Lexend",system-ui,sans-serif;
+  --font-display:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -44,7 +44,7 @@ q{quotes:"« " " »"}
 .wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 /* Logo (barre du haut) */
 .logo{width:46px;height:46px;flex:none}
-h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.65rem,4.6vw,2.35rem);line-height:1.02;margin:0;letter-spacing:-.015em}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(1.65rem,4.6vw,2.35rem);line-height:1.02;margin:0;letter-spacing:-.015em}
 .switch{display:flex;align-items:center;gap:12px;cursor:pointer;padding:9px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);flex:1 1 220px}
 .switch input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;margin:0;flex:none;cursor:pointer;transition:background .2s}
 .switch input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
@@ -66,8 +66,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .stage svg{display:block;width:100%;height:auto;max-height:min(62vh,calc(100vh - 200px));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .stage .story{position:absolute;left:10px;top:8px;right:10px;margin:0;font-size:.85rem;color:var(--ink-2);pointer-events:none}
 /* ==== TROUSSE (source/commun/trousse.css ; ne pas modifier dans une appli : node source/commun/sync.js --ecrire) ==== */
-.ink-tog{position:absolute;right:8px;top:8px;z-index:4;min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);font-size:1.15rem;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;gap:2px;color:var(--ink)}
+.ink-tog{position:absolute;right:8px;top:8px;z-index:4;min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);font-size:1.15rem;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:2px;color:var(--ink)}
 .ink-tog[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ink-tog .ink-ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ink-tog .dotb{width:8px;height:8px;border-radius:50%;background:#E0322B}
 .ink-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-top:1.5px solid var(--line);background:var(--sheet)}
 .ink-bar .btn{min-height:40px;padding:6px 10px;font-size:.88rem;display:inline-flex;align-items:center;justify-content:center;gap:4px}
@@ -195,7 +196,7 @@ g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
 .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .btn.sm{min-height:38px;padding:6px 11px;font-size:.88rem}
-.btn.ghost{border-style:dashed;color:var(--ink-2)}
+.btn.ghost{color:var(--ink-2)}
 .btn.danger{color:var(--bad)}
 .btn:disabled{opacity:.4;cursor:default}
 .btn:focus-visible,summary:focus-visible,.switch input:focus-visible,.lex:focus-visible,.prog a:focus-visible,.dots button:focus-visible,.pcard:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -351,7 +352,7 @@ g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
 .ask-h:first-child{margin-top:0}
 .errs{margin:0;padding-left:1.2em}.errs li{margin:5px 0}
 /* Navigation */
-.pager{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border-top:1.5px dashed var(--line);padding-top:14px;margin-top:4px}
+.pager{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border-top:1.5px solid var(--line);padding-top:14px;margin-top:4px}
 .pager a{flex:1 1 140px;text-decoration:none;color:var(--accent);font-weight:600;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);min-height:44px;display:flex;align-items:center}
 .pager a.next{justify-content:flex-end;text-align:right}
 .pager a.home{flex:0 1 auto;color:var(--ink-2)}
@@ -411,6 +412,9 @@ svg text{font-family:var(--font-ui)}
 .cap.b{font-weight:700;fill:var(--ink)}
 .cap.bad{fill:var(--bad);font-weight:700}
 .cap.ok{fill:var(--ok);font-weight:700}
+.cap2{fill:var(--ink);font-size:17px;font-weight:600}.cap2.c{text-anchor:middle}.cap2.bad{fill:var(--bad)}
+.oparr{fill:none;stroke:var(--mul);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.opk{fill:var(--mul);font-size:17px;font-weight:700;text-anchor:middle;dominant-baseline:central}
 .sfn{fill:var(--num);font-weight:700;text-anchor:middle;dominant-baseline:central}
 .sfd{fill:var(--den);font-weight:700;text-anchor:middle;dominant-baseline:central}
 .sfb{stroke:var(--ink);stroke-width:1.6}
@@ -636,13 +640,12 @@ body.prep-run #data-card,body.prep-run #m-prep .mod-head p{display:none!importan
 @keyframes modin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #prep .res.ok,#flash-box .res.ok,#pairs-msg .res.ok,.fin{animation:okpop .4s ease-out}
 @keyframes okpop{0%{transform:scale(.95);opacity:.3}60%{transform:scale(1.02);opacity:1}100%{transform:none}}
-.shine{stroke:#fff;stroke-opacity:.5;stroke-width:3;stroke-linecap:round;pointer-events:none}
 .cheer{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
 .cheer i{position:absolute;width:10px;height:14px;border-radius:3px;animation:burst 1.1s cubic-bezier(.15,.7,.35,1) forwards}
 @keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 /* Saisie libre sous la figure */
 .free{display:flex;flex-direction:column;gap:6px}
-.free-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border:1.5px dashed var(--line);border-radius:14px}
+.free-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px}
 .free-lab{font-weight:600;font-size:.9rem;color:var(--ink-2)}
 .free-row .ansin{flex:1 1 8em;width:auto;min-width:6.5em;font-weight:600}
 .free-msg{margin:0}
@@ -698,7 +701,6 @@ body.prep-run #data-card,body.prep-run #m-prep .mod-head p{display:none!importan
 .vis-lab{font-weight:700;font-size:16px}
 .place-q{font-size:1.4rem;font-weight:700;display:flex;align-items:center;gap:10px;margin:6px 0}
 .place-svg{width:100%;max-width:560px;display:block;height:auto;touch-action:manipulation;cursor:crosshair;background:var(--paper);border-radius:12px}
-.stars{color:#E3A008;letter-spacing:1px}
 .calc-share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .share-url{min-width:min(100%,320px);font-size:.8rem}
 .in-calc{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--sheet))}
@@ -901,7 +903,7 @@ function bar(o){
   let s="",cx=x;const xs=[x];
   for(let i=0;i<d;i++){const pw=w*(ws?ws[i]:1)/tot;xs.push(cx+pw);
     const on=isOn(i);s+=S.rect(cx,y,pw,h,"pt"+(on?" "+(typeof o.onCls==="function"?o.onCls(i):(o.onCls||"on")):""),o.hit?` data-hit="${o.hit}" data-i="${i}"`:"");
-    if(on&&h>=34&&pw>=16)s+=S.line(cx+5,y+5,cx+pw-5,y+5,"shine");cx+=pw;}
+    cx+=pw;}
   for(let i=1;i<d;i++){const c=o.cutCls?o.cutCls(i):"cut";if(!c)continue;const anim=o.anim&&/cut2/.test(c);
     s+=S.line(xs[i],y,xs[i],y+h,c+(anim?" draw":""),anim?` style="--len:${R2(h)};animation-delay:${Math.min(i*12,400)}ms"`:"");}
   s+=S.rect(x,y,w,h,"unit",' rx="3"');
@@ -1376,7 +1378,7 @@ function inkBarHTML(I,m){const ins=I.tool==="r"||I.tool==="q",tt=trTutoSteps(I.t
 function inkSetup(m){const svg=m.svg,stage=svg&&svg.closest(".stage");if(!stage||stage.querySelector(".ink-tog"))return;const I=inkOf(m.id);
   const tog=document.createElement("button");tog.className="ink-tog";tog.type="button";tog.setAttribute("aria-label","Dessiner sur la figure");tog.title="Dessiner sur la figure";
   const bar=document.createElement("div");bar.className="ink-bar";bar.hidden=true;stage.appendChild(tog);stage.appendChild(bar);
-  const sync=()=>{tog.setAttribute("aria-pressed",String(I.on));tog.innerHTML=`✏️${!I.on&&I.S.length?'<span class="dotb" aria-hidden="true"></span>':""}`;bar.hidden=!I.on;if(I.on)bar.innerHTML=inkBarHTML(I,m);stage.classList.toggle("inking",I.on);};
+  const sync=()=>{tog.setAttribute("aria-pressed",String(I.on));tog.innerHTML=`<svg class="ink-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M13.8 6.8l3.4 3.4"/><path d="M4 20l4.6-1.2"/></svg>${!I.on&&I.S.length?'<span class="dotb" aria-hidden="true"></span>':""}`;bar.hidden=!I.on;if(I.on)bar.innerHTML=inkBarHTML(I,m);stage.classList.toggle("inking",I.on);};
   const save=()=>{I.H.push(JSON.stringify(I.S));if(I.H.length>60)I.H.shift();};
   const redraw=()=>{m.render();sync();if(m.inkKeep)m.inkKeep(I.S);};
   I.vb=trVB(svg);m.inkSync=sync;m.inkRedraw=redraw;INKS.push(()=>{if(I.on)redraw();else sync();});
@@ -1807,6 +1809,12 @@ function units(o){const {U,g,uw}=unitW(o);let s="";
   return s;}
 /* abscisse de la valeur v (en unités) sur ces tablettes */
 const unitX=(o,v)=>{const {U,g,uw}=unitW(o),u=Math.min(U-1,Math.max(0,Math.ceil(v-1e-9)-1));return o.x+u*(uw+g)+uw*(v-u);};
+/* « ×5 en haut ET en bas » : une flèche des hauts (à gauche), une des bas (à droite), le même ×k sur chacune.
+   (fx = centre des fractions, y1 / y2 = leur centre en haut / en bas) */
+const opArrows=(fx,y1,y2,t,denOnly)=>{const c='class="oparr"',yn1=y1-13,yd1=y1+13,yn2=y2-13,yd2=y2+13,xl=fx-27,xr=fx+27,ym=(y1+y2)/2;
+  const head=(x,y,dir)=>`<path ${c} d="M${x-dir*7} ${y-5}L${x} ${y}L${x-dir*7} ${y+5}"/>`;
+  return `<g aria-hidden="true">${denOnly?"":`<path ${c} d="M${fx-13} ${yn1}H${xl}V${yn2}H${fx-14}"/>${head(fx-14,yn2,1)}`}<path ${c} d="M${fx+13} ${yd1}H${xr}V${yd2}H${fx+14}"/>${head(fx+14,yd2,-1)}`
+    +`${denOnly?"":`<text class="opk halo" x="${xl}" y="${ym}">${t}</text>`}<text class="opk halo" x="${xr}" y="${ym}">${t}</text></g>`;};
 const egales=Mod("egales",{
   init:{sc:"x",a:1,b:2,k:5,N:6,D:8,g:2},
   fix:s=>{s.sc=["x","div","piege"].includes(s.sc)?s.sc:"x";s.b=clamp(int(s.b,2),1,24);s.a=clamp(int(s.a,1),0,3*s.b);s.k=clamp(int(s.k,2),1,kMax(s.b));
@@ -1817,9 +1825,9 @@ const egales=Mod("egales",{
       const {N,D,g}=s,geo={x:X,w:W,U:Math.ceil(N/D-1e-9)};
       o+=units({...geo,y:yT,h:H,d:D,take:N});o+=sfr(46,yT+H/2,N,D,21);
       if(g>1){o+=units({...geo,y:yB,h:H,d:D,take:N,cutCls:i=>i%g===0?"cut":"cutold"});o+=sfr(46,yB+H/2,N/g,D/g,21);
-        o+=S.text(46,(yT+H+yB)/2+2,"÷"+g,"lbl",' style="font-size:19px;fill:var(--mul)"');
+        o+=opArrows(46,yT+H/2,yB+H/2,"÷"+g);
         const xa=unitX(geo,N/D);o+=S.line(xa,yT+H,xa,yB,"guide ok");
-        o+=S.text(X+W/2,(yT+H+yB)/2+2,`On regroupe les parts par ${g}`,"cap c halo");}
+        o+=S.text(X+W/2,(yT+H+yB)/2+2,"Même quantité","cap2 c halo");}
       else o+=S.text(X+W/2,yB+H/2,"Aucun regroupement possible","cap c");
       return o;
     }
@@ -1828,10 +1836,10 @@ const egales=Mod("egales",{
     o+=units({...geo,y:yB,h:H,d:b*k,take:tr?a:a*k,cutCls:i=>i%k===0?"cut":"cut2"+(b*k*geo.U>40?" fine":""),anim:m.fresh.cut});
     const hid=m.hide();
     o+=sfr(46,yB+H/2,tr?a:(hid?"?":a*k),b*k,21,tr?' style="--num:var(--bad);--den:var(--bad)"':"");
-    o+=S.text(46,(yT+H+yB)/2+2,"×"+k,"lbl",' style="font-size:19px;fill:var(--mul)"');
+    if(k>1)o+=opArrows(46,yT+H/2,yB+H/2,"×"+k,tr);
     const xa=unitX(geo,a/b),xb=unitX(geo,tr?a/(b*k):a/b);
-    if(!tr){o+=S.line(xa,yT+H,xa,yB,"guide ok");o+=S.text(X+W/2,(yT+H+yB)/2+2,k>1?`Chaque part recoupée en ${k} : même quantité`:"Recoupe chaque part avec « Recouper en »","cap c halo")}
-    else{o+=S.line(xa,yT+H,xa,yB-4,"guide n");if(k>1){o+=S.line(xb,yT+H+14,xb,yB,"guide bad");o+=S.text(X+W/2,(yT+H+yB)/2+2,"Moins de chocolat !","cap bad c halo");}}
+    if(!tr){o+=S.line(xa,yT+H,xa,yB,"guide ok");o+=S.text(X+W/2,(yT+H+yB)/2+2,k>1?"Même quantité":"Recoupe chaque part","cap2 c halo")}
+    else{o+=S.line(xa,yT+H,xa,yB-4,"guide n");if(k>1){o+=S.line(xb,yT+H+14,xb,yB,"guide bad");o+=S.text(X+W/2,(yT+H+yB)/2+2,"Moins de chocolat !","cap2 bad c halo");}}
     return o;
   },
   readout(s,m){
@@ -2383,7 +2391,7 @@ function tpLines(n,d,fill,prof){const {q,r,dig,exact}=tabDigits(n,d),ln=v=>`<spa
   const g=gcd(n,d),b=d/g,P=toPow10(b).P;if(P===d)return h;
   return h+`<p class="al"><span class="pf">Comme le prof :</span> ${tfr(n,d)} = ${tfr(bx(n/g*(P/b)),P)}</p>`;}
 const TP_CSS=`.tsheet{font-family:Lexend,system-ui,sans-serif;color:#172033;font-size:11.5pt;line-height:1.35;background:#fff}
-.tsheet h1,.tsheet h2{font-family:"Bricolage Grotesque",Lexend,system-ui,sans-serif;margin:0 0 1mm}.tsheet h1{font-size:18pt}.tsheet h2{font-size:15pt;margin-bottom:2mm}
+.tsheet h1,.tsheet h2{font-family:Lexend,system-ui,sans-serif;margin:0 0 1mm}.tsheet h1{font-size:18pt}.tsheet h2{font-size:15pt;margin-bottom:2mm}
 .tsheet .sub{margin:0 0 2mm;color:#3d475e}.tsheet .who{display:flex;gap:14mm;margin:0 0 3mm}
 .tsheet .rap{border:1.5px solid #c9d2e0;border-radius:3mm;padding:2mm 4mm;margin:0 0 1mm;font-size:10.5pt}.tsheet .rap ol{margin:1mm 0 0;padding-left:5mm}.tsheet .rap li{margin:0 0 .6mm}.tsheet .rap p{margin:1mm 0 0}
 .tsheet .ex{display:grid;grid-template-columns:minmax(0,1fr) 66mm;gap:5mm;align-items:start;border-top:1px solid #dfe5ee;padding:3mm 0;break-inside:avoid;page-break-inside:avoid}
@@ -2981,14 +2989,14 @@ function placeSVG(){const q=PL.list[PL.i],v=q.n/q.d,px=x=>PX0+x/q.hi*(PX1-PX0);
   return `<svg class="place-svg" viewBox="0 0 400 134" role="img" aria-label="Une droite graduée de 0 à ${q.hi}. Touche-la pour placer ton point.">${o}</svg>`;}
 function renderPlace(){const el=$("#place-box");if(!el)return;
   if(!PL.on){const st=PL.res.reduce((a,b)=>a+b,0),mx=PL.res.length*3;
-    el.innerHTML=`${PL.res.length?`<p class="res ${st>=mx*.75?"ok":"warn"}">${"★".repeat(Math.round(st/Math.max(1,mx)*5))}${"☆".repeat(5-Math.round(st/Math.max(1,mx)*5))} ${st} étoile${st>1?"s":""} sur ${mx}${st>=mx*.75?" — bravo !":" — on recommence ?"}</p>`:`<p class="small">${PLN} nombres à placer sur la droite, sans graduations : on estime, puis on regarde. 3 étoiles si on est exactement dessus.</p>`}<div class="row"><button class="btn primary" data-pl="go">${PL.res.length?"Rejouer":"Commencer"}</button></div>`;return;}
-  const q=PL.list[PL.i],v=q.n/q.d;let h=`<div class="ps-top"><span class="small">Nombre ${PL.i+1} sur ${PLN}</span><span class="small stars">${"★".repeat(PL.res.reduce((a,b)=>a+b,0))}</span></div>
+    el.innerHTML=`${PL.res.length?(()=>{const near=PL.res.filter(k=>k>=2).length;return near?`<p class="res ok">${near} nombre${near>1?"s":""} sur ${PL.res.length} tout près du bon endroit${near===PL.res.length?" : bravo !":"."}</p><p class="small">Estimer, ça s'entraîne : à chaque série, l'œil devient plus juste.</p>`:`<p class="res warn">Estimer, ça s'entraîne.</p><p class="small">Refais une série : à chaque fois, l'œil devient plus juste.</p>`;})():`<p class="small">${PLN} nombres à placer sur la droite, sans graduations : on estime, puis on regarde où il est vraiment.</p>`}<div class="row"><button class="btn primary" data-pl="go">${PL.res.length?"Rejouer":"Commencer"}</button></div>`;return;}
+  const q=PL.list[PL.i],v=q.n/q.d;let h=`<div class="ps-top"><span class="small">Nombre ${PL.i+1} sur ${PLN}</span></div>
     <p class="place-q">Où est ${plTarget(q)} ?</p>${placeSVG()}`;
   if(PL.g==null)h+=`<p class="small">Touche la droite à l'endroit où tu penses qu'il se trouve.</p>`;
   else{const k=PL.res[PL.res.length-1],dc=fdec(q.n,q.d);
-    h+=`<p class="res ${k>=2?"ok":"warn"}">${"★".repeat(k)}${"☆".repeat(3-k)} ${["Regarde où il est vraiment (le point orange).","Pas loin !","Très proche !","Exactement dessus !"][k]}</p>
+    h+=`<p class="res ${k>=2?"ok":"warn"}">${["Regarde où il est vraiment (le point orange).","Pas loin !","Très proche !","Exactement dessus !"][k]}</p>
       <p>${fr(q.n,q.d,"in")}${dc?` = ${dc}`:""} : l'unité coupée en <b class="kd">${q.d}</b>, on compte <b class="kn">${q.n}</b> part${q.n>1?"s":""} depuis 0.${v<1?` C'est ${v<.5?"moins que":v>.5?"plus que":"exactement"} la moitié.`:""}</p>
-      <div class="row"><button class="btn primary" data-pl="next">${PL.i===PLN-1?"Voir mes étoiles":"Suivant"}</button></div>`;}
+      <div class="row"><button class="btn primary" data-pl="next">${PL.i===PLN-1?"Voir le bilan":"Suivant"}</button></div>`;}
   h+=`<div class="row">${canSpeak?'<button class="btn sm" data-pl="say">Écouter</button>':""}<button class="btn sm ghost" data-pl="stop">Arrêter</button></div>`;
   el.innerHTML=h;}
 function placeTap(e){if(!PL.on||PL.g!=null)return;const sv=e.target.closest(".place-svg");if(!sv)return;const r=sv.getBoundingClientRect();if(!r.width)return;
@@ -3898,7 +3906,7 @@ function renderPrep(){
     <div class="row teacher" style="align-self:flex-end">${prepUI.add||prepUI.ren?`<input class="ansin sm" data-pp="name" maxlength="40" placeholder="Prénom ou initiales" value="${prepUI.ren?esc(p.name):""}" aria-label="Prénom ou initiales"><button class="btn primary" data-pp="${prepUI.add?"addok":"renok"}">OK</button><button class="btn" data-pp="cancel">Annuler</button>`:`<button class="btn sm" data-pp="add">+ Ajouter un élève</button><button class="btn sm" data-pp="ren">Renommer</button>${profs.length>1?(prepUI.del?`<button class="btn sm danger" data-pp="delok">Oui, supprimer ${esc(p.name)}</button><button class="btn sm" data-pp="cancel">Non</button>`:`<button class="btn sm danger" data-pp="del">Supprimer</button>`):""}`}</div></div>
     <p class="small teacher" style="margin-top:8px">Un prénom ou des initiales suffisent. Tout reste sur cet appareil.</p></div>`;
   {const foc=dayFocus(p),fc=foc&&COMP[foc],ne=(p.err||[]).length,pc=inc.some(c=>c.id==="parcoeur");
-  h+=`<div class="card day-card"><div class="day-main"><span class="day-ic" aria-hidden="true">★</span><div><b class="day-t">Séance du jour</b><p class="small">15 minutes environ, dans cet ordre :</p></div></div>
+  h+=`<div class="card day-card"><div class="day-main"><span class="day-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M9 14.5l2 2 4-4"/></svg></span><div><b class="day-t">Séance du jour</b><p class="small">15 minutes environ, dans cet ordre :</p></div></div>
     <ol class="day-plan">${pc?`<li><b>Échauffement</b> : 2 questions par cœur</li>`:""}${ne?`<li><b>Tes erreurs d'avant</b> : ${Math.min(3,ne)} question${Math.min(3,ne)>1?"s":""} des autres fois, à retenter</li>`:""}${fc?`<li><b>Notion du jour</b> : ${cn(fc)} (5 questions)</li>`:""}</ol>
     <div class="row"><button class="btn primary big-btn" data-pp="day">Commencer la séance</button>${fc&&(fc.lesson||fc.tab==="flash")?`<button class="btn" data-pp="lesson" data-c="${fc.id}">Revoir d'abord la leçon</button>`:""}${ne?`<button class="btn" data-pp="err">Refaire mes erreurs (${ne})</button>`:""}</div></div>
   <h3 class="sec-h prep-or">Ou bien, au choix</h3>`;}
@@ -3982,9 +3990,9 @@ function prepSummaryHTML(){
   const p=curProf(),n=PS.res.length,ok=PS.res.filter(r=>r.ok).length,ids=COMPS.map(c=>c.id).filter(id=>PS.res.some(r=>r.cid===id)),nm=id=>cn(COMP[id]).toLowerCase();
   let h=`<div class="card ex"><h3 class="sec-h">${{diag:"Test de départ terminé",train:"Entraînement terminé",exam:"Contrôle blanc terminé",calc:"Calculs du prof terminés",day:"Séance du jour terminée",err:"Erreurs refaites"}[PS.type]}</h3>`;
   const sk=PS.res.filter(r=>r.skip),na=n-sk.length;
-  h+=PS.type==="exam"?`<p class="big">${Math.round(ok/Math.max(1,n)*20)}/20</p><p class="small">${ok} bonnes réponses sur ${n}.</p>`:!na?"":ok?`<p class="ro-main"><span class="big">⭐ ${ok===na?`${ok}/${na}`:ok}</span><span>du premier coup${sk.length&&ok===na?` (sur les ${na} questions tentées)`:""}</span></p>${na-ok?`<p class="small">💪 ${na-ok} avec de l'aide : tu as lu la correction, ça compte aussi.</p>`:""}`
+  h+=PS.type==="exam"?`<p class="big">${Math.round(ok/Math.max(1,n)*20)}/20</p><p class="small">${ok} bonnes réponses sur ${n}.</p>`:!na?"":ok?`<p class="ro-main"><span class="big">${ok===na?`${ok}/${na}`:ok}</span><span>du premier coup${sk.length&&ok===na?` (sur les ${na} questions tentées)`:""}</span></p>${na-ok?`<p class="small">${na-ok} avec de l'aide : tu as lu la correction, ça compte aussi.</p>`:""}`
     /* règle n° 1 : jamais un grand « 0/9 » à la fin ; on montre le travail fait */
-    :`<p class="ro-main"><span class="big">💪 ${na}</span><span>question${na>1?"s":""} travaillée${na>1?"s":""} avec de l'aide</span></p><p class="small">${PS.type==="diag"?"Ce n'est pas grave : ce test sert à voir ce qu'on va travailler.":"Ce n'est pas grave : c'est en lisant les corrections qu'on apprend. La prochaine fois, ça ira mieux."}</p>`;
+    :`<p class="ro-main"><span class="big">${na}</span><span>question${na>1?"s":""} travaillée${na>1?"s":""} avec de l'aide</span></p><p class="small">${PS.type==="diag"?"Ce n'est pas grave : ce test sert à voir ce qu'on va travailler.":"Ce n'est pas grave : c'est en lisant les corrections qu'on apprend. La prochaine fois, ça ira mieux."}</p>`;
   if(sk.length){const tabs=[...new Set(sk.map(r=>compOf(r.cid).tab))];h+=`<p class="note">Pas encore appris : ${sk.length===1?"1 question":sk.length+" questions"}. C'est normal : on ${sk.length===1?"l'":"les "}apprendra dans ${tabs.map(t=>esc(whereT(t))).join(", ")}.</p>`;}
   const up=ids.filter(id=>PS.before[id]!=="vert"&&lvl(p.res[id])==="vert");
   if(up.length)h+=`<p class="res ok">Bravo ! Maintenant acquis : ${up.map(nm).join(", ")}.</p>`;
@@ -4599,7 +4607,7 @@ function renderPS(id){
     const seq=MODS.filter(x=>x!=="sommaire"&&x!=="prep"),nx=seq[seq.indexOf(id)+1];
     /* ce que l'élève a réussi : du premier coup, ou avec un coup de pouce (jamais « raté ») */
     const sv=lastDone&&lastDone.st?Object.values(lastDone.st):[],s1=sv.filter(x=>x===1).length,s0=sv.length-s1;
-    const tally=sv.length?`<p class="tally"><span>⭐ Du premier coup : <b>${s1}</b></span>${s0?` · <span>Avec un coup de pouce : <b>${s0}</b></span>`:""}</p><p class="small">${s0?"Un coup de pouce, c'est comme ça qu'on apprend. Recommence plus tard : tu verras la différence.":"Tout du premier coup : bravo !"}</p>`:"";
+    const tally=sv.length?`<p class="tally"><span>Du premier coup : <b>${s1}</b></span>${s0?` · <span>Avec un coup de pouce : <b>${s0}</b></span>`:""}</p><p class="small">${s0?"Un coup de pouce, c'est comme ça qu'on apprend. Recommence plus tard : tu verras la différence.":"Tout du premier coup : bravo !"}</p>`:"";
     const fin=lastDone&&lastDone.id===id?`<div class="fin"><b>Bravo, pas à pas terminé ✓</b>${tally}<div class="row"><button class="btn sm" data-ps="again">Recommencer</button>${nx?`<a class="btn sm primary" href="#${nx}">Notion suivante : ${TABN[nx]} →</a>`:""}</div></div>`:"";
     el.innerHTML=fin;el.hidden=!fin;
     const tr=trainOf(id);

@@ -51,9 +51,9 @@ for(let i=0;i<N;i++){
 }
 let sum=(await p.locator('#prep .card.ex').innerText()).replace(/\s+/g,' ');
 const tried=N-2;
-if(!new RegExp(`⭐ ${tried}/${tried} du premier coup \\(sur les ${tried} questions tentées\\)`).test(sum))bad(`bilan du test : pas « ⭐ ${tried}/${tried} … sur les ${tried} questions tentées » : `+sum.slice(0,240));
+if(!new RegExp(`${tried}/${tried} du premier coup \\(sur les ${tried} questions tentées\\)`).test(sum))bad(`bilan du test : pas « ⭐ ${tried}/${tried} … sur les ${tried} questions tentées » : `+sum.slice(0,240));
 if(!/Pas encore appris : 2 questions\. C'est normal : on les apprendra dans/.test(sum))bad('bilan du test : pas « Pas encore appris : 2 questions… » : '+sum.slice(0,300));
-if(/💪/.test(sum))bad('bilan du test : « avec de l\'aide » alors que tout ce qui a été tenté est réussi');
+if(/avec de l'aide/.test(sum))bad('bilan du test : « avec de l\'aide » alors que tout ce qui a été tenté est réussi');
 const pea=await p.locator('#prep .cmap li',{hasText:'pas encore appris'}).count();
 if(pea<1)bad('bilan du test : aucune notion marquée « pas encore appris »');
 if(/\b0\/\d/.test(sum))bad('bilan du test : un « 0/… » s\'affiche');
@@ -87,7 +87,7 @@ await p.click('[data-pp="diag"]');await p.waitForTimeout(250);
 const N2=await p.evaluate(()=>window.__fractions.ps().items.length);
 for(let i=0;i<N2;i++){await p.click('#prep [data-px="skip"]');await p.waitForTimeout(40);await next();}
 sum=(await p.locator('#prep .card.ex').innerText()).replace(/\s+/g,' ');
-if(/⭐|💪|\b0\/\d/.test(sum))bad('test tout passé : ⭐, 💪 ou « 0/… » affichés : '+sum.slice(0,200));
+if(/du premier coup|avec de l'aide|\b0\/\d/.test(sum))bad('test tout passé : ⭐, 💪 ou « 0/… » affichés : '+sum.slice(0,200));
 if(!new RegExp(`Pas encore appris : ${N2} questions`).test(sum))bad('test tout passé : pas « Pas encore appris : N questions »');
 await p.click('#prep [data-px="home"]');await p.waitForTimeout(150);
 
@@ -111,7 +111,7 @@ for(let i=0;i<steps.length;i++){const s=steps[i];
 await p.click('#ps-egales [data-ps="finish"]');await p.waitForTimeout(200);
 const fin=await txt(p,'#ps-egales .fin');
 const s1=plan.filter(x=>x===1).length,s0=plan.length-s1;
-if(!fin.includes(`⭐ Du premier coup : ${s1} · Avec un coup de pouce : ${s0}`))bad(`fin de pas à pas : pas « ⭐ Du premier coup : ${s1} · Avec un coup de pouce : ${s0} » : `+fin);
+if(!fin.includes(`Du premier coup : ${s1} · Avec un coup de pouce : ${s0}`))bad(`fin de pas à pas : pas « ⭐ Du premier coup : ${s1} · Avec un coup de pouce : ${s0} » : `+fin);
 if(!/Un coup de pouce, c'est comme ça qu'on apprend/.test(fin))bad('fin de pas à pas : pas d\'encouragement après un coup de pouce');
 if(/raté|faux|erreur/i.test(fin))bad('fin de pas à pas : un mot qui juge : '+fin);
 /* tout du premier coup */
@@ -119,7 +119,7 @@ await p.click('#ps-egales [data-ps="again"]');await p.waitForTimeout(200);
 for(let i=0;i<steps.length;i++){if(steps[i])await fillTry(steps[i].v);if(i<steps.length-1){await p.click('#ps-egales [data-ps="next"]');await p.waitForTimeout(40);}}
 await p.click('#ps-egales [data-ps="finish"]');await p.waitForTimeout(200);
 const fin2=await txt(p,'#ps-egales .fin');
-if(!fin2.includes(`⭐ Du premier coup : ${plan.length}`)||/coup de pouce :/.test(fin2)||!/Tout du premier coup : bravo/.test(fin2))bad('fin de pas à pas parfaite : pas « Tout du premier coup : bravo » : '+fin2);
+if(!fin2.includes(`Du premier coup : ${plan.length}`)||/coup de pouce :/.test(fin2)||!/Tout du premier coup : bravo/.test(fin2))bad('fin de pas à pas parfaite : pas « Tout du premier coup : bravo » : '+fin2);
 
 /* 5. Jamais deux fois la même question (100 entraînements de 10 par notion, séance du jour, contrôle blanc) */
 await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(200);

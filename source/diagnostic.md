@@ -169,6 +169,11 @@ Règle : **le chemin du top 1 d'abord**, même imparfait, puis on le rend agréa
 | b. Recopier le guide dans le nouveau Tableau | Page autonome | 2 guides à tenir justes (le contraire de « réunir ») | non |
 | c. **Le nouveau Tableau devient la page « Tableau » de l'appli**, chargé seulement quand on ouvre la porte (le moteur de figures pèse 1 Mo : il ne ralentit pas l'ouverture de l'appli) ; il donne `m.geom()` ; le guide existant marche dessus | Un seul guide, une seule barre, un seul retour | Le Tableau doit apprendre à vivre dans un cadre (aujourd'hui il prend tout l'écran) | **oui** |
 
+**Décision affinée après lecture du code (9 décembre, soir)** :
+- Le nouveau Tableau est écrit pour **tout l'écran** (tous ses boutons sont « fixés à l'écran »). Le faire entrer dans la page de l'appli = réécrire toute sa mise en page. À la place : il s'ouvre **dans un cadre plein écran sous la barre de l'appli** (une `iframe`, même site : il garde son code, ses tests, sa photo ; chargé seulement quand on ouvre la porte ; hors ligne par le service worker, qui le garde déjà).
+- Le guide ne se branche pas dans le nouveau Tableau : quand l'adulte touche « Aide-moi à trouver », la figure (points, lettres du livre, traits, angles droits, parallèles, mesures du livre, « ? ») est **recopiée dans le Tableau de l'appli**, qui sait déjà la montrer, la guider et faire rédiger (`tableau.importFig`, déjà utilisé par « Mettre au propre »). Le guide se fait sur **la figure au propre** (sans la photo : moins de choses à l'écran pour l'élève). « Revenir à ma figure » rouvre le nouveau Tableau tel quel.
+- Ainsi rien de testé n'est réécrit : le nouveau Tableau fait la 1re moitié (photo → figure juste), le guide de l'appli fait la 2e (chercher → rédiger). Ce qui est neuf : le cadre, le bouton, la recopie (et son test).
+
 **Les tranches** (chacune testée et publiée ; l'ancien Tableau reste sous « Pour l'adulte » jusqu'à la fin)
 1. Le Tableau vit dans un cadre (`mount`), chargé à la demande, hors ligne compris ; ses outils, sa photo et ses mesures marchent comme dans le proto (tests `e1` à `e4` rejoués dans l'appli).
 2. Le pont : ses points, traits, angles droits, parallèles du livre → `m.geom()` ; ses mesures du livre → angles donnés ; ses « ? » → angles à trouver. « Le guide » remplace « Exercice sur la figure ».

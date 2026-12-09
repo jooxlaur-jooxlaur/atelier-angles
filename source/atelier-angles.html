@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Lexend:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
 <style>
 /* Layout : cahier de géométrie. Onglets de notions en haut, plan de travail quadrillé + « pas à pas » à gauche,
    fiche « à retenir » à droite. Tout s'empile en une colonne sur téléphone. */
@@ -28,7 +28,7 @@
   --marker:rgba(255,196,0,.5);
   --prot:rgba(36,69,181,.05);
   --font-ui:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --font-display:"Bricolage Grotesque","Lexend",system-ui,sans-serif;
+  --font-display:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -69,7 +69,7 @@ q{quotes:"« " " »"}
 .logo{width:46px;height:46px;flex:none}
 .logo path{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round}
 .logo .logo-arc{stroke:var(--a)}
-h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.65rem,4.6vw,2.35rem);line-height:1.02;margin:0;letter-spacing:-.015em}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(1.65rem,4.6vw,2.35rem);line-height:1.02;margin:0;letter-spacing:-.015em}
 .switch{display:flex;align-items:center;gap:12px;cursor:pointer;padding:9px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);flex:1 1 220px}
 .switch input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;margin:0;flex:none;cursor:pointer;transition:background .2s}
 .switch input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
@@ -101,7 +101,7 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.65rem,4.6vw
 .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .btn.sm{min-height:38px;padding:6px 11px;font-size:.88rem}
-.btn.ghost{border-style:dashed;color:var(--ink-2)}
+.btn.ghost{color:var(--ink-2)}
 .btn.danger{color:var(--bad)}
 .btn:disabled{opacity:.4;cursor:default}
 .btn:focus-visible,summary:focus-visible,.switch input:focus-visible,.lex:focus-visible,.prog a:focus-visible,.dots button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -132,7 +132,7 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.65rem,4.6vw
 .res{font-weight:600;padding:10px 12px;border-radius:12px}
 .res.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
 .res.bad{background:color-mix(in srgb,var(--a) 14%,transparent);color:var(--ink)}
-.defi{display:flex;flex-direction:column;gap:10px;border-top:1.5px dashed var(--line);padding-top:12px}
+.defi{display:flex;flex-direction:column;gap:10px;border-top:1.5px solid var(--line);padding-top:12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .steps{display:flex;flex-direction:column;gap:10px}
 .num{font-family:var(--font-display);font-weight:800;color:var(--accent)}
@@ -148,7 +148,7 @@ body.copy-only .redac .aide,body.copy-only .redac-key .k-aide{display:none}
 
 /* Navigation toujours visible */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
-.pager{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border-top:1.5px dashed var(--line);padding-top:14px;margin-top:4px}
+.pager{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border-top:1.5px solid var(--line);padding-top:14px;margin-top:4px}
 .pager a{flex:1 1 140px;text-decoration:none;color:var(--accent);font-weight:600;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);min-height:44px;display:flex;align-items:center}
 .pager a.next{justify-content:flex-end;text-align:right}
 .pager a.home{flex:0 1 auto;color:var(--ink-2)}
@@ -208,7 +208,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* « Plus… » : les outils moins utilisés, repliés (barre d'outils et carte d'étape) */
 .more-btn[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
 .more-btn.has-on::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-left:7px;vertical-align:middle}
-.more-in{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;padding:8px;border:1.5px dashed var(--line);border-radius:12px;align-items:center}
+.more-in{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;padding:8px;border:1.5px solid var(--line);border-radius:12px;align-items:center}
 .ps-top>[data-ps="stop"]{margin-left:auto}
 .ps.quiet{padding:10px 14px}
 body.eleve .ps.quiet{display:none}
@@ -434,8 +434,9 @@ text[data-pk]{cursor:pointer}
 /* Stylo sur la figure (les 2 applis) : un bouton ✏️ sur chaque dessin ; main libre, règle, prolonger un trait, gomme */
 .stage{position:relative}
 /* ==== TROUSSE (source/commun/trousse.css ; ne pas modifier dans une appli : node source/commun/sync.js --ecrire) ==== */
-.ink-tog{position:absolute;right:8px;top:8px;z-index:4;min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);font-size:1.15rem;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;gap:2px;color:var(--ink)}
+.ink-tog{position:absolute;right:8px;top:8px;z-index:4;min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);font-size:1.15rem;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:2px;color:var(--ink)}
 .ink-tog[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ink-tog .ink-ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ink-tog .dotb{width:8px;height:8px;border-radius:50%;background:#E0322B}
 .ink-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-top:1.5px solid var(--line);background:var(--sheet)}
 .ink-bar .btn{min-height:40px;padding:6px 10px;font-size:.88rem;display:inline-flex;align-items:center;justify-content:center;gap:4px}
@@ -1778,7 +1779,7 @@ function inkBarHTML(I,m){const ins=I.tool==="r"||I.tool==="q",tt=trTutoSteps(I.t
 function inkSetup(m){const svg=m.svg,stage=svg&&svg.closest(".stage");if(!stage||stage.querySelector(".ink-tog"))return;const I=inkOf(m.id);
   const tog=document.createElement("button");tog.className="ink-tog";tog.type="button";tog.setAttribute("aria-label","Dessiner sur la figure");tog.title="Dessiner sur la figure";
   const bar=document.createElement("div");bar.className="ink-bar";bar.hidden=true;stage.appendChild(tog);stage.appendChild(bar);
-  const sync=()=>{tog.setAttribute("aria-pressed",String(I.on));tog.innerHTML=`✏️${!I.on&&I.S.length?'<span class="dotb" aria-hidden="true"></span>':""}`;bar.hidden=!I.on;if(I.on)bar.innerHTML=inkBarHTML(I,m);stage.classList.toggle("inking",I.on);};
+  const sync=()=>{tog.setAttribute("aria-pressed",String(I.on));tog.innerHTML=`<svg class="ink-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M13.8 6.8l3.4 3.4"/><path d="M4 20l4.6-1.2"/></svg>${!I.on&&I.S.length?'<span class="dotb" aria-hidden="true"></span>':""}`;bar.hidden=!I.on;if(I.on)bar.innerHTML=inkBarHTML(I,m);stage.classList.toggle("inking",I.on);};
   const save=()=>{I.H.push(JSON.stringify(I.S));if(I.H.length>60)I.H.shift();};
   const redraw=()=>{m.render();sync();if(m.inkKeep)m.inkKeep(I.S);};
   I.vb=trVB(svg);m.inkSync=sync;m.inkRedraw=redraw;INKS.push(()=>{if(I.on)redraw();else sync();});
@@ -4423,7 +4424,7 @@ function renderPS(id){
     const fxEnd=lastDone&&lastDone.id===id&&TMPP[id]&&lastDone.pid===TMPP[id].id&&ALL[id].geom;
     const sv=lastDone&&lastDone.st?Object.values(lastDone.st):[],s1=sv.filter(x=>x===1).length,s0=sv.length-s1;
     /* ce que l'élève a réussi : du premier coup, ou avec un coup de pouce (jamais « raté ») */
-    const tally=sv.length?`<p class="tally">⭐ Du premier coup : <b>${s1}</b>${s0?` · Avec un coup de pouce : <b>${s0}</b>`:""}</p><p class="small">${s0?"Un coup de pouce, c'est comme ça qu'on apprend. Recommence plus tard : tu verras la différence.":"Tout du premier coup : bravo !"}</p>`:"";
+    const tally=sv.length?`<p class="tally">Du premier coup : <b>${s1}</b>${s0?` · Avec un coup de pouce : <b>${s0}</b>`:""}</p><p class="small">${s0?"Un coup de pouce, c'est comme ça qu'on apprend. Recommence plus tard : tu verras la différence.":"Tout du premier coup : bravo !"}</p>`:"";
     const R0=LS.resume&&LS.resume.id===id&&findP(id,LS.resume.pid);
     const fin=lastDone&&lastDone.id===id?`<div class="fin"><b>${fxEnd?"Bravo, exercice terminé ✓":"Bravo, parcours terminé ✓"}</b>${tally}<div class="row">${fxEnd?'<button class="btn sm primary" data-ps="fxmore">Un autre exercice</button>':""}<button class="btn sm" data-ps="again">Recommencer</button>${R0?`<button class="btn sm primary" data-ps="resume">← Reprendre « ${esc(R0.name)} », étape ${LS.resume.i+1}</button>`:nx?`<a class="btn sm primary" href="#${nx}">Notion suivante : ${TABN[nx]} →</a>`:""}</div></div>`:"";
     /* une seule entrée vers le pas à pas : le bouton en haut de la notion (renderCTA, « Reprendre » compris). Ici : la fin, l'outil de l'adulte. */

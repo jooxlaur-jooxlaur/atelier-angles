@@ -317,7 +317,7 @@ for(let g=0;g<8;g++){const q=await p.evaluate(()=>{const P=window.__fractions.pl
   const x=30+q.n/q.d/q.hi*340;await p.mouse.click(bx.x+x/400*bx.width,bx.y+bx.height*.55);await p.waitForTimeout(40);
   const t=await p.locator('#place-box').innerText();if(/undefined|NaN/.test(t))bad('place-la : undefined/NaN');
   await p.click('[data-pl="next"]');}
-const pt=await p.locator('#place-box').innerText();if(!/24 étoiles sur 24/.test(pt))bad('place-la : pas 24 étoiles → '+pt.slice(0,80));
+const pt=await p.locator('#place-box').innerText();if(!/8 nombres sur 8 tout près du bon endroit : bravo/.test(pt))bad('place-la : pas « 8 nombres sur 8 tout près » → '+pt.slice(0,80));
 console.log('Place-la sur la droite : fait');
 // 9e. Les calculs voyagent dans un lien, vers une autre tablette
 await p.evaluate(()=>location.hash='#prep');await p.waitForTimeout(150);await p.click('#prep [data-px="home"]').catch(()=>{});await p.waitForTimeout(100);
