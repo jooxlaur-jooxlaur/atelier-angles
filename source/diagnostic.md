@@ -85,7 +85,7 @@ Méthode : chaque porte de l'accueil, suivie comme une AESH fatiguée qui n'a ja
 - Tous les tests tournent sur Chrome d'ordinateur qui imite un téléphone. Jamais sur un vrai iPad ni une vraie tablette Android (le rectangle bleu de Safari nous avait échappé).
 - Le code est coupé en 3 : l'appli (un fichier de 587 Ko), le proto (petits fichiers, construit à part), et le code commun recopié. Plus il y a de copies, plus une correction risque d'en oublier une.
 
-### K. 🟢 La mémoire de l'élève peut disparaître (ajouté à la relecture ; **remis à plus tard par l'utilisateur le 9 décembre** : « pas important pour l'instant ». À garder en tête : **une même tablette sert à plusieurs élèves, pas en même temps** ; tout ce qui retient l'élève (estompage, erreurs) se range donc **par élève**, et l'élève du moment se choisit en 1 toucher)
+### K. 🟢 La mémoire de l'élève peut disparaître (ajouté à la relecture ; **noms d'élèves jugés inutiles par l'utilisateur le 9 décembre au soir** : l'appli s'utilise avec l'élève, ponctuellement ; **remis à plus tard par l'utilisateur le 9 décembre** : « pas important pour l'instant ». À garder en tête : **une même tablette sert à plusieurs élèves, pas en même temps** ; tout ce qui retient l'élève (estompage, erreurs) se range donc **par élève**, et l'élève du moment se choisit en 1 toucher)
 - Tout est gardé sur l'appareil (c'est voulu : vie privée). Mais **Safari (iPad, iPhone) efface ce que garde un site après 7 jours sans visite**, sauf si l'appli est **installée sur l'écran d'accueil** (elle a alors son propre compteur).
 - Et au collège, les iPads sont **partagés** : l'élève n'a pas toujours le même.
 - Aujourd'hui ça coûte peu (des réglages, des figures). Avec le guide qui retire l'aide (4.2), la mémoire de l'élève **devient le cœur** : la perdre = repartir de zéro sans le savoir.
@@ -321,6 +321,38 @@ Aujourd'hui les 3 temps partagent les mêmes 12 boutons. C'est la cause du « pa
 4. Le vrai test de P2 avec l'utilisateur (photo → rédigé < 5 min).
 5. Puis P3 (leçons), avec le langage de figure du Tableau.
 
+### 11.7 Le 2e usage : le tableau « vivant » pour expliquer (demande de l'utilisateur, 9 décembre, soir)
+L'adulte veut **expliquer une notion comme au tableau à craie, mais vivant** : poser autant de droites qu'il veut (parallèles, perpendiculaires ou non), bouger la figure, montrer ou cacher **les angles qu'il choisit** d'un geste simple, ajouter des points accrochés à la figure (qui partagent un angle en 2, et dont les mesures changent quand on les fait glisser) ou libres, prendre une droite **par le milieu** pour la déplacer et la tourner, l'accrocher à une autre figure ; entourer une zone et la déplacer (même page ou nouvelle page). « Tout doit être vraiment simple et enfantin. »
+Le 3 temps (11.3) restent pour l'exercice du livre ; ce 2e usage est **la même feuille, sans étapes** : le Tableau doit d'abord être un bon tableau vivant, l'exercice du livre se pose dessus.
+
+**Décisions de l'utilisateur**
+- Écran : **tablette d'abord** ; un prof doit aussi pouvoir s'en servir projeté au tableau (VPI). À moi de voir si les outils et leur place changent.
+- Point ajouté : **oui**, accroché (il glisse sur le trait, il partage les angles) ou libre ; et le trait tracé par lui peut être une droite, une demi-droite ou un segment (OM), [OM), [OM]…
+- Capture d'une zone : **les deux** (copie vivante des objets, ou image figée, au choix).
+- Où on dessine : **les deux** (des pages, chaque page est une grande feuille qui glisse).
+- Noms d'élèves : **inutile** (l'appli s'utilise avec l'élève, ponctuellement ; constat K et « plusieurs élèves » retirés du plan).
+- Barre d'outils déplaçable : question de l'utilisateur ; ma réponse ci-dessous, à vérifier sur prototype.
+
+**Ce que j'ai appris de sketchometry (essayé en vrai le 9 décembre, 1024 × 768 au doigt, et son dépliant de gestes en français)** — fait par l'équipe de JSXGraph (notre moteur), gratuit, pas libre :
+- ✔ **Tracer à main levée = une droite** ; **glisser une droite par le milieu = la déplacer** ; **2 doigts sur une droite = la tourner** (vérifié : ça marche, sans toucher ses bouts). Exactement le point 4 de l'utilisateur.
+- ✔ **« Fusionner » / « Scinder »** : un point gardé 3 s sur un trait s'y accroche ; gardé 3 s puis tiré, il s'en décroche. C'est le point 3 de l'utilisateur… mais **caché** (rien ne le montre) et **long** (3 s).
+- ✘ **Le conflit que j'avais prévu existe** : partir d'un point pour tracer un trait l'a **déplacé** (le point A est allé sur B, les 2 lettres l'une sur l'autre). Un même geste ne peut pas vouloir dire « déplacer » et « tracer depuis ».
+- ✘ **Une cinquantaine de gestes à apprendre** (dépliant de 2 pages, affiche A0 pour la classe) : très bien pour un élève qui s'entraîne toute l'année, **pas pour un adulte qui s'en sert de temps en temps** (règle de Nielsen : reconnaître plutôt que se souvenir). Et il garde 2 modes (Glisser / Construire) et 12 boutons à l'écran.
+- À retenir : la droite qu'on prend par le milieu et qu'on tourne à 2 doigts ; l'accrochage d'un point à un trait ; le geste à main levée pour les traits ; **pas** le catalogue de gestes.
+
+**La barre qu'on déplace où on veut ?** Ma réponse : **oui, mais aimantée à un bord**, pas libre au milieu.
+- Libre au milieu : elle finit **sur la figure**, se perd, se déplace par erreur (un élève dyspraxique), et l'adulte ne la retrouve pas au même endroit (on se fie à la place des boutons).
+- Aimantée : on la tire, elle va se coller au **bord le plus proche** (gauche, droite, bas) ; la figure se recentre dans la place qui reste ; la place est gardée sur l'appareil. Tablette : en bas par défaut (sous le pouce). Projeté au mur : sur le côté, **à hauteur de main**, du côté où se tient le prof (comme la barre Epson) ; jamais en haut (hors de portée).
+- **Mêmes outils, même ordre** sur la tablette et au mur : on apprend une fois. Au mur : boutons plus grands, et un stylet qui se présente souvent comme une souris (déjà géré par la Trousse).
+
+**À essayer en prototype avant de décider (« labo des gestes », sur notre moteur)**
+1. Tracer et déplacer sans conflit : *(a)* glisser depuis un point = tracer, le point se déplace par sa bulle (choisir puis glisser) ; *(b)* tracer à main levée n'importe où, les bouts s'accrochent aux points proches. Mesure : gestes ratés sur 10 figures.
+2. Accrocher / décrocher un point : il s'accroche tout seul s'il est lâché sur un trait (le trait s'allume, la bulle dit « accroché à (AB) » + « Décrocher ») ; jamais de geste caché de 3 s.
+3. Montrer / cacher un angle : un toucher dans son ouverture = il apparaît (arc + mesure) ; un 2e = il part. Rien d'autre à apprendre.
+4. Une droite prise par le milieu se déplace ; 2 doigts la tournent ; lâchée sur un point, elle passe par lui (accrochée).
+5. La barre aimantée aux bords.
+Ensuite seulement : pages, capture (vivante ou image), et les 3 temps de l'exercice du livre posés sur ce tableau.
+
 ## Sources
 - Tricot et al. (2003), utilité / utilisabilité / acceptabilité des EIAH : [revue d'évaluation, LIG Hubble](https://lig-hubblelearn.imag.fr/wp-content/uploads/2017/07/L2.5-RevueEvaluation.pdf)
 - ISO/IEC 25010, aptitude fonctionnelle (complète, juste, adaptée) et fiabilité : [présentation SonarSource](https://www.sonarsource.com/resources/library/iso-iec-25010-explained/)
@@ -336,5 +368,7 @@ Aujourd'hui les 3 temps partagent les mêmes 12 boutons. C'est la cause du « pa
 - Barres d'actions à côté de l'objet : [Material, sélection](https://m2.material.io/design/interaction/selection), [SAP, contextual toolbar](https://www.sap.com/design-system/dna-design/components/context-toolbar/guidelines)
 - Tracer puis rendre droit : [Apple, Freeform/Notes](https://support.apple.com/en-mo/guide/ipad/add-shapes-lines-and-arrows-ipadb96d65cb/ipados) ; [QuickDraw, Cheema et al., CHI 2012](https://www.cs.ucf.edu/icerc/isuelab/publications/pubs/p1037-cheema.pdf) ; tuteur de géométrie au stylet : [IntuiGeo](https://www.researchgate.net/publication/344785372_IntuiGeo_Interactive_tutor_for_online_geometry_problems_resolution_on_pen-based_tablets)
 - Texte à côté de ce qu'il désigne (contiguïté spatiale) : [Mayer, principes](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf), [effet d'attention partagée](https://en.wikipedia.org/wiki/Split-attention_effect)
+- sketchometry (université de Bayreuth) : [dépliant des gestes (fr)](https://sketchometry.org/media/pdf/gestures/gestures-fr.pdf), [l'appli](https://start.sketchometry.org)
+- Capture d'une zone sur un VPI Epson : [guide Epson](https://files.support.epson.com/docid/cpd4/cpd40468/source/interactive/reference/pen_annotation_tools_bl575wi_595wi_table.html) ; OpenBoard : [fiche académie de Grenoble](https://numerisere.web.ac-grenoble.fr/sites/default/files/medias-v2/media-fichiers/2022-03/openboard-applications.pdf)
 - Desmos, « conçu d'abord pour les élèves en difficulté » : [The Desmos Geometry Tool](https://blog.desmos.com/articles/the-desmos-geometry-tool/)
 - Dyspraxie et géométrie, séparer comprendre et tracer : [Eduscol, accessibilité en maths](https://eduscol.education.gouv.fr/6861/accessibilite-et-handicap-en-mathematiques-au-college-et-lycee)
