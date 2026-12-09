@@ -174,6 +174,7 @@ Légende :
 | Ensuite | Même audit sur l'appli fractions | Tu l'as demandé dans l'ordre |
 
 ## 4. Avancement
+- **P1 fait (9 décembre) : entrer et se repérer** (les 2 applis ; ordre et raisons : `diagnostic.md`). Accueil à 3 portes (21 mots, 6 choses à toucher), barre du haut avec un vrai retour (la page d'avant, il dit où il mène), plus de rangée de 15 onglets ni de bannière, papier crème. Code commun `commun/nav.js` / `nav.css`. Test `commun/tests/nav.js` (4 bugs remis exprès, tous vus). Vérification après le lot : doublon « ‹ Accueil » + maison trouvé sur les captures et corrigé.
 - **Corrections du prof du 7 décembre 2026** (11, 12, 13 p. 203 et 67 p. 209 ; photos pas dans le dépôt). Test : `tests/lot9.js`.
   - Ce que le prof a écrit :
     - 67 : « On sait que ^LKJ^ = 137° et ^IJK^ = 43° / ^LKM^ est supplémentaire avec ^LKJ^ donc ^LKM^ = 180 − 137 = 43° / donc ^IJK^ = ^LKM^ = 43° et ils sont correspondants ». Il a prolongé les droites pendant la correction.

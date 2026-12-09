@@ -147,12 +147,12 @@ await ph.click('#tl-somme .more-btn');ok(await ph.evaluate(()=>!document.querySe
 /* 11. Un onglet touché par erreur en plein pas à pas : au retour, « Reprendre à l'étape N » est LE bouton, l'étape est retrouvée */
 await ph.goto(url('opposes'));await ph.waitForTimeout(150);await ph.click('#m-opposes .cta-row [data-ps="start"]');await ph.waitForTimeout(100);
 await ph.evaluate(()=>document.querySelector('#ps-opposes [data-go="3"]').click());await ph.waitForTimeout(60);
-await ph.click('#tabs a[href="#bissectrice"]');await ph.waitForTimeout(200);await ph.click('#tabs a[href="#opposes"]');await ph.waitForTimeout(250);
+await ph.evaluate(()=>{location.hash='#bissectrice';});await ph.waitForTimeout(200);await ph.evaluate(()=>{location.hash='#opposes';});await ph.waitForTimeout(250);
 const rb=await ph.evaluate(()=>{const c=document.querySelector('#m-opposes .cta-row'),b=c.querySelector('.btn.primary');return{t:b&&b.textContent,n:document.querySelectorAll('#m-opposes [data-ps="resume"]').length,start:!!c.querySelector('[data-ps="start"]'),restart:!!c.querySelector('[data-ps="restart"]')};});
 ok(/Reprendre à l'étape 4/.test(rb.t)&&rb.n===1&&!rb.start&&rb.restart,'retour après un autre onglet : '+JSON.stringify(rb));
 await ph.click('#m-opposes .cta-row [data-ps="resume"]');await ph.waitForTimeout(100);
 ok(await ph.evaluate(()=>{const A=window.__angles;return A.LS.mod==='opposes'&&A.LS.i===3;}),'« Reprendre » ne revient pas à l\'étape 4');
-await ph.click('#tabs a[href="#bissectrice"]');await ph.waitForTimeout(150);await ph.click('#tabs a[href="#opposes"]');await ph.waitForTimeout(200);
+await ph.evaluate(()=>{location.hash='#bissectrice';});await ph.waitForTimeout(150);await ph.evaluate(()=>{location.hash='#opposes';});await ph.waitForTimeout(200);
 await ph.click('#m-opposes .cta-row [data-ps="restart"]');await ph.waitForTimeout(100);
 ok(await ph.evaluate(()=>{const A=window.__angles;return A.LS.mod==='opposes'&&A.LS.i===0&&!A.LS.resume;}),'« Depuis le début » ne repart pas de l\'étape 1');
 await ph.click('#ps-opposes [data-ps="stop"]');await ph.waitForTimeout(60);

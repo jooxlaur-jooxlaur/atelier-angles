@@ -3,6 +3,7 @@
 Ce fichier sert à **reprendre le travail dans n'importe quelle conversation**. Le lire en entier avant de toucher à l'appli fractions, avec `CLAUDE.md` (section « Comment on travaille »).
 
 ## 0. Où on en est (à tenir à jour à chaque étape)
+- **P1 fait (9 décembre) : entrer et se repérer**, comme les angles (code commun `commun/nav.js`). Accueil à 3 portes : « Un exercice du cahier » ouvre « Les calculs du prof », « Une leçon à revoir », « Un contrôle qui arrive ». Plus de rangée de 16 onglets ni d'intro à 3 boutons (27 choses à toucher → 6). « Mode devinette » est passé dans Réglages. Suite : `diagnostic.md` (P2 à P6). Malfaçon vue à 320 px : le choix du pas à pas de « Fractions égales » est coupé (« … en haut ET e ») → P6.
 - **Fait** : état des lieux ci-dessous (section 2), mesuré dans le code le 6 décembre 2026, après le lot 8 des angles.
 - **Fait aussi** : les 2 pages d'automatismes du prof recopiées (section 3 bis).
 - **Fait (6 décembre 2026)** : l'audit, étapes A à C. Constats en section 7, plan en lots en section 6.

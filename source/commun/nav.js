@@ -37,7 +37,7 @@ const NAV={st:[],mem:null,cfg:null,cur:null,
   prev(){return NAV.st.length>=2?NAV.st[NAV.st.length-2].h:null;},
   target(h){return h===NAV.cfg.home?null:(NAV.prev()||NAV.cfg.parent(h));},
   paint(h){const bar=document.getElementById("tabs"),q=k=>bar.querySelector(`[data-nv="${k}"]`),t=NAV.target(h),b=q("back");
-    b.hidden=!t;q("brand").hidden=!!t;q("home").hidden=h===NAV.cfg.home;
+    b.hidden=!t;q("brand").hidden=!!t;q("home").hidden=h===NAV.cfg.home||t===NAV.cfg.home;
     if(t){b.querySelector(".nv-to").textContent=NAV.cfg.title(t);b.setAttribute("aria-label","Retour : "+NAV.cfg.title(t));}
     if(h===NAV.cfg.home){let last=null;try{last=localStorage.getItem(NAV.cfg.app+"-last");}catch(e){}
       const ok=last&&NAV.cfg.keep&&NAV.cfg.keep(last),row=document.querySelector(".nv-resume-row");

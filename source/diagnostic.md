@@ -137,7 +137,7 @@ Règle : **le chemin du top 1 d'abord**, même imparfait, puis on le rend agréa
 
 | # | Chantier | Pourquoi maintenant | Test qui tranche |
 |---|---|---|---|
-| **P1** | Finir la navigation (fractions, doublon retour/maison) | Presque fait ; petit et sans risque. | Retour = page d'avant, dans les 2 applis ; test des 5 secondes. |
+| **P1** ✅ fait le 9 décembre | Finir la navigation (fractions, doublon retour/maison) | Presque fait ; petit et sans risque. | Retour = page d'avant, dans les 2 applis ; test des 5 secondes. |
 | **P2** | **Le chemin du top 1, de bout en bout** (accord de l'utilisateur le 9 décembre : sans attendre le test de 2 minutes) : la porte « Exercice du livre » ouvre le Tableau unique (proto dans l'appli, à son apparence) ; le guide de l'ancien Tableau y est branché (le moteur `fxModel` / `fxSolve` / `fxText` existe déjà : on le réunit, on ne le réécrit pas) ; rédiger. Puis **P2 bis** : les exercices sans figure (E3 bis, constat L). L'ancien Tableau reste accessible (« Ancien Tableau », sous « Pour l'adulte ») jusqu'à ce que le nouveau fasse tout ce qu'il faisait. | C'est le constat A : sans lui, le top 1 n'existe pas. | Les exercices du banc (24, 26 p. 205 ; 40, 52 p. 207 ; 67 p. 209…) : photo → réponse rédigée comme le prof, sans blocage, en moins de 5 minutes. |
 | **P3** | **Leçons actives** : prévoir avant de voir, mesures cachées pendant la découverte, page allégée (Explorer replié), « Essayer » dans le même guide ; et **aucune brique manquante** (test des mots expliqués avant d'être employés). | Constats C et D. | Chaque étape demande quelque chose ou montre une seule chose nouvelle ; 0 brique manquante au test. |
 | **P4** | **Mémoire durable** (constat K) **puis estompage** (4.2) + Préparer allégé (un bouton pour l'élève). | Le mot « seul » du top 1 ; constats F et K. | Un élève simulé qui réussit voit l'aide baisser ; qui se trompe la voit revenir. |
@@ -157,6 +157,35 @@ Règle : **le chemin du top 1 d'abord**, même imparfait, puis on le rend agréa
 - **Interprétation présentée comme une citation** : les ronds bleus (constat E), maintenant dite comme mon interprétation.
 - **Oublis** : la mémoire effacée par Safari et les iPads partagés (K, grave pour l'estompage), les exercices sans figure (L), le poids (M).
 - **Limite de l'audit** : j'ai regardé Nature, Opposés, Parallèles, le Tableau et Préparer en entier ; pas encore chaque leçon une à une, ni les fractions. Les constats C, D et F sont donc à confirmer leçon par leçon au début de P3.
+
+## 7. P2 : le recul avant de construire (9 décembre)
+
+**Le constat qui décide** : le guide (pas à pas, aides graduées, « Rédiger ») ne lit la figure que par **une petite porte** : `m.geom()` = les points, les traits, les angles droits codés, les parallèles, les triangles. Il se moque de qui a dessiné la figure. Le nouveau Tableau sait tout ça (et mieux : les lettres du livre, les mesures du livre tenues). Donc **on n'écrit pas un 2e guide** : on fait parler le nouveau Tableau par cette porte.
+
+**Les 3 façons de réunir, et le choix**
+| Façon | Pour | Contre | |
+|---|---|---|---|
+| a. Le nouveau Tableau reste une page à part, la porte 1 l'ouvre | Rapide | Pas de guide (il vit dans l'appli) ; 2 barres du haut différentes ; le retour sort de l'appli | non |
+| b. Recopier le guide dans le nouveau Tableau | Page autonome | 2 guides à tenir justes (le contraire de « réunir ») | non |
+| c. **Le nouveau Tableau devient la page « Tableau » de l'appli**, chargé seulement quand on ouvre la porte (le moteur de figures pèse 1 Mo : il ne ralentit pas l'ouverture de l'appli) ; il donne `m.geom()` ; le guide existant marche dessus | Un seul guide, une seule barre, un seul retour | Le Tableau doit apprendre à vivre dans un cadre (aujourd'hui il prend tout l'écran) | **oui** |
+
+**Les tranches** (chacune testée et publiée ; l'ancien Tableau reste sous « Pour l'adulte » jusqu'à la fin)
+1. Le Tableau vit dans un cadre (`mount`), chargé à la demande, hors ligne compris ; ses outils, sa photo et ses mesures marchent comme dans le proto (tests `e1` à `e4` rejoués dans l'appli).
+2. Le pont : ses points, traits, angles droits, parallèles du livre → `m.geom()` ; ses mesures du livre → angles donnés ; ses « ? » → angles à trouver. « Le guide » remplace « Exercice sur la figure ».
+3. La porte « Un exercice du livre » ouvre le nouveau Tableau ; « Ancien Tableau » passe sous « Pour l'adulte ».
+4. Le banc d'exercices du livre de bout en bout : photo (fausse) → figure → On sait / On cherche → guide → rédaction comme le prof.
+
+**Les chemins écrits avant de coder**
+- Mesure du livre impossible (arc en pointillés) : le guide **ne démarre pas** et dit pourquoi (« Le livre dit 50°, la figure ne peut pas : vérifie la mesure »), avec le bouton qui ouvre la mesure.
+- Pas de « ? » : « Touche l'angle que cherche le livre, puis ? » (comme `fxMissing`, mais sur la figure).
+- Pas assez de données pour trouver le « ? » : « Il me manque un angle en I : touche-le pour me le donner » (le guide le sait déjà).
+- Bouger la figure pendant le guide : les mesures du livre sont tenues, donc les réponses restent justes ; les outils qui changent la figure (effacer, nouveau trait) sont fermés pendant le guide, « Quitter » les rouvre.
+- ↶ pendant le guide : il annule dans le guide (étape d'avant), pas dans la figure.
+- Recharger, changer d'onglet : la figure revient (déjà) ; le guide propose « Reprendre à l'étape N » (comme les leçons).
+- Photo : jamais dans le stockage local ni le dépôt (déjà) ; même magasin qu'aujourd'hui, pour ne rien perdre.
+- Les figures gardées dans l'ancien Tableau (« Mes figures ») : elles restent dans l'ancien, ouvrables, jusqu'à ce qu'on décide de les convertir.
+- Version téléchargée (un seul fichier) et lien claude.ai : le moteur de figures y est rangé en texte, lu seulement à l'ouverture du Tableau.
+- Vieille tablette : mesurer le temps d'ouverture de l'appli avant / après (il ne doit pas bouger) et celui du Tableau.
 
 ## Sources
 - Tricot et al. (2003), utilité / utilisabilité / acceptabilité des EIAH : [revue d'évaluation, LIG Hubble](https://lig-hubblelearn.imag.fr/wp-content/uploads/2017/07/L2.5-RevueEvaluation.pdf)

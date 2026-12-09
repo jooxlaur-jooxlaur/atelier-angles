@@ -17,7 +17,7 @@ const CUR=()=>{const c=window.__angles.cur();return c?{cid:c.cid,type:c.it.type,
     await p.goto('file://'+process.cwd()+'/test.html#sommaire');await p.waitForTimeout(250);
     await p.evaluate(()=>{localStorage.setItem('angles-intro','1');});
     await p.screenshot({path:`P-${name}-0-sommaire.png`});
-    await p.click('.prep-banner a');await p.waitForTimeout(250);
+    await p.evaluate(()=>{location.hash='#prep';});await p.waitForTimeout(250);
     await p.screenshot({path:`P-${name}-1-accueil.png`,fullPage:true});
     const ov=async(tag)=>{const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>(await p.evaluate(()=>innerWidth)))errs.push('OVERFLOW '+tag+' '+w);};
     await ov('home');
