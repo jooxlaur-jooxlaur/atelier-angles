@@ -1814,7 +1814,7 @@ const unitX=(o,v)=>{const {U,g,uw}=unitW(o),u=Math.min(U-1,Math.max(0,Math.ceil(
 const opArrows=(fx,y1,y2,t,denOnly)=>{const c='class="oparr"',yn1=y1-13,yd1=y1+13,yn2=y2-13,yd2=y2+13,xl=fx-27,xr=fx+27,ym=(y1+y2)/2;
   const head=(x,y,dir)=>`<path ${c} d="M${x-dir*7} ${y-5}L${x} ${y}L${x-dir*7} ${y+5}"/>`;
   return `<g aria-hidden="true">${denOnly?"":`<path ${c} d="M${fx-13} ${yn1}H${xl}V${yn2}H${fx-14}"/>${head(fx-14,yn2,1)}`}<path ${c} d="M${fx+13} ${yd1}H${xr}V${yd2}H${fx+14}"/>${head(fx+14,yd2,-1)}`
-    +`${denOnly?"":`<text class="opk halo" x="${xl}" y="${ym}">${t}</text>`}<text class="opk halo" x="${xr}" y="${ym}">${t}</text></g>`;};
+    +`${denOnly?"":`<text class="opk halo" translate="no" x="${xl}" y="${ym}">${t}</text>`}<text class="opk halo" translate="no" x="${xr}" y="${ym}">${t}</text></g>`;};
 const egales=Mod("egales",{
   init:{sc:"x",a:1,b:2,k:5,N:6,D:8,g:2},
   fix:s=>{s.sc=["x","div","piege"].includes(s.sc)?s.sc:"x";s.b=clamp(int(s.b,2),1,24);s.a=clamp(int(s.a,1),0,3*s.b);s.k=clamp(int(s.k,2),1,kMax(s.b));
