@@ -22,18 +22,20 @@ const ok = (c, m) => { R.push((c ? "OK   " : "ÉCHEC ") + m); if (!c) process.ex
 const RADD = Math.PI / 180;
 
 /* la fausse photo : une page (1200 × 900), du texte, des traits, des lettres ; optionnellement un encadré coloré */
-const makePage = ({ lines, letters = [], text = true, box = false, grid = false, sq = [], lw = 4, checker = false, wedges = [], big = false }) => {
+const makePage = ({ lines, letters = [], text = true, box = false, grid = false, sq = [], lw = 4, checker = false, wedges = [], big = false, nums = [], bands = false }) => {
   const c = document.createElement("canvas"); c.width = 1200; c.height = 900; const g = c.getContext("2d");
   g.fillStyle = "#fbfaf4"; g.fillRect(0, 0, 1200, 900);
   const gr = g.createLinearGradient(0, 0, 1200, 0); gr.addColorStop(0, "rgba(0,0,0,0.18)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 1200, 900);
   if (box) { g.fillStyle = "#f2b872"; g.fillRect(70, 40, 1060, 150); g.fillStyle = "#c9c9c9"; g.fillRect(70, 230, 760, 9); } /* un encadré coloré, et une bande grise fine sous le titre */
   if (text) { g.fillStyle = "#333"; g.font = "28px sans-serif"; g.fillText("Calcule la mesure de l'angle. Justifie ta réponse.", 90, 90); g.fillText("Exercice 24 : les droites sont sécantes.", 90, 140); }
+  if (bands) { g.fillStyle = "#c9c9c9"; for (let y = 50; y < 230; y += 34) g.fillRect(60, y, 700, 14); } /* des lignes surlignées en gris, épaisses */
   if (checker) for (let x = 0; x < 1200; x += 40) for (let y = 0; y < 900; y += 40) if ((x + y) / 40 % 2) { g.fillStyle = "#dcdcdc"; g.fillRect(x, y, 40, 40); } /* le damier gris d'une image « transparente » */
   for (const [cx, cy, r, a0, a1, col] of wedges) { g.fillStyle = col; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, a0, a1); g.closePath(); g.fill(); } /* angles coloriés */
   if (grid) { g.lineWidth = 2; g.strokeStyle = "rgb(150,150,150)"; for (let x = 105; x < 1200; x += 90) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 900); g.stroke(); } for (let y = 45; y < 900; y += 90) { g.beginPath(); g.moveTo(0, y); g.lineTo(1200, y); g.stroke(); } } /* un quadrillage gris, comme sur une fiche */
   g.strokeStyle = "#222"; g.lineWidth = 3; for (const pl of sq) { g.beginPath(); pl.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); } /* le petit carré d'un angle droit */
   g.strokeStyle = "#222"; g.lineWidth = lw; g.lineCap = "round";
   for (const [x1, y1, x2, y2] of lines) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+  for (const [t, x, y, col] of nums) { g.fillStyle = col; g.font = "bold 66px serif"; g.fillText(t, x, y); } /* les mesures du livre, collées aux traits */
   g.fillStyle = "#222"; g.font = `bold ${big ? 80 : 40}px serif`; for (const [t, x, y] of letters) g.fillText(t, x, y);
   return new Promise(res => c.toBlob(b => { window.__trPick = b; res(); }, "image/jpeg", 0.9));
 };
@@ -193,6 +195,11 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     const bx = await p.evaluate(() => __api.F.L.length);
     ok(bx === 2, `${tag} px : sous un encadré coloré : 2 traits repérés (le bord de l'encadré, la bande grise et le texte ne comptent pas) (${bx})`);
 
+    /* 6 bis. des lignes surlignées en gris (bandes épaisses, plus d'encre que la figure) : elles ne changent pas l'épaisseur des traits attendue */
+    await photo({ bands: true, text: false, lines: [[200, 780, 1000, 780], [200, 780, 720, 400]] });
+    const bd6 = await p.evaluate(() => __api.F.L.length);
+    ok(bd6 === 2, `${tag} px : à côté de bandes grises épaisses : 2 traits repérés (${bd6})`);
+
     /* 7. une page sans figure : rien de repassé, on décalque à la main */
     await photo({ lines: [] });
     const h7 = await hint();
@@ -262,10 +269,11 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
 
     /* 13. l'étoile d'un site (retour du 8 décembre, photo d'écran) : traits épais, fond en damier, angles coloriés, grandes lettres */
     const ST = { A: [330, 150], B: [870, 150], E: [150, 760], D: [600, 760], C: [1050, 760] }, at2 = (P, Q) => Math.atan2(Q[1] - P[1], Q[0] - P[0]);
-    const wd = (V, P, Q, col) => { let a0 = at2(V, P), a1 = at2(V, Q); if (((a1 - a0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) > Math.PI) [a0, a1] = [a1, a0]; return [...V, 110, a0, a1, col]; };
+    const wd = (V, P, Q, col) => { let a0 = at2(V, P), a1 = at2(V, Q); if (((a1 - a0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) > Math.PI) [a0, a1] = [a1, a0]; return [...V, 190, a0, a1, col]; };
     await photo({ text: false, checker: true, lw: 13, big: true, lines: [[...ST.A, ...ST.D], [...ST.A, ...ST.C], [...ST.B, ...ST.E], [...ST.B, ...ST.D], [...ST.E, ...ST.C]],
       wedges: [wd(ST.A, ST.D, ST.C, "#5f8f4e"), wd(ST.B, ST.E, ST.D, "#5f8f4e"), wd(ST.E, ST.C, ST.B, "#6fa8dc"), wd(ST.C, ST.A, ST.E, "#6fa8dc"), wd(ST.D, ST.A, ST.B, "#e06666")],
-      letters: [["A", 250, 120], ["B", 890, 120], ["E", 70, 840], ["D", 570, 860], ["C", 1080, 840]] });
+      letters: [["A", 250, 120], ["B", 890, 120], ["E", 70, 840], ["D", 570, 860], ["C", 1080, 840]],
+      nums: [["24°", 380, 400, "#2f5f2a"], ["26°", 700, 400, "#2f5f2a"], ["45°", 280, 735, "#3d7cc9"], ["43°", 820, 735, "#3d7cc9"], ["?", 585, 640, "#d03b3b"]] });
     const st = await p.evaluate(() => ({ P: __api.F.P.length, L: __api.F.L.length }));
     ok(st.L === 5 && st.P === 8, `${tag} px : étoile d'un site (traits épais, damier, angles coloriés) : ${st.L} traits, ${st.P} points (5 et 8 attendus)`);
     await shot("13-etoile");
