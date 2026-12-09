@@ -91,7 +91,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC : '
     // 11. Porte 1 : le bon endroit
     await p.evaluate(() => { location.hash = '#'; }); await p.waitForTimeout(300);
     await p.click('.nv-door >> nth=0'); await p.waitForTimeout(500);
-    if (app === 'angles') { s = await st(); ok(s.page === 'm-tableau', tag + ' porte 1 → Tableau : ' + JSON.stringify(s)); }
+    if (app === 'angles') { s = await st(); ok(s.page === 'm-livre', tag + ' porte 1 → nouveau Tableau (page livre) : ' + JSON.stringify(s)); }
     else {
       const c = await p.evaluate(() => { const c = document.querySelector('#prep .calc-card'); const r = c.getBoundingClientRect(); return { open: c.open, top: r.top, h: innerHeight }; });
       ok(c.open && c.top >= 0 && c.top < c.h / 2, tag + ' porte 1 → « Les calculs du prof » ouverts, à l\'écran : ' + JSON.stringify(c));

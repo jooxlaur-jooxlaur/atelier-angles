@@ -250,6 +250,24 @@ Règle : **le chemin du top 1 d'abord**, même imparfait, puis on le rend agréa
 - Pas de pointillés sur les boutons, un seul bouton principal par écran.
 - Une seule police.
 
+## 10. Ce que je change ensuite, même si c'était validé (9 décembre, carte blanche : « modifie tout ce que tu estimes devoir modifier »)
+
+Rangé par ce que ça apporte au top 1. Chaque ligne passera par la prise de recul (règle de `CLAUDE.md`).
+
+| Quoi | Pourquoi | Quand |
+|---|---|---|
+| L'ancien Tableau disparaît de l'accueil (porte 1 = nouveau Tableau), puis du code quand le nouveau a ce qu'il faut (stylo, instruments, Mes figures) | Le fouillis de la capture ; 2 Tableaux = 2 façons de faire | P2 (porte), P5 (code) |
+| Guide gardé au rechargement (le pas à pas du livre est aujourd'hui en mémoire seulement) | Une tablette qui se met en veille = l'élève recommence | P2 bis |
+| Noms de droites (d), (d') dans le nouveau Tableau | Le guide doit dire « (d) et (d') sont parallèles » comme le livre ; aujourd'hui il refuse un point sans lettre | P2 bis |
+| Réglages de l'appli (texte plus grand, voix, thème sombre) transmis au Tableau | Ils ne marchent pas dedans | P2 bis |
+| Emojis des menus du Tableau (📷 🖼️ 🙈 ◐ ✨ 🗑️ 🔍) et des leçons → icônes dessinées, un seul jeu (trait 2 px, bouts ronds) ; jeu libre envisagé : Tabler Icons (MIT), recopié dans le fichier | Règle « pas d'emoji » ; un emoji change d'allure d'une tablette à l'autre | P6 |
+| « 45° » du Tableau → « Mesures » (mot, pas un nombre qui ressemble à une mesure) | On le prend pour une mesure de la figure | P2 bis |
+| Cartes blanches à ombre bleutée du Tableau → papier et ombres de l'appli | Deux apparences dans le même écran | P6 |
+| Figures des leçons : croix au lieu des gros ronds bleus, un rond discret seulement sur ce qui se bouge ; moins de nombres à la fois | Constat E | P3 |
+| Préparer le contrôle : un seul chemin pour l'élève, le tableau de bord pour l'adulte à part | Constat F | P4 |
+
+**Bibliothèques regardées** (à prendre seulement si elles battent ce qu'on a, mesurées sur l'iPhone XR et une vieille tablette) : JSXGraph (déjà là, figure) ; Tabler Icons (icônes, MIT) ; OpenCV.js (repérer les traits d'une photo : 8 Mo, trop lourd tant que notre repérage suffit sur les vraies photos de l'utilisateur).
+
 ## Sources
 - Tricot et al. (2003), utilité / utilisabilité / acceptabilité des EIAH : [revue d'évaluation, LIG Hubble](https://lig-hubblelearn.imag.fr/wp-content/uploads/2017/07/L2.5-RevueEvaluation.pdf)
 - ISO/IEC 25010, aptitude fonctionnelle (complète, juste, adaptée) et fiabilité : [présentation SonarSource](https://www.sonarsource.com/resources/library/iso-iec-25010-explained/)

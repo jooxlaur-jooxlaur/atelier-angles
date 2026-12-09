@@ -1,0 +1,102 @@
+/* P2 : le guide pilote le nouveau Tableau (page « livre »). Site servi comme sur GitHub Pages (après publier.sh et proto/build.mjs).
+   Chemins : pas de « ? » ; une donnée qui manque ; une donnée impossible ; le pas à pas (toucher l'angle, raison, nombre, rédaction) ;
+   la figure ne bouge pas pendant le guide ; ce que montre la figure à chaque étape ; changer de page puis Reprendre ; la fin ;
+   la figure rendue ; le Tableau seul n'a pas le bouton. 414, 320, 896 couché. */
+const { chromium } = require("playwright");
+const http = require("http"), fs = require("fs"), path = require("path");
+const ROOT = path.join(__dirname, "..", "..");
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".png": "image/png", ".pdf": "application/pdf", ".webmanifest": "application/manifest+json" };
+const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split("?")[0]); if (u.endsWith("/")) u += "index.html"; const f = path.join(ROOT, u);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
+let fails = 0; const ok = (c, m) => { console.log((c ? "  ok  " : "  ÉCHEC ") + m); if (!c) fails++; };
+const api = p => p.evaluate(() => !!(document.querySelector("iframe") && document.querySelector("iframe").contentWindow.__api));
+/* dans l'iframe */
+const IF = (p, fn, arg) => p.evaluate(([s, a]) => { const w = document.querySelector("iframe").contentWindow; return new Function("w", "a", s)(w, a); }, [`return (${fn})(w, a)`, arg]);
+const hint = p => IF(p, w => w.document.querySelector("#hint").textContent);
+const tri = (mk, val) => ({ P: [{ n: "A", t: "f", x: 1.75, y: 1.5 }, { n: "B", t: "f", x: 8.25, y: 1.5 }, { n: "C", t: "f", x: 3.75, y: 5.75 }],
+  L: [{ id: "l1", k: "seg", p: "A", q: "B" }, { id: "l2", k: "seg", p: "B", q: "C" }, { id: "l3", k: "seg", p: "C", q: "A" }], mk, val: val || {}, all: false });
+(async () => {
+  await new Promise(r => srv.listen(0, r)); const base = `http://localhost:${srv.address().port}/`;
+  const br = await chromium.launch();
+  /* le Tableau seul (proto/tableau.html) : pas de bouton du guide */
+  { const p = await br.newPage({ viewport: { width: 414, height: 896 } }); await p.goto(base + "proto/tableau.html"); await p.waitForTimeout(500);
+    await p.evaluate(() => { const b = [...document.querySelectorAll("[data-fig]")].find(x => x.dataset.fig === "tri"); b.click(); }); await p.waitForTimeout(200);
+    ok(await p.locator("#gbtn").isHidden(), "Tableau seul : pas de « Aide-moi à trouver » (il n'y a pas de guide)"); await p.close(); }
+  for (const [w, h] of [[414, 896], [320, 568], [896, 414]]) {
+    console.log(`— ${w} × ${h}`);
+    const ctx = await br.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 800, serviceWorkers: "block" });
+    const p = await ctx.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
+    await p.goto(base + "index.html#livre"); await p.waitForFunction(() => { const f = document.querySelector("iframe"); try { return f && !!f.contentWindow.__api; } catch (e) { return false; } }, null, { timeout: 15000 });
+    const fr = p.frameLocator("iframe"), gb = fr.locator("#gbtn");
+    /* 1. pas de « ? » */
+    await IF(p, (w, f) => { w.__api.F = f; w.__api.fitAll(false); }, tri({ "B|A|C": "a", "A|B|C": "a" }));
+    await p.waitForTimeout(250);
+    ok(await gb.isVisible(), "« Aide-moi à trouver » se voit (figure avec des traits)");
+    await gb.tap(); await p.waitForTimeout(150);
+    ok(/cherche le livre/.test(await hint(p)), "pas de « ? » : il dit comment montrer l'angle cherché");
+    /* 2. il manque une donnée */
+    await IF(p, (w, f) => { w.__api.F = f; }, tri({ "B|A|C": "a", "C|A|B": "c" })); await p.waitForTimeout(150);
+    await gb.tap(); await p.waitForTimeout(150);
+    const h2 = await hint(p); ok(/Il me manque une mesure pour trouver l'angle ACB/.test(h2) && /Donne-moi l'angle (BAC|CAB)/.test(h2), "une donnée manque : il dit laquelle donner (" + h2.replace(/\n/g, " / ") + ")");
+    ok(await p.evaluate(() => !document.documentElement.classList.contains("lv-guide")), "le guide n'a pas démarré");
+    /* 3. une donnée impossible (le livre dit 100°, la figure ne peut pas) */
+    await IF(p, (w, f) => { w.__api.F = f; }, tri({ "B|A|C": "a", "A|B|C": "a", "C|A|B": "c" }, { "B|A|C": 100 })); await p.waitForTimeout(150);
+    const lockd = await IF(p, w => (w.__api.F.lk || []).length);
+    await gb.tap(); await p.waitForTimeout(150);
+    if (!lockd) ok(/ne tient pas/.test(await hint(p)), "donnée impossible : il le dit, le guide ne démarre pas");
+    /* 4. le vrai départ : A et B donnés, C cherché */
+    await IF(p, (w, f) => { w.__api.F = f; w.__api.fitAll(false); }, tri({ "B|A|C": "a", "A|B|C": "a", "C|A|B": "c" })); await p.waitForTimeout(200);
+    const read = await IF(p, w => Object.fromEntries(w.__proto.last.at.map(a => [a.key, a.val])));
+    await gb.tap(); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => document.documentElement.classList.contains("lv-guide")), "le pas à pas démarre");
+    const lay = await p.evaluate(() => { const c = document.querySelector("#ps-livre").getBoundingClientRect(), b = document.querySelector(".lv-box").getBoundingClientRect(); return { c: [c.left, c.top, c.right, c.bottom], b: [b.left, b.top, b.right, b.bottom], W: innerWidth, H: innerHeight }; });
+    ok(lay.c[1] >= lay.b[3] - 1 || lay.c[0] >= lay.b[2] - 1, "la carte de l'étape est à côté de la figure, pas dessus");
+    ok(lay.c[3] <= lay.H + 1 && lay.c[2] <= lay.W + 1, "la carte tient dans l'écran");
+    ok(await fr.locator("#bar").isHidden() && await fr.locator("#undo").isHidden(), "pendant le guide : les outils qui changent la figure sont rangés");
+    ok(/donné/.test(await p.locator("#ps-livre .lv-leg").textContent()), "la légende : donné, trouvé, ? à trouver");
+    let G = await IF(p, w => { const g = w.__api.G; return g && { mk: g.mk, val: g.val, tap: !!g.tap }; });
+    ok(G && G.mk["C|A|B"] === "c" && G.mk["B|A|C"] === "a" && G.val["B|A|C"] === read["B|A|C"], "la figure montre : A et B donnés (leur mesure), C « ? »");
+    ok(G && G.tap, "1re étape : toucher l'angle par lequel commencer");
+    /* toucher l'angle C sur la figure (au doigt) */
+    const cpt = await IF(p, w => { const a = w.__proto.last.at.find(q => q.key === "C|A|B"), d = (a.a + a.span / 2) * Math.PI / 180, r = w.document.querySelector("#board").getBoundingClientRect(); return { x: r.left + a.V.x + 45 * Math.cos(d), y: r.top + a.V.y + 45 * Math.sin(d) }; });
+    const fb = await p.locator("iframe").boundingBox();
+    await p.touchscreen.tap(fb.x + cpt.x, fb.y + cpt.y); await p.waitForTimeout(250);
+    ok(/✓ Oui/.test(await p.locator("#ps-livre").textContent()), "toucher C sur la figure : « ✓ Oui » dans la carte");
+    /* la figure ne bouge pas pendant le guide */
+    const before = await IF(p, w => JSON.stringify(w.__api.F.P));
+    const A = await IF(p, w => { const q = w.__proto.last.sc.pts.find(q => q.n === "A"); return { x: q.x, y: q.y }; });
+    await p.mouse.move(fb.x + A.x, fb.y + A.y); await p.mouse.down(); await p.mouse.move(fb.x + A.x + 40, fb.y + A.y - 30, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(200);
+    ok(await IF(p, w => JSON.stringify(w.__api.F.P)) === before, "glisser A pendant le guide : la figure ne change pas");
+    /* étapes jusqu'au calcul de C : la figure suit */
+    let sawCalc = false, n = 0;
+    while (n++ < 12 && await p.locator('#ps-livre [data-ps="next"]').count()) {
+      const t = await p.locator("#ps-livre .consigne").textContent();
+      G = await IF(p, w => { const g = w.__api.G; return g && { mk: g.mk, hl: [...g.hl], val: g.val }; });
+      if (/Combien mesure/.test(t)) { sawCalc = true; ok(G.hl.includes("C|A|B") && G.mk["C|A|B"] === "c", "étape du calcul : C colorié, encore « ? »"); }
+      if (await p.locator("#ps-livre .try").count() && await p.locator('#ps-livre [data-ps="ans"]').count()) { /* pas de réponse : on avance comme l'adulte qui montre */ }
+      if (/Range la rédaction/.test(t)) ok(G.val["C|A|B"] === 180 - read["B|A|C"] - read["A|B|C"], `rédaction : C trouvé, ${G.val["C|A|B"]}° (= 180 − ${read["B|A|C"]} − ${read["A|B|C"]})`);
+      /* changer de page au milieu, puis revenir : « Reprendre » */
+      if (n === 3) { const stepI = () => p.evaluate(() => [...document.querySelectorAll('#ps-livre .dots button')].findIndex(b => b.classList.contains('on'))), i0 = await stepI(); await p.evaluate(() => { location.hash = "#accueil"; }); await p.waitForTimeout(250);
+        ok(await p.evaluate(() => !document.documentElement.classList.contains("lv-guide") && getComputedStyle(document.querySelector(".lv-box")).visibility === "hidden"), "sur l'accueil : ni carte ni Tableau");
+        await p.goBack(); await p.waitForTimeout(300);
+        const rb = p.locator('#ps-livre [data-ps="resume"]'); ok(await rb.count() === 1 && /étape \d/.test(await rb.textContent()), "de retour : « ▶ Reprendre à l'étape N »");
+        ok(!(await IF(p, w => !!w.__api.G)), "en attendant, la figure est rendue (pas de guide à moitié)");
+        await rb.click(); await p.waitForTimeout(250); ok(await stepI() === i0 && i0 > 0, `Reprendre : la même étape (${i0 + 1})`); }
+      await p.locator('#ps-livre [data-ps="next"]').click(); await p.waitForTimeout(200);
+    }
+    ok(sawCalc, "une étape « Combien mesure ACB ? »");
+    const fin = p.locator('#ps-livre [data-ps="finish"]'); ok(await fin.count() === 1, "dernière étape : Terminer");
+    ok(await p.locator('#ps-livre [data-ps="fxmore"]').count() === 0, "pas d'« autre exercice » inventé : c'est l'exercice du livre");
+    await fin.click(); await p.waitForTimeout(250);
+    ok(/Bravo, exercice terminé/.test(await p.locator("#ps-livre").textContent()), "la fin : « Bravo, exercice terminé ✓ »");
+    ok(!(await IF(p, w => !!w.__api.G)) && await fr.locator("#bar").isVisible(), "la figure est rendue, outils compris");
+    await p.locator('#ps-livre [data-ps="lvclose"]').click(); await p.waitForTimeout(250);
+    ok(await p.evaluate(() => !document.documentElement.classList.contains("lv-guide")), "« Revenir à ma figure » : la figure reprend toute la place");
+    const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(ov <= 1, "rien ne déborde");
+    await p.screenshot({ path: path.join(require("os").tmpdir(), `guide-${w}.png`) });
+    ok(errs.length === 0, "aucune erreur JS " + errs.join(" | "));
+    await ctx.close();
+  }
+  await br.close(); srv.close();
+  console.log(fails ? `${fails} ÉCHEC(S)` : "GUIDE SUR LE NOUVEAU TABLEAU : TOUT EST OK"); process.exit(fails ? 1 : 0);
+})();

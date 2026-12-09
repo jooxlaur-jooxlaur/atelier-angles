@@ -567,6 +567,19 @@ g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
 .tb-ask{margin:0 0 10px;padding:8px 10px;border:1.5px solid var(--accent);border-radius:12px}.tb-ask label{display:block;font-weight:600;margin-bottom:4px}
 .tb-list{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}.tb-list li{display:flex;gap:6px;align-items:center}
 .tb-figs summary{cursor:pointer;font-weight:600;margin:6px 0}
+/* le nouveau Tableau : tout l'écran sous la barre ; caché (pas enlevé) sur les autres pages, il garde sa figure et sa taille */
+.lv-box{position:fixed;left:0;right:0;top:var(--lv-top,56px);bottom:0;z-index:15;background:var(--sheet)}
+.lv-box.off{visibility:hidden;pointer-events:none}
+.lv-box iframe{display:block;width:100%;height:100%;border:0}
+html.on-livre,html.on-livre body{overflow:hidden;overscroll-behavior:none}
+html.on-livre body{padding-top:0}
+#ps-livre{display:none}
+html.lv-guide .lv-box{bottom:min(46vh,430px)}
+html.lv-guide #ps-livre{display:flex;position:fixed;left:0;right:0;bottom:0;height:min(46vh,430px);overflow:auto;overscroll-behavior:contain;z-index:16;margin:0;border-radius:16px 16px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.12)}
+@media (orientation:landscape) and (min-width:600px){html.lv-guide .lv-box{bottom:0;right:min(44vw,460px)}html.lv-guide #ps-livre{top:var(--lv-top,56px);left:auto;width:min(44vw,460px);height:auto;border-radius:0;box-shadow:-6px 0 18px rgba(0,0,0,.1)}}
+.lv-leg{margin:0;display:flex;gap:6px;flex-wrap:wrap}
+.lv-msg{margin:24px 16px;font-size:1.05rem;color:var(--ink-2);text-align:center}
+.lv-msg .btn{margin-top:12px}
 .set-panel{position:fixed;z-index:60;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 36px rgba(0,0,0,.22)}
 .set-panel .switch{flex:none}
 .set-panel .fs-btn{align-self:stretch}
@@ -1199,6 +1212,12 @@ html.big body{line-height:1.6}
           </details>
         </div>
       </div>
+    </section>
+
+    <!-- EXERCICE DU LIVRE : le nouveau Tableau (proto/tableau.html), dans un cadre sous la barre (P2, diagnostic.md section 7) -->
+    <section class="mod" id="m-livre" hidden>
+      <p class="lv-msg" id="lv-msg" role="status">Le Tableau s'ouvre…</p>
+      <div class="card ps lv-card" id="ps-livre" aria-live="polite"></div>
     </section>
 
     <!-- TABLEAU : la figure d'un exercice, faite par l'adulte -->
@@ -4473,6 +4492,7 @@ function psClick(id,b){
   if(b.dataset.go!=null&&LS.mod===id){LS.i=Number(b.dataset.go);applyStep();psIntoView(id);return;}
   const a=b.dataset.ps;if(!a)return;
   if(a==="fxmore"){fxAgain(id);return;}
+  if(a==="lvclose"){lastDone=null;if(LS.resume&&LS.resume.id===id)LS.resume=null;renderPS(id);return;}
   if(a==="again"&&lastDone){const pid=lastDone.pid;lastDone=null;startLesson(id,pid,false);return;}
   if(a==="resume"&&LS.resume&&LS.mod!==id){const R0=LS.resume;LS.resume=null;lastDone=null;m.fx=null;startLesson(id,R0.pid,false);LS.i=R0.i;applyStep();goFigure(id);return;}
   if(a==="restart"&&LS.resume&&LS.resume.id===id&&LS.mod!==id){const pid=LS.resume.pid;LS.resume=null;lastDone=null;m.fx=null;startLesson(id,pid,false);goFigure(id);return;}
@@ -4573,7 +4593,7 @@ const PROG=[
 ];
 /* où on l'apprend : « l'atelier X », ou la page Méthodes et lexique */
 const whereT=t=>t==="lexique"?"la page « Méthodes et lexique »":`l'atelier « ${TABN[t]||t} »`;
-const TABN={tableau:"Tableau",memo:"Fiche mémo",sommaire:"Leçons",accueil:"Accueil",prep:"Préparer le contrôle",lexique:"Méthodes et lexique",nature:"Nature et mesure",lire:"Lire un angle",somme:"Somme et alignement",adjacents:"Adjacents",complementaires:"Complémentaires",supplementaires:"Supplémentaires",opposes:"Opposés",bissectrice:"Bissectrice",paralleles:"Parallèles",triangle:"Triangle"};
+const TABN={livre:"Exercice du livre",tableau:"Ancien Tableau",memo:"Fiche mémo",sommaire:"Leçons",accueil:"Accueil",prep:"Préparer le contrôle",lexique:"Méthodes et lexique",nature:"Nature et mesure",lire:"Lire un angle",somme:"Somme et alignement",adjacents:"Adjacents",complementaires:"Complémentaires",supplementaires:"Supplémentaires",opposes:"Opposés",bissectrice:"Bissectrice",paralleles:"Parallèles",triangle:"Triangle"};
 $("#prog").innerHTML=PROG.map(([t,h],i)=>`<li><span class="n">${i+1}</span><span>${t} <a href="#${h}">${TABN[h]}</a></span></li>`).join("");
 function mini(kind){
   let s="";const O=(x,y)=>({x,y});
@@ -5578,16 +5598,101 @@ gEl.addEventListener("change",()=>{guess=gEl.checked;if(!trGuessTmp)try{localSto
 const tEl=$("#tryon");tEl.checked=tryOn;tEl.addEventListener("change",()=>{tryOn=tEl.checked;try{localStorage.setItem("angles-try",tryOn?"1":"0");}catch(e){}if(LS.mod){tryReset();ALL[LS.mod].render();renderPS(LS.mod);}});
 const eEl=$("#eleve");eEl.checked=eleve;document.body.classList.toggle("eleve",eleve);
 eEl.addEventListener("change",()=>{eleve=eEl.checked;document.body.classList.toggle("eleve",eleve);try{localStorage.setItem("angles-eleve",eleve?"1":"0");}catch(e){}});
+/* Le nouveau Tableau (P2) : chargé la 1re fois qu'on ouvre la page « livre », puis gardé (caché) : on revient à la même figure.
+   L'iframe a son adresse avant d'entrer dans la page (certains navigateurs ajoutent sinon une page à l'historique : 2 « retour » pour sortir ; tests/livre.js vérifie qu'un seul suffit).
+   Il doit être du même site (porte LV.api pour le guide) : sinon (fichier téléchargé, autre hébergeur) on le dit, et l'ancien Tableau reste. */
+const LV={box:null,api:null,ok:null,
+  /* juste sous la barre, lue sur la barre elle-même (marge du haut, encoche, « Texte plus grand ») */
+  place(){const t=document.getElementById("tabs");if(t)document.documentElement.style.setProperty("--lv-top",Math.max(0,t.getBoundingClientRect().bottom)+"px");},
+  show(on){document.documentElement.classList.toggle("on-livre",on&&LV.ok!==false);if(on){window.scrollTo(0,0);LV.place();}else document.documentElement.classList.remove("lv-guide");
+    if(on&&!LV.box)LV.load();if(LV.box)LV.box.classList.toggle("off",!on||LV.ok===false);},
+  load(){const b=document.createElement("div");b.className="lv-box off";const f=document.createElement("iframe");
+    f.title="Tableau : la figure de l'exercice";f.src="proto/tableau.html";f.setAttribute("allow","camera");
+    let done=false;const fail=()=>{if(done)return;done=true;LV.ok=false;LV.show(current==="livre");
+      $("#lv-msg").innerHTML=`Le Tableau ne s'ouvre pas dans cette version de l'appli (fichier téléchargé). Il s'ouvre sur le site de l'appli, même sans internet une fois installée.<br><a class="btn" href="#tableau">Ouvrir l'ancien Tableau</a>`;};
+    const ready=()=>{let a=null;try{a=f.contentWindow.__api;}catch(e){a=null;}
+      if(!a)return false;done=true;LV.api=a;LV.ok=true;$("#lv-msg").textContent="";if(a.guideBtn)a.guideBtn(()=>livre.start());LV.show(current==="livre");livre.render();return true;};
+    f.addEventListener("load",()=>{if(!ready())setTimeout(()=>{if(!ready())fail();},1500);});
+    setTimeout(()=>{if(!done&&!ready())fail();},15000);
+    b.appendChild(f);document.body.appendChild(b);LV.box=b;
+    addEventListener("resize",()=>LV.place());if(window.ResizeObserver)new ResizeObserver(()=>LV.place()).observe(document.getElementById("tabs"));}};
+/* Le guide sur le nouveau Tableau (P2, diagnostic.md section 7) : la figure vient du Tableau (guideGeom), les étapes sont celles
+   de l'exercice sur la figure (fxLesson : raison, calcul, rédaction comme le prof). À chaque étape l'appli dit au Tableau quoi montrer
+   (guideShow) : donnés en orange, trouvés en bleu, « ? » en rose, l'angle de l'étape colorié. Pendant le guide la figure ne bouge pas
+   (ses nombres sont écrits dans les étapes) ; « Quitter » la rend. */
+const livre={id:"livre",fx:null,fxM:null,stepHide:false,revealed:false};
+(m=>{
+  let PK={},ID={};
+  const hid=n=>/^[~?]/.test(n);
+  m.geom=()=>{const a=LV.api;if(!a||!a.guideGeom)return{msg:"Le Tableau n'est pas encore ouvert."};const g=a.guideGeom();
+    if(g.lines.length<2)return{...g,msg:"Trace d'abord la figure : au moins 2 traits."};
+    /* le nom d'une droite : 2 lettres du livre qui sont dessus (jamais un point sans lettre) */
+    for(const L of g.lines){const P=g.pts,a0=P[L.p[0]],b0=P[L.p[1]],u={x:b0.x-a0.x,y:b0.y-a0.y},tt=n=>(P[n].x-a0.x)*u.x+(P[n].y-a0.y)*u.y,nm=L.p.filter(n=>!hid(n)&&P[n]).sort((x,y)=>tt(x)-tt(y));
+      if(nm.length>=2)L.nm=`(${[nm[0],nm[nm.length-1]].sort().join("")})`;}
+    const names=Object.keys(g.pts).filter(n=>!hid(n)),lineOf=(x,y)=>g.lines.findIndex(l=>l.p.includes(x)&&l.p.includes(y)),tri=[];
+    for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++)for(let k=j+1;k<names.length;k++){const [A,B,C]=[names[i],names[j],names[k]],ab=lineOf(A,B),bc=lineOf(B,C),ca=lineOf(C,A);
+      if(ab>=0&&bc>=0&&ca>=0&&new Set([ab,bc,ca]).size===3)tri.push([A,B,C]);}
+    return{...g,tri,aux:Object.keys(g.pts).filter(hid)};};
+  /* la clé d'un angle dans le Tableau : sommet + le point le plus proche sur chaque côté */
+  const pk=a=>a.V+"|"+[a.r1.pts[0],a.r2.pts[0]].sort().join("|");
+  m.model=g=>{g=g||m.geom();if(g.msg)return null;const M=fxModel(g);M.mod="livre";PK={};ID={};
+    for(const a of M.angles){const k=pk(a);PK[a.id]=k;if(!ID[k]||a.atom)ID[k]=a.id;if(g.an&&g.an[k])a.name=g.an[k];}
+    m.fxM=M;return M;};
+  m.getState=()=>m.fx?{fx:clone(m.fx)}:{};
+  m.setState=s=>{m.fx=s&&s.fx?fxClean(s.fx):null;};
+  m.render=()=>{const a=LV.api;if(!a||!a.guideShow)return;const fx=m.fx,M=m.fxM;
+    if(!fx||fx.mode!=="step"||!M||LS.mod!=="livre"){m.zoomed=false;if(a.G)a.guideShow(null);if(LS.mod!=="livre")LVG.card();return;}
+    const known=new Set(fx.known||[]),mk={},val={},hl=(fx.hl||[]).map(id=>PK[id]).filter(Boolean);
+    for(const id of fx.giv){const k=PK[id];if(k){mk[k]="a";val[k]=M.byId[id].v;}}
+    for(const id of known){const k=PK[id];if(k&&!mk[k]){mk[k]="b";val[k]=M.byId[id].v;}}
+    for(const id of [...fx.find,...(fx.q?[fx.q]:[])]){const k=PK[id];if(k&&!mk[k])mk[k]="c";}
+    if(fx.q&&PK[fx.q])hl.push(PK[fx.q]);
+    /* la 1re fois : la vue va sur la figure de l'exercice ; ensuite on ne touche plus à la vue (l'élève a pu zoomer) */
+    const zoom=!m.zoomed;m.zoomed=true;
+    a.guideShow({mk,val,hl,zoom,tap:fx.tap&&tryOn?k=>{const id=ID[k];if(id)tryTap(m,id);}:null});};
+  /* « Aide-moi à trouver » : ce qui manque se dit (et comment le réparer), sinon le pas à pas démarre */
+  m.start=()=>{const a=LV.api;if(!a)return;const g=m.geom();if(g.msg){a.say(g.msg);return;}
+    if(g.off.length){a.say("Une donnée du livre ne tient pas sur la figure (en pointillés).\nVérifie-la d'abord : touche-la.");return;}
+    if(!g.find.length){a.say("Montre ce que cherche le livre :\noutil Angle, touche 3 fois l'angle (« ? » rose).");return;}
+    const M=m.model(g),ids=ks=>[...new Set(ks.map(k=>ID[k]).filter(Boolean))],giv=ids(Object.keys(g.given)),find=ids(g.find).filter(x=>!giv.includes(x));
+    if(!find.length){a.say("Montre ce que cherche le livre :\noutil Angle, touche 3 fois l'angle (« ? » rose).");return;}
+    const N=id=>"l'angle "+M.byId[id].name;
+    const K=fxSolve(M,giv),bad=find.filter(id=>!K.has(id));
+    if(bad.length){const miss=fxMissing(M,giv,find).filter(id=>!M.byId[id].name.split("").some(hid));
+      a.say(`Il me manque une mesure pour trouver ${N(bad[0])}.`+(miss.length?`\nDonne-moi ${miss.slice(0,2).map(N).join(" ou ")} : touche-le, puis sa mesure.`:"\nLe livre donne-t-il un autre angle ?"));return;}
+    const steps=fxLesson(m,M,giv,find);if(!steps){a.say("Je n'arrive pas à faire le pas à pas sur cette figure.");return;}
+    /* un point utile sans lettre : les étapes le nommeraient « ~1 » */
+    if(/[~?]\d/.test(JSON.stringify(steps.map(s=>[s.text,s.answer,s.q&&s.q.o])))){a.say("Un point utile n'a pas de lettre.\nRenommer : touche le point, puis sa lettre du livre.");return;}
+    lastDone=null;LS.resume=null;TMPP.livre={id:"fx-livre",name:"Le livre, pas à pas",steps,origin:{}};startLesson("livre",TMPP.livre.id,false);};
+})(livre);
+ALL.livre=livre;bindPS("livre");
+/* la carte sous la figure : l'étape (pas à pas), la fin, ou « Reprendre » ; sans carte, la figure prend toute la place */
+const LVG={
+  layout(){const el=document.getElementById("ps-livre"),on=current==="livre"&&!!el&&!!el.innerHTML.trim(),h=document.documentElement,was=h.classList.contains("lv-guide");
+    h.classList.toggle("lv-guide",on);if(on!==was&&!on&&LV.api&&LV.api.fitAll&&!LV.api.G)setTimeout(()=>{try{LV.api.fitAll(false);}catch(e){}},300);},
+  card(){const el=document.getElementById("ps-livre");if(!el)return;const id="livre";
+    if(lastDone&&lastDone.id===id){const sv=lastDone.st?Object.values(lastDone.st):[],s1=sv.filter(x=>x===1).length,s0=sv.length-s1;
+      el.innerHTML=`<div class="fin"><b>Bravo, exercice terminé ✓</b>${sv.length?`<p class="tally">Du premier coup : <b>${s1}</b>${s0?` · Avec un coup de pouce : <b>${s0}</b>`:""}</p>`:""}<p class="small">Recopie la rédaction sur ta feuille.</p><div class="row"><button class="btn primary" data-ps="lvclose">Revenir à ma figure</button><button class="btn sm" data-ps="again">Recommencer</button></div></div>`;}
+    else{const R0=LS.resume&&LS.resume.id===id&&findP(id,LS.resume.pid);
+      el.innerHTML=R0?`<p class="small">Le pas à pas est resté à l'étape ${LS.resume.i+1}.</p><div class="row"><button class="btn primary" data-ps="resume">▶ Reprendre à l'étape ${LS.resume.i+1}</button><button class="btn" data-ps="restart">Depuis le début</button><button class="btn sm ghost" data-ps="lvclose">Plus tard</button></div>`:"";}
+    LVG.layout();},
+  after(){const el=document.getElementById("ps-livre");if(!el)return;
+    /* une nouvelle étape se lit depuis le haut de la carte */
+    if(LVG.si!==LS.i+"|"+LS.pid){LVG.si=LS.i+"|"+LS.pid;el.scrollTop=0;}
+    el.querySelectorAll('[data-ps="fxmore"]').forEach(b=>{const r=b.closest(".row");if(r)r.remove();});
+    if(!el.querySelector(".lv-leg")){const top=el.querySelector(".ps-top");if(top)top.insertAdjacentHTML("afterend",'<p class="lv-leg small"><span class="chip k-a">donné</span><span class="chip k-b">trouvé</span><span class="chip k-c">? à trouver</span></p>');}
+    LVG.layout();}};
+{const base=renderPS;renderPS=function(id){if(id==="livre"&&LS.mod!=="livre"){document.documentElement.classList.toggle("in-ps",!!LS.mod&&!LS.edit);LVG.card();return;}base(id);if(id==="livre")LVG.after();};}
 /* Accueil et barre du haut (code commun : NAV). Les pages = l'accueil + les modules. */
-const PAGES=["accueil",...MODS],PIC=(d,v="0 0 64 56")=>`<svg class="pic" viewBox="${v}" aria-hidden="true">${d}</svg>`;
+const PAGES=["accueil","livre",...MODS],PIC=(d,v="0 0 64 56")=>`<svg class="pic" viewBox="${v}" aria-hidden="true">${d}</svg>`;
 NAV.init({app:"angles",home:"accueil",name:"Les angles",
   logo:'<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40H43"/><path d="M6 40L35 11"/><path class="logo-arc" d="M21 40A15 15 0 0 0 16.6 29.4"/></svg>',
   ask:"Qu'est-ce que tu as devant toi\u00a0?",
-  doors:[{to:"tableau",t:"Un exercice du livre",pic:PIC('<path d="M5 13c10-4 19-3 27 2 8-5 17-6 27-2v33c-10-4-19-3-27 2-8-5-17-6-27-2z"/><path d="M32 15v33"/><path d="M10 21c5-1.6 10-1.4 16 .6M10 27c5-1.6 10-1.4 16 .6M10 33c5-1.6 10-1.4 16 .6"/><path d="M38 36l15-1.2M38 36l11-10"/><path d="M43 35.6a5 5 0 0 0-1.4-3.6"/>')},
+  doors:[{to:"livre",t:"Un exercice du livre",pic:PIC('<path d="M5 13c10-4 19-3 27 2 8-5 17-6 27-2v33c-10-4-19-3-27 2-8-5-17-6-27-2z"/><path d="M32 15v33"/><path d="M10 21c5-1.6 10-1.4 16 .6M10 27c5-1.6 10-1.4 16 .6M10 33c5-1.6 10-1.4 16 .6"/><path d="M38 36l15-1.2M38 36l11-10"/><path d="M43 35.6a5 5 0 0 0-1.4-3.6"/>')},
     {to:"sommaire",t:"Une leçon à revoir",pic:PIC('<path d="M14 6h40v44H14z"/><path d="M14 13H9M14 21H9M14 29H9M14 37H9M14 45H9"/><path d="M22 6v44" stroke-opacity=".5"/><path d="M28 17h19M28 24h19M28 31h14"/>')},
     {to:"prep",t:"Un contrôle qui arrive",pic:PIC('<path d="M10 5h32l9 9v37H10z"/><path d="M42 5v9h9"/><path d="M17 22h18M17 29h26M17 36h22"/><circle cx="44" cy="42" r="9.5" fill="var(--sheet)"/><path d="M44 36.5V42l3.6 2.4"/>')}],
-  adult:[{to:"lexique",t:"Méthodes et lexique"},{to:"memo",t:"Fiche mémo à imprimer"}],
-  parent:h=>h==="accueil"?null:["sommaire","prep","tableau","lexique","memo"].includes(h)?"accueil":"sommaire",
+  adult:[{to:"lexique",t:"Méthodes et lexique"},{to:"memo",t:"Fiche mémo à imprimer"},{to:"tableau",t:"L'ancien Tableau"}],
+  parent:h=>h==="accueil"?null:["livre","sommaire","prep","tableau","lexique","memo"].includes(h)?"accueil":"sommaire",
   title:h=>TABN[h]||h,keep:h=>MODS.includes(h)&&!["sommaire","lexique","memo"].includes(h)});
 $(".nv-adult-more").appendChild($("#data-card"));
 let current=null;
@@ -5597,6 +5702,7 @@ function route(fromNav){
   if(LS.mod&&LS.mod!==h){if(!LS.edit&&LS.i>0&&!(LS.resume&&LS.resume.id===LS.mod))LS.resume={id:LS.mod,pid:LS.pid,i:LS.i};stopLesson();}
   current=h;
   PAGES.forEach(id=>{document.getElementById("m-"+id).hidden=id!==h;});
+  LV.show(h==="livre");
   if(ALL[h])ALL[h].render();
   if(h==="prep")renderPrep();else prepFocus();
   {const pb=$("#prep-back");if(pb)pb.hidden=!(PS&&!PS.done&&h!=="prep");}

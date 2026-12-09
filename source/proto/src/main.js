@@ -44,7 +44,7 @@ const KEY = "proto-tableau-v1", save = () => { try { localStorage.setItem(KEY, s
 /* ---------- du modèle à JSXGraph ---------- */
 let E = {}, made = [];
 /* sur une photo, le décalque est en bleu (comme un calque au stylo bleu) : on voit ce qui est déjà repassé */
-const INK = "#1f2a44", PH_INK = "#1d4fd8";
+const INK = "#1E2230", PH_INK = "#1d4fd8";
 /* ---------- un angle garde sa mesure, sa couleur et son nom quand on pose un point sur un de ses côtés ----------
    (la clé d'un angle = son sommet + le point le plus proche sur chaque côté : un point posé plus près change la clé) */
 const ANG = () => [...new Set([...Object.keys(F.mk || {}), ...Object.keys(F.val || {}), ...Object.keys(F.an || {})])];
@@ -317,9 +317,9 @@ function parFams() {
 }
 /* les angles coloriés faits de plusieurs petits (^HJE^ quand une droite passe entre [JH) et [JE)) : on les reconstruit depuis leurs 2 côtés.
    Leur secteur est plus grand que celui des petits angles : on voit les deux. */
-function bigs(sc, at) {
+function bigs(sc, at, MK = F.mk) {
   const have = new Set(at.map(a => a.key)), out = [];
-  for (const key of Object.keys(F.mk)) {
+  for (const key of Object.keys(MK)) {
     if (have.has(key)) continue;
     const [v, n1, n2] = key.split("|"), V = sc.pts.find(q => q.n === v); if (!V) continue;
     const R = rays(sc, V); let r1 = R.find(r => r.n === n1), r2 = R.find(r => r.n === n2); if (!r1 || !r2) continue;
@@ -332,13 +332,15 @@ function bigs(sc, at) {
 }
 let again = false;
 function draw() {
-  const sc = scene(), at = atoms(sc), av = avoid(), big = bigs(sc, at);
+  /* le guide de l'appli (G) montre seulement les angles de l'exercice : donnés, trouvés, « ? » (ses couleurs, ses mesures) */
+  const MK = G ? G.mk : F.mk, ALLM = G ? false : F.all;
+  const sc = scene(), at = atoms(sc), av = avoid(), big = bigs(sc, at, MK);
   /* les mesures du livre (« On sait ») remplacent celles lues sur la figure ; 90 sans couleur = un angle droit codé (petit carré) */
-  const GV = F.val || {}; for (const a of [...at, ...big]) if (typeof GV[a.key] === "number") { a.read = a.val; a.val = GV[a.key]; a.off = Math.abs(a.read - a.val) >= 2; }
+  const GV = G ? G.val : F.val || {}; for (const a of [...at, ...big]) if (typeof GV[a.key] === "number") { a.read = a.val; a.val = GV[a.key]; a.off = Math.abs(a.read - a.val) >= 2; }
   /* un angle nommé comme le livre (â) : « â = 34° », « â = ? », ou « â » seul */
-  const AN = F.an || {}; for (const a of [...at, ...big]) { const an = AN[a.key]; if (an) a.lab = an + (F.mk[a.key] === "c" ? " = ?" : typeof GV[a.key] === "number" || F.all ? ` = ${a.val}°` : ""); }
+  const AN = F.an || {}; for (const a of [...at, ...big]) { const an = AN[a.key]; if (an) a.lab = an + (MK[a.key] === "c" ? " = ?" : typeof GV[a.key] === "number" || ALLM ? ` = ${a.val}°` : ""); }
   const rt = rightOf(sc, at);
-  const res = place(sc, [...big, ...at], { W: av.W, H: av.H, avoid: av.o, obst: rt.sqs.map(q => q.box), right: rt.right, marks: F.mk, focus, all: F.all });
+  const res = place(sc, [...big, ...at], { W: av.W, H: av.H, avoid: av.o, obst: rt.sqs.map(q => q.box), right: rt.right, marks: MK, focus: G ? null : focus, all: ALLM });
   /* 🔍 N : à côté de chaque figure où des mesures ne tiennent pas (pas en bas de l'écran : on sait de quelle figure on parle) */
   const figs = figures(sc), taken = [...av.o, ...res.names, ...res.meas], badges = [], segs = sc.lines.map(drawnSeg);
   for (const f of figs) {
@@ -371,7 +373,7 @@ function draw() {
   last = { sc, at, res, figs, badges, sqs: rt.sqs, chev };
   let arcs = "", labs = "";
   /* angles coloriés : secteur plein ; mesure montrée : son arc va jusqu'à son nombre, de la même couleur (on voit à quel angle il est) */
-  for (const a of [...big, ...at]) { const m = F.mk[a.key]; if (m) arcs += `<path class="wedge k-${m}${a.rw ? " big" : ""}" d="M${R2(a.V.x)} ${R2(a.V.y)}L${arcPath(a.V, a.rw || R_ARC + 4, a.a, a.span).slice(1)}Z"/>`; }
+  for (const a of [...big, ...at]) { const m = MK[a.key]; if (m && (!G || G.hl.has(a.key))) arcs += `<path class="wedge k-${m}${a.rw ? " big" : ""}" d="M${R2(a.V.x)} ${R2(a.V.y)}L${arcPath(a.V, a.rw || R_ARC + 4, a.a, a.span).slice(1)}Z"/>`; }
   for (const m of res.meas) arcs += `<path class="arc k-${m.c}${m.a.off ? " off" : ""}" data-key="${esc(m.key)}" d="${arcPath(m.a.V, R2(m.r), m.a.a, m.a.span)}"/>`;
   if (focus) { const p = sc.pts.find(q => q.n === focus); if (p) arcs += `<circle class="focus" cx="${R2(p.x)}" cy="${R2(p.y)}" r="15"/>`; }
   /* ce qu'on vient de toucher avec un outil (1er point d'un segment, droite de départ d'une parallèle…) */
@@ -394,7 +396,7 @@ function draw() {
   /* le chapeau de â : dessiné au-dessus de la lettre (la police n'a pas toujours le petit accent seul) */
   for (const t of gLab.querySelectorAll("[data-an]")) { try { const e = t.getExtentOfChar(0), y = e.y + e.height * 0.3, x0 = e.x + e.width * 0.12, x1 = e.x + e.width * 0.88, h = Math.max(3, e.height * 0.16);
     const hp = document.createElementNS(NS, "path"); hp.setAttribute("class", "hat " + t.getAttribute("class")); hp.setAttribute("d", `M${R2(x0)} ${R2(y)}L${R2((x0 + x1) / 2)} ${R2(y - h)}L${R2(x1)} ${R2(y)}`); gLab.appendChild(hp); } catch (e) { /* pas encore à l'écran */ } }
-  sumUI(sc, [...at, ...big]);
+  sumUI(sc, [...at, ...big]); gbtnUI();
   /* « 🔍 16 » seul ne se comprend pas : la consigne de Bouger l'explique tant qu'il y en a une */
   const h = hintT; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) { say(want); /* la consigne a changé de hauteur : on replace tout (une fois) */ if (!again) { again = true; draw(); again = false; } } }
   window.__proto = { F, last, board, focus, E };
@@ -428,7 +430,7 @@ board.on("update", redraw); board.on("boundingbox", redraw);
 /* la place libre de l'écran, entre les boutons du haut et ceux du bas (lue sur la page : elle change si le téléphone est couché) */
 function freeArea() {
   const W = box.clientWidth, H = box.clientHeight, r0 = box.getBoundingClientRect(); let top = 0, bot = H;
-  for (const e of document.querySelectorAll(".top, #hint, #bar, #sum")) { if (!e.getClientRects().length) continue; const b = e.getBoundingClientRect(); if (!b.height) continue;
+  for (const e of document.querySelectorAll(".top, #hint, #bar, #sum, #gbtn")) { if (!e.getClientRects().length) continue; const b = e.getBoundingClientRect(); if (!b.height) continue;
     /* le résumé étroit (téléphone couché : à gauche) ne prend pas toute la largeur : la figure peut aller à côté (les textes l'évitent) */
     if (e.id === "sum" && b.right - r0.left < W * 0.5) continue;
     if (b.top - r0.top + b.height / 2 < H / 2) top = Math.max(top, b.bottom - r0.top); else bot = Math.min(bot, b.top - r0.top); }
@@ -837,12 +839,16 @@ function valAsk() { if (!valFor) return; const { key, nm } = valFor; push(); if 
 function valDel() { if (!valFor) return; const { key, nm } = valFor; push(); if (F.val) delete F.val[key]; delete F.mk[key]; setAn(key, ""); valClose(); holdAll(); say(`Angle ${nm} : la mesure lue sur la figure.`); }
 function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* pas de voix : rien */ } }
 function onTap(p) {
+  /* pendant le guide : la figure ne change pas (ses nombres sont dans les étapes) ; toucher un angle répond seulement quand l'étape le demande */
+  if (G) { if (G.tap) { const hm = hitMeas(p); let best = hm ? hm.a : null, bd = 80;
+      if (!best) for (const a of last.at) { const d = dist(a.V, p); if (d > 6 && d < bd && inArc(dirOf(a.V, p), a.a, a.span)) { bd = d; best = a; } }
+      if (best) G.tap(best.key); } return; }
   if (!startOff && !$("#start").hidden) { startOff = true; startUI(); }
   /* le panneau « Plus » ouvert : toucher la feuille le referme, sans rien poser derrière (comme un menu) */
   if (!$("#more-list").hidden) { $("#more-list").hidden = true; ui(); draw(); return; }
   /* 🔍 N à côté d'une figure : elle vient au milieu ; déjà au milieu : on s'approche de ses mesures cachées */
   const bd = hitBadge(p);
-  if (bd) { if (small(bd.f) || (seenPart(bd.f) < 0.5 && !hidSeen(bd.f))) { centerFig(bd.f); say("La figure est au milieu. ⌂ : tout voir."); } else { zoomHidden(bd.f); say("Les mesures cachées sont là. ⌂ : tout voir."); } return; }
+  if (bd) { if (small(bd.f) || (seenPart(bd.f) < 0.5 && !hidSeen(bd.f))) { centerFig(bd.f); say("La figure est au milieu. Les 4 coins, en haut : tout voir."); } else { zoomHidden(bd.f); say("Les mesures cachées sont là. Les 4 coins, en haut : tout voir."); } return; }
   if (tool === "move") {
     const m = hitMeas(p); if (m) { speak(m.a.lab ? "angle " + m.t.replace(" = ?", ", à trouver").replace(" = ", " : ").replace("°", " degrés") : m.t === "?" ? "Angle à trouver" : m.a.val + " degrés"); flash(m.key); valOpen(m.a); return; }
     const sqH = (last.sqs || []).find(q => Math.abs(p.x - q.box.x) < 14 && Math.abs(p.y - q.box.y) < 14 && dist(p, q.a.V) > 7);
@@ -853,7 +859,7 @@ function onTap(p) {
       const ft = (F.P.find(q => q.n === focus) || {}).t, fx = focus && (ft === "x" || (ft === "o" && isPinned(focus)));
       const lk = focus && lockOf(focus), lv = lk && F.val && F.val[lk.key];
       say(focus ? (lk && lk.t === "par" ? `${ptNm(focus)} choisi : il glisse.\n${cap(lineTxt(lk.line) || "sa droite")} reste parallèle (le livre).` : lk && ft === "o" ? `${ptNm(focus)} choisi : il glisse sur son côté.\nL'angle en ${lk.v} garde ${lv}° (le livre).` : fx ? `${ptNm(focus)} choisi : ses angles. C'est un croisement : il suit ses droites.` : `${ptNm(focus)} choisi : ses angles. Glisse-le pour le bouger.`) : HINT.move);
-      /* ses angles ne tiennent pas à ce zoom : la feuille s'approche de lui (comme une loupe), ⌂ ramène toute la figure */
+      /* ses angles ne tiennent pas à ce zoom : la feuille s'approche de lui (comme une loupe), le bouton aux 4 coins ramène toute la figure */
       if (focus && last.res.meas.some(q => q.a.v === focus && q.forced)) zoomOn(focus);
       return;
     }
@@ -874,7 +880,7 @@ function onTap(p) {
       return; }
     const was = focus || focusL; focus = null; focusL = null; setFixed();
     const f = hitFig(p);
-    if (f && small(f)) { draw(); centerFig(f); say("La figure est au milieu. ⌂ : tout voir."); return; }
+    if (f && small(f)) { draw(); centerFig(f); say("La figure est au milieu. Les 4 coins, en haut : tout voir."); return; }
     say(HINT.move); if (was) draw();
     return;
   }
@@ -1039,4 +1045,38 @@ window.addEventListener("resize", () => setTimeout(draw, 80));
 try { const g = JSON.parse(localStorage.getItem(KEY) || "null"); F = g && Array.isArray(g.P) && Array.isArray(g.L) ? g : JSON.parse(JSON.stringify(FIGS.efhg)); } catch (e) { F = JSON.parse(JSON.stringify(FIGS.efhg)); }
 build(); fitAll(false); setTool("move");
 phClean();
-window.__api = { valOpen, renOpen, holdAll, declarePar, parOk, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };
+/* ---------- le guide de l'appli (P2 : l'appli calcule les étapes, le Tableau montre la figure) ----------
+   guideGeom() : la figure telle que le guide la lit (points en pixels de l'écran, y vers le bas, comme l'appli), avec ce que dit le livre.
+   guideShow(o) : o = { mk:{clé:"a"|"b"|"c"}, val:{clé:mesure}, hl:[clés], tap:fn(clé)|null } ; null = fin du guide (la figure se rouvre). */
+let G = null, onGuide = null;
+function guideGeom() {
+  const sc = scene(), at = atoms(sc), rt = rightOf(sc, at), big = bigs(sc, at), pts = {};
+  sc.pts.forEach(p => { pts[p.n] = { x: p.x, y: p.y }; });
+  const lines = sc.lines.filter(L => L.on.length >= 2).map(L => ({ id: L.id, p: L.on.slice(), k: L.k === "line" || L.k === "ray" ? L.k : "seg" }));
+  const ix = id => lines.findIndex(L => L.id === id), par = [];
+  for (const fam of parFams()) for (let i = 0; i < fam.length; i++) for (let j = i + 1; j < fam.length; j++) { const a = ix(fam[i]), b = ix(fam[j]); if (a >= 0 && b >= 0) par.push([a, b]); }
+  const right = [...rt.right].map(k => k.split("|")).filter(([v, a, b]) => pts[v] && pts[a] && pts[b]).map(([v, a, b]) => [a, v, b]);
+  const V = F.val || {}, given = {}, find = [], off = [];
+  for (const a of [...at, ...big]) { const k = a.key, n = typeof V[k] === "number";
+    if (n && Math.abs(a.val - V[k]) >= 2) off.push(k);
+    if (F.mk[k] === "c") find.push(k); else if ((n && !(V[k] === 90 && !F.mk[k])) || F.mk[k] === "a") given[k] = n ? V[k] : a.val; }
+  for (const [x, y] of F.par || []) if (!parOk(x, y, sc)) off.push(x + "//" + y);
+  return { pts, lines, par, right, step: 1, given, find, an: { ...(F.an || {}) }, off, unk: sc.pts.map(p => p.n).filter(n => isUnk(n) || isHid(n)) };
+}
+/* pendant le guide : la vue va sur la figure de l'exercice (celle qui porte ses angles), dans la place laissée par la carte de l'étape */
+let gZoomT = 0;
+function guideZoom() { if (!G) return; const ns = new Set(Object.keys(G.mk).flatMap(k => k.split("|")).filter(n => E[n]));
+  const b = ptsBox([...ns]); if (b) viewTo(b, false); }
+window.addEventListener("resize", () => { if (G) { clearTimeout(gZoomT); gZoomT = setTimeout(guideZoom, 160); } });
+function guideShow(o) {
+  G = o ? { mk: o.mk || {}, val: o.val || {}, hl: new Set(o.hl || []), tap: o.tap || null } : null;
+  document.documentElement.classList.toggle("guide", !!G);
+  if (G) { if (valFor) valClose(); renClose(); $("#more-list").hidden = true; $("#menu-list").hidden = true; $("#ph-list").hidden = true; tool = "guide"; sel = null; focusL = null; focus = null; setFixed(); draw();
+    if (o.zoom) { clearTimeout(gZoomT); gZoomT = setTimeout(guideZoom, 260); } }
+  else if (tool === "guide") { tool = "move"; setFixed(); say(HINT.move); ui(); draw(); clearTimeout(gZoomT); gZoomT = setTimeout(() => fitAll(false), 260); }
+}
+/* « Aide-moi à trouver » : seulement dans l'appli (elle le demande), dès qu'il y a une figure */
+function gbtnUI() { const b = $("#gbtn"); if (b) b.hidden = !onGuide || !!G || F.L.length < 2; }
+function guideBtn(fn) { onGuide = fn || null; gbtnUI(); }
+$("#gbtn").addEventListener("click", () => { if (onGuide) onGuide(); });
+window.__api = { guideGeom, guideShow, guideBtn, say, get G() { return G; }, valOpen, renOpen, holdAll, declarePar, parOk, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };

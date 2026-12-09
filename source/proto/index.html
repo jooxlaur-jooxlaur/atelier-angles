@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#f6f8fc">
+<meta name="theme-color" content="#FFFCF5">
 <title>Tableau — prototype</title>
 <style>
 /*FONTS*/
-:root{--ink:#1f2a44;--ink2:#56607a;--sheet:#fbfcff;--line:#dfe6f2;--accent:#3355cc;
+:root{--ink:#1E2230;--ink2:#4E5466;--sheet:#FFFCF5;--line:#DCD4C3;--accent:#2445B5;
   --p0:#2f9e44;--p0t:#1f7a33;--p1:#7950f2;--p1t:#5a36c9;--p2:#1098ad;--p2t:#0b6f80;
   --ka:#f08c00;--kat:#b35c00;--kb:#1c7ed6;--kbt:#145ea8;--kc:#e64980;--kct:#b02a5e;--safeb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin:0;height:100%;overflow:hidden;background:var(--sheet);color:var(--ink);font-family:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overscroll-behavior:none}
-#board{position:fixed;inset:0;touch-action:none;background:var(--sheet);border:0!important;border-radius:0!important}
+#board{position:fixed!important;inset:0;touch-action:none;background:var(--sheet);border:0!important;border-radius:0!important}
 #board svg{touch-action:none}
 #board :focus,#board svg *:focus{outline:none}
 /* le calque des noms et des mesures */
@@ -132,6 +132,10 @@ path.hat{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.
 .ph-row button{font:inherit;font-size:16px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid #c4d0f3;background:#fff;color:var(--ink);cursor:pointer}
 .ph-row .pri{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
 .ph-img{pointer-events:none}
+/* dans l'appli : le guide (l'appli écrit les étapes sous la figure) */
+#gbtn{font:inherit;font-size:16px;font-weight:700;min-height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(31,42,68,.18);cursor:pointer}
+#gbtn[hidden]{display:none}
+html.guide #bar,html.guide .top.l,html.guide #all,html.guide #menu,html.guide #phb,html.guide #sum,html.guide #hint,html.guide #more-list,html.guide #start,html.guide #ph-list,html.guide #menu-list{display:none!important}
 </style>
 </head>
 <body>
@@ -144,7 +148,7 @@ path.hat{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.
 <div class="top r" data-avoid>
   <button class="rb" id="phb" hidden aria-label="La photo" title="La photo" aria-expanded="false">📷</button>
   <button class="rb" id="all" aria-label="Toutes les mesures" title="Toutes les mesures">45°</button>
-  <button class="rb" id="home" aria-label="Voir toute la figure" title="Voir toute la figure"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></button>
+  <button class="rb" id="home" aria-label="Voir toute la figure" title="Voir toute la figure"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="rb" id="menu" aria-label="Autres figures" title="Autres figures"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
 </div>
 <div id="menu-list" hidden data-avoid>
@@ -199,6 +203,7 @@ path.hat{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.
 <div id="sum" hidden data-avoid aria-live="polite"></div>
 
 <div class="bottom">
+  <button id="gbtn" hidden data-avoid type="button">Aide-moi à trouver</button>
   <p id="hint" data-avoid aria-live="polite"></p>
   <div id="more-list" hidden data-avoid>
     <button data-tool="perp"><svg viewBox="0 0 24 24"><path d="M3 20h18M12 20V3"/><path d="M12 15h5v5"/></svg>Perpendiculaire</button>
