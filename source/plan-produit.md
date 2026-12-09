@@ -2,6 +2,35 @@
 
 Écrit le 8 décembre 2026, quand l'utilisateur a délégué toute la conception (« je ne suis plus trop ce qui se passe… prends le rôle de bâtisseur expert »). Le même jour : **carte blanche pour tout**, l'existant comme la suite (« C'est toi qui crées l'app »). **À lire en premier.** Ce fichier dit ce qu'on construit et dans quel ordre. Les fichiers d'audit disent ce qui est fait.
 
+## 0. Carte des priorités (9 décembre, demande de l'utilisateur) — à lire avant de choisir quoi faire
+Question de l'utilisateur : « beaucoup de choses ont été commencées et pas achevées ; faut-il un arbre des priorités, pour que l'appli serve le plus vite possible à ce pourquoi elle est faite ? » **Oui.** Le nom : une **carte du parcours** (*story map*, Jeff Patton). Pas un *wireframe* (le croquis d'un écran). En haut, les moments d'une séance, de gauche à droite. Sous chaque moment, ce qui existe. On coupe ensuite une **tranche** : le minimum pour faire une séance entière sans blocage. On la finit avant d'ouvrir autre chose (**un seul chantier ouvert à la fois**).
+
+**Le parcours d'une séance** (les 2 applis) et où on en est (✅ marche en classe · 🟡 commencé · ⬜ manque) :
+
+| 1. Ouvrir, se repérer | 2. Mettre l'exercice dans l'appli | 3. Comprendre | 4. Chercher, répondre | 5. Rédiger | 6. S'entraîner, contrôle | 7. Garder, retrouver |
+|---|---|---|---|---|---|---|
+| 🟡 Accueil chargé (37 boutons, 394 mots), 15 onglets qui défilent, pas de retour dans l'appli | ✅ Tableau de l'appli (main levée, photo) · 🟡 nouveau Tableau (proto E1–E3 : photo, lettres lues, mesures tenues), hors de l'appli · ⬜ exercice sans figure (E3 bis) · fractions : ✅ « Les calculs du prof » | ✅ 8 ateliers + pas à pas (angles) · ✅ fractions (lots 1–2) · 🟡 « aucune brique manquante » jamais vérifié étape par étape | ✅ exercice sur la figure, aides graduées · ⬜ le guide sur le nouveau Tableau (E4) | ✅ On sait que / le lien / Donc (angles) · ⬜ sur le nouveau Tableau (E5) | ✅ les 2 applis | ✅ Mes figures, parcours · ⬜ Mes exercices (E5) |
+
+En travers de tout : ✅ instruments dans l'appli · 🟡 « un outil fait tout son travail » pas prouvé (le rapporteur mesure-t-il **chaque** angle de **chaque** figure ?) · ⬜ instruments dans le nouveau Tableau · 🟡 tutoriels (3 outils sur tous) · 🟡 nouveau visuel (maquette seulement) · ⬜ étiquettes jamais l'une sur l'autre dans les fractions · ⬜ chasse aux malfaçons (flèches, textes coupés…) sur tous les écrans.
+
+**Ordre des chantiers** (le plus utile en séance d'abord ; chacun se termine publié, testé, regardé avec l'œil d'un élève dys, puis noté ici) :
+1. **P1. Entrer et se repérer** (les 2 applis, *en cours*) : accueil à 3 portes, une barre du haut avec un vrai « Retour » (il ramène à la page d'avant, et dit où), plus de rangée d'onglets, papier calme. Pourquoi d'abord : chaque séance commence là ; la collègue a fermé l'appli ici ; c'est petit et sans risque pour le reste.
+2. **P2. Aucune brique manquante** (les 2 applis) : chaque étape de chaque pas à pas relue avec une seule question, « l'élève peut-il demander *mais pourquoi ?* ». Une brique qui manque = une étape en plus. Un test garde les mots déjà expliqués avant d'être employés.
+3. **P3. Chaque outil fait tout son travail** : rapporteur (chaque angle de chaque figure, dans les 2 sens), règle, équerre, stylo ; un test qui les essaie tous sur toutes les figures, et pas seulement « une mesure entre 1° et 180° ».
+4. **P4. Finitions** (malfaçons) : un détecteur sur tous les écrans des 2 applis (pointes de flèches dans l'axe du trait, textes l'un sur l'autre ou coupés, cibles de moins de 44 px), puis le nouveau visuel écran par écran (verdict « Pas encore juste / C'est juste », aide violette entourée sur la figure).
+5. **P5. Un seul Tableau (E6)**, après le test de 2 minutes de l'utilisateur sur le proto ; les instruments y passent avec lui.
+6. Puis E3 bis, E4, E5 (section 5), et les lots suivants des fractions.
+
+**Gel** : rien de nouveau hors de cette liste. Une idée nouvelle va en bas de la liste, pas dans le chantier ouvert.
+
+**Ce que fait un concepteur expérimenté avant de mettre une chose en place** (question de l'utilisateur ; c'est la méthode suivie ici) :
+1. Partir d'un **vrai moment de séance** (qui, quoi, fatigué ou pas), pas d'une idée d'outil.
+2. Regarder **ce qui existe déjà** et comment les outils connus le font (`banc-essai.md`).
+3. Écrire **les chemins** : et si on bouge, enlève, annule, se trompe, recharge, change d'appareil ?
+4. Écrire **ce que ça casse ou change ailleurs** (exemple du 9 décembre : la couleur des boutons de l'appli colore aussi les « ronds bleus » des figures, et le texte dit « le rond bleu » : changer cette couleur aurait rendu des consignes fausses).
+5. Essayer **en petit** (maquette, prototype) et le faire juger par les vrais utilisateurs (test de 2 minutes, test des 5 secondes avec la collègue) **avant** de toucher l'appli.
+6. Le mettre dans l'appli **par tranches**, chaque tranche testée et réversible ; mesurer après (le test qui tranche).
+
 ## 1. En une phrase
 Un adulte et un élève, devant **n'importe quel exercice d'angles de 5e** :
 - en 2 minutes, la figure est dans l'appli, **avec les lettres du livre** ;
