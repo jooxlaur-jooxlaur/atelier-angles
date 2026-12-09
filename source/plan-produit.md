@@ -84,6 +84,13 @@ Chaque étape se termine publiée, testée et regardée avec l'œil d'un élève
 | **E6. Un seul Tableau** | L'ancien Tableau est retiré ; Aide à jour ; un tutoriel par outil. | Tout ce que faisait l'ancien se fait dans le nouveau. |
 | Ensuite | Instruments (rapporteur, règle, équerre) portés sur le nouveau Tableau. | Tests de l'ancien repris. |
 
+**Prochaines étapes (décidé le 9 décembre, après la 2e photo de l'utilisateur ; détail dans `audit-angles.md`, « Retour du 9 décembre, 2e photo »)** :
+1. Photo pas gardée sur iPhone (« pour cette séance seulement ») : trouver la cause, réparer, tester.
+2. Les points du livre : les croix × sur les traits deviennent les points ; une droite traversante n'a pas de point à ses bouts ; plus de lettres inventées qui se mélangent avec celles du livre.
+3. Fin d'E3 : angles nommés comme le livre (â, b̂…), parallèles données par l'énoncé, résumé « On sait / On cherche ».
+4. Message après le repérage : 2 lignes, ↶ remplacé par un mot.
+5. Test de 2 minutes de l'utilisateur sur 3 vrais exercices (étoile, parallèles, triangle) → E6 (le nouveau Tableau dans l'appli). Puis E3 bis, E4, E5.
+
 **Gel** : aucun nouvel outil hors de cette liste avant E5. Les ateliers et « Préparer le contrôle » restent tels quels (on n'y touche que pour un bug).
 
 **Décisions prises en route** :
