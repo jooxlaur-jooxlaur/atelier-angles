@@ -22,3 +22,8 @@ const html = readFileSync(join(here, "index.html"), "utf8").replace("/*FONTS*/",
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "tableau.html"), html);
 console.log("proto/tableau.html", (html.length / 1024).toFixed(0), "Ko");
+/* le labo des gestes (source/labo-gestes.md) : une page à part, sans JSXGraph, même police */
+const r2 = await build({ entryPoints: [join(here, "src", "labo.js")], bundle: true, minify: true, format: "iife", target: "es2020", write: false });
+const labo = readFileSync(join(here, "labo.html"), "utf8").replace("/*FONTS*/", () => font).replace("<script>/*APP*/</script>", () => `<script>\n${r2.outputFiles[0].text.replace(/<\/script/gi, "<\\/script")}</script>`);
+writeFileSync(join(out, "labo.html"), labo);
+console.log("proto/labo.html", (labo.length / 1024).toFixed(0), "Ko");

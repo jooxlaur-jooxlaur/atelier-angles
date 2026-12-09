@@ -1,7 +1,7 @@
 # Le labo des gestes — le plan avant de coder (9 décembre 2026, soir)
 
 Étape 2 de `tableau-v2.md` (section 10). L'utilisateur a validé la barre aimantée (« ça fonctionne pour la barre ») et dit « ok » pour passer au labo.
-Rien n'est codé avant que l'utilisateur ait lu ce plan.
+Plan lu et accepté par l'utilisateur (« oui », 9 décembre) : construit le même soir, voir section 10.
 
 ## 1. Pourquoi maintenant (prise de recul n° 1)
 - **Top 1** : l'élève arrive à la réponse justifiée, en comprenant. Le Tableau est l'outil de l'adulte pour **montrer** (une figure qui bouge) et pour poser l'exercice du livre. Un geste qui rate pendant la séance, c'est l'élève qui attend et l'adulte qui se sent maladroit (point absolu n° 2).
@@ -115,6 +115,23 @@ Ce que ça dit :
 - Le seuil de 2,7 mm vient du guide de Windows : c'est un point de départ, à vérifier sur ta tablette Android et sur l'iPad.
 - Je n'ai pas pu vérifier sur leurs pages comment Desmos et Euclidea gèrent « bouger ou tracer » au doigt : je ne m'appuie pas sur eux pour Q1.
 - Q5 b (appuyer longtemps) est proposé seulement pour le comparer : il va contre le principe « rien de caché ».
+
+## 10. Construit (9 décembre, soir)
+- **Où** : `proto/labo.html` (page à part, sans lien depuis l'appli), fait par `node source/proto/build.mjs` depuis `source/proto/labo.html` + `source/proto/src/labo.js`. Pas gardée hors ligne (le service worker ne sert que ses fichiers).
+- **Écart avec le plan, et pourquoi** : le plan disait « avec le même moteur que le Tableau (JSXGraph) ». Construit **en SVG simple, sans JSXGraph** : JSXGraph décide lui-même qui prend le doigt (point, trait, feuille) ; on aurait mesuré son comportement à lui, pas les 2 façons. Ici chaque seuil est à nous, en mm. Même police (Lexend), même croix ×, mêmes couleurs. Le portage dans le vrai Tableau viendra après les wireframes.
+- **Ce qu'on y fait** :
+  - En haut : « Façon A | Façon B » (changer de façon recommence le défi), « Résultats », Réglages (prendre à 3 / 4 / 5 / 6 mm, accrocher à 3 / 4 / 5 / 6 mm, « figure entière aussi à 2 doigts » = Q5 c).
+  - En bas : Point, Droite (ils s'éteignent tout seuls après usage), Annuler, Remettre, Tout voir.
+  - Les gestes, dans les 2 façons : un point lâché à moins de 4 mm d'un trait s'y accroche (le trait s'allume avant de lâcher), il glisse dessus ; décrocher par sa bulle ou en le tirant à plus de 12 mm (le labo note lequel) ; une droite prise par le milieu se déplace sans tourner, 2 doigts dessus la tournent, ou le rond ↻ (souris, tableau au mur) ; lâchée à moins de 4 mm d'un point, elle passe par lui (il s'accroche) ; toucher dans un angle (près du sommet, jusqu'à 15 mm) le montre, le toucher encore le cache, sa bulle propose « Le grand angle » ; « Toute la figure » dans la bulle d'un trait = un cadre, glisser dedans la déplace, ↻ la tourne (sans la déformer).
+  - La bulle d'un objet vient **au toucher**, pas après un glissé (elle cachait la suite du geste : vu au test à 320 px).
+  - **La carte du défi** est posée à côté de ce dont elle parle (jamais dessus, ni sur un point ; un anneau bat 3 fois sur l'objet) ; elle **se replie** dès qu'on agit (titre + où on en est + « Consigne » pour la rouvrir) : à 320 px, ouverte, elle prenait la moitié de l'écran.
+  - Défi 8 : un objet bougé alors qu'on voulait la feuille = un mot neutre à côté (« Le point G a bougé. « Annuler » le remet. Ce n'est pas grave : c'est ce que le labo mesure. »).
+  - **Compté tout seul**, par façon et par défi : touchers (doigts posés et boutons), temps depuis le 1er toucher, annulations, objets bougés sans le vouloir (défi 8), comment on a décroché, tourné, bougé la figure. « Résultats » : un tableau et un texte à copier (écran, réglages, rien de personnel ; rien n'est envoyé). Tout est gardé sur l'appareil (`labo-gestes` : façon, défi, figure, résultats).
+- **Test** : `cd source/proto && NODE_PATH=$(npm root -g) node tests/labo.js [dossier des captures]` (les 8 défis au doigt, façons A et B, 414, 320, 1024, 1920 ; 1920 à la souris : ↻ et molette ; la carte ne cache ni son objet ni un point ; la bulle ne cache pas son objet ; A ne bouge rien sans toucher d'abord ; B bouge tout de suite ; P accroché qui glisse sans quitter sa droite ; droite déplacée sans tourner ; M qui ne bouge pas quand la droite vient à lui ; triangle déplacé et tourné sans se déformer ; défi 8 : 5 glissés = 0 objet bougé, un point bougé exprès = compté + mot neutre + Annuler ; rechargement ; texte des résultats).
+- **Ce que le test a attrapé** : la feuille perdait le début du geste (sous le seuil de 2,7 mm, le glissé était perdu : un glissé court ne comptait pas comme « feuille ») ; « montrer un angle » ne se cachait pas au 2e toucher (clé mal faite) ; la bulle d'une droite cachait l'endroit du toucher à 320 px ; la carte ouverte écrasait la figure à 320 px (d'où le repli).
+- Le test attrape vraiment un bug : remis exprès « en façon A, glisser un point pas choisi le bouge », 3 échecs ; enlevé, tout passe (295 vérifications).
+- Aussi corrigé après les captures : le petit mot (« P est accroché ») se posait sur la carte « C'est fait » qui venait de grandir ; la carte se posait sur le rond ↻ (il apparaît après le toucher) ; le bouton « Copier » des résultats était tout en bas à 320 px (il est en haut).
+- **Limites (relecture)** : les lettres des points sont placées simplement (le plus grand espace entre les traits), sans le placeur du Tableau : sur la figure chargée à 414 px, G et H peuvent se toucher quand on les rapproche ; 1 mm ≈ 6,3 px au toucher et 3,8 px à la souris : une estimation, pas une mesure de l'écran (le navigateur ne donne pas la vraie taille) ; le temps compte aussi la lecture de la carte rouverte ; les touchers comptent chaque doigt (2 doigts = 2).
 
 ## Sources
 - TI-Nspire, « Creating Points and Lines » : https://education.ti.com/html/eguides/nspire/EG_Nspire/EN/content/m_graphs/gra_creating_points_and_lines.HTML
