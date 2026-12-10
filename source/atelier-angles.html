@@ -4795,7 +4795,7 @@ const COMPS=[
   {id:"supplement",name:"Supplémentaires et supplément",tab:"supplementaires",lesson:"b-sup1",tip:"Erreur fréquente : faire 90 − au lieu de 180 −. Montre la ligne droite : ensemble, les deux angles font un angle plat."},
   {id:"somme",name:"Additionner des angles, alignement",tab:"somme",lesson:"b-som1",tip:"Fais additionner tous les angles collés. 180° exactement : points alignés. 179° ou 181° : pas alignés, même si le dessin en a l'air."},
   {id:"opposes",name:"Angles opposés par le sommet",tab:"opposes",lesson:"b-opp1",tip:"Fais montrer les angles face à face (égaux) et les angles voisins (180° à eux deux). Un geste de ciseaux aide."},
-  {id:"bissectrice",name:"Calculer avec une bissectrice",tab:"bissectrice",lesson:"b-bis1",tip:"Erreur fréquente : multiplier au lieu de diviser, ou l'inverse. Demande : « on cherche la moitié, ou l'angle entier ? »"},
+  {id:"bissectrice",name:"Bissectrice : reconnaître et calculer",tab:"bissectrice",lesson:"b-bis1",tip:"Erreur fréquente : multiplier au lieu de diviser, ou l'inverse. Demande : « on cherche la moitié, ou l'angle entier ? » Est-ce la bissectrice ? Demande : « qu'est-ce qui le prouve ? » Des mesures égales, ou les mêmes petits traits. Le dessin seul ne prouve rien."},
   {id:"paires",name:"Reconnaître alternes-internes et correspondants",tab:"paralleles",lesson:"b-par2",tip:"Fais d'abord repérer les 2 droites et la sécante. Puis : un Z = alternes-internes, un F = correspondants. Tourner la feuille aide."},
   {id:"parcalc",name:"Calculer un angle avec des parallèles",tab:"paralleles",lesson:"b-par1",tip:"Fais dire la raison avant le calcul : « les droites sont parallèles et les angles sont en Z (ou en F), donc égaux ». Sinon, deux voisins font 180°."},
   {id:"parprouv",name:"Prouver que deux droites sont (ou non) parallèles",tab:"paralleles",lesson:"b-par1",tip:"On ne prouve jamais avec les yeux : seules les mesures comptent. Égaux : parallèles. Pas égaux : pas parallèles. Dans un triangle : fais prolonger les côtés pour voir le Z (onglet Parallèles, « Dans un triangle »). Souvent il faut d'abord le voisin : 180 − …"},
@@ -4905,6 +4905,26 @@ function pairesNoms(){
   return{type:"choice",noms:rel,fig:figPar(phi,0,rot,[[...a,"k-a",va+"°"],[...b,"k-b",vb+"°"]]),q:`Les angles ${A} (orange) et ${B} (bleu) sont… Un même couple d'angles peut avoir 2 noms.`,
     choices:["Adjacents seulement","Supplémentaires seulement","Adjacents et supplémentaires","Opposés par le sommet"],ans,wrong:W,
     hints:["Pose-toi 2 questions. Sont-ils collés, au même sommet ? Leur somme fait-elle 180° ?","Adjacents : même sommet, un côté commun. Supplémentaires : la somme fait 180°."],sol};
+}
+/* G3 (manuel de l'élève, 10 décembre) : « (OM) est-elle la bissectrice ? » Oui (mesures égales, ou mêmes petits traits), Non (mesures
+   presque égales : le dessin a l'air coupé en deux), « On ne peut pas savoir » (ni mesure ni codage : on ne se fie jamais au dessin). */
+function bisOuiNon(){
+  const [A,B,M,o]=lets(4),O={x:200,y:225},mode=pk(["egal","code","diff","diff","rien"]),x=ri(22,70),dd=pk([-5,-4,-3,-2,2,3,4,5]),y=mode==="diff"?x+dd:x,T=x+y,dA=ri(8,Math.max(8,170-T));
+  let s=D.wedge(O,52,dA,x,"w k-bis")+D.wedge(O,52,dA+x,y,"w k-bis")+D.arc(O,52,dA,T,"arc k-bis");
+  if(mode==="code")s+=D.code(O,52,dA+x/2,"k-bis")+D.code(O,52,dA+x+y/2,"k-bis");
+  if(mode==="egal"||mode==="diff")s+=valLbl(pol(O,x<30?108:86,dA+x/2),x+"°","k-bis")+valLbl(pol(O,y<30?108:86,dA+x+y/2),y+"°","k-bis");
+  s+=D.ray(O,dA,170)+D.ray(O,dA+T,170)+D.ray(O,dA+x,185,"bisray")+D.dot(O)+ptl({x:O.x,y:O.y+20},o)+ptl(pol(O,184,dA),A)+ptl(pol(O,184,dA+T),B)+ptl(pol(O,199,dA+x),M);
+  const L=`(${o}${M})`,AB=hat(A+o+B),AM=hat(A+o+M),MB=hat(M+o+B),ans={egal:0,code:0,diff:1,rien:2}[mode];
+  const W={egal:["",`Regarde les 2 mesures : ${x}° et ${y}°. Elles sont égales : ${L} coupe ${AB} en 2 angles égaux.`,`Ici, on a les mesures : ${x}° et ${y}°. Elles suffisent pour savoir.`],
+    code:["",`Les 2 angles ont les mêmes petits traits (le codage) : ils ont la même mesure. ${L} coupe ${AB} en 2 angles égaux.`,`Le codage suffit : les mêmes petits traits veulent dire la même mesure.`],
+    diff:[`Le dessin en a l'air, mais regarde les mesures : ${x}° et ${y}°. Elles ne sont pas égales.`,"",`Les mesures suffisent : ${x}° et ${y}° ne sont pas égales.`],
+    rien:[`Le dessin en a l'air, mais on ne se fie jamais au dessin. Il faudrait les 2 mesures, ou les mêmes petits traits sur les 2 angles.`,`Pour dire non, il faudrait 2 mesures différentes. Ici, il n'y a ni mesure ni codage.`,""]}[mode];
+  const sol={egal:`<b>On sait que</b> ${AM} = ${x}° et ${MB} = ${y}°. <b>Donc</b> ${L} est la bissectrice de ${AB}. 💡 La bissectrice partage l'angle en 2 angles de même mesure.`,
+    code:`<b>On sait que</b> ${AM} et ${MB} ont le même codage : ils ont la même mesure. <b>Donc</b> ${L} est la bissectrice de ${AB}. 💡 Les mêmes petits traits sur 2 angles veulent dire : même mesure.`,
+    diff:`<b>On sait que</b> ${AM} = ${x}° et ${MB} = ${y}°. Mais ${x}° ≠ ${y}°. <b>Donc</b> ${L} n'est pas la bissectrice de ${AB}. 💡 ≠ : pas égaux. La bissectrice partage l'angle en 2 angles de même mesure.`,
+    rien:`Ni mesure ni codage ne dit que ${AM} et ${MB} ont la même mesure. <b>Donc</b> on ne peut pas savoir si ${L} est la bissectrice de ${AB}. 💡 On ne se fie jamais au dessin.`}[mode];
+  return{type:"choice",bon:mode,fig:exfig(s),q:`La droite ${L} est-elle la bissectrice de ${AB} ?`,choices:["Oui","Non","On ne peut pas savoir"],ans,wrong:W,
+    hints:["La bissectrice partage l'angle en 2 angles de même mesure. Qu'est-ce qui le dit ici : des mesures, des petits traits, ou rien ?","Les mêmes petits traits sur 2 angles = la même mesure. On ne se fie jamais au dessin."],sol};
 }
 const GENS={
   nommer:hard=>{
@@ -5043,6 +5063,7 @@ const GENS={
       sol:asked==="oppose"?`<b>On sait que</b> (${A}${C}) et (${B}${Dd}) se coupent en ${o}. ${hat(tgt)} et ${hat(A+o+B)} sont opposés par le sommet. <b>Donc</b> ${hat(tgt)} = ${hat(A+o+B)} = ${x}°. 💡 Opposés par le sommet : face à face, ils ont la même mesure.`:`<b>On sait que</b> ${hat(A+o+C)} = 180° car ${o} ∈ (${A}${C}). ${hat(A+o+B)} et ${hat(B+o+C)} sont supplémentaires. <b>Donc</b> ${hat(B+o+C)} = 180° − ${x}° = ${180-x}°. 💡 Supplémentaires : collés sur la ligne droite, leur somme fait 180°.`};
   },
   bissectrice:hard=>{
+    if(Math.random()<.3)return bisOuiNon();
     const [A,B,M,o]=lets(4),O={x:200,y:225},h=ri(12,75),T=2*h,dA=ri(5,Math.max(5,172-T)),mode=(hard||Math.random()<.5)?"total":"moitie";
     let s=D.wedge(O,52,dA,h,"w k-bis")+D.wedge(O,52,dA+h,h,"w k-bis")+D.arc(O,52,dA,T,"arc k-bis")+D.code(O,52,dA+h/2,"k-bis")+D.code(O,52,dA+1.5*h,"k-bis");
     s+=valLbl(pol(O,h<24?112:86,dA+h/2),mode==="total"?h+"°":"?","k-bis")+D.ray(O,dA,170)+D.ray(O,dA+T,170)+D.ray(O,dA+h,185,"bisray")+D.ray(O,dA+h+180,30,"bisray ext")+D.dot(O)+ptl({x:O.x,y:O.y+20},o)+ptl(pol(O,184,dA),A)+ptl(pol(O,184,dA+T),B)+ptl(pol(O,199,dA+h),M);

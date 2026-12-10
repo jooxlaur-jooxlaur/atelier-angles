@@ -4,7 +4,9 @@
    Vérifie : la variante arrive (assez souvent, pas toujours), la géométrie (face à face = même mesure, collés = 180°),
    « On ne peut pas savoir » est la bonne réponse seulement là, chaque mauvais choix dit pourquoi, la correction, l'écran (414 et 320 px).
    G2 : un même couple d'angles peut avoir 2 noms (opposes) : collés = adjacents et supplémentaires, face à face = opposés seulement,
-   à 2 carrefours entre les parallèles = supplémentaires seulement ; somme refaite, chaque mauvais choix dit pourquoi, écran. */
+   à 2 carrefours entre les parallèles = supplémentaires seulement ; somme refaite, chaque mauvais choix dit pourquoi, écran.
+   G3 : « (OM) est-elle la bissectrice ? » : mesures égales ou mêmes petits traits = oui, mesures presque égales = non (≠),
+   ni mesure ni codage = on ne peut pas savoir ; la figure refaite (mesures, petits traits), chaque mauvais choix dit pourquoi, écran. */
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),bad=[],errs=[],ok=(c,m)=>{if(!c)bad.push(m);};
 for(const W of [414,320]){const p=await (await b.newContext({viewport:{width:W,height:W===320?568:896}})).newPage();p.on('pageerror',e=>errs.push(e.message));
@@ -53,6 +55,28 @@ ok(jt2&&!!(await p.$('[data-px="next"]')),`${W} G2 : « Adjacents et supplément
 const ov2=await p.evaluate(()=>[...document.querySelectorAll('#prep *')].filter(e=>!e.closest('svg')&&e.getClientRects().length&&e.getBoundingClientRect().right>innerWidth+1).length);
 ok(ov2===0,`${W} G2 : rien ne déborde (${ov2})`);
 if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}/manuel-g2-${W}.png`,fullPage:true});}
+/* G3 : « (OM) est-elle la bissectrice ? » oui / non / on ne peut pas savoir */
+const K=await p.evaluate(()=>{const A=window.__angles,out={n:0,v:0,by:{},bad:[]},strip=s=>s.replace(/<\/?[a-z][^>]*>/gi,"");
+  for(let i=0;i<3000;i++){const it=A.GENS.bissectrice();out.n++;if(!it.bon)continue;out.v++;out.by[it.bon]=(out.by[it.bon]||0)+1;
+    const m=(it.fig.match(/>(\d+)°</g)||[]).map(t=>+t.replace(/\D/g,"")),ticks=(it.fig.match(/class="tick/g)||[]).length,want={egal:0,code:0,diff:1,rien:2}[it.bon];
+    if(it.ans!==want)out.bad.push(it.bon+" : bonne réponse "+it.ans);
+    if(it.bon==="egal"&&!(m.length===2&&m[0]===m[1]&&!ticks))out.bad.push("egal : "+m+" traits "+ticks);
+    if(it.bon==="diff"&&!(m.length===2&&m[0]!==m[1]&&Math.abs(m[0]-m[1])<=5&&!ticks))out.bad.push("diff : "+m+" traits "+ticks);
+    if(it.bon==="code"&&!(m.length===0&&ticks===4))out.bad.push("code : "+m+" traits "+ticks);
+    if(it.bon==="rien"&&!(m.length===0&&ticks===0))out.bad.push("rien : "+m+" traits "+ticks);
+    if(m.length===2&&m[0]+m[1]>178)out.bad.push("angle trop grand "+m);
+    it.wrong.forEach((w,j)=>{if(j!==it.ans&&!w)out.bad.push("choix "+j+" sans pourquoi");if(j===it.ans&&w)out.bad.push("pourquoi sur la bonne réponse");});
+    const so=strip(it.sol);if(it.bon==="diff"&&!/≠/.test(so))out.bad.push("diff sans ≠");if(it.bon==="rien"&&!/on ne peut pas savoir/.test(so))out.bad.push("rien : correction");if(/n'est pas|ne peut pas/.test(so)!==(it.ans>0))out.bad.push("correction qui ne va pas avec la réponse : "+so);}
+  return out;});
+ok(!K.bad.length,`${W} G3 : ${[...new Set(K.bad)].slice(0,4).join(" | ")}`);
+ok(K.v>0.2*K.n&&K.v<0.4*K.n&&K.by.egal&&K.by.code&&K.by.diff&&K.by.rien,`${W} G3 : la variante arrive ${K.v} fois sur ${K.n} (${JSON.stringify(K.by)})`);
+const got3=await p.evaluate(()=>{const A=window.__angles;let it,k=0;do it=A.GENS.bissectrice();while(it.bon!=="diff"&&++k<800);if(it.bon!=="diff")return false;A.prepShow('bissectrice',it);return true;});await p.waitForTimeout(150);
+if(!got3)ok(false,`${W} G3 : aucune mesure presque égale en 800 tirages`);else{
+await p.click('[data-ch="0"]');await p.waitForTimeout(150);const v1=await p.innerText('#prep');
+ok(/regarde les mesures/.test(v1)&&/pas égales/.test(v1),`${W} G3 : « Oui » sur 32° et 35° : le pourquoi (${v1.slice(0,160).replace(/\n/g," ")})`);
+await p.click('[data-ch="1"]');await p.waitForTimeout(150);const jt3=/Juste/.test(await p.innerText('#prep'));await p.click('[data-px="sol"]');await p.waitForTimeout(150);
+ok(jt3&&/≠/.test(await p.innerText('#prep')),`${W} G3 : « Non » : juste, la correction avec ≠`);
+if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}/manuel-g3-${W}.png`,fullPage:true});}
 await p.context().close();}
 await b.close();
 console.log(bad.length||errs.length?'ERREURS\n'+[...bad,...errs].join('\n'):'manuel : tout est bon');})();

@@ -182,6 +182,12 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Pas de cases à cocher** : une seule bonne réponse qui contient 2 mots. Même geste que les autres questions (élève dys : rien de nouveau à apprendre).
 - Test : `tests/manuel.js` (somme refaite sur 3000 questions, écran 414 et 320). Bonne réponse changée exprès : échec.
 
+### Tour 18 : « (OM) est-elle la bissectrice ? » (G3, type de question du manuel)
+- **Fait** : 3 fois sur 10 dans la notion bissectrice. Oui (mesures égales, ou mêmes petits traits), Non (43° et 46° : le dessin a l'air coupé en deux), On ne peut pas savoir (ni mesure ni petits traits).
+- **Jamais nul** : « Oui » sur 43° et 46° → « Le dessin en a l'air, mais regarde les mesures : 43° et 46°. Elles ne sont pas égales. » Correction comme le prof : « Mais 43° ≠ 46°. Donc (MB) n'est pas la bissectrice de ^GMJ^. »
+- **Se relire** : sous la question, le conseil de l'adulte ne parlait que de « multiplier ou diviser » : complété, et la notion s'appelle « Bissectrice : reconnaître et calculer ».
+- Test : `tests/manuel.js` (3000 questions, figure relue). Bonne réponse changée exprès : échec.
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Fait cette nuit** (tout publié, sur `main`) :
@@ -217,7 +223,7 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 **Après tes photos de l'exercice 71 (10 décembre, midi)** :
 - **Photo prise de biais** : les lettres sont lues même si la page penche (jusqu'à 16°). Pas sûr = un rond à toucher, jamais une fausse lettre.
 - **Le gros bloc « Figure / Énoncé / Chercher »** : replié, seulement les 3 pastilles. La pastille de la suite s'entoure quand c'est prêt. Toucher la figure le replie.
-- **Préparer le contrôle**, 2 types de questions du manuel (refaits, rien recopié) : « On ne peut pas savoir » est parfois la bonne réponse ; un couple d'angles peut avoir 2 noms (« Adjacents et supplémentaires »).
+- **Préparer le contrôle**, 2 types de questions du manuel (refaits, rien recopié) : « On ne peut pas savoir » est parfois la bonne réponse ; un couple d'angles peut avoir 2 noms (« Adjacents et supplémentaires ») ; « (OM) est-elle la bissectrice ? » (43° et 46° : non).
 
 **Après tes photos (10 décembre, matin)** :
 - **Bouton « ? »** (ton idée) en haut à gauche : touche-le, puis ce que tu veux comprendre. Un outil → un petit essai guidé sur une figure à part (ta figure revient telle quelle). Un bouton ou la figure → 2 lignes d'explication.
