@@ -1179,8 +1179,11 @@ function sumFit() { if (G) return; const r0 = box.getBoundingClientRect();
     return rs.some(([r, m]) => x > r.left - 12 && x < r.right + 12 && y > r.top - 12 && y < r.bottom + m); })) fitAll(false); }
 /* #17 (photo de la tablette, 10 décembre) : la consigne passe à 2 lignes + un bouton (« Remettre »), « Aide-moi à trouver » remonte avec elle
    et se posait sur la figure. Le bas de l'écran grandit → même règle que le panneau : un point dessous, la figure va dans la place qui reste. */
-let botT = 1e9;
-new ResizeObserver(() => { const t = $(".bottom").getBoundingClientRect().top; if (t < botT - 4 && booted && !dragging) setTimeout(sumFit, 0); botT = t; }).observe($(".bottom"));
+let botT = 1e9, tourOut = 0;
+/* pendant un essai (« ? »), la barre est cachée ; à la fin elle revient et le bas remonte : ce n'est pas la consigne qui grandit,
+   la vue de l'adulte est remise telle quelle (tourEnd). En mode « ? » non plus : on regarde, rien ne bouge. */
+new ResizeObserver(() => { const t = $(".bottom").getBoundingClientRect().top;
+  if (t < botT - 4 && booted && !dragging && !tour && !help && performance.now() - tourOut > 600) setTimeout(sumFit, 0); botT = t; }).observe($(".bottom"));
 function tpSet(t) { F.tp = t; sumMin = false; save(); draw(); setTimeout(sumFit, 0); say(t === 1 ? "Repasse la figure : les outils sont en bas.\nUne lettre fausse ? Touche son point." : t === 2 ? "Écris ce que dit le livre :\nses mesures, ses parallèles, puis l'angle cherché." : Object.values(F.mk || {}).includes("c") ? "Tout est dit ? Touche « Aide-moi à trouver »." : "Il manque l'angle cherché : touche « 2 Énoncé »."); }
 /* « Une mesure », « L'angle cherché » : l'outil Angle le temps d'un geste ; l'angle touché va à angCb (pas colorié) */
 let angCb = null, parOnly = false;
@@ -1291,7 +1294,7 @@ function tourShow() {
 function tourDot() { const st = tour && tour.def.steps[tour.i], q = st && st.at(); tDot.hidden = !q; if (q) { tDot.style.left = q.x + "px"; tDot.style.top = q.y + "px"; } }
 function tourTick() { if (!tour) return; const st = tour.def.steps; let moved = false; while (tour.i < st.length && st[tour.i].ok()) { tour.i++; moved = true; } if (moved) tourShow(); else tourDot(); }
 function tourEnd(quiet) {
-  const T = tour; if (!T) return; tour = null; tDot.hidden = true; document.documentElement.classList.remove("tour");
+  const T = tour; if (!T) return; tour = null; tourOut = performance.now(); tDot.hidden = true; document.documentElement.classList.remove("tour");
   renClose(); if (valFor) valClose();
   F = JSON.parse(T.F); H.length = 0; H.push(...T.H); RE.length = 0; RE.push(...T.RE); startOff = T.so; focus = null; focusL = null;
   build(); board.setBoundingBox(T.bb, false); startUI(); setTool(T.tool);

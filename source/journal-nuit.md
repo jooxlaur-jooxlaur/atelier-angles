@@ -139,6 +139,12 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Outils** : sur le site (version du matin), essayé en imitant une tablette Android (Galaxy Tab S4, debout et couchée), Tableau seul et dans l'appli : Segment et Point marchent, aucune erreur. L'utilisateur a réessayé sur son iPhone : « ça semble refonctionner » (probablement l'ancienne version encore en mémoire sur l'appareil). À surveiller.
 - **Fond sans quadrillage** : ⋯ → « Fond sans quadrillage » (et « Fond quadrillé » pour le remettre), gardé sur l'appareil. Test `e10-fond.js` (414, 320 : caché, rechargement, remis).
 
+### Tour 12 : vérification après les correctifs du matin
+- **Batteries complètes** relancées sur la nouvelle version : 2 rouges trouvés, corrigés.
+- **« ? » puis « J'ai compris » à 320 px** : la vue de l'adulte ne revenait pas telle quelle (4 outils de « Plus »). Cause : le correctif #17 (le bas grandit → la figure se recadre) se déclenchait déjà en mode « ? » (la consigne passe à 2 lignes). Corrigé : rien ne bouge en mode « ? », pendant un essai ni juste après. e9 le dit maintenant (points, stockage ou vue, avec les 2 vues).
+- **Guide, « Corriger »** : l'appli était juste, le test se trompait (clé B|A|C = sommet B = angle ABC). Test corrigé ; il vérifie que la fenêtre ouverte est bien celle de ABC.
+- Résultats : Tableau (e1 à e10, proto, proto texte agrandi, lettres) et appli (33 tests, dont livre, guide, banc-livre) verts.
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Fait cette nuit** (tout publié, sur `main`) :

@@ -57,7 +57,7 @@ const tri = (mk, val) => ({ P: [{ n: "A", t: "f", x: 1.75, y: 1.5 }, { n: "B", t
       await IF(p, (w, f) => { w.__api.F = f; w.__api.fitAll(false); }, tri({ "B|A|C": "a", "A|B|C": "a", "C|A|B": "c" })); await p.waitForTimeout(200);
       const rd = await IF(p, w => Object.fromEntries(w.__proto.last.at.map(a => [a.key, Math.round(a.val)])));
       const forge = d => p.evaluate(([d, rd]) => { const L = window.__angles.livre, g = L.geom(), k = "B|A|C", X = rd[k] + d;
-        g.given[k] = X; g.off = [k]; g.read = { [k]: { r: rd[k], b: X, n: "BAC" } }; L.__g0 = L.__g0 || L.geom; L.geom = () => JSON.parse(JSON.stringify(g)); return X; }, [d, rd]);
+        g.given[k] = X; g.off = [k]; g.read = { [k]: { r: rd[k], b: X, n: "ABC" } }; L.__g0 = L.__g0 || L.geom; L.geom = () => JSON.parse(JSON.stringify(g)); return X; }, [d, rd]);
       const unforge = () => p.evaluate(() => { const L = window.__angles.livre; if (L.__g0) { L.geom = L.__g0; delete L.__g0; } L.offOk = null; });
       /* petit écart : pas de question, les étapes calculent avec le livre */
       { const X = await forge(6), b = await p.evaluate(() => { const b = window.__angles.livre.build(); return { msg: b.msg || "", s: JSON.stringify(b.steps || "") }; }), want = 180 - X - rd["A|B|C"];
@@ -66,9 +66,9 @@ const tri = (mk, val) => ({ P: [{ n: "A", t: "f", x: 1.75, y: 1.5 }, { n: "B", t
         ok(ck && ck.v === want, `#15 : « Vérifier » aussi avec le livre (${ck && ck.v}°)`); }
       /* grand écart : la question, nommée */
       { const X = await forge(40); await gb.tap(); await p.waitForTimeout(250); const h = await hint(p);
-        ok(new RegExp(`Le livre dit : BAC = ${X}°`).test(h) && new RegExp(`fait ${rd["B|A|C"]}°`).test(h) && /Corriger/.test(h) && /Calculer avec le livre/.test(h) && await p.evaluate(() => !document.documentElement.classList.contains("lv-guide")), "#15 : 40° d'écart : il nomme l'angle, les 2 nombres et propose Corriger / Calculer avec le livre (" + h.replace(/\n/g, " / ") + ")");
+        ok(new RegExp(`Le livre dit : ABC = ${X}°`).test(h) && new RegExp(`fait ${rd["B|A|C"]}°`).test(h) && /Corriger/.test(h) && /Calculer avec le livre/.test(h) && await p.evaluate(() => !document.documentElement.classList.contains("lv-guide")), "#15 : 40° d'écart : il nomme l'angle, les 2 nombres et propose Corriger / Calculer avec le livre (" + h.replace(/\n/g, " / ") + ")");
         await fr.locator("#hint button", { hasText: "Corriger" }).tap(); await p.waitForTimeout(300);
-        ok(await fr.locator("#val").isVisible() && await IF(p, w => /BAC/.test(w.document.querySelector("#val").textContent)), "« Corriger » : la fenêtre de la mesure de BAC s'ouvre");
+        ok(await fr.locator("#val").isVisible() && await IF(p, w => /ABC/.test(w.document.querySelector("#val").textContent)), "« Corriger » : la fenêtre de la mesure de ABC (clé B|A|C : sommet B) s'ouvre");
         await fr.locator("#val-x").tap(); await p.waitForTimeout(200);
         await gb.tap(); await p.waitForTimeout(250); await fr.locator("#hint button", { hasText: "Calculer avec le livre" }).tap(); await p.waitForTimeout(500);
         ok(await p.evaluate(() => document.documentElement.classList.contains("lv-guide")), "« Calculer avec le livre » : le guide démarre");

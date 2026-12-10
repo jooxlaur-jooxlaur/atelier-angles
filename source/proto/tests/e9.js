@@ -107,7 +107,7 @@ const TOOLS = ["move", "point", "seg", "line", "angle", "perp", "par", "name", "
       s = await st(); ok(!JSON.parse(s.F).P.some(q => q.n === "E"), `${tag} ${t} : Annuler pendant l'essai s'arrête au début de l'essai`);
       await p.locator('#hint button', { hasText: "J'ai compris" }).tap().catch(async () => { const h = await hint(); ok(false, `${tag} ${t} : ni « J'ai compris » ni « Fermer » : « ${h} »`); await p.locator('#hint button', { hasText: "Fermer" }).tap({ timeout: 2000 }); });
       await p.waitForTimeout(400); s = await st();
-      ok(!s.tour && s.F === s0.F && s.store === s0.store && JSON.stringify(s.bb) === JSON.stringify(s0.bb), `${tag} ${t} : « J'ai compris » : la figure de l'adulte revient telle quelle (points, vue)`);
+      ok(!s.tour && s.F === s0.F && s.store === s0.store && JSON.stringify(s.bb) === JSON.stringify(s0.bb), `${tag} ${t} : « J'ai compris » : la figure de l'adulte revient telle quelle (points, vue)${s.F !== s0.F ? " [points]" : ""}${s.store !== s0.store ? " [stockage]" : ""}${JSON.stringify(s.bb) !== JSON.stringify(s0.bb) ? " [vue " + JSON.stringify(s0.bb) + " → " + JSON.stringify(s.bb) + "]" : ""}${s.tour ? " [essai encore ouvert]" : ""}`);
       ok(await p.evaluate(() => document.querySelector("#undo").disabled) === H0 && /ta figure est revenue/.test(await hint()) && await p.locator("#bar").isVisible(), `${tag} ${t} : Annuler comme avant, la barre revient ; « ${await hint()} »`);
     }
     /* « Fermer l'essai » au milieu */
