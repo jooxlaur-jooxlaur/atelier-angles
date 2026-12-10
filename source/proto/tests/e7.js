@@ -32,7 +32,7 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     const load = async (f, guide = true) => { await p.evaluate(([f, g]) => { __api.F = JSON.parse(JSON.stringify(f)); __api.fitAll(false); __api.setTool("move"); __api.guideBtn(g ? () => {} : null); }, [f, guide]); await p.waitForTimeout(400); };
     const S = () => p.evaluate(() => { const e = document.querySelector("#sum"), cur = e.querySelector("[data-tp][aria-current=step]");
       return { on: e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden", tp: e.classList.contains("tp"), cur: cur ? +cur.dataset.tp : 0, txt: e.innerText.replace(/\s+/g, " ").trim(), acts: [...e.querySelectorAll("[data-tpa]")].map(x => x.dataset.tpa),
-        btns: [...e.querySelectorAll("button")].filter(x => x.getClientRects().length).length, small: [...e.querySelectorAll("button")].filter(x => x.getClientRects().length && x.getBoundingClientRect().height < 44).length,
+        btns: [...e.querySelectorAll("button:not([data-tpx])")].filter(x => x.getClientRects().length).length, x: !!e.querySelector("[data-tpx]") && e.querySelector("[data-tpx]").getClientRects().length > 0, small: [...e.querySelectorAll("button")].filter(x => x.getClientRects().length && x.getBoundingClientRect().height < 44).length,
         tool: document.querySelector("#bar [aria-pressed=true]")?.dataset.tool, F: __api.F, gb: !document.querySelector("#gbtn").hidden }; });
     const act = async a => { await p.locator(`#sum [data-tpa="${a}"]`).tap(); await p.waitForTimeout(250); };
     const pill = async t => { await p.locator(`#sum [data-tp="${t}"]`).tap(); await p.waitForTimeout(250); };
@@ -57,8 +57,8 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     await load(VIDE); s = await S();
     ok(!s.on && await p.locator("#start").isVisible(), `${tag} : feuille vide : la carte de départ est la seule consigne (les 3 temps attendent)`);
     await p.locator("#start-draw").tap(); await p.waitForTimeout(250); s = await S();
-    ok(s.on && s.tp && s.cur === 1 && s.btns === 3 && !/Repasse la figure/.test(s.txt) && !s.acts.length && /^Touche la feuille 2 fois/.test(await hint()),
-      `${tag} : « Dessiner sans photo » : « 1 Figure », replié (les 3 pastilles seules : retour du 10 décembre « ce gros bloc en permanence ») ; consigne « ${await hint()} »`);
+    ok(s.on && s.tp && s.cur === 1 && s.btns === 3 && s.x && !/Repasse la figure/.test(s.txt) && !s.acts.length && /^Touche la feuille 2 fois/.test(await hint()),
+      `${tag} : « Dessiner sans photo » : « 1 Figure », replié (les 3 pastilles et ✕ pour cacher la barre : retour du 10 décembre « ce gros bloc en permanence ») ; consigne « ${await hint()} »`);
     /* un 1er trait au doigt : « Figure finie » arrive, la consigne parle de points */
     { const r0 = await p.locator("#board").boundingBox(), y = r0.y + r0.height * 0.62; for (const x of [r0.x + r0.width * 0.25, r0.x + r0.width * 0.75]) { await p.touchscreen.tap(x, y); await p.waitForTimeout(250); } }
     s = await S();
@@ -67,7 +67,7 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     ok(s.F.L.length === 1 && s.btns === 3 && nx === "2" && /Figure finie \? Touche « 2 Énoncé »/.test(await hint()), `${tag} : 1er trait : toujours replié ; « 2 Énoncé » montré (${nx}) ; Bouger : « ${await hint()} »`);
     await shot("1");
     await pill(1); s = await S();
-    ok(s.acts.join() === "go2" && /Repasse la figure/.test(s.txt) && s.btns <= 4 && s.small === 0, `${tag} : « 1 Figure » touché : il s'ouvre, une action (Figure finie) ; ${s.btns} boutons, tous de 44 px au moins`);
+    ok(s.acts.join() === "go2" && /Repasse la figure/.test(s.txt) && s.btns <= 4 && !s.x && s.small === 0, `${tag} : « 1 Figure » touché : il s'ouvre, une action (Figure finie), pas de ✕ (6 boutons au plus) ; ${s.btns} boutons, tous de 44 px au moins`);
     await act("go2"); s = await S();
     ok(s.cur === 2 && s.F.tp === 2 && /Une mesure/.test(s.txt) && /livre/.test(await hint()), `${tag} : « Figure finie » → « 2 Énoncé » ouvert ; consigne « ${await hint()} »`);
     /* (un endroit de la feuille sous rien : ni bouton, ni consigne, ni panneau) */
