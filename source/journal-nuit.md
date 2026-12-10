@@ -104,7 +104,17 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Vérifié** : `tests/e8.js` 40/40 (414 et 320, au doigt) ; bug remis (la coche reste quand une donnée change) : 2 échecs. `guide.js` : l'appli calcule 72° = 180 − 43 − 65 ; une seule donnée : pas de verdict.
 - **Changement pour l'adulte** (vu par `e2b.js`) : toucher le « ? » n'ouvre plus « Enlever » (c'est la fenêtre de l'élève). Pour enlever un « ? » : outil Angle (toucher l'angle le fait tourner : orange, bleu, « ? », rien) ou « 2 Énoncé » → « Une mesure ». `e2b.js` suit ce chemin.
 - **Batterie complète** (les 30 tests de l'appli, e1 à e8, lettres, proto, proto en textes agrandis) : tout OK. **T5 fait, publié.**
-- **Reste** : à 320 px, la fenêtre de la réponse cache presque toute la figure (clavier de 12 touches). On voit la figure et « On sait » avant de l'ouvrir ; à revoir avec la barre aimantée (T6).
+- **Reste** : à 320 px, la fenêtre de la réponse cache presque toute la figure (clavier de 12 touches) → fait au tour 8.
+
+### Tour 8 : T5 bis, la fenêtre de la réponse ne cache plus la figure
+- **Pourquoi** : à 320 px, la fenêtre (12 touches sur 4 rangées + 2 rangées de boutons) cachait presque toute la figure. L'élève qui lit « Ta réponse est trop petite » doit pouvoir regarder la figure pour refaire son calcul.
+- **Fait** :
+  - écran de moins de 700 px de haut (petit téléphone, téléphone couché, tablette dans l'appli) : fenêtre **compacte** : chiffres sur 2 rangées, la réponse et ✕ sur la ligne du titre, « Effacer » court (la voix dit « Effacer ma réponse ») ;
+  - debout : fenêtre **en bas**, sur la barre d'outils et la consigne (elles ne servent pas pendant qu'on écrit) ; couché : **à droite** ;
+  - partout : la **figure entière** se met dans la place qui reste (au-dessus, à gauche ou en dessous de la fenêtre), et revient comme avant à la fermeture ; un message plus long fait grandir la fenêtre : la figure se replace ;
+  - le résumé « On sait / On cherche » se cache pendant que la fenêtre est ouverte (il dépassait derrière, à 414 px ; les mesures du livre sont écrites sur la figure).
+- **Mesuré** : 320 × 568 : fenêtre de 254 px (avant : presque tout l'écran) ; H, G, le « ? » et 67° visibles, aussi après « Pas encore juste… ». 414 : avant, 67° finissait sous la consigne quand le message s'allongeait → corrigé.
+- **Vérifié** : `tests/e8.js` passe aussi en téléphone couché (896 × 414) : 66/66 ; bug remis (pas de placement) : 5 échecs. Fenêtre de l'adulte (mesure du livre, noms â) regardée à 320 et 896.
 
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
@@ -136,8 +146,7 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 5. « Aide-moi à trouver ».
 - **Changé pour toi** : toucher le « ? » ouvre la fenêtre de l'élève. Pour enlever un « ? » : outil Angle (toucher l'angle fait tourner les couleurs) ou « 2 Énoncé » → « Une mesure ».
 
-**Reste connu** :
-- À 320 px (petit téléphone), la fenêtre de la réponse cache presque toute la figure.
+**Corrigé ce matin** : à 320 px, la fenêtre de la réponse cachait la figure → compacte, en bas, la figure entière au-dessus.
 
 **Liens** :
 - L'appli : https://jooxlaur-jooxlaur.github.io/atelier-angles/

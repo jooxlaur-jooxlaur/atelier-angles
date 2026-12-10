@@ -17,7 +17,7 @@ const PAR = { P: [{ n: "~1", t: "f", x: 0, y: 1 }, { n: "~2", t: "f", x: 8, y: 1
 (async () => {
   const b = await chromium.launch();
   try {
-  for (const [tag, dev] of [["414", devices["iPhone XR"]], ["320", { ...devices["iPhone SE"], viewport: { width: 320, height: 568 } }]]) {
+  for (const [tag, dev] of [["414", devices["iPhone XR"]], ["320", { ...devices["iPhone SE"], viewport: { width: 320, height: 568 } }], ["896", { ...devices["iPhone XR landscape"] }]]) {
     const ctx = await b.newContext({ ...dev, deviceScaleFactor: SHOT ? 2 : 1 }), p = await ctx.newPage();
     p.on("pageerror", e => errs.push(tag + " " + e.message)); p.on("console", m => { if (m.type() === "error") errs.push(tag + " " + m.text()); });
     await p.goto(URL0); await p.waitForTimeout(500);
@@ -49,6 +49,17 @@ const PAR = { P: [{ n: "~1", t: "f", x: 0, y: 1 }, { n: "~2", t: "f", x: 8, y: 1
     const w1 = await p.evaluate(() => ({ t: document.querySelector("#val label").innerText, rs: !document.querySelector("#val-rs").hidden, ask: getComputedStyle(document.querySelector('#val-keys [data-k="?"]')).visibility,
       ab: !document.querySelector("#val-ab").hidden, chk: !document.querySelector("#val-chk").hidden, del: !document.querySelector("#val-del").hidden, ans: document.querySelector("#val").classList.contains("ans") }));
     ok(w1.ans && /ta réponse/.test(w1.t) && !w1.rs && w1.ask === "hidden" && !w1.ab && w1.chk && !w1.del, `${tag} : « ? » touché : « ${w1.t.trim()} » ; ni la mesure de la figure, ni « ? », ni nom ; Vérifier ; pas d'Effacer (rien d'écrit)`);
+    /* la fenêtre ne cache ni le sommet, ni le « ? », ni la mesure du livre ; elle tient dans l'écran (petit écran : compacte, en bas ou à droite) */
+    const cover = async () => p.evaluate(([h, g]) => { const f = document.querySelector("#val").getBoundingClientRect(), W = innerWidth, H = innerHeight;
+      const under = r => r && r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom;
+      const tb = k => { const t = document.querySelector(`text.meas[data-key="${CSS.escape(k)}"]`); return t && t.getBoundingClientRect(); };
+      const pt = n => { const P = __proto.last.sc.pts.find(q => q.n === n), r0 = document.querySelector("#board").getBoundingClientRect(); return P && { left: P.x + r0.left - 8, right: P.x + r0.left + 8, top: P.y + r0.top - 8, bottom: P.y + r0.top + 8 }; };
+      const vis = r => r && r.left >= 0 && r.right <= W && r.top >= 0 && r.bottom <= H;
+      return { cmp: document.querySelector("#val").classList.contains("cmp"), inScr: f.left >= 0 && f.right <= W + 0.5 && f.top >= 0 && f.bottom <= H + 0.5, h: f.height,
+        bad: [["H", pt("H")], ["G", pt("G")], ["?", tb(h)], ["67°", tb(g)]].filter(([, r]) => !r || under(r) || !vis(r)).map(([n]) => n),
+        sum: !!document.querySelector("#sum") && document.querySelector("#sum").getClientRects().length > 0 }; }, [H0, G0]);
+    let cv = await cover();
+    ok(cv.inScr && !cv.bad.length, `${tag} : fenêtre ouverte (${cv.cmp ? "compacte" : "normale"}, ${Math.round(cv.h)} px) : H, G, le « ? » et la mesure du livre restent visibles${cv.bad.length ? " — cachés : " + cv.bad.join(", ") : ""}`);
     await shot("1");
     /* 2. Écrire sans vérifier : au crayon */
     await type("55"); await p.locator("#val-ok").tap(); await p.waitForTimeout(300);
@@ -60,6 +71,7 @@ const PAR = { P: [{ n: "~1", t: "f", x: 0, y: 1 }, { n: "~2", t: "f", x: 8, y: 1
     /* 3. Vérifier : trop petite (piste) */
     await open(H0); await keys(); await p.locator("#val-chk").tap(); await p.waitForTimeout(250); let m = await msg();
     ok(/Pas encore juste/.test(m) && /trop petite/.test(m) && /Piste/.test(m) && !new RegExp(String(V)).test(m) && (await F()).chk[H0].ok === false, `${tag} : 55 vérifié : « ${m} » (sans donner la réponse)`);
+    cv = await cover(); ok(cv.inScr && !cv.bad.length, `${tag} : message plus long : la figure se replace, rien de caché${cv.bad.length ? " — cachés : " + cv.bad.join(", ") : ""}`);
     await shot("3");
     await p.locator("#val-x").tap(); await p.waitForTimeout(500); l = await lab(H0);
     ok(l && l.t === "55°" && l.ans === "no" && l.u.includes("uline no"), `${tag} : fenêtre fermée : « 55° » souligné en pointillés (pas encore juste ; jamais rouge, jamais barré)`);
