@@ -115,6 +115,7 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
   - le résumé « On sait / On cherche » se cache pendant que la fenêtre est ouverte (il dépassait derrière, à 414 px ; les mesures du livre sont écrites sur la figure).
 - **Mesuré** : 320 × 568 : fenêtre de 254 px (avant : presque tout l'écran) ; H, G, le « ? » et 67° visibles, aussi après « Pas encore juste… ». 414 : avant, 67° finissait sous la consigne quand le message s'allongeait → corrigé.
 - **Vérifié** : `tests/e8.js` passe aussi en téléphone couché (896 × 414) : 66/66 ; bug remis (pas de placement) : 5 échecs. Fenêtre de l'adulte (mesure du livre, noms â) regardée à 320 et 896.
+- **Batterie** : e1 à e8, lettres, proto, proto en textes agrandis (http), guide, guide-garde, livre, banc-livre : tout OK. **T5 bis fait, publié.**
 
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
