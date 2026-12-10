@@ -169,4 +169,20 @@ Ces décisions **passent avant** les sections 1 à 10 quand elles se contredisen
 - 3 sortes de niveaux : correspondants ; collé sur la ligne droite puis correspondants (calcul 180 − …) ; opposés puis correspondants. Les 2 derniers ont 2 chemins.
 - Ce qu'il montre du cahier des charges : un seul tir, croquis faux exprès, rien ne bouge avant le tir, calculette, tir trop rapide refusé (« Prends le temps de regarder le croquis. »), rédaction en phrases puis « comme au contrôle », série de 3 = notion prouvée.
 - Construit par `cd source/jeu/arene && npm install && node build.mjs` → `source/jeu/arene.html` (fichier généré, 1 Mo). Modèles : `arene/assets/kaykit/` (KayKit Prototype Bits, CC0, Kay Lousberg). Test : `cd source/jeu && NODE_PATH=$(npm root -g) node tests/arene.js`.
+- **Vérification du 10 décembre (nuit)**, sur demande de l'adulte (« tout doit être juste ») :
+  - **Corrigé dans l'essai** :
+    - une **règle manquait** : « correspondants, donc même mesure » n'était jamais dit (seulement « ils sont correspondants ») ;
+    - l'angle **ĉ** apparaissait dans la rédaction sans être montré : un croquis de correction montre maintenant â, ĉ, b̂ ;
+    - 2 calculs dans une seule ligne : maintenant **une étape par angle trouvé** (1. on trouve ĉ, 2. on en déduit b̂), comme le prof, avec les degrés (« ĉ = 180° − 118° = 62° ») ;
+    - un raté disait seulement la bonne réponse : il dit maintenant **pourquoi**, d'après le nombre tapé (orange recopié, angle collé = 180° − …, presque, croquis lu à l'œil) ;
+    - le tampon « PAS À L'ÉCHELLE » **cachait le nombre orange** sur 1 croquis sur 3 : il est maintenant dans le coin toujours vide ;
+    - « (∆) » touchait le « ? » (3D) et le nombre orange (croquis, écran de 320 px) ;
+    - « Les lignes » → « Les droites » (le mot du cours) ;
+    - définitions alignées sur le cours du prof (correspondants : même côté de la sécante, l'un entre les droites, l'autre dehors ; opposés : leurs côtés se prolongent) ;
+    - **recharger la page redonnait le niveau 12** (réponse déjà vue, série gagnée sans réfléchir) : le niveau est gardé dès le tir (`arene-niv`).
+  - **Corrigé dans les maquettes** : les écrans « Stade » et « Étagère » faisaient trouver des angles égaux **sans dire que les droites sont parallèles** (la condition du cours).
+  - **Vérifié juste** : les chances au hasard (127, 720, 210, 64 800, 2 millions) ; Panier (définitions par la position, aussi quand les droites ne sont pas parallèles : c'est juste, le nom ne dépend pas de la mesure) ; Chantier (calculs, rédactions, réciproque « â = b̂ donc parallèles »).
+  - **À ne pas reprendre du Chantier** : la scie réglée en glissant et l'étagère qui penche plus ou moins selon l'écart = un réglage à l'œil (section 11.6).
+  - **Manque encore dans l'essai (pour le vrai jeu)** : les 3 paliers d'aide **avant** le tir (section 4 ; un tir après une aide ne compte pas pour la série) ; après un raté, une figure **du même genre** (l'essai en tire une au hasard) ; tir trop rapide : 2,5 s ici, 2 s en section 3.
+  - Le test `tests/arene.js` refait les maths **à partir de la figure dessinée** : 300 niveaux, chaque relation (correspondants selon la définition du cours, supplémentaires, opposés), chaque calcul, la conclusion, la règle dite, les mots du cours, les lettres du croquis, le pourquoi d'un raté ; aucun texte sur un autre (croquis et 3D). Il attrape un angle orange dessiné au mauvais endroit (essayé).
 - **Ce n'est pas le jeu** : c'est pour juger le style. Le décor « salle d'entraînement » peut devenir un stade, un skatepark ou une ville avec d'autres packs du même auteur.

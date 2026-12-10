@@ -132,7 +132,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#20243a;font-family:sy
   <div class="top"><b>Stade · Niveau 23</b><span class="chip">Passe</span></div>
   <div class="scene" id="pitch"><div class="art"></div><div class="fb" id="s4fb"></div></div>
   <div class="panel">
-    <p class="say">Touche tous les autres angles de 62°.</p>
+    <p class="say">(d) et (d') sont parallèles. Touche tous les autres angles de 62°.</p>
     <div class="row"><button class="btn go big" id="s4ok">Passer le ballon</button></div>
   </div>
 </section>
@@ -142,6 +142,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#20243a;font-family:sy
   <div class="top"><b>Niveau 12</b><span class="chip">Étagère</span></div>
   <div class="scene" id="attic"><div class="art"></div><div class="fb" id="s5fb"></div></div>
   <div class="panel">
+    <p class="say">(d) et (d') sont parallèles.</p>
     <p class="say"><span class="step">1</span>Pourquoi â = combien ?</p>
     <div class="rsn" id="rsn"></div>
     <div class="ans"><span class="step">2</span>â =<span class="box dim" id="abox"></span>°<button class="btn go" id="s5ok" style="margin-left:auto">Couper</button></div>
@@ -412,7 +413,7 @@ document.getElementById("worlds").onclick = e => { const b = e.target.closest(".
     const fb = document.getElementById("s4fb");
     const bad = [...sel].filter(k => !GOOD.has(k)), miss = [...GOOD].filter(k => !sel.has(k));
     show = {}; bad.forEach(k => show[k] = ["118°", OR]); [...sel].filter(k => GOOD.has(k)).forEach(k => show[k] = ["62°", GR]);
-    if (!bad.length && !miss.length) { fb.className = "fb ok"; fb.innerHTML = "<b>Passe réussie !</b> Face à face au même carrefour : <b>opposés</b>. Même place à l'autre carrefour : <b>correspondants</b>."; }
+    if (!bad.length && !miss.length) { fb.className = "fb ok"; fb.innerHTML = "<b>Passe réussie !</b> Face à face au même carrefour : <b>opposés</b>. Même place à l'autre carrefour, avec des parallèles : <b>correspondants</b>."; }
     else { fb.className = "fb try"; fb.innerHTML = bad.length ? WHY[bad[0]] : `Il en manque ${miss.length}. Regarde l'autre carrefour : c'est le même dessin.`; }
     draw();
   };

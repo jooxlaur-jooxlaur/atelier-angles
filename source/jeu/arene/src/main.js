@@ -121,9 +121,11 @@ function setLevel(n) {
     const q = P.S.clone().addScaledVector(P.u, s); g.position.set(q.x, Y0 + .011, q.z); g.rotation.y = t * D; lv.add(g);
   }
   label("(d)", "ln", -ARENA + 1, 3.75); label("(d')", "ln", -ARENA + 1, -2.25);
-  const lp = P.T.clone().addScaledVector(P.u, -2.2); label("(∆)", "ln", lp.x + 1.1, lp.z + .3);
+  // (∆) à côté de la rampe de départ, à droite : loin de tous les angles et de leurs nombres
+  const lp = P.S.clone().addScaledVector(P.u, .3).addScaledVector(dir(t - 90), 1.9); label("(∆)", "ln", lp.x, lp.z);
   // l'angle donné (orange) et l'angle de la porte (« ? », rose)
   const gs = L.v === 1 ? [0, t] : L.v === 2 ? [t, 180] : [180, 180 + t];
+  P.gs = gs; P.ps = [0, t]; // pour le test : les angles vraiment dessinés
   sector(P.C1, gs[0], gs[1], MAT.or, MAT.orL);
   const gm = (gs[0] + gs[1]) / 2, gp = P.C1.clone().addScaledVector(dir(gm), 2.7);
   label(given(L) + "°", "ag o", gp.x, gp.z);
@@ -158,26 +160,38 @@ function setLevel(n) {
 }
 
 /* ---------------- le croquis (pas à l'échelle, exprès) ---------------- */
-function drawSketch() {
+// marks = false : le croquis du tir (nombre à toucher, « ? ») ; true : la correction (lettres â, ĉ, b̂)
+function sketchSVG(marks) {
   const td = Math.max(32, Math.min(84, L.t + L.dz)), k = 1 / Math.tan(td * D);
   const yD = 92, yP = 40, cx1 = 100 - 26 * k, cx2 = cx1 + 52 * k;
   const pt = (cx, cy, r, a) => [cx + r * Math.cos(a * D), cy - r * Math.sin(a * D)];
   const arc = (cx, cy, r, a1, a2, col) => { const [x1, y1] = pt(cx, cy, r, a1), [x2, y2] = pt(cx, cy, r, a2); return `<path d="M${cx},${cy}L${x1},${y1}A${r},${r} 0 0 0 ${x2},${y2}Z" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="2"/>`; };
   const wob = (x1, y1, x2, y2) => `M${x1},${y1}Q${(x1 + x2) / 2 + 1.5},${(y1 + y2) / 2 - 1.2} ${x2},${y2}`;
+  // lettre d'angle avec son chapeau dessiné (la police n'a pas toujours l'accent)
+  const hat = (x, y, l, col) => `<g data-ang="${l}"><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" fill="${col}">${l}</text><path d="M${x - 3.5},${y - 6}L${x},${y - 9.5}L${x + 3.5},${y - 6}" stroke="${col}" stroke-width="1.6" fill="none"/></g>`;
   const gs = L.v === 1 ? [0, td] : L.v === 2 ? [td, 180] : [180, 180 + td];
   const gm = (gs[0] + gs[1]) / 2, [gx, gy] = pt(cx1, yD, 27, gm), [qx, qy] = pt(cx2, yP, 25, td / 2);
   const [ax, ay] = pt(cx1, yD, 40, 180 + td), [bx, by] = pt(cx2, yP, 40, td);
-  $("#sketch").innerHTML = `<svg viewBox="0 0 200 126" font-family="'Comic Sans MS','Chalkboard SE','Segoe Print',cursive" font-weight="700">
+  let mid;
+  if (!marks) mid = `<g data-num="${given(L)}" style="cursor:pointer"><rect x="${gx - 19}" y="${gy - 11}" width="38" height="21" rx="5" fill="#fff" stroke="#e07400" stroke-width="2"/><text x="${gx}" y="${gy + 5}" text-anchor="middle" font-size="14" fill="#e07400">${given(L)}°</text></g>
+    <text x="${qx}" y="${qy + 5}" text-anchor="middle" font-size="16" fill="#d62f78">?</text>`;
+  else {
+    const [ax2, ay2] = pt(cx1, yD, 25, gm);
+    mid = hat(ax2, ay2, "a", "#e07400") + hat(qx, qy, "b", "#d62f78");
+    if (L.v !== 1) { const [cx3, cy3] = pt(cx1, yD, 25, td / 2); mid = arc(cx1, yD, 15, 0, td, "#2f7be0") + mid + hat(cx3, cy3, "c", "#2f7be0"); }
+  }
+  return `<svg viewBox="0 0 200 126" font-family="'Comic Sans MS','Chalkboard SE','Segoe Print',cursive" font-weight="700">
     <path d="${wob(8, yD, 192, yD)}" stroke="#2b2b3a" stroke-width="2.2" fill="none"/>
     <path d="${wob(8, yP, 192, yP)}" stroke="#2b2b3a" stroke-width="2.2" fill="none"/>
     <path d="${wob(ax, ay, bx, by)}" stroke="#2b2b3a" stroke-width="2" fill="none" stroke-dasharray="5 3"/>
     ${arc(cx1, yD, 15, gs[0], gs[1], "#e07400")}${arc(cx2, yP, 15, 0, td, "#d62f78")}
-    <g data-num="${given(L)}" style="cursor:pointer"><rect x="${gx - 19}" y="${gy - 11}" width="38" height="21" rx="5" fill="#fff" stroke="#e07400" stroke-width="2"/><text x="${gx}" y="${gy + 5}" text-anchor="middle" font-size="14" fill="#e07400">${given(L)}°</text></g>
-    <text x="${qx}" y="${qy + 5}" text-anchor="middle" font-size="16" fill="#d62f78">?</text>
-    <text x="10" y="${yD - 6}" font-size="12" fill="#2b2b3a">(d)</text><text x="10" y="${yP - 6}" font-size="12" fill="#2b2b3a">(d')</text>
-    <text x="${Math.min(185, bx + 2)}" y="${Math.max(12, by + 4)}" font-size="11" fill="#2b2b3a">(∆)</text>
-  </svg><span class="stamp">PAS À L'ÉCHELLE</span>`;
+    ${mid}
+    <text x="190" y="${yD - 6}" text-anchor="end" font-size="12" fill="#2b2b3a">(d)</text><text x="10" y="${yP - 6}" font-size="12" fill="#2b2b3a">(d')</text>
+    <text x="${bx - 4}" y="${Math.max(10, by - 3)}" text-anchor="end" font-size="11" fill="#2b2b3a">(∆)</text>
+    <g data-stamp transform="rotate(-4 42 11)"><rect x="4" y="3" width="78" height="15" rx="2" fill="none" stroke="#c23b3b" stroke-width="1.4"/><text x="43" y="14" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" font-weight="900" fill="#c23b3b">PAS À L'ÉCHELLE</text></g>
+  </svg>`;
 }
+function drawSketch() { $("#sketch").innerHTML = sketchSVG(false); }
 $("#sketch").addEventListener("click", e => { const g = e.target.closest("[data-num]"); if (g) addKey(g.dataset.num); });
 
 /* ---------------- clavier et calcul ---------------- */
@@ -211,7 +225,7 @@ function setExpr(s) {
 const msg = s => $("#msg").textContent = s;
 
 /* ---------------- le tir ---------------- */
-let sim = null, shotDone = false, t0 = 0, slow = 1, series = +(localStorage.getItem("arene-serie") || 0), firstTry = true;
+let sim = null, shotDone = false, t0 = 0, slow = 1, series = +(localStorage.getItem("arene-serie") || 0);
 function seriesUI() { document.querySelectorAll(".series i").forEach((e, i) => e.classList.toggle("f", i < series)); }
 seriesUI();
 $("#fire").onclick = () => fire();
@@ -224,6 +238,7 @@ function fire() {
   const phi = v, ok = phi === L.t;
   sim = { phi, ok, v: P.u.clone().multiplyScalar(10.5), hit: false, done: 0, tGate: 0 };
   sim.gate0 = gatePivot.rotation.y;
+  localStorage.setItem("arene-niv", level + 1); // dès le tir : recharger ne redonne pas ce niveau
 }
 function gateTurn(dt) { // la porte tourne vers l'angle tapé (on la voit tourner : c'est le tir qui commence)
   sim.tGate = Math.min(1, sim.tGate + dt * 2.2);
@@ -295,40 +310,59 @@ function updPieces(dt) {
   pieces = pieces.filter(p => p.life >= 0);
 }
 
-/* ---------------- la rédaction : en phrases d'abord, le code du contrôle ensuite ---------------- */
+/* ---------------- la rédaction : en phrases d'abord, le code du contrôle ensuite ----------------
+   Une étape par angle trouvé (comme le prof : 1. on trouve ĉ, 2. on en déduit b̂).
+   Chaque ligne : [titre, en phrases, comme au contrôle]. h = le sens des mots (💡, pas à recopier). */
+const CORR = "deux angles correspondants ont la même mesure";
 function redaction() {
   const t = L.t, g = given(L);
-  if (L.v === 1) return { lines: [
-    ["On sait que", `(d) est parallèle à (d'). L'angle orange fait ${t}°.`, `(d) // (d') et â = ${t}°.`],
-    ["Le lien", `L'angle orange et la porte sont à la même place, chacun à son croisement : ils sont correspondants.`, `â et b̂ sont correspondants.`],
-    ["Donc", `La porte fait ${t}°.`, `b̂ = â = ${t}°.`]], alt: "" };
-  if (L.v === 2) return { lines: [
-    ["On sait que", `(d) est parallèle à (d'). L'angle orange fait ${g}°.`, `(d) // (d') et â = ${g}°.`],
-    ["Le lien", `Collé à l'orange, sur la ligne droite (d), il y a un angle de 180 − ${g} = ${t}°. Lui et la porte sont à la même place, chacun à son croisement : correspondants.`, `â et ĉ sont supplémentaires : ĉ = 180 − ${g} = ${t}°. ĉ et b̂ sont correspondants.`],
-    ["Donc", `La porte fait ${t}°.`, `b̂ = ĉ = ${t}°.`]],
-    alt: `Un autre chemin marche aussi : l'orange a son correspondant collé à la porte (${g}°). La porte fait donc 180 − ${g} = ${t}°.` };
-  return { lines: [
-    ["On sait que", `(d) est parallèle à (d'). L'angle orange fait ${t}°.`, `(d) // (d') et â = ${t}°.`],
-    ["Le lien", `Face à l'orange, de l'autre côté du croisement, il y a aussi ${t}° : ils sont opposés par le sommet. Cet angle et la porte sont à la même place : correspondants.`, `â et ĉ sont opposés par le sommet : ĉ = ${t}°. ĉ et b̂ sont correspondants.`],
-    ["Donc", `La porte fait ${t}°.`, `b̂ = ĉ = ${t}°.`]],
-    alt: `Un autre chemin marche aussi : l'orange a son correspondant à l'autre croisement, en bas. La porte est face à lui : opposés par le sommet.` };
+  const corr = (x, xn) => ({ lines: [
+    ["On sait que", `(d) est parallèle à (d'). L'angle ${xn} fait ${t}°.`, `(d) // (d') et ${x} = ${t}°.`],
+    ["Le lien", `${x} et la porte b̂ sont à la même place, chacun à son croisement : on dit qu'ils sont correspondants.`, `${x} et b̂ sont correspondants.`],
+    ["Donc", `(d) et (d') sont parallèles, donc ${CORR} : b̂ = ${t}°.`, `b̂ = ${x} = ${t}°.`]],
+    h: `Correspondants : du même côté de la sécante (∆), l'un entre (d) et (d'), l'autre dehors. Avec des droites parallèles, ${CORR}.` });
+  if (L.v === 1) return { steps: [corr("â", "orange â")], alt: "" };
+  if (L.v === 2) return { steps: [{ title: "1. On trouve ĉ", lines: [
+      ["On sait que", `L'angle orange â fait ${g}°.`, `â = ${g}°.`],
+      ["Le lien", `ĉ est collé à â. À eux deux, ils font la droite (d), donc 180° : on dit qu'ils sont supplémentaires.`, `â et ĉ sont supplémentaires.`],
+      ["Donc", `ĉ = 180° − ${g}° = ${t}°.`, `ĉ = 180° − ${g}° = ${t}°.`]],
+      h: "Supplémentaires : à eux deux, ils font 180°. Ici, ils forment la droite (d)." },
+      Object.assign(corr("ĉ", "ĉ"), { title: "2. On en déduit b̂" })],
+    alt: `Un autre chemin marche aussi : l'orange â a son correspondant à l'autre croisement, collé à la porte. Lui aussi fait ${g}°. Donc la porte fait 180° − ${g}° = ${t}°.` };
+  return { steps: [{ title: "1. On trouve ĉ", lines: [
+      ["On sait que", `L'angle orange â fait ${t}°.`, `â = ${t}°.`],
+      ["Le lien", `ĉ est face à â, de l'autre côté du croisement : on dit qu'ils sont opposés par le sommet. Ils ont toujours la même mesure.`, `â et ĉ sont opposés par le sommet.`],
+      ["Donc", `ĉ = ${t}°.`, `ĉ = â = ${t}°.`]],
+      h: "Opposés par le sommet : même sommet, leurs côtés se prolongent. Ils ont toujours la même mesure." },
+      Object.assign(corr("ĉ", "ĉ"), { title: "2. On en déduit b̂" })],
+    alt: `Un autre chemin marche aussi : l'orange â a son correspondant à l'autre croisement, en bas. Lui aussi fait ${t}°. La porte est face à lui : opposés par le sommet, donc ${t}°.` };
+}
+// pourquoi ce n'est pas encore juste, d'après le nombre tapé (règle n° 1 : jamais « faux » tout seul)
+function whyMiss(v) {
+  const t = L.t, g = given(L), td = L.t + L.dz;
+  if (L.v === 2 && v === g) return `Tu as recopié l'orange (${g}°). Il est de l'autre côté de (∆) : pas à la même place que la porte.`;
+  if (v === 180 - t) return `${v}°, c'est l'angle collé à la porte. À eux deux, ils font 180°.`;
+  if (Math.abs(v - t) <= 3) return `Presque : ${Math.abs(v - t)}° d'écart. Au degré près, c'est le calcul qui le donne.`;
+  if (Math.abs(v - td) <= 4 || Math.abs(v - (180 - td)) <= 4) return `Tu as lu le croquis à l'œil ? Il n'est pas à l'échelle, exprès.`;
+  return `La porte était à ${v}°.`;
 }
 let codeMode = false;
 function result(ok) {
   shotDone = true;
-  if (ok && firstTry) series = Math.min(3, series + 1); else series = 0;
+  if (ok) series = Math.min(3, series + 1); else series = 0;
   localStorage.setItem("arene-serie", series); seriesUI();
   const rd = redaction();
-  const body = () => rd.lines.map(([h, s, c]) => `<div><i>${h.toUpperCase()}</i>${codeMode ? c : s}${codeMode && h === "On sait que" ? `<div class="code">// veut dire « est parallèle à ». â = l'angle orange, b̂ = la porte.</div>` : ""}</div>`).join("") + (rd.alt ? `<div class="alt">${rd.alt}</div>` : "");
+  const step = st => (st.title ? `<b class="st">${st.title}</b>` : "") + st.lines.map(([h, s, c]) => `<div><i>${h.toUpperCase()}</i>${codeMode ? c : s}${codeMode && h === "On sait que" && /\/\//.test(c) ? `<div class="code">// veut dire « est parallèle à ».</div>` : ""}</div>`).join("") + (codeMode ? `<div class="aide">💡 ${st.h}</div>` : "");
+  const body = () => `<div class="fig">${sketchSVG(true)}</div>` + rd.steps.map(step).join("") + (rd.alt ? `<div class="alt">${rd.alt}</div>` : "");
   const head = ok
     ? `<h1>PARFAIT !</h1><p class="sub">Dans l'axe, du premier coup. ${series >= 3 ? "3 de suite : <b>correspondants prouvés</b>." : `Série : ${series} sur 3.`}</p>`
-    : `<h1 class="miss">RICOCHET</h1><p class="sub">La porte était à ${sim.phi}°. La trajectoire coupe (d') à ${L.t}°. Voici comment le trouver :</p>`;
+    : `<h1 class="miss">RICOCHET</h1><p class="sub">${whyMiss(sim.phi)} La porte : ${L.t}°. Voici comment le trouver :</p>`;
   const draw = () => {
     $("#resbox").innerHTML = head + `<button class="tg" aria-pressed="${codeMode}" id="tg">Écrire comme au contrôle</button><div class="red">${body()}</div><button class="go" id="next">${ok ? "TIR SUIVANT" : "NOUVEAU TIR (autres nombres)"}</button>`;
     $("#tg").onclick = () => { codeMode = !codeMode; draw(); };
     $("#next").onclick = () => { $("#res").classList.remove("on"); level++; setLevel(level); };
   };
-  draw(); $("#res").classList.add("on");
+  draw(); $("#resbox").scrollTop = 0; $("#res").classList.add("on");
 }
 
 /* ---------------- caméra, étiquettes, boucle ---------------- */
@@ -376,10 +410,10 @@ function loop(now) {
 }
 
 /* ---------------- départ ---------------- */
-let level = 12;
+let level = +(localStorage.getItem("arene-niv") || 12) || 12;
 Promise.all(Object.keys(MODELS).map(n => new Promise((ok, ko) => loader.parse(MODELS[n], "", g => { proto[n] = g.scene; ok(); }, ko)))).then(() => {
   buildArena(); setLevel(level); requestAnimationFrame(loop);
   document.body.dataset.ready = "1";
 });
 $("#play").onclick = () => { $("#intro").classList.add("off"); t0 = performance.now(); };
-window.__arene = { setLevel: n => { level = n; setLevel(n); }, get L() { return L; }, setExpr, fire, calc, get sim() { return sim; }, get gate() { return gatePivot.rotation.y / D; }, mkLevel };
+window.__arene = { setLevel: n => { level = n; setLevel(n); }, get L() { return L; }, get P() { return P; }, redaction, whyMiss, sketchSVG, get level() { return level; }, setExpr, fire, calc, get sim() { return sim; }, get gate() { return gatePivot.rotation.y / D; }, mkLevel };
