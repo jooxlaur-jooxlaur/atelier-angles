@@ -117,6 +117,14 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Vérifié** : `tests/e8.js` passe aussi en téléphone couché (896 × 414) : 66/66 ; bug remis (pas de placement) : 5 échecs. Fenêtre de l'adulte (mesure du livre, noms â) regardée à 320 et 896.
 - **Batterie** : e1 à e8, lettres, proto, proto en textes agrandis (http), guide, guide-garde, livre, banc-livre : tout OK. **T5 bis fait, publié.**
 
+### Tour 9 : regard à froid de l'arrivée (porte « exercice du livre »)
+- **Fait comme un adulte qui ne l'a jamais vu** (414 et 320, dans l'appli) : accueil → porte 1 → carte de départ → « Dessiner sans photo » → outils.
+- **Défauts trouvés** (corrigés) :
+  - à l'arrivée, le panneau « 1 Figure · 2 Énoncé · 3 Chercher » se voyait **en même temps** que la carte de départ (2 choses à lire, 2 boutons bleus). Le code le cachait (attribut `hidden`), mais la règle `#sum.tp{display:flex}` passait devant. **Le test e7 lisait l'attribut, pas l'écran** : il passait. Il regarde maintenant ce qui se voit (avant la correction : 2 échecs) ;
+  - feuille vide : le grand bouton bleu était « Figure finie », alors que rien n'est dessiné → il arrive après le 1er trait (bug remis : 2 échecs) ;
+  - feuille vide : « Touche 2 points : un segment. » alors qu'il n'y a aucun point → « Touche la feuille 2 fois : un segment. »
+- **Filet ajouté** : e7 et e8 vérifient à chaque capture qu'**aucun élément caché ne se voit quand même** (tous les éléments `[hidden]` de la page) ; vérifié en enlevant `#val[hidden]{display:none}` : le test échoue. Les autres éléments ont été passés au crible (règle `display` sans `[hidden]`) : seul `#sum` avait le défaut.
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Fait cette nuit** (tout publié, sur `main`) :
