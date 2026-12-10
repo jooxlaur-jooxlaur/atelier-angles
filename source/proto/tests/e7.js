@@ -28,7 +28,7 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     const shot = async n => { if (SHOT) await p.screenshot({ path: `${SHOT}/e7-${tag}-${n}.png` }); };
     const load = async (f, guide = true) => { await p.evaluate(([f, g]) => { __api.F = JSON.parse(JSON.stringify(f)); __api.fitAll(false); __api.setTool("move"); __api.guideBtn(g ? () => {} : null); }, [f, guide]); await p.waitForTimeout(400); };
     const S = () => p.evaluate(() => { const e = document.querySelector("#sum"), cur = e.querySelector("[data-tp][aria-current=step]");
-      return { on: !e.hidden, tp: e.classList.contains("tp"), cur: cur ? +cur.dataset.tp : 0, txt: e.innerText.replace(/\s+/g, " ").trim(), acts: [...e.querySelectorAll("[data-tpa]")].map(x => x.dataset.tpa),
+      return { on: e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden", tp: e.classList.contains("tp"), cur: cur ? +cur.dataset.tp : 0, txt: e.innerText.replace(/\s+/g, " ").trim(), acts: [...e.querySelectorAll("[data-tpa]")].map(x => x.dataset.tpa),
         btns: [...e.querySelectorAll("button")].filter(x => x.getClientRects().length).length, small: [...e.querySelectorAll("button")].filter(x => x.getClientRects().length && x.getBoundingClientRect().height < 44).length,
         tool: document.querySelector("#bar [aria-pressed=true]")?.dataset.tool, F: __api.F, gb: !document.querySelector("#gbtn").hidden }; });
     const act = async a => { await p.locator(`#sum [data-tpa="${a}"]`).tap(); await p.waitForTimeout(250); };
@@ -54,8 +54,12 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     await load(VIDE); s = await S();
     ok(!s.on && await p.locator("#start").isVisible(), `${tag} : feuille vide : la carte de départ est la seule consigne (les 3 temps attendent)`);
     await p.locator("#start-draw").tap(); await p.waitForTimeout(250); s = await S();
-    ok(s.on && s.tp && s.cur === 1 && /Repasse la figure/.test(s.txt) && s.acts.join() === "go2", `${tag} : « Dessiner sans photo » : « 1 Figure », une action (Figure finie) ; « ${s.txt} »`);
-    ok(s.btns <= 4 && s.small === 0, `${tag} : temps 1 : ${s.btns} boutons (3 temps + 1), tous de 44 px au moins`);
+    ok(s.on && s.tp && s.cur === 1 && /Repasse la figure/.test(s.txt) && !s.acts.length && /^Touche la feuille 2 fois/.test(await hint()),
+      `${tag} : « Dessiner sans photo » : « 1 Figure », pas encore « Figure finie » (rien de dessiné) ; consigne « ${await hint()} »`);
+    /* un 1er trait au doigt : « Figure finie » arrive, la consigne parle de points */
+    { const r0 = await p.locator("#board").boundingBox(), y = r0.y + r0.height * 0.62; for (const x of [r0.x + r0.width * 0.25, r0.x + r0.width * 0.75]) { await p.touchscreen.tap(x, y); await p.waitForTimeout(250); } }
+    s = await S();
+    ok(s.F.L.length === 1 && s.acts.join() === "go2" && s.btns <= 4 && s.small === 0, `${tag} : 1er trait : une action (Figure finie) ; ${s.btns} boutons (3 temps + 1), tous de 44 px au moins`);
     await shot("1");
     await act("go2"); s = await S();
     ok(s.cur === 2 && s.F.tp === 2 && /Une mesure/.test(s.txt) && /livre/.test(await hint()), `${tag} : « Figure finie » → « 2 Énoncé » ; consigne « ${await hint()} »`);

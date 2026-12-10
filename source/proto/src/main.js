@@ -449,7 +449,7 @@ function sumUI(sc, all) {
     const pills = `<div class="tps" role="group" aria-label="Les 3 temps">${T.map((t, i) => `<button type="button" data-tp="${i + 1}"${i + 1 === tp ? ' aria-current="step"' : ""}${i + 1 < tp ? ' class="done"' : ""}>${i + 1 < tp ? '<span class="ck" aria-hidden="true"></span>' : `<span class="n">${i + 1}</span>`}${t}</button>`).join("")}</div>`;
     const ks = know.length ? `<p><b>On sait :</b> ${know.map(nw).join(" ; ")}.</p>` : "", cs = seek.length ? `<p><b>On cherche :</b> ${seek.map(nw).join(" ; ")}.</p>` : "";
     /* pendant un choix (« Une mesure », « Parallèles », « L'angle cherché »), seulement les 3 temps : la consigne est en bas, la figure a la place */
-    const body = sumMin || angCb || parOnly ? "" : tp === 1 ? `<p>Repasse la figure du livre : traits, points, lettres.</p><div class="tpr">${btn("go2", "Figure finie", " main")}</div>`
+    const body = sumMin || angCb || parOnly ? "" : tp === 1 ? `<p>Repasse la figure du livre : traits, points, lettres.</p>` + (F.L.length ? `<div class="tpr">${btn("go2", "Figure finie", " main")}</div>` : "")
       : tp === 2 ? (ks || "<p>Ce que dit le livre : ses mesures, ses droites parallèles, l'angle cherché.</p>") + `<div class="tpr">${btn("val", "Une mesure")}${btn("par", "Parallèles")}${btn("ask", "L'angle cherché", seek.length ? "" : " main")}</div>`
       : (ks + cs) || "<p>Touche « 2 Énoncé » : dis ce que dit le livre.</p>";
     const html = pills + body;
@@ -599,8 +599,9 @@ function bubUI() { const b = $("#bub"); if (!b) return;
 const HINT = {
   move: "Touche un point ou un trait, puis glisse.",  // + HINT_B s'il y a une 🔍
   point: "Touche la feuille : un point.",
-  seg: "Touche 2 points : un segment.\nIl s'arrête aux 2 points.",
-  line: "Touche 2 points : une droite.\nElle continue des 2 côtés.",
+  /* feuille vide : il n'y a pas encore de point à toucher (regard à froid du 10 décembre) */
+  get seg() { return (F.P.length ? "Touche 2 points" : "Touche la feuille 2 fois") + " : un segment.\nIl s'arrête aux 2 points."; },
+  get line() { return (F.P.length ? "Touche 2 points" : "Touche la feuille 2 fois") + " : une droite.\nElle continue des 2 côtés."; },
   angle: "Touche l'ouverture d'un angle,\nou 3 points : côté, sommet, côté.",
   perp: "Touche une droite, puis un point : la perpendiculaire passe par lui.",
   par: "Touche une droite, puis un point : la parallèle passe par lui.",
