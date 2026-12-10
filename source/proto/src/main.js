@@ -451,7 +451,7 @@ function angHTML(key, all) { const an = F.an && F.an[key]; if (an) return hatH(a
   return [n1, v, n2].every(n => n && !isUnk(n) && !isHid(n)) ? hatH(n1 + v + n2) : isUnk(v) || isHid(v) ? "un angle" : `l'angle en ${esc(v)}`; }
 /* les 3 temps replié par défaut (10 décembre, retour de l'utilisateur sur la tablette : « ce gros bloc qui apparaît en permanence ») :
    seulement les 3 pastilles ; une pastille touchée l'ouvre ; un toucher sur la figure ou une action le referme */
-let sumMin = true, sumWas = "";
+let sumMin = false, tpMin = true, sumWas = "";
 function sumUI(sc, all) {
   const know = [], seek = [];
   for (const [k, v] of Object.entries(F.val || {})) if (typeof v === "number") know.push(`${angHTML(k, all)} = ${v}°`);
@@ -463,11 +463,11 @@ function sumUI(sc, all) {
   /* dans l'appli (exercice du livre, le guide est branché) : les 3 temps (T4, H1) : 1 Figure · 2 Énoncé · 3 Chercher ; chaque temps montre ses 2 ou 3 actions */
   if (onGuide && !G) { const tp = tpNow(), T = ["Figure", "Énoncé", "Chercher"], btn = (a, t, x = "") => `<button type="button" class="tpa${x}" data-tpa="${a}">${t}</button>`;
     /* le temps d'après est prêt (un trait dessiné ; un « ? ») : sa pastille le montre, sans rien ouvrir */
-    const nx = sumMin && ((tp === 1 && F.L.length) || (tp === 2 && seek.length)) ? tp + 1 : 0;
-    const pills = `<div class="tps" role="group" aria-label="Les 3 temps">${T.map((t, i) => `<button type="button" data-tp="${i + 1}"${i + 1 === tp ? ` aria-current="step" aria-expanded="${!sumMin}"` : ""}${i + 1 < tp ? ' class="done"' : i + 1 === nx ? ' class="next"' : ""}>${i + 1 < tp ? '<span class="ck" aria-hidden="true"></span>' : `<span class="n">${i + 1}</span>`}${t}</button>`).join("")}</div>`;
+    const nx = tpMin && ((tp === 1 && F.L.length) || (tp === 2 && seek.length)) ? tp + 1 : 0;
+    const pills = `<div class="tps" role="group" aria-label="Les 3 temps">${T.map((t, i) => `<button type="button" data-tp="${i + 1}"${i + 1 === tp ? ` aria-current="step" aria-expanded="${!tpMin}"` : ""}${i + 1 < tp ? ' class="done"' : i + 1 === nx ? ' class="next"' : ""}>${i + 1 < tp ? '<span class="ck" aria-hidden="true"></span>' : `<span class="n">${i + 1}</span>`}${t}</button>`).join("")}</div>`;
     const ks = know.length ? `<p><b>On sait :</b> ${know.map(nw).join(" ; ")}.</p>` : "", cs = seek.length ? `<p><b>On cherche :</b> ${seek.map(nw).join(" ; ")}.</p>` : "";
     /* pendant un choix (« Une mesure », « Parallèles », « L'angle cherché »), seulement les 3 temps : la consigne est en bas, la figure a la place */
-    const body = sumMin || angCb || parOnly ? "" : tp === 1 ? `<p>Repasse la figure du livre : traits, points, lettres.</p>` + (F.L.length ? `<div class="tpr">${btn("go2", "Figure finie", " main")}</div>` : "")
+    const body = tpMin || angCb || parOnly ? "" : tp === 1 ? `<p>Repasse la figure du livre : traits, points, lettres.</p>` + (F.L.length ? `<div class="tpr">${btn("go2", "Figure finie", " main")}</div>` : "")
       : tp === 2 ? (ks || "<p>Ce que dit le livre : ses mesures, ses droites parallèles, l'angle cherché.</p>") + `<div class="tpr">${btn("val", "Une mesure")}${btn("par", "Parallèles")}${btn("ask", "L'angle cherché", seek.length ? "" : " main")}</div>`
       : (ks + cs) || "<p>Touche « 2 Énoncé » : dis ce que dit le livre.</p>";
     const html = pills + body;
@@ -1199,12 +1199,12 @@ let botTm = 0;
 function botFit() { clearTimeout(botTm); const w = lastDown + 900 - performance.now();
   if (w > 0) { botTm = setTimeout(botFit, w); return; }
   if (tool === "move" && !sel && !dragging && !tour && !help && !G) sumFit(); }
-function tpSet(t) { F.tp = t; sumMin = false; save(); draw(); setTimeout(sumFit, 0); say(t === 1 ? "Repasse la figure : les outils sont en bas.\nUne lettre fausse ? Touche son point." : t === 2 ? "Écris ce que dit le livre :\nses mesures, ses parallèles, puis l'angle cherché." : Object.values(F.mk || {}).includes("c") ? "Tout est dit ? Touche « Aide-moi à trouver »." : "Il manque l'angle cherché : touche « 2 Énoncé »."); }
+function tpSet(t) { F.tp = t; tpMin = false; save(); draw(); setTimeout(sumFit, 0); say(t === 1 ? "Repasse la figure : les outils sont en bas.\nUne lettre fausse ? Touche son point." : t === 2 ? "Écris ce que dit le livre :\nses mesures, ses parallèles, puis l'angle cherché." : Object.values(F.mk || {}).includes("c") ? "Tout est dit ? Touche « Aide-moi à trouver »." : "Il manque l'angle cherché : touche « 2 Énoncé »."); }
 /* « Une mesure », « L'angle cherché » : l'outil Angle le temps d'un geste ; l'angle touché va à angCb (pas colorié) */
 let angCb = null, parOnly = false;
 function tpAct(a) {
   if (a === "go2") return tpSet(2);
-  sumMin = true; /* l'action faite, le panneau reste replié : la figure a la place */
+  tpMin = true; /* l'action faite, le panneau reste replié : la figure a la place */
   if (a === "par") { bubWith("par", null); parOnly = true; sel = null; draw(); say("Touche les 2 droites que le livre dit parallèles."); return; }
   setTool("angle"); bubTool = true; ui();
   if (a === "val") { angCb = key => { const at = [...last.at, ...bigs(last.sc, last.at)].find(q => q.key === key); bubDone(); if (at) valOpen(at, true); };
@@ -1382,7 +1382,7 @@ $("#val-del").addEventListener("click", () => { if (ghost()) return; if (valFor 
 $("#val-ab").addEventListener("click", () => { if (!ghost()) valAbc($("#val-abc").hidden); });
 $("#val-abc").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || ghost()) return; valN = b.dataset.n; valAbc(false); $("#val-msg").textContent = valN && !valS ? "Tape sa mesure, ou ? (à trouver), ou OK (juste le nom)." : ""; valShow(); });
 $("#sum").addEventListener("click", e => { const tb = e.target.closest("[data-tp]"), ta = e.target.closest("[data-tpa]");
-  if (tb) { const t = +tb.dataset.tp; if (t === tpNow()) { sumMin = !sumMin; draw(); if (!sumMin) sumFit(); } else tpSet(t); return; }
+  if (tb) { const t = +tb.dataset.tp; if (t === tpNow()) { tpMin = !tpMin; draw(); if (!tpMin) sumFit(); } else tpSet(t); return; }
   if (ta) { tpAct(ta.dataset.tpa); return; }
   if ($("#sum").classList.contains("tp")) return;
   sumMin = !sumMin; draw(); });
@@ -1477,7 +1477,7 @@ function guideShow(o) {
 /* « Aide-moi à trouver » seulement quand l'exercice cherche quelque chose (un « ? ») : avant, il refusait (T1, H6) ; le résumé propose alors de montrer l'angle cherché */
 /* le bouton arrive sous le doigt qui vient de toucher l'angle (« ? ») : le clic qui suit ce toucher ne compte pas (400 ms, clic fantôme) ; arrivé sans toucher (figure rechargée, Annuler) : il marche tout de suite */
 /* un toucher sur la figure replie les 3 temps */
-$("#board").addEventListener("pointerdown", () => { if (!sumMin && onGuide && !G && !help && !tour) { sumMin = true; redraw(); } }, true);
+$("#board").addEventListener("pointerdown", () => { if (!tpMin && onGuide && !G && !help && !tour) { tpMin = true; redraw(); } }, true);
 let gbT = 0, lastDown = -1e9; /* -1e9 : performance.now() part de 0 au chargement de la page */ document.addEventListener("pointerdown", () => { lastDown = performance.now(); }, true);
 function gbtnUI() { const b = $("#gbtn"); if (!b) return; const h = !onGuide || !!G || F.L.length < 2 || !Object.values(F.mk || {}).includes("c"); const t = performance.now(); if (b.hidden && !h && t - lastDown < 600) gbT = t; b.hidden = h; }
 /* l'appli demande de corriger une mesure du livre (une donnée qui ne tient pas, #15) : la fenêtre de la mesure s'ouvre sur cet angle */
