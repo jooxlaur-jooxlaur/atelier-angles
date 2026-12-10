@@ -37,7 +37,8 @@ const tri = (mk, val) => ({ P: [{ n: "A", t: "f", x: 1.75, y: 1.5 }, { n: "B", t
     await sa.tap(); await p.waitForTimeout(150);
     ok(/l'angle que cherche le livre/.test(await hint(p)) && await IF(p, w => w.document.querySelector('[data-tool="angle"]').getAttribute("aria-pressed") === "true"), "le toucher : l'outil Angle est pris, la consigne dit quoi faire");
     /* l'adulte touche une fois l'angle C : « ? » → le bouton du guide arrive */
-    { const cp = await IF(p, w => { const a = w.__proto.last.at.find(q => q.key === "C|A|B"), d = (a.a + a.span / 2) * Math.PI / 180, r = w.document.querySelector("#board").getBoundingClientRect(); return { x: r.left + a.V.x + 45 * Math.cos(d), y: r.top + a.V.y + 45 * Math.sin(d) }; });
+    /* 28 px du sommet : à 320 px le triangle est petit (fait pour le panneau ouvert) ; à 45 px, on serait plus près de A que de C */
+    { const cp = await IF(p, w => { const a = w.__proto.last.at.find(q => q.key === "C|A|B"), d = (a.a + a.span / 2) * Math.PI / 180, r = w.document.querySelector("#board").getBoundingClientRect(); return { x: r.left + a.V.x + 28 * Math.cos(d), y: r.top + a.V.y + 28 * Math.sin(d) }; });
       const fb0 = await p.locator("iframe").boundingBox(); await p.touchscreen.tap(fb0.x + cp.x, fb0.y + cp.y); await p.waitForTimeout(300); }
     ok(await IF(p, w => w.__api.F.mk["C|A|B"] === "c") && await gb.isVisible() && await fr.locator('#sum [data-tp="3"][aria-current="step"]').count() === 1, "C touché une fois : « ? » rose, temps « 3 Chercher », « Aide-moi à trouver » arrive");
     /* 2. il manque une donnée */

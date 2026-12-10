@@ -458,7 +458,7 @@ function sumUI(sc, all) {
   el.style.top = ""; const h = $("#hint").getBoundingClientRect(), r = el.getBoundingClientRect();
   if (h.height && r.left < h.right && r.right > h.left && r.top < h.bottom + 4 && r.bottom > h.top) el.style.top = Math.round(h.bottom + 8) + "px";
   /* le panneau a grandi (une donnée de plus) : un point dessous ? la figure va dans la place qui reste (après ce dessin, jamais pendant un glissé) */
-  const nh = el.getBoundingClientRect().bottom; if (nh > sumH + 4 && sumH && !dragging) setTimeout(sumFit, 0); sumH = nh;
+  const nh = el.getBoundingClientRect().bottom; if (nh > sumH + 4 && !dragging) setTimeout(sumFit, 0); sumH = nh;
 }
 let sumH = 0;
 const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
@@ -1085,9 +1085,12 @@ function declarePar(a, b) {
 /* ---------- T4 : les 3 temps de l'exercice du livre (seulement dans l'appli : le Tableau seul sert aussi à expliquer, sans temps) ---------- */
 function tpNow() { if (F.tp) return F.tp; return F.L.length < 2 ? 1 : Object.values(F.mk || {}).includes("c") ? 3 : 2; }
 /* le panneau des 3 temps grandit : si un point de la figure est dessous, on remet la figure dans la place qui reste (pas pendant le guide : la figure ne bouge pas) */
-function sumFit() { const el = $("#sum"); if (!el || el.hidden || G) return; const r = el.getBoundingClientRect(), r0 = box.getBoundingClientRect();
-  if (F.P.some(p => { const e = E[p.n]; if (!okPt(e)) return false; const s = scr(e.X(), e.Y()), x = s.x + r0.left, y = s.y + r0.top; return x > r.left - 12 && x < r.right + 12 && y > r.top - 12 && y < r.bottom + 50; })) fitAll(false); }
-function tpSet(t) { F.tp = t; sumMin = false; save(); draw(); sumFit(); say(t === 1 ? "Repasse la figure : les outils sont en bas.\nUne lettre fausse ? Touche son point." : t === 2 ? "Écris ce que dit le livre :\nses mesures, ses parallèles, puis l'angle cherché." : Object.values(F.mk || {}).includes("c") ? "Tout est dit ? Touche « Aide-moi à trouver »." : "Il manque l'angle cherché : touche « 2 Énoncé »."); }
+function sumFit() { if (G) return; const r0 = box.getBoundingClientRect();
+  /* le panneau, « Aide-moi à trouver », la consigne : ce qui vient d'arriver par-dessus la figure (sous le panneau, 50 px : l'ouverture d'un angle) */
+  const rs = ["#sum", "#gbtn", "#hint"].map(q => $(q)).filter(e => e && !e.hidden && e.getClientRects().length).map(e => [e.getBoundingClientRect(), e.id === "sum" ? 50 : 12]);
+  if (F.P.some(p => { const e = E[p.n]; if (!okPt(e) || isHid(p.n)) return false; const s = scr(e.X(), e.Y()), x = s.x + r0.left, y = s.y + r0.top;
+    return rs.some(([r, m]) => x > r.left - 12 && x < r.right + 12 && y > r.top - 12 && y < r.bottom + m); })) fitAll(false); }
+function tpSet(t) { F.tp = t; sumMin = false; save(); draw(); setTimeout(sumFit, 0); say(t === 1 ? "Repasse la figure : les outils sont en bas.\nUne lettre fausse ? Touche son point." : t === 2 ? "Écris ce que dit le livre :\nses mesures, ses parallèles, puis l'angle cherché." : Object.values(F.mk || {}).includes("c") ? "Tout est dit ? Touche « Aide-moi à trouver »." : "Il manque l'angle cherché : touche « 2 Énoncé »."); }
 /* « Une mesure », « L'angle cherché » : l'outil Angle le temps d'un geste ; l'angle touché va à angCb (pas colorié) */
 let angCb = null, parOnly = false;
 function tpAct(a) {
@@ -1097,7 +1100,7 @@ function tpAct(a) {
   if (a === "val") { angCb = key => { const at = [...last.at, ...bigs(last.sc, last.at)].find(q => q.key === key); bubDone(); if (at) valOpen(at); };
     draw(); say("Touche l'angle dont le livre donne la mesure,\nprès de son sommet."); return; }
   angCb = (key, nm) => { push(); F.mk[key] = "c"; if (F.val) delete F.val[key]; bubDone(); holdAll(); F.tp = 3; save(); draw();
-    say(`Angle ${nm} : à trouver (?).\nUne donnée manque ? Touche «\u00a02\u00a0Énoncé\u00a0».`); };
+    say(`Angle ${nm} : à trouver (?).`); setTimeout(sumFit, 0); };
   draw(); say("Touche l'angle que cherche le livre,\nprès de son sommet.");
 }
 /* le nom d'un angle dans une consigne : « HGE » si ses 3 points ont une lettre, sinon « en G » (jamais « ~3H » : un bout sans lettre n'a pas de nom) */
@@ -1227,7 +1230,9 @@ function guideShow(o) {
 }
 /* « Aide-moi à trouver » : seulement dans l'appli (elle le demande), dès qu'il y a une figure */
 /* « Aide-moi à trouver » seulement quand l'exercice cherche quelque chose (un « ? ») : avant, il refusait (T1, H6) ; le résumé propose alors de montrer l'angle cherché */
-function gbtnUI() { const b = $("#gbtn"); if (b) b.hidden = !onGuide || !!G || F.L.length < 2 || !Object.values(F.mk || {}).includes("c"); }
+/* le bouton arrive sous le doigt qui vient de toucher l'angle (« ? ») : le clic qui suit ce toucher ne compte pas (400 ms, clic fantôme) */
+let gbT = 0;
+function gbtnUI() { const b = $("#gbtn"); if (!b) return; const h = !onGuide || !!G || F.L.length < 2 || !Object.values(F.mk || {}).includes("c"); if (b.hidden && !h) gbT = performance.now(); b.hidden = h; }
 function guideBtn(fn) { onGuide = fn || null; gbtnUI(); sumWas = ""; draw(); sumFit(); }
-$("#gbtn").addEventListener("click", () => { if (onGuide) onGuide(); });
+$("#gbtn").addEventListener("click", () => { if (performance.now() - gbT < 400) return; if (onGuide) onGuide(); });
 window.__api = { guideGeom, guideShow, guideBtn, say, get G() { return G; }, valOpen, renOpen, holdAll, declarePar, parOk, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };
