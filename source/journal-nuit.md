@@ -105,3 +105,41 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Changement pour l'adulte** (vu par `e2b.js`) : toucher le « ? » n'ouvre plus « Enlever » (c'est la fenêtre de l'élève). Pour enlever un « ? » : outil Angle (toucher l'angle le fait tourner : orange, bleu, « ? », rien) ou « 2 Énoncé » → « Une mesure ». `e2b.js` suit ce chemin.
 - **Batterie complète** (les 30 tests de l'appli, e1 à e8, lettres, proto, proto en textes agrandis) : tout OK. **T5 fait, publié.**
 - **Reste** : à 320 px, la fenêtre de la réponse cache presque toute la figure (clavier de 12 touches). On voit la figure et « On sait » avant de l'ouvrir ; à revoir avec la barre aimantée (T6).
+
+## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
+
+**Fait cette nuit** (tout publié, sur `main`) :
+- Le guide se souvient de l'étape si la tablette se met en veille (« Reprendre à l'étape 3 »).
+- « Texte plus grand » de l'appli marche aussi dans le Tableau.
+- Noms de droites (d), (d'), (∆) : outil Renommer, toucher une droite.
+- Premier lancement = feuille vide + carte de départ, plus la figure d'exemple.
+- Toucher un point ou un trait → une petite bulle à côté : Lettre, Effacer, Prolonger, Perpendiculaire…
+- Rédaction comme le prof : « On sait que » donne les mesures connues (« ^SRT^ = 59° et ^RST^ = 43° »).
+- Les 3 temps en haut : **1 Figure · 2 Énoncé · 3 Chercher** (dans l'appli seulement).
+- Les 4 états d'un angle : donné (orange), à trouver (« ? » rose), **ta réponse** (au crayon gris), **vérifiée** (✓ vert, ou pointillés orange avec le pourquoi).
+
+**Exemple de ce que l'élève voit** :
+- Il touche le « ? » → « Angle en H : ta réponse ».
+- Il tape 113 → « Vérifier » → « Pas encore juste. Ta réponse et l'angle cherché font 180° ensemble : tu as peut-être calculé l'angle d'à côté. »
+- Il tape 67 → « 67° ✓ » en vert, « Bravo, tu l'as trouvé. »
+
+**Vérifié** :
+- Les 30 tests de l'appli + les 8 tests du Tableau (e1 à e8) + proto (aussi en texte agrandi) : tout passe.
+- Chaque nouveauté a un test qui attrape le bug quand je le remets exprès.
+- Captures regardées à 320, 414 et 896 px.
+
+**À regarder sur la tablette** :
+1. Accueil → porte « exercice du livre ».
+2. « Dessiner sans photo » (ou une photo) → repasse la figure → « Figure finie ».
+3. « 2 Énoncé » : « Une mesure », « Parallèles », « L'angle cherché ».
+4. Toucher le « ? » → écrire une réponse fausse, puis la bonne → « Vérifier ».
+5. « Aide-moi à trouver ».
+- **Changé pour toi** : toucher le « ? » ouvre la fenêtre de l'élève. Pour enlever un « ? » : outil Angle (toucher l'angle fait tourner les couleurs) ou « 2 Énoncé » → « Une mesure ».
+
+**Reste connu** :
+- À 320 px (petit téléphone), la fenêtre de la réponse cache presque toute la figure.
+
+**Liens** :
+- L'appli : https://jooxlaur-jooxlaur.github.io/atelier-angles/
+- Le Tableau seul : https://jooxlaur-jooxlaur.github.io/atelier-angles/proto/tableau.html
+- L'artifact claude.ai n'est pas republié (il appartient à un autre compte).
