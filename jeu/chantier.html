@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b2f4a">
+<title>Le chantier sous le toit</title>
+<!-- PROTOTYPE B (10 décembre 2026) : couper des planches au bon angle pour que ça tienne.
+     Un seul fichier, sans bibliothèque. Conception : source/jeu/conception.md -->
+<style>
+:root{--ink:#1d2540;--paper:#fff8ec;--or:#ff8a3d;--bl:#3d7bff;--pk:#ff4f9a;--gr:#22a861;--ye:#ffd23f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b2f4a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.btn{font:inherit;font-weight:800;font-size:19px;border:0;border-radius:14px;padding:10px 16px;min-height:52px;background:var(--gr);color:#fff;box-shadow:0 4px 0 #157a45;cursor:pointer}
+.btn.alt{background:#ece3d1;color:var(--ink);box-shadow:0 4px 0 #cbbfa8}
+.btn.or{background:#ff8a3d;box-shadow:0 4px 0 #c45f1d}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn:disabled{opacity:.45}
+#top{position:fixed;left:0;right:0;top:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;background:rgba(29,37,64,.94);color:#fff;z-index:3}
+#top .lv{font-weight:900;font-size:16px;white-space:nowrap}
+#top .goal{font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#top .coins{font-weight:900;color:var(--ye);white-space:nowrap;font-size:16px}
+#top a{color:#fff;text-decoration:none;font-size:22px;padding:0 6px;min-width:32px}
+#ctrl{position:fixed;z-index:2;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.dial{display:flex;gap:8px;align-items:center;justify-content:center}
+.dial .btn{width:58px;font-size:28px;padding:0}
+.dial .val{min-width:92px;text-align:center;font-size:34px;font-weight:900;color:#fff;text-shadow:0 2px 0 #000}
+.row{display:flex;gap:8px}
+.row .btn{flex:1}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(20,26,48,.55);z-index:6;overflow-y:auto}
+.ov .card{margin:auto}
+.card{background:var(--paper);border-radius:18px;padding:16px 18px 18px;max-width:420px;width:100%;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.card h1{margin:0 0 4px;font-size:25px}
+.card p{margin:6px 0;font-size:17px;line-height:1.35}
+.card .btn{width:100%;margin-top:10px}
+.sub{font-size:15px;color:#5b6178}
+.hide{display:none!important}
+#fb{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:10px;width:min(460px,calc(100% - 16px));background:var(--paper);border-radius:16px;padding:12px 14px 14px;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+#fb .t{font-weight:900;font-size:19px;margin:0 0 4px}
+#fb p{margin:3px 0;font-size:16.5px;line-height:1.35}
+#fb .row{margin-top:8px}
+.slots{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.slot{border:2px dashed #b9ad94;border-radius:12px;padding:6px 10px;text-align:left;min-height:46px;display:flex;gap:8px;align-items:center;font-size:16px}
+.slot b{font-size:14px;color:#5b6178;min-width:84px}
+.slot.on{border-style:solid;border-color:var(--gr);background:#eaf7ef}
+.slot.cur{border-color:var(--ye);background:#fff3c4}
+.tiles{display:flex;flex-direction:column;gap:8px}
+.tile{font:inherit;font-size:16.5px;text-align:left;border:0;border-radius:12px;padding:10px 12px;min-height:48px;background:#fff;box-shadow:0 3px 0 #cbbfa8;cursor:pointer;color:var(--ink)}
+.tile.shake{animation:sh .35s}
+.tile.gone{display:none}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{min-height:22px;font-size:15.5px;color:#7a4a12;margin:6px 0 0}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Le chantier"></canvas>
+<div id="top">
+  <a href="./" aria-label="Les jeux">‹</a>
+  <span class="lv" id="lv"></span>
+  <span class="goal" id="goal"></span>
+  <span class="coins" id="coins"></span>
+</div>
+<div id="ctrl">
+  <div class="dial" id="dial">
+    <button class="btn alt" id="minus" aria-label="moins 1 degré">−</button>
+    <span class="val" id="val">90°</span>
+    <button class="btn alt" id="plus" aria-label="plus 1 degré">+</button>
+  </div>
+  <button class="btn" id="pose">Couper et poser</button>
+  <div class="row hide" id="bet">
+    <button class="btn" id="tient">Ça tient</button>
+    <button class="btn or" id="roule">Ça roule</button>
+  </div>
+</div>
+
+<div id="fb" class="hide" role="status">
+  <p class="t" id="fbT"></p>
+  <p id="fbB"></p>
+  <div class="row" id="fbRow"></div>
+</div>
+
+<div class="ov" id="start">
+  <div class="card">
+    <h1>Le chantier sous le toit</h1>
+    <p class="sub">Coupe les planches au bon angle.<br>Sinon, ça penche… et ça roule.</p>
+    <button class="btn" id="go">Jouer</button>
+    <button class="btn alt hide" id="restart">Recommencer au niveau 1</button>
+  </div>
+</div>
+
+<div class="ov hide" id="ctr">
+  <div class="card">
+    <h1>Explique au chef</h1>
+    <p class="sub">Touche les phrases dans l'ordre. Comme au contrôle.</p>
+    <div class="slots" id="slots"></div>
+    <div class="tiles" id="tiles"></div>
+    <p class="msg" id="ctrMsg"></p>
+    <button class="btn alt" id="ctrSkip">Plus tard</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= Outils ================= */
+const $ = s => document.querySelector(s);
+const cv = $("#c"), cx = cv.getContext("2d");
+const KEY = "jeu-chantier-v1";
+const SAVE = Object.assign({lv:1, coins:0, seen:0}, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch(e){} };
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const norm = a => ((a % 360) + 360) % 360;
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let AC = null;
+function tone(f, d, type = "sine", v = .14, when = 0){
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d);
+  } catch(e){}
+}
+const sndClac = () => { tone(220, .08, "square", .1); tone(880, .2, "triangle", .12, .06); tone(1320, .25, "triangle", .1, .14); };
+const sndRoule = () => { tone(300, .5, "sawtooth", .04); tone(120, .3, "sine", .12, .5); };
+const sndSaw = () => { for (let i = 0; i < 5; i++) tone(180 + (i % 2) * 60, .07, "sawtooth", .05, i * .07); };
+
+/* ================= Les niveaux =================
+   Repère du monde : 16 x 10 unités, y vers le haut. m = miroir (la figure retournée).
+   Un niveau = une sorte (kind), ses angles, la bonne mesure, et ce qu'on écrit au chef.
+   Sortes :
+     cor   : étagère sous le toit (le sol // l'étagère, le toit coupe les deux) -> correspondants
+     alt   : renfort en Z entre 2 étagères parallèles -> alternes-internes
+     sup   : l'autre coin du renfort, sur l'étagère droite -> supplémentaires
+     alts  : le coin d'en haut, de l'autre côté -> alternes-internes puis supplémentaires (2 étapes)
+     roule : on ne coupe pas, on prévoit : « ça tient » ou « ça roule » (parallèles ou pas)       */
+const FIXED = [
+  {kind:"cor", r:35},
+  {kind:"alt", z:50},
+  {kind:"sup", z:50},
+  {kind:"roule", r:58, r2:62},
+  {kind:"cor", r:48, m:1},
+  {kind:"alt", z:40, m:1},
+  {kind:"roule", r:45, r2:45},
+  {kind:"alts", z:55}
+];
+function levelDef(n){
+  if (n <= FIXED.length) return Object.assign({}, FIXED[n - 1]);
+  // au-delà : fabriqué, de plus en plus dur (mesures pas rondes, 2 étapes plus souvent)
+  const R = mulberry(n * 7919);
+  const hard = n >= 14;
+  const pool = hard ? ["cor","alt","sup","alts","alts","roule"] : ["cor","alt","sup","alts","roule"];
+  const kind = pool[Math.floor(R() * pool.length)];
+  const step = hard ? 1 : 5;
+  const pickA = (a, b) => Math.round((a + R() * (b - a)) / step) * step;
+  const d = {kind, m: R() < .5 ? 1 : 0};
+  if (kind === "cor" || kind === "roule") d.r = pickA(28, 62);
+  else d.z = pickA(36, 68);
+  // pas parallèle : b̂ un peu plus grand que â (l'étagère penche vers le bout libre)
+  if (kind === "roule") d.r2 = R() < .5 ? d.r : d.r + (hard ? 2 + Math.floor(R() * 3) : 3 + Math.floor(R() * 4));
+  return d;
+}
+const GOALS = {
+  cor:"Coupe le bout de l'étagère.",
+  alt:"Coupe le haut du renfort.",
+  sup:"Coupe l'autre coin.",
+  alts:"Coupe ce coin.",
+  roule:"Ça va rouler ?"
+};
+function answerOf(d){
+  switch (d.kind){
+    case "cor": return d.r;
+    case "alt": return d.z;
+    case "sup": return 180 - d.z;
+    case "alts": return 180 - d.z;
+    case "roule": return d.r === d.r2 ? "tient" : "roule";
+  }
+}
+/* Ce qu'on dit après une coupe qui ne tombe pas juste : 3 paliers (piste, coup de pouce, la réponse) */
+function hintOf(d, k){
+  const A = answerOf(d);
+  const H = {
+    cor:["Le sol et l'étagère sont parallèles. L'angle orange est à la même place, en bas.",
+         "Avec 2 parallèles, 2 angles correspondants (le F) ont la même mesure."],
+    alt:["Les 2 étagères sont parallèles. Cherche le Z.",
+         "Avec 2 parallèles, 2 angles alternes-internes (le Z) ont la même mesure."],
+    sup:["â et b̂ sont collés sur l'étagère. L'étagère est droite.",
+         "Ensemble, ils font un angle plat : 180°. Donc b̂ = 180° − â."],
+    alts:["2 étapes. D'abord le Z : l'angle en haut, de l'autre côté du renfort.",
+          "Le Z donne " + d.z + "° en haut. b̂ est collé à lui sur l'étagère droite : 180° − " + d.z + "°."]
+  }[d.kind];
+  if (k < 2) return H[k];
+  return "Ce n'est pas grave. Il fallait " + A + "°. Règle la scie sur " + A + ".";
+}
+/* La rédaction, comme le prof : On sait que / le lien / Donc. Une phrase piège à partir du niveau 6. */
+function redOf(d, n){
+  const v = d.r || d.z;
+  const R = {
+    cor:{s:"le sol et l'étagère sont parallèles, et â = " + v + "°.", o:"â et b̂ sont correspondants.", d:"b̂ = " + v + "°."},
+    alt:{s:"les 2 étagères sont parallèles, et â = " + v + "°.", o:"â et b̂ sont alternes-internes.", d:"b̂ = " + v + "°."},
+    sup:{s:"l'étagère est droite (angle plat), et â = " + v + "°.", o:"â et b̂ sont supplémentaires.", d:"b̂ = 180° − " + v + "° = " + (180 - v) + "°."},
+    roule: d.r === d.r2
+      ? {s:"â = " + d.r + "° et b̂ = " + d.r2 + "°.", o:"â et b̂ sont correspondants, et â = b̂.", d:"l'étagère est parallèle au sol : ça tient."}
+      : {s:"â = " + d.r + "° et b̂ = " + d.r2 + "°.", o:"â et b̂ sont correspondants, mais â ≠ b̂.", d:"l'étagère n'est pas parallèle au sol : ça roule."}
+  }[d.kind];
+  if (!R) return null;
+  if (n >= 6){
+    const same = d.kind === "sup";
+    R.x = same ? {t:"â et b̂ sont opposés par le sommet.", why:"Opposés = face à face. Ici, â et b̂ sont collés."}
+               : {t:"â et b̂ sont opposés par le sommet.", why:"Opposés = même sommet. Ici, â et b̂ ont 2 sommets différents."};
+  }
+  return R;
+}
+
+/* ================= La scène d'un niveau ================= */
+function sceneOf(d){
+  const S = {d, planks:[], marks:[], ball:null, tilt:{piv:null, ids:[]}};
+  const th = .42;
+  if (d.kind === "cor" || d.kind === "roule"){
+    const r = d.r, O = {x:1.1, y:0}, tr = Math.tan(rad(r));
+    const h = Math.min(4.4, tr * 6.2), Q = {x:O.x + h / tr, y:h};
+    S.roof = {O, r};
+    const xr = 13.6;
+    // la planche à poser : coin du bas = Q (angle b̂), le bout est coupé le long du toit
+    const e = d.kind === "roule" ? d.r - d.r2 : 0;            // une étagère pas parallèle : elle penche déjà (b̂ = â − e)
+    const shelf = {id:"shelf", pts:[Q, {x:xr, y:h}, {x:xr, y:h + th}, {x:O.x + (h + th) / tr, y:h + th}], c:"#d39a5c", piv:Q, rot:e};
+    S.planks.push({id:"post", pts:[{x:11.6, y:0}, {x:12.1, y:0}, {x:12.1, y:h - .02}, {x:11.6, y:h - .02}], c:"#b9814a"});
+    S.planks.push(shelf);
+    S.marks.push({V:O, d1:0, d2:r, c:"or", t:"â = " + r + "°"});
+    S.marks.push({V:Q, d1:e, d2:r, c: d.kind === "roule" ? "or" : "pk", t: d.kind === "roule" ? "b̂ = " + d.r2 + "°" : "b̂ = ?", ask: d.kind !== "roule"});
+    S.ball = {id:"shelf", s:(10.5 - Q.x), s0:(10.5 - Q.x), on:shelf};
+    S.tilt = {piv:Q, ids:["shelf"], dir:-1};
+    S.cut = {kind:"acute"};
+    S.box = {x0:0, x1:15, y0:-.5, y1:Math.max(h + 3.2, 6.6)};
+    S.F = [{x:O.x + 2.6, y:0}, O, Q, {x:Q.x + 2.6, y:h}];   // le F : le sol, le toit, l'étagère
+  } else {
+    const z = d.z, a = 1.5, b = 6.0, tz = Math.tan(rad(z));
+    const dx = (b - a) / tz, xa = 7.3 - dx / 2, A = {x:xa, y:a}, B = {x:xa + dx, y:b};
+    S.unit = {a, b};
+    const lower = {id:"lower", pts:[{x:1.4, y:a - th}, {x:13.6, y:a - th}, {x:13.6, y:a}, {x:1.4, y:a}], c:"#c98d50"};
+    const upper = {id:"upper", pts:[{x:1.4, y:b}, {x:13.6, y:b}, {x:13.6, y:b + th}, {x:1.4, y:b + th}], c:"#d39a5c"};
+    // le renfort : une planche le long de [AB], bouts horizontaux
+    const w = .5 / Math.sin(rad(z)) / 2;
+    const brace = {id:"brace", pts:[{x:A.x - w, y:a}, {x:A.x + w, y:a}, {x:B.x + w, y:b}, {x:B.x - w, y:b}], c:"#e0ad6e"};
+    S.planks.push(lower, brace, upper);
+    S.planks.push({id:"foot1", pts:[{x:2, y:0}, {x:2.6, y:0}, {x:2.6, y:a - th}, {x:2, y:a - th}], c:"#b9814a"});
+    S.planks.push({id:"foot2", pts:[{x:12.4, y:0}, {x:13, y:0}, {x:13, y:a - th}, {x:12.4, y:a - th}], c:"#b9814a"});
+    S.marks.push({V:A, d1:0, d2:z, c:"or", t:"â = " + z + "°"});
+    if (d.kind === "alt") S.marks.push({V:B, d1:180, d2:180 + z, c:"pk", t:"b̂ = ?", ask:1});
+    if (d.kind === "sup") S.marks.push({V:A, d1:z, d2:180, c:"pk", t:"b̂ = ?", ask:1});
+    if (d.kind === "alts") S.marks.push({V:B, d1:180 + z, d2:360, c:"pk", t:"b̂ = ?", ask:1});
+    S.ball = {id:"upper", s:9.3, s0:9.3, on:upper};
+    S.tilt = {piv:{x:1.4, y:b}, ids:["upper"], dir:-1};
+    if (d.kind === "sup") S.flat = [{x:1.4, y:a}, {x:13.6, y:a}];   // l'angle plat : l'étagère droite
+    else S.Z = [{x:A.x + 2.4, y:a}, A, B, {x:B.x - 2.4, y:b}];
+    S.cut = {kind: d.kind === "alt" ? "acute" : "obtuse"};
+    S.box = {x0:.4, x1:15.6, y0:-.5, y1:9.2};
+  }
+  return S;
+}
+
+/* ================= Mise en page ================= */
+let W, H, DPR, Lay = {};
+function layout(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5); W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const top = 44, land = W > H * 1.15;
+  let scene, panel;
+  if (land){
+    const pw = Math.min(300, W * .36);
+    scene = {x:0, y:top, w:W - pw, h:H - top};
+    panel = {x:W - pw, y:top, w:pw, h:H - top};
+  } else {
+    const ph = Math.min(250, Math.max(200, H * .3));
+    scene = {x:0, y:top, w:W, h:H - top - ph};
+    panel = {x:0, y:H - ph, w:W, h:ph};
+  }
+  Lay = {scene, panel, land};
+  fitScene();
+  // les boutons dans le panneau, sous l'aperçu de la planche
+  const C = $("#ctrl"), pad = 12;
+  const prevH = land ? Math.min(170, panel.h * .42) : Math.max(70, panel.h - 140);
+  Lay.prev = {x:panel.x + pad, y:panel.y + 8, w:panel.w - pad * 2, h:prevH};
+  C.style.left = (panel.x + pad) + "px"; C.style.width = (panel.w - pad * 2) + "px";
+  C.style.top = (panel.y + prevH + 14) + "px";
+  // la carte de retour reste sur la scène (couché : jamais sur la scie)
+  const fb = $("#fb");
+  fb.style.left = (scene.x + scene.w / 2) + "px";
+  fb.style.width = "min(460px, " + (scene.w - 16) + "px)";
+}
+function fitScene(){
+  // le cadre de la scène (S.box) remplit la place ; la place en trop va surtout en haut (mur, toit)
+  const sc = Lay.scene, B = (S && S.box) || {x0:0, x1:16, y0:-.5, y1:10};
+  const bw = B.x1 - B.x0, bh = B.y1 - B.y0;
+  const s = Math.min((sc.w - 8) / bw, (sc.h - 8) / bh);
+  Lay.s = s;
+  const left = sc.x + (sc.w - bw * s) / 2;
+  Lay.ox = left - B.x0 * s;                       // x = B.x0 tombe sur « left » (miroir compris : 16 - x)
+  if (G.d && G.d.m) Lay.ox = left - (16 - B.x1) * s;
+  const extra = sc.h - bh * s;
+  Lay.oy = sc.y + sc.h - extra * .22 - 4 + B.y0 * s;  // y = B.y0 en bas
+}
+const X = x => Lay.ox + (G.d && G.d.m ? 16 - x : x) * Lay.s;
+const Y = y => Lay.oy - y * Lay.s;
+const T = p => ({x:X(p.x), y:Y(p.y)});
+
+/* ================= Dessin ================= */
+const COL = {or:"#ff8a3d", pk:"#ff4f9a", bl:"#3d7bff"};
+function rr(x, y, w, h, r){ cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); }
+function poly(pts, fill, stroke){
+  cx.beginPath(); pts.forEach((p, i) => { const q = T(p); i ? cx.lineTo(q.x, q.y) : cx.moveTo(q.x, q.y); }); cx.closePath();
+  if (fill){ cx.fillStyle = fill; cx.fill(); }
+  if (stroke){ cx.strokeStyle = stroke; cx.lineWidth = 2; cx.stroke(); }
+}
+function rotP(p, c, a){ const s = Math.sin(rad(a)), k = Math.cos(rad(a)), x = p.x - c.x, y = p.y - c.y; return {x:c.x + x * k - y * s, y:c.y + x * s + y * k}; }
+function plank(P, extra){
+  const rot = (P.rot || 0) + (extra || 0);
+  const pts = rot ? P.pts.map(p => rotP(p, P.piv || P.pts[0], rot)) : P.pts;
+  poly(pts, P.c, "#6b3f17");
+  // fil du bois (style cubique : 2 traits)
+  const a = T(pts[0]), b = T(pts[1]), c = T(pts[2]), d = T(pts[3]);
+  cx.strokeStyle = "rgba(107,63,23,.35)"; cx.lineWidth = 1.5;
+  for (const f of [.35, .7]){ cx.beginPath(); cx.moveTo(lerp(a.x, d.x, f), lerp(a.y, d.y, f)); cx.lineTo(lerp(b.x, c.x, f), lerp(b.y, c.y, f)); cx.stroke(); }
+  return pts;
+}
+function room(){
+  const sc = Lay.scene;
+  // mur du fond en blocs clairs
+  cx.fillStyle = "#efe3cc"; cx.fillRect(sc.x, sc.y, sc.w, sc.h);
+  const bs = Lay.s * 1.2;
+  cx.strokeStyle = "rgba(160,130,90,.18)"; cx.lineWidth = 1;
+  for (let y = Y(0), i = 0; y > sc.y; y -= bs, i++){
+    cx.beginPath(); cx.moveTo(sc.x, y); cx.lineTo(sc.x + sc.w, y); cx.stroke();
+    for (let x = sc.x + (i % 2) * bs / 2; x < sc.x + sc.w; x += bs){ cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x, y - bs); cx.stroke(); }
+  }
+  // fenêtre
+  if (S.roof){
+    // le toit : ce qui est de l'autre côté du rampant est sombre (les tuiles)
+    const {O, r} = S.roof, far = 30;
+    const Tp = {x:O.x + far * Math.cos(rad(r)), y:far * Math.sin(rad(r))};
+    poly([O, Tp, {x:-20, y:Tp.y}, {x:-20, y:0}], "#7a3b2b");   // dehors = côté x < O (le miroir est fait par X())
+    // bande de tuiles le long du rampant
+    const n = 26;
+    for (let i = 0; i < n; i++){
+      const t0 = i * .62, p0 = {x:O.x + t0 * Math.cos(rad(r)), y:t0 * Math.sin(rad(r))};
+      const nx = -Math.sin(rad(r)), ny = Math.cos(rad(r));
+      const q = [p0, {x:p0.x + .58 * Math.cos(rad(r)), y:p0.y + .58 * Math.sin(rad(r))}];
+      poly([q[0], q[1], {x:q[1].x + nx * .55, y:q[1].y + ny * .55}, {x:q[0].x + nx * .55, y:q[0].y + ny * .55}], i % 2 ? "#c4533a" : "#b4472f", "#6e2a1c");
+    }
+    // la poutre du rampant (le côté de l'angle)
+    cx.strokeStyle = "#5a3317"; cx.lineWidth = 5; const a = T(O), b = T(Tp);
+    cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();
+  } else {
+    // murs de l'étagère
+    poly([{x:.9, y:0}, {x:1.4, y:0}, {x:1.4, y:9.2}, {x:.9, y:9.2}], "#c9b79a", "#8a7656");
+    // fenêtre ronde, pour le décor
+    const c = T({x:14.6, y:7.8}); cx.fillStyle = "#9fd3ff"; cx.beginPath(); cx.arc(c.x, c.y, Lay.s * .9, 0, Math.PI * 2); cx.fill();
+    cx.strokeStyle = "#8a7656"; cx.lineWidth = 4; cx.stroke();
+  }
+  // le sol en blocs de bois
+  const f0 = Y(0);
+  cx.fillStyle = "#8f5b30"; cx.fillRect(sc.x, f0, sc.w, sc.y + sc.h - f0);
+  for (let x = sc.x, i = 0; x < sc.x + sc.w; x += Lay.s * 1.6, i++){ cx.fillStyle = i % 2 ? "#9b6436" : "#875428"; cx.fillRect(x, f0, Lay.s * 1.6 - 2, Math.min(Lay.s * .5, sc.y + sc.h - f0)); }
+  cx.strokeStyle = "#5a3317"; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(sc.x, f0); cx.lineTo(sc.x + sc.w, f0); cx.stroke();
+}
+function hatText(t, x, y, color){
+  // « â », « b̂ » : le chapeau est dessiné (une police n'a pas toujours l'accent seul)
+  cx.font = "900 " + Math.round(clamp(Lay.s * .52, 15, 22)) + "px system-ui,sans-serif";
+  cx.textAlign = "center"; cx.textBaseline = "middle";
+  const txt = t.replace("â", "a").replace("b̂", "b"), w = cx.measureText(txt).width, fs = parseInt(cx.font.split(" ")[1]);
+  rr(x - w / 2 - 6, y - fs * .75, w + 12, fs * 1.5, 8); cx.fillStyle = "rgba(255,255,255,.93)"; cx.fill();
+  cx.strokeStyle = color; cx.lineWidth = 2.5; cx.stroke();
+  cx.fillStyle = color; cx.fillText(txt, x, y + 1);
+  const lw = cx.measureText(txt[0]).width, lx = x - w / 2 + lw / 2;
+  cx.beginPath(); cx.moveTo(lx - lw * .38, y - fs * .32); cx.lineTo(lx, y - fs * .62); cx.lineTo(lx + lw * .38, y - fs * .32);
+  cx.strokeStyle = color; cx.lineWidth = 2; cx.stroke();
+}
+function mark(M, blink){
+  // un angle : secteur colorié + arc + son nom (le nombre et l'arc de la même couleur)
+  const V = T(M.V), q1 = T({x:M.V.x + Math.cos(rad(M.d1)), y:M.V.y + Math.sin(rad(M.d1))}), q2 = T({x:M.V.x + Math.cos(rad(M.d2)), y:M.V.y + Math.sin(rad(M.d2))});
+  let a1 = Math.atan2(q1.y - V.y, q1.x - V.x), a2 = Math.atan2(q2.y - V.y, q2.x - V.x);
+  if (norm(deg(a2 - a1)) > 180) [a1, a2] = [a2, a1];
+  const r = clamp(Lay.s * 1.3, 30, 70), col = COL[M.c];
+  cx.beginPath(); cx.moveTo(V.x, V.y); cx.arc(V.x, V.y, r, a1, a2); cx.closePath();
+  cx.fillStyle = col + (blink ? "aa" : "55"); cx.fill();
+  cx.beginPath(); cx.arc(V.x, V.y, r, a1, a2); cx.strokeStyle = col; cx.lineWidth = blink ? 6 : 4; cx.stroke();
+  let mid = a1 + norm(deg(a2 - a1)) * Math.PI / 360;
+  const lr = r + clamp(Lay.s * 1.1, 34, 52);
+  let lx = V.x + Math.cos(mid) * lr, ly = V.y + Math.sin(mid) * lr;
+  lx = clamp(lx, Lay.scene.x + 40, Lay.scene.x + Lay.scene.w - 40); ly = clamp(ly, Lay.scene.y + 16, Lay.scene.y + Lay.scene.h - 14);
+  hatText(M.t, lx, ly, col);
+}
+function shape(pts, col){
+  cx.strokeStyle = col; cx.lineWidth = 7; cx.lineCap = "round"; cx.lineJoin = "round"; cx.globalAlpha = .85;
+  cx.beginPath(); pts.forEach((p, i) => { const q = T(p); i ? cx.lineTo(q.x, q.y) : cx.moveTo(q.x, q.y); }); cx.stroke(); cx.globalAlpha = 1;
+}
+function ball(p, r, spin){
+  const q = T(p), R = r * Lay.s;
+  cx.save(); cx.translate(q.x, q.y); cx.rotate(spin);
+  cx.fillStyle = "#f07b2b"; cx.beginPath(); cx.arc(0, 0, R, 0, Math.PI * 2); cx.fill();
+  cx.strokeStyle = "#5a2a0c"; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(0, 0, R, 0, Math.PI * 2); cx.moveTo(-R, 0); cx.lineTo(R, 0); cx.moveTo(0, -R); cx.lineTo(0, R); cx.stroke();
+  cx.restore();
+}
+function preview(){
+  // la planche sur la scie : on voit l'angle de la coupe et son nombre
+  const P = Lay.prev, c = G.val;
+  rr(Lay.panel.x, Lay.panel.y, Lay.panel.w, Lay.panel.h, 0); cx.fillStyle = "#2b2f4a"; cx.fill();
+  if (G.d.kind === "roule"){
+    cx.fillStyle = "#fff"; cx.font = "800 17px system-ui,sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+    cx.fillText("Regarde â et b̂, puis parie.", P.x + P.w / 2, P.y + P.h / 2);
+    return;
+  }
+  rr(P.x, P.y, P.w, P.h, 12); cx.fillStyle = "#3a3f60"; cx.fill();
+  const th = Math.min(34, P.h * .3), len = P.w * .62;
+  const obt = c > 90;
+  // coin de la coupe en bas à gauche de la planche ; c = l'angle intérieur à ce coin
+  const bx = P.x + P.w * .26, by = P.y + P.h * .62 + th / 2;
+  const off = th / Math.tan(rad(c));                      // décalage du haut de la coupe
+  const pts = [[bx, by], [bx + len, by], [bx + len, by - th], [bx + off, by - th]];
+  cx.beginPath(); pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.closePath();
+  cx.fillStyle = "#e0ad6e"; cx.fill(); cx.strokeStyle = "#6b3f17"; cx.lineWidth = 2; cx.stroke();
+  // l'arc de l'angle de coupe (rose : c'est l'angle cherché)
+  const r = Math.min(30, P.h * .3);
+  const a2 = -rad(c);
+  cx.beginPath(); cx.moveTo(bx, by); cx.arc(bx, by, r, a2, 0); cx.closePath(); cx.fillStyle = "rgba(255,79,154,.45)"; cx.fill();
+  cx.beginPath(); cx.arc(bx, by, r, a2, 0); cx.strokeStyle = "#ff4f9a"; cx.lineWidth = 4; cx.stroke();
+  // la lame (le trait de coupe prolongé)
+  cx.setLineDash([6, 6]); cx.strokeStyle = "rgba(255,255,255,.6)"; cx.lineWidth = 2;
+  cx.beginPath(); cx.moveTo(bx - Math.cos(rad(c)) * 30, by + Math.sin(rad(c)) * 30); cx.lineTo(bx + Math.cos(rad(c)) * (th / Math.sin(rad(c)) + 30), by - Math.sin(rad(c)) * (th / Math.sin(rad(c)) + 30)); cx.stroke(); cx.setLineDash([]);
+  cx.fillStyle = "#fff"; cx.font = "700 14px system-ui,sans-serif"; cx.textAlign = "left"; cx.textBaseline = "top";
+  cx.fillText("La scie : glisse ici ou − / +", P.x + 10, P.y + 8);
+  if (G.demo > 0){
+    const t = (G.demoT % 2) / 1.4;
+    if (t <= 1) handAt(lerp(P.x + P.w * .35, P.x + P.w * .7, ease(t)), P.y + P.h * .55);
+  }
+}
+function handAt(x, y){
+  cx.save(); cx.translate(x, y); cx.globalAlpha = .95; cx.fillStyle = "#fff"; cx.strokeStyle = "#1d2540"; cx.lineWidth = 2.5;
+  rr(-9, -4, 18, 30, 8); cx.fill(); cx.stroke(); rr(-5, -24, 10, 26, 5); cx.fill(); cx.stroke(); cx.restore();
+}
+let sparks = [];
+function draw(){
+  cx.fillStyle = "#2b2f4a"; cx.fillRect(0, 0, W, H);
+  if (!S) return;
+  cx.save(); rr(Lay.scene.x, Lay.scene.y, Lay.scene.w, Lay.scene.h, 0); cx.clip();
+  room();
+  // l'emplacement de la planche à poser, en pointillés, tant qu'elle n'est pas posée
+  const anim = G.anim;
+  for (const P of S.planks){
+    const isTarget = (S.d.kind === "cor" && P.id === "shelf") || (S.d.kind !== "cor" && S.d.kind !== "roule" && P.id === "brace");
+    if (isTarget && !G.placed){
+      cx.setLineDash([8, 7]); poly(P.pts, "rgba(255,255,255,.35)", "#6b3f17"); cx.setLineDash([]);
+      continue;
+    }
+    const extra = anim && S.tilt.ids.includes(P.id) ? anim.tilt : 0;
+    if (isTarget && anim && anim.drop) { plank({...P, pts:P.pts.map(p => ({x:p.x, y:p.y + anim.drop}))}); continue; }
+    plank(P, extra);
+  }
+  // le dessin qui explique (F ou Z), au 2e palier
+  if (G.showShape){ for (const k of ["F", "Z", "flat"]) if (S[k]) shape(S[k], "#3d7bff"); }
+  for (const M of S.marks){ if (M.ask && G.placed && G.ok) continue; mark(M, G.blink && !M.ask); }
+  // le ballon arrive avec l'étagère du toit (avant, elle n'est pas là)
+  if (S.ball && (S.d.kind !== "cor" || G.placed)){
+    const b = G.ballP || ballRest();
+    ball(b, .34, G.spin || 0);
+  }
+  for (const s of sparks){ cx.globalAlpha = Math.max(0, 1 - s.t); cx.fillStyle = s.c; cx.fillRect(s.x - 4, s.y - 4 - s.t * 50, 8, 8); cx.globalAlpha = 1; }
+  cx.restore();
+  preview();
+}
+function ballRest(){
+  // le ballon posé sur sa planche (qui peut pencher)
+  const on = S.ball.on;
+  const x0 = on.piv ? on.piv.x : on.pts[3].x;
+  const p = {x:x0 + S.ball.s, y:on.pts[3].y + (G.anim && G.anim.drop && on.id === "shelf" ? G.anim.drop : 0)};
+  const piv = on.piv || S.tilt.piv, rot = (on.rot || 0) + (G.anim && S.tilt.ids.includes(on.id) ? G.anim.tilt : 0);
+  const q = rot ? rotP({x:p.x, y:p.y + .34}, piv, rot) : {x:p.x, y:p.y + .34};
+  return q;
+}
+
+/* ================= Partie ================= */
+let G = {}, S = null;
+function startLevel(n){
+  const d = levelDef(n);
+  G = {n, d, val:90, tries:0, placed:false, ok:false, anim:null, ballP:null, spin:0, blink:false, showShape:false,
+       demo: n <= 2 && SAVE.seen < 2 ? 1 : 0, demoT:0, busy:false};
+  S = sceneOf(d); sparks = [];
+  $("#lv").textContent = "Niveau " + n;
+  $("#goal").textContent = GOALS[d.kind];
+  $("#coins").textContent = SAVE.coins + " pièces";
+  const bet = d.kind === "roule";
+  $("#dial").classList.toggle("hide", bet); $("#pose").classList.toggle("hide", bet); $("#bet").classList.toggle("hide", !bet);
+  $("#fb").classList.add("hide");
+  setVal(90);
+  layout(); fitScene();
+}
+function setVal(v){ G.val = clamp(Math.round(v), 5, 175); $("#val").textContent = G.val + "°"; }
+function stopDemo(){ if (G.demo){ G.demo = 0; SAVE.seen = (SAVE.seen || 0) + 1; keep(); } }
+
+/* la coupe : planche posée, puis elle tient… ou elle penche et le ballon roule */
+function pose(){
+  if (G.busy) return; stopDemo();
+  G.busy = true; G.tries++; sndSaw(); G.sv = 0; S.ball.s = S.ball.s0;
+  const A = answerOf(G.d), e = G.val - A;
+  G.placed = true; G.blink = false; G.showShape = false;
+  if (e === 0){
+    G.ok = true; G.anim = {t:0, tilt:0, drop:1.2, dur:.45};
+    setTimeout(() => {
+      sndClac(); burst();
+      const gain = [300, 200, 100][Math.min(2, G.tries - 1)];
+      SAVE.coins += gain; keep(); $("#coins").textContent = SAVE.coins + " pièces";
+      success("Clac ! Ça tient.", "+" + gain + " pièces. La planche est parallèle au sol : le ballon ne bouge pas.");
+    }, 480);
+  } else {
+    // ça penche : plus l'écart est grand, plus ça penche (au moins 3° pour que ça se voie)
+    // le bout libre descend toujours (le ballon roule vers le vide)
+    const tilt = clamp(Math.abs(e) * .9 + 2, 3, 20);
+    G.anim = {t:0, tilt:0, to:-tilt, drop:1.2, dur:.45, fall:true};
+    roll(() => miss(e));
+  }
+}
+function bet(choice){
+  if (G.busy) return; G.busy = true; G.tries++;
+  const A = answerOf(G.d), good = choice === A;
+  // on montre ce qui se passe vraiment
+  if (A === "roule"){ G.sv = 0; G.anim = {t:1, tilt:0, to:0, dur:.01, fall:true}; roll(() => after()); G.phase = "roll"; }
+  else { setTimeout(after, 500); }
+  function after(){
+    if (good){ SAVE.coins += 200; keep(); $("#coins").textContent = SAVE.coins + " pièces"; burst(); sndClac(); }
+    const e = G.d.r - G.d.r2;
+    const t = good ? (A === "roule" ? "Bien vu : ça roule." : "Bien vu : ça tient.") : (A === "roule" ? "Eh non : ça roule." : "Eh non : ça tient.");
+    const b = A === "roule"
+      ? "â et b̂ sont correspondants, mais " + G.d.r + "° ≠ " + G.d.r2 + "°. Donc l'étagère n'est pas parallèle au sol."
+      : "â et b̂ sont correspondants, et ils sont égaux. Donc l'étagère est parallèle au sol.";
+    G.ok = true;
+    success(t + (good ? " +200 pièces." : ""), b);
+  }
+}
+function roll(done){
+  // la planche penche, le ballon roule et tombe sur le sol
+  G.rollDone = done; G.ballP = ballRest(); G.vel = {x:0, y:0}; G.phase = "tilt";
+}
+function burst(){
+  const c = T(ballRest());
+  for (let i = 0; i < 18; i++) sparks.push({x:c.x + (Math.random() - .5) * 120, y:c.y + (Math.random() - .5) * 40, t:Math.random() * -.4, c:["#ffd23f","#22a861","#ff8a3d","#3d7bff"][i % 4]});
+}
+function miss(e){
+  const k = G.tries;                  // 1 : piste ; 2 : presque + coup de pouce + le F ou le Z ; 3 : la réponse
+  const near = Math.abs(e) <= 5;
+  let t = "Ça penche : ta coupe fait " + G.val + "°.";
+  let b = hintOf(G.d, Math.min(2, k - 1));
+  if (k === 1) G.blink = true;
+  if (k === 2){ t = near ? "Presque : " + Math.abs(e) + "° " + (e > 0 ? "de trop." : "de moins.") : "Ça penche encore. Ta coupe fait " + G.val + "°."; G.showShape = true; }
+  if (k >= 3){ t = "Ça penche."; G.showShape = true; }
+  showFb(t, b, [{l:"Réessayer", f:retry}]);
+}
+function retry(){
+  $("#fb").classList.add("hide");
+  G.placed = false; G.anim = null; G.ballP = null; G.busy = false; G.spin = 0; G.phase = null; G.sv = 0; S.ball.s = S.ball.s0;
+  // au 3e palier, la bonne mesure est déjà réglée : il n'a plus qu'à poser (finir sur une réussite)
+  if (G.tries >= 3) setVal(answerOf(G.d));
+}
+function success(t, b){
+  const red = redOf(G.d, G.n);
+  const btns = [{l:"Niveau suivant", f:next}];
+  if (red) btns.unshift({l:"Expliquer au chef · +100", f:() => contract(red), alt:1});
+  showFb(t, b, btns);
+}
+function next(){
+  $("#fb").classList.add("hide");
+  SAVE.lv = Math.max(SAVE.lv, G.n + 1); keep();
+  startLevel(G.n + 1);
+}
+function showFb(t, b, btns){
+  $("#fbT").textContent = t; $("#fbB").textContent = b;
+  const row = $("#fbRow"); row.innerHTML = "";
+  for (const B of btns){ const e = document.createElement("button"); e.className = "btn" + (B.alt ? " alt" : ""); e.textContent = B.l; e.onclick = B.f; row.appendChild(e); }
+  $("#fb").classList.remove("hide");
+}
+
+/* ================= « Explique au chef » : On sait que / le lien / Donc ================= */
+function contract(red){
+  const slots = [["On sait que", "s"], ["Le lien", "o"], ["Donc", "d"]];
+  const tiles = [{k:"s", t:red.s}, {k:"o", t:red.o}, {k:"d", t:red.d}];
+  if (red.x) tiles.push({k:"x", t:red.x.t, why:red.x.why});
+  tiles.sort(() => Math.random() - .5);
+  let cur = 0, errs = 0;
+  const S1 = $("#slots"), T1 = $("#tiles"), M = $("#ctrMsg");
+  S1.innerHTML = slots.map((s, i) => `<div class="slot${i ? "" : " cur"}" data-i="${i}"><b>${s[0]}</b><span></span></div>`).join("");
+  T1.innerHTML = ""; M.textContent = "";
+  const place = (tile, el) => {
+    const sl = S1.children[cur]; sl.querySelector("span").textContent = tile.t; sl.classList.remove("cur"); sl.classList.add("on");
+    el.classList.add("gone"); cur++; errs = 0; M.textContent = "";
+    if (cur < 3) S1.children[cur].classList.add("cur");
+    else {
+      SAVE.coins += 100; keep(); $("#coins").textContent = SAVE.coins + " pièces"; sndClac();
+      M.textContent = "+100 pièces. C'est ce que le prof attend au contrôle.";
+      $("#ctrSkip").textContent = "Niveau suivant";
+    }
+  };
+  for (const tile of tiles){
+    const el = document.createElement("button"); el.className = "tile"; el.textContent = tile.t;
+    el.onclick = () => {
+      if (cur >= 3) return;
+      const want = slots[cur][1];
+      if (tile.k === want){ place(tile, el); return; }
+      el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+      errs++;
+      M.textContent = tile.k === "x" ? tile.why
+        : tile.k === "d" ? "Ça, c'est ce qu'on trouve à la fin : après « Donc »."
+        : tile.k === "o" ? "D'abord ce qu'on sait (la figure), puis le lien."
+        : "Ça, c'est ce qu'on sait : ça va tout en haut.";
+      // 2 erreurs de suite : l'appli range la bonne phrase (jamais bloqué)
+      if (errs >= 2){ const good = tiles.find(t => t.k === want), gel = [...T1.children][tiles.indexOf(good)]; setTimeout(() => place(good, gel), 700); }
+    };
+    T1.appendChild(el);
+  }
+  $("#ctrSkip").textContent = "Plus tard";
+  $("#ctr").classList.remove("hide");
+}
+$("#ctrSkip").onclick = () => { $("#ctr").classList.add("hide"); next(); };
+
+/* ================= Gestes ================= */
+let hold = null;
+const rep = (d) => { setVal(G.val + d); stopDemo(); };
+for (const [id, d] of [["#minus", -1], ["#plus", 1]]){
+  const b = $(id);
+  b.addEventListener("pointerdown", e => { e.preventDefault(); rep(d); let n = 0; hold = setInterval(() => rep(d * (++n > 10 ? 5 : 1)), 140); });
+  for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, () => clearInterval(hold));
+}
+$("#pose").onclick = pose;
+$("#tient").onclick = () => bet("tient");
+$("#roule").onclick = () => bet("roule");
+// glisser sur l'aperçu de la scie : 1° tous les 6 px
+let sd = null;
+cv.addEventListener("pointerdown", e => {
+  const P = Lay.prev; if (!P || G.busy || G.d.kind === "roule") return;
+  if (e.clientX > P.x && e.clientX < P.x + P.w && e.clientY > P.y && e.clientY < P.y + P.h){ sd = {x:e.clientX, v:G.val, id:e.pointerId}; cv.setPointerCapture(e.pointerId); stopDemo(); }
+});
+cv.addEventListener("pointermove", e => { if (sd && sd.id === e.pointerId) setVal(sd.v + (e.clientX - sd.x) / 6); });
+cv.addEventListener("pointerup", () => sd = null);
+addEventListener("keydown", e => {
+  if (!$("#start").classList.contains("hide") || G.busy) return;
+  if (e.key === "ArrowLeft" || e.key === "ArrowDown") setVal(G.val - 1);
+  if (e.key === "ArrowRight" || e.key === "ArrowUp") setVal(G.val + 1);
+  if (e.key === "Enter") pose();
+});
+
+/* ================= Boucle ================= */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (G.demo){ G.demoT += dt; if (G.demoT > 6) stopDemo(); }
+  const A = G.anim;
+  if (A){
+    A.t += dt;
+    A.drop = Math.max(0, 1.2 * (1 - A.t / A.dur));
+    if (A.fall && A.t > A.dur){
+      // la planche penche doucement
+      A.tilt = lerp(A.tilt, A.to || 0, .12);
+      if (G.phase === "tilt" && A.t > A.dur + .35){ G.phase = "roll"; sndRoule(); }
+      if (G.phase === "roll"){
+        const on = S.ball.on, rot = (on.rot || 0) + A.tilt;
+        const piv = on.piv || S.tilt.piv;
+        const dir = {x:Math.cos(rad(rot)), y:Math.sin(rad(rot))};
+        G.sv = (G.sv || 0) - 9.8 * Math.sin(rad(rot)) * dt * 1.2;
+        S.ball.s += G.sv * dt; G.spin += G.sv * dt * 3;
+        const end = on.pts[2].x - (on.piv ? on.piv.x : on.pts[3].x) - .1;
+        G.ballP = ballRest();
+        if (S.ball.s > end){ G.phase = "fall"; G.vel = {x:G.sv * dir.x, y:G.sv * dir.y}; }
+      } else if (G.phase === "fall"){
+        G.vel.y -= 9.8 * dt * 1.4; G.ballP = {x:G.ballP.x + G.vel.x * dt, y:G.ballP.y + G.vel.y * dt}; G.spin += G.vel.x * dt * 3;
+        if (G.ballP.y < .34){ G.ballP.y = .34; G.vel.y = Math.abs(G.vel.y) > .6 ? -G.vel.y * .45 : 0; G.vel.x *= .985; }
+        if (G.ballP.x > 15.1){ G.ballP.x = 15.1; G.vel.x = -Math.abs(G.vel.x) * .5; }
+        if (G.ballP.x < .9){ G.ballP.x = .9; G.vel.x = Math.abs(G.vel.x) * .5; }
+        if (G.ballP.y <= .34 && G.vel.y === 0 && (Math.abs(G.vel.x) < .5 || A.t > 4.5)){ G.phase = "done"; const f = G.rollDone; G.rollDone = null; setTimeout(() => f && f(), 200); }
+      }
+    }
+  }
+  sparks.forEach(s => s.t += dt * 1.3); sparks = sparks.filter(s => s.t < 1);
+  draw(); requestAnimationFrame(loop);
+}
+
+
+/* ================= Écrans ================= */
+$("#go").onclick = () => { $("#start").classList.add("hide"); startLevel(SAVE.lv || 1); };
+$("#restart").onclick = () => { SAVE.lv = 1; keep(); $("#start").classList.add("hide"); startLevel(1); };
+if ((SAVE.lv || 1) > 1){ $("#go").textContent = "Reprendre au niveau " + SAVE.lv; $("#restart").classList.remove("hide"); }
+addEventListener("resize", layout);
+layout(); startLevel(SAVE.lv || 1); $("#fb").classList.add("hide");
+requestAnimationFrame(loop);
+window.__chantier = {get G(){ return G; }, get S(){ return S; }, startLevel, setVal, pose, bet, levelDef, answerOf, redOf};
+</script>
+</body>
+</html>

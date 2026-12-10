@@ -3,5 +3,5 @@
 set -e
 cd "$(dirname "$0")"
 mkdir -p ../../jeu
-cp index.html panier.html chantier.html ../../jeu/
+cp index.html panier.html chantier.html arene.html ../../jeu/
 echo "Prêt : jeu/ à jour. Il reste à faire git add, commit et push sur main."

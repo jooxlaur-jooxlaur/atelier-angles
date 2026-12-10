@@ -89,6 +89,7 @@ Le joueur a des **pouvoirs**. Chaque pouvoir = une règle du cours, en geste :
 | **Glisse** | faire glisser l'angle le long de la sécante | correspondants → même mesure, **si** parallèles | les Rails |
 | **Zigzag** | faire passer l'angle en Z | alternes-internes → même mesure, **si** parallèles | les Toits |
 | **Moitié** | couper l'angle en 2 | bissectrice | le Miroir |
+| **Triangle** | les 3 angles se posent bout à bout sur une ligne : 180 | somme des angles d'un triangle | le Canyon |
 | **Démasquer** | comparer 2 angles en Z ou en F | égaux → parallèles ; différents → **pas** parallèles ; 179 ≠ 180 → pas alignés ; 2 perpendiculaires → parallèles | le Labo du Mirage |
 
 - **Un pouvoir appris sert partout ensuite** (demande de l'adulte). Une figure des Toits se résout avec Zigzag **et** avec Demi-tour, Ligne droite… Le générateur ne fabrique que des figures faisables avec les pouvoirs que le joueur **a**.
@@ -223,7 +224,7 @@ Chaque quartier = **un monde, un pouvoir, un payoff** (ce qui se passe quand c'e
 
 - Chaque quartier a son **boss** : une grande figure (4 à 6 « ? »), le Mirage qui triche, choisi quand le joueur veut, sans perte, retentable, et un **couronnement**.
 - **Défi du jour** : une mission spéciale par jour, dans un quartier tiré au sort (CD6, CD7 ; jamais de hasard dans la réponse).
-- **Pas dans le cours, donc pas dans le jeu** : la somme des angles du triangle (tant que l'adulte ne dit pas que le prof l'a faite).
+- **Somme des angles du triangle = 180°** : vue en classe (l'adulte, 10 décembre, nuit). Pouvoir **Triangle** (les 3 angles se mettent bout à bout sur une ligne droite : 180), quartier **le Canyon** (3 falaises, 3 ponts), payoff : le pont en triangle tient. Il sert aussi en ceinture noire.
 
 ---
 
@@ -330,7 +331,7 @@ Pas de sujet de contrôle. Deux sources à la place (rien n'est recopié dans le
 | Verte | compléter 8 phrases sur une même figure ; 3 droites concourantes : cocher les bissectrices exactes ; **4 angles à trouver** sur une figure avec parallèles | missions à plusieurs « ? » ; Miroir (3 droites concourantes) |
 | Noire | les mêmes, plus durs ; prouver parallèles ou pas, avec rédaction ; 3 droites concourantes, trouver un angle en plusieurs étapes | boss ; Tour du Mirage |
 - **Le boss final reprend les 3 ceintures** : la Tour du Mirage a 3 étages (jaune, verte, noire). Un étage réussi = la ceinture du jeu. Même mot que le manuel : ce qu'il gagne dans le jeu se dit en classe.
-- **À vérifier avec l'adulte** : un corrigé de la ceinture noire utilise la somme des angles du triangle (180°). Le cours reçu ne l'a pas. Tant que l'adulte ne dit pas que le prof l'a faite, elle n'est pas dans le jeu (quartier en réserve).
+- La ceinture noire utilise la somme des angles du triangle (180°) : **vue en classe** (l'adulte l'a confirmé). Pouvoir Triangle, quartier le Canyon (section 8).
 
 **B. Le diaporama du prof « mémorisation des couples »** (16 figures, montrées en classe) : à chaque figure, 2 angles coloriés, on dit leur nom. Ce qu'il apprend à **voir** :
 - 2 droites qui se croisent : opposés par le sommet ; collés sur une ligne : adjacents **et** supplémentaires.
@@ -356,10 +357,10 @@ D'autres surprises gardées secrètes jusqu'au moment où il les trouve (CD7, Ea
 - Son profil (pas encore dit) : on couvre les 3 envies dans l'ordre du plan (défi : médailles et Scan d'abord ; créer : Créatif en L8 ; potes : Duel sur la même tablette en L7, codes en L8).
 - Social : **même tablette** d'abord (Duel, Duo), **codes de map** ensuite (rien ne part sur internet).
 - Contrôle : calé sur le manuel (3 ceintures) et le diaporama du prof (section 15).
-- Où il joue : fichier unique hors ligne, envoyé à chaque lot ; publication sur GitHub Pages seulement quand l'adulte le dit.
+- Où il joue : fichier unique hors ligne, **publié sur GitHub Pages** (accord de l'adulte, 10 décembre, nuit) : `…/atelier-angles/jeu/` ; à chaque lot jouable, `bash source/jeu/publier.sh`, commit, push sur la branche **et** sur `main`.
 
 ## 18. Règles de la boucle autonome
 - À chaque tour : relire ce fichier (sections 12 et 15 à 17) et `journal-boucle.md`, prendre **le lot suivant** (ou la suite du lot en cours), le coder, le tester, regarder les captures (414, 320, 896 couché) avec les yeux d'un élève dys/TDAH **et** d'un joueur de 12 ans (« est-ce que je rejouerais ? »), puis écrire dans `journal-boucle.md` : fait, vérifié, ce qui cloche encore, la suite.
 - Règles qui ne bougent jamais : aucune réussite au hasard (un test le prouve à chaque lot) ; jamais se sentir nul ; aucune brique ne manque ; 6 mots par bulle ; jamais 4 s sans quoi faire ; rien du prof ni de l'élève dans le dépôt.
-- Commit et push sur la branche de la session à chaque lot ; le fichier jouable est envoyé à l'adulte à chaque lot jouable (L2, L3, L4…).
+- Commit et push sur la branche de la session à chaque lot ; à chaque lot jouable (L2, L3, L4…), publier (`publier.sh`, push sur `main`) et donner le lien à l'adulte.
 - Arrêt et message à l'adulte : aux 2 essais avec l'élève (après L3 et après L6), ou si une décision n'appartient qu'à lui.

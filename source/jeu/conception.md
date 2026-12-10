@@ -147,7 +147,7 @@ Notions vues en classe, et où elles sont dans les prototypes :
 | Rédiger : On sait que / le lien / Donc | — | oui (Explique au chef) |
 | 2 droites perpendiculaires à une même droite sont parallèles (ceinture jaune 5) | — | à faire |
 
-**Pas dans ce cours** : la somme des angles d'un triangle (180°). Ne pas la mettre dans le jeu avant de savoir si le prof l'a faite.
+**Somme des angles d'un triangle (180°)** : pas dans le cours reçu, mais **vue en classe** (l'adulte, 10 décembre, nuit) : elle entre dans le jeu (pouvoir Triangle, `dashboard.md`).
 
 **2e document du prof (le cours tapé, « Chapitre 5 », reçu le 10 décembre)** : mêmes notions, avec des précisions à respecter dans le jeu :
 - **Adjacents** : même sommet, un côté commun, **et de part et d'autre** de ce côté. Le cours montre 2 contre-exemples (même sommet, mais un angle par-dessus l'autre) : bon piège pour le jeu.
