@@ -2,14 +2,14 @@
 
 Ce fichier est **la mémoire du jeu**. Il sert à l'adulte (choisir) et au Claude qui construira le vrai jeu (reprendre sans rien perdre). Le tenir à jour à chaque étape.
 
-Statut : **en pause, recul demandé par l'adulte (10 décembre, soir).** Rien n'est choisi ; rien n'est publié sur `main`.
+Statut (10 décembre, soir) : **cahier des charges validé** (`cahier-des-charges.md` : c'est lui que suit le vrai jeu) ; **maquettes visuelles** (`maquettes.html`, 9 écrans) à montrer à l'élève pour choisir son monde. Rien n'est publié sur `main`.
 
 **Règle ajoutée par l'adulte (10 décembre) : aucune réussite au hasard.** Ce jour-là, l'élève a réussi un QCM (4/5 exigé) en cochant au hasard plusieurs fois, sans rien savoir. « Il devra faire marcher sa réflexion pour réussir. Assez facile au début, mais à la longue il ne doit plus y avoir aucun hasard. » (Recherche : « jouer avec le système » = deviner ou abuser de l'aide ; lié à un apprentissage bien plus faible, Baker, Corbett, Koedinger 2004.)
 - **A ne passe pas** (2 à 4 paniers = 25 à 50 % au hasard, deviner rapporte des points).
 - **B à moitié** : la mesure tapée est sûre (1 chance sur 170) ; mais « Ça tient / Ça roule » = 1 chance sur 2, 3 ratés exprès font passer le niveau, et « Explique au chef » se range tout seul après 2 erreurs.
 - Pistes : produire au lieu de choisir ; la raison ET le nombre ; l'aide n'est jamais une réussite (ni points ni niveau) ; pas de réessai sur la même question (nouveaux nombres) ; un niveau = 3 réussites de suite, du 1er coup, sans aide, sur 3 figures différentes ; niveaux fabriqués (jamais 2 fois pareils).
 - Mesure du succès proposée : un exercice-témoin sur papier (3 exercices du cours, sans aide) avant le jeu et avant le contrôle ; puis la note du contrôle. Indicateurs : parties lancées seul chez lui, réussites prouvées par notion ; garde-fous : réponses au hasard, abandons après un échec.
-- Réponses de l'adulte (10 décembre) : contrôle **pas encore fixé, sans doute la semaine prochaine** ; garder les prototypes s'il y a du bon dedans (gardés comme **référence**, voir section 4 : à garder de A = le pourquoi lié au panier choisi, le lien de défi ; de B = la mesure tapée, la conséquence visible, le générateur de niveaux ; à jeter = tout choix à 2 ou 4 réponses comme preuve de réussite). En attente : pour lui seul ou d'autres élèves ; exercice-témoin de départ (l'adulte demande à quoi il sert).
+- Réponses de l'adulte (10 décembre) : contrôle **pas encore fixé, sans doute la semaine prochaine** ; garder les prototypes s'il y a du bon dedans (gardés comme **référence**, voir section 4 : à garder de A = le pourquoi lié au panier choisi, le lien de défi ; de B = la mesure tapée, la conséquence visible, le générateur de niveaux ; à jeter = tout choix à 2 ou 4 réponses comme preuve de réussite). Puis : **pour lui d'abord**, sans doute d'autres plus tard (rien de personnel dans le code) ; il **n'a pas appris ses leçons** : on part du principe qu'il **ne sait rien** (le jeu apprend avant de demander : palier 1 « Découvrir ») ; pas d'exercice-témoin de départ.
 Adresse : `https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/` (après publication).
 
 ---
@@ -18,6 +18,8 @@ Adresse : `https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/` (après publ
 
 - **Lis d'abord** : ce fichier en entier, puis `CLAUDE.md` à la racine (section « Les 2 points à garder absolument » et « Règle n° 1 » : elles valent aussi pour le jeu).
 - **Les fichiers** :
+  - `source/jeu/cahier-des-charges.md` : **ce qu'il faut construire** (validé par l'adulte).
+  - `source/jeu/maquettes.html` : 9 écrans du futur jeu (choisir son monde, carte, découvrir, repérer, calculer, prouver, aide, défi, carnet) ; barre du bas = navigation des maquettes (« ? » = pourquoi cet écran) ; `maquettes.html#5` ouvre l'écran 5. Écrans 3 à 6 jouables en partie. Dessins dans le code (SVG), sans bibliothèque.
   - `source/jeu/index.html` : la page qui propose les jeux.
   - `source/jeu/panier.html` : prototype A (un seul fichier, sans bibliothèque).
   - `source/jeu/chantier.html` : prototype B (pareil).
@@ -174,3 +176,4 @@ Notions vues en classe, et où elles sont dans les prototypes :
 ## 8. Journal
 
 - **10 décembre 2026** : analyse, recherche, prototypes A et B, test `tests/jeux.js`, ce fichier.
+- **10 décembre 2026 (soir)** : règle « aucune réussite au hasard » ; audit de A et B ; cahier des charges validé ; maquettes visuelles (3 mondes, 5 paliers, regardées à 320, 414 et 896 couché). À 320 × 568, l'écran « Calculer » laisse une petite figure (raison + clavier prennent la place) : dans le vrai jeu, replier les raisons en une pastille une fois choisie.

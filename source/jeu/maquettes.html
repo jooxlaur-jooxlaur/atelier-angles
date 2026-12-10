@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jeu des angles : maquettes</title>
+<style>
+:root{--ink:#2b2b3a;--cream:#FFF7E8;--or:#F28C28;--pk:#E8508A;--bl:#3C7DD9;--gr:#3FA34D;--ye:#FFD23F;--sh:0 4px 0 var(--ink)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#20243a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#app{position:absolute;inset:0 0 52px 0}
+.scr{position:absolute;inset:0;display:none;grid-template-rows:auto minmax(130px,1fr) fit-content(72%);background:var(--cream)}
+.scr.on{display:grid}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--ink);color:#fff;min-height:52px}
+.top b{font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{background:var(--ye);color:var(--ink);font-weight:800;border-radius:8px;padding:4px 10px;font-size:16px;white-space:nowrap}
+.tb{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:10px;font-family:inherit;font-weight:700;font-size:16px;padding:5px 10px;min-height:40px;cursor:pointer}
+.scene{position:relative;min-height:0;overflow:hidden}
+.scene svg{width:100%;height:100%;display:block}
+.art{position:absolute;inset:0}
+.scene>.fb{position:absolute;left:8px;right:8px;top:8px;z-index:2;box-shadow:0 4px 0 rgba(43,43,58,.35)}
+#map{background:#BFE3F5}#desk{background:#D9A867}#pitch{background:#4FAE58}#attic,#chef,#oops{background:#BFE3F5}#board{background:#2E3558}
+.rsn{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rsn .btn{font-size:15px;padding:6px 8px;min-height:42px}
+.panel{overflow:auto;padding:10px 12px 12px;background:var(--cream);border-top:3px solid var(--ink);display:flex;flex-direction:column;gap:8px}
+.say{font-size:19px;font-weight:800;margin:0;line-height:1.25}
+.small{font-size:15px;margin:0;line-height:1.3;color:#4a4a5a}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:var(--sh);font-family:inherit;font-weight:800;font-size:17px;line-height:1.15;color:var(--ink);padding:9px 14px;min-height:48px;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--gr);color:#fff}
+.btn.big{font-size:20px;flex:1}
+.btn.on{background:var(--ye)}
+.btn.off{opacity:.45}
+.btn.wrong{border-style:dashed;border-color:var(--or);box-shadow:0 4px 0 var(--or)}
+.card{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px 12px}
+.fb{border-radius:12px;padding:9px 12px;font-size:17px;line-height:1.3;border:3px solid var(--ink);background:#fff}
+.fb.ok{background:#E3F6E5}
+.fb.try{background:#FFF0DD;border-color:var(--or)}
+.fb:empty{display:none}
+/* clavier du jeu */
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.keys .btn{padding:6px 0;min-height:46px;font-size:20px}
+.ans{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800}
+.box{min-width:84px;min-height:46px;border:3px solid var(--ink);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;padding:0 8px}
+.box.dim{opacity:.4}
+.step{font-size:14px;font-weight:800;color:#fff;background:var(--ink);border-radius:999px;padding:2px 9px;margin-right:4px}
+/* mondes */
+.worlds{overflow:auto;padding:12px;display:grid;gap:12px;grid-template-columns:1fr;align-content:start}
+.world{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:var(--sh);padding:8px;cursor:pointer;text-align:left;font-family:inherit;color:var(--ink)}
+.world svg{width:150px;height:84px;border-radius:8px;border:2px solid var(--ink);display:block}
+.world b{font-size:19px;display:block}
+.world span{font-size:15px;color:#4a4a5a;line-height:1.25;display:block;margin-top:2px}
+.world.sel{background:#FFF3C4;outline:4px solid var(--ye)}
+/* tuiles */
+.slots{display:grid;gap:6px}
+.slot{display:grid;grid-template-columns:96px 1fr;gap:6px;align-items:center}
+.slot i{font-style:normal;font-weight:800;font-size:15px}
+.slot .hole{min-height:44px;border:3px dashed #8a8a9a;border-radius:10px;background:#fff;display:flex;align-items:center;padding:4px 8px;font-size:16px;font-weight:700}
+.slot .hole.full{border-style:solid;border-color:var(--ink);background:#FFF3C4;cursor:pointer}
+.bank{display:flex;flex-wrap:wrap;gap:6px}
+.tile{background:#fff;border:3px solid var(--ink);border-radius:10px;box-shadow:0 3px 0 var(--ink);padding:6px 9px;font-family:inherit;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;min-height:44px;text-align:left}
+.tile.used{display:none}
+/* carnet */
+.list{overflow:auto;padding:10px 12px;display:grid;gap:8px;align-content:start}
+.no{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 10px}
+.no b{font-size:17px}
+.no span{font-size:14px;color:#4a4a5a;display:block}
+.pv{display:flex;gap:4px}
+.pv i{width:22px;height:22px;border:3px solid var(--ink);border-radius:4px;background:#fff}
+.pv i.f{background:var(--gr)}
+/* barre des maquettes (pas dans le jeu) */
+#mk{position:absolute;left:0;right:0;bottom:0;height:52px;background:#111522;color:#cfd3e6;display:flex;align-items:center;gap:6px;padding:0 6px;font-size:15px}
+#mk button{background:#2c3350;color:#fff;border:0;border-radius:8px;min-width:44px;height:40px;font-size:20px;cursor:pointer}
+#mk #mkt{flex:1;min-width:0;text-align:center;line-height:1.15;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mk #mkt small{overflow:hidden;text-overflow:ellipsis}
+#mk #mkt small{display:block;color:#8f96b5;font-size:12px}
+#note{position:absolute;left:8px;right:8px;bottom:60px;background:#111522;color:#e9ecf8;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.35;display:none;max-height:60%;overflow:auto;z-index:5}
+#note.on{display:block}
+#note ul{margin:6px 0 0;padding-left:18px}
+@media (orientation:landscape) and (min-width:700px){
+  .scr{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}
+  .top{grid-column:1/3}
+  .panel{border-top:0;border-left:3px solid var(--ink);overflow:auto}
+  .worlds{grid-template-columns:repeat(3,1fr)}
+  .world{grid-template-columns:1fr}
+  .world svg{width:100%;height:auto;aspect-ratio:200/112}
+  #s1{grid-template-columns:1fr}
+  #s6{grid-template-columns:minmax(0,1fr) 440px}
+  .keys .btn{min-height:40px}
+}
+@media (max-width:360px){
+  .world{grid-template-columns:118px 1fr}
+  .world svg{width:118px;height:66px}
+  .say{font-size:17px}
+  .btn{font-size:16px;padding:8px 10px}
+  .keys .btn{min-height:42px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- 1. Choisir son monde -->
+<section class="scr" id="s1">
+  <div class="top"><b>Choisis ton monde</b></div>
+  <div class="worlds" id="worlds"></div>
+  <div class="panel"><p class="small">Même jeu, autre décor. Tu pourras changer plus tard.</p></div>
+</section>
+
+<!-- 2. Carte -->
+<section class="scr" id="s2">
+  <div class="top"><b>Chantier</b><span class="chip">Niveau 12</span><button class="tb">Carnet</button></div>
+  <div class="scene" id="map"></div>
+  <div class="panel">
+    <div class="row"><button class="btn go big">▶ Niveau 12</button><button class="btn">Défier</button></div>
+  </div>
+</section>
+
+<!-- 3. Découverte -->
+<section class="scr" id="s3">
+  <div class="top"><b>Niveau 1</b><span class="chip">Nouveau</span></div>
+  <div class="scene" id="desk"></div>
+  <div class="panel">
+    <p class="say" id="s3say">Tourne la règle.</p>
+    <div class="fb" id="s3fb"></div>
+  </div>
+</section>
+
+<!-- 4. Repérer (stade) -->
+<section class="scr" id="s4">
+  <div class="top"><b>Stade · Niveau 23</b><span class="chip">Passe</span></div>
+  <div class="scene" id="pitch"><div class="art"></div><div class="fb" id="s4fb"></div></div>
+  <div class="panel">
+    <p class="say">Touche tous les autres angles de 62°.</p>
+    <div class="row"><button class="btn go big" id="s4ok">Passer le ballon</button></div>
+  </div>
+</section>
+
+<!-- 5. Calculer (chantier) -->
+<section class="scr" id="s5">
+  <div class="top"><b>Niveau 12</b><span class="chip">Étagère</span></div>
+  <div class="scene" id="attic"><div class="art"></div><div class="fb" id="s5fb"></div></div>
+  <div class="panel">
+    <p class="say"><span class="step">1</span>Pourquoi â = combien ?</p>
+    <div class="rsn" id="rsn"></div>
+    <div class="ans"><span class="step">2</span>â =<span class="box dim" id="abox"></span>°<button class="btn go" id="s5ok" style="margin-left:auto">Couper</button></div>
+    <div class="keys" id="keys"></div>
+  </div>
+</section>
+
+<!-- 6. Prouver -->
+<section class="scr" id="s6">
+  <div class="top"><b>Explique au chef</b><span class="chip">+ preuve</span></div>
+  <div class="scene" id="chef"><div class="art"></div><div class="fb" id="s6fb"></div></div>
+  <div class="panel">
+    <div class="slots" id="slots"></div>
+    <div class="bank" id="bank"></div>
+    <div class="row"><button class="btn go big" id="s6ok">Montrer au chef</button></div>
+  </div>
+</section>
+
+<!-- 7. Aide -->
+<section class="scr" id="s7">
+  <div class="top"><b>Niveau 12</b><span class="chip">Coup de pouce 2</span></div>
+  <div class="scene" id="oops"></div>
+  <div class="panel">
+    <div class="fb try"><b>Presque.</b> Tu as coupé à 38°. C'est 3° de trop.<br>Regarde le F bleu : les 2 angles sont à la même place.</div>
+    <div class="row"><button class="btn go big">Recouper</button></div>
+    <p class="small">Après l'aide, une étagère du même genre arrive. Tu la fais seul.</p>
+  </div>
+</section>
+
+<!-- 8. Défi -->
+<section class="scr" id="s8">
+  <div class="top"><b>Défi · Niveau 18</b><span class="chip">Mêmes figures</span></div>
+  <div class="scene" id="board"></div>
+  <div class="panel">
+    <p class="say">À toi de battre l'adulte !</p>
+    <div class="row"><button class="btn go big">▶ Jouer les 5 figures</button><button class="btn">Envoyer</button></div>
+    <p class="small">Le lien contient seulement le niveau et le score. Rien n'est envoyé.</p>
+  </div>
+</section>
+
+<!-- 9. Carnet -->
+<section class="scr" id="s9">
+  <div class="top"><b>Mon carnet</b><span class="chip">4 prouvées</span></div>
+  <div class="list" id="carnet"></div>
+  <div class="panel">
+    <div class="card"><b>Correspondants</b><p class="small" style="margin-top:4px">Pas collés. Du même côté de la sécante. L'un entre les droites, l'autre non. Si les droites sont parallèles, ils ont la même mesure.</p></div>
+    <p class="small">Code pour continuer sur un autre appareil : <b>K7P-2QX</b></p>
+  </div>
+</section>
+</div>
+
+<div id="note"></div>
+<div id="mk"><button id="mkp" aria-label="Écran d'avant">‹</button><div id="mkt"></div><button id="mkn" aria-label="Note">?</button><button id="mkx" aria-label="Écran d'après">›</button></div>
+
+<script>
+"use strict";
+const R = Math.PI / 180, f = n => Math.round(n * 10) / 10;
+const INK = "#2b2b3a", OR = "#F28C28", PK = "#E8508A", BL = "#3C7DD9", GR = "#3FA34D", YE = "#FFD23F";
+const P = (cx, cy, r, a) => [cx + r * Math.cos(a * R), cy - r * Math.sin(a * R)];
+// secteur d'angle (sens des maths : a1 → a2 en tournant à gauche)
+function sec(cx, cy, r, a1, a2, at) {
+  const [x1, y1] = P(cx, cy, r, a1), [x2, y2] = P(cx, cy, r, a2);
+  const big = ((a2 - a1 + 360) % 360) > 180 ? 1 : 0;
+  return `<path d="M${f(cx)},${f(cy)}L${f(x1)},${f(y1)}A${r},${r} 0 ${big} 0 ${f(x2)},${f(y2)}Z" ${at || ""}/>`;
+}
+function arc(cx, cy, r, a1, a2, c, w) {
+  const [x1, y1] = P(cx, cy, r, a1), [x2, y2] = P(cx, cy, r, a2);
+  const big = ((a2 - a1 + 360) % 360) > 180 ? 1 : 0;
+  return `<path d="M${f(x1)},${f(y1)}A${r},${r} 0 ${big} 0 ${f(x2)},${f(y2)}" fill="none" stroke="${c}" stroke-width="${w || 3}"/>`;
+}
+// étiquette lisible (fond blanc, bord de la couleur)
+function lab(x, y, t, c, fs) {
+  fs = fs || 17; const w = t.length * fs * .58 + 12, h = fs + 9;
+  return `<g><rect x="${f(x - w / 2)}" y="${f(y - h / 2)}" width="${f(w)}" height="${h}" rx="7" fill="#fff" stroke="${c || INK}" stroke-width="2.5"/><text x="${f(x)}" y="${f(y + fs * .35)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${c === "#fff" ? INK : (c || INK)}">${t}</text></g>`;
+}
+const T = (x, y, t, at) => `<text x="${x}" y="${y}" ${at || ""}>${t}</text>`;
+// bloc cubique
+function blk(x, y, s, top, side) {
+  return `<g><rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${side}" stroke="${INK}" stroke-width="2"/><rect x="${x + 2}" y="${y + 2}" width="${s - 4}" height="${Math.round(s * .28)}" fill="${top}"/><rect x="${x + s - 7}" y="${y + 2}" width="5" height="${s - 4}" fill="rgba(0,0,0,.12)"/></g>`;
+}
+const grass = (x, y, s) => blk(x, y, s, "#6CC04A", "#9B6B43");
+const stone = (x, y, s) => blk(x, y, s, "#C9CCD6", "#A3A7B5");
+const wood = (x, y, s) => blk(x, y, s, "#E0B074", "#C48A4A");
+function beam(x1, y1, x2, y2, w, c) { // poutre en bois avec veinure
+  return `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${INK}" stroke-width="${w + 5}" stroke-linecap="square"/><line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${c || "#D9A45F"}" stroke-width="${w}" stroke-linecap="square"/><line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="rgba(0,0,0,.15)" stroke-width="2" stroke-dasharray="14 10"/>`;
+}
+function ball(x, y, r) {
+  return `<g><circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#F07B2A" stroke="${INK}" stroke-width="2.5"/><path d="M${f(x - r)},${f(y)}H${f(x + r)}M${f(x)},${f(y - r)}V${f(y + r)}" stroke="${INK}" stroke-width="2"/><path d="M${f(x - r * .7)},${f(y - r * .7)}Q${f(x - r * .1)},${f(y)} ${f(x - r * .7)},${f(y + r * .7)}M${f(x + r * .7)},${f(y - r * .7)}Q${f(x + r * .1)},${f(y)} ${f(x + r * .7)},${f(y + r * .7)}" fill="none" stroke="${INK}" stroke-width="2"/></g>`;
+}
+function foot(x, y, r) {
+  return `<g><circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M${f(x)},${f(y - r * .45)}l${f(r * .43)},${f(r * .31)}l-${f(r * .16)},${f(r * .5)}h-${f(r * .54)}l-${f(r * .16)},-${f(r * .5)}Z" fill="${INK}"/></g>`;
+}
+// gomme à visage (son idée à lui : il dessine les visages)
+function eraser(x, y, s, c, mood) {
+  const w = 54 * s, h = 34 * s;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${7 * s}" fill="${c}" stroke="${INK}" stroke-width="2.5"/><rect x="${x + w * .62}" y="${y}" width="${w * .38}" height="${h}" rx="${6 * s}" fill="#4F86D9" stroke="${INK}" stroke-width="2.5"/>
+  <circle cx="${x + w * .2}" cy="${y + h * .42}" r="${3 * s}" fill="${INK}"/><circle cx="${x + w * .42}" cy="${y + h * .42}" r="${3 * s}" fill="${INK}"/>
+  ${mood === "fache" ? `<path d="M${x + w * .12},${y + h * .22}l${w * .14},${h * .1}M${x + w * .5},${y + h * .22}l-${w * .14},${h * .1}" stroke="${INK}" stroke-width="2.5"/>` : ""}
+  <path d="M${x + w * .2},${y + h * .66}q${w * .11},${h * .2} ${w * .22},0" fill="none" stroke="${INK}" stroke-width="2.5"/></g>`;
+}
+function fluo(x, y, c, rot) { // surligneur debout
+  return `<g transform="rotate(${rot || 0} ${x + 11} ${y + 36})"><rect x="${x}" y="${y + 12}" width="22" height="60" rx="5" fill="${c}" stroke="${INK}" stroke-width="2.5"/><rect x="${x + 3}" y="${y}" width="16" height="16" rx="3" fill="#2b2b3a"/><rect x="${x + 4}" y="${y + 26}" width="14" height="22" rx="3" fill="rgba(255,255,255,.45)"/></g>`;
+}
+function person(x, y, shirt, hat) { // bonhomme cubique
+  return `<g><rect x="${x - 9}" y="${y + 18}" width="18" height="24" fill="${shirt}" stroke="${INK}" stroke-width="2"/><rect x="${x - 9}" y="${y + 42}" width="8" height="14" fill="#3E4A7A" stroke="${INK}" stroke-width="2"/><rect x="${x + 1}" y="${y + 42}" width="8" height="14" fill="#3E4A7A" stroke="${INK}" stroke-width="2"/><rect x="${x - 9}" y="${y}" width="18" height="18" fill="#F2C9A0" stroke="${INK}" stroke-width="2"/><rect x="${x - 5}" y="${y + 6}" width="3" height="4" fill="${INK}"/><rect x="${x + 2}" y="${y + 6}" width="3" height="4" fill="${INK}"/>${hat ? `<rect x="${x - 11}" y="${y - 6}" width="22" height="8" fill="${hat}" stroke="${INK}" stroke-width="2"/>` : ""}</g>`;
+}
+const svg = (vb, body, par) => `<svg viewBox="${vb}" preserveAspectRatio="${par || "xMidYMid meet"}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">${body}</svg>`;
+
+/* ---------- décors ---------- */
+function atticScene(o) { // o = {shelf: angle d'erreur, F, ball}
+  const O = [60, 250], a = 35, t = Math.tan(a * R);
+  const yS = 160, xP = O[0] + (O[1] - yS) / t; // croisement étagère / poutre
+  let s = `<rect width="400" height="300" fill="#BFE3F5"/>`;
+  // mur du fond et toit
+  s += `<polygon points="60,250 360,${f(250 - 300 * t)} 360,250" fill="#F4E3C3"/>`;
+  for (let x = 90; x < 360; x += 36) s += `<line x1="${x}" y1="${f(250 - (x - 60) * t + 6)}" x2="${x}" y2="250" stroke="rgba(0,0,0,.05)" stroke-width="2"/>`;
+  s += `<rect x="338" y="${f(250 - 278 * t)}" width="22" height="${f(278 * t)}" fill="#C48A4A" stroke="${INK}" stroke-width="2"/>`;
+  for (let x = -20; x < 420; x += 30) s += wood(x, 250, 30);
+  for (let x = -20; x < 420; x += 30) s += stone(x, 280, 30);
+  s += beam(O[0], O[1], 360, 250 - 300 * t, 14);
+  // étagère
+  const e = o.err || 0;
+  const L = 338 - xP;
+  const x2 = xP + L * Math.cos(e * R), y2 = yS + L * Math.sin(e * R);
+  if (o.F) { // le F en bleu : sol, poutre, étagère
+    s += `<path d="M300,250L${f(O[0])},${f(O[1])}L${f(xP + (360 - xP) * .5)},${f(250 - (xP + (360 - xP) * .5 - 60) * t)}" fill="none" stroke="${BL}" stroke-width="7" stroke-linejoin="round" opacity=".85"/><path d="M${f(xP)},${yS}L300,${yS}" stroke="${BL}" stroke-width="7" opacity=".85"/>`;
+  }
+  s += `<line x1="${f(xP)}" y1="${yS}" x2="${f(x2)}" y2="${f(y2)}" stroke="${INK}" stroke-width="15" stroke-linecap="square"/><line x1="${f(xP)}" y1="${yS}" x2="${f(x2)}" y2="${f(y2)}" stroke="#E8C27E" stroke-width="10" stroke-linecap="square"/>`;
+  // angle donné (orange) au sol, angle cherché (rose) à l'étagère
+  s += sec(O[0], O[1], 58, 0, a, `fill="rgba(242,140,40,.35)"`) + arc(O[0], O[1], 58, 0, a, OR, 4);
+  s += lab(O[0] + 92, O[1] - 26, "35°", OR);
+  s += sec(xP, yS, 52, 0, a, `fill="rgba(232,80,138,.3)"`) + arc(xP, yS, 52, 0, a, PK, 4);
+  s += lab(xP + 86, yS - 26, o.aLab || "â = ?", PK);
+  // noms (d), (d'), (∆)
+  s += T(o.dRight ? 366 : 16, 244, "(d)", `font-size="16" font-weight="800" fill="${INK}"`);
+  s += T(f(xP - 52), yS + 6, "(d')", `font-size="16" font-weight="800" fill="${INK}"`);
+  s += T(250, 70, "(∆)", `font-size="16" font-weight="800" fill="${INK}"`);
+  if (o.ball !== false) {
+    const bx = o.ballX != null ? o.ballX : 290, by = o.ballY != null ? o.ballY : yS - 20;
+    s += ball(bx, by, 13);
+  }
+  if (o.extra) s += o.extra;
+  return s;
+}
+function pitchScene(selected, show) {
+  const a = 62, C = [[229.2, 100], [170.8, 210]];
+  let s = `<rect width="400" height="300" fill="#4FAE58"/>`;
+  for (let y = 0; y < 300; y += 40) s += `<rect y="${y}" width="400" height="20" fill="#5CBB64"/>`;
+  s += `<rect x="70" y="-6" width="260" height="106" fill="none" stroke="#fff" stroke-width="5"/>`;
+  s += `<rect x="150" y="-6" width="100" height="16" fill="#fff" opacity=".5"/>`;
+  s += `<line x1="0" y1="210" x2="400" y2="210" stroke="#fff" stroke-width="5"/>`;
+  // la passe (sécante)
+  s += `<line x1="128.2" y1="290" x2="271.8" y2="20" stroke="#fff" stroke-width="4" stroke-dasharray="12 8"/>`;
+  s += `<polygon points="271.8,20 258,34 274,38" fill="#fff"/>`;
+  // 8 secteurs à toucher
+  const dirs = [[0, a], [a, 180], [180, 180 + a], [180 + a, 360]];
+  C.forEach((c, i) => dirs.forEach((d, j) => {
+    const k = i * 4 + j, given = k === 0;
+    const sel = selected && selected.has(k);
+    const fill = given ? "rgba(255,210,63,.8)" : sel ? "rgba(232,80,138,.65)" : "rgba(255,255,255,.18)";
+    s += sec(c[0], c[1], 40, d[0], d[1], `fill="${fill}" stroke="${given ? INK : sel ? PK : "rgba(255,255,255,.6)"}" stroke-width="${given || sel ? 2.5 : 1.5}" data-k="${k}" style="cursor:pointer"`);
+    if (show && show[k]) { const m = (d[0] + d[1]) / 2, [x, y] = P(c[0], c[1], 64, m); s += lab(x, y, show[k][0], show[k][1], 15); }
+  }));
+  s += lab(275, 72, "62°", INK);
+  s += T(8, 94, "(d)", `font-size="16" font-weight="800" fill="#fff"`) + T(8, 204, "(d')", `font-size="16" font-weight="800" fill="#fff"`) + T(282, 22, "(∆)", `font-size="16" font-weight="800" fill="#fff"`);
+  s += person(112, 232, "#E8508A", null) + foot(132, 286, 10);
+  s += person(350, 30, "#3C7DD9", null);
+  return s;
+}
+function deskScene(th) {
+  const c = [200, 150];
+  let s = `<rect width="400" height="300" fill="#D9A867"/>`;
+  for (let y = 12; y < 300; y += 26) s += `<path d="M0,${y}q100,${(y % 3) * 3 - 3} 200,0t200,0" fill="none" stroke="rgba(110,60,20,.18)" stroke-width="3"/>`;
+  // règle fixe (horizontale) et règle qui tourne
+  const ruler = (ang, col) => {
+    let g = `<g transform="rotate(${-ang} 200 150)"><rect x="20" y="138" width="360" height="24" rx="4" fill="${col}" stroke="${INK}" stroke-width="2.5"/>`;
+    for (let x = 28; x < 376; x += 12) g += `<line x1="${x}" y1="138" x2="${x}" y2="${x % 60 === 28 ? 149 : 144}" stroke="${INK}" stroke-width="1.5"/>`;
+    return g + `</g>`;
+  };
+  s += ruler(0, "rgba(255,240,150,.92)") + ruler(th, "rgba(120,200,255,.85)");
+  s += `<line x1="20" y1="150" x2="380" y2="150" stroke="${INK}" stroke-width="2.5"/>`;
+  const [ax, ay] = P(200, 150, 190, th), [bx, by] = P(200, 150, 190, th + 180);
+  s += `<line x1="${f(bx)}" y1="${f(by)}" x2="${f(ax)}" y2="${f(ay)}" stroke="${INK}" stroke-width="2.5"/>`;
+  const A = Math.round(th), B = 180 - A;
+  s += sec(200, 150, 48, 0, th, `fill="rgba(242,140,40,.55)" stroke="${OR}" stroke-width="2"`) + sec(200, 150, 48, 180, 180 + th, `fill="rgba(242,140,40,.55)" stroke="${OR}" stroke-width="2"`);
+  s += sec(200, 150, 40, th, 180, `fill="rgba(60,125,217,.35)" stroke="${BL}" stroke-width="2"`) + sec(200, 150, 40, 180 + th, 360, `fill="rgba(60,125,217,.35)" stroke="${BL}" stroke-width="2"`);
+  const L = (m, r, t, col) => { const [x, y] = P(200, 150, r, m); return lab(x, y, t, col); };
+  s += L(th / 2, 84, A + "°", OR) + L(180 + th / 2, 84, A + "°", OR) + L((th + 180) / 2, 82, B + "°", BL) + L((th + 180) / 2 + 180, 82, B + "°", BL);
+  s += `<circle cx="200" cy="150" r="7" fill="#E04040" stroke="${INK}" stroke-width="2.5"/>`;
+  s += eraser(22, 238, 1, "#F6C1CF", "") + eraser(330, 18, .9, "#FFF1A8", "fache");
+  s += fluo(352, 214, "#FFE14D") + fluo(330, 222, "#7BE36B") ;
+  return s;
+}
+
+// le message se met en haut de la scène, la figure descend dessous (jamais cachée)
+function fit(fb) {
+  const art = fb.parentNode.querySelector(".art"); if (!art) return;
+  art.style.top = fb.textContent ? (fb.offsetHeight + 14) + "px" : "0";
+}
+new MutationObserver(ms => ms.forEach(m => { const fb = m.target.closest ? m.target.closest(".fb") : m.target.parentNode.closest(".fb"); if (fb) fit(fb); })).observe(document.getElementById("app"), { subtree: true, childList: true, characterData: true });
+addEventListener("resize", () => document.querySelectorAll(".scene>.fb").forEach(fit));
+
+/* ---------- 1. mondes ---------- */
+const WORLDS = [
+  ["Chantier cubique", "Tu construis sous les toits. Si c'est mal coupé, ça penche.", svg("0 0 200 112", `<rect width="200" height="112" fill="#BFE3F5"/><polygon points="10,98 190,18 190,98" fill="#F4E3C3"/>${[0, 20, 40, 60, 80, 100, 120, 140, 160, 180].map(x => wood(x, 98, 20)).join("")}${beam(10, 98, 190, 18, 7)}<line x1="100" y1="58" x2="186" y2="58" stroke="${INK}" stroke-width="8"/><line x1="100" y1="58" x2="186" y2="58" stroke="#E8C27E" stroke-width="5"/>${ball(160, 48, 8)}${person(40, 50, "#F28C28", "#FFD23F")}`)],
+  ["Stade", "Passes et tirs : les angles sont sur le terrain.", svg("0 0 200 112", `<rect width="200" height="112" fill="#4FAE58"/><rect y="0" width="200" height="14" fill="#5CBB64"/><rect y="28" width="200" height="14" fill="#5CBB64"/><rect y="56" width="200" height="14" fill="#5CBB64"/><rect y="84" width="200" height="14" fill="#5CBB64"/><rect x="40" y="-4" width="120" height="42" fill="none" stroke="#fff" stroke-width="3"/><line x1="0" y1="80" x2="200" y2="80" stroke="#fff" stroke-width="3"/><line x1="70" y1="112" x2="130" y2="4" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 5"/>${person(58, 70, "#E8508A")}${person(150, 6, "#3C7DD9")}${foot(76, 104, 7)}`)],
+  ["Bureau géant", "Ta table, en géant : gommes à visages, tours de fluos, règles.", svg("0 0 200 112", `<rect width="200" height="112" fill="#D9A867"/><g transform="rotate(-35 100 60)"><rect x="20" y="52" width="160" height="14" rx="3" fill="rgba(120,200,255,.9)" stroke="${INK}" stroke-width="2"/></g><rect x="20" y="53" width="160" height="14" rx="3" fill="rgba(255,240,150,.95)" stroke="${INK}" stroke-width="2"/><circle cx="100" cy="60" r="4" fill="#E04040" stroke="${INK}" stroke-width="2"/>${eraser(10, 76, .7, "#F6C1CF")}${eraser(150, 8, .7, "#FFF1A8", "fache")}${fluo(170, 50, "#FFE14D")}${fluo(152, 54, "#7BE36B")}`)]
+];
+document.getElementById("worlds").innerHTML = WORLDS.map((w, i) => `<button class="world${i === 0 ? " sel" : ""}" data-w="${i}">${w[2]}<div><b>${w[0]}</b><span>${w[1]}</span></div></button>`).join("");
+document.getElementById("worlds").onclick = e => { const b = e.target.closest(".world"); if (!b) return; document.querySelectorAll(".world").forEach(x => x.classList.toggle("sel", x === b)); };
+
+/* ---------- 2. carte ---------- */
+(function () {
+  const N = 20, pts = [];
+  for (let i = 0; i < N; i++) { const row = Math.floor(i / 4), col = i % 4, x = row % 2 ? 330 - col * 86 : 70 + col * 86; pts.push([x, 560 - row * 112]); }
+  let s = `<rect width="400" height="620" fill="#BFE3F5"/>`;
+  for (let x = 0; x < 400; x += 40) s += grass(x, 600, 40);
+  // nuages cubiques
+  s += `<g fill="#fff" stroke="${INK}" stroke-width="2"><rect x="30" y="30" width="60" height="20"/><rect x="50" y="18" width="30" height="14"/><rect x="290" y="120" width="70" height="20"/><rect x="306" y="106" width="34" height="16"/></g>`;
+  // chemin
+  s += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#9B6B43" stroke-width="22" stroke-linejoin="round"/><polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#C9A06E" stroke-width="14" stroke-linejoin="round" stroke-dasharray="2 10"/>`;
+  const zones = { 0: "Opposés", 8: "Parallèles", 16: "Prouver" };
+  pts.forEach((p, i) => {
+    const n = i + 1, done = n < 12, cur = n === 12, lock = n > 12;
+    if (cur) s += `<rect x="${p[0] - 31}" y="${p[1] - 31}" width="62" height="62" rx="6" fill="${YE}" opacity=".6"><animate attributeName="opacity" values=".2;.8;.2" dur="1.6s" repeatCount="indefinite"/></rect>`;
+    s += lock ? stone(p[0] - 22, p[1] - 22, 44) : cur ? blk(p[0] - 22, p[1] - 22, 44, "#FFE98A", "#F2B92B") : grass(p[0] - 22, p[1] - 22, 44);
+    s += T(p[0], p[1] + 9, n, `text-anchor="middle" font-size="20" font-weight="900" fill="${lock ? "#5b5f6e" : INK}"`);
+    if (done) s += `<circle cx="${p[0] + 20}" cy="${p[1] - 20}" r="10" fill="${GR}" stroke="${INK}" stroke-width="2"/><path d="M${p[0] + 15},${p[1] - 20}l4,4l7,-8" fill="none" stroke="#fff" stroke-width="3"/>`;
+    if (zones[i] != null) { const sx = p[0] - 34, t = "Zone : " + zones[i], w = t.length * 15 * .58 + 12, lx = Math.max(w / 2 + 4, Math.min(396 - w / 2, sx)); s += `<g><rect x="${sx - 2}" y="${p[1] - 70}" width="6" height="40" fill="#7A5230" stroke="${INK}" stroke-width="2"/>${lab(lx, p[1] - 76, t, INK, 15)}</g>`; }
+    if (n === 18) s += `<g><line x1="${p[0] + 18}" y1="${p[1] - 22}" x2="${p[0] + 18}" y2="${p[1] - 64}" stroke="${INK}" stroke-width="3"/><polygon points="${p[0] + 18},${p[1] - 64} ${p[0] + 52},${p[1] - 56} ${p[0] + 18},${p[1] - 48}" fill="${PK}" stroke="${INK}" stroke-width="2"/>${lab(p[0] - 12, p[1] + 38, "Défi", PK, 15)}</g>`;
+  });
+  s += person(pts[11][0] + 34, pts[11][1] - 40, "#F28C28", "#FFD23F");
+  document.getElementById("map").innerHTML = svg("0 0 400 640", s, "xMidYMax meet");
+})();
+
+/* ---------- 3. découverte ---------- */
+(function () {
+  const box = document.getElementById("desk"); let th = 55, moved = 0, last = 55, seen = new Set([55]);
+  const draw = () => { box.innerHTML = svg("0 0 400 300", deskScene(th)); };
+  draw();
+  const say = document.getElementById("s3say"), fb = document.getElementById("s3fb");
+  function at(e) {
+    const s = box.querySelector("svg"), pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(s.getScreenCTM().inverse());
+    let a = Math.atan2(150 - p.y, p.x - 200) / R; if (a < 0) a += 180; if (a > 180) a -= 180;
+    th = Math.max(20, Math.min(160, a)); draw();
+    seen.add(Math.round(th / 10)); moved = seen.size;
+    if (moved > 4 && !fb.textContent) {
+      say.textContent = "Les 2 orange restent pareils.";
+      fb.className = "fb ok"; fb.innerHTML = "Ils s'appellent <b>opposés par le sommet</b>. Ajouté à ton carnet.";
+    }
+  }
+  let down = false;
+  box.addEventListener("pointerdown", e => { down = true; box.setPointerCapture(e.pointerId); at(e); });
+  box.addEventListener("pointermove", e => { if (down) at(e); });
+  box.addEventListener("pointerup", () => down = false);
+  window.__s3 = { set(v) { th = v; draw(); }, at };
+})();
+
+/* ---------- 4. repérer ---------- */
+(function () {
+  const box = document.querySelector("#pitch .art"), sel = new Set(); let show = null;
+  const draw = () => { box.innerHTML = svg("0 0 400 300", pitchScene(sel, show)); };
+  draw();
+  box.addEventListener("click", e => { const k = e.target.getAttribute && e.target.getAttribute("data-k"); if (k == null || k === "0") return; const n = +k; sel.has(n) ? sel.delete(n) : sel.add(n); show = null; document.getElementById("s4fb").textContent = ""; draw(); });
+  const GOOD = new Set([2, 4, 6]), WHY = { 1: "Celui-ci et le 62° sont collés sur une ligne droite : il fait 180 − 62 = 118°.", 3: "Celui-ci et le 62° sont collés sur une ligne droite : il fait 118°.", 5: "En bas, ce n'est pas le même dessin que le 62° : celui-ci fait 118°.", 7: "Celui-ci fait 118° : regarde où est le 62° en haut." };
+  document.getElementById("s4ok").onclick = () => {
+    const fb = document.getElementById("s4fb");
+    const bad = [...sel].filter(k => !GOOD.has(k)), miss = [...GOOD].filter(k => !sel.has(k));
+    show = {}; bad.forEach(k => show[k] = ["118°", OR]); [...sel].filter(k => GOOD.has(k)).forEach(k => show[k] = ["62°", GR]);
+    if (!bad.length && !miss.length) { fb.className = "fb ok"; fb.innerHTML = "<b>Passe réussie !</b> Face à face au même carrefour : <b>opposés</b>. Même place à l'autre carrefour : <b>correspondants</b>."; }
+    else { fb.className = "fb try"; fb.innerHTML = bad.length ? WHY[bad[0]] : `Il en manque ${miss.length}. Regarde l'autre carrefour : c'est le même dessin.`; }
+    draw();
+  };
+})();
+
+/* ---------- 5. calculer ---------- */
+(function () {
+  const box = document.querySelector("#attic .art"); let reason = null, val = "", st = {};
+  const draw = () => { box.innerHTML = svg("0 0 400 300", atticScene(st), "xMidYMax meet"); };
+  draw();
+  const RS = ["Opposés par le sommet", "Correspondants", "Alternes-internes", "Supplémentaires"];
+  const WHY = ["Opposés : face à face au même carrefour. Ici, â et 35° ne sont pas au même carrefour.", "", "Alternes-internes : de part et d'autre de la poutre. Ici, â et 35° sont du même côté.", "Supplémentaires : collés sur une ligne droite, total 180°. Ici, ils ne sont pas collés."];
+  const rs = document.getElementById("rsn");
+  rs.innerHTML = RS.map((r, i) => `<button class="btn" data-r="${i}">${r}</button>`).join("");
+  const keys = document.getElementById("keys");
+  keys.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "⌫"].map(k => `<button class="btn" data-k="${k}">${k}</button>`).join("") + `<button class="btn" data-k="?" title="Coup de pouce" style="font-size:16px">Aide</button>`;
+  const ab = document.getElementById("abox"), fb = document.getElementById("s5fb");
+  const ui = () => { ab.textContent = val; ab.classList.toggle("dim", reason == null); rs.querySelectorAll("[data-r]").forEach(b => b.classList.toggle("on", +b.dataset.r === reason)); };
+  rs.onclick = e => { const b = e.target.closest("[data-r]"); if (!b) return; reason = +b.dataset.r; fb.textContent = ""; fb.className = "fb"; ui(); };
+  keys.onclick = e => {
+    const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k;
+    if (k === "?") { fb.className = "fb try"; fb.innerHTML = "Piste : l'étagère et le sol sont parallèles. Cherche le F."; return; }
+    if (reason == null) { fb.className = "fb try"; fb.textContent = "D'abord la raison : touche 1."; return; }
+    if (k === "⌫") val = val.slice(0, -1); else if (val.length < 3) val += k; ui();
+  };
+  document.getElementById("s5ok").onclick = () => {
+    if (reason == null) { fb.className = "fb try"; fb.textContent = "D'abord la raison : touche 1."; return; }
+    if (reason !== 1) { fb.className = "fb try"; fb.innerHTML = WHY[reason]; rs.querySelector(`[data-r="${reason}"]`).classList.add("wrong"); return; }
+    if (!val) { fb.className = "fb try"; fb.textContent = "Tape la mesure de â."; return; }
+    const v = +val, e = v - 35;
+    if (!e) { st = { aLab: "â = 35°" }; fb.className = "fb ok"; fb.innerHTML = "<b>Clac ! Ça tient.</b> Parallèles, donc correspondants de même mesure."; }
+    else { st = { err: Math.max(-14, Math.min(14, e * .8 + Math.sign(e) * 2)), aLab: "â = " + v + "°", ballX: 320, ballY: 205 }; fb.className = "fb try"; fb.innerHTML = `Ça penche : ${v}°, c'est ${Math.abs(e)}° de ${e > 0 ? "trop" : "moins"}.`; }
+    draw();
+  };
+  ui();
+  window.__s5 = { pick(r) { reason = r; ui(); }, type(s) { val = s; ui(); } };
+})();
+
+/* ---------- 6. prouver ---------- */
+(function () {
+  const sc = atticScene({ ball: false, aLab: "â = ?", dRight: true }) + person(28, 194, "#F28C28", "#FFD23F") + `<g><rect x="6" y="110" width="150" height="44" rx="10" fill="#fff" stroke="${INK}" stroke-width="3"/><polygon points="22,152 36,152 30,180" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="21" y="146" width="17" height="8" fill="#fff"/><text x="81" y="138" text-anchor="middle" font-size="17" font-weight="800" fill="${INK}">Prouve-le-moi !</text></g>`;
+  document.querySelector("#chef .art").innerHTML = svg("0 0 400 300", sc, "xMidYMax meet");
+  const NAMES = ["On sait que", "Le lien", "Donc"];
+  const TILES = ["(d) // (d') et l'angle orange = 35°.", "â et l'orange sont correspondants.", "â = 35°.", "â et l'orange sont opposés par le sommet.", "â = 145°.", "(d) ⊥ (∆).", "â et l'orange sont alternes-internes."];
+  const GOOD = [0, 1, 2], ORDER = [3, 0, 5, 1, 4, 6, 2];
+  const put = [null, null, null];
+  const slots = document.getElementById("slots"), bank = document.getElementById("bank"), fb = document.getElementById("s6fb");
+  const WHY = { 3: "Opposés : face à face au même carrefour. Ici, 2 carrefours.", 4: "145° = 180 − 35 : ce serait pour 2 angles collés sur une ligne droite.", 5: "Le livre ne dit pas que (d) et (∆) sont perpendiculaires.", 6: "Alternes-internes : de part et d'autre de (∆). Ici, même côté." };
+  const draw = () => {
+    slots.innerHTML = NAMES.map((n, i) => `<div class="slot"><i>${n}</i><div class="hole${put[i] != null ? " full" : ""}" data-s="${i}">${put[i] != null ? TILES[put[i]] : ""}</div></div>`).join("");
+    bank.innerHTML = ORDER.map(k => `<button class="tile${put.includes(k) ? " used" : ""}" data-t="${k}">${TILES[k]}</button>`).join("");
+  };
+  slots.onclick = e => { const h = e.target.closest("[data-s]"); if (!h) return; put[+h.dataset.s] = null; fb.textContent = ""; fb.className = "fb"; draw(); };
+  bank.onclick = e => { const t = e.target.closest("[data-t]"); if (!t) return; const i = put.indexOf(null); if (i < 0) return; put[i] = +t.dataset.t; draw(); };
+  document.getElementById("s6ok").onclick = () => {
+    const i = put.findIndex((k, j) => k !== GOOD[j]);
+    if (i < 0) { fb.className = "fb ok"; fb.innerHTML = "<b>Le chef valide.</b> Preuve ajoutée au carnet."; return; }
+    const k = put[i];
+    fb.className = "fb try";
+    fb.innerHTML = k == null ? `Il manque la ligne « ${NAMES[i]} ».` : WHY[k] || `Cette ligne va ailleurs : « ${NAMES[i]} » commence ${i === 0 ? "par ce qu'on voit sur la figure" : i === 1 ? "par le nom des 2 angles" : "par le calcul"}.`;
+  };
+  draw();
+  window.__s6 = { fill(a) { a.forEach((k, i) => put[i] = k); draw(); } };
+})();
+
+/* ---------- 7. aide ---------- */
+document.getElementById("oops").innerHTML = svg("0 0 400 300", atticScene({ err: 5, F: true, aLab: "38°", ballX: 352, ballY: 237 }) + `<path d="M318,212q14,-6 24,14" fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="4 4"/>`, "xMidYMax meet");
+
+/* ---------- 8. défi ---------- */
+(function () {
+  let s = `<rect width="400" height="300" fill="#2E3558"/>`;
+  for (let i = 0; i < 16; i++) s += `<circle cx="${12 + i * 25}" cy="16" r="5" fill="#FFE98A" opacity="${.4 + (i % 3) * .2}"/>`;
+  s += `<rect x="30" y="36" width="340" height="128" rx="10" fill="#111522" stroke="${INK}" stroke-width="4"/>`;
+  s += T(115, 66, "ADULTE", `text-anchor="middle" font-size="18" font-weight="800" fill="#cfd3e6"`) + T(285, 66, "MOI", `text-anchor="middle" font-size="18" font-weight="800" fill="#cfd3e6"`);
+  s += T(115, 112, "5", `text-anchor="middle" font-size="46" font-weight="900" fill="${YE}"`) + T(285, 112, "4", `text-anchor="middle" font-size="46" font-weight="900" fill="${YE}"`);
+  s += T(200, 104, "du 1er coup", `text-anchor="middle" font-size="14" font-weight="700" fill="#8f96b5"`);
+  s += T(115, 148, "3 min 40", `text-anchor="middle" font-size="18" font-weight="800" fill="#fff"`) + T(285, 148, "en cours…", `text-anchor="middle" font-size="18" font-weight="800" fill="#fff"`);
+  s += `<line x1="200" y1="50" x2="200" y2="92" stroke="#3b4266" stroke-width="2"/><line x1="200" y1="112" x2="200" y2="156" stroke="#3b4266" stroke-width="2"/>`;
+  // les 5 mêmes figures, en vignettes
+  const mini = (x, k, me) => {
+    let g = `<rect x="${x}" y="186" width="60" height="60" rx="8" fill="#FFF7E8" stroke="${INK}" stroke-width="3"/>`;
+    const a = [35, 50, 62, 48, 40][k];
+    g += `<line x1="${x + 6}" y1="236" x2="${x + 54}" y2="236" stroke="${INK}" stroke-width="2.5"/><line x1="${x + 10}" y1="236" x2="${f(x + 10 + 48 * Math.cos(a * R))}" y2="${f(236 - 48 * Math.sin(a * R))}" stroke="${INK}" stroke-width="2.5"/>` + sec(x + 10, 236, 16, 0, a, `fill="rgba(242,140,40,.5)"`);
+    const st = me[k];
+    if (st === 1) g += `<circle cx="${x + 52}" cy="192" r="10" fill="${GR}" stroke="${INK}" stroke-width="2"/><path d="M${x + 47},192l4,4l7,-8" fill="none" stroke="#fff" stroke-width="3"/>`;
+    if (st === 2) g += lab(x + 44, 194, "aide", OR, 12);
+    if (st === 0) g += `<rect x="${x}" y="186" width="60" height="60" rx="8" fill="rgba(17,21,34,.55)"/>`;
+    return g;
+  };
+  const me = [1, 1, 2, 1, 1];
+  for (let k = 0; k < 5; k++) s += mini(24 + k * 72, k, me);
+  s += T(200, 274, "Les mêmes 5 figures pour vous deux", `text-anchor="middle" font-size="16" font-weight="700" fill="#cfd3e6"`);
+  document.getElementById("board").innerHTML = svg("0 0 400 290", s);
+})();
+
+/* ---------- 9. carnet ---------- */
+document.getElementById("carnet").innerHTML = [
+  ["Nommer un angle", "l'angle ABC : le sommet B au milieu", 3],
+  ["Adjacents", "même sommet, un côté commun, de part et d'autre", 3],
+  ["Opposés par le sommet", "face à face : même mesure", 3],
+  ["Supplémentaires", "total 180°", 3],
+  ["Correspondants", "2 preuves sur 3", 2],
+  ["Alternes-internes", "vu, pas encore prouvé", 0],
+  ["Parallèles ou pas ?", "pas encore vu", -1]
+].map(([n, s, k]) => `<div class="no"><div><b>${n}</b><span>${s}</span></div>${k < 0 ? `<span style="font-size:14px">bientôt</span>` : `<div class="pv">${[0, 1, 2].map(i => `<i class="${i < k ? "f" : ""}"></i>`).join("")}</div>`}</div>`).join("");
+
+/* ---------- barre des maquettes ---------- */
+const SCR = [
+  ["Choisir son monde", "3 décors, le même jeu. Il choisit.", ["Il choisit au 1er lancement : c'est son jeu (autonomie).", "Même moteur, mêmes niveaux : seul le décor change.", "Le vrai jeu peut commencer par un seul décor : celui qu'il préfère ici."]],
+  ["La carte des niveaux", "Zones = notions. Niveau gardé.", ["Une zone = une notion du cours (Opposés, Parallèles, Prouver).", "Niveaux à l'infini, fabriqués à partir du numéro : « je suis au niveau 120 ».", "Le drapeau « Défi » : l'adulte a fait le niveau 18, à battre.", "Coche verte = fait. Pas d'étoiles vides."]],
+  ["Découvrir (palier 1)", "Il bouge, il voit. Le mot arrive après.", ["Il ne sait rien : le jeu apprend avant de demander.", "Glisse le doigt pour tourner la règle bleue : les 2 orange restent pareils.", "Après quelques tours, le mot « opposés par le sommet » arrive et va au carnet.", "Rien à répondre ici : ce n'est pas une preuve."]],
+  ["Repérer (palier 2)", "Toucher TOUS les angles de 62°.", ["Il ne sait pas combien il y en a : 1 chance sur 127 au hasard.", "Une preuve = 3 de suite : 1 chance sur 2 millions.", "Un angle en trop dit pourquoi (« collés sur une ligne droite : 118° »).", "Essaie : touche des angles puis « Passer le ballon »."]],
+  ["Calculer (palier 3)", "La raison, puis la mesure tapée.", ["4 raisons × 180 mesures : 1 chance sur 720.", "La mesure se tape au clavier du jeu (le clavier du téléphone cacherait la figure).", "Juste : « Clac ! Ça tient. » Pas juste : la planche penche, et le pourquoi.", "Essaie : « Correspondants », 3, 5, « Couper »."]],
+  ["Prouver (palier 4)", "On sait que / le lien / Donc, avec pièges.", ["7 tuiles, 3 places : 1 chance sur 210.", "Chaque tuile piège dit pourquoi (145° = collés sur une ligne droite…).", "Rien ne se range tout seul (le prototype B le faisait).", "Mêmes mots que la rédaction du prof."]],
+  ["L'aide", "Presque + le dessin. Jamais « faux ».", ["Coup de pouce 2 : le F en bleu sur la figure, « 3° de trop ».", "Coup de pouce 3 : la réponse, puis une figure du même genre à faire seul.", "L'aide ne fait jamais passer un niveau : c'est ce qui tue le hasard."]],
+  ["Le défi", "Mêmes figures, on compare.", ["Le lien contient le niveau et le tirage : vous jouez les mêmes 5 figures.", "On compare « du 1er coup » et le temps.", "Pas de compte, pas de serveur, rien d'envoyé."]],
+  ["Le carnet", "Le cours, avec ses preuves.", ["Chaque notion : 3 cases. Une case = une réussite du 1er coup, sans aide, sur une figure neuve.", "C'est ce que l'adulte regarde : ce qui est vraiment su.", "La carte du bas = la phrase du cours, à relire avant le contrôle.", "Code à recopier pour passer sur un autre appareil."]]
+];
+let cur = 0;
+function go(i) {
+  cur = (i + SCR.length) % SCR.length;
+  document.querySelectorAll(".scr").forEach((s, j) => s.classList.toggle("on", j === cur));
+  document.getElementById("mkt").innerHTML = `${cur + 1}/${SCR.length} · ${SCR[cur][0]}<small>${SCR[cur][1]}</small>`;
+  const n = document.getElementById("note"); n.innerHTML = `<b>${SCR[cur][0]}</b><ul>${SCR[cur][2].map(x => `<li>${x}</li>`).join("")}</ul>`;
+  if (location.hash !== "#" + (cur + 1)) history.replaceState(null, "", "#" + (cur + 1));
+}
+document.getElementById("mkp").onclick = () => go(cur - 1);
+document.getElementById("mkx").onclick = () => go(cur + 1);
+document.getElementById("mkn").onclick = () => document.getElementById("note").classList.toggle("on");
+document.getElementById("note").onclick = () => document.getElementById("note").classList.remove("on");
+addEventListener("keydown", e => { if (e.key === "PageDown") go(cur + 1); if (e.key === "PageUp") go(cur - 1); });
+go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+window.__mk = { go };
+</script>
+</body>
+</html>
