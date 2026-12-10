@@ -86,3 +86,20 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
   - 1er essai du garde-fou trop large : il bloquait aussi un toucher voulu juste après l'arrivée du bouton (figure rechargée, ouverte dans l'appli : `guide-garde.js` et `banc-livre.js` l'ont attrapé). Il ne joue plus que si le bouton arrive dans les 0,6 s après un toucher. `e7.js` le vérifie (clic fantôme ignoré, toucher d'après pris, arrivé sans toucher : tout de suite) ; garde-fou enlevé : 2 échecs.
 - **Batterie** (sur la dernière version) : e1, e6, e7 (46), proto, proto en textes agrandis (http), guide, guide-garde, livre, banc-livre : tout OK. e2, e2b, e3, e4, e5, lettres, nav : OK sur la version d'avant le garde-fou (ils ne passent pas par le guide).
 - **T4 fait, publié.**
+
+### Tour 7 : T5 « les 4 états d'un angle » (donné, à trouver, ma réponse, vérifiée)
+- **Pourquoi** (top 1 : « un jour seul ») : jusqu'ici l'élève ne pouvait répondre que dans la carte du guide. Sur la figure, il n'avait aucun moyen d'écrire **sa** réponse et de savoir si elle est juste, sans tout le pas à pas. Et le livre et l'élève écrivaient de la même couleur.
+- **Fait** :
+  - toucher le « ? » rose : la fenêtre dit « Angle en H : ta réponse » ; elle **ne montre pas** la mesure lue sur la figure (ce n'est pas une preuve), ni « ? », ni le nom ;
+  - « Écrire » : la réponse s'écrit **au crayon** (gris graphite, trait ondulé dessous), l'angle reste à trouver ;
+  - « Vérifier » (jamais tout seul) : l'appli **calcule** avec les données du livre (`livre.check`, `fxSolve`), pas avec la mesure lue ; le Tableau seul compare à la figure **et le dit** (« D'après la figure. Au contrôle, on le calcule. ») ;
+  - juste : « 67° ✓ », trait plein vert, « ✓ Juste : 67°. Bravo, tu l'as trouvé. » ;
+  - pas encore juste : pointillés orange (jamais rouge, jamais barré) ; le pourquoi d'après la réponse : trop grande / trop petite, « ta réponse et l'angle cherché font 180° (ou 90°) ensemble : l'angle d'à côté ? », « c'est une mesure donnée par le livre » ; 1er essai : piste, 2e : coup de pouce (« Aide-moi à trouver »), 3e : « Ce n'est pas grave, ça arrive » + la mesure ;
+  - « Effacer ma réponse » : seulement elle (les données du livre ne bougent pas), Annuler la remet ; pas de bouton qui efface tout ;
+  - l'adulte change une donnée du livre : la réponse reste, la coche s'en va (à revérifier) ; elle revient si la donnée revient ;
+  - « On cherche : l'angle en H (ta réponse : 67° ✓) » ;
+  - la réponse suit son angle (point posé sur un côté, Renommer, Effacer un point), et revient au rechargement ;
+  - l'adulte qui veut donner la mesure du livre passe par « 2 Énoncé » → « Une mesure » (la fenêtre dit alors « la mesure du livre »).
+- **Corrigé en route** : le message de l'appli quand aucun angle n'est « ? » disait encore « outil Angle, touche 3 fois » → « 2 Énoncé », puis « L'angle cherché » (T4) ; le chapeau â se dessinait sur toute mesure ayant un texte à elle (il se serait posé sur le « 6 » de « 67° ») → seulement sur un nom â.
+- **Vérifié** : `tests/e8.js` 40/40 (414 et 320, au doigt) ; bug remis (la coche reste quand une donnée change) : 2 échecs. `guide.js` : l'appli calcule 72° = 180 − 43 − 65 ; une seule donnée : pas de verdict.
+- **Reste** : à 320 px, la fenêtre de la réponse cache presque toute la figure (clavier de 12 touches). On voit la figure et « On sait » avant de l'ouvrir ; à revoir avec la barre aimantée (T6).

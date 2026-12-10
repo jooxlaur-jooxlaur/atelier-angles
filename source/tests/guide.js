@@ -54,6 +54,12 @@ const tri = (mk, val) => ({ P: [{ n: "A", t: "f", x: 1.75, y: 1.5 }, { n: "B", t
     /* 4. le vrai départ : A et B donnés, C cherché */
     await IF(p, (w, f) => { w.__api.F = f; w.__api.fitAll(false); }, tri({ "B|A|C": "a", "A|B|C": "a", "C|A|B": "c" })); await p.waitForTimeout(200);
     const read = await IF(p, w => Object.fromEntries(w.__proto.last.at.map(a => [a.key, a.val])));
+    /* T5 : « Vérifier » la réponse de l'élève : l'appli calcule avec les données (180 − A − B), pas la mesure lue ; sans assez de données : rien (pas de verdict) */
+    { const ck = await p.evaluate(() => window.__angles.livre.check("C|A|B")), want = 180 - read["B|A|C"] - read["A|B|C"];
+      ok(ck && ck.v === want && await IF(p, w => typeof w.__api.checkFn === "function"), `T5 : « Vérifier » sur C : l'appli calcule ${ck && ck.v}° (180 − ${read["B|A|C"]} − ${read["A|B|C"]})`);
+      await IF(p, (w, f) => { w.__api.F = f; }, tri({ "B|A|C": "a", "C|A|B": "c" })); await p.waitForTimeout(150);
+      ok(await p.evaluate(() => window.__angles.livre.check("C|A|B")) === null, "T5 : une seule donnée : l'appli ne vérifie pas (il manque une donnée, c'est dit)");
+      await IF(p, (w, f) => { w.__api.F = f; w.__api.fitAll(false); }, tri({ "B|A|C": "a", "A|B|C": "a", "C|A|B": "c" })); await p.waitForTimeout(200); }
     await gb.tap(); await p.waitForTimeout(400);
     ok(await p.evaluate(() => document.documentElement.classList.contains("lv-guide")), "le pas à pas démarre");
     const lay = await p.evaluate(() => { const c = document.querySelector("#ps-livre").getBoundingClientRect(), b = document.querySelector(".lv-box").getBoundingClientRect(); return { c: [c.left, c.top, c.right, c.bottom], b: [b.left, b.top, b.right, b.bottom], W: innerWidth, H: innerHeight }; });

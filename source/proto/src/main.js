@@ -62,7 +62,7 @@ function remapKeys(kd) {
       if (e < 0.5 && r > 1e-6 && r < bd) { bd = r; best = n; } } return best; };
     const a = near(d[0]), b = near(d[1]); if (!a || !b || a === b) continue;
     const nk = v + "|" + [a, b].sort().join("|"); if (nk === k) continue;
-    for (const o of [F.mk, F.val, F.an]) if (o && o[k] !== undefined && o[nk] === undefined) { o[nk] = o[k]; delete o[k]; ch = true; }
+    for (const o of [F.mk, F.val, F.an, F.ans, F.chk]) if (o && o[k] !== undefined && o[nk] === undefined) { o[nk] = o[k]; delete o[k]; ch = true; }
     for (const K of F.lk || []) if (K.key === k) K.key = nk;
   }
   return ch;
@@ -345,7 +345,9 @@ function draw() {
   /* les mesures du livre (« On sait ») remplacent celles lues sur la figure ; 90 sans couleur = un angle droit codé (petit carré) */
   const GV = G ? G.val : F.val || {}; for (const a of [...at, ...big]) if (typeof GV[a.key] === "number") { a.read = a.val; a.val = GV[a.key]; a.off = Math.abs(a.read - a.val) >= 2; }
   /* un angle nommé comme le livre (â) : « â = 34° », « â = ? », ou « â » seul */
-  const AN = F.an || {}; for (const a of [...at, ...big]) { const an = AN[a.key]; if (an) a.lab = an + (MK[a.key] === "c" ? " = ?" : typeof GV[a.key] === "number" || ALLM ? ` = ${a.val}°` : ""); }
+  const AN = F.an || {}; for (const a of [...at, ...big]) { const an = AN[a.key]; if (an) { a.an = an; a.lab = an + (MK[a.key] === "c" ? " = ?" : typeof GV[a.key] === "number" || ALLM ? ` = ${a.val}°` : ""); } }
+  /* la réponse de l'élève (T5) : sur l'angle « ? », au crayon ; ✓ si elle a été vérifiée juste (avec les données d'aujourd'hui) */
+  if (!G) for (const a of [...at, ...big]) { const r = ansOf(a.key); if (r === null || MK[a.key] !== "c") continue; const c = chkOf(a.key); a.ans = c ? c.ok ? "ok" : "no" : "w"; a.lab = (a.an ? a.an + " = " : "") + r + "°" + (a.ans === "ok" ? " ✓" : ""); }
   const rt = rightOf(sc, at);
   const res = place(sc, [...big, ...at], { W: av.W, H: av.H, avoid: av.o, obst: rt.sqs.map(q => q.box), right: rt.right, marks: MK, focus: G ? null : focus, all: ALLM });
   /* 🔍 N : à côté de chaque figure où des mesures ne tiennent pas (pas en bas de l'écran : on sait de quelle figure on parle) */
@@ -408,7 +410,7 @@ function draw() {
   for (const h of chev) { const n = { x: -h.u.y, y: h.u.x };
     for (let j = 0; j < h.k; j++) { const c = { x: h.c.x + (j - (h.k - 1) / 2) * 7 * h.u.x, y: h.c.y + (j - (h.k - 1) / 2) * 7 * h.u.y };
       arcs += `<path class="chev${h.off ? " off" : ""}" data-line="${h.id}" d="M${R2(c.x - 5 * h.u.x + 5 * n.x)} ${R2(c.y - 5 * h.u.y + 5 * n.y)}L${R2(c.x + 3 * h.u.x)} ${R2(c.y + 3 * h.u.y)}L${R2(c.x - 5 * h.u.x - 5 * n.x)} ${R2(c.y - 5 * h.u.y - 5 * n.y)}"/>`; } }
-  for (const m of res.meas) labs += `<text class="meas k-${m.c}${m.a.off ? " off" : ""}" x="${R2(m.x)}" y="${R2(m.y)}" data-key="${esc(m.key)}" data-r="${R2(m.r)}"${m.a.lab ? ' data-an="1"' : ""}>${esc(m.t)}</text>`;
+  for (const m of res.meas) labs += `<text class="meas k-${m.c}${m.a.off ? " off" : ""}${m.a.ans ? " ans" : ""}" x="${R2(m.x)}" y="${R2(m.y)}" data-key="${esc(m.key)}" data-r="${R2(m.r)}"${m.a.an ? ' data-an="1"' : ""}${m.a.ans ? ` data-ans="${m.a.ans}"` : ""}>${esc(m.t)}</text>`;
   /* un point sans lettre (pas lue sur la photo) : pas de nom inventé, un rond en pointillés « touche-moi » */
   for (const n of res.names) if (!isUnk(n.n) && !isHid(n.n)) labs += `<text class="name" x="${R2(n.x)}" y="${R2(n.y)}">${esc(n.n)}</text>`;
   for (const p of sc.pts) if (isUnk(p.n)) arcs += `<circle class="unk" data-unk="${esc(p.n)}" cx="${R2(p.x)}" cy="${R2(p.y)}" r="14"/>`;
@@ -418,6 +420,9 @@ function draw() {
   /* le chapeau de â : dessiné au-dessus de la lettre (la police n'a pas toujours le petit accent seul) */
   for (const t of gLab.querySelectorAll("[data-an]")) { try { const e = t.getExtentOfChar(0), y = e.y + e.height * 0.3, x0 = e.x + e.width * 0.12, x1 = e.x + e.width * 0.88, h = Math.max(3, e.height * 0.16);
     const hp = document.createElementNS(NS, "path"); hp.setAttribute("class", "hat " + t.getAttribute("class")); hp.setAttribute("d", `M${R2(x0)} ${R2(y)}L${R2((x0 + x1) / 2)} ${R2(y - h)}L${R2(x1)} ${R2(y)}`); gLab.appendChild(hp); } catch (e) { /* pas encore à l'écran */ } }
+  /* sous une réponse de l'élève : un trait de crayon (« c'est moi qui l'ai trouvée ») ; en pointillés orange : pas encore juste ; plein et vert : vérifiée juste */
+  for (const t of gLab.querySelectorAll("[data-ans]")) { try { const b = t.getBBox(), y = b.y + b.height + 1, k = t.dataset.ans;
+    const u = document.createElementNS(NS, "path"); u.setAttribute("class", "uline" + (k === "w" ? "" : " " + k)); u.setAttribute("d", k === "w" ? `M${R2(b.x)} ${R2(y)}Q${R2(b.x + b.width / 4)} ${R2(y - 2)} ${R2(b.x + b.width / 2)} ${R2(y)}T${R2(b.x + b.width)} ${R2(y)}` : `M${R2(b.x)} ${R2(y)}L${R2(b.x + b.width)} ${R2(y)}`); gLab.appendChild(u); } catch (e) { /* pas encore à l'écran */ } }
   sumUI(sc, [...at, ...big]); gbtnUI();
   /* « 🔍 16 » seul ne se comprend pas : la consigne de Bouger l'explique tant qu'il y en a une */
   const h = hintT; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) { say(want); /* la consigne a changé de hauteur : on replace tout (une fois) */ if (!again) { again = true; draw(); again = false; } } }
@@ -437,7 +442,7 @@ function sumUI(sc, all) {
   const nw = t => `<span class="f">${t}</span>`;
   for (const [x, y] of F.par || []) { const a = lineTxt(x), b = lineTxt(y); know.push(a && b ? `${esc(a)} // ${esc(b)}` : "2 droites parallèles (flèches)"); }
   for (const L of F.L) if (L.k === "perp" || L.k === "par") { const a = lineTxt(L.id), b = lineTxt(L.of); if (a && b) know.push(`${esc(a)} ${L.k === "perp" ? "⊥" : "//"} ${esc(b)}`); }
-  for (const [k, m] of Object.entries(F.mk)) if (m === "c") seek.push(angHTML(k, all));
+  for (const [k, m] of Object.entries(F.mk)) if (m === "c") { const r = ansOf(k), c = chkOf(k); seek.push(angHTML(k, all) + (r !== null ? ` (ta réponse : ${r}°${c && c.ok ? " ✓" : ""})` : "")); }
   const el = $("#sum"); if (!el) return;
   /* dans l'appli (exercice du livre, le guide est branché) : les 3 temps (T4, H1) : 1 Figure · 2 Énoncé · 3 Chercher ; chaque temps montre ses 2 ou 3 actions */
   if (onGuide && !G) { const tp = tpNow(), T = ["Figure", "Énoncé", "Chercher"], btn = (a, t, x = "") => `<button type="button" class="tpa${x}" data-tpa="${a}">${t}</button>`;
@@ -829,7 +834,7 @@ function rename(o, n) {
   F.L.forEach(L => { if (L.p === o) L.p = n; if (L.q === o) L.q = n; if (L.via === o) L.via = n; if (L.pin === o) L.pin = n; });
   const rk = obj => { const r = {}; for (const [k, v] of Object.entries(obj || {})) { const [V, a, b] = k.split("|").map(x => (x === o ? n : x)); r[V + "|" + [a, b].sort().join("|")] = v; } return r; };
   F.mk = rk(F.mk); if (F.val) F.val = rk(F.val);
-  if (F.an) F.an = rk(F.an);
+  if (F.an) F.an = rk(F.an); if (F.ans) F.ans = rk(F.ans); if (F.chk) F.chk = rk(F.chk);
   for (const K of F.lk || []) { for (const f of ["v", "a", "b", "p"]) if (K[f] === o) K[f] = n; if (K.key) K.key = Object.keys(rk({ [K.key]: 1 }))[0]; }
   if (focus === o) focus = n;
   if (sel === o) sel = n; else if (sel && sel.p === o) sel.p = n; else if (sel && sel.ang) sel.ang = sel.ang.map(x => (x === o ? n : x));
@@ -854,6 +859,7 @@ function erase(what) {
   for (const k of Object.keys(F.mk)) if (k.split("|").some(x => gone.has(x.replace(/[+-]$/, "")))) delete F.mk[k];
   if (F.val) for (const k of Object.keys(F.val)) if (k.split("|").some(x => gone.has(x.replace(/[+-]$/, "")))) delete F.val[k];
   if (F.an) for (const k of Object.keys(F.an)) if (k.split("|").some(x => gone.has(x.replace(/[+-]$/, "")))) delete F.an[k];
+  for (const o of [F.ans, F.chk]) if (o) for (const k of Object.keys(o)) if (k.split("|").some(x => gone.has(x.replace(/[+-]$/, "")))) delete o[k];
   if (F.par) { F.par = F.par.filter(pr => !pr.some(id => gone.has(id))); if (!F.par.length) delete F.par; }
   if (gone.has(focus)) focus = null;
   return gone.size;
@@ -921,11 +927,51 @@ function renOk() {
 /* ---------- la mesure du livre (« On sait ») : toucher une mesure, taper le nombre (E3, retour du 8 décembre : « je ne savais pas comment modifier les valeurs ») ---------- */
 let valFor = null, valS = "", valN = "";
 const angName = a => angSay(a.n1, a.v, a.n2);
-function valOpen(a) { if (!a) return; renClose(); valFor = { key: a.key, v: a.v, nm: angName(a), read: a.read !== undefined ? a.read : a.val };
-  const gv = F.val && F.val[a.key]; valS = typeof gv === "number" ? String(gv) : ""; valN = (F.an && F.an[a.key]) || ""; valAbc(false);
-  $("#val-o").textContent = valFor.nm; $("#val-r").textContent = valFor.read + "°"; $("#val-msg").textContent = "";
-  $("#val-del").hidden = !(F.val && F.val[a.key] !== undefined) && F.mk[a.key] !== "c" && !valN; valShow();
+function valOpen(a, adult) { if (!a) return; renClose(); const ans = !adult && F.mk[a.key] === "c";
+  valFor = { key: a.key, v: a.v, nm: angName(a), read: a.read !== undefined ? a.read : a.val, ans };
+  const gv = F.val && F.val[a.key], av = ansOf(a.key); valS = ans ? (av !== null ? String(av) : "") : typeof gv === "number" ? String(gv) : ""; valN = (F.an && F.an[a.key]) || ""; valAbc(false);
+  /* sur l'angle « ? » : l'élève écrit SA réponse (T5) ; la mesure lue sur la figure n'est pas montrée (ce n'est pas une preuve) */
+  $("#val").classList.toggle("ans", ans); $("#val-t").textContent = ans ? "ta réponse" : "la mesure du livre"; $("#val-rs").hidden = ans;
+  $('#val-keys [data-k="?"]').style.visibility = ans ? "hidden" : ""; $("#val-ab").hidden = ans; $("#val-chk").hidden = !ans; $("#val-ok").textContent = ans ? "Écrire" : "OK";
+  $("#val-o").textContent = valFor.nm; $("#val-r").textContent = valFor.read + "°"; const c = ans ? chkOf(a.key) : null;
+  $("#val-msg").textContent = ans && !valS ? "Tape ta réponse, puis « Vérifier » (ou « Écrire » : tu vérifieras plus tard)." : c && !c.ok ? "Pas encore juste : change ta réponse, puis « Vérifier »." : "";
+  $("#val-del").textContent = ans ? "Effacer ma réponse" : "Enlever";
+  $("#val-del").hidden = ans ? av === null : !(F.val && F.val[a.key] !== undefined) && F.mk[a.key] !== "c" && !valN; valShow();
   const f = $("#val"); f.style.top = ""; f.hidden = false; renT = performance.now(); spotFor(f, a.v); draw(); }
+/* ---------- la réponse de l'élève (T5 : les 4 états d'un angle : donné, à trouver, ma réponse, vérifiée) ----------
+   F.ans[clé] = sa réponse ; F.chk[clé] = {ok, a (la réponse vérifiée), g (les données du livre à ce moment), n (essais pas encore justes)} */
+let onCheck = null;
+const ansOf = k => F.ans && typeof F.ans[k] === "number" ? F.ans[k] : null;
+const dataSig = () => JSON.stringify([Object.values(F.val || {}).sort(), (F.par || []).length]);
+/* une vérification ne vaut que pour cette réponse et ces données (l'adulte a changé une mesure du livre : à revérifier) */
+const chkOf = k => { const c = F.chk && F.chk[k]; return c && c.a === ansOf(k) && c.g === dataSig() ? c : null; };
+function ansDrop(k) { for (const o of ["ans", "chk"]) if (F[o]) { delete F[o][k]; if (!Object.keys(F[o]).length) delete F[o]; } }
+function ansWrite(check) {
+  if (!valFor) return; const { key, nm } = valFor, v = +valS, msg = $("#val-msg");
+  if (!valS) { msg.textContent = "Tape ta réponse avec les chiffres."; return; }
+  if (v < 1 || v > 179) { msg.textContent = v >= 180 ? "Plus de 179° : ce n'est plus un angle de la figure (180° = angle plat)." : "Un angle de la figure mesure au moins 1°."; return; }
+  if (ansOf(key) !== v) { push(); F.ans = F.ans || {}; F.ans[key] = v; }
+  $("#val-del").hidden = false; save();
+  if (!check) { valClose(); say(`Ta réponse : ${v}° (au crayon).
+Juste ? Touche-la, puis « Vérifier ».`); return; }
+  /* comparée au calcul fait avec les données du livre (l'appli), sinon à la figure (et on le dit) */
+  let r = null; try { r = onCheck ? onCheck(key) : { v: readOf(key), fig: true }; } catch (e) { r = null; }
+  if (!r || typeof r.v !== "number") { msg.textContent = "Je ne peux pas encore vérifier : il manque une donnée du livre.\nL'adulte la donne dans « 2 Énoncé »."; draw(); return; }
+  const ok = Math.abs(v - r.v) < (r.fig ? 1.5 : 0.5), prev = F.chk && F.chk[key], n = ok ? 0 : prev && !prev.ok ? prev.n + 1 : 1;
+  F.chk = F.chk || {}; F.chk[key] = { ok, a: v, g: dataSig(), n }; save();
+  if (ok) { valClose(); say(`✓ Juste : ${v}°.` + (r.fig ? "\nD'après la figure. Au contrôle, on le calcule." : "\nBravo, tu l'as trouvé.")); return; }
+  msg.textContent = ansWhy(key, nm, v, Math.round(r.v), n, r.fig); draw();
+}
+/* pourquoi ce n'est pas encore juste, d'après la réponse donnée (règle n° 1 : jamais « faux » tout seul) ; 3 paliers */
+function ansWhy(key, nm, a, v, n, fig) {
+  if (n >= 3) return `Ce n'est pas grave, ça arrive.\nL'angle ${nm} mesure ${fig ? "environ " : ""}${v}°.` + (onGuide ? "\n« Aide-moi à trouver » montre pourquoi." : "");
+  const given = Object.entries(F.val || {}).filter(([k]) => k !== key).map(([, x]) => x);
+  const why = a + v === 180 ? "Ta réponse et l'angle cherché font 180° ensemble : tu as peut-être calculé l'angle d'à côté."
+    : a + v === 90 ? "Ta réponse et l'angle cherché font 90° ensemble : tu as peut-être calculé l'autre partie de l'angle droit."
+    : given.includes(a) ? `${a}°, c'est une mesure donnée par le livre. Cet angle a-t-il vraiment la même mesure ?` : a > v ? "Ta réponse est trop grande." : "Ta réponse est trop petite.";
+  return `Pas encore juste. ${why}\n` + (n === 1 ? "Piste : refais ton calcul avec les mesures du livre." : "Coup de pouce : " + (onGuide ? "« Aide-moi à trouver » montre le chemin, une étape à la fois." : "regarde quels angles sont collés ou face à face."));
+}
+function ansDel() { if (!valFor) return; const { key } = valFor; push(); ansDrop(key); valClose(); save(); say("Ta réponse est effacée.\nLes mesures du livre n'ont pas bougé."); }
 function valShow() { $("#val-in").innerHTML = (valN ? hatH(valN, true) + " = " : "") + esc(valS); }
 /* le clavier des lettres (â, b̂…) à la place des chiffres, le temps d'un toucher */
 function valAbc(on) { $("#val-keys").hidden = on; $("#val-abc").hidden = !on; const ab = $("#val-ab"); ab.innerHTML = on ? "123" : `Nom : ${hatH("a", true)}`; ab.setAttribute("aria-label", on ? "Revenir aux chiffres" : "Son nom dans le livre (â, b̂…)"); }
@@ -939,14 +985,14 @@ function valOk() {
     say(`L'angle ${nm} s'appelle ${hatT(valN)}.${was ? `\n(${hatT(valN)} était sur un autre angle.)` : ""}`); return; }
   if (!valS) { $("#val-msg").textContent = "Tape la mesure avec les chiffres, ou touche ? si on la cherche."; return; }
   if (v < 1 || v > 179) { $("#val-msg").textContent = v >= 180 ? "Plus de 179° : ce n'est plus un angle de la figure (180° = angle plat)." : "Un angle de la figure mesure au moins 1°."; return; }
-  const { key, nm } = valFor; push(); F.val = F.val || {}; F.val[key] = v; setAn(key, valN); const sq = v === 90 && F.mk[key] !== "a"; if (sq) delete F.mk[key]; else F.mk[key] = "a"; valClose();
+  const { key, nm } = valFor; push(); F.val = F.val || {}; F.val[key] = v; setAn(key, valN); ansDrop(key); const sq = v === 90 && F.mk[key] !== "a"; if (sq) delete F.mk[key]; else F.mk[key] = "a"; valClose();
   /* la figure obéit au livre : un côté tourne jusqu'à la mesure et la garde quand on bouge ; s'il ne peut pas, on le dit (pointillés) */
   holdAll(); const held = (F.lk || []).some(K => K.key === key), m = readOf(key), dit = sq ? `Angle ${nm} : angle droit (90°).` : `${valN ? hatT(valN) : "Angle " + nm} = ${v}° (le livre le dit).`;
   say(held ? `${dit}\nLa figure le garde quand tu la bouges.` : m !== null && Math.abs(m - v) >= 2 ? `Le livre dit ${v}°, la figure fait ${m}° (arc en pointillés).\nSes côtés tiennent déjà à d'autres traits.` : dit); }
 /* la mesure que montre la figure (pas celle du livre) */
 function readOf(key) { const a = [...last.at, ...bigs(last.sc, last.at)].find(q => q.key === key); return a ? (a.read !== undefined ? a.read : a.val) : null; }
 function valAsk() { if (!valFor) return; const { key, nm } = valFor; push(); if (F.val) delete F.val[key]; F.mk[key] = "c"; setAn(key, valN); valClose(); holdAll(); say(`${valN ? hatT(valN) : "Angle " + nm} : à trouver (?).\nIl est dans « On cherche », en haut.`); }
-function valDel() { if (!valFor) return; const { key, nm } = valFor; push(); if (F.val) delete F.val[key]; delete F.mk[key]; setAn(key, ""); valClose(); holdAll(); say(`Angle ${nm} : la mesure lue sur la figure.`); }
+function valDel() { if (!valFor) return; const { key, nm } = valFor; push(); if (F.val) delete F.val[key]; delete F.mk[key]; ansDrop(key); setAn(key, ""); valClose(); holdAll(); say(`Angle ${nm} : la mesure lue sur la figure.`); }
 function speak(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* pas de voix : rien */ } }
 function onTap(p) {
   /* pendant le guide : la figure ne change pas (ses nombres sont dans les étapes) ; toucher un angle répond seulement quand l'étape le demande */
@@ -1097,9 +1143,9 @@ function tpAct(a) {
   if (a === "go2") return tpSet(2);
   if (a === "par") { bubWith("par", null); parOnly = true; sel = null; draw(); say("Touche les 2 droites que le livre dit parallèles."); return; }
   setTool("angle"); bubTool = true; ui();
-  if (a === "val") { angCb = key => { const at = [...last.at, ...bigs(last.sc, last.at)].find(q => q.key === key); bubDone(); if (at) valOpen(at); };
+  if (a === "val") { angCb = key => { const at = [...last.at, ...bigs(last.sc, last.at)].find(q => q.key === key); bubDone(); if (at) valOpen(at, true); };
     draw(); say("Touche l'angle dont le livre donne la mesure,\nprès de son sommet."); return; }
-  angCb = (key, nm) => { push(); F.mk[key] = "c"; if (F.val) delete F.val[key]; bubDone(); holdAll(); F.tp = 3; save(); draw();
+  angCb = (key, nm) => { push(); F.mk[key] = "c"; if (F.val) delete F.val[key]; ansDrop(key); bubDone(); holdAll(); F.tp = 3; save(); draw();
     say(`Angle ${nm} : à trouver (?).`); setTimeout(sumFit, 0); };
   draw(); say("Touche l'angle que cherche le livre,\nprès de son sommet.");
 }
@@ -1109,9 +1155,9 @@ function angSay(n1, v, n2) { return okN(n1) && okN(v) && okN(n2) ? n1 + v + n2 :
 function mark(key, nm) {
   if (angCb) { const f = angCb; angCb = null; return f(key, nm); }
   push(); const c = F.mk[key], nx = { undefined: "a", a: "b", b: "c", c: undefined }[c];
-  if (nx) F.mk[key] = nx; else delete F.mk[key];
+  if (nx) F.mk[key] = nx; else delete F.mk[key]; if (nx !== "c") ansDrop(key);
   const a = last.at.find(q => q.key === key) || bigs(last.sc, last.at).find(q => q.key === key);
-  say(nx === "c" ? `Angle ${nm} : à trouver (?).` : nx ? `Angle ${nm} colorié.` : `Angle ${nm} : plus colorié.`, a && nx ? { label: "Sa mesure, son nom", fn: () => valOpen(a) } : null); draw(); save();
+  say(nx === "c" ? `Angle ${nm} : à trouver (?).` : nx ? `Angle ${nm} colorié.` : `Angle ${nm} : plus colorié.`, a && nx ? { label: "Sa mesure, son nom", fn: () => valOpen(a, true) } : null); draw(); save();
 }
 /* la demi-droite de sommet v qui passe par le point n (null si aucun trait ne les relie) */
 function rayAt(v, n) {
@@ -1140,10 +1186,11 @@ board.on("down", () => { pendingSnap = tool === "move" ? snap() : null; });
 document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
 $("#more").addEventListener("click", () => { const m = $("#more-list"); m.hidden = !m.hidden; ui(); draw(); });
 $("#ren").addEventListener("submit", e => { e.preventDefault(); if (!ghost()) renOk(); });
-$("#val").addEventListener("submit", e => { e.preventDefault(); if (!ghost()) valOk(); });
+$("#val").addEventListener("submit", e => { e.preventDefault(); if (ghost()) return; if (valFor && valFor.ans) ansWrite(false); else valOk(); });
+$("#val-chk").addEventListener("click", () => { if (!ghost()) ansWrite(true); });
 $("#val-keys").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || ghost()) return; const k = b.dataset.k;
   if (k === "?") return valAsk(); if (k === "<") valS = valS.slice(0, -1); else if (valS.length < 3) valS = (valS + k).replace(/^0+/, ""); $("#val-msg").textContent = ""; valShow(); });
-$("#val-del").addEventListener("click", () => { if (!ghost()) valDel(); });
+$("#val-del").addEventListener("click", () => { if (ghost()) return; if (valFor && valFor.ans) ansDel(); else valDel(); });
 $("#val-ab").addEventListener("click", () => { if (!ghost()) valAbc($("#val-abc").hidden); });
 $("#val-abc").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || ghost()) return; valN = b.dataset.n; valAbc(false); $("#val-msg").textContent = valN && !valS ? "Tape sa mesure, ou ? (à trouver), ou OK (juste le nom)." : ""; valShow(); });
 $("#sum").addEventListener("click", e => { const tb = e.target.closest("[data-tp]"), ta = e.target.closest("[data-tpa]");
@@ -1233,6 +1280,7 @@ function guideShow(o) {
 /* le bouton arrive sous le doigt qui vient de toucher l'angle (« ? ») : le clic qui suit ce toucher ne compte pas (400 ms, clic fantôme) ; arrivé sans toucher (figure rechargée, Annuler) : il marche tout de suite */
 let gbT = 0, lastDown = -1e9; /* -1e9 : performance.now() part de 0 au chargement de la page */ document.addEventListener("pointerdown", () => { lastDown = performance.now(); }, true);
 function gbtnUI() { const b = $("#gbtn"); if (!b) return; const h = !onGuide || !!G || F.L.length < 2 || !Object.values(F.mk || {}).includes("c"); const t = performance.now(); if (b.hidden && !h && t - lastDown < 600) gbT = t; b.hidden = h; }
+function checkFn(fn) { onCheck = fn || null; }
 function guideBtn(fn) { onGuide = fn || null; gbtnUI(); sumWas = ""; draw(); sumFit(); }
 $("#gbtn").addEventListener("click", () => { if (performance.now() - gbT < 400) return; if (onGuide) onGuide(); });
-window.__api = { guideGeom, guideShow, guideBtn, say, get G() { return G; }, valOpen, renOpen, holdAll, declarePar, parOk, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };
+window.__api = { guideGeom, guideShow, guideBtn, checkFn, say, get G() { return G; }, valOpen, renOpen, holdAll, declarePar, parOk, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };

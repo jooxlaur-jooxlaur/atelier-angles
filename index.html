@@ -5612,7 +5612,7 @@ const LV={box:null,api:null,ok:null,
     let done=false;const fail=()=>{if(done)return;done=true;LV.ok=false;LV.show(current==="livre");
       $("#lv-msg").innerHTML=`Le Tableau ne s'ouvre pas dans cette version de l'appli (fichier téléchargé). Il s'ouvre sur le site de l'appli, même sans internet une fois installée.<br><a class="btn" href="#tableau">Ouvrir l'ancien Tableau</a>`;};
     const ready=()=>{let a=null;try{a=f.contentWindow.__api;}catch(e){a=null;}
-      if(!a)return false;done=true;LV.api=a;LV.ok=true;$("#lv-msg").textContent="";if(a.guideBtn)a.guideBtn(()=>livre.start());LV.show(current==="livre");livre.render();LVG.restore();return true;};
+      if(!a)return false;done=true;LV.api=a;LV.ok=true;$("#lv-msg").textContent="";if(a.guideBtn)a.guideBtn(()=>livre.start());if(a.checkFn)a.checkFn(k=>livre.check(k));LV.show(current==="livre");livre.render();LVG.restore();return true;};
     f.addEventListener("load",()=>{if(!ready())setTimeout(()=>{if(!ready())fail();},1500);});
     setTimeout(()=>{if(!done&&!ready())fail();},15000);
     b.appendChild(f);document.body.appendChild(b);LV.box=b;
@@ -5658,7 +5658,7 @@ const livre={id:"livre",fx:null,fxM:null,stepHide:false,revealed:false};
   /* les étapes, ou ce qui manque (texte dit dans la consigne du Tableau) */
   m.build=g=>{g=g||m.geom();if(g.msg)return{msg:g.msg};
     if(g.off.length)return{msg:"Une donnée du livre ne tient pas sur la figure (en pointillés).\nVérifie-la d'abord : touche-la."};
-    const ask={msg:"Montre ce que cherche le livre :\noutil Angle, touche 3 fois l'angle (« ? » rose)."};
+    const ask={msg:"Montre ce que cherche le livre :\n« 2 Énoncé », puis « L'angle cherché »."};
     if(!g.find.length)return ask;
     const M=m.model(g),ids=ks=>[...new Set(ks.map(k=>ID[k]).filter(Boolean))],giv=ids(Object.keys(g.given)),find=ids(g.find).filter(x=>!giv.includes(x));
     if(!find.length)return ask;
@@ -5670,6 +5670,10 @@ const livre={id:"livre",fx:null,fxM:null,stepHide:false,revealed:false};
     /* un point utile sans lettre : les étapes le nommeraient « ~1 » */
     if(/[~?]\d/.test(JSON.stringify(steps.map(s=>[s.text,s.answer,s.q&&s.q.o]))))return{msg:"Un point utile n'a pas de lettre.\nRenommer : touche le point, puis sa lettre du livre."};
     return{steps};};
+  /* « Vérifier » la réponse de l'élève sur la figure (T5) : la mesure calculée avec les données du livre (fxSolve), jamais celle lue sur la figure */
+  m.check=k=>{const g=m.geom();if(g.msg||g.off.length)return null;const M=m.model(g),id=ID[k];if(!id)return null;
+    const giv=[...new Set(Object.keys(g.given).map(x=>ID[x]).filter(Boolean))].filter(x=>x!==id),K=fxSolve(M,giv);
+    return K.has(id)?{v:M.byId[id].v}:null;};
   m.start=()=>{const a=LV.api;if(!a)return;const b=m.build();if(b.msg){a.say(b.msg);return;}
     lastDone=null;LS.resume=null;TMPP.livre={id:"fx-livre",name:"Le livre, pas à pas",steps:b.steps,origin:{}};LVG.sig=m.sig();startLesson("livre",TMPP.livre.id,false);};
 })(livre);
