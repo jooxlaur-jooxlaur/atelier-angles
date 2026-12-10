@@ -25,7 +25,10 @@ const PAR = { P: [{ n: "~1", t: "f", x: 0, y: 1 }, { n: "~2", t: "f", x: 8, y: 1
     const T = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map((q, i) => ({ x: q.x, y: q.y, id: i })) });
     const tap = async q => { await T("touchStart", [q]); await T("touchEnd", []); await p.waitForTimeout(200); };
     const hint = async () => (await p.locator("#hint").textContent()).trim().replace(/\n/g, " ");
-    const shot = async n => { if (SHOT) await p.screenshot({ path: `${SHOT}/e8-${tag}-${n}.png` }); };
+    /* à chaque capture : un élément marqué caché (attribut hidden) ne se voit pas (leçon du 10 décembre : #sum.tp{display:flex} passait devant) */
+    const leak = [];
+    const shot = async n => { leak.push(...(await p.evaluate(() => [...document.querySelectorAll("[hidden]")].filter(e => e.getClientRects().length).map(e => "#" + (e.id || e.className)))).map(x => n + " " + x));
+      if (SHOT) await p.screenshot({ path: `${SHOT}/e8-${tag}-${n}.png` }); };
     const F = () => p.evaluate(() => JSON.parse(JSON.stringify(__api.F)));
     const lab = k => p.evaluate(k => { const t = document.querySelector(`text.meas[data-key="${CSS.escape(k)}"]`); if (!t) return null; const r = t.getBoundingClientRect();
       const u = [...document.querySelectorAll("path.uline")].map(x => x.getAttribute("class"));
@@ -122,6 +125,7 @@ const PAR = { P: [{ n: "~1", t: "f", x: 0, y: 1 }, { n: "~2", t: "f", x: 8, y: 1
     ok(inG === "?", `${tag} : pendant le guide : « ${inG} » (pas la réponse)`);
     /* 14. couleur : la réponse est au crayon (graphite), pas la couleur du livre ni celle du « ? » */
     l = await lab(H0); ok(/ans/.test(l.cls) && l.fill !== (await p.evaluate(() => getComputedStyle(document.querySelector("text.meas.k-a")).fill)), `${tag} : couleur de la réponse : ${l.fill}`);
+    ok(!leak.length, `${tag} : aucun élément caché qui se voit quand même${leak.length ? " : " + [...new Set(leak)].join(", ") : ""}`);
     await ctx.close();
   }
   } finally { await b.close(); }

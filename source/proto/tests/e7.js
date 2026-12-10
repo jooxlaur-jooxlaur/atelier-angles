@@ -25,7 +25,10 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     const T = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map((q, i) => ({ x: q.x, y: q.y, id: i })) });
     const tap = async q => { await T("touchStart", [q]); await T("touchEnd", []); await p.waitForTimeout(200); };
     const hint = async () => (await p.locator("#hint").textContent()).trim().replace(/\n/g, " ");
-    const shot = async n => { if (SHOT) await p.screenshot({ path: `${SHOT}/e7-${tag}-${n}.png` }); };
+    /* à chaque capture : un élément marqué caché (attribut hidden) ne se voit pas (leçon du 10 décembre : #sum.tp{display:flex} passait devant) */
+    const leak = [];
+    const shot = async n => { leak.push(...(await p.evaluate(() => [...document.querySelectorAll("[hidden]")].filter(e => e.getClientRects().length).map(e => "#" + (e.id || e.className)))).map(x => n + " " + x));
+      if (SHOT) await p.screenshot({ path: `${SHOT}/e7-${tag}-${n}.png` }); };
     const load = async (f, guide = true) => { await p.evaluate(([f, g]) => { __api.F = JSON.parse(JSON.stringify(f)); __api.fitAll(false); __api.setTool("move"); __api.guideBtn(g ? () => {} : null); }, [f, guide]); await p.waitForTimeout(400); };
     const S = () => p.evaluate(() => { const e = document.querySelector("#sum"), cur = e.querySelector("[data-tp][aria-current=step]");
       return { on: e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden", tp: e.classList.contains("tp"), cur: cur ? +cur.dataset.tp : 0, txt: e.innerText.replace(/\s+/g, " ").trim(), acts: [...e.querySelectorAll("[data-tpa]")].map(x => x.dataset.tpa),
@@ -116,6 +119,7 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     /* 10. pendant le guide : pas de 3 temps (la carte de l'étape parle) */
     const inG = await p.evaluate(() => { __api.guideShow({ mk: {}, val: {}, hl: [] }); return document.querySelector("#sum").classList.contains("tp"); });
     ok(!inG, `${tag} : pendant le guide : pas de 3 temps`);
+    ok(!leak.length, `${tag} : aucun élément caché qui se voit quand même${leak.length ? " : " + [...new Set(leak)].join(", ") : ""}`);
     await ctx.close();
   }
   } finally { await b.close(); }
