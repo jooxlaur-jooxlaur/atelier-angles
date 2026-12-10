@@ -39,7 +39,10 @@ const H = [], RE = [];
 const snap = () => JSON.stringify(F);
 const push = () => { H.push(snap()); if (H.length > 80) H.shift(); RE.length = 0; ui(); };
 /* la figure est gardée sur cet appareil (rien n'est envoyé) : un rechargement de la page ne la perd pas */
-const KEY = "proto-tableau-v1", save = () => { try { localStorage.setItem(KEY, snap()); } catch (e) { /* stockage plein ou interdit : tant pis */ } };
+/* booted : au démarrage, on n'écrit rien (si la lecture a raté, une feuille vide écraserait la figure gardée : le navigateur écrit le stockage en différé,
+   une page rechargée juste après un geste peut encore lire l'ancienne valeur) ; on écrit dès que la personne change quelque chose */
+let booted = false;
+const KEY = "proto-tableau-v1", save = () => { if (!booted) return; try { localStorage.setItem(KEY, snap()); } catch (e) { /* stockage plein ou interdit : tant pis */ } };
 
 /* ---------- du modèle à JSXGraph ---------- */
 let E = {}, made = [];
@@ -1146,7 +1149,7 @@ try { const g = JSON.parse(localStorage.getItem(KEY) || "null"); F = g && Array.
 function prefs() { let big = false; try { big = localStorage.getItem("angles-big") === "1"; } catch (e) { /* stockage fermé */ }
   document.documentElement.classList.toggle("big", big); setTxt(big ? 1.1875 : 1); }
 prefs(); addEventListener("storage", e => { if (e.key === "angles-big" || e.key === null) { prefs(); draw(); } });
-build(); fitAll(false); setTool("move");
+build(); fitAll(false); setTool("move"); booted = true;
 phClean();
 /* ---------- le guide de l'appli (P2 : l'appli calcule les étapes, le Tableau montre la figure) ----------
    guideGeom() : la figure telle que le guide la lit (points en pixels de l'écran, y vers le bas, comme l'appli), avec ce que dit le livre.

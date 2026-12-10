@@ -52,6 +52,8 @@ const FIG = { P: [{ n: "A", t: "f", x: 0, y: 0 }, { n: "B", t: "f", x: 6, y: 0 }
     const press = async id => { await p.waitForTimeout(450); taps++; await p.locator(`#bub [data-b="${id}"]`).tap(); await p.waitForTimeout(250); };
     const st = () => p.evaluate(() => ({ tool: document.querySelector('#bar [data-tool="move"]').getAttribute("aria-pressed"), F: __api.F }));
 
+    /* 0. au démarrage, rien n'est écrit (sinon une lecture ratée écraserait la figure gardée par une feuille vide) ; au 1er geste, si */
+    ok(await p.evaluate(() => localStorage.getItem("proto-tableau-v1")) === null, `${tag} : ouvert sans figure gardée : le Tableau n'écrit rien tant qu'on ne change rien`);
     await load(FIG);
     /* 1. un point libre */
     await tap(await pt("A")); await p.waitForTimeout(300);
@@ -69,6 +71,7 @@ const FIG = { P: [{ n: "A", t: "f", x: 0, y: 0 }, { n: "B", t: "f", x: 6, y: 0 }
     ok((await st()).F.P.some(q => q.n === "K") && /s'appelle maintenant K/.test(await hint()), `${tag} : A devient K`);
     await p.locator("#undo").tap(); await p.waitForTimeout(200);
     ok(await p.evaluate(() => document.querySelector("#bub").hidden), `${tag} : Annuler ferme la bulle`);
+    ok(await p.evaluate(() => (localStorage.getItem("proto-tableau-v1") || "").includes('"D"')), `${tag} : après un geste, la figure est gardée`);
     /* 2. un point posé sur un trait : Décrocher */
     await tap(await pt("D")); await p.waitForTimeout(300); u = await bub("D");
     ok(u.on && u.bs.join() === "nom,libre,eff", `${tag} : D (posé sur [AB]) : Lettre, Décrocher, Effacer (${u.bs})`);

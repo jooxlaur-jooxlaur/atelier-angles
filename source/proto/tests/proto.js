@@ -12,7 +12,7 @@
    - outils : point, segment, droite, angle colorié, ↶ ↷, déplacer la feuille, pincer. */
 const { chromium, devices } = require("playwright");
 const path = require("path");
-const F = "file://" + path.resolve(__dirname, "../../../proto/tableau.html");
+const F = process.env.URL || "file://" + path.resolve(__dirname, "../../../proto/tableau.html"); /* URL=http://… : comme le vrai site (en file://, Chromium perd parfois le stockage au rechargement) */
 const NR = +process.argv[2] || 60;
 const R = [], errs = [];
 const ok = (c, m) => { R.push((c ? "OK   " : "ÉCHEC ") + m); if (!c) process.exitCode = 1; };
@@ -64,7 +64,7 @@ const CHECK = () => {
   for (const [tag, dev] of [["414", devices["iPhone XR"]], ["320", { ...devices["iPhone SE"], viewport: { width: 320, height: 568 } }], ["896", devices["iPhone XR landscape"]]].filter(([t]) => !process.env.ONLY || process.env.ONLY === t)) {
     const ctx = await b.newContext({ ...dev, deviceScaleFactor: 1 }), p = await ctx.newPage();
     /* BIG=1 : « Texte plus grand » de l'appli (clé angles-big) : tout le détecteur repasse avec les textes agrandis */
-    if (process.env.BIG) await p.addInitScript(() => { try { localStorage.setItem("angles-big", "1"); } catch (e) { /* rien */ } });
+    if (process.env.BIG) await p.addInitScript(() => { try { if (localStorage.getItem("angles-big") !== "1") localStorage.setItem("angles-big", "1"); } catch (e) { /* rien */ } }); /* écrire à chaque chargement faisait perdre la figure gardée juste avant (page file://, écritures en différé) */
     p.on("pageerror", e => errs.push(tag + " " + e.message)); p.on("console", m => { if (m.type() === "error") errs.push(tag + " " + m.text()); });
     await p.goto(F); await p.waitForTimeout(500);
     const cdp = await ctx.newCDPSession(p);
@@ -115,8 +115,8 @@ const CHECK = () => {
     await drag(g0, { x: g0.x - 30, y: g0.y + 10 });
     const u1 = await p.evaluate(() => __api.F.P.find(q => q.n === "G").x);
     ok(Math.abs(u1 - u0) > 0.05, `${tag} px : G touché (choisi), puis glissé au doigt (x ${u0} → ${u1})`); await chk("G déplacé");
-    /* la figure reste après un rechargement de la page (sur cet appareil seulement) */
-    await p.reload(); await p.waitForTimeout(500);
+    /* la figure reste après un rechargement de la page (sur cet appareil seulement) ; Chromium écrit le stockage par lots (1 s) : on attend comme une vraie personne */
+    await p.waitForTimeout(1200); await p.reload(); await p.waitForTimeout(500);
     ok(await p.evaluate(() => __api.F.P.find(q => q.n === "G").x) === u1, `${tag} px : après un rechargement, la figure est toujours là (G en ${u1})`);
     await p.locator("#menu").tap(); await p.locator('[data-fig="efhg"]').tap(); await p.waitForTimeout(300);
     ok(await p.evaluate(() => __api.F.P.find(q => q.n === "G").x) === u0, `${tag} px : ⋯ → « Ta figure » la remet comme au départ`);
