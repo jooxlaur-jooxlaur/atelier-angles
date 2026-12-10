@@ -9,6 +9,9 @@
    - tout « comme Safari » : IndexedDB refuse un Blob (la photo est rangée en octets) ;
    - Plus pâle, Enlever + ↶, rechargement, photo absente (message), ménage des photos oubliées, Annuler, Redresser une photo prise de biais. */
 const { chromium, devices } = require("playwright");
+/* 📷 : en haut, ou dans ⋯ sur téléphone (« La photo… », 10 décembre : la barre du haut a aussi « ? ») */
+const phOpen = async p => { if (await p.locator("#phb").isVisible()) await p.locator("#phb").tap(); else { await p.locator("#menu").tap(); await p.waitForTimeout(120); await p.locator("#m-ph").tap(); } };
+const phOn = async p => await p.locator("#phb").isVisible() || await p.evaluate(() => !document.querySelector("#m-ph").hidden);
 const path = require("path");
 const F = process.env.URL || "file://" + path.resolve(__dirname, "../../../proto/tableau.html");
 const SHOT = process.env.SHOT || "";
@@ -138,19 +141,19 @@ const makePage = ({ V, skew }) => {
     ok(pv.key && !pv.data && pv.len < 3000 && pv.blob > 10000 && pv.bytes, `${tag} px : vie privée : la photo (${Math.round(pv.blob / 1024)} Ko, rangée en octets : Safari les accepte toujours) est dans IndexedDB, le stockage local ne garde que sa clé (${pv.len} caractères)`);
 
     /* 6. Plus pâle, Enlever + ↶ */
-    ok(await p.locator("#phb").isVisible(), `${tag} px : avec une photo, un bouton 📷 en haut`);
-    await p.locator("#phb").tap(); await p.waitForTimeout(80);
+    ok(await phOn(p), `${tag} px : avec une photo, un bouton 📷 (en haut, ou dans ⋯ sur téléphone)`);
+    await phOpen(p); await p.waitForTimeout(80);
     const m1 = await p.$$eval("#ph-list button:not([hidden])", bs => bs.map(b => b.textContent.trim()));
     ok(m1.some(t => /Cacher la photo/.test(t)) && m1.some(t => /Photo plus pâle/.test(t)) && m1.some(t => /Repérer les traits/.test(t)) && m1.some(t => /Enlever la photo/.test(t)), `${tag} px : 📷 propose ${m1.join(" | ")}`);
     await p.locator("#m-pale").tap(); await p.waitForTimeout(150);
     const op = await p.evaluate(() => ({ o: __api.F.ph.o, a: document.querySelector("#board image").getAttribute("opacity") || getComputedStyle(document.querySelector("#board image")).opacity }));
     ok(op.o < 1 && Math.abs(+op.a - op.o) < 0.01, `${tag} px : « Photo plus pâle » : la photo à ${op.a}`);
-    await p.locator("#phb").tap(); await p.locator("#m-unph").tap(); await p.waitForTimeout(150);
+    await phOpen(p); await p.locator("#m-unph").tap(); await p.waitForTimeout(150);
     const gone = await p.evaluate(() => ({ ph: !!__api.F.ph, img: !!document.querySelector("#board image"), P: __api.F.P.length }));
     ok(!gone.ph && !gone.img && gone.P === 3 && /Remettre/.test(await hint()), `${tag} px : « Enlever la photo » : la photo s'en va, la figure reste ; 📷 → Remettre la photo (« ${await hint()} »)`);
     await p.locator("#undo").tap(); await p.waitForTimeout(300);
     ok(await p.evaluate(() => !!__api.F.ph && !!document.querySelector("#board image")), `${tag} px : ↶ remet la photo`);
-    ok(!(await p.locator("#phb").isHidden()), `${tag} px : … et le bouton 📷`);
+    ok(await phOn(p), `${tag} px : … et le bouton 📷`);
 
     /* 7. rechargement : la photo revient, la vue la montre */
     await p.reload(); await p.waitForTimeout(800);

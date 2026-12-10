@@ -122,6 +122,24 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     ok(!leak.length, `${tag} : aucun élément caché qui se voit quand même${leak.length ? " : " + [...new Set(leak)].join(", ") : ""}`);
     await ctx.close();
   }
+  /* 11. #17 (photo de la tablette couchée) : la consigne passe à 2 lignes + « Remettre », « Aide-moi à trouver » remonte avec elle :
+     aucun point ni mesure de la figure dessous (la figure va dans la place qui reste) */
+  for (const [w, h] of [[1024, 600], [1280, 800], [800, 1280]]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true }), p = await ctx.newPage();
+    await p.goto(URL0); await p.waitForTimeout(500);
+    await p.evaluate(() => { __api.F = { P: [{ n: "A", t: "f", x: 1.75, y: 1.5 }, { n: "B", t: "f", x: 8.25, y: 1.5 }, { n: "C", t: "f", x: 3.75, y: 5.75 }], L: [{ id: "l1", k: "seg", p: "A", q: "B" }, { id: "l2", k: "seg", p: "B", q: "C" }, { id: "l3", k: "seg", p: "C", q: "A" }],
+      mk: { "B|A|C": "a", "A|B|C": "a", "C|A|B": "c" }, val: { "B|A|C": 50, "A|B|C": 60 }, all: false }; __api.fitAll(false); __api.setTool("move"); __api.guideBtn(() => {}); });
+    await p.waitForTimeout(500);
+    await p.evaluate(() => __api.say("Annulé : le point C est revenu.\nTouche un point ou un trait, puis glisse.", [{ label: "Remettre", fn: () => {} }])); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => { const r0 = document.querySelector("#board").getBoundingClientRect(), bs = ["#gbtn", "#hint"].map(q => document.querySelector(q).getBoundingClientRect());
+      const under = (x, y) => bs.some(r => x > r.left - 4 && x < r.right + 4 && y > r.top - 4 && y < r.bottom + 4), bad = [];
+      for (const q of __proto.last.sc.pts) if (under(q.x + r0.left, q.y + r0.top)) bad.push(q.n);
+      for (const t of document.querySelectorAll(".ov-labs text, .ov-labs .meas")) { const b = t.getBoundingClientRect(); if (b.width && under(b.left + b.width / 2, b.top + b.height / 2)) bad.push(t.textContent); }
+      return bad; });
+    ok(!r.length, `${w} × ${h} : consigne de 2 lignes + « Remettre » : rien de la figure sous « Aide-moi à trouver » ni sous la consigne${r.length ? " (" + r.join(", ") + ")" : ""}`);
+    if (SHOT) await p.screenshot({ path: `${SHOT}/e7-${w}-bas.png` });
+    await ctx.close();
+  }
   } finally { await b.close(); }
   console.log(R.join("\n")); if (errs.length) { console.log("ERREURS JS :\n" + errs.join("\n")); process.exitCode = 1; }
   console.log(`\n${R.filter(r => r.startsWith("OK")).length} OK, ${R.filter(r => !r.startsWith("OK")).length} échec(s)`);

@@ -14,6 +14,9 @@
    - la mesure du livre : toucher la mesure, taper (clavier de l'appli), « ? », Enlever, 180 refusé, gardée au rechargement ;
    - la droite qui passe par un croisement : la consigne dit autour de quoi elle tourne. */
 const { chromium, devices } = require("playwright");
+/* 📷 : en haut, ou dans ⋯ sur téléphone (« La photo… », 10 décembre : la barre du haut a aussi « ? ») */
+const phOpen = async p => { if (await p.locator("#phb").isVisible()) await p.locator("#phb").tap(); else { await p.locator("#menu").tap(); await p.waitForTimeout(120); await p.locator("#m-ph").tap(); } };
+const phOn = async p => await p.locator("#phb").isVisible() || await p.evaluate(() => !document.querySelector("#m-ph").hidden);
 const path = require("path");
 const URL0 = process.env.URL || "file://" + path.resolve(__dirname, "../../../proto/tableau.html");
 const SHOT = process.env.SHOT || "";
@@ -79,7 +82,7 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     await p.locator('#bar [data-tool="line"]').tap(); const hl = await hint();
     ok(/s'arrête aux 2 points/.test(hs) && /continue des 2 côtés/.test(hl), `${tag} px : Segment : « ${hs} » ; Droite : « ${hl} »`);
     await p.locator('#bar [data-tool="move"]').tap();
-    ok(await p.locator("#phb").isHidden(), `${tag} px : pas de photo : pas de bouton 📷 en haut`);
+    ok(!(await phOn(p)), `${tag} px : pas de photo : pas de bouton 📷`);
 
     /* 1. le triangle EFG, avec du texte au-dessus : 3 traits repérés, sommets sur ceux de la photo, puis les lettres du livre */
     const ms = await photo({ lines: [[...TRI.E, ...TRI.F], [...TRI.F, ...TRI.G], [...TRI.G, ...TRI.E]], letters: [["E", 205, 800], ["F", 995, 735], ["G", 545, 235]] });
@@ -129,12 +132,12 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     await shot("2-trait-choisi");
 
     /* 3. 📷 en haut : cacher, montrer */
-    ok(await p.locator("#phb").isVisible(), `${tag} px : avec une photo : un bouton 📷 en haut`);
-    await p.locator("#phb").tap(); await p.waitForTimeout(80); await shot("3-menu-photo");
+    ok(await phOn(p), `${tag} px : avec une photo : un bouton 📷 (en haut, ou dans ⋯ sur téléphone)`);
+    await phOpen(p); await p.waitForTimeout(80); await shot("3-menu-photo");
     await p.locator("#ph-hide").tap(); await p.waitForTimeout(200);
     const hid = await p.evaluate(() => ({ im: !!document.querySelector("#board image"), col: [...document.querySelectorAll("#board line, #board path")].map(e => e.getAttribute("stroke")).filter(Boolean), P: __api.F.P.length }));
     ok(!hid.im && hid.P === 3 && !hid.col.includes("#1d4fd8") && /Montrer/.test(await hint()), `${tag} px : « Cacher la photo » : la figure seule, en noir (« ${await hint()} »)`);
-    await p.locator("#phb").tap(); await p.waitForTimeout(80);
+    await phOpen(p); await p.waitForTimeout(80);
     ok(/Montrer la photo/.test(await p.locator("#ph-hide").textContent()) && await p.locator("#m-pale").isHidden(), `${tag} px : le bouton dit maintenant « Montrer la photo » (et « plus pâle » n'est pas proposé)`);
     await p.locator("#ph-hide").tap(); await p.waitForTimeout(300);
     ok(await p.evaluate(() => !!document.querySelector("#board image")), `${tag} px : « Montrer la photo » : elle revient`);
@@ -149,7 +152,7 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     await p.locator("#redo").tap(); await p.waitForTimeout(150);
     ok(await p.evaluate(() => __api.F.P.length > 0 && __api.F.L.length === 3) && /Remis/.test(await hint()), `${tag} px : ↷ : le repassage revient (on peut changer d'avis)`);
     await p.locator("#undo").tap(); await p.waitForTimeout(150);
-    await p.locator("#phb").tap(); await p.locator("#ph-det").tap();
+    await phOpen(p); await p.locator("#ph-det").tap();
     await p.waitForFunction(() => /repassé/.test(document.querySelector("#hint").textContent), null, { timeout: 8000 }).catch(() => {});
     /* 3 droites par un point : elles passent EXACTEMENT par lui (le point d'après E1), et les angles sont ceux de la photo */
     const t3 = await p.evaluate(() => { const sc = __proto.last.sc, c = __api.F.P.filter(q => sc.lines.filter(L => L.on.includes(q.n)).length === 3); return { nL: __api.F.L.length, c: c.map(q => q.n + q.t) }; });
@@ -174,6 +177,25 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     ok(new RegExp("tourne autour de " + t3.c[0].slice(0, -1)).test(mv3.h), `${tag} px : la droite qui passe par le croisement : la consigne dit autour de quoi elle tourne (« ${mv3.h} »)`);
     const t3b = await p.evaluate(() => { const sc = __proto.last.sc; return __api.F.P.filter(q => sc.lines.filter(L => L.on.includes(q.n)).length === 3).map(q => q.n); });
     ok(mv3.free && t3b.length === 1 && t3b[0] === t3.c[0].slice(0, -1), `${tag} px : un trait choisi, ${mv3.free} glissé : les 3 traits passent encore exactement par ${t3b.join()} (la figure reste juste)`);
+
+    /* 4 bis. #16 (retour du 10 décembre : « je n'arrive pas à enlever tes traits bleus », « la figure n'a pas été reproduite ») */
+    { const F0 = await p.evaluate(() => JSON.stringify({ P: __api.F.P.map(q => q.n), L: __api.F.L.length, k: __api.F.ph.k }));
+      /* repérer encore : les traits remplacent ceux déjà repassés (pas 2 fois l'un sur l'autre) */
+      await phOpen(p); await p.locator("#ph-det").tap(); await p.waitForFunction(() => /repassé/.test(document.querySelector("#hint").textContent), null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(150);
+      ok(await p.evaluate(() => __api.F.L.length) === 3, `${tag} px : #16 : « Repérer les traits » une 2e fois : toujours 3 traits (pas 6 l'un sur l'autre)`);
+      /* 📷 → « Effacer les traits » : la photo seule ; Annuler les remet */
+      await phOpen(p); const clr = await p.locator("#ph-clr").isVisible(); if (clr) { await p.locator("#ph-clr").tap(); await p.waitForTimeout(200); }
+      ok(clr && await p.evaluate(() => __api.F.L.length === 0 && __api.F.P.length === 0 && !!__api.F.ph) && /Traits effacés/.test(await hint()), `${tag} px : #16 : 📷 → « Effacer les traits » : la photo seule (« ${await hint()} »)`);
+      await p.locator("#hint button", { hasText: "Les remettre" }).tap(); await p.waitForTimeout(200);
+      ok(await p.evaluate(() => __api.F.L.length) === 3, `${tag} px : #16 : « Les remettre » : les 3 traits reviennent`);
+      /* une nouvelle photo sur une figure déjà là = un nouvel exercice : l'ancienne figure n'est pas mélangée, Annuler la remet */
+      await p.evaluate(makePage, { lines: [[...TRI.E, ...TRI.F], [...TRI.F, ...TRI.G], [...TRI.G, ...TRI.E]] });
+      await p.locator("#menu").tap(); await p.waitForTimeout(120); await p.locator("#menu-list [data-photo=cam]").tap(); await p.waitForSelector(".ph-crop"); await p.waitForTimeout(250);
+      await p.locator('.ph-crop [data-ph="all"]').tap(); await p.waitForFunction(() => !/Je cherche/.test(document.querySelector("#hint").textContent), null, { timeout: 8000 }); await p.waitForTimeout(200);
+      const nw = await p.evaluate(() => ({ L: __api.F.L.length, P: __api.F.P.length, k: __api.F.ph.k }));
+      ok(nw.L === 3 && nw.P === 3 && nw.k !== JSON.parse(F0).k, `${tag} px : #16 : nouvelle photo sur la figure : le triangle seul (${nw.L} traits, ${nw.P} points), l'ancienne figure n'est pas mélangée`);
+      for (let i = 0; i < 2; i++) { await p.locator("#undo").tap(); await p.waitForTimeout(150); }
+      ok(await p.evaluate(() => JSON.stringify({ P: __api.F.P.map(q => q.n), L: __api.F.L.length, k: __api.F.ph.k })) === F0, `${tag} px : #16 : Annuler 2 fois : l'ancienne figure et sa photo reviennent`); }
 
     /* 5. parallèles + sécante : 2 croisements, les angles correspondants égaux comme sur la photo */
     await photo({ lines: [[100, 330, 1100, 330], [100, 680, 1100, 680], [420, 190, 820, 820]] });

@@ -133,7 +133,7 @@ Ordre (le chemin du top 1 d'abord : l'exercice du livre de bout en bout, sans se
 | T5 bis ✓ (10 déc.) | **La fenêtre de la réponse ne cache pas la figure** : compacte sous 700 px de haut (chiffres sur 2 rangées), en bas (debout) ou à droite (couché) ; la figure entière dans la place qui reste | à 320 px, l'élève voit la figure pendant qu'il corrige | `e8.js` à 414, 320, 896 couché (66 vérifications) |
 | T6 | Barre aimantée (section 8), au mur comme sur tablette | | `barre.js` porté |
 | T7 | Pages et capture (section 7) | | |
-| T8 | Visites guidées interactives, une par fonction (section 9) | | une par outil, 3 étapes, le vrai geste |
+| T8 ✓ (10 déc.) | **Bouton « ? »** (idée de l'utilisateur) : toucher un outil = sa visite guidée (petite figure à part, le vrai geste, un rond qui pulse ; la figure de l'adulte revient telle quelle) ; toucher un bouton, un temps ou la figure = 2 lignes d'explication | l'adulte et l'élève apprennent chaque outil en le faisant, sans rien abîmer | `e9.js` à 414 et 320 (9 outils au doigt, 209 vérifications) |
 | T9 | « L'essentiel » / « Tous les outils » (section 4) | | |
 | T10 | Le style, écran par écran (police, icônes dessinées, couleurs de l'appli) | | captures, malfaçons à 0 |
 

@@ -50,7 +50,35 @@ const tri = (mk, val) => ({ P: [{ n: "A", t: "f", x: 1.75, y: 1.5 }, { n: "B", t
     await IF(p, (w, f) => { w.__api.F = f; }, tri({ "B|A|C": "a", "A|B|C": "a", "C|A|B": "c" }, { "B|A|C": 100 })); await p.waitForTimeout(150);
     const lockd = await IF(p, w => (w.__api.F.lk || []).length);
     await gb.tap(); await p.waitForTimeout(150);
-    if (!lockd) ok(/ne tient pas/.test(await hint(p)), "donnée impossible : il le dit, le guide ne démarre pas");
+    ok(!/ne tient pas/.test(await hint(p)), "plus jamais « une donnée ne tient pas… touche-la » (l'adulte ne savait pas quoi faire)");
+    /* #15 : une mesure du livre que la figure ne tient pas (figure repassée à la main : le livre dit 90°, la figure fait 84°).
+       Le guide ne bloque plus : il calcule avec les nombres du livre. Loin de la figure (20° et plus) : il demande (Corriger / Calculer avec le livre). */
+    if (w === 414) {
+      await IF(p, (w, f) => { w.__api.F = f; w.__api.fitAll(false); }, tri({ "B|A|C": "a", "A|B|C": "a", "C|A|B": "c" })); await p.waitForTimeout(200);
+      const rd = await IF(p, w => Object.fromEntries(w.__proto.last.at.map(a => [a.key, Math.round(a.val)])));
+      const forge = d => p.evaluate(([d, rd]) => { const L = window.__angles.livre, g = L.geom(), k = "B|A|C", X = rd[k] + d;
+        g.given[k] = X; g.off = [k]; g.read = { [k]: { r: rd[k], b: X, n: "BAC" } }; L.__g0 = L.__g0 || L.geom; L.geom = () => JSON.parse(JSON.stringify(g)); return X; }, [d, rd]);
+      const unforge = () => p.evaluate(() => { const L = window.__angles.livre; if (L.__g0) { L.geom = L.__g0; delete L.__g0; } L.offOk = null; });
+      /* petit écart : pas de question, les étapes calculent avec le livre */
+      { const X = await forge(6), b = await p.evaluate(() => { const b = window.__angles.livre.build(); return { msg: b.msg || "", s: JSON.stringify(b.steps || "") }; }), want = 180 - X - rd["A|B|C"];
+        const ck = await p.evaluate(() => window.__angles.livre.check("C|A|B"));
+        ok(!b.msg && b.s.includes(want + "°") && !b.s.includes((180 - rd["B|A|C"] - rd["A|B|C"]) + "°"), `#15 : livre ${X}°, figure ${rd["B|A|C"]}° : le guide démarre et calcule avec le livre (C = ${want}°)`);
+        ok(ck && ck.v === want, `#15 : « Vérifier » aussi avec le livre (${ck && ck.v}°)`); }
+      /* grand écart : la question, nommée */
+      { const X = await forge(40); await gb.tap(); await p.waitForTimeout(250); const h = await hint(p);
+        ok(new RegExp(`Le livre dit : BAC = ${X}°`).test(h) && new RegExp(`fait ${rd["B|A|C"]}°`).test(h) && /Corriger/.test(h) && /Calculer avec le livre/.test(h) && await p.evaluate(() => !document.documentElement.classList.contains("lv-guide")), "#15 : 40° d'écart : il nomme l'angle, les 2 nombres et propose Corriger / Calculer avec le livre (" + h.replace(/\n/g, " / ") + ")");
+        await fr.locator("#hint button", { hasText: "Corriger" }).tap(); await p.waitForTimeout(300);
+        ok(await fr.locator("#val").isVisible() && await IF(p, w => /BAC/.test(w.document.querySelector("#val").textContent)), "« Corriger » : la fenêtre de la mesure de BAC s'ouvre");
+        await fr.locator("#val-x").tap(); await p.waitForTimeout(200);
+        await gb.tap(); await p.waitForTimeout(250); await fr.locator("#hint button", { hasText: "Calculer avec le livre" }).tap(); await p.waitForTimeout(500);
+        ok(await p.evaluate(() => document.documentElement.classList.contains("lv-guide")), "« Calculer avec le livre » : le guide démarre");
+        await p.evaluate(() => { const b = [...document.querySelectorAll("#ps-livre button")].find(x => /Quitter/.test(x.textContent)); if (b) b.click(); }); await p.waitForTimeout(300); }
+      /* données qui se contredisent (A = 100, B = 100) : il le dit, avec les noms */
+      { await p.evaluate(rd => { const L = window.__angles.livre, g = (L.__g0 || L.geom)(); g.given["B|A|C"] = 100; g.given["A|B|C"] = 100; L.__g0 = L.__g0 || L.geom; L.geom = () => JSON.parse(JSON.stringify(g)); }, rd);
+        const b = await p.evaluate(() => window.__angles.livre.build());
+        ok(/ne vont pas ensemble/.test(b.msg || "") && /ABC|BAC|ACB/.test(b.msg || ""), "#15 : données qui se contredisent : « Les mesures du livre ne vont pas ensemble (…) »"); }
+      await unforge(); await p.evaluate(() => { if (document.documentElement.classList.contains("lv-guide")) window.__angles.livre.fx = null; });
+    }
     /* 4. le vrai départ : A et B donnés, C cherché */
     await IF(p, (w, f) => { w.__api.F = f; w.__api.fitAll(false); }, tri({ "B|A|C": "a", "A|B|C": "a", "C|A|B": "c" })); await p.waitForTimeout(200);
     const read = await IF(p, w => Object.fromEntries(w.__proto.last.at.map(a => [a.key, a.val])));

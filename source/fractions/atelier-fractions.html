@@ -363,12 +363,12 @@ g.ink text.tr-len{stroke:var(--sheet);stroke-width:3.5px}
 .part{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
 .part h3{font-family:var(--font-display);font-size:1.05rem;margin:0;color:var(--ink-2)}
 .part h3 b{color:var(--accent)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
 .lex{display:flex;gap:12px;align-items:center;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);text-decoration:none;color:inherit;min-width:0}
 .lex:hover{border-color:var(--accent)}
-.lex svg{width:96px;height:auto;flex:none}
+.lex svg{width:clamp(72px,30%,96px);height:auto;flex:none}
 .lex div{min-width:0}
-.lex b{display:block;font-family:var(--font-display);font-size:1.02rem;line-height:1.2}
+.lex b{display:block;font-family:var(--font-display);font-size:1.02rem;line-height:1.2;overflow-wrap:break-word}
 .lex p{margin:3px 0 0;font-size:.88rem;color:var(--ink-2);line-height:1.4}
 .done-badge{display:inline-block;margin-top:4px;font-size:.8rem;font-weight:700;color:var(--ok)}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
@@ -549,7 +549,7 @@ html.big body{line-height:1.6}
 .prog li{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:var(--paper)}
 .prog .n{font-family:var(--font-display);font-weight:800;color:var(--accent);flex:none;min-width:1.6em}
 .prog a{color:var(--accent);font-weight:600;white-space:nowrap}
-.lex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.lex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
 /* Préparer le contrôle */
 .term{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-decoration:underline dotted var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}
 .def{background:var(--accent-soft);border-radius:12px;padding:9px 12px;margin:0}

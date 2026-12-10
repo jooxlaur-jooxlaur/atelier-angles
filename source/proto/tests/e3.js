@@ -8,6 +8,9 @@
    - Enlever : la figure redevient libre ; ↶ ; rechargement ; effacer un point de l'angle ;
    - photo enlevée puis remise au même endroit ; après le repérage, seulement les mesures coloriées (le livre écrit déjà les siennes). */
 const { chromium, devices } = require("playwright");
+/* 📷 : en haut, ou dans ⋯ sur téléphone (« La photo… », 10 décembre : la barre du haut a aussi « ? ») */
+const phOpen = async p => { if (await p.locator("#phb").isVisible()) await p.locator("#phb").tap(); else { await p.locator("#menu").tap(); await p.waitForTimeout(120); await p.locator("#m-ph").tap(); } };
+const phOn = async p => await p.locator("#phb").isVisible() || await p.evaluate(() => !document.querySelector("#m-ph").hidden);
 const path = require("path");
 const URL0 = process.env.URL || "file://" + path.resolve(__dirname, "../../../proto/tableau.html");
 const SHOT = process.env.SHOT || "";
@@ -89,12 +92,12 @@ const TRI = { P: [{ n: "A", t: "f", x: 1, y: 1 }, { n: "B", t: "f", x: 8, y: 1.3
     await p.waitForFunction(() => /repassé/.test(document.querySelector("#hint").textContent), null, { timeout: 8000 }); await p.waitForTimeout(200);
     ok(await p.evaluate(() => __api.F.all === false && document.querySelectorAll("text.meas").length === 0), `${tag} px : après le repérage : pas de mesures de l'appli par-dessus celles du livre (« 45° » les montre)`);
     const ph0 = await p.evaluate(() => JSON.stringify(__api.F.ph));
-    await p.locator("#phb").tap(); await p.locator("#m-unph").tap(); await p.waitForTimeout(200);
+    await phOpen(p); await p.locator("#m-unph").tap(); await p.waitForTimeout(200);
     const h8 = await hint();
-    ok(await p.evaluate(() => !__api.F.ph && !document.querySelector("#board image")) && await p.locator("#phb").isVisible() && /Remettre/.test(h8), `${tag} px : « Enlever la photo » : la figure seule, 📷 reste en haut (« ${h8} »)`);
+    ok(await p.evaluate(() => !__api.F.ph && !document.querySelector("#board image")) && await phOn(p) && /Remettre/.test(h8), `${tag} px : « Enlever la photo » : la figure seule, 📷 reste en haut (« ${h8} »)`);
     /* on dessine encore (le trait oublié), puis on la remet : même photo, même place, le trait reste */
     await p.evaluate(() => { const F = __api.F; F.L.push({ id: "lz", k: "seg", p: F.P[0].n, q: F.P[1].n }); __api.build(); });
-    await p.locator("#phb").tap(); await p.waitForTimeout(80);
+    await phOpen(p); await p.waitForTimeout(80);
     const vis = await p.evaluate(() => [...document.querySelectorAll("#ph-list button")].filter(b => !b.hidden).map(b => b.textContent.trim()));
     ok(vis.length === 1 && /Remettre/.test(vis[0]), `${tag} px : 📷 propose seulement : ${vis.join(" / ")}`);
     await shot("8-remettre");

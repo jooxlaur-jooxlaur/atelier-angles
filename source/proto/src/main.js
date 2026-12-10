@@ -145,9 +145,17 @@ async function photoNew(cam) {
   /* la photo prend la place libre de l'écran, telle qu'on la voit (rien ne saute) */
   const fa = freeArea(), m = 24, a = usr(m, fa.top + m), c = usr(fa.W - m, fa.bot - m), aw = c.x - a.x, ah = a.y - c.y, r = out.height / out.width;
   const w = Math.min(aw, ah / r), h = w * r;
-  push(); delete F.phOff; F.ph = { k, x: +(a.x + (aw - w) / 2).toFixed(3), y: +(c.y + (ah - h) / 2).toFixed(3), w: +w.toFixed(3), h: +h.toFixed(3), o: 1 };
-  build(); await detectOn(out, kept ? "" : "\n(Photo gardée pour cette séance seulement.)");
+  /* #16 (retour du 10 décembre : « je n'arrive pas à enlever tes traits bleus », « la figure n'a pas été reproduite ») : une nouvelle photo = un nouvel exercice.
+     L'ancienne figure n'est pas mélangée à la nouvelle : elle est rangée (Annuler la remet). */
+  const had = F.P.length > 0 || F.L.length > 0;
+  push(); if (had) { F = VIDE(); focus = null; focusL = null; sel = null; } delete F.phOff; F.ph = { k, x: +(a.x + (aw - w) / 2).toFixed(3), y: +(c.y + (ah - h) / 2).toFixed(3), w: +w.toFixed(3), h: +h.toFixed(3), o: 1 };
+  build(); const n = await detectOn(out, kept ? "" : "\n(Photo gardée pour cette séance seulement.)");
+  if (had && !n) say("Nouvel exercice : je n'ai pas trouvé de trait net.\nDécalque : touche 2 points sur la photo.", { label: "Ancienne figure", fn: doUndo });
 }
+/* 📷 → « Effacer les traits » : la photo seule, pour recommencer le décalque (Annuler les remet) */
+function phClear() { if (!F.L.length && !F.P.length) return; push(); const ph = F.ph, off = F.phOff; F = VIDE(); if (ph) F.ph = ph; if (off) F.phOff = off;
+  focus = null; focusL = null; sel = null; $("#ph-list").hidden = true; build(); setTool("seg"); ui();
+  say("Traits effacés : la photo seule.\nDécalque : touche 2 points sur la photo.", { label: "Les remettre", fn: doUndo }); }
 /* E2 bis : l'appli repère elle-même les traits de la photo (sur l'appareil, sans internet) et les repasse en bleu.
    Retour du 8 décembre : « je pensais que l'outil détectait les tracés », « je n'ai pas réussi à mettre les traits exactement dessus ». */
 const tick = () => new Promise(r => setTimeout(r, 30));
@@ -224,7 +232,7 @@ function startUI() { const c = $("#start"); if (c) { c.hidden = startOff || F.P.
    (retour du 8 décembre : « je voulais la remettre au même endroit, j'avais oublié un trait ; je ne pouvais plus ») */
 function menuUI() { const ph = !!F.ph, off = !ph && !!F.phOff; $("#phb").hidden = !ph && !off; $("#m-ph").hidden = !ph && !off; document.documentElement.classList.toggle("has-ph", ph || off); if (!ph && !off) $("#ph-list").hidden = true;
   $("#phb").setAttribute("aria-expanded", String(!$("#ph-list").hidden));
-  for (const id of ["#ph-hide", "#m-pale", "#ph-det", "#m-unph"]) $(id).hidden = !ph; $("#ph-back").hidden = !off;
+  for (const id of ["#ph-hide", "#m-pale", "#ph-det", "#m-unph"]) $(id).hidden = !ph; $("#ph-back").hidden = !off; $("#ph-clr").hidden = !ph || !F.L.length;
   if (!ph) return; $("#ph-hide").textContent = F.ph.hid ? "👁️ Montrer la photo" : "🙈 Cacher la photo";
   $("#m-pale").hidden = !!F.ph.hid; $("#m-pale").textContent = F.ph.o < 1 ? "◐ Photo plus nette" : "◐ Photo plus pâle"; }
 
@@ -1165,6 +1173,10 @@ function sumFit() { if (G) return; const r0 = box.getBoundingClientRect();
   const rs = ["#sum", "#gbtn", "#hint"].map(q => $(q)).filter(e => e && !e.hidden && e.getClientRects().length).map(e => [e.getBoundingClientRect(), e.id === "sum" ? 50 : 12]);
   if (F.P.some(p => { const e = E[p.n]; if (!okPt(e) || isHid(p.n)) return false; const s = scr(e.X(), e.Y()), x = s.x + r0.left, y = s.y + r0.top;
     return rs.some(([r, m]) => x > r.left - 12 && x < r.right + 12 && y > r.top - 12 && y < r.bottom + m); })) fitAll(false); }
+/* #17 (photo de la tablette, 10 décembre) : la consigne passe à 2 lignes + un bouton (« Remettre »), « Aide-moi à trouver » remonte avec elle
+   et se posait sur la figure. Le bas de l'écran grandit → même règle que le panneau : un point dessous, la figure va dans la place qui reste. */
+let botT = 1e9;
+new ResizeObserver(() => { const t = $(".bottom").getBoundingClientRect().top; if (t < botT - 4 && booted && !dragging) setTimeout(sumFit, 0); botT = t; }).observe($(".bottom"));
 function tpSet(t) { F.tp = t; sumMin = false; save(); draw(); setTimeout(sumFit, 0); say(t === 1 ? "Repasse la figure : les outils sont en bas.\nUne lettre fausse ? Touche son point." : t === 2 ? "Écris ce que dit le livre :\nses mesures, ses parallèles, puis l'angle cherché." : Object.values(F.mk || {}).includes("c") ? "Tout est dit ? Touche « Aide-moi à trouver »." : "Il manque l'angle cherché : touche « 2 Énoncé »."); }
 /* « Une mesure », « L'angle cherché » : l'outil Angle le temps d'un geste ; l'angle touché va à angCb (pas colorié) */
 let angCb = null, parOnly = false;
@@ -1382,11 +1394,14 @@ const phDone = t => { $("#ph-list").hidden = true; build(); ui(); say(t); };
 $("#ph-hide").addEventListener("click", () => { if (!F.ph) return; push(); F.ph.hid = !F.ph.hid; if (!F.ph.hid) delete F.ph.hid; phDone(F.ph.hid ? "Photo cachée : la figure seule.\n📷 → Montrer la photo." : "Photo remise."); });
 $("#m-pale").addEventListener("click", () => { if (!F.ph) return; push(); F.ph.o = F.ph.o < 1 ? 1 : 0.45; phDone(F.ph.o < 1 ? "Photo plus pâle : la figure se voit mieux." : "Photo nette."); });
 $("#m-unph").addEventListener("click", () => { if (!F.ph) return; push(); F.phOff = F.ph; delete F.phOff.hid; delete F.ph; phDone("Photo enlevée : la figure seule.\n📷 → Remettre la photo (au même endroit)."); });
+$("#ph-clr").addEventListener("click", phClear);
 $("#ph-back").addEventListener("click", () => { if (!F.phOff) return; push(); F.ph = F.phOff; delete F.phOff; phDone("Photo remise, au même endroit."); });
 /* repérer les traits d'une photo déjà là (photo prise avant cette version, ou traits effacés) */
 $("#ph-det").addEventListener("click", async () => { if (!F.ph) return; $("#ph-list").hidden = true; ui();
   const b = await phGet(F.ph.k).catch(() => null); if (!b) { say("La photo n'est pas sur cet appareil."); return; }
   if (F.ph.hid) { push(); delete F.ph.hid; build(); }
+  /* repérer encore : les traits trouvés remplacent ceux déjà repassés (sinon 2 fois les mêmes traits, l'un sur l'autre) ; Annuler les remet */
+  if (F.L.length || F.P.length) { push(); const ph = F.ph; F = VIDE(); F.ph = ph; focus = null; focusL = null; sel = null; build(); }
   try { await detectOn(await phCanvas(b, 1400)); } catch (e) { say("Cette photo ne s'ouvre pas."); } });
 window.addEventListener("resize", () => setTimeout(draw, 80));
 
@@ -1412,12 +1427,12 @@ function guideGeom() {
   /* un angle droit codé (petit carré : 90 sans couleur), même partagé par un autre trait (complémentaires) */
   const rk = new Set(rt.right); for (const k of Object.keys(F.val || {})) if (F.val[k] === 90 && !F.mk[k]) rk.add(k);
   const right = [...rk].map(k => k.split("|")).filter(([v, a, b]) => pts[v] && pts[a] && pts[b]).map(([v, a, b]) => [a, v, b]);
-  const V = F.val || {}, given = {}, find = [], off = [];
+  const V = F.val || {}, given = {}, find = [], off = [], read = {};
   for (const a of [...at, ...big]) { const k = a.key, n = typeof V[k] === "number";
-    if (n && Math.abs(a.val - V[k]) >= 2) off.push(k);
+    if (n && Math.abs(a.val - V[k]) >= 2) { off.push(k); read[k] = { r: Math.round(a.val), b: V[k], n: angName(a) }; }
     if (F.mk[k] === "c") find.push(k); else if ((n && !(V[k] === 90 && !F.mk[k])) || F.mk[k] === "a") given[k] = n ? V[k] : a.val; }
   for (const [x, y] of F.par || []) if (!parOk(x, y, sc)) off.push(x + "//" + y);
-  return { pts, lines, par, right, step: 1, given, find, an: { ...(F.an || {}) }, off, unk: sc.pts.map(p => p.n).filter(n => isUnk(n) || isHid(n)) };
+  return { pts, lines, par, right, step: 1, given, find, an: { ...(F.an || {}) }, off, read, unk: sc.pts.map(p => p.n).filter(n => isUnk(n) || isHid(n)) };
 }
 /* pendant le guide : la vue va sur la figure de l'exercice (celle qui porte ses angles), dans la place laissée par la carte de l'étape */
 let gZoomT = 0;
@@ -1436,7 +1451,10 @@ function guideShow(o) {
 /* le bouton arrive sous le doigt qui vient de toucher l'angle (« ? ») : le clic qui suit ce toucher ne compte pas (400 ms, clic fantôme) ; arrivé sans toucher (figure rechargée, Annuler) : il marche tout de suite */
 let gbT = 0, lastDown = -1e9; /* -1e9 : performance.now() part de 0 au chargement de la page */ document.addEventListener("pointerdown", () => { lastDown = performance.now(); }, true);
 function gbtnUI() { const b = $("#gbtn"); if (!b) return; const h = !onGuide || !!G || F.L.length < 2 || !Object.values(F.mk || {}).includes("c"); const t = performance.now(); if (b.hidden && !h && t - lastDown < 600) gbT = t; b.hidden = h; }
+/* l'appli demande de corriger une mesure du livre (une donnée qui ne tient pas, #15) : la fenêtre de la mesure s'ouvre sur cet angle */
+function valKey(k) { const sc = scene(), at = atoms(sc), a = [...at, ...bigs(sc, at)].find(q => q.key === k); if (!a) return false;
+  if (tool !== "move") setTool("move"); valOpen(a, true); return true; }
 function checkFn(fn) { onCheck = fn || null; }
 function guideBtn(fn) { onGuide = fn || null; gbtnUI(); sumWas = ""; draw(); sumFit(); }
 $("#gbtn").addEventListener("click", () => { if (performance.now() - gbT < 400) return; if (onGuide) onGuide(); });
-window.__api = { guideGeom, guideShow, guideBtn, checkFn, say, get G() { return G; }, valOpen, renOpen, holdAll, declarePar, parOk, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };
+window.__api = { guideGeom, guideShow, guideBtn, checkFn, say, valKey, get G() { return G; }, valOpen, renOpen, holdAll, declarePar, parOk, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };

@@ -160,7 +160,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .part{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
 .part h3{font-family:var(--font-display);font-size:1.05rem;margin:0;color:var(--ink-2)}
 .part h3 b{color:var(--accent)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
 @media (max-width:560px){
   .switch small{display:none}
   .switch{padding:7px 10px;flex:1 1 140px}
@@ -303,12 +303,12 @@ body.eleve .ps.quiet{display:none}
 .prog li{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:var(--paper)}
 .prog .n{font-family:var(--font-display);font-weight:800;color:var(--accent);flex:none;min-width:1.6em}
 .prog a{color:var(--accent);font-weight:600;white-space:nowrap}
-.lex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.lex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
 .lex{display:flex;gap:12px;align-items:center;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);text-decoration:none;color:inherit;min-width:0}
 .lex:hover{border-color:var(--accent)}
-.lex svg{width:100px;height:auto;flex:none}
+.lex svg{width:clamp(72px,30%,100px);height:auto;flex:none}
 .lex div{min-width:0}
-.lex b{display:block;font-family:var(--font-display);font-size:1.02rem;line-height:1.2}
+.lex b{display:block;font-family:var(--font-display);font-size:1.02rem;line-height:1.2;overflow-wrap:break-word}
 .lex p{margin:3px 0 0;font-size:.88rem;color:var(--ink-2);line-height:1.4}
 
 /* Notation d'angle avec chapeau */
@@ -5657,14 +5657,29 @@ const livre={id:"livre",fx:null,fxM:null,stepHide:false,revealed:false};
   m.sig=()=>{const a=LV.api,F=a&&a.F;if(!F||!F.P)return"";const r=v=>Math.round(v*100)/100;
     return JSON.stringify([F.P.map(q=>[q.n,q.t,r(q.x),r(q.y),q.l||"",q.l2||""]),(F.L||[]).map(l=>[l.id,l.k,l.p,l.q,l.via||"",l.of||""]),F.mk||{},F.val||{},F.an||{},F.par||[]]);};
   /* les étapes, ou ce qui manque (texte dit dans la consigne du Tableau) */
+  /* les nombres du guide = ceux du livre, jamais ceux lus sur la figure (#15 : une figure repassée à la main fait 84° là où le livre dit 90°) :
+     chaque angle trouvé est recalculé de proche en proche avec les données du livre ; null si elles ne vont pas ensemble (le nom des angles) */
+  m.vals=(M,g,giv)=>{const K=fxSolve(M,giv),book={};for(const k of Object.keys(g.given)){const id=ID[k];if(id)book[id]=g.given[k];}
+    for(const [id,d] of [...K.entries()].sort((x,y)=>x[1].round-y[1].round)){const a=M.byId[id];
+      if(d.by==="giv"){if(typeof book[id]==="number")a.v=book[id];}else if(d.by==="code")a.v=90;
+      else{const r=d.rel,c=r.terms.find(t=>t[0]===id)[1];let t=r.K;for(const [x,cx] of r.terms)if(x!==id)t-=cx*M.byId[x].v;a.v=Math.round(t/c*100)/100;}
+      if(!(a.v>0.5&&a.v<179.5))return{K,bad:[id]};}
+    for(const r of M.rels){if(!r.terms.every(([x])=>K.has(x)))continue;const t=r.terms.reduce((q,[x,cx])=>q+cx*M.byId[x].v,0);if(Math.abs(t-r.K)>0.5)return{K,bad:r.terms.map(t=>t[0])};}
+    return{K};};
   m.build=g=>{g=g||m.geom();if(g.msg)return{msg:g.msg};
-    if(g.off.length)return{msg:"Une donnée du livre ne tient pas sur la figure (en pointillés).\nVérifie-la d'abord : touche-la."};
+    /* une mesure du livre loin de la figure (20° et plus) : peut-être posée sur l'angle voisin ; l'adulte choisit (corriger, ou calculer avec le livre) */
+    const far=(g.off||[]).filter(k=>g.read&&g.read[k]&&Math.abs(g.read[k].r-g.read[k].b)>=20);
+    if(far.length&&m.offOk!==m.sig()){const k=far[0],o=g.read[k],a=LV.api;
+      return{msg:`Le livre dit : ${o.n} = ${o.b}°.\nSur ta figure, cet angle fait ${o.r}° : est-ce le bon angle ?`,
+        act:[{label:"Corriger",fn:()=>{if(a&&a.valKey)a.valKey(k);}},{label:"Calculer avec le livre",fn:()=>{m.offOk=m.sig();m.start();}}]};}
     const ask={msg:"Montre ce que cherche le livre :\n« 2 Énoncé », puis « L'angle cherché »."};
     if(!g.find.length)return ask;
     const M=m.model(g),ids=ks=>[...new Set(ks.map(k=>ID[k]).filter(Boolean))],giv=ids(Object.keys(g.given)),find=ids(g.find).filter(x=>!giv.includes(x));
     if(!find.length)return ask;
     const N=id=>"l'angle "+M.byId[id].name;
-    const K=fxSolve(M,giv),bad=find.filter(id=>!K.has(id));
+    const VL=m.vals(M,g,giv),K=VL.K,bad=find.filter(id=>!K.has(id));
+    if(VL.bad){const nm=[...new Set(VL.bad)].slice(0,3).map(id=>M.byId[id].name).join(", ");
+      return{msg:`Les mesures du livre ne vont pas ensemble (${nm}).\nVérifie-les : touche une mesure pour la changer.`};}
     if(bad.length){const miss=fxMissing(M,giv,find).filter(id=>!M.byId[id].name.split("").some(hid));
       return{msg:`Il me manque une mesure pour trouver ${N(bad[0])}.`+(miss.length?`\nDonne-moi ${miss.slice(0,2).map(N).join(" ou ")} : touche-le, puis sa mesure.`:"\nLe livre donne-t-il un autre angle ?")};}
     const steps=fxLesson(m,M,giv,find);if(!steps)return{msg:"Je n'arrive pas à faire le pas à pas sur cette figure."};
@@ -5672,10 +5687,10 @@ const livre={id:"livre",fx:null,fxM:null,stepHide:false,revealed:false};
     if(/[~?]\d/.test(JSON.stringify(steps.map(s=>[s.text,s.answer,s.q&&s.q.o]))))return{msg:"Un point utile n'a pas de lettre.\nRenommer : touche le point, puis sa lettre du livre."};
     return{steps};};
   /* « Vérifier » la réponse de l'élève sur la figure (T5) : la mesure calculée avec les données du livre (fxSolve), jamais celle lue sur la figure */
-  m.check=k=>{const g=m.geom();if(g.msg||g.off.length)return null;const M=m.model(g),id=ID[k];if(!id)return null;
-    const giv=[...new Set(Object.keys(g.given).map(x=>ID[x]).filter(Boolean))].filter(x=>x!==id),K=fxSolve(M,giv);
-    return K.has(id)?{v:M.byId[id].v}:null;};
-  m.start=()=>{const a=LV.api;if(!a)return;const b=m.build();if(b.msg){a.say(b.msg);return;}
+  m.check=k=>{const g=m.geom();if(g.msg)return null;const M=m.model(g),id=ID[k];if(!id)return null;
+    const giv=[...new Set(Object.keys(g.given).map(x=>ID[x]).filter(Boolean))].filter(x=>x!==id),VL=m.vals(M,g,giv);
+    return !VL.bad&&VL.K.has(id)?{v:M.byId[id].v}:null;};
+  m.start=()=>{const a=LV.api;if(!a)return;const b=m.build();if(b.msg){a.say(b.msg,b.act);return;}
     lastDone=null;LS.resume=null;TMPP.livre={id:"fx-livre",name:"Le livre, pas à pas",steps:b.steps,origin:{}};LVG.sig=m.sig();startLesson("livre",TMPP.livre.id,false);};
 })(livre);
 ALL.livre=livre;bindPS("livre");

@@ -125,6 +125,16 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
   - feuille vide : « Touche 2 points : un segment. » alors qu'il n'y a aucun point → « Touche la feuille 2 fois : un segment. »
 - **Filet ajouté** : e7 et e8 vérifient à chaque capture qu'**aucun élément caché ne se voit quand même** (tous les éléments `[hidden]` de la page) ; vérifié en enlevant `#val[hidden]{display:none}` : le test échoue. Les autres éléments ont été passés au crible (règle `display` sans `[hidden]`) : seul `#sum` avait le défaut.
 
+### Tour 10 : retour de l'utilisateur sur la tablette (10 décembre, matin, 5 photos)
+- **Ce qu'il a dit** : les boutons cachent le texte ; « Aide-moi à trouver » → « Une donnée du livre ne tient pas… touche-la » : il ne sait pas quoi faire ; pas d'aide ni de tutoriel (idée : un bouton « ? », on touche un élément, on a son tutoriel) ; une photo prise sur une figure déjà là : traits bleus impossibles à enlever, figure pas reproduite ; cartes des leçons écrasées ; « ça commence à puer l'app faite par l'IA » (le style : plus tard) ; revoir les leçons des 2 applis (visuel, pas à pas complets, tableaux).
+- **T8, les visites guidées** (déjà en route) : chaque outil a son essai, sur une petite figure à part (celle de l'adulte mise de côté, rien d'écrit dans le stockage, Annuler s'arrête au début de l'essai), un rond qui pulse là où toucher, « Bravo », « J'ai compris » remet tout.
+- **Le bouton « ? »** (son idée, à la place de « Montre-moi » dans les consignes) : « ? » en haut à gauche → « Touche ce que tu veux comprendre : un outil, un bouton, la figure. » ; un outil → son essai ; un bouton, un temps, la figure (point, trait, mesure, 🔍, feuille) → 2 lignes, avec un rond autour ; rien ne se fait à la place (aucun point posé, aucun outil allumé). Le « ? » brille une fois au 1er lancement. Sur téléphone, avec une photo, 📷 passe dans ⋯ (« La photo… ») : la barre du haut ne se chevauche plus.
+- **Bug trouvé par le test** : « ? » puis Segment (déjà l'outil choisi) n'ouvrait pas l'essai. L'essai cache la barre, la consigne descend sous le doigt, et le « clic » qui suit le toucher tombait sur « Fermer l'essai ». Le clic qui suit un toucher en mode « ? » est maintenant avalé (un seul, et seulement s'il n'y a pas eu d'autre toucher).
+- **#15 « une donnée ne tient pas »** : le guide ne bloque plus. Il calcule toujours avec les nombres du livre (chaque angle trouvé est recalculé de proche en proche avec les données, jamais lu sur la figure). Écart de 20° et plus : « Le livre dit : BAC = 90°. Sur ta figure, cet angle fait 47° : est-ce le bon angle ? » (exemple) + « Corriger » (la fenêtre de la mesure s'ouvre) / « Calculer avec le livre ». Données qui se contredisent : « Les mesures du livre ne vont pas ensemble (…) ».
+- **#16 photo** : une nouvelle photo sur une figure = un nouvel exercice (l'ancienne figure rangée, Annuler la remet) ; « Repérer les traits » une 2e fois remplace les traits (avant : 2 fois les mêmes, l'un sur l'autre) ; 📷 → « Effacer les traits » (la photo seule, « Les remettre »).
+- **#17 boutons sur la figure** : à 1024 × 600, la consigne de 2 lignes + « Remettre » faisait remonter « Aide-moi à trouver » sur le côté AB et la mesure 60° (reproduit). Le bas de l'écran grandit → la figure va dans la place qui reste (même règle que le panneau des 3 temps).
+- **#18 cartes des leçons** (les 2 applis) : à 800 px, 3 cartes par rangée de 249 px → « Complémentaire » coupé, un mot par ligne. Cartes de 330 px au moins (2 par rangée à 800, 1 sur téléphone), dessin un peu plus petit si la carte est étroite. Test `commun/tests/lecons.js` (2 applis, sommaire et lexique, 6 largeurs) : 8 échecs avec l'ancien CSS.
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Fait cette nuit** (tout publié, sur `main`) :
@@ -156,6 +166,15 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Changé pour toi** : toucher le « ? » ouvre la fenêtre de l'élève. Pour enlever un « ? » : outil Angle (toucher l'angle fait tourner les couleurs) ou « 2 Énoncé » → « Une mesure ».
 
 **Corrigé ce matin** : à 320 px, la fenêtre de la réponse cachait la figure → compacte, en bas, la figure entière au-dessus.
+
+**Après tes photos (10 décembre, matin)** :
+- **Bouton « ? »** (ton idée) en haut à gauche : touche-le, puis ce que tu veux comprendre. Un outil → un petit essai guidé sur une figure à part (ta figure revient telle quelle). Un bouton ou la figure → 2 lignes d'explication.
+- **« Aide-moi à trouver »** ne bloque plus sur les pointillés : il calcule avec les nombres du livre. Si l'écart est grand : par exemple « Le livre dit BAC = 90°, ta figure fait 47° : est-ce le bon angle ? » + « Corriger » / « Calculer avec le livre ».
+- **Photo** : une nouvelle photo = un nouvel exercice (Annuler remet l'ancien) ; 📷 → « Effacer les traits » ; « Repérer les traits » ne double plus les traits.
+- **Boutons sur la figure** : quand la consigne grandit, la figure se range au-dessus.
+- **Leçons** : cartes plus larges, plus de mot coupé (angles et fractions).
+- **« Figure finie »** te fait passer à « 2 Énoncé » : c'est voulu (on écrit ensuite ce que dit le livre) ; « ? » puis « 1 Figure » ou « 2 Énoncé » l'explique.
+- **À venir** : le style (moins « appli faite par une IA »), puis la revue des leçons des 2 applis (pas à pas complets, tableaux).
 
 **Liens** :
 - L'appli : https://jooxlaur-jooxlaur.github.io/atelier-angles/
