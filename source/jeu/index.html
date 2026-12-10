@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b2f4a">
+<title>Jeux des angles · prototypes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#2b2f4a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2540;display:flex;flex-direction:column;align-items:center;padding:20px 14px}
+h1{color:#fff;font-size:26px;margin:6px 0 4px;text-align:center}
+.lead{color:#d9dcef;font-size:17px;margin:0 0 18px;text-align:center}
+.grid{display:grid;gap:14px;width:100%;max-width:760px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+a.g{display:flex;gap:14px;align-items:center;background:#fff8ec;border-radius:18px;padding:14px;text-decoration:none;color:inherit;box-shadow:0 6px 0 rgba(0,0,0,.3);min-height:120px}
+a.g:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+a.g svg{flex:0 0 92px;height:92px}
+a.g b{font-size:21px;display:block;margin-bottom:4px}
+a.g span{font-size:16px;line-height:1.35;color:#4b5170}
+.note{color:#b9bdd6;font-size:14px;margin-top:22px;max-width:560px;text-align:center;line-height:1.4}
+</style>
+</head>
+<body>
+<h1>Les jeux des angles</h1>
+<p class="lead">Prototypes. Essaie les deux : lequel tu préfères ?</p>
+<div class="grid">
+  <a class="g" href="panier.html">
+    <svg viewBox="0 0 92 92" aria-hidden="true"><rect x="4" y="4" width="84" height="84" rx="16" fill="#c98b4e"/><rect x="26" y="12" width="40" height="26" rx="4" fill="#fff" stroke="#1d2540" stroke-width="3"/><ellipse cx="46" cy="40" rx="14" ry="4" fill="none" stroke="#ff6a2b" stroke-width="4"/><circle cx="46" cy="68" r="13" fill="#f07b2b" stroke="#5a2a0c" stroke-width="2"/><path d="M33 68h26M46 55v26" stroke="#5a2a0c" stroke-width="2"/></svg>
+    <div><b>Panier des couples</b><span>Reconnaître les couples d'angles, vite. 60 secondes. Défie quelqu'un.</span></div>
+  </a>
+  <a class="g" href="chantier.html">
+    <svg viewBox="0 0 92 92" aria-hidden="true"><rect x="4" y="4" width="84" height="84" rx="16" fill="#efe3cc"/><path d="M8 80 L60 8 L4 8 Z" fill="#b4472f"/><path d="M8 80 L60 8" stroke="#5a3317" stroke-width="4"/><rect x="34" y="46" width="50" height="7" fill="#d39a5c" stroke="#6b3f17" stroke-width="2"/><circle cx="66" cy="39" r="7" fill="#f07b2b"/><rect x="4" y="80" width="84" height="8" fill="#8f5b30"/></svg>
+    <div><b>Le chantier sous le toit</b><span>Couper les planches au bon angle. Sinon, ça penche… et ça roule.</span></div>
+  </a>
+</div>
+<p class="note">Rien n'est envoyé : la progression reste dans ce navigateur.</p>
+</body>
+</html>

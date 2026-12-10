@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2540">
+<title>Panier des couples</title>
+<!-- PROTOTYPE A (10 décembre 2026) : reconnaître les couples d'angles en tirant au panier.
+     Un seul fichier, sans bibliothèque. Conception : source/jeu/conception.md -->
+<style>
+:root{--ink:#1d2540;--paper:#fff8ec;--or:#ff8a3d;--gr:#22a861;--ye:#ffd23f;--pk:#ff4f9a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2540;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,26,48,.6);z-index:5}
+.card{background:var(--paper);border-radius:18px;padding:18px 20px 20px;max-width:380px;width:100%;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.btn{font:inherit;font-weight:800;font-size:20px;border:0;border-radius:14px;padding:12px 18px;min-height:54px;width:100%;margin-top:10px;background:var(--gr);color:#fff;box-shadow:0 4px 0 #157a45;cursor:pointer}
+.btn.alt{background:#ece3d1;color:var(--ink);box-shadow:0 4px 0 #cbbfa8;font-size:18px}
+.btn:active{transform:translateY(3px);box-shadow:none}
+h1{margin:0 0 4px;font-size:26px;line-height:1.1}
+p{margin:6px 0;font-size:17px;line-height:1.35}
+.big{font-size:46px;font-weight:900;margin:2px 0;line-height:1.05}
+.sub{font-size:15px;color:#5b6178}
+.hide{display:none!important}
+#why{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(440px,calc(100% - 20px));background:var(--paper);border-radius:16px;padding:12px 14px 14px;box-shadow:0 5px 0 rgba(0,0,0,.3);z-index:4}
+#why p{margin:2px 0 4px}
+#why .t{font-weight:800;font-size:18px}
+#why .btn{margin-top:6px;min-height:48px;font-size:18px}
+a.back{color:inherit;font-size:15px;display:inline-block;margin-top:12px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Terrain de basket"></canvas>
+
+<div class="ov" id="start">
+  <div class="card">
+    <h1>Panier des couples</h1>
+    <p class="sub">Les 2 angles jaunes : quel couple ?<br>Tire dans le bon panier.</p>
+    <p id="defiTxt" class="hide"></p>
+    <p id="bestTxt" class="sub"></p>
+    <button class="btn" id="go">Jouer · 60 s</button>
+    <button class="btn alt" id="snd">Son : oui</button>
+    <a class="back" href="./">‹ Les jeux</a>
+  </div>
+</div>
+
+<div class="ov hide" id="end">
+  <div class="card">
+    <p class="sub">Score</p>
+    <div class="big" id="sc"></div>
+    <p id="endTxt"></p>
+    <p class="sub" id="endSub"></p>
+    <button class="btn" id="again">Rejouer</button>
+    <button class="btn alt" id="share">Défier quelqu'un</button>
+    <p class="sub hide" id="shareTxt"></p>
+    <a class="back" href="./">‹ Les jeux</a>
+  </div>
+</div>
+
+<div id="why" class="hide" role="status">
+  <p class="t" id="whyT"></p>
+  <p id="whyB"></p>
+  <button class="btn" id="whyOk">Compris</button>
+</div>
+
+<script>
+"use strict";
+/* ===== Outils ===== */
+const $ = s => document.querySelector(s);
+const cv = $("#c"), cx = cv.getContext("2d");
+const KEY = "jeu-panier-v1";
+const SAVE = Object.assign({best:0, stage:1, snd:1, runs:0}, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch(e){} };
+function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const norm = a => ((a % 360) + 360) % 360;
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+
+/* ===== Son (WebAudio, rien à télécharger) ===== */
+let AC = null;
+function tone(f, d, type = "sine", v = .15, when = 0){
+  if (!SAVE.snd) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d);
+  } catch(e){}
+}
+const sndSwish = c => { tone(660, .12, "triangle"); tone(880, .14, "triangle", .12, .07); if (c > 1) tone(1100 + c*80, .18, "triangle", .1, .15); };
+const sndBonk = () => { tone(140, .25, "square", .08); tone(100, .3, "sine", .12, .05); };
+
+/* ===== Les paniers (les couples du cours) ===== */
+const KINDS = {
+  opp: {lab:["Opposés", "par le sommet"], shape:"X"},
+  adj: {lab:["Adjacents", ""], shape:""},
+  alt: {lab:["Alternes-", "internes"], shape:"Z"},
+  cor: {lab:["Corres-", "pondants"], shape:"F"}
+};
+// niveau -> paniers en jeu (un nouveau panier arrive quand on est prêt)
+const STAGES = [null, ["opp","adj"], ["opp","adj","alt"], ["opp","adj","alt","cor"], ["opp","adj","alt","cor"], ["opp","adj","alt","cor"]];
+const STAGE_NEW = {2:"alt", 3:"cor"};
+const MAXST = 5;
+
+/* Pourquoi la bonne réponse, et pourquoi pas celle tirée (toujours lié à ce qu'il a choisi) */
+const WHY = {
+  opp: "Même sommet, face à face : ils forment un X.",
+  adj: "Même sommet, collés : ils ont un côté en commun.",
+  alt: "2 sommets, de chaque côté de la sécante, entre les 2 droites : le Z.",
+  cor: "2 sommets, à la même place à chaque carrefour : le F."
+};
+function whyNot(chosen, good){
+  const one = k => k === "opp" || k === "adj";
+  if (one(chosen) && !one(good)) return "Ici, les 2 angles n'ont pas le même sommet.";
+  if (!one(chosen) && one(good)) return "Ici, les 2 angles ont le même sommet.";
+  if (chosen === "opp") return "Ils ne sont pas face à face : ils se touchent par un côté.";
+  if (chosen === "adj") return "Ils ne se touchent pas par un côté : ils sont face à face.";
+  if (chosen === "cor") return "Ils ne sont pas à la même place : ils sont de chaque côté de la sécante.";
+  return "Ils ne sont pas de chaque côté : ils sont à la même place, du même côté.";
+}
+
+/* ===== Fabriquer une figure =====
+   Repère local : x vers la droite, y vers le haut, figure dans [-1,1] x [-0.62,0.62].
+   Chaque carrefour a 4 demi-droites : U+ U- (la droite) et S+ S- (la sécante, S+ va de P1 vers P2).
+   Un angle = un couple (U±, S±). */
+function makeFig(stage, R){
+  const kinds = STAGES[stage];
+  const kind = kinds[Math.floor(R() * kinds.length)];
+  const rot = stage >= 4 ? R() * 360 : (R() - .5) * 30;
+  const twoLines = kind === "alt" || kind === "cor" || (stage >= 2 && R() < .5);
+  const f = {kind, lines:[], pts:[], ang:[]};
+  const pick = a => a[Math.floor(R() * a.length)];
+  if (!twoLines){
+    const t1 = R() * 180, t2 = t1 + 40 + R() * 100;
+    const P = {x:0, y:0, u:t1, s:t2};
+    f.pts.push(P);
+    f.lines.push({p:P, t:t1}, {p:P, t:t2});
+  } else {
+    const tu = (R() - .5) * 24, ts = 52 + R() * 76;            // sécante pas trop couchée (angles de 28° au moins)
+    const dev = stage >= 4 && R() < .5 ? (R() < .5 ? -1 : 1) * (4 + R() * 8) : 0; // pas toujours parallèles
+    const t = -0.68 / Math.sin(rad(ts));
+    const dx = t * Math.cos(rad(ts));
+    const P1 = {x:-dx/2, y:.34, u:tu, s:ts + 180};               // S+ vers le bas (vers P2)
+    const P2 = {x:dx/2, y:-.34, u:tu + dev, s:ts + 180};
+    f.pts.push(P1, P2);
+    f.lines.push({p:P1, t:tu}, {p:P2, t:tu + dev}, {p:P1, t:ts});
+  }
+  // un angle = {p (index du carrefour), a (signe de U), b (signe de S)}
+  const sg = () => R() < .5 ? 1 : -1;
+  let A, B;
+  if (kind === "opp" || kind === "adj"){
+    const pi = Math.floor(R() * f.pts.length), a = sg(), b = sg();
+    A = {p:pi, a, b};
+    B = kind === "opp" ? {p:pi, a:-a, b:-b} : (R() < .5 ? {p:pi, a:-a, b} : {p:pi, a, b:-b});
+  } else if (kind === "cor"){
+    const a = sg(), b = sg();
+    A = {p:0, a, b}; B = {p:1, a, b};
+  } else { // alternes-internes : dedans (S+ en P1, S- en P2) et de chaque côté
+    const a = sg();
+    A = {p:0, a, b:1}; B = {p:1, a:-a, b:-1};
+  }
+  if (R() < .5) [A, B] = [B, A];
+  f.ang = [A, B];
+  // on tourne toute la figure
+  const c = Math.cos(rad(rot)), s = Math.sin(rad(rot));
+  for (const P of f.pts){ const x = P.x, y = P.y; P.x = x*c - y*s; P.y = x*s + y*c; P.u += rot; P.s += rot; }
+  for (const L of f.lines) L.t += rot;
+  return f;
+}
+const dirOf = (P, a, b) => [a > 0 ? P.u : P.u + 180, b > 0 ? P.s : P.s + 180];
+
+/* ===== Mise en page ===== */
+let W = 0, H = 0, DPR = 1, L = {};
+function layout(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const n = game ? STAGES[game.stage].length : 4;
+  const hud = 40;
+  const bh = Math.max(92, Math.min(150, H * .19));
+  const ballR = Math.max(20, Math.min(30, H * .033));
+  const ballY = H - Math.max(48, ballR * 2.2);
+  const figTop = hud + bh + 10, figBot = ballY - ballR - 16;
+  const fw = Math.min(W - 24, 620), fh = Math.max(120, figBot - figTop);
+  L = {hud, bh, n, ballR, ball:{x:W/2, y:ballY},
+       fig:{x:(W - fw)/2, y:figTop, w:fw, h:fh},
+       baskets: Array.from({length:n}, (_, i) => {
+         const w = W / n, x = w * i + w / 2;
+         const hw = Math.min(w * .34, 46);
+         return {x, y:hud + bh * .34, hw, w};
+       })};
+}
+
+/* ===== Dessin ===== */
+function rr(x, y, w, h, r){ cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); }
+function court(){
+  // parquet en blocs, chaud et calme
+  cx.fillStyle = "#c98b4e"; cx.fillRect(0, 0, W, H);
+  const bw = 46;
+  for (let i = 0, x = 0; x < W; i++, x += bw){
+    cx.fillStyle = i % 2 ? "#cf935a" : "#c58448"; cx.fillRect(x, 0, bw - 2, H);
+    cx.fillStyle = "rgba(0,0,0,.06)";
+    for (let y = (i * 97) % 160; y < H; y += 160) cx.fillRect(x, y, bw - 2, 2);
+  }
+  // ligne de la raquette
+  cx.strokeStyle = "rgba(255,255,255,.55)"; cx.lineWidth = 4;
+  cx.beginPath(); cx.arc(W/2, H + 20, Math.min(W, H) * .32, Math.PI, 2 * Math.PI); cx.stroke();
+}
+function hud(){
+  cx.fillStyle = "rgba(29,37,64,.92)"; cx.fillRect(0, 0, W, L.hud);
+  cx.fillStyle = "#fff"; cx.font = "800 18px system-ui,sans-serif"; cx.textBaseline = "middle";
+  cx.textAlign = "left"; cx.fillText(game.score + " pts", 12, L.hud/2);
+  cx.textAlign = "right";
+  const right = game.target ? "à battre " + game.target : "Niveau " + game.stage;
+  cx.fillText(right, W - 12, L.hud/2);
+  // le temps : une barre qui se vide (pas de chiffres qui stressent)
+  const tw = Math.min(160, W * .3), tx = W/2 - tw/2, f = Math.max(0, game.time / game.T);
+  rr(tx, L.hud/2 - 6, tw, 12, 6); cx.fillStyle = "rgba(255,255,255,.2)"; cx.fill();
+  rr(tx, L.hud/2 - 6, Math.max(12, tw * f), 12, 6); cx.fillStyle = f < .2 ? "#ff8a3d" : "#ffd23f"; cx.fill();
+  if (game.streak >= 3){
+    cx.textAlign = "center"; cx.fillStyle = "#ffd23f"; cx.font = "900 15px system-ui,sans-serif";
+    cx.fillText("série " + game.streak + " · ×" + mult(), W/2, L.hud + 12);
+  }
+}
+function basket(B, k, i){
+  const lab = KINDS[k].lab, hw = B.hw, y = B.y;
+  const glow = game.glow === k ? game.glowT : 0, isNew = game.newK === k && game.newT > 0;
+  // panneau
+  rr(B.x - hw, y - hw * .95, hw * 2, hw * 1.25, 6);
+  cx.fillStyle = "#fff"; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = glow ? "#22a861" : "#1d2540"; cx.stroke();
+  cx.strokeStyle = "#ff6a2b"; cx.lineWidth = 3; cx.strokeRect(B.x - hw * .38, y - hw * .55, hw * .76, hw * .55);
+  // filet
+  const sw = game.net[i] || 0;
+  cx.strokeStyle = "rgba(255,255,255,.95)"; cx.lineWidth = 2;
+  for (let j = -2; j <= 2; j++){
+    cx.beginPath(); cx.moveTo(B.x + j * hw * .21, y + 6);
+    cx.lineTo(B.x + j * hw * .13 + Math.sin(sw * 9 + j) * sw * 6, y + hw * .62 + sw * 6); cx.stroke();
+  }
+  // cercle
+  cx.strokeStyle = "#ff6a2b"; cx.lineWidth = 5;
+  cx.beginPath(); cx.ellipse(B.x, y + 4, hw * .55, hw * .14, 0, 0, Math.PI * 2); cx.stroke();
+  // étiquette
+  const fs = Math.max(13, Math.min(16, B.w / 7.2));
+  cx.font = "800 " + fs + "px system-ui,sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+  const ly = y + hw * .62 + 14;
+  const tw = Math.max(cx.measureText(lab[0]).width, cx.measureText(lab[1]).width) + 14;
+  rr(B.x - tw/2, ly - fs * .8, tw, lab[1] ? fs * 2.6 : fs * 1.6, 8);
+  cx.fillStyle = glow ? "#22a861" : isNew ? "#ffd23f" : "rgba(255,248,236,.95)"; cx.fill();
+  cx.fillStyle = glow ? "#fff" : "#1d2540";
+  cx.fillText(lab[0], B.x, ly); if (lab[1]) cx.fillText(lab[1], B.x, ly + fs * 1.1);
+  if (isNew){ cx.font = "900 12px system-ui,sans-serif"; cx.fillStyle = "#1d2540"; rr(B.x - 30, y - hw * 1.25, 60, 18, 9); cx.fillStyle = "#ffd23f"; cx.fill(); cx.fillStyle = "#1d2540"; cx.fillText("NOUVEAU", B.x, y - hw * 1.25 + 9); }
+}
+function board(){
+  const F = L.fig, f = game.fig;
+  rr(F.x, F.y, F.w, F.h, 14); cx.fillStyle = "#24453a"; cx.fill();
+  cx.lineWidth = 6; cx.strokeStyle = "#8a5a2b"; cx.stroke();
+  if (!f) return;
+  const sc = Math.min(F.w / 2.3, F.h / 1.5), ox = F.x + F.w / 2, oy = F.y + F.h / 2;
+  const P = p => ({x:ox + p.x * sc, y:oy - p.y * sc});
+  cx.save(); rr(F.x + 4, F.y + 4, F.w - 8, F.h - 8, 10); cx.clip();
+  // traits à la craie
+  cx.strokeStyle = "#f3efe2"; cx.lineWidth = 3; cx.lineCap = "round";
+  for (const Ln of f.lines){
+    const p = P(Ln.p), dx = Math.cos(rad(Ln.t)), dy = -Math.sin(rad(Ln.t)), k = 2000;
+    cx.beginPath(); cx.moveTo(p.x - dx * k, p.y - dy * k); cx.lineTo(p.x + dx * k, p.y + dy * k); cx.stroke();
+  }
+  // les 2 angles (même couleur : c'est un couple)
+  const r = Math.min(sc * .26, 46);
+  const showShape = game.showShape;
+  for (const A of f.ang){
+    const Pt = f.pts[A.p], p = P(Pt), [d1, d2] = dirOf(Pt, A.a, A.b);
+    let a1 = -rad(d1), a2 = -rad(d2);                      // écran : y vers le bas
+    let diff = norm(deg(a2 - a1)); if (diff > 180){ [a1, a2] = [a2, a1]; }
+    cx.beginPath(); cx.moveTo(p.x, p.y); cx.arc(p.x, p.y, r, a1, a2); cx.closePath();
+    cx.fillStyle = "rgba(255,214,80,.8)"; cx.fill();
+    cx.beginPath(); cx.arc(p.x, p.y, r, a1, a2); cx.strokeStyle = "#ffd23f"; cx.lineWidth = 5; cx.stroke();
+  }
+  // le dessin qui explique (X, Z ou F), seulement après une erreur
+  if (showShape && f.pts.length > 1 && (f.kind === "alt" || f.kind === "cor")){
+    const [A, B] = f.ang, PA = f.pts[A.p], PB = f.pts[B.p];
+    const [ua] = dirOf(PA, A.a, A.b), [ub] = dirOf(PB, B.a, B.b);
+    const len = .55, pa = P(PA), pb = P(PB);
+    cx.strokeStyle = "#ff4f9a"; cx.lineWidth = 7; cx.lineCap = "round"; cx.lineJoin = "round";
+    cx.beginPath();
+    cx.moveTo(pa.x + Math.cos(rad(ua)) * len * sc, pa.y - Math.sin(rad(ua)) * len * sc);
+    cx.lineTo(pa.x, pa.y); cx.lineTo(pb.x, pb.y);
+    cx.lineTo(pb.x + Math.cos(rad(ub)) * len * sc, pb.y - Math.sin(rad(ub)) * len * sc);
+    cx.stroke();
+  }
+  // les carrefours
+  for (const Pt of f.pts){ const p = P(Pt); cx.fillStyle = "#f3efe2"; cx.beginPath(); cx.arc(p.x, p.y, 4, 0, Math.PI * 2); cx.fill(); }
+  cx.restore();
+}
+function ballAt(x, y, r, spin){
+  cx.save(); cx.translate(x, y); cx.rotate(spin || 0);
+  cx.fillStyle = "rgba(0,0,0,.18)"; cx.beginPath(); cx.ellipse(3, r * .9, r * .9, r * .25, 0, 0, Math.PI*2); cx.fill();
+  cx.fillStyle = "#f07b2b"; cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI * 2); cx.fill();
+  cx.strokeStyle = "#5a2a0c"; cx.lineWidth = 2;
+  cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI * 2); cx.moveTo(-r, 0); cx.lineTo(r, 0); cx.moveTo(0, -r); cx.lineTo(0, r); cx.stroke();
+  cx.beginPath(); cx.arc(-r * 1.25, 0, r * .9, -.75, .75); cx.stroke();
+  cx.beginPath(); cx.arc(r * 1.25, 0, r * .9, Math.PI - .75, Math.PI + .75); cx.stroke();
+  cx.restore();
+}
+function hand(x, y, t){
+  // main dessinée : montre le geste (pas de texte de tutoriel)
+  cx.save(); cx.translate(x, y); cx.globalAlpha = .92;
+  cx.fillStyle = "#fff"; cx.strokeStyle = "#1d2540"; cx.lineWidth = 2.5;
+  rr(-9, -4, 18, 30, 8); cx.fill(); cx.stroke();
+  rr(-5, -24, 10, 26, 5); cx.fill(); cx.stroke();
+  cx.restore();
+}
+let floats = [];
+function draw(){
+  court();
+  if (!game){ return; }
+  hud();
+  STAGES[game.stage].forEach((k, i) => basket(L.baskets[i], k, i));
+  board();
+  // visée
+  if (drag && drag.on){
+    cx.strokeStyle = "rgba(255,255,255,.85)"; cx.lineWidth = 4; cx.setLineDash([10, 10]);
+    cx.beginPath(); cx.moveTo(L.ball.x, L.ball.y); cx.lineTo(drag.x, drag.y); cx.stroke(); cx.setLineDash([]);
+    const j = aimAt(drag.x - L.ball.x, drag.y - L.ball.y);
+    if (j >= 0){ const B = L.baskets[j]; cx.strokeStyle = "#ffd23f"; cx.lineWidth = 4; cx.beginPath(); cx.ellipse(B.x, B.y + 4, B.hw * .7, B.hw * .25, 0, 0, Math.PI*2); cx.stroke(); }
+  }
+  const b = game.shot ? game.shot.pos : {x:L.ball.x, y:L.ball.y, r:L.ballR, spin:0};
+  ballAt(b.x, b.y, b.r, b.spin);
+  if (game.demo > 0){
+    // la main glisse de la balle vers un panier, 3 fois au plus
+    const t = (game.demoT % 1.6) / 1.2, B = L.baskets[0];
+    if (t <= 1){ const e = ease(t); hand(lerp(L.ball.x, B.x, e * .55), lerp(L.ball.y + 10, B.y + 60, e * .55)); }
+  }
+  for (const F of floats){
+    cx.globalAlpha = Math.max(0, 1 - F.t); cx.fillStyle = F.c || "#fff"; cx.font = "900 26px system-ui,sans-serif"; cx.textAlign = "center";
+    cx.strokeStyle = "#1d2540"; cx.lineWidth = 5; cx.strokeText(F.s, F.x, F.y - F.t * 40); cx.fillText(F.s, F.x, F.y - F.t * 40); cx.globalAlpha = 1;
+  }
+}
+
+/* ===== Partie ===== */
+let game = null, drag = null;
+const mult = () => Math.min(4, 1 + Math.floor((game ? game.streak : 0) / 3));
+function newGame(){
+  const d = defi;
+  game = {
+    T:60, time:60, score:0, streak:0, bestStreak:0, ok:0, n:0, miss:0, missRow:0, upRow:0,
+    stage: d ? 1 : Math.max(1, Math.min(MAXST, (SAVE.stage || 1) - 1)),
+    seed: d ? d.seed : (Math.random() * 1e9) | 0, target: d ? d.score : 0,
+    fig:null, shot:null, net:[], glow:null, glowT:0, newK:null, newT:0, paused:false,
+    demo: SAVE.runs < 2 ? 3 : 0, demoT:0, qT:0, showShape:false, over:false
+  };
+  layout(); nextFig();
+}
+function nextFig(){
+  game.n++;
+  const R = mulberry(game.seed * 7 + game.n * 1013);
+  game.fig = makeFig(game.stage, R); game.qT = 0; game.showShape = false;
+}
+function aimAt(vx, vy){
+  if (vy > -20 || Math.hypot(vx, vy) < 30) return -1;
+  let best = -1, bd = 1e9;
+  L.baskets.forEach((B, j) => {
+    const a = Math.atan2(B.y - L.ball.y, B.x - L.ball.x), d = Math.abs(Math.atan2(Math.sin(Math.atan2(vy, vx) - a), Math.cos(Math.atan2(vy, vx) - a)));
+    if (d < bd){ bd = d; best = j; }
+  });
+  return best;
+}
+function shoot(j){
+  if (!game || game.shot || game.paused || game.over) return;
+  game.demo = 0;
+  const k = STAGES[game.stage][j], good = k === game.fig.kind, B = L.baskets[j];
+  game.shot = {j, k, good, t:0, from:{x:L.ball.x, y:L.ball.y}, to:{x:B.x, y:B.y + 2}, pos:{x:L.ball.x, y:L.ball.y, r:L.ballR, spin:0}};
+}
+function landed(){
+  const s = game.shot, k = s.k, good = s.good, gk = game.fig.kind;
+  if (good){
+    game.streak++; game.bestStreak = Math.max(game.bestStreak, game.streak); game.ok++; game.missRow = 0; game.upRow++;
+    const m = mult(), fast = game.qT < 3 ? 50 : 0, pts = 100 * m + fast;
+    game.score += pts;
+    floats.push({s:"+" + pts, x:s.to.x, y:s.to.y + 40, t:0, c:"#ffd23f"});
+    game.net[s.j] = 1; sndSwish(m);
+    // monter d'un niveau : 4 de suite
+    if (game.upRow >= 4 && game.stage < MAXST){
+      game.stage++; game.upRow = 0; SAVE.stage = Math.max(SAVE.stage || 1, game.stage); keep();
+      const nk = STAGE_NEW[game.stage];
+      layout();
+      if (nk){ game.newK = nk; game.newT = 5; floats.push({s:"Nouveau panier !", x:W/2, y:L.fig.y + 30, t:0, c:"#ffd23f"}); }
+      else floats.push({s:"Niveau " + game.stage, x:W/2, y:L.fig.y + 30, t:0, c:"#ffd23f"});
+    }
+    game.shot = null; nextFig();
+  } else {
+    game.streak = 0; game.upRow = 0; game.miss++; game.missRow++;
+    sndBonk();
+    game.glow = gk; game.glowT = 1; game.showShape = true; game.paused = true;
+    $("#whyT").textContent = "C'était : " + KINDS[gk].lab.join(" ").replace("- ", "-").trim() + ".";
+    $("#whyB").textContent = whyNot(k, gk) + " " + WHY[gk];
+    $("#why").classList.remove("hide");
+    setTimeout(() => $("#whyOk").focus(), 50);
+  }
+}
+$("#whyOk").onclick = () => {
+  $("#why").classList.add("hide");
+  game.paused = false; game.glow = null; game.shot = null;
+  // 2 de suite pas dans le bon panier : on revient au niveau d'avant, sans le dire
+  if (game.missRow >= 2 && game.stage > 1){ game.stage--; game.missRow = 0; layout(); }
+  nextFig();
+};
+function finish(){
+  game.over = true;
+  const sc = game.score, rec = sc > (SAVE.best || 0);
+  SAVE.best = Math.max(SAVE.best || 0, sc); SAVE.runs = (SAVE.runs || 0) + 1; keep();
+  $("#sc").textContent = sc;
+  let t = rec ? "Nouveau record !" : "Ton record : " + SAVE.best;
+  if (game.target) t = sc >= game.target ? "Défi battu ! (" + game.target + ")" : "Encore " + (game.target - sc) + " points pour battre le défi.";
+  $("#endTxt").textContent = t;
+  $("#endSub").textContent = game.ok + " paniers · meilleure série " + game.bestStreak;
+  $("#shareTxt").classList.add("hide");
+  $("#end").classList.remove("hide");
+}
+
+/* ===== Défi par un lien : le score et la graine, rien d'autre ===== */
+let defi = null;
+(function readDefi(){
+  const m = location.hash.match(/defi=(\d+)-(\d+)/);
+  if (m) defi = {score:+m[1], seed:+m[2]};
+})();
+addEventListener("hashchange", () => location.reload());   // un lien de défi ouvert dans le même onglet
+$("#share").onclick = async () => {
+  const url = location.href.split("#")[0] + "#defi=" + game.score + "-" + game.seed;
+  const txt = "Bats mon score au Panier des couples : " + game.score + " points";
+  try {
+    if (navigator.share){ await navigator.share({title:"Panier des couples", text:txt, url}); return; }
+    await navigator.clipboard.writeText(url);
+    $("#shareTxt").textContent = "Lien copié. Envoie-le : même tirage, " + game.score + " points à battre.";
+  } catch(e){ $("#shareTxt").textContent = url; }
+  $("#shareTxt").classList.remove("hide");
+};
+
+/* ===== Gestes : glisser la balle vers un panier, ou toucher un panier ===== */
+const pos = e => ({x:e.clientX, y:e.clientY});
+cv.addEventListener("pointerdown", e => {
+  if (!game || game.paused || game.over) return;
+  const p = pos(e);
+  if (Math.hypot(p.x - L.ball.x, p.y - L.ball.y) < L.ballR * 3){ drag = {on:true, x:p.x, y:p.y, id:e.pointerId}; cv.setPointerCapture(e.pointerId); return; }
+  // toucher un panier marche aussi (souris, tableau)
+  L.baskets.forEach((B, j) => { if (Math.abs(p.x - B.x) < B.w / 2 && p.y < L.hud + L.bh + 6 && p.y > L.hud) shoot(j); });
+});
+cv.addEventListener("pointermove", e => { if (drag && drag.id === e.pointerId){ const p = pos(e); drag.x = p.x; drag.y = p.y; } });
+cv.addEventListener("pointerup", e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const j = aimAt(drag.x - L.ball.x, drag.y - L.ball.y); drag = null;
+  if (j >= 0) shoot(j);
+});
+cv.addEventListener("pointercancel", () => drag = null);
+addEventListener("keydown", e => { const j = +e.key - 1; if (game && j >= 0 && j < STAGES[game.stage].length) shoot(j); if (e.key === "Enter" && !$("#why").classList.contains("hide")) $("#whyOk").click(); });
+
+/* ===== Boucle ===== */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (game && !game.over){
+    if (!game.paused){ game.time -= dt; game.qT += dt; }
+    if (game.demo > 0){ game.demoT += dt; if (game.demoT > 1.6 * 3) game.demo = 0; }
+    if (game.glowT > 0) game.glowT = Math.max(.01, game.glowT);
+    if (game.newT > 0) game.newT -= dt;
+    game.net = game.net.map(v => Math.max(0, (v || 0) - dt * 2));
+    const s = game.shot;
+    if (s && !game.paused){
+      s.t += dt / .55;
+      const t = Math.min(1, s.t), e = ease(t);
+      const peak = Math.min(s.from.y, s.to.y) - 70;
+      s.pos.x = lerp(s.from.x, s.to.x, e);
+      s.pos.y = (1-e)*(1-e)*s.from.y + 2*(1-e)*e*peak + e*e*s.to.y;
+      s.pos.r = lerp(L.ballR, L.ballR * .62, e); s.pos.spin += dt * 9;
+      if (!s.good && t >= 1){ s.pos.x += 30; }
+      if (t >= 1 && !s.done){ s.done = 1; landed(); }
+    }
+    if (game.time <= 0 && !game.shot && !game.paused) finish();
+  }
+  floats.forEach(F => F.t += dt * 1.2); floats = floats.filter(F => F.t < 1);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ===== Écrans ===== */
+function startScreen(){
+  $("#bestTxt").textContent = SAVE.best ? "Ton record : " + SAVE.best : "";
+  if (defi){ const d = $("#defiTxt"); d.textContent = "Défi : " + defi.score + " points à battre."; d.classList.remove("hide"); }
+  $("#snd").textContent = "Son : " + (SAVE.snd ? "oui" : "non");
+}
+$("#snd").onclick = () => { SAVE.snd = SAVE.snd ? 0 : 1; keep(); startScreen(); tone(660, .1); };
+$("#go").onclick = () => { $("#start").classList.add("hide"); newGame(); };
+$("#again").onclick = () => { $("#end").classList.add("hide"); newGame(); };
+addEventListener("resize", layout);
+layout(); startScreen(); requestAnimationFrame(loop);
+// pour les tests
+window.__panier = {get game(){ return game; }, makeFig, shoot, STAGES, mulberry, layout};
+</script>
+</body>
+</html>
