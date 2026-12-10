@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14162b">
+<title>Angleshot · essai de style</title>
+<!-- Fichier généré par source/jeu/arene/build.mjs : ne pas le modifier à la main.
+     Modèles 3D : KayKit Prototype Bits, Kay Lousberg (www.kaylousberg.com), licence CC0. Moteur : three.js (MIT). -->
+<style>
+:root{--y:#FFD23F;--k:#14162b;--k2:#1f2340;--w:#fff;--c:#43E0FF;--o:#FF9A2E;--p:#FF4F9A;--g:#3BE37A}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--k);color:var(--w);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font-family:inherit;color:inherit;cursor:pointer}
+#view{position:absolute;left:0;top:0;right:0;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-weight:900;font-size:16px;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.55)}
+.lb.ln{font-style:italic;color:#fff;font-size:15px}
+.lb.ag{padding:2px 8px;border-radius:8px;background:rgba(20,22,43,.82);border:2px solid currentColor}
+.lb.o{color:var(--o)}.lb.p{color:var(--p)}
+/* barre du haut */
+#top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:10px 12px;pointer-events:none;z-index:3}
+.badge{background:var(--y);color:var(--k);font-weight:900;font-style:italic;font-size:16px;padding:5px 12px 5px 10px;transform:skewX(-10deg);border-radius:4px;box-shadow:0 3px 0 #b28d14;letter-spacing:.5px}
+.badge span{display:inline-block;transform:skewX(10deg)}
+.series{display:flex;gap:5px;align-items:center;background:rgba(20,22,43,.75);padding:6px 10px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.8px}
+.series i{width:12px;height:12px;border-radius:50%;border:2px solid var(--g)}
+.series i.f{background:var(--g);box-shadow:0 0 8px var(--g)}
+#top .sp{flex:1}
+/* panneau */
+#panel{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#1d2142,#14162b);border-top:3px solid var(--y);padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;z-index:2}
+.row{display:flex;gap:10px;align-items:stretch}
+#sketch{flex:0 0 46%;max-width:210px;background:#f6f1e3;border-radius:10px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px #d8cfb8}
+#sketch svg{display:block;width:100%;height:auto}
+#sketch .stamp{position:absolute;right:6px;bottom:5px;color:#c23b3b;border:2px solid #c23b3b;border-radius:4px;font:900 10px/1 system-ui;padding:3px 4px;transform:rotate(-6deg);letter-spacing:.5px;opacity:.85}
+#goal{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+#goal h2{margin:0;font-size:18px;font-weight:900;font-style:italic;letter-spacing:.3px;line-height:1.15}
+#goal p{margin:0;font-size:14px;color:#c9cde6;line-height:1.3}
+#disp{display:flex;align-items:center;gap:8px;background:#0c0e1e;border:2px solid #343a66;border-radius:12px;padding:6px 10px;min-height:52px}
+#disp b{font-size:15px;color:#9aa1c9;font-weight:800;white-space:nowrap}
+#expr{flex:1;font-size:26px;font-weight:900;letter-spacing:.5px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#expr:empty::after{content:"…";color:#4a5080}
+#eq{font-size:17px;font-weight:800;color:var(--c);white-space:nowrap}
+#keys{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.k{height:46px;border:0;border-radius:10px;background:#2a2f58;font-size:21px;font-weight:800;box-shadow:0 4px 0 #0c0e1e}
+.k:active,.fire:active{transform:translateY(3px);box-shadow:0 1px 0 #0c0e1e}
+.k.op{background:#353b70;color:var(--c)}
+.fire{grid-column:span 3;height:46px;border:0;border-radius:10px;background:var(--y);color:var(--k);font-size:22px;font-weight:900;font-style:italic;letter-spacing:1px;box-shadow:0 4px 0 #b28d14}
+.fire[disabled]{opacity:.5}
+#msg{font-size:15px;color:var(--o);min-height:0;line-height:1.3}
+#msg:empty{display:none}
+/* résultat */
+#res{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 40%,rgba(20,22,43,.35),rgba(20,22,43,.88))}
+#res.on{display:flex}
+#res .box{width:min(460px,100%);max-height:100%;overflow:auto;background:#1d2142;border:3px solid var(--y);border-radius:16px;padding:16px;box-shadow:0 10px 0 rgba(0,0,0,.35)}
+#res h1{margin:0 0 4px;font-size:40px;font-weight:900;font-style:italic;letter-spacing:1px;color:var(--y);text-shadow:0 4px 0 #b28d14;transform:skewX(-6deg)}
+#res h1.miss{color:var(--c);text-shadow:0 4px 0 #1b6c80}
+#res .sub{margin:0 0 12px;color:#c9cde6;font-size:16px}
+.red{display:grid;gap:8px;margin:0 0 12px}
+.red div{background:#14162b;border-radius:10px;padding:8px 10px;font-size:16px;line-height:1.35}
+.red i{display:block;font-style:normal;font-size:12px;font-weight:900;letter-spacing:1px;color:var(--y);margin-bottom:2px}
+.red .alt{border:2px dashed #3a4170;color:#c9cde6;font-size:15px}
+.code{font-size:13px;color:#9aa1c9}
+.tg{background:none;border:2px solid #3a4170;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:800;margin-bottom:12px}
+.tg[aria-pressed="true"]{border-color:var(--c);color:var(--c)}
+.go{width:100%;height:52px;border:0;border-radius:12px;background:var(--y);color:var(--k);font-size:20px;font-weight:900;font-style:italic;box-shadow:0 5px 0 #b28d14}
+/* intro */
+#intro{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:24px 20px calc(28px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(20,22,43,0) 30%,rgba(20,22,43,.92) 75%)}
+#intro .logo{font-size:min(15vw,72px);font-weight:900;font-style:italic;letter-spacing:1px;color:var(--y);text-shadow:0 6px 0 #b28d14,0 0 30px rgba(255,210,63,.35);transform:skewX(-8deg);line-height:1}
+#intro .logo span{color:#fff;text-shadow:0 6px 0 #555b8a}
+#intro p{margin:0;color:#c9cde6;font-weight:700;letter-spacing:2px;font-size:14px;text-transform:uppercase}
+#intro .go{max-width:320px}
+#intro.off{display:none}
+.flash{position:absolute;inset:0;z-index:4;pointer-events:none;background:#fff;opacity:0;transition:opacity .5s}
+@media (orientation:landscape) and (min-width:700px){
+  #panel{left:auto;top:0;width:380px;border-top:0;border-left:3px solid var(--y);justify-content:center}
+  #top{right:380px}
+}
+@media (max-width:360px){
+  .k,.fire{height:42px}
+  #goal h2{font-size:16px}
+  #expr{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div id="view"><div id="labels"></div></div>
+<div id="top"><div class="badge"><span>NIV. 12</span></div><div class="series" title="3 tirs parfaits de suite = la notion est prouvée">SÉRIE <i></i><i></i><i></i></div><div class="sp"></div></div>
+<div id="panel">
+  <div class="row">
+    <div id="sketch"></div>
+    <div id="goal">
+      <h2>Mets la porte dans l'axe du tir.</h2>
+      <p>Les lignes (d) et (d') sont parallèles. Un seul tir.</p>
+      <div id="msg"></div>
+    </div>
+  </div>
+  <div id="disp"><b>Porte</b><span id="expr"></span><span id="eq"></span><b>°</b></div>
+  <div id="keys"></div>
+</div>
+<div class="flash" id="flash"></div>
+<div id="res"><div class="box" id="resbox"></div></div>
+<div id="intro"><div class="logo">ANGLE<span>SHOT</span></div><p>Mode entraînement</p><button class="go" id="play">JOUER</button></div>
+<script>/*JS*/</script>
+</body>
+</html>

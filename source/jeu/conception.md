@@ -19,6 +19,7 @@ Adresse : `https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/` (après publ
 - **Lis d'abord** : ce fichier en entier, puis `CLAUDE.md` à la racine (section « Les 2 points à garder absolument » et « Règle n° 1 » : elles valent aussi pour le jeu).
 - **Les fichiers** :
   - `source/jeu/cahier-des-charges.md` : **ce qu'il faut construire** (validé par l'adulte).
+  - `source/jeu/arene.html` : **essai de style en 3D** (three.js + pack libre KayKit), jouable ; source dans `source/jeu/arene/` (`node build.mjs`), test `tests/arene.js`. Voir cahier des charges, section 11.
   - `source/jeu/maquettes.html` : 9 écrans du futur jeu (choisir son monde, carte, découvrir, repérer, calculer, prouver, aide, défi, carnet) ; barre du bas = navigation des maquettes (« ? » = pourquoi cet écran) ; `maquettes.html#5` ouvre l'écran 5. Écrans 3 à 6 jouables en partie. Dessins dans le code (SVG), sans bibliothèque.
   - `source/jeu/index.html` : la page qui propose les jeux.
   - `source/jeu/panier.html` : prototype A (un seul fichier, sans bibliothèque).
@@ -158,6 +159,20 @@ Notions vues en classe, et où elles sont dans les prototypes :
 
 ---
 
+## 5 bis. Ce que l'adulte a partagé sur la gamification (cours Octalysis de Yu-kai Chou, ses notes ; pas dans le dépôt)
+
+Ce qui sert au jeu (et où c'est appliqué : cahier des charges, section 11) :
+- **Personne n'est obligé de jouer** : partir de ce que le joueur doit ressentir, pas des points et des badges.
+- **4 moments** : découverte, premiers pas, tous les jours, fin de jeu ; chacun a besoin de sa raison de rester.
+- **8 moteurs de motivation** (« Core Drives »). Les plus durables sont la **créativité avec un retour immédiat** (on combine des briques et on voit le résultat : échecs, Minecraft), **les autres**, **la surprise**. Les récompenses seules (points, badges) font agir pour la récompense et s'arrêtent avec elle.
+- Premiers pas : **ne jamais laisser plus de 4 secondes sans savoir quoi faire** ; mener vite à la 1re grande victoire.
+- **Boss** = un défi dur et juste, qu'on choisit d'affronter, qui reprend tout, sans perte définitive, qu'on peut retenter. Le contrôle classique enfreint ces 3 dernières règles.
+- **Déblocage** : un palier ouvre une nouvelle façon de jouer, pas un simple badge.
+- Des points pour **bien faire**, pas pour beaucoup faire.
+- **Vrais choix** (plusieurs stratégies gagnantes) plutôt qu'une illusion de choix.
+- **Phrase à trou** : faire produire le mot plutôt que le faire lire.
+- Petit bravo pour les petites réussites, vraie fête pour les grandes.
+
 ## 6. Ce qui reste à décider (questions à l'adulte)
 
 1. **Lequel l'élève préfère** (A, B, ou C à faire) ? Le faire essayer 5 minutes chacun et **regarder** : où il sourit, où il décroche, ce qu'il dit. C'est la meilleure donnée qu'on puisse avoir.
@@ -176,4 +191,5 @@ Notions vues en classe, et où elles sont dans les prototypes :
 ## 8. Journal
 
 - **10 décembre 2026** : analyse, recherche, prototypes A et B, test `tests/jeux.js`, ce fichier.
+- **10 décembre 2026 (nuit)** : retours de l'adulte (il choisit de jouer ; outil de calcul ; pas de look éducatif, outils faits pour le jeu ; mode créatif et stratégies ; justifications en phrases puis en code ; « ça se voit sur le dessin »). Notes Octalysis lues. Essai 3D `arene.html` (three.js + KayKit CC0), testé à 414, 320, 896 couché (`tests/arene.js`, qui attrape une porte qui bougerait avant le tir).
 - **10 décembre 2026 (soir)** : règle « aucune réussite au hasard » ; audit de A et B ; cahier des charges validé ; maquettes visuelles (3 mondes, 5 paliers, regardées à 320, 414 et 896 couché). À 320 × 568, l'écran « Calculer » laisse une petite figure (raison + clavier prennent la place) : dans le vrai jeu, replier les raisons en une pastille une fois choisie.

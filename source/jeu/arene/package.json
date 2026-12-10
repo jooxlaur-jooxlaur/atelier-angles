@@ -1,0 +1,7 @@
+{
+  "name": "jeu-angles-arene",
+  "private": true,
+  "description": "Essai de style du jeu des angles : scène 3D (three.js) avec le pack libre KayKit Prototype Bits (CC0). Construit en un seul fichier hors ligne par build.mjs.",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "esbuild": "0.28.2", "three": "0.187.0" }
+}

@@ -113,3 +113,60 @@ Le jour où il a réussi un QCM en cochant au hasard : c'est **ce que le jeu ne 
 7. Installable, hors ligne ; les autres univers.
 
 À chaque étape : le faire essayer 5 minutes à l'élève, **regarder** où il sourit et où il décroche, l'écrire dans `conception.md` (Journal).
+
+---
+
+## 11. Retours de l'adulte (10 décembre, soir) : ce qui change
+
+Ces décisions **passent avant** les sections 1 à 10 quand elles se contredisent.
+
+### 11.1 Il choisit de jouer : il doit **vouloir** y jouer
+- Personne n'est obligé de jouer : dès que ce n'est plus amusant, on part (Octalysis, « design centré sur l'humain »). Ce n'est donc pas « un exercice habillé » : c'est un jeu qu'on ouvre pour le plaisir, où le cours est **le geste** (`conception.md`, section 2).
+- On pense les **4 moments** du joueur, chacun avec sa raison de rester :
+  - **Découverte** (pourquoi il l'ouvre) : un vrai nom et un logo de jeu, jamais « Atelier des angles » ; un défi de l'adulte reçu par lien (« bats mon tir »).
+  - **Premiers pas** : une **première grande victoire en moins d'une minute** (un tir parfait spectaculaire) ; jamais 4 secondes sans savoir quoi toucher (un « choix qui brille », qui disparaît après).
+  - **Tous les jours** : des tirs courts, des séries, une nouvelle façon de jouer débloquée de temps en temps (pas un badge).
+  - **Fin de jeu** : le **mode créatif** (11.4) et les défis.
+- Ce qui accroche longtemps (Octalysis, « côté droit ») : **créer et voir le résultat**, **les autres** (défi, coopération), **la surprise**. Les points et les badges seuls ne suffisent pas et peuvent tuer l'envie (sur-justification).
+- Le **contrôle blanc** devient un **boss** : il le lance quand il se sent prêt, il reprend tout ce qu'il a fait, il peut le retenter, rien n'est perdu ; une vraie fête (« couronnement ») quand il le passe.
+- Une série qui casse n'enlève jamais une notion déjà prouvée (pas de peur de perdre).
+
+### 11.2 Un outil pour faire ses calculs
+- La case de réponse accepte **un calcul** (180 − 118) et affiche le résultat (« = 62 ») avant le tir.
+- On touche un nombre du croquis : il s'écrit dans le calcul.
+- Le hasard reste exclu : la calculette calcule, elle ne choisit pas l'opération.
+
+### 11.3 Pas de look « jeu éducatif »
+- Constat : les maquettes SVG (`maquettes.html`) ont le look « appli scolaire » (papier crème, cartes de texte, couleurs pastel). C'est le piège du « brocoli trempé dans le chocolat » (Bruckman, 1999 : le fun ajouté comme un enrobage sur un cœur scolaire).
+- Codes d'un vrai jeu : 3D, lumière et ombres, effets (ralenti, secousse, éclats), **très peu de texte**, un vrai nom.
+- **Outils retenus** (essai : `arene.html`, voir 11.7) :
+  - **Images du jeu** : des **packs faits par des graphistes de jeu**, libres (CC0) et cohérents : KayKit (Kay Lousberg), Kenney, Quaternius. Ils ont des personnages animés, des décors, des objets, dans un même style. Ils marchent hors ligne et sans abonnement.
+  - **Moteur** : three.js (MIT), en un seul fichier hors ligne (esbuild), comme le Tableau.
+  - **Outils d'images par IA** (Higgsfield, Canva Pro de l'adulte, Scenario) : pour **l'affiche, le logo, une bande-annonce** (le moment « Découverte »), pas pour les images du jeu : la cohérence entre images et l'animation sont leur point faible (leurs promesses sur les sprites sont celles des vendeurs). **Pas d'abonnement Higgsfield pour l'instant.**
+
+### 11.4 Mode créatif et stratégies
+- **Plusieurs chemins justes** dans un même niveau (l'essai le montre : « Un autre chemin marche aussi »). Un vrai choix, pas une illusion de choix (Octalysis : Plant Picker).
+- **Chaque notion prouvée débloque un pouvoir**, c'est-à-dire une nouvelle façon de jouer (Octalysis : Milestone Unlock). Exemples : « Ligne droite » (supplémentaires), « Miroir » (opposés par le sommet), « Glisse » (correspondants), « Z » (alternes-internes). Dans les niveaux à plusieurs portes ou rebonds, **c'est lui qui choisit l'enchaînement** ; le moins de coups = « coup de maître » (des points pour la qualité, pas pour la quantité). **Chaque pouvoir utilisé = une ligne de la rédaction** : la preuve se construit en jouant.
+- **L'atelier** (fin de jeu) : il construit son propre trick shot (lignes, portes, rampes, angles donnés). Le jeu vérifie qu'on peut le résoudre **par le calcul**, puis il l'envoie à l'adulte en défi (un lien, rien d'envoyé à un serveur).
+
+### 11.5 Des justifications qu'il comprend
+- **D'abord en phrases** : « (d) est parallèle à (d') », « ils sont à la même place, chacun à son croisement ».
+- **Ensuite le code du contrôle**, comme un **raccourci gagné** : « // veut dire « est parallèle à » » s'affiche avec la phrase (bouton « Écrire comme au contrôle » dans l'essai). Après quelques usages, le code passe devant et la phrase reste à un toucher.
+- **Phrase à trou** (Octalysis, Blank Fill) : il écrit lui-même le dernier mot (« ils sont … »). Produire le mot fait mieux retenir que le lire.
+- Jamais un code qu'on ne lui a pas montré avec sa phrase.
+
+### 11.6 « Ça se voit sur le dessin » : la figure ne doit jamais donner la réponse
+- Le retour de l'adulte : sur l'écran « Niveau 12 » des maquettes, on voit que l'étagère penche. Ce dessin était **la conséquence après la réponse** (38° tapé), et c'est voulu. **Mais le risque est réel** : une figure qui montre la réponse **avant** le calcul fait sauter la réflexion. Une conséquence **proportionnelle à l'erreur** permet aussi de corriger à l'œil, essai après essai.
+- Règles :
+  - On raisonne sur un **croquis pas à l'échelle, exprès** : il ment de 11 à 18°, dans un sens ou dans l'autre. Se fier à l'œil donne une mauvaise réponse ; c'est la règle du cours (« on ne se fie pas au dessin »), vécue.
+  - **Rien ne bouge avant le tir** : la porte ne tourne qu'au moment du tir. Sinon il l'alignerait à l'œil (et l'alignement se voit même en perspective).
+  - Niveaux « parallèles ou pas » : en 3D, la perspective déforme les angles ; et les droites pas parallèles ne le sont que de 1 à 3° (invisible). Seules les mesures tranchent.
+  - **Seul le 1er tir compte** ; après un raté, le tir suivant a **d'autres nombres** : regarder la conséquence n'aide pas à deviner le suivant.
+  - Exiger la mesure exacte (au degré près) : 1° d'écart = ricochet.
+
+### 11.7 L'essai de style : `arene.html` (« Angleshot », nom provisoire)
+- Une scène 3D jouable : une arène, une balle, une **porte à mettre dans l'axe du tir**, une cible qui explose. (d) // (d') sur le sol, la trajectoire (∆), l'angle donné en orange, la porte en « ? » rose.
+- 3 sortes de niveaux : correspondants ; collé sur la ligne droite puis correspondants (calcul 180 − …) ; opposés puis correspondants. Les 2 derniers ont 2 chemins.
+- Ce qu'il montre du cahier des charges : un seul tir, croquis faux exprès, rien ne bouge avant le tir, calculette, tir trop rapide refusé (« Prends le temps de regarder le croquis. »), rédaction en phrases puis « comme au contrôle », série de 3 = notion prouvée.
+- Construit par `cd source/jeu/arene && npm install && node build.mjs` → `source/jeu/arene.html` (fichier généré, 1 Mo). Modèles : `arene/assets/kaykit/` (KayKit Prototype Bits, CC0, Kay Lousberg). Test : `cd source/jeu && NODE_PATH=$(npm root -g) node tests/arene.js`.
+- **Ce n'est pas le jeu** : c'est pour juger le style. Le décor « salle d'entraînement » peut devenir un stade, un skatepark ou une ville avec d'autres packs du même auteur.
