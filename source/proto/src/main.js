@@ -222,7 +222,7 @@ function startUI() { const c = $("#start"); if (c) { c.hidden = startOff || F.P.
 /* 📷 en haut, seulement s'il y a une photo (retour du 8 décembre : « je ne savais pas comment enlever l'image en arrière-plan ») */
 /* une photo enlevée reste de côté (F.phOff : la même photo, à la même place) : 📷 → « Remettre la photo »
    (retour du 8 décembre : « je voulais la remettre au même endroit, j'avais oublié un trait ; je ne pouvais plus ») */
-function menuUI() { const ph = !!F.ph, off = !ph && !!F.phOff; $("#phb").hidden = !ph && !off; if (!ph && !off) $("#ph-list").hidden = true;
+function menuUI() { const ph = !!F.ph, off = !ph && !!F.phOff; $("#phb").hidden = !ph && !off; $("#m-ph").hidden = !ph && !off; document.documentElement.classList.toggle("has-ph", ph || off); if (!ph && !off) $("#ph-list").hidden = true;
   $("#phb").setAttribute("aria-expanded", String(!$("#ph-list").hidden));
   for (const id of ["#ph-hide", "#m-pale", "#ph-det", "#m-unph"]) $(id).hidden = !ph; $("#ph-back").hidden = !off;
   if (!ph) return; $("#ph-hide").textContent = F.ph.hid ? "👁️ Montrer la photo" : "🙈 Cacher la photo";
@@ -427,7 +427,7 @@ function draw() {
     const u = document.createElementNS(NS, "path"); u.setAttribute("class", "uline" + (k === "w" ? "" : " " + k)); u.setAttribute("d", k === "w" ? `M${R2(b.x)} ${R2(y)}Q${R2(b.x + b.width / 4)} ${R2(y - 2)} ${R2(b.x + b.width / 2)} ${R2(y)}T${R2(b.x + b.width)} ${R2(y)}` : `M${R2(b.x)} ${R2(y)}L${R2(b.x + b.width)} ${R2(y)}`); gLab.appendChild(u); } catch (e) { /* pas encore à l'écran */ } }
   sumUI(sc, [...at, ...big]); gbtnUI();
   /* « 🔍 16 » seul ne se comprend pas : la consigne de Bouger l'explique tant qu'il y en a une */
-  const h = hintT; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) { say(want, tourBtn()); /* la consigne a changé de hauteur : on replace tout (une fois) */ if (!again) { again = true; draw(); again = false; } } }
+  const h = hintT; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) { say(want); /* la consigne a changé de hauteur : on replace tout (une fois) */ if (!again) { again = true; draw(); again = false; } } }
   bubUI(); tourTick();
   window.__proto = { F, last, board, focus, E };
 }
@@ -634,7 +634,7 @@ function ui() {
   $("#undo").disabled = !H.length && !bubTool; $("#redo").disabled = !RE.length;
   menuUI(); startUI(); bubUI();
 }
-function setTool(t) { tool = t; sel = null; bubTool = false; angCb = null; parOnly = false; focus = null; focusL = null; if (valFor) valClose(); if (F.P.length === 0 && !F.ph && t !== "move") { startOff = true; startUI(); } renClose(); $("#more-list").hidden = true; setFixed(); say(HINT[t], tourBtn()); ui(); draw(); }
+function setTool(t) { tool = t; sel = null; bubTool = false; angCb = null; parOnly = false; focus = null; focusL = null; if (valFor) valClose(); if (F.P.length === 0 && !F.ph && t !== "move") { startOff = true; startUI(); } renClose(); $("#more-list").hidden = true; setFixed(); say(HINT[t]); ui(); draw(); }
 const nextName = () => { const used = new Set(F.P.map(p => p.n));
   /* la lettre d'après celle que l'adulte vient de choisir (E → F → G…), comme les lettres du livre */
   if (F.nx) { const s0 = F.nx.charCodeAt(0) - 65; for (let i = 1; i < 26; i++) { const n = String.fromCharCode(65 + ((s0 + i) % 26)); if (!used.has(n)) return n; } }
@@ -1212,7 +1212,7 @@ box.addEventListener("pointerup", up, true); box.addEventListener("pointercancel
 board.on("down", () => { pendingSnap = tool === "move" ? snap() : null; });
 
 /* ---------- T8 : visites guidées interactives (tableau-v2.md section 9) ----------
-   « Montre-moi » dans la consigne d'un outil : la figure de l'adulte est mise de côté (rien n'est écrit dans le stockage, Annuler ne remonte pas
+   « ? » en haut, puis un outil : la figure de l'adulte est mise de côté (rien n'est écrit dans le stockage, Annuler ne remonte pas
    jusqu'à elle), une petite figure d'essai la remplace ; chaque étape attend le VRAI geste (un rond qui pulse montre où) ; « Fermer » toujours là ;
    à la fin, ou à « Fermer », la figure de l'adulte revient telle qu'elle était (vue, Annuler, outil). Rien n'est gardé de l'essai. */
 let tourOwn = false;
@@ -1256,7 +1256,6 @@ var TOURS = {
     { t: "Il revient avec Annuler : la flèche en haut à gauche.", at: () => tEl("#undo"), ok: () => F.L.length === 3 && F.P.length === 3 }],
     end: () => "Bravo : rien n'est perdu.\nAnnuler remet ce qu'on vient de faire." },
 };
-function tourBtn() { return TOURS && TOURS[tool] && !G && !tour ? { label: "Montre-moi", id: "tour", fn: () => tourStart(tool) } : null; }
 const tDot = (() => { const d = document.createElement("div"); d.id = "tour-dot"; d.hidden = true; d.setAttribute("aria-hidden", "true"); document.body.append(d); return d; })();
 function tourStart(t) {
   if (tour || G || !TOURS[t]) return;
@@ -1280,8 +1279,61 @@ function tourEnd(quiet) {
   renClose(); if (valFor) valClose();
   F = JSON.parse(T.F); H.length = 0; H.push(...T.H); RE.length = 0; RE.push(...T.RE); startOff = T.so; focus = null; focusL = null;
   build(); board.setBoundingBox(T.bb, false); startUI(); setTool(T.tool);
-  if (!quiet) say("Fin de l'essai : ta figure est revenue, comme avant.", tourBtn());
+  if (!quiet) say("Fin de l'essai : ta figure est revenue, comme avant.");
 }
+
+/* ---------- « ? » : toucher ce qu'on veut comprendre (idée de l'utilisateur, 10 décembre : « un bouton ? … il clique sur l'élément
+   et il a un tutoriel sur celui-ci ») : un outil → sa visite guidée (le vrai geste) ; un bouton, un temps, la figure → ce qu'il fait,
+   en 2 lignes, avec un rond autour de lui. Le mode reste ouvert jusqu'à « Fermer » (ou « ? » touché encore) : on peut en toucher plusieurs. */
+let help = false, helpEat = 0;
+const HELPT = [
+  ["#undo", "Annuler : défait le dernier geste.\nOn peut annuler plusieurs fois de suite."],
+  ["#redo", "Rétablir : refait ce que tu viens d'annuler."],
+  ["#all", "Mesures : écrit la mesure de tous les angles.\nMesurer n'est pas une preuve : au contrôle, on calcule."],
+  ["#home", "Les 4 coins : la feuille se recadre\npour montrer toute la figure."],
+  ["#menu", "Le menu : nouvel exercice, photo du livre, exemples."],
+  ["#phb, #m-ph", "La photo : la cacher, la rendre plus pâle,\nrepérer ses traits ou l'enlever."],
+  ["#gbtn", "Aide-moi à trouver : le chemin, une étape à la fois.\nTu réponds à chaque étape."],
+  ['[data-tp="1"]', "1 Figure : repasse la figure du livre.\nPuis « Figure finie »."],
+  ['[data-tp="2"]', "2 Énoncé : écris ce que dit le livre :\nses mesures, ses parallèles, puis l'angle cherché."],
+  ['[data-tp="3"]', "3 Chercher : touche le « ? » pour écrire ta réponse,\nou « Aide-moi à trouver »."],
+  ['[data-tpa="go2"]', "Figure finie : on passe à l'énoncé (2).\nLa figure se modifie encore si besoin."],
+  ['[data-tpa="val"]', "Une mesure : touche l'angle dont le livre donne la mesure,\npuis tape-la."],
+  ['[data-tpa="par"]', "Parallèles : touche les 2 droites\nque le livre dit parallèles."],
+  ['[data-tpa="ask"]', "L'angle cherché : touche l'angle que demande le livre.\nIl s'écrit « ? »."],
+  ["#sum", "En haut : ce que dit le livre (On sait)\net ce qu'on cherche."],
+];
+const helpRing = el => { const r = el.getBoundingClientRect(); tDot.hidden = false; tDot.style.left = (r.left + r.width / 2) + "px"; tDot.style.top = (r.top + r.height / 2) + "px"; };
+const helpBtns = extra => [...(extra || []), { label: "Fermer", fn: helpOff }];
+function helpOn() { if (tour || G) return; help = true; document.documentElement.classList.add("help"); $("#help").setAttribute("aria-pressed", "true"); $("#help").classList.remove("new");
+  try { localStorage.setItem("proto-aide-vu", "1"); } catch (e) { /* stockage fermé */ }
+  if (valFor) valClose(); renClose(); $("#menu-list").hidden = true; $("#ph-list").hidden = true; tDot.hidden = true;
+  say("Touche ce que tu veux comprendre :\nun outil, un bouton, la figure.", helpBtns()); }
+function helpOff() { if (!help) return; help = false; document.documentElement.classList.remove("help"); $("#help").setAttribute("aria-pressed", "false"); tDot.hidden = true;
+  $("#more-list").hidden = true; ui(); say(HINT[tool]); draw(); }
+function helpSay(t, el, extra) { say(t, helpBtns(extra)); if (el) helpRing(el); else tDot.hidden = true; }
+function helpPick(e) {
+  const t = e.target, tb = t.closest("[data-tool]");
+  if (tb) { const k = tb.dataset.tool; helpOff(); tourStart(k); return; }
+  if (t.closest("#more")) { $("#more-list").hidden = false; ui(); helpSay("Touche un des outils de « Plus » :\nil te montre comment il marche.", $("#more-list")); return; }
+  for (const [sel, txt] of HELPT) { const el = t.closest(sel); if (el) { helpSay(txt, el); return; } }
+  if (t.closest("#board")) { const r = box.getBoundingClientRect(), p = { x: e.clientX - r.left, y: e.clientY - r.top }, ring = { getBoundingClientRect: () => ({ left: e.clientX - 1, top: e.clientY - 1, width: 2, height: 2 }) };
+    const essai = [{ label: "Essayer", fn: () => { helpOff(); tourStart("move"); } }];
+    if (hitBadge(p)) return helpSay("🔍 : des mesures cachées faute de place.\nTouche-la : la feuille s'approche.", ring);
+    if (hitMeas(p)) return helpSay("Une mesure : touche-la, la tablette la lit.\nSur le « ? », tu écris ta réponse.", ring);
+    if (hitPoint(p)) return helpSay("Un point : touche-le pour le choisir,\npuis glisse-le.", ring, essai);
+    if (hitLine(p)) return helpSay("Un trait : touche-le pour le choisir.\nUne bulle propose ce qu'on peut en faire.", ring);
+    return helpSay("La feuille : glisse un doigt pour la déplacer,\n2 doigts pour zoomer.", ring, essai); }
+  helpSay("Touche un outil, un bouton ou la figure :\nje te dis à quoi il sert.", null);
+}
+/* en mode « ? », le toucher ne fait rien d'autre que montrer l'aide (ni outil allumé, ni point posé) */
+let helpGhost = false;
+document.addEventListener("pointerdown", e => { helpGhost = false; if (!help) return; const t = e.target; if (t.closest("#help") || t.closest("#hint")) return;
+  e.preventDefault(); e.stopPropagation(); helpEat = performance.now(); helpGhost = true; helpPick(e); }, true);
+/* le clic qui suit le toucher est avalé, où qu'il tombe : l'essai cache la barre, la consigne descend sous le doigt (sinon « Fermer l'essai ») */
+document.addEventListener("click", e => { const ghostClk = helpGhost && performance.now() - helpEat < 600; helpGhost = false; if (!help && !ghostClk) return; const t = e.target;
+  if (!ghostClk && (t.closest("#help") || t.closest("#hint"))) return;
+  e.preventDefault(); e.stopPropagation(); }, true);
 
 /* ---------- boutons ---------- */
 document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
@@ -1299,8 +1351,8 @@ $("#sum").addEventListener("click", e => { const tb = e.target.closest("[data-tp
   if (ta) { tpAct(ta.dataset.tpa); return; }
   if ($("#sum").classList.contains("tp")) return;
   sumMin = !sumMin; draw(); });
-$("#val-x").addEventListener("click", () => { if (ghost()) return; valClose(); say(HINT[tool], tourBtn()); });
-$("#ren-x").addEventListener("click", () => { if (ghost()) return; renClose(); say(HINT[tool], tourBtn()); });
+$("#val-x").addEventListener("click", () => { if (ghost()) return; valClose(); say(HINT[tool]); });
+$("#ren-x").addEventListener("click", () => { if (ghost()) return; renClose(); say(HINT[tool]); });
 $("#all").addEventListener("click", () => { F.all = !F.all; ui(); draw(); save(); say(F.all ? "Toutes les mesures de la figure.\nMesurer n'est pas une preuve : au contrôle, on calcule." : "Seulement les angles coloriés et les mesures du livre."); });
 $("#undo").addEventListener("click", () => {
   /* « Perpendiculaire par… » choisi dans la bulle, rien encore tracé : Annuler annule seulement ce choix (pas la figure d'avant) */
@@ -1321,6 +1373,9 @@ document.querySelectorAll("[data-fig]").forEach(b => b.addEventListener("click",
 }));
 document.querySelectorAll("[data-photo]").forEach(b => b.addEventListener("click", () => photoNew(b.dataset.photo === "cam")));
 $("#start-draw").addEventListener("click", () => setTool("seg"));
+$("#help").addEventListener("click", () => { if (help) helpOff(); else helpOn(); });
+try { if (!localStorage.getItem("proto-aide-vu")) $("#help").classList.add("new"); } catch (e) { /* stockage fermé */ }
+$("#m-ph").addEventListener("click", () => { $("#menu-list").hidden = true; $("#ph-list").hidden = false; ui(); });
 $("#phb").addEventListener("click", () => { const m = $("#ph-list"); m.hidden = !m.hidden; $("#menu-list").hidden = true; ui(); });
 $("#menu").addEventListener("click", () => { $("#ph-list").hidden = true; ui(); });
 const phDone = t => { $("#ph-list").hidden = true; build(); ui(); say(t); };
