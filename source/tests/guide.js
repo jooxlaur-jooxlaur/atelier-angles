@@ -33,6 +33,9 @@ const tri = (mk, val) => ({ P: [{ n: "A", t: "f", x: 1.75, y: 1.5 }, { n: "B", t
     await p.waitForTimeout(250);
     /* T1 (H6) : pas de « ? » → pas de bouton qui refuserait ; T4 : le temps « 2 Énoncé » propose « L'angle cherché » */
     ok(await gb.isHidden(), "pas de « ? » : « Aide-moi à trouver » n'est pas encore là (il refuserait)");
+    /* (replié par défaut, 10 décembre : on touche la pastille « 2 Énoncé » pour voir ses actions) */
+    ok(await fr.locator('#sum [data-tpa]').count() === 0 && /« 2 Énoncé » en haut/.test(await hint(p)), "temps « 2 Énoncé » replié : la consigne dit où est la suite");
+    await fr.locator('#sum [data-tp="2"]').tap(); await p.waitForTimeout(200);
     const sa = fr.locator('#sum [data-tpa="ask"]'); ok(await sa.isVisible() && await fr.locator('#sum [data-tp="2"][aria-current="step"]').count() === 1, "temps « 2 Énoncé » : « L'angle cherché » se voit");
     await sa.tap(); await p.waitForTimeout(150);
     ok(/l'angle que cherche le livre/.test(await hint(p)) && await IF(p, w => w.document.querySelector('[data-tool="angle"]').getAttribute("aria-pressed") === "true"), "le toucher : l'outil Angle est pris, la consigne dit quoi faire");

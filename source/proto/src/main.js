@@ -449,7 +449,9 @@ const hatT = c => ({ a: "â", e: "ê", i: "î", o: "ô", u: "û" })[c] || c + "\
 function angHTML(key, all) { const an = F.an && F.an[key]; if (an) return hatH(an, true);
   const a = all.find(q => q.key === key), [v, x, y] = key.split("|"), n1 = a ? a.n1 : x, n2 = a ? a.n2 : y;
   return [n1, v, n2].every(n => n && !isUnk(n) && !isHid(n)) ? hatH(n1 + v + n2) : isUnk(v) || isHid(v) ? "un angle" : `l'angle en ${esc(v)}`; }
-let sumMin = false, sumWas = "";
+/* les 3 temps replié par défaut (10 décembre, retour de l'utilisateur sur la tablette : « ce gros bloc qui apparaît en permanence ») :
+   seulement les 3 pastilles ; une pastille touchée l'ouvre ; un toucher sur la figure ou une action le referme */
+let sumMin = true, sumWas = "";
 function sumUI(sc, all) {
   const know = [], seek = [];
   for (const [k, v] of Object.entries(F.val || {})) if (typeof v === "number") know.push(`${angHTML(k, all)} = ${v}°`);
@@ -460,7 +462,9 @@ function sumUI(sc, all) {
   const el = $("#sum"); if (!el) return;
   /* dans l'appli (exercice du livre, le guide est branché) : les 3 temps (T4, H1) : 1 Figure · 2 Énoncé · 3 Chercher ; chaque temps montre ses 2 ou 3 actions */
   if (onGuide && !G) { const tp = tpNow(), T = ["Figure", "Énoncé", "Chercher"], btn = (a, t, x = "") => `<button type="button" class="tpa${x}" data-tpa="${a}">${t}</button>`;
-    const pills = `<div class="tps" role="group" aria-label="Les 3 temps">${T.map((t, i) => `<button type="button" data-tp="${i + 1}"${i + 1 === tp ? ' aria-current="step"' : ""}${i + 1 < tp ? ' class="done"' : ""}>${i + 1 < tp ? '<span class="ck" aria-hidden="true"></span>' : `<span class="n">${i + 1}</span>`}${t}</button>`).join("")}</div>`;
+    /* le temps d'après est prêt (un trait dessiné ; un « ? ») : sa pastille le montre, sans rien ouvrir */
+    const nx = sumMin && ((tp === 1 && F.L.length) || (tp === 2 && seek.length)) ? tp + 1 : 0;
+    const pills = `<div class="tps" role="group" aria-label="Les 3 temps">${T.map((t, i) => `<button type="button" data-tp="${i + 1}"${i + 1 === tp ? ` aria-current="step" aria-expanded="${!sumMin}"` : ""}${i + 1 < tp ? ' class="done"' : i + 1 === nx ? ' class="next"' : ""}>${i + 1 < tp ? '<span class="ck" aria-hidden="true"></span>' : `<span class="n">${i + 1}</span>`}${t}</button>`).join("")}</div>`;
     const ks = know.length ? `<p><b>On sait :</b> ${know.map(nw).join(" ; ")}.</p>` : "", cs = seek.length ? `<p><b>On cherche :</b> ${seek.map(nw).join(" ; ")}.</p>` : "";
     /* pendant un choix (« Une mesure », « Parallèles », « L'angle cherché »), seulement les 3 temps : la consigne est en bas, la figure a la place */
     const body = sumMin || angCb || parOnly ? "" : tp === 1 ? `<p>Repasse la figure du livre : traits, points, lettres.</p>` + (F.L.length ? `<div class="tpr">${btn("go2", "Figure finie", " main")}</div>` : "")
@@ -610,10 +614,13 @@ function bubUI() { const b = $("#bub"); if (!b) return;
     const dx = Math.max(c.x1 - A.x, 0, A.x - c.x2), dy = Math.max(c.y1 - A.y, 0, A.y - c.y2); sc += 40 * Math.hypot(dx, dy);
     if (!best || sc < best.sc) best = { x, y, sc }; }
   b.style.left = (best.x + r0.left) + "px"; b.style.top = (best.y + r0.top) + "px"; }
-const MOVE_H = ["Touche un point ou un trait, puis glisse.", "Touche le « ? » pour écrire ta réponse.\nBloqué ? « Aide-moi à trouver »."];
+const MOVE_H = ["Touche un point ou un trait, puis glisse.", "Touche le « ? » pour écrire ta réponse.\nBloqué ? « Aide-moi à trouver ».",
+  /* les 3 temps sont repliés : la consigne dit où est la suite */
+  "Touche un point ou un trait, puis glisse.\nFigure finie ? Touche « 2 Énoncé » en haut.", "Touche un point ou un trait, puis glisse.\nCe que dit le livre : « 2 Énoncé » en haut."];
 const HINT = {
   /* + HINT_B s'il y a une 🔍. Temps « 3 Chercher » (exercice 71, 10 décembre : « et là je suis perdu ») : la consigne dit quoi faire maintenant */
-  get move() { let t3 = false; try { t3 = !!onGuide && !G && tpNow() === 3; } catch (e) { /* pas encore prêt (démarrage) */ } return t3 && Object.values(F.mk || {}).includes("c") ? MOVE_H[1] : MOVE_H[0]; },
+  get move() { let t = 0; try { t = onGuide && !G ? tpNow() : 0; } catch (e) { /* pas encore prêt (démarrage) */ } const c = Object.values(F.mk || {}).includes("c");
+    return t === 3 && c ? MOVE_H[1] : t === 1 && F.L.length ? MOVE_H[2] : t === 2 && !c ? MOVE_H[3] : MOVE_H[0]; },
   point: "Touche la feuille : un point.",
   /* feuille vide : il n'y a pas encore de point à toucher (regard à froid du 10 décembre) */
   get seg() { return (F.P.length ? "Touche 2 points" : "Touche la feuille 2 fois") + " : un segment.\nIl s'arrête aux 2 points."; },
@@ -1197,6 +1204,7 @@ function tpSet(t) { F.tp = t; sumMin = false; save(); draw(); setTimeout(sumFit,
 let angCb = null, parOnly = false;
 function tpAct(a) {
   if (a === "go2") return tpSet(2);
+  sumMin = true; /* l'action faite, le panneau reste replié : la figure a la place */
   if (a === "par") { bubWith("par", null); parOnly = true; sel = null; draw(); say("Touche les 2 droites que le livre dit parallèles."); return; }
   setTool("angle"); bubTool = true; ui();
   if (a === "val") { angCb = key => { const at = [...last.at, ...bigs(last.sc, last.at)].find(q => q.key === key); bubDone(); if (at) valOpen(at, true); };
@@ -1468,6 +1476,8 @@ function guideShow(o) {
 /* « Aide-moi à trouver » : seulement dans l'appli (elle le demande), dès qu'il y a une figure */
 /* « Aide-moi à trouver » seulement quand l'exercice cherche quelque chose (un « ? ») : avant, il refusait (T1, H6) ; le résumé propose alors de montrer l'angle cherché */
 /* le bouton arrive sous le doigt qui vient de toucher l'angle (« ? ») : le clic qui suit ce toucher ne compte pas (400 ms, clic fantôme) ; arrivé sans toucher (figure rechargée, Annuler) : il marche tout de suite */
+/* un toucher sur la figure replie les 3 temps */
+$("#board").addEventListener("pointerdown", () => { if (!sumMin && onGuide && !G && !help && !tour) { sumMin = true; redraw(); } }, true);
 let gbT = 0, lastDown = -1e9; /* -1e9 : performance.now() part de 0 au chargement de la page */ document.addEventListener("pointerdown", () => { lastDown = performance.now(); }, true);
 function gbtnUI() { const b = $("#gbtn"); if (!b) return; const h = !onGuide || !!G || F.L.length < 2 || !Object.values(F.mk || {}).includes("c"); const t = performance.now(); if (b.hidden && !h && t - lastDown < 600) gbT = t; b.hidden = h; }
 /* l'appli demande de corriger une mesure du livre (une donnée qui ne tient pas, #15) : la fenêtre de la mesure s'ouvre sur cet angle */

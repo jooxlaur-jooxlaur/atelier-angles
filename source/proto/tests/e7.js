@@ -57,17 +57,24 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     await load(VIDE); s = await S();
     ok(!s.on && await p.locator("#start").isVisible(), `${tag} : feuille vide : la carte de départ est la seule consigne (les 3 temps attendent)`);
     await p.locator("#start-draw").tap(); await p.waitForTimeout(250); s = await S();
-    ok(s.on && s.tp && s.cur === 1 && /Repasse la figure/.test(s.txt) && !s.acts.length && /^Touche la feuille 2 fois/.test(await hint()),
-      `${tag} : « Dessiner sans photo » : « 1 Figure », pas encore « Figure finie » (rien de dessiné) ; consigne « ${await hint()} »`);
+    ok(s.on && s.tp && s.cur === 1 && s.btns === 3 && !/Repasse la figure/.test(s.txt) && !s.acts.length && /^Touche la feuille 2 fois/.test(await hint()),
+      `${tag} : « Dessiner sans photo » : « 1 Figure », replié (les 3 pastilles seules : retour du 10 décembre « ce gros bloc en permanence ») ; consigne « ${await hint()} »`);
     /* un 1er trait au doigt : « Figure finie » arrive, la consigne parle de points */
     { const r0 = await p.locator("#board").boundingBox(), y = r0.y + r0.height * 0.62; for (const x of [r0.x + r0.width * 0.25, r0.x + r0.width * 0.75]) { await p.touchscreen.tap(x, y); await p.waitForTimeout(250); } }
     s = await S();
-    ok(s.F.L.length === 1 && s.acts.join() === "go2" && s.btns <= 4 && s.small === 0, `${tag} : 1er trait : une action (Figure finie) ; ${s.btns} boutons (3 temps + 1), tous de 44 px au moins`);
+    const nx = await p.evaluate(() => [...document.querySelectorAll("#sum [data-tp].next")].map(b => b.dataset.tp).join());
+    ok(s.F.L.length === 1 && s.btns === 3 && nx === "2" && /Figure finie \? Touche « 2 Énoncé »/.test(await hint()), `${tag} : 1er trait : toujours replié ; « 2 Énoncé » montré (${nx}) ; consigne « ${await hint()} »`);
     await shot("1");
+    await pill(1); s = await S();
+    ok(s.acts.join() === "go2" && /Repasse la figure/.test(s.txt) && s.btns <= 4 && s.small === 0, `${tag} : « 1 Figure » touché : il s'ouvre, une action (Figure finie) ; ${s.btns} boutons, tous de 44 px au moins`);
     await act("go2"); s = await S();
-    ok(s.cur === 2 && s.F.tp === 2 && /Une mesure/.test(s.txt) && /livre/.test(await hint()), `${tag} : « Figure finie » → « 2 Énoncé » ; consigne « ${await hint()} »`);
+    ok(s.cur === 2 && s.F.tp === 2 && /Une mesure/.test(s.txt) && /livre/.test(await hint()), `${tag} : « Figure finie » → « 2 Énoncé » ouvert ; consigne « ${await hint()} »`);
+    { const r0 = await p.locator("#board").boundingBox(); await tap({ x: r0.x + r0.width * 0.5, y: r0.y + r0.height * 0.85 }); } s = await S();
+    ok(s.btns === 3 && !/Une mesure/.test(s.txt), `${tag} : un toucher sur la feuille replie le panneau (3 pastilles)`);
     /* 2. la figure du livre : temps 2 tout seul (2 traits ou plus, pas de « ? ») ; rien sous le panneau */
     await load(PAR); s = await S();
+    ok(s.cur === 2 && s.btns === 3 && /« 2 Énoncé » en haut/.test(await hint()), `${tag} : figure du livre : « 2 Énoncé », replié ; la consigne dit où est la suite (« ${await hint()} »)`);
+    await pill(2); s = await S();
     ok(s.cur === 2 && s.acts.join() === "val,par,ask" && !s.gb, `${tag} : figure du livre : « 2 Énoncé » (Une mesure, Parallèles, L'angle cherché) ; « Aide-moi à trouver » pas encore là`);
     ok(s.btns <= 6 && s.small === 0, `${tag} : temps 2 : ${s.btns} boutons au plus 6, tous de 44 px au moins`);
     const words = s.txt.replace(/Figure|Énoncé|Chercher|Une mesure|Parallèles|L'angle cherché|L’angle cherché|\d/g, "").trim().split(/\s+/).filter(Boolean).length;
@@ -82,20 +89,25 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     ok(await p.locator("#val").isVisible(), `${tag} : l'angle touché : la fenêtre de la mesure s'ouvre (clavier de l'appli)`);
     for (const k of "35") await p.locator(`#val-keys [data-k="${k}"]`).tap({ timeout: 3000 }); await p.locator("#val button[type=submit]").tap(); await p.waitForTimeout(300);
     s = await S();
-    ok(s.F.val[aG.key] === 35 && /On sait/.test(s.txt) && /= 35°/.test(s.txt) && s.tool === "move", `${tag} : 35 tapé : « ${s.txt} » ; revenu à Bouger`);
+    ok(s.F.val[aG.key] === 35 && s.btns === 3 && s.tool === "move", `${tag} : 35 tapé : panneau replié, revenu à Bouger`);
+    await pill(2); s = await S();
+    ok(/On sait/.test(s.txt) && /= 35°/.test(s.txt), `${tag} : « 2 Énoncé » rouvert : « ${s.txt} »`);
     /* 4. Annuler pendant un choix : rien n'est perdu, retour à Bouger */
     await act("val"); await p.locator("#undo").tap(); await p.waitForTimeout(200); s = await S();
     ok(s.tool === "move" && s.F.val[aG.key] === 35 && /Rien n'est tracé/.test(await hint()), `${tag} : « Une mesure » puis Annuler : retour à Bouger, 35° toujours là`);
     /* 5. « Parallèles » : un point est refusé (avec la raison), puis les 2 droites */
-    await act("par"); const h5 = await hint();
+    await pill(2); await act("par"); const h5 = await hint();
     await tap(await pt("G")); const h5b = await hint(); s = await S();
     ok(/2 droites/.test(h5) && /pas un point/.test(h5b) && !(s.F.par || []).length, `${tag} : « Parallèles » : « ${h5} » ; G touché : « ${h5b} »`);
     await tap(await lineSpot("l1")); await tap(await lineSpot("l2")); s = await S();
+    await pill(2); s = await S();
     ok((s.F.par || []).length === 1 && /\(d\) \/\/ \(d'\)/.test(s.txt) && s.tool === "move", `${tag} : (d) puis (d') : « ${s.txt} » ; revenu à Bouger`);
     await shot("5");
     /* 6. « L'angle cherché » : un toucher → « ? », temps 3, « Aide-moi à trouver » arrive */
     await act("ask"); const aH = await angAt("H", 1); await tap(aH); s = await S();
-    ok(s.F.mk[aH.key] === "c" && s.cur === 3 && s.gb && /On cherche/.test(s.txt) && s.tool === "move", `${tag} : « L'angle cherché », H touché : « ? », « 3 Chercher », « Aide-moi à trouver » ; « ${s.txt} »`);
+    ok(s.F.mk[aH.key] === "c" && s.cur === 3 && s.gb && s.btns === 3 && s.tool === "move" && /Touche le « \? »/.test(await hint()), `${tag} : « L'angle cherché », H touché : « ? », « 3 Chercher » replié, « Aide-moi à trouver » ; « ${await hint()} »`);
+    await pill(3); s = await S();
+    ok(/On cherche/.test(s.txt), `${tag} : « 3 Chercher » ouvert : « ${s.txt} »`);
     ok((await under()).length === 0, `${tag} : temps 3 : aucun point sous le panneau`);
     await shot("6");
     /* 7. replier : seulement les 3 temps ; déplier */
