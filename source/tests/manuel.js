@@ -6,7 +6,8 @@
    G2 : un même couple d'angles peut avoir 2 noms (opposes) : collés = adjacents et supplémentaires, face à face = opposés seulement,
    à 2 carrefours entre les parallèles = supplémentaires seulement ; somme refaite, chaque mauvais choix dit pourquoi, écran.
    G3 : « (OM) est-elle la bissectrice ? » : mesures égales ou mêmes petits traits = oui, mesures presque égales = non (≠),
-   ni mesure ni codage = on ne peut pas savoir ; la figure refaite (mesures, petits traits), chaque mauvais choix dit pourquoi, écran. */
+   ni mesure ni codage = on ne peut pas savoir ; la figure refaite (mesures, petits traits), chaque mauvais choix dit pourquoi, écran.
+   G4 : une série de 4 questions sur la même figure. G5 : niveaux sans couleur qui juge (un rond qui se remplit), jamais « 0/9 » en fin d'entraînement. */
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),bad=[],errs=[],ok=(c,m)=>{if(!c)bad.push(m);};
 for(const W of [414,320]){const p=await (await b.newContext({viewport:{width:W,height:W===320?568:896}})).newPage();p.on('pageerror',e=>errs.push(e.message));
@@ -77,6 +78,14 @@ ok(/regarde les mesures/.test(v1)&&/pas égales/.test(v1),`${W} G3 : « Oui » s
 await p.click('[data-ch="1"]');await p.waitForTimeout(150);const jt3=/Juste/.test(await p.innerText('#prep'));await p.click('[data-px="sol"]');await p.waitForTimeout(150);
 ok(jt3&&/≠/.test(await p.innerText('#prep')),`${W} G3 : « Non » : juste, la correction avec ≠`);
 if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}/manuel-g3-${W}.png`,fullPage:true});}
+/* G5 : niveaux sans couleur qui juge, jamais un grand « 0/9 » */
+const R5=await p.evaluate(()=>{const A=window.__angles,P=A.PSget(),out=[];
+  for(const okN of [0,3,9]){P.res=Array.from({length:9},(_,i)=>({cid:"paires",ok:i<okN}));P.type="train";const h=A.prepSummaryHTML().replace(/<\/?[a-z][^>]*>/gi," ").replace(/\s+/g," ");out.push([okN,h]);}
+  const css=[...document.styleSheets].flatMap(s=>{try{return[...s.cssRules]}catch(e){return[]}}).filter(r=>/\.lvl/.test(r.selectorText||"")).map(r=>r.cssText).join(" ");
+  return{out,css};});
+for(const [k,h] of R5.out){ok(!/\b\d+\s*\/\s*\d+\b/.test(h),`${W} G5 : un score « N/M » à la fin d'un entraînement (${k} justes) : ${h.slice(0,160)}`);
+  ok(k?new RegExp(k+" (sur 9, toutes )?du premier coup").test(h):/9 questions travaillées avec de l'aide/.test(h)&&/Ce n'est pas grave/.test(h),`${W} G5 : fin d'entraînement (${k} justes) : ${h.slice(0,200)}`);}
+ok(!/--bad|--ok|--a\)/.test(R5.css),`${W} G5 : un niveau dit par une couleur qui juge : ${R5.css.slice(0,200)}`);
 /* G4 : une série de 4 questions sur la même figure (paires) */
 const S4=await p.evaluate(()=>{const A=window.__angles,out={n:0,v:0,bad:[]},IX={ai:0,co:1,opp:2,adj:3};
   for(let i=0;i<2000;i++){const it=A.GENS.paires();out.n++;if(!it.serie)continue;out.v++;

@@ -208,6 +208,12 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Vu sur la capture à 320 px** : un « ? » tout seul en début de ligne → espace insécable avant ? : ! dans toutes les étapes des fractions.
 - Test : `fractions/tests/briques.js` (brique enlevée exprès : échec) ; toute la batterie des fractions verte.
 
+### Tour 22 : plus de couleur qui juge dans Préparer (G5)
+- **Constat** : « Où en est … ? » montrait des pastilles **rouges** « À revoir » ; la fin d'entraînement pouvait afficher en grand « 0/9 ». Contraire au point n° 2 (jamais se sentir nul).
+- **Fait** : un rond qui se remplit (vide → un quart → moitié → plein), une seule couleur ; mots : Pas encore travaillé · On commence · On avance · Acquis. Fin : « 3 du premier coup · 6 avec de l'aide. C'est comme ça qu'on apprend. » ; sans réussite : « 9 questions travaillées avec de l'aide. Ce n'est pas grave… ».
+- Gardé : la note sur 20 du contrôle blanc (c'est son but), les chiffres du bilan copié pour l'adulte.
+- Test : `tests/manuel.js` (pastille rouge remise exprès : échec) ; lot 1, 2, 3, règle n° 1, prep4, prep9 verts. Captures 320 et 414 regardées.
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Fait cette nuit** (tout publié, sur `main`) :
@@ -246,6 +252,7 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Préparer le contrôle**, 2 types de questions du manuel (refaits, rien recopié) : « On ne peut pas savoir » est parfois la bonne réponse ; un couple d'angles peut avoir 2 noms (« Adjacents et supplémentaires ») ; « (OM) est-elle la bissectrice ? » (43° et 46° : non) ; une série de 4 questions sur la même figure.
 - **Préparer** : un choix pas encore juste est entouré d'orange en pointillés (avant : rouge).
 - **Leçons** : 5 briques qui manquaient, ajoutées (Parallèles, Bissectrice, Triangle isocèle). Fractions : 2 (« compare à 1 », 3 chiffres après la virgule pour 1000).
+- **Préparer** : plus de pastille rouge « À revoir » ni de « 0/9 » : un rond qui se remplit (On commence, On avance, Acquis) et « 3 du premier coup, 6 avec de l'aide ».
 
 **Après tes photos (10 décembre, matin)** :
 - **Bouton « ? »** (ton idée) en haut à gauche : touche-le, puis ce que tu veux comprendre. Un outil → un petit essai guidé sur une figure à part (ta figure revient telle quelle). Un bouton ou la figure → 2 lignes d'explication.

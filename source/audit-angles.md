@@ -529,6 +529,8 @@ Ordre prévu : G1 « On ne peut pas savoir » juste quand il manque une donnée 
 
 **G4 fait (10 décembre)** : « Même figure, 4 couples d'angles » (`pairesSerie`, dans « Reconnaître alternes-internes et correspondants ») : 4 questions qui gardent la figure, chacune colorie son couple ; « Déjà trouvé » rappelle les réponses d'avant. Se relire : la capture montrait le mauvais choix entouré de **rouge** dans Préparer (règle : orange en pointillés, comme dans les étapes) → corrigé pour toutes les questions de Préparer. Test : `tests/manuel.js` (bonne réponse changée exprès : échec).
 
+**G5 fait (10 décembre)** : pas 3 parcours (le manuel a ses niveaux, Préparer choisit déjà ce qu'il faut travailler) mais ce que G5 visait : **aucune couleur qui juge**. Les niveaux de « Où en est … ? » étaient des pastilles **rouge** « À revoir » / orange / vert : maintenant un rond qui se remplit, une seule couleur, des mots de chemin (On commence, On avance, Acquis). La fin d'entraînement affichait en grand « 0/9 » possible : maintenant « 3 du premier coup », ou « 9 questions travaillées avec de l'aide. Ce n'est pas grave… » (comme les fractions). Test : `tests/manuel.js` (pastille rouge remise exprès : échec).
+
 ## 7. Relecture à froid des pas à pas (10 décembre) : aucune brique ne manque
 Les 15 pas à pas prêts relus d'un trait (textes extraits de l'appli), en se demandant à chaque étape « mais pourquoi ? ».
 - 🔴 `b-par1`, étape 5 : « Les droites sont parallèles et ^AEF^ = 62°. Combien mesure ^EFD^ ? » : la règle (même mesure) n'était dite que dans la réponse. → dite avant la question.

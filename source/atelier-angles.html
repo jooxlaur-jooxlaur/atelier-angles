@@ -627,7 +627,7 @@ html.big body{line-height:1.6}
 .pstep>b{font-family:var(--font-display);font-size:1.15rem}
 .pstep .num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-family:var(--font-display)}
 .lvl{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;vertical-align:-2px;margin-right:4px;box-sizing:border-box}
-.lvl.vert{background:var(--ok)}.lvl.orange{background:var(--a)}.lvl.rouge{background:var(--bad)}.lvl.gris{border:2px solid var(--muted)}
+.lvl{border:2px solid var(--accent)}.lvl.vert{background:var(--accent)}.lvl.orange{background:conic-gradient(var(--accent) 0 50%,transparent 0)}.lvl.rouge{background:conic-gradient(var(--accent) 0 25%,transparent 0)}.lvl.gris{border-color:var(--muted)}
 .lvl-chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:.85rem;color:var(--ink);margin:2px 0}
 .cmap{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .cmap li{display:flex;align-items:center;gap:8px 10px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -5378,7 +5378,8 @@ function prepSave(){PREP.updated=Date.now();try{localStorage.setItem(PREP_KEY,JS
 function newProfile(name){const id="e"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);PREP.profiles[id]={id,name:(name||"Mon élève").slice(0,40),inc:COMPS.map(c=>c.id),exc:[],res:{},last:{},sessions:[],note:""};PREP.cur=id;prepSave();return PREP.profiles[id];}
 const curProf=()=>PREP.profiles[PREP.cur]||newProfile("Mon élève");
 const lvl=r=>{if(!r||!r.length)return"gris";const l=r.slice(-5),k=l.reduce((a,b)=>a+b,0)/l.length;return l.length>=2&&k>=.8?"vert":k>=.5?"orange":"rouge";};
-const LVL={gris:"Pas encore travaillé",rouge:"À revoir",orange:"En cours",vert:"Acquis"};
+/* niveaux sans couleur qui juge (G5, 10 décembre) : un rond qui se remplit, toujours de la même couleur ; des mots de chemin */
+const LVL={gris:"Pas encore travaillé",rouge:"On commence",orange:"On avance",vert:"Acquis"};
 function record(cid,ok){const p=curProf();if(p.todo){p.todo=p.todo.filter(x=>x!==cid);if(!p.todo.length)delete p.todo;}(p.res[cid]=p.res[cid]||[]).push(ok?1:0);p.res[cid]=p.res[cid].slice(-10);p.last[cid]=Date.now();prepSave();}
 /* --------- Séances --------- */
 let PS=null,prepUI={add:false,ren:false,del:false,bilan:false};
@@ -5471,8 +5472,8 @@ function renderPrep(){
     <article class="card pstep"><span class="num">3</span><b>Contrôle blanc</b><p class="small">Des questions mélangées, comme le jour du contrôle. Pas d'indice. Note sur 20 et corrections à la fin.</p><p class="small">${lastExam?`Dernier : <b>${Math.round(lastExam.ok/Math.max(1,lastExam.n)*20)}/20</b> le ${new Date(lastExam.d).toLocaleDateString("fr-FR")}`:"Pas encore fait."}</p><div><button class="btn primary" data-pp="exam">Lancer le contrôle blanc</button></div></article>
   </div>${prepUI.msg?`<p class="res bad" role="status">${prepUI.msg}</p>`:""}`;
   h+=`<div class="card paper-card teacher"><div><b>Sans écran</b><p class="small">Un contrôle blanc à imprimer, avec le corrigé sur la dernière page. Nouveaux exercices à chaque fois.</p></div><div class="row"><button class="btn" data-pp="sheet">Créer la fiche papier</button><span class="small" id="sheet-msg" role="status"></span></div></div>`;
-  h+=`<div class="card"><h3 class="sec-h">Où en est ${esc(p.name)} ?</h3><ul class="cmap">${inc.map(c=>{const L=lvl(p.res[c.id]),l5=(p.res[c.id]||[]).slice(-5);return `<li><i class="lvl ${L}" aria-hidden="true"></i><span class="cname">${c.name}${c.paper?' <span class="small">(sur papier)</span>':""}<small>${LVL[L]}${l5.length?` · ${l5.reduce((a,b)=>a+b,0)}/${l5.length} réussis`:""}</small></span><button class="btn sm" data-pp="one" data-c="${c.id}">S'entraîner</button>${c.lesson||c.tab==="lexique"?`<button class="btn sm ghost" data-pp="lesson" data-c="${c.id}">Leçon</button>`:""}</li>`;}).join("")}</ul>
-    <p class="small" style="margin-top:10px"><i class="lvl vert"></i> Acquis · <i class="lvl orange"></i> En cours · <i class="lvl rouge"></i> À revoir · <i class="lvl gris"></i> Pas encore travaillé</p></div>`;
+  h+=`<div class="card"><h3 class="sec-h">Où en est ${esc(p.name)} ?</h3><ul class="cmap">${inc.map(c=>{const L=lvl(p.res[c.id]),l5=(p.res[c.id]||[]).slice(-5);return `<li><i class="lvl ${L}" aria-hidden="true"></i><span class="cname">${c.name}${c.paper?' <span class="small">(sur papier)</span>':""}<small>${LVL[L]}${l5.length?` · ${(k=>k?k+" du premier coup":"travaillé avec de l'aide")(l5.reduce((a,b)=>a+b,0))}`:""}</small></span><button class="btn sm" data-pp="one" data-c="${c.id}">S'entraîner</button>${c.lesson||c.tab==="lexique"?`<button class="btn sm ghost" data-pp="lesson" data-c="${c.id}">Leçon</button>`:""}</li>`;}).join("")}</ul>
+    <p class="small" style="margin-top:10px"><i class="lvl gris"></i> Pas encore travaillé · <i class="lvl rouge"></i> On commence · <i class="lvl orange"></i> On avance · <i class="lvl vert"></i> Acquis</p></div>`;
   h+=`<details class="card teacher" data-det="inc"${prepUI.incOpen?" open":""}><summary class="sec-h" style="cursor:pointer;margin:0">Ce qui sera au contrôle</summary><p class="small" style="margin:10px 0">Si tu sais ce que le prof a annoncé, décoche ce qui n'a pas été vu. Sinon, laisse tout coché : l'appli couvre tout le chapitre.</p><div class="incl">${COMPS.map(c=>`<label class="chk"><input type="checkbox" data-inc="${c.id}"${p.inc.includes(c.id)?" checked":""}> ${c.name}</label>`).join("")}</div></details>`;
   h+=`<div class="card teacher"><h3 class="sec-h">Bilan à transmettre</h3><p class="small">Un résumé à copier pour le prof, l'élève ou la famille : niveaux, dernières séances, ta remarque.</p><div class="row" style="margin-top:8px"><button class="btn" data-pp="bilan">${prepUI.bilan?"Cacher le bilan":"Afficher le bilan"}</button>${prepUI.bilan?'<button class="btn primary" data-pp="copy">Copier</button>':""}</div>${prepUI.bilan?`<label class="field" style="margin-top:12px">Ta remarque (facultatif)<textarea class="bilan" data-pp="note" rows="2" maxlength="500" placeholder="Ex. : bloque sur le rapporteur, à l'aise avec le triangle.">${esc(p.note||"")}</textarea></label><textarea class="bilan" id="prep-bilan" readonly rows="12" aria-label="Bilan">${esc(bilanText(p))}</textarea>`:""}<p class="small" id="prep-msg" role="status"></p></div>`;
   el.innerHTML=h;
@@ -5506,14 +5507,14 @@ function prepSessionHTML(){
     if(!PS.answered)h+=`<div class="choices one">${it.shuf.map(i=>`<button class="btn choice" data-or="${i}"${PS.ord.includes(i)?" disabled":""}>${nw(it.items[i])}</button>`).join("")}</div>${PS.ord.length?'<div><button class="btn sm ghost" data-px="oreset">Effacer</button></div>':""}`;}
   if(it.type==="paper"){
     if(!PS.paperDone)h+=`<div><button class="btn primary" data-px="pdone">J'ai fini : vérifier</button></div>`;
-    else if(!PS.answered)h+=`<p class="note"><b>Pour vérifier :</b> ${it.check}</p><div class="row"><button class="btn primary" data-px="pok">Réussi</button><button class="btn" data-px="pko">À revoir</button></div>`;
+    else if(!PS.answered)h+=`<p class="note"><b>Pour vérifier :</b> ${it.check}</p><div class="row"><button class="btn primary" data-px="pok">Réussi</button><button class="btn" data-px="pko">Pas encore</button></div>`;
   }
   if(PS.fb){
     if(PS.fb.calc)h+=`<p class="small calc-said">${nw(PS.fb.calc)}</p>`;
     if(PS.fb.ok)h+=`<p class="res ok">✓ ${PS.tries===1&&PS.hint===0?"Bravo !":"Juste !"}${PS.hint>0||PS.tries>1?" On le refera pour être sûr.":""}</p>`;
     else if(PS.fb.skip)h+=`<p class="res">D'accord, c'est noté. On l'apprendra dans ${esc(whereT(c.tab))}. Pas de souci : le test sert à trouver ce qu'on va travailler.</p>`;
     else if(it.type!=="paper")h+=`<p class="res bad">${nw(PS.fb.msg)}${PS.answered?(PS.type==="diag"?" Pas de souci : le test sert à trouver ce qu'on va travailler.":PS.type==="train"&&PS.back&&PS.items[PS.items.length-1].cid===cur.cid?" Lis la correction : une question pareille reviendra à la fin de la série.":""):" Essaie encore."}</p>`;
-    else h+=`<p class="res bad">À revoir : on la refera.</p>`;
+    else h+=`<p class="res bad">Pas encore : on la refera. Ce n'est pas grave.</p>`;
   }
   if(PS.answered&&it.type==="num"&&!PS.fb.ok&&!PS.fb.skip)h+=`<p class="small">La bonne réponse : <b>${String(it.ans).replace(".",",")}°</b>.</p>`;
   if(PS.answered)h+=(PS.fb&&!PS.fb.ok&&!PS.fb.skip)||PS.showSol?`<div class="sol"><b>Correction :</b> <span>${nw(it.sol)}</span></div>`:`<div><button class="btn sm ghost" data-px="sol">Voir la correction</button></div>`;
@@ -5526,11 +5527,11 @@ function prepSummaryHTML(){
   const title={diag:"Test de départ terminé",train:"Entraînement terminé",exam:"Contrôle blanc terminé"}[PS.type];
   let h=`<div class="card ex"><h3 class="sec-h">${title}</h3>`;
   const sk=PS.res.filter(r=>r.skip),na=n-sk.length;
-  h+=PS.type==="exam"?`<p class="big">${Math.round(ok/Math.max(1,n)*20)}/20</p><p class="small">${ok} bonnes réponses sur ${n}.</p>`:`<p class="ro-main"><span class="big">${ok}/${na}</span><span>réussies du premier coup${sk.length?` (sur les ${na} questions tentées)`:""}</span></p>`;
+  h+=PS.type==="exam"?`<p class="big">${Math.round(ok/Math.max(1,n)*20)}/20</p><p class="small">${ok} bonnes réponses sur ${n}.</p>`:(!na?"":ok?`<p class="ro-main"><span class="big">${ok}</span><span>${ok===na&&na>1?`sur ${na}, toutes du premier coup`:"du premier coup"}</span></p>${na>ok?`<p class="small">${na-ok} avec de l'aide. C'est comme ça qu'on apprend.</p>`:""}`:`<p class="ro-main"><span class="big">${na}</span><span>${na>1?"questions travaillées":"question travaillée"} avec de l'aide</span></p><p class="small">Ce n'est pas grave : avec l'aide, on apprend. La prochaine fois, ça ira plus vite.</p>`);
   if(sk.length){const tabs=[...new Set(sk.map(r=>COMP[r.cid].tab))];h+=`<p class="note">Pas encore appris : ${sk.length===1?"1 question":sk.length+" questions"}. C'est normal, on ${sk.length===1?"l'":"les "}apprendra dans ${tabs.map(t=>esc(whereT(t))).join(", ")}.</p>`;}
   const up=ids.filter(id=>PS.before[id]!=="vert"&&lvl(p.res[id])==="vert"),better=ids.filter(id=>PS.before[id]==="rouge"&&lvl(p.res[id])==="orange");
   if(up.length||better.length)h+=`<p class="res ok">${up.length?`Bravo ! Maintenant acquis : ${up.map(nm).join(", ")}.`:""}${up.length&&better.length?"<br>":""}${better.length?`En progrès : ${better.map(nm).join(", ")}.`:""}</p>`;
-  h+=`<ul class="cmap">${ids.map(id=>{const rr=PS.res.filter(r=>r.cid===id),L=lvl(p.res[id]);const rs=rr.filter(r=>r.skip).length;return `<li><i class="lvl ${L}"></i><span class="cname">${COMP[id].name}<small>${rs===rr.length?"pas encore appris":`${rr.filter(r=>r.ok).length}/${rr.length-rs}${rs?" · "+rs+" pas encore appris":""} · ${LVL[L]}`}</small></span></li>`;}).join("")}</ul>`;
+  h+=`<ul class="cmap">${ids.map(id=>{const rr=PS.res.filter(r=>r.cid===id),L=lvl(p.res[id]);const rs=rr.filter(r=>r.skip).length;return `<li><i class="lvl ${L}"></i><span class="cname">${COMP[id].name}<small>${rs===rr.length?"pas encore appris":`${(k=>k?k+" du premier coup":"avec de l'aide")(rr.filter(r=>r.ok).length)}${rs?" · "+rs+" pas encore appris":""} · ${LVL[L]}`}</small></span></li>`;}).join("")}</ul>`;
   if(PS.type==="exam"){const bad=PS.res.filter(r=>!r.ok);if(bad.length)h+=`<h4 class="sec-h" style="margin-top:12px">Les corrections</h4>${bad.map(r=>`<div class="sol"><span class="pill k-bis">${COMP[r.cid].name}${r.part?" · "+r.part:""}</span><div class="ex-q" style="font-size:1rem;margin:6px 0">${nw(r.it.q)}</div>${r.it.type==="num"?`<p>Réponse : <b>${String(r.it.ans).replace(".",",")}°</b></p>`:r.it.type==="choice"?`<p>Réponse : <b>${nw(r.it.choices[r.it.ans])}</b></p>`:r.it.type==="tap"?`<div class="stage exfig-wrap">${r.it.draw(r.g||[],true)}</div>`:""}<p>${nw(r.it.sol)}</p></div>`).join("")}`;}
   const weak=ids.filter(id=>lvl(p.res[id])!=="vert"),nx=nextComps(p).filter(c=>lvl(p.res[c.id])!=="vert").map(c=>c.id);
   h+=`<p class="note">${weak.length?`Prochaine étape : l'entraînement va reprendre ${(nx.length?nx:weak).slice(0,3).map(nm).join(", ")}.`:"Tout ce qui a été travaillé ici est acquis. Bravo !"}</p>`;
@@ -5634,7 +5635,7 @@ async function prepCloudInit(){
     else if(!localEmpty)prepSave();
   }catch(e){prepDoc=null;}
 }
-window.__angles={INK,inkOf,prepShow:(cid,it)=>{buildSession("train",cid);if(PS){PS.items=[{cid,it}];PS.i=0;resetQ();}renderPrep();},prepItems:(cid,L)=>{buildSession("train",cid);if(PS){PS.items=L;PS.i=0;resetQ();}renderPrep();},stepHTML,speakable,lireV,lireGood,LIRE_FIGS,LIRE_V,fitInput,psIntoView,fxRedPick,fxRedLesson,fxText,tryTap,fxStuck,fxMissing,relR,PSget:()=>PS,HINT,RLOOK,fxOtherReasons,calcParse,calcSays,RULE_INTRO,ruleSeen,rOptsIn,NOTION_ORDER,GENS,relKQ,mkItems,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
+window.__angles={INK,inkOf,prepShow:(cid,it)=>{buildSession("train",cid);if(PS){PS.items=[{cid,it}];PS.i=0;resetQ();}renderPrep();},prepSummaryHTML:()=>prepSummaryHTML(),prepItems:(cid,L)=>{buildSession("train",cid);if(PS){PS.items=L;PS.i=0;resetQ();}renderPrep();},stepHTML,speakable,lireV,lireGood,LIRE_FIGS,LIRE_V,fitInput,psIntoView,fxRedPick,fxRedLesson,fxText,tryTap,fxStuck,fxMissing,relR,PSget:()=>PS,HINT,RLOOK,fxOtherReasons,calcParse,calcSays,RULE_INTRO,ruleSeen,rOptsIn,NOTION_ORDER,GENS,relKQ,mkItems,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
 
 /* ======================================================= DÉMARRAGE */
 [nature,lire,adj,compl,suppl,somme,opp,bis,par,tri,tableau].forEach(m=>{setup(m);if(m.init)m.init();bindPS(m.id);bindMine(m.id);});
