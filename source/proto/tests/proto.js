@@ -63,6 +63,8 @@ const CHECK = () => {
   const b = await chromium.launch();
   for (const [tag, dev] of [["414", devices["iPhone XR"]], ["320", { ...devices["iPhone SE"], viewport: { width: 320, height: 568 } }], ["896", devices["iPhone XR landscape"]]].filter(([t]) => !process.env.ONLY || process.env.ONLY === t)) {
     const ctx = await b.newContext({ ...dev, deviceScaleFactor: 1 }), p = await ctx.newPage();
+    /* BIG=1 : « Texte plus grand » de l'appli (clé angles-big) : tout le détecteur repasse avec les textes agrandis */
+    if (process.env.BIG) await p.addInitScript(() => { try { localStorage.setItem("angles-big", "1"); } catch (e) { /* rien */ } });
     p.on("pageerror", e => errs.push(tag + " " + e.message)); p.on("console", m => { if (m.type() === "error") errs.push(tag + " " + m.text()); });
     await p.goto(F); await p.waitForTimeout(500);
     const cdp = await ctx.newCDPSession(p);

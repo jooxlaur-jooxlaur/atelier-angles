@@ -2,7 +2,7 @@
    Ce que JSXGraph fait pour nous : points, traits, croisements, glisser au doigt, zoom 2 doigts, déplacer la feuille.
    Ce que nous faisons : les outils (barre du bas), les noms et les mesures (calque à nous, en pixels de l'écran). */
 import JXG from "jsxgraph";
-import { atoms, rays, place, dist, pol, dirOf, inArc, n360, drawnSeg, boxOver, boxHitsSeg, arcHitsBox, clipSeg, R_ARC, RAD } from "./geom.js";
+import { atoms, rays, place, dist, pol, dirOf, inArc, n360, drawnSeg, boxOver, boxHitsSeg, arcHitsBox, clipSeg, R_ARC, RAD, setTxt } from "./geom.js";
 import { FIGS } from "./figures.js";
 import { phPick, phCanvas, phCorners, phWarp, phBlob, phPut, phGet, phKey, phClean } from "./photo.js";
 import { detectSegs, segsToFig } from "./detect.js";
@@ -1046,6 +1046,10 @@ window.addEventListener("resize", () => setTimeout(draw, 80));
 
 /* départ : la figure gardée sur cet appareil, sinon celle de l'utilisateur */
 try { const g = JSON.parse(localStorage.getItem(KEY) || "null"); F = g && Array.isArray(g.P) && Array.isArray(g.L) ? g : JSON.parse(JSON.stringify(FIGS.efhg)); } catch (e) { F = JSON.parse(JSON.stringify(FIGS.efhg)); }
+/* réglages de l'appli (même site, même stockage) : « Texte plus grand » ; suivi en direct si on le change dans l'appli (événement storage) */
+function prefs() { let big = false; try { big = localStorage.getItem("angles-big") === "1"; } catch (e) { /* stockage fermé */ }
+  document.documentElement.classList.toggle("big", big); setTxt(big ? 1.1875 : 1); }
+prefs(); addEventListener("storage", e => { if (e.key === "angles-big" || e.key === null) { prefs(); draw(); } });
 build(); fitAll(false); setTool("move");
 phClean();
 /* ---------- le guide de l'appli (P2 : l'appli calcule les étapes, le Tableau montre la figure) ----------

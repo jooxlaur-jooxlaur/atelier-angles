@@ -20,6 +20,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;m
 .ov-labs .name{font-size:17px;fill:var(--ink)}
 .ov-labs .meas{font-size:16px}
 .ov-labs .said{font-size:20px}
+html.big .ov-labs .name{font-size:20px}html.big .ov-labs .meas{font-size:19px}html.big .ov-labs .said{font-size:24px}html.big #hint{font-size:17.5px;max-width:620px}html.big .ov-labs .badge text{font-size:17px}
 .arc{fill:none;stroke-width:2.4}
 .wedge{stroke:none;opacity:.28}
 .k-p0.meas{fill:var(--p0t)}.k-p0.arc{stroke:var(--p0)}
@@ -111,6 +112,8 @@ path.hat{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.
 @media (max-width:360px){#bar button{width:50px;height:52px;font-size:11px}.rb{width:44px;height:44px;font-size:20px}.top{gap:4px}.top.l{left:calc(env(safe-area-inset-left,0px) + 6px)}.top.r{right:calc(env(safe-area-inset-right,0px) + 6px)}#hint{font-size:14px;padding:4px 10px;min-height:calc(2.7em + 8px)}}
 /* téléphone couché : la phrase monte entre les boutons du haut (la figure garde la hauteur, qui manque) */
 @media (orientation:landscape) and (max-height:500px){#hint{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 350px)}#bar button{height:52px}}
+/* texte plus grand, téléphone couché : la consigne garde 2 lignes (plus large, à peine plus grande) */
+@media (orientation:landscape) and (max-height:500px){html.big #hint{font-size:16.5px;max-width:calc(100vw - 340px)}}
 /* la carte du départ (feuille vide) : la photo d'abord */
 #start{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:4;width:min(320px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 24px rgba(31,42,68,.16);padding:16px;display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:center}
 #start[hidden]{display:none}

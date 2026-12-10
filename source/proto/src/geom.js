@@ -96,8 +96,11 @@ export function atoms(scene) {
    Retour : { names:[{n,x,y,w,h}], meas:[{key,x,y,w,h,t,c,forced,r}], hidden:[atomes cachés] }.
    r = rayon de l'arc : il va jusqu'à sa mesure (on voit à quel angle est le nombre). */
 export const NAME_FS = 17, MEAS_FS = 16, R_ARC = 18;
-export const nameBox = n => ({ w: n.length * 10.5 + 6, h: 20 });
-export const measBox = t => ({ w: t.length * 9.6 + 8, h: 21 });
+/* « Texte plus grand » (réglage de l'appli, clé angles-big) : les boîtes grandissent avec le texte (CSS html.big), le placement reste juste */
+export let TXK = 1;
+export const setTxt = k => { TXK = k; };
+export const nameBox = n => ({ w: (n.length * 10.5 + 6) * TXK, h: 20 * TXK });
+export const measBox = t => ({ w: (t.length * 9.6 + 8) * TXK, h: 21 * TXK });
 /* un arc (sommet V, rayon r, de la direction a sur span degrés) passe-t-il dans la boîte b ? */
 export function arcHitsBox(V, r, a, span, b, m = 1) {
   const dx = Math.max(Math.abs(b.x - V.x) - b.w / 2 - m, 0), dy = Math.max(Math.abs(b.y - V.y) - b.h / 2 - m, 0);

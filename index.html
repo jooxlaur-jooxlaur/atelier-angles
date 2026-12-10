@@ -4493,7 +4493,7 @@ function psClick(id,b){
   if(a==="fxmore"){fxAgain(id);return;}
   if(a==="lvclose"){lastDone=null;if(LS.resume&&LS.resume.id===id)LS.resume=null;renderPS(id);return;}
   if(a==="again"&&lastDone){const pid=lastDone.pid;lastDone=null;startLesson(id,pid,false);return;}
-  if(a==="resume"&&LS.resume&&LS.mod!==id){const R0=LS.resume;LS.resume=null;lastDone=null;m.fx=null;startLesson(id,R0.pid,false);LS.i=R0.i;applyStep();goFigure(id);return;}
+  if(a==="resume"&&LS.resume&&LS.mod!==id){const R0=LS.resume;LS.resume=null;lastDone=null;m.fx=null;startLesson(id,R0.pid,false);if(R0.st)LS.st={...R0.st};LS.i=R0.i;applyStep();goFigure(id);return;}
   if(a==="restart"&&LS.resume&&LS.resume.id===id&&LS.mod!==id){const pid=LS.resume.pid;LS.resume=null;lastDone=null;m.fx=null;startLesson(id,pid,false);goFigure(id);return;}
   if(a==="start"){lastDone=null;LS.resume=null;const s=document.querySelector(`#m-${id} .cta-row [data-psel]`);const pid=s?s.value:"";if(pid){startLesson(id,pid,false);goFigure(id);}return;}
   if(a==="new"){if(LS.mod)stopLesson();const np={id:uid(),name:"Mon parcours "+(ms.parcours.length+1),steps:[{state:m.getState(),text:"",answer:"",hide:false}]};ms.parcours.push(np);save(id);startLesson(id,np.id,true);focusText(id);return;}
@@ -5610,7 +5610,7 @@ const LV={box:null,api:null,ok:null,
     let done=false;const fail=()=>{if(done)return;done=true;LV.ok=false;LV.show(current==="livre");
       $("#lv-msg").innerHTML=`Le Tableau ne s'ouvre pas dans cette version de l'appli (fichier téléchargé). Il s'ouvre sur le site de l'appli, même sans internet une fois installée.<br><a class="btn" href="#tableau">Ouvrir l'ancien Tableau</a>`;};
     const ready=()=>{let a=null;try{a=f.contentWindow.__api;}catch(e){a=null;}
-      if(!a)return false;done=true;LV.api=a;LV.ok=true;$("#lv-msg").textContent="";if(a.guideBtn)a.guideBtn(()=>livre.start());LV.show(current==="livre");livre.render();return true;};
+      if(!a)return false;done=true;LV.api=a;LV.ok=true;$("#lv-msg").textContent="";if(a.guideBtn)a.guideBtn(()=>livre.start());LV.show(current==="livre");livre.render();LVG.restore();return true;};
     f.addEventListener("load",()=>{if(!ready())setTimeout(()=>{if(!ready())fail();},1500);});
     setTimeout(()=>{if(!done&&!ready())fail();},15000);
     b.appendChild(f);document.body.appendChild(b);LV.box=b;
@@ -5650,25 +5650,43 @@ const livre={id:"livre",fx:null,fxM:null,stepHide:false,revealed:false};
     const zoom=!m.zoomed;m.zoomed=true;
     a.guideShow({mk,val,hl,zoom,tap:fx.tap&&tryOn?k=>{const id=ID[k];if(id)tryTap(m,id);}:null});};
   /* « Aide-moi à trouver » : ce qui manque se dit (et comment le réparer), sinon le pas à pas démarre */
-  m.start=()=>{const a=LV.api;if(!a)return;const g=m.geom();if(g.msg){a.say(g.msg);return;}
-    if(g.off.length){a.say("Une donnée du livre ne tient pas sur la figure (en pointillés).\nVérifie-la d'abord : touche-la.");return;}
-    if(!g.find.length){a.say("Montre ce que cherche le livre :\noutil Angle, touche 3 fois l'angle (« ? » rose).");return;}
+  /* la figure, sa « signature » : le guide gardé au rechargement ne reprend que sur la même figure (points, traits, données, « ? ») */
+  m.sig=()=>{const a=LV.api,F=a&&a.F;if(!F||!F.P)return"";const r=v=>Math.round(v*100)/100;
+    return JSON.stringify([F.P.map(q=>[q.n,q.t,r(q.x),r(q.y),q.l||"",q.l2||""]),(F.L||[]).map(l=>[l.id,l.k,l.p,l.q,l.via||"",l.of||""]),F.mk||{},F.val||{},F.an||{},F.par||[]]);};
+  /* les étapes, ou ce qui manque (texte dit dans la consigne du Tableau) */
+  m.build=g=>{g=g||m.geom();if(g.msg)return{msg:g.msg};
+    if(g.off.length)return{msg:"Une donnée du livre ne tient pas sur la figure (en pointillés).\nVérifie-la d'abord : touche-la."};
+    const ask={msg:"Montre ce que cherche le livre :\noutil Angle, touche 3 fois l'angle (« ? » rose)."};
+    if(!g.find.length)return ask;
     const M=m.model(g),ids=ks=>[...new Set(ks.map(k=>ID[k]).filter(Boolean))],giv=ids(Object.keys(g.given)),find=ids(g.find).filter(x=>!giv.includes(x));
-    if(!find.length){a.say("Montre ce que cherche le livre :\noutil Angle, touche 3 fois l'angle (« ? » rose).");return;}
+    if(!find.length)return ask;
     const N=id=>"l'angle "+M.byId[id].name;
     const K=fxSolve(M,giv),bad=find.filter(id=>!K.has(id));
     if(bad.length){const miss=fxMissing(M,giv,find).filter(id=>!M.byId[id].name.split("").some(hid));
-      a.say(`Il me manque une mesure pour trouver ${N(bad[0])}.`+(miss.length?`\nDonne-moi ${miss.slice(0,2).map(N).join(" ou ")} : touche-le, puis sa mesure.`:"\nLe livre donne-t-il un autre angle ?"));return;}
-    const steps=fxLesson(m,M,giv,find);if(!steps){a.say("Je n'arrive pas à faire le pas à pas sur cette figure.");return;}
+      return{msg:`Il me manque une mesure pour trouver ${N(bad[0])}.`+(miss.length?`\nDonne-moi ${miss.slice(0,2).map(N).join(" ou ")} : touche-le, puis sa mesure.`:"\nLe livre donne-t-il un autre angle ?")};}
+    const steps=fxLesson(m,M,giv,find);if(!steps)return{msg:"Je n'arrive pas à faire le pas à pas sur cette figure."};
     /* un point utile sans lettre : les étapes le nommeraient « ~1 » */
-    if(/[~?]\d/.test(JSON.stringify(steps.map(s=>[s.text,s.answer,s.q&&s.q.o])))){a.say("Un point utile n'a pas de lettre.\nRenommer : touche le point, puis sa lettre du livre.");return;}
-    lastDone=null;LS.resume=null;TMPP.livre={id:"fx-livre",name:"Le livre, pas à pas",steps,origin:{}};startLesson("livre",TMPP.livre.id,false);};
+    if(/[~?]\d/.test(JSON.stringify(steps.map(s=>[s.text,s.answer,s.q&&s.q.o]))))return{msg:"Un point utile n'a pas de lettre.\nRenommer : touche le point, puis sa lettre du livre."};
+    return{steps};};
+  m.start=()=>{const a=LV.api;if(!a)return;const b=m.build();if(b.msg){a.say(b.msg);return;}
+    lastDone=null;LS.resume=null;TMPP.livre={id:"fx-livre",name:"Le livre, pas à pas",steps:b.steps,origin:{}};LVG.sig=m.sig();startLesson("livre",TMPP.livre.id,false);};
 })(livre);
 ALL.livre=livre;bindPS("livre");
 /* pour les tests (banc du livre) : les étapes du pas à pas en cours */
 window.__angles.livreSteps=()=>TMPP.livre?clone(TMPP.livre.steps):null;
+window.__angles.livre=livre;
 /* la carte sous la figure : l'étape (pas à pas), la fin, ou « Reprendre » ; sans carte, la figure prend toute la place */
-const LVG={
+const LVG={KEY:"angles-livre-guide",sig:"",restored:false,
+  /* le guide gardé sur l'appareil (une tablette en veille recharge la page : l'élève ne recommence pas) */
+  keep(){try{if(LS.mod==="livre"&&TMPP.livre&&LS.pid===TMPP.livre.id&&LVG.sig)localStorage.setItem(LVG.KEY,JSON.stringify({sig:LVG.sig,i:LS.i,st:LS.st||{},t:Date.now()}));
+    else if(LVG.restored&&!LS.mod&&!(LS.resume&&LS.resume.id==="livre"))localStorage.removeItem(LVG.KEY);}catch(e){}},
+  /* au chargement du Tableau : même figure, moins de 7 jours → « Reprendre à l'étape N » */
+  restore(){if(LVG.restored)return;LVG.restored=true;let R=null;try{R=JSON.parse(localStorage.getItem(LVG.KEY)||"null");}catch(e){R=null;}
+    if(!R||!R.sig||!(Date.now()-R.t<7*864e5)||LS.mod||LS.resume){LVG.keep();return;}
+    let b=null;try{if(livre.sig()===R.sig)b=livre.build();}catch(e){b=null;}
+    if(!b||!b.steps||!(R.i<b.steps.length)){try{localStorage.removeItem(LVG.KEY);}catch(e){}return;}
+    TMPP.livre={id:"fx-livre",name:"Le livre, pas à pas",steps:b.steps,origin:{}};LVG.sig=R.sig;
+    LS.resume={id:"livre",pid:TMPP.livre.id,i:R.i,st:R.st};LVG.card();},
   layout(){const el=document.getElementById("ps-livre"),on=current==="livre"&&!!el&&!!el.innerHTML.trim(),h=document.documentElement,was=h.classList.contains("lv-guide");
     h.classList.toggle("lv-guide",on);if(on!==was&&!on&&LV.api&&LV.api.fitAll&&!LV.api.G)setTimeout(()=>{try{LV.api.fitAll(false);}catch(e){}},300);},
   card(){const el=document.getElementById("ps-livre");if(!el)return;const id="livre";
@@ -5683,7 +5701,7 @@ const LVG={
     el.querySelectorAll('[data-ps="fxmore"]').forEach(b=>{const r=b.closest(".row");if(r)r.remove();});
     if(!el.querySelector(".lv-leg")){const top=el.querySelector(".ps-top");if(top)top.insertAdjacentHTML("afterend",'<p class="lv-leg small"><span class="chip k-a">donné</span><span class="chip k-b">trouvé</span><span class="chip k-c">? à trouver</span></p>');}
     LVG.layout();}};
-{const base=renderPS;renderPS=function(id){if(id==="livre"&&LS.mod!=="livre"){document.documentElement.classList.toggle("in-ps",!!LS.mod&&!LS.edit);LVG.card();return;}base(id);if(id==="livre")LVG.after();};}
+{const base=renderPS;renderPS=function(id){if(id==="livre"&&LS.mod!=="livre"){document.documentElement.classList.toggle("in-ps",!!LS.mod&&!LS.edit);LVG.card();LVG.keep();return;}base(id);if(id==="livre"){LVG.after();LVG.keep();}};}
 /* Accueil et barre du haut (code commun : NAV). Les pages = l'accueil + les modules. */
 const PAGES=["accueil","livre",...MODS],PIC=(d,v="0 0 64 56")=>`<svg class="pic" viewBox="${v}" aria-hidden="true">${d}</svg>`;
 NAV.init({app:"angles",home:"accueil",name:"Les angles",
