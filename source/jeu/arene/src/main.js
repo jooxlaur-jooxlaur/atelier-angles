@@ -34,6 +34,7 @@ const SND = {
   fit: () => { snd(660, .12); snd(990, .2, "sine", .08, .1); }, no: () => snd(200, .16, "square", .035),
   turn: () => { snd(440, .1, "triangle"); snd(660, .1, "triangle", .06, .12); }, boom: () => { for (let i = 0; i < 4; i++) snd(110 + i * 70, .3, "sawtooth", .05, i * .03); }
 };
+const BOLT_SVG = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v5" stroke="#43E0FF" stroke-width="2.5"/><circle cx="16" cy="3.5" r="2.6" fill="#FFD23F"/><rect x="1" y="14" width="3.4" height="7" rx="1.6" fill="#2bb8d6"/><rect x="27.6" y="14" width="3.4" height="7" rx="1.6" fill="#2bb8d6"/><rect x="4" y="8" width="24" height="19" rx="7" fill="#43E0FF"/><rect x="8" y="12.5" width="16" height="9.5" rx="4.5" fill="#14162b"/><circle cx="12.6" cy="17.2" r="2.3" fill="#3BE37A"/><circle cx="19.4" cy="17.2" r="2.3" fill="#3BE37A"/></svg>`;
 const SAY_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>`;
 function speak(t) {
   try {
@@ -72,7 +73,7 @@ const scene = new THREE.Scene();
   g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t;
 }
-scene.fog = new THREE.Fog(0x3b3f86, 50, 120);
+scene.fog = new THREE.Fog(0x3b3f86, 90, 260);
 const cam = new THREE.PerspectiveCamera(34, 1, .1, 300);
 scene.add(new THREE.HemisphereLight(0xd8ecff, 0x40345e, 1.3));
 const sun = new THREE.DirectionalLight(0xfff0d6, 2.5);
@@ -87,7 +88,7 @@ const proto = {};
 function M(n) { const o = proto[n].clone(true); o.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); return o; }
 const put = (n, x, z, ry = 0, s = 1, y = Y0) => { const o = M(n); o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); scene.add(o); return o; };
 function buildArena() {
-  const base = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 60), new THREE.MeshStandardMaterial({ color: 0x2b2f5c, roughness: .95 }));
+  const base = new THREE.Mesh(new THREE.BoxGeometry(130, 1, 130), new THREE.MeshStandardMaterial({ color: 0x2b2f5c, roughness: .95 }));
   base.position.y = -0.52; base.receiveShadow = true; scene.add(base);
   for (let x = -8; x <= 8; x += 4) for (let z = -8; z <= 8; z += 4) put("Floor_Prototype", x, z, 0, 1, 0);
   for (let i = -8; i <= 8; i += 4) {
@@ -183,18 +184,18 @@ const WORDS = {
   plat: ["ANGLE PLAT", "Une ligne droite : 180°."],
   supp: ["SUPPLÉMENTAIRES", "Collés, ils font 180°."],
   opp: ["OPPOSÉS PAR LE SOMMET", "Face à face : même mesure."],
-  corr: ["CORRESPONDANTS", "Même place à chaque croisement."],
-  par: ["PARALLÈLES", "Comme des rails : même direction."]
+  corr: ["CORRESPONDANTS", "Même place, même mesure si parallèles."],
+  par: ["PARALLÈLES", "Ne se croisent jamais, même loin."]
 };
 const CH = [
   { name: "L'OUVERTURE", levels: ["1a", "1b"], power: "Poser" },
-  { name: "LA LIGNE DROITE", levels: ["2a", "2g", "2g"], power: "Ligne droite" },
-  { name: "LE X", levels: ["3a", "3g"], power: "Demi-tour" },
-  { name: "LES RAILS", levels: ["4a", "4b", "4g"], power: "Glisse" }
+  { name: "LA LIGNE DROITE", levels: ["2a", "2x", "2g", "2g"], power: "Ligne droite" },
+  { name: "LE X", levels: ["3a", "3x", "3g"], power: "Demi-tour" },
+  { name: "LES RAILS", levels: ["4a", "4b", "4x", "4g"], power: "Glisse" }
 ];
 const SERIES = 4; // 4 justes de suite, avec les 2 sortes (recopier, 180 −) : deviner au hasard ne suffit pas
 let ST = load();
-function load() { try { const s = JSON.parse(localStorage.getItem("angleshot-v3")); if (s && s.words) return s; } catch (e) { } return { ch: 0, li: 0, words: [], g: 1, series: 0, hist: [] }; }
+function load() { try { const s = JSON.parse(localStorage.getItem("angleshot-v3")); if (s && s.words) return s; } catch (e) { } return { ch: 0, li: 0, words: [], g: 1, series: 0, hist: [], help: 1 }; }
 function save() { localStorage.setItem("angleshot-v3", JSON.stringify(ST)); }
 
 /* Une figure : 1 ou 2 croisements. Secteurs autour d'un croisement (dans le sens des aiguilles inversé) :
@@ -245,7 +246,7 @@ function pickCase(ch, r) {
 function mkLevel(code, seed) {
   const r = rng(seed * 7919 + code.charCodeAt(0) * 31 + code.charCodeAt(1));
   const ri = (a, b) => a + Math.floor(r() * (b - a + 1));
-  const ch = +code[0], kind = code[1] === "g" ? "guess" : "move";
+  const ch = +code[0], kind = code[1] === "g" ? "guess" : code[1] === "x" ? "bolt" : "move", gs = kind !== "move";
   const L = { code, ch, kind, seed, pieces: [], hint: null };
   if (ch === 1) {
     const t = ri(50, 72), F = figure(false, t, 0); Object.assign(L, { F });
@@ -265,8 +266,8 @@ function mkLevel(code, seed) {
     return finish(L);
   }
   if (ch === 2 || ch === 3) {
-    const t = ri(55, 80), rho = kind === "guess" ? ri(-25, 25) : 0, F = figure(false, t, rho); L.F = F;
-    const kj = kind === "guess" ? ri(0, 3) : 0;
+    const t = ri(55, 80), rho = gs ? ri(-25, 25) : 0, F = figure(false, t, rho); L.F = F;
+    const kj = gs ? ri(0, 3) : 0;
     let cs = ch === 2 ? "vois" : (kind === "move" ? "opp" : pickCase(3, r));
     const side = r() < .5 ? 1 : 3; // toujours tiré : la même graine redonne la même figure
     const hj = cs === "opp" ? (kj + 2) % 4 : code === "2a" ? 1 : (kj + side) % 4; // 2-1 : la ligne droite est la ligne posée à plat
@@ -280,15 +281,16 @@ function mkLevel(code, seed) {
       L.pieces.push(fan); L.bub = "Pose le demi-tour sur la ligne."; L.word = "plat"; L.hint = { g: "drag", p: 1 };
     }
     if (code === "3a") { k.turn = 1; L.bub = "Touche la pièce orange."; L.word = "opp"; L.hint = { g: "tap", p: 0 }; }
-    if (kind === "guess") { L.bub = "Le « ? » fait combien ?"; L.word = ch === 2 ? "supp" : null; }
+    if (gs) { L.bub = "Le « ? » fait combien ?"; L.word = ch === 2 ? "supp" : null; }
     L.proof = cs === "opp" ? [{ k: "turn", p: 0 }] : [{ k: "fan", p: 0 }];
+    if (kind === "bolt") boltOf(L, r);
     return finish(L);
   }
   // chapitre 4 : 2 rails
-  const t = kind === "guess" ? ri(55, 85) * (r() < .5 ? 1 : -1) : ri(58, 72), tt = t < 0 ? 180 + t : t;
-  const rho = kind === "guess" ? ri(-20, 20) : 0, F = figure(true, tt, rho); L.F = F;
-  let cs = kind === "guess" ? pickCase(4, r) : "corr";
-  const kc = kind === "guess" ? ri(0, 1) : 0, kj = kind === "guess" ? ri(0, 3) : 0;
+  const t = gs ? ri(55, 85) * (r() < .5 ? 1 : -1) : ri(58, 72), tt = t < 0 ? 180 + t : t;
+  const rho = gs ? ri(-20, 20) : 0, F = figure(true, tt, rho); L.F = F;
+  let cs = gs ? pickCase(4, r) : "corr";
+  const kc = gs ? ri(0, 1) : 0, kj = gs ? ri(0, 3) : 0;
   const hc = cs === "vois1" ? kc : 1 - kc;
   const hj = cs === "corr" ? kj : cs === "opp2" ? (kj + 2) % 4 : (kj + (r() < .5 ? 1 : 3)) % 4;
   const K = F.sec[kj], H = F.sec[hj];
@@ -297,13 +299,21 @@ function mkLevel(code, seed) {
   L.pieces.push(k);
   if (kind === "move") {
     k.drag = 1; k.slide = 1; L.bub = "Fais glisser la pièce."; L.hint = { g: "drag", p: 0 }; L.word = "corr";
-    if (code === "4b") { L.tilt = (r() < .5 ? -1 : 1) * ri(10, 14); L.word = "par"; }
+    if (code === "4b") { L.tilt = (r() < .5 ? -1 : 1) * ri(17, 22); L.word = "par"; } // assez tordu pour voir le trou ; le croisement pas trop loin
   } else L.bub = "Le « ? » fait combien ?";
   L.proof = [];
   if (hc !== kc) L.proof.push({ k: "slide", p: 0, to: hc });
   const d = (hj - kj + 4) % 4;
   if (d === 2) L.proof.push({ k: "turn", p: 0 }); else if (d) L.proof.push({ k: "fan", p: 0 });
+  if (kind === "bolt") boltOf(L, r);
   return finish(L);
+}
+// Bolt tape un nombre : 2 fois sur 3, une vraie erreur d'élève (il recopie quand il fallait 180 −, ou l'inverse)
+function boltOf(L, r) {
+  const k = L.pieces[0].s, copy = KIND[L.case] === "copy", wrong = r() < 2 / 3;
+  const e = (copy !== wrong) ? String(k) : "180−" + k;
+  L.bolt = { e, v: calc(e), wrong: calc(e) !== L.ans };
+  L.bub = "Bolt a tapé ça. Juste ?";
 }
 function finish(L) {
   const F = L.F, h = L.hole; h.v = F.C[h.c].clone();
@@ -329,8 +339,8 @@ function drawLines() {
     cone.rotation.z = -Math.PI / 2; const g = flat(cone, Y0 + .02); g.position.x = c.x; g.position.z = c.z; g.rotation.y = ln.a * D; lv.add(g); chev.push(g);
   }
 }
-function setLevel(code, seed) {
-  clearLevel(); busy = false; sim = null; $("#res").classList.remove("on");
+function setLevel(code, seed, o = {}) {
+  clearLevel(); busy = false; sim = null; $("#res").classList.remove("on"); extG = null; focusX = [];
   L = mkLevel(code, seed);
   const F = L.F;
   if (L.tilt) F.lines[1].a = F.rho + L.tilt;
@@ -364,10 +374,19 @@ function setLevel(code, seed) {
   const c = CH[ST.ch];
   $("#chap").textContent = (ST.ch + 1) + " · " + c.name;
   dotsUI();
-  document.body.classList.toggle("guess", L.kind === "guess");
-  bubble(L.bub); // avant fit : la figure se place sous la bulle
+  document.body.classList.toggle("guess", L.kind !== "move");
+  document.body.classList.remove("proof");
+  $("#panel").classList.remove("bolt"); panelMode(null);
+  let demoNow = false;
+  if (o.replay) bubble("");
+  else if (L.kind === "bolt" && !o.fix) { panelMode("judge"); $("#panel").classList.add("bolt"); bubble(L.bub, true); }
+  else if (L.kind !== "move") demoNow = typedStart();
+  else bubble(L.bub); // avant fit : la figure se place sous la bulle
+  if (o.fix) chip(`<span class="bi">${BOLT_SVG}</span><s>${L.bolt.e.replace("−", " − ")}</s>`);
   setExpr(""); focusOn(); fit();
   t0 = performance.now(); idleT = performance.now();
+  if (L.kind === "bolt" && !o.fix && !o.replay) typeBolt();
+  if (demoNow) demo();
   if (L.hint && !ST.words.includes(L.word)) setTimeout(() => { if (L && !busy) showHint(); }, 700 * SPEED());
 }
 function dotsUI() {
@@ -380,8 +399,8 @@ function dotsUI() {
 
 /* ---------------- bulle, main fantôme ---------------- */
 let bubText = "";
-function bubble(t) { bubText = t || ""; $("#bubT").textContent = bubText; $("#bub").classList.toggle("off", !t); }
-$("#bubS").innerHTML = SAY_SVG; $("#bubS").onclick = () => speak(bubText);
+function bubble(t, bolt) { bubText = t || ""; $("#bubT").textContent = bubText; $("#bub").classList.toggle("off", !t); $("#bub").classList.toggle("bolt", !!bolt); }
+$("#bubS").innerHTML = SAY_SVG; document.querySelectorAll(".bolt-ico").forEach(e => e.innerHTML = BOLT_SVG); $("#bubS").onclick = () => speak(bubText);
 let handRun = 0, idleT = 0;
 function hideHand() { handRun++; $("#hand").style.opacity = 0; }
 function pieceCenter(p) { return p.v.clone().addScaledVector(dir(p.a1 + p.s / 2), p.r * .55); }
@@ -418,7 +437,7 @@ function hitPiece(q) {
 }
 let drag = null;
 view.addEventListener("pointerdown", e => {
-  if (!L || busy || L.kind === "guess") return;
+  if (!L || busy || L.kind !== "move") return;
   const q = floorAt(e.clientX, e.clientY); if (!q) return;
   idleT = performance.now(); hideHand();
   if (handle && handle.visible && q.distanceTo(handle.position) < 1.6) { drag = { h: 1 }; view.setPointerCapture(e.pointerId); return; }
@@ -471,8 +490,12 @@ async function check() {
   const p = L.pieces.find(onHole);
   if (!p) return;
   if (L.tilt && near(p.a1, L.F.rho)) { // rails pas parallèles : la pièce ne tombe pas juste
-    SND.no(); bubble("Les rails ne sont pas parallèles !"); showGap(true);
-    await wait(1600); if (!handle.visible) { handle.visible = true; } bubble("Redresse le rail."); L.hint = { g: "handle" }; showHint();
+    busy = true; SND.no(); bubble("Il reste un trou."); showGap(true);
+    await wait(1300);
+    // pourquoi : prolongés, ces 2 rails se croisent (des parallèles, jamais)
+    const X = extLines("cross"); focusX = [-2.4, 2.4].flatMap(e => [X.clone().add(V(e, 0)).setY(Y0), X.clone().add(V(0, e)).setY(Y0)]); bubble("Ces 2 rails se croisent, là-bas."); await camFit(700); await wait(1700);
+    focusX = []; await camFit(600);
+    handle.visible = true; bubble("Redresse le rail."); L.hint = { g: "handle" }; busy = false; showHint();
     return;
   }
   if (Math.abs(p.s - h.s) > .5) { SND.no(); bubble("Pas la même ouverture."); busy = true; await wait(700); await goHome(p); busy = false; return; }
@@ -485,50 +508,161 @@ function tilt(q) {
   const C = L.F.C[1]; let a = angOf(q.clone().sub(C)); if (a > 90 && a < 270) a -= 180; if (a >= 270) a -= 360;
   a = Math.max(-35, Math.min(35, a)); if (Math.abs(a - L.F.rho) < 3) a = L.F.rho; // aimant : parallèle
   L.F.lines[1].a = a; L.hole.a1 = n360(a); L.hole.s = L.F.t - a; L.gate.rest = a; gatePivot.rotation.y = a * D;
-  drawLines(); holeMesh(L.hole); placeHandle(); showGap(false);
+  drawLines(); holeMesh(L.hole); placeHandle(); showGap(false); extLines(null);
 }
-function afterTilt() {
-  if (near(L.F.lines[1].a, L.F.rho, .01)) {
-    handle.visible = false; L.tilt = 0; L.hint = null; SND.snap(); bubble("Parallèles : même direction !");
-    const p = L.pieces[0]; if (fits(p)) { busy = true; setTimeout(() => win(p), 500 * SPEED()); } else { L.hint = { g: "drag", p: 0 }; setTimeout(() => bubble("Fais glisser la pièce."), 900 * SPEED()); }
+async function afterTilt() {
+  if (!near(L.F.lines[1].a, L.F.rho, .01)) return;
+  handle.visible = false; L.tilt = 0; L.hint = null; SND.snap(); busy = true;
+  // juste, étape par étape : prolongés, ils ne se croisent jamais ; le même écart partout
+  focusX = extLines("par"); bubble("Ils ne se croisent jamais."); await camFit(700); await wait(1500);
+  extG.children.forEach(m => { if (m.userData.gap) m.visible = true; }); SND.snap(); bubble("Même écart partout : parallèles !"); await wait(1700);
+  extLines(null); focusX = []; await camFit(600); busy = false;
+  const p = L.pieces[0]; if (fits(p)) { busy = true; win(p); } else { L.hint = { g: "drag", p: 0 }; bubble("Fais glisser la pièce."); }
+}
+// les rails prolongés en pointillés : « cross » = jusqu'à leur croisement (croix rouge) ; « par » = très loin, + l'écart
+let extG = null, focusX = [];
+function dashes(A, B, col, w = .24) { const u = B.clone().sub(A), n = u.length(); u.normalize(); const g = new THREE.Group(); for (let d = 0; d < n - .2; d += 1.2) g.add(bar(A.clone().addScaledVector(u, d), A.clone().addScaledVector(u, Math.min(n, d + .7)), w, basic(col), Y0 + .013)); return g; }
+function extLines(mode) {
+  if (extG) { lv.remove(extG); extG = null; }
+  if (!mode) return null;
+  extG = new THREE.Group(); lv.add(extG);
+  const [l0, l1] = L.F.lines, u0 = dir(l0.a), u1 = dir(l1.a);
+  if (mode === "cross") {
+    const d = l1.p.clone().sub(l0.p), den = u0.x * u1.z - u0.z * u1.x, s = (d.x * u1.z - d.z * u1.x) / den, X = l0.p.clone().addScaledVector(u0, s);
+    for (const ln of [l0, l1]) { const [A, B] = clipLine(ln.p, ln.a), E = A.distanceTo(X) < B.distanceTo(X) ? A : B; extG.add(dashes(E, X, COL.w)); }
+    for (const a of [45, 135]) extG.add(bar(X.clone().addScaledVector(dir(a), -1.6), X.clone().addScaledVector(dir(a), 1.6), .5, basic(COL.r), Y0 + .02));
+    return X;
   }
+  const far = [];
+  for (const ln of [l0, l1]) { const [A, B] = clipLine(ln.p, ln.a); for (const [E, o] of [[A, B], [B, A]]) { const v = E.clone().sub(o).normalize(), F = E.clone().addScaledVector(v, 22); extG.add(dashes(E, F, COL.w)); far.push(E.clone().addScaledVector(v, 5)); } }
+  // le même écart à 3 endroits (des traits jaunes de même longueur, de rail à rail)
+  const O = l0.p.clone().addScaledVector(u0, -l0.p.clone().setY(0).dot(u0)); // le point du rail le plus près du centre
+  for (const k of [-12.5, 0, 12.5]) {
+    const P = O.clone().addScaledVector(u0, k), q = P.clone().sub(l1.p), Q = l1.p.clone().addScaledVector(u1, q.dot(u1));
+    const m = bar(P, Q, .42, basic(0xffd23f), Y0 + .03); m.userData.gap = 1; m.visible = false; extG.add(m);
+  }
+  return far;
 }
 function showGap(on) {
   if (gapMesh) { lv.remove(gapMesh); gapMesh = null; }
   if (!on || !L.tilt) return;
   const a = Math.min(L.hole.a1 > 180 ? L.hole.a1 - 360 : L.hole.a1, L.F.rho), b = Math.max(L.hole.a1 > 180 ? L.hole.a1 - 360 : L.hole.a1, L.F.rho);
-  gapMesh = wedge({ v: L.F.C[1], a1: a, s: b - a, r: 3, col: COL.r, op: .55, lift: .01 }); lv.add(gapMesh);
+  gapMesh = wedge({ v: L.F.C[1], a1: a, s: b - a, r: 3.3, col: COL.r, op: .8, lift: .04 }); lv.add(gapMesh);
 }
 
 /* ---------------- les preuves : la pièce montre pourquoi ---------------- */
 function chip(html) { const d = document.createElement("div"); d.className = "chip"; d.innerHTML = html; $("#chips").appendChild(d); return d; }
-async function proofFan(fan) { // fan posé sur le croisement : 180 − pièce = « ? »
+async function proofFan(fan, o = {}) { // le demi-tour posé sur le croisement : ce qui reste = 180 − la pièce
   const K = L.pieces[0], h = L.hole;
   chip(`Ligne droite : <span class="b">180°</span>`);
   await wait(700);
   fan.mesh.visible = false;
-  const rest = { v: h.v.clone(), a1: h.a1, s: h.s, r: fan.r, col: "b", val: null }; pieceMesh(rest); rest.mesh.position.y += .006;
+  const rest = { v: h.v.clone(), a1: h.a1, s: h.s, r: fan.r, col: "p", val: null }; pieceMesh(rest); rest.mesh.position.y += .006;
   const k2 = { v: K.v.clone(), a1: K.a1, s: K.s, r: fan.r + .25, col: "o" }; pieceMesh(k2);
   await tween(600, e => { k2.mesh.position.y = Y0 + .03 + e * 1.4; k2.mesh.traverse(m => { if (m.material) { m.material.opacity = (1 - e) * .7; m.material.transparent = true; } }); });
-  chip(`<span class="b">180</span> − <span class="o">${K.s}</span> = <span class="p">${h.s}</span>`); SND.fit();
+  lv.remove(k2.mesh);
+  // la barre : 180 = la pièce + le « ? » ; puis on avance de la pièce jusqu'à 180
+  const B = barModel(K.s, h.s); await camFit(); await B.fill();
+  if (o.short) { chip(`<span class="b">180</span> − <span class="o">${K.s}</span> = <span class="p">?</span>`); await camFit(); return; }
+  await B.count();
+  chip(`<span class="b">180</span> − <span class="o">${K.s}</span> = <span class="p">${h.s}</span>`); SND.fit(); await camFit();
   await wait(900);
 }
-async function proof() { // rejoue la preuve sur une copie de la pièce
+// le modèle en barre (Singapour) : une barre de 180, la pièce orange, le reste rose = « ? » ; « on avance » 118 → 120 → 180
+function barModel(k, q) {
+  const el = document.createElement("div"); el.className = "barm";
+  el.innerHTML = `<div class="t180"><b>180</b></div><div class="bar"><i class="o" style="flex:${k}">${k}</i><i class="p" style="flex:${q}"><span class="q">?</span></i></div><div class="run"></div>`;
+  $("#chips").appendChild(el);
+  const P = el.querySelector(".p"), run = el.querySelector(".run");
+  return {
+    async fill() { el.querySelector(".bar").classList.add("on"); SND.snap(); await wait(900); },
+    async count() {
+      const hops = [], n10 = Math.ceil(k / 10) * 10; let a = k;
+      if (n10 > k) { hops.push([a, n10]); a = n10; } hops.push([a, 180]);
+      P.innerHTML = ""; P.classList.add("split"); run.textContent = k;
+      for (const [x, y] of hops) {
+        const j = document.createElement("i"); j.className = "j"; j.style.flex = y - x; j.innerHTML = `<em>+${y - x}</em>`; P.appendChild(j);
+        SND.pick(); await tween(500, () => { }); run.textContent += ` → ${y}`; SND.snap(); await wait(450);
+      }
+      P.insertAdjacentHTML("beforeend", `<span class="q in">${hops.map(([x, y]) => y - x).join(" + ")}${hops.length > 1 ? " = " + q : ""}</span>`);
+      await wait(900);
+    }
+  };
+}
+async function proof(o = {}) { // rejoue la preuve sur une copie de la pièce (o.short : on ne montre pas le résultat)
   const steps = L.proof, K = L.pieces[steps[0].p] || L.pieces[0];
-  const c = { v: K.v.clone(), a1: K.a1, s: K.s, r: K.r, col: "o", val: K.val }; pieceMesh(c); c.mesh.position.y += .02;
+  document.body.classList.add("proof"); // la calculette s'efface : toute la place pour la figure et les étiquettes
+  if (K.lab) K.lab.on = false; // une seule étiquette : celle de la copie qui bouge
+  const c = { v: K.v.clone(), a1: K.a1, s: K.s, r: K.r, col: "o", val: K.val }; pieceMesh(c); c.mesh.position.y += .02; // posée juste au-dessus du « ? », jamais plus haut (sinon la caméra penchée la montre décalée)
+  await camFit(300);
   for (const st of steps) {
     if (st.k === "fly") { const a = c.v.clone(); chip(`Même ouverture`); await tween(900, e => { c.v.lerpVectors(a, L.hole.v, e); setPose(c); }); }
-    if (st.k === "slide") { const a = c.v.clone(), b = L.F.C[st.to]; chip(`Glisse : même place`); await tween(1200, e => { c.v.lerpVectors(a, b, e); setPose(c); c.mesh.position.y += .02; }); }
-    if (st.k === "turn") { const a = c.a1; chip(`Demi-tour : face à face`); SND.turn(); await tween(900, e => { c.a1 = a + 180 * e; setPose(c); c.mesh.position.y += .02; }); c.a1 = n360(c.a1); }
+    if (st.k === "slide") { const a = c.v.clone(), b = L.F.C[st.to]; chip(`Glisse : même place`); await camFit(250); await tween(1200, e => { c.v.lerpVectors(a, b, e); setPose(c); }); }
+    if (st.k === "turn") { const a = c.a1; chip(`Demi-tour : face à face`); await camFit(250); SND.turn(); await tween(900, e => { c.a1 = a + 180 * e; setPose(c); }); c.a1 = n360(c.a1); }
     if (st.k === "fan") {
-      const h = L.hole, d = (n360(h.a1 - c.a1) + 1) % 360 < 2 ? 0 : 1, a1 = near(n360(c.a1 + c.s), h.a1) ? c.a1 : h.a1;
+      const h = L.hole, a1 = near(n360(c.a1 + c.s), h.a1) ? c.a1 : h.a1;
       const fan = { v: h.v.clone(), a1, s: 180, r: c.r + .3, col: "b" }; pieceMesh(fan);
       await tween(700, e => { fan.mesh.scale.setScalar(.2 + .8 * e); });
-      const save = L.pieces[0]; L.pieces[0] = c; await proofFan(fan); L.pieces[0] = save; void d;
+      const save = L.pieces[0]; L.pieces[0] = c; await proofFan(fan, o); L.pieces[0] = save;
     }
     await wait(400);
   }
-  if (c.lab) c.lab.on = false;
+  // la copie garde son nombre seulement si elle est arrivée sur le « ? » (même mesure) ; sinon 2 fois le même nombre au même endroit
+  if (c.lab && (!o.short || steps[steps.length - 1].k === "fan")) c.lab.on = false;
+  if (K.lab) K.lab.on = true;
+  document.body.classList.remove("proof");
+  return c;
+}
+
+/* ---------------- l'aide qui s'adapte (et s'en va) : 0 seul, 1 la raison d'abord, 2 le jeu fait le geste ---------------- */
+function panelMode(m) { const pn = $("#panel"); pn.classList.remove("m-judge", "m-why", "m-watch"); if (m) pn.classList.add("m-" + m); }
+const canType = () => L && (L.kind === "guess" || (L.kind === "bolt" && L.typing)) && !/m-/.test($("#panel").className) && !$("#res").classList.contains("on");
+function typedStart() { // un tir à taper : renvoie vrai s'il faut d'abord montrer le geste
+  L.typing = true; L.helpUsed = Math.min(2, ST.help | 0);
+  if (L.helpUsed >= 2) { bubble("Regarde le geste."); return true; }
+  if (L.helpUsed === 1) { panelMode("why"); bubble("Même mesure, ou 180 − ?"); return false; }
+  bubble(L.kind === "bolt" ? "Aide Bolt : le « ? » fait ?" : L.bub); return false;
+}
+async function demo() { // exemple travaillé : le jeu fait le geste sur cette figure, l'élève tape ensuite
+  busy = true; panelMode(null); bubble("Regarde le geste.");
+  const me = L; await wait(500); if (L !== me) return; await proof({ short: true });
+  if (L !== me) return; afterReason(); await camFit();
+}
+function afterReason() {
+  [...$("#chips").children].slice(0, -1).forEach(e => e.remove()); // on garde la dernière étiquette : la place va à la figure
+  setExpr(KIND[L.case] === "supp" ? "180−" : ""); bubble("Tape le nombre orange."); busy = false; t0 = performance.now() - 2000;
+}
+$("#why").addEventListener("click", async e => {
+  const b = e.target.closest("[data-why]"); if (!b || busy || !L || !L.typing) return;
+  if (b.dataset.why === KIND[L.case]) { // la bonne raison : elle s'écrit, la calculette commence le calcul
+    SND.snap(); panelMode(null); chip(KIND[L.case] === "copy" ? `Même mesure` : `Ligne droite : <span class="b">180</span> − …`); afterReason(); await camFit();
+  } else { SND.no(); L.helpUsed = 2; await demo(); } // pas la bonne : le jeu montre le geste (sans le dire « faux »)
+});
+
+/* ---------------- Bolt, le robot régleur : il se trompe, l'élève le corrige ---------------- */
+async function typeBolt() { // Bolt tape son calcul, touche par touche (s'arrête si on a changé de niveau)
+  const me = L, e = L.bolt.e; busy = true; await wait(600);
+  for (let i = 1; i <= e.length; i++) { if (L !== me) return; setExpr(e.slice(0, i)); snd(700 + i * 40, .04, "square", .03); await wait(160); }
+  if (L === me) busy = false;
+}
+$("#judge").addEventListener("click", async e => {
+  const b = e.target.closest("[data-j]"); if (!b || busy || !L || !L.bolt || L.typing) return;
+  const said = b.dataset.j === "y", B = L.bolt, good = said === !B.wrong;
+  busy = true; panelMode("watch"); bubble("Bolt tire !", true);
+  const me = L; await shoot(B.v); if (L !== me) return;
+  if (!B.wrong) { // Bolt avait raison
+    bubble(good ? "Bien vu : Bolt avait raison !" : "Bolt avait raison, regarde.", true); await wait(900); if (L !== me) return;
+    return boltRight(good);
+  }
+  bubble(good ? "Bien vu ! Aide-le." : "Ricochet ! Aide Bolt.", true); await wait(1300); if (L !== me) return;
+  const code = L.code, seed = L.seed; forceCase = L.case; setLevel(code, seed, { fix: true }); forceCase = null;
+});
+function boltRight(good) {
+  ST.li++; const done = ST.li >= CH[ST.ch].levels.length; save(); dotsUI();
+  $("#resbox").innerHTML = `<h1>${good ? "BIEN VU !" : "BOLT A RAISON"}</h1><p class="next"><span class="bi">${BOLT_SVG}</span> ${good ? "Tu as bien jugé." : "Ce tir était juste."}</p><div class="btns"><button class="${good ? "go2" : "go glow"}" id="again">▶ Voir pourquoi</button><button class="${good ? "go glow" : "go2"}" id="next">Suivant</button></div>`;
+  $("#res").classList.add("on");
+  $("#again").onclick = () => replay(true, null, done);
+  $("#next").onclick = () => { $("#res").classList.remove("on"); done ? chapterEnd() : nextLevel(); };
 }
 
 /* ---------------- le tir ---------------- */
@@ -591,22 +725,27 @@ async function win(p) {
 function result(ok, typed) {
   const first = L.word && !ST.words.includes(L.word) && ok;
   if (first) ST.words.push(L.word);
-  const c = CH[ST.ch], isSeries = L.kind === "guess" && L.code !== "2g";
+  const c = CH[ST.ch], typedShot = typed != null, help = typedShot ? (L.helpUsed | 0) : 0, isSeries = L.kind === "guess" && L.code !== "2g";
   let done = false;
   if (isSeries) {
-    ST.hist = ok ? [...ST.hist, KIND[L.case]] : []; // la série en cours : les sortes réussies
+    // la série en cours : les sortes réussies SANS aide (un raté la remet à zéro ; une réussite aidée ne compte pas)
+    if (!ok) ST.hist = []; else if (!help) ST.hist = [...ST.hist, KIND[L.case]];
     ST.series = Math.min(ST.hist.length, SERIES);
     if (ST.hist.length >= SERIES && new Set(ST.hist).size === 2) done = true;
-  } else if (ok) { ST.li++; if (ST.li >= c.levels.length) done = true; }
-  if (L.kind === "guess" && L.code === "2g" && !ok) { /* même niveau : on refait un 2g, d'autres nombres */ }
+  } else if (ok && (L.kind !== "guess" || !help)) { ST.li++; if (ST.li >= c.levels.length) done = true; }
+  // l'aide suit l'élève : réussi = un cran de moins, raté = un cran de plus
+  if (typedShot) ST.help = ok ? Math.max(0, help - 1) : Math.min(2, help + 1);
   ST.g++; save(); dotsUI(); $("#carnetN").textContent = ST.words.length;
   const W = first ? WORDS[L.word] : null;
   const word = W ? `<div class="word"><small>NOUVEAU MOT</small><b>${W[0]}</b><div class="l">${W[1]}<button class="say" id="wsay" aria-label="Écouter">${SAY_SVG}</button></div></div>` : "";
   const sd = isSeries ? `<div class="sdots">${Array.from({ length: SERIES }, (_, i) => `<i class="${i < ST.series ? "f" : ""}"></i>`).join("")}</div>` : "";
-  const head = ok ? `<h1>PARFAIT !</h1>` : `<h1 class="miss">RICOCHET</h1><div class="cmp"><span>Toi : ${typed}°</span><span>Le <b class="p">?</b> : ${L.ans}°</span></div>`;
+  const nxt = !typedShot || done ? "" : ok ? (help ? `<p class="next">Avec un coup de pouce. Prochain tir : ${ST.help ? "moins d'aide" : "tout seul"}.</p>` : "")
+    : `<p class="next">Prochain tir : un coup de pouce.</p>`;
+  const bolt = L.kind === "bolt" && ok ? `<p class="next"><span class="bi">${BOLT_SVG}</span> Bolt a compris grâce à toi.</p>` : "";
+  const head = ok ? `<h1>${help ? "RÉUSSI !" : "PARFAIT !"}</h1>` : `<h1 class="miss">RICOCHET</h1><div class="cmp"><span>Toi : ${typed}°</span><span>Le <b class="p">?</b> : ${L.ans}°</span></div>`;
   const btns = ok ? `<button class="go2" id="again">▶ Revoir</button><button class="go glow" id="next">Suivant</button>`
     : `<button class="go glow" id="again">▶ Voir pourquoi</button><button class="go2" id="next">Suivant</button>`;
-  $("#resbox").innerHTML = head + sd + word + `<div class="btns">${btns}</div>`;
+  $("#resbox").innerHTML = head + sd + bolt + nxt + word + `<div class="btns">${btns}</div>`;
   if (W) $("#wsay").onclick = () => speak(W[0] + ". " + W[1]);
   $("#res").classList.add("on");
   $("#again").onclick = () => replay(ok, typed, done);
@@ -615,7 +754,7 @@ function result(ok, typed) {
 async function replay(ok, typed, done) {
   $("#res").classList.remove("on");
   const code = L.code, seed = L.seed, cs = L.case, tl = L.tilt;
-  forceCase = cs; setLevel(code, seed); forceCase = null; // la même figure
+  forceCase = cs; setLevel(code, seed, { replay: true }); forceCase = null; // la même figure
   if (tl) { L.F.lines[1].a = L.F.rho; L.hole.a1 = n360(L.F.rho); L.hole.s = L.F.t - L.F.rho; drawLines(); holeMesh(L.hole); L.tilt = 0; }
   busy = true; bubble(""); hideHand();
   await wait(400); await proof();
@@ -628,10 +767,11 @@ function nextLevel() { const c = CH[ST.ch]; const code = c.levels[Math.min(ST.li
 function chapterEnd() {
   const c = CH[ST.ch], nx = CH[ST.ch + 1];
   $("#resbox").innerHTML = `<h1>CHAPITRE ${ST.ch + 1} FINI</h1><div class="word"><small>NOUVEAU POUVOIR</small><b>${c.power}</b></div>` +
+    (ST.ch ? `<p class="next"><span class="bi">${BOLT_SVG}</span> Bolt l'a appris avec toi.</p>` : "") +
     (nx ? `<p class="next">Ensuite : <span class="lock">${nx.name}</span></p><div class="btns"><button class="go glow" id="next">Chapitre suivant</button></div>`
       : `<p class="next">Fin de l'essai. Bientôt : l'atelier, où tu crées tes tirs.</p><div class="btns"><button class="go" id="next">Écran titre</button></div>`);
   $("#res").classList.add("on");
-  $("#next").onclick = () => { $("#res").classList.remove("on"); if (nx) { ST.ch++; ST.li = 0; ST.series = 0; ST.hist = []; save(); nextLevel(); } else { ST.ch = 0; ST.li = 0; save(); $("#intro").classList.remove("off"); } };
+  $("#next").onclick = () => { $("#res").classList.remove("on"); if (nx) { ST.ch++; ST.li = 0; ST.series = 0; ST.hist = []; ST.help = 1; save(); nextLevel(); } else { ST.ch = 0; ST.li = 0; save(); $("#intro").classList.remove("off"); } };
 }
 
 /* ---------------- devine d'abord : la calculette ---------------- */
@@ -640,10 +780,10 @@ const KEYS = ["1", "2", "3", "4", "5", "−", "6", "7", "8", "9", "0", "+", "(",
 $("#keys").innerHTML = KEYS.map(k => `<button class="k${/[−+()⌫]/.test(k) ? " op" : ""}" data-k="${k}">${k}</button>`).join("") + `<button class="fire" id="fire">TIRER</button>`;
 $("#keys").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) addKey(b.dataset.k); });
 addEventListener("keydown", e => {
-  if (!L || L.kind !== "guess" || $("#res").classList.contains("on")) return;
+  if (!canType()) return;
   if (/^[0-9()+]$/.test(e.key)) addKey(e.key); else if (e.key === "-") addKey("−"); else if (e.key === "Backspace") addKey("⌫"); else if (e.key === "Enter") fire();
 });
-function addKey(k) { if (busy) return; idleT = performance.now(); if (k === "⌫") expr = expr.slice(0, -1); else if (expr.length < 16) expr += k; setExpr(expr); }
+function addKey(k) { if (busy || !canType()) return; idleT = performance.now(); if (k === "⌫") expr = expr.slice(0, -1); else if (expr.length < 16) expr += k; setExpr(expr); }
 function calc(s) {
   const t = s.replace(/\s/g, "").replace(/−/g, "-"); let i = 0;
   const num = () => { const m = /^\d+/.exec(t.slice(i)); if (!m) throw 0; i += m[0].length; return +m[0]; };
@@ -654,7 +794,7 @@ function calc(s) {
 function setExpr(s) { expr = s; $("#expr").textContent = s; let eq = ""; if (/[−+()]/.test(s)) { try { eq = "= " + calc(s); } catch (e) { } } $("#eq").textContent = eq; }
 $("#fire").onclick = () => fire();
 async function fire() {
-  if (!L || L.kind !== "guess" || busy) return;
+  if (!canType() || busy) return;
   let v; try { v = calc(expr); } catch (e) { return bubble("Tape un nombre."); }
   if (!(v > 0 && v < 180)) return bubble("Entre 1 et 179.");
   if (performance.now() - t0 < 2000 && !window.__fast) return bubble("Regarde bien la figure.");
@@ -679,8 +819,9 @@ let focus = [];
 function focusOn(wide) { // de près : ce qu'on touche ; large (au tir) : la rampe et la cible aussi
   const pts = [...L.F.C];
   if (wide) { pts.push(L.F.T, L.F.T.clone().add(new THREE.Vector3(0, 0, -2.2))); for (let a = 0; a < 360; a += 45) pts.push(L.F.S.clone().addScaledVector(dir(a), 1.5)); }
-  for (const p of [...L.pieces, L.hole]) { pts.push(p.v); for (let a = 0; a <= p.s; a += Math.max(10, p.s / 6)) pts.push(p.v.clone().addScaledVector(dir(p.a1 + a), p.r)); }
+  for (const p of [...L.pieces, L.hole]) { pts.push(p.v); for (let a = 0; a <= p.s; a += Math.max(10, p.s / 6)) pts.push(p.v.clone().addScaledVector(dir(p.a1 + a), p.r + .5)); }
   if (handle) pts.push(L.F.C[1].clone().addScaledVector(dir(L.F.rho), 6.3));
+  pts.push(...focusX);
   focus = pts.map(p => V(p.x, p.z));
 }
 function setCam(c, d) { cam.position.set(c.x, Y0 + d * Math.sin(EL), c.z + d * Math.cos(EL)); cam.lookAt(c.x, Y0, c.z); cam.updateMatrixWorld(); }
@@ -690,14 +831,16 @@ function fit(only) { // only : calcule la place de la caméra sans la poser
   view.style.width = W + "px"; view.style.height = H + "px";
   R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
   const pts = focus.length ? focus : [V(-10, -10), V(10, 10)];
-  const top = Math.max(120, $("#bub").getBoundingClientRect().bottom + 10), m = 14, box = () => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of pts) { const s = toScreen(p); x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); y0 = Math.min(y0, s.y); y1 = Math.max(y1, s.y); } return { x0, x1, y0, y1 }; };
+  // ce qui est posé sur l'écran : la bulle en haut ; les étiquettes de preuve en haut (debout) ou à gauche (couché)
+  const ch = $("#chips").getBoundingClientRect(), hasCh = $("#chips").children.length > 0, side = hasCh && innerWidth > innerHeight;
+  const top = Math.max(120, $("#bub").getBoundingClientRect().bottom + 10, hasCh && !side ? ch.bottom + 10 : 0), m = 14, lft = side ? ch.right + 10 : m, box = () => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of pts) { const s = toScreen(p); x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); y0 = Math.min(y0, s.y); y1 = Math.max(y1, s.y); } return { x0, x1, y0, y1 }; };
   const c = V(0, 0); for (const p of pts) c.add(p); c.divideScalar(pts.length); c.y = Y0;
   let lo = 4, hi = 160, d = 40;
   for (let k = 0; k < 4; k++) { // la bonne distance, puis on recentre (4 fois suffit)
     lo = 4; hi = 160;
-    for (let i = 0; i < 26; i++) { d = (lo + hi) / 2; setCam(c, d); const b = box(); if (b.x1 - b.x0 < W - 2 * m && b.y1 - b.y0 < H - top - m) hi = d; else lo = d; }
+    for (let i = 0; i < 26; i++) { d = (lo + hi) / 2; setCam(c, d); const b = box(); if (b.x1 - b.x0 < W - lft - m && b.y1 - b.y0 < H - top - m) hi = d; else lo = d; }
     d = hi; setCam(c, d); const b = box();
-    const wpx = (b.x1 - b.x0) || 1, dx = (b.x0 + b.x1) / 2 - W / 2, dy = (b.y0 + b.y1) / 2 - (top + H - m) / 2;
+    const wpx = (b.x1 - b.x0) || 1, dx = (b.x0 + b.x1) / 2 - (lft + W - m) / 2, dy = (b.y0 + b.y1) / 2 - (top + H - m) / 2;
     const k2 = d * 2 * Math.tan(cam.fov * D / 2) / H; // monde par pixel (à peu près)
     c.x += dx * k2; c.z += dy * k2 / Math.sin(EL); void wpx;
   }
@@ -709,6 +852,11 @@ async function zoomOut() { // au tir, la caméra recule doucement pour montrer l
   if (!camNow) return; const a = camNow; focusOn(true); const b = fit(a); focusOn();
   await tween(500, e => { const c = a.c.clone().lerp(b.c, e); setCam(c, a.d + (b.d - a.d) * e); });
   camNow = b;
+}
+// la caméra glisse vers sa nouvelle place (quand des étiquettes arrivent, ou au tir)
+async function camFit(ms = 450) {
+  if (!camNow) return; focusOn(); const a = camNow, b = fit(a);
+  await tween(ms, e => setCam(a.c.clone().lerp(b.c, e), a.d + (b.d - a.d) * e)); camNow = b;
 }
 addEventListener("resize", () => fit());
 let last = performance.now(), clockT = 0, camBase = new THREE.Vector3();
@@ -729,7 +877,7 @@ function loop(now) {
 
 /* ---------------- départ ---------------- */
 $("#adult").innerHTML = "Chapitre : " + CH.map((c, i) => `<button data-ch="${i}" aria-label="Chapitre ${i + 1}">${i + 1}</button>`).join("");
-$("#adult").addEventListener("click", e => { const b = e.target.closest("[data-ch]"); if (!b) return; ST.ch = +b.dataset.ch; ST.li = 0; ST.series = 0; ST.hist = []; save(); go(); });
+$("#adult").addEventListener("click", e => { const b = e.target.closest("[data-ch]"); if (!b) return; ST.ch = +b.dataset.ch; ST.li = 0; ST.series = 0; ST.hist = []; ST.help = 1; save(); go(); });
 function go() { $("#intro").classList.add("off"); snd(0, .01); nextLevel(); }
 $("#play").onclick = go;
 if (ST.ch || ST.li || ST.words.length) $("#play").textContent = "CONTINUER";
@@ -741,7 +889,12 @@ Promise.all(Object.keys(MODELS).map(n => new Promise((ok, ko) => loader.parse(MO
 // pour les tests
 window.__a = {
   get L() { return L; }, get ST() { return ST; }, get busy() { return busy; }, get sim() { return sim; }, mkLevel, calc, setExpr, fire, toScreen, pieceCenter, labels: () => labels,
-  start(ch, li, seed = 1) { ST.ch = ch; ST.li = li; ST.series = 0; ST.hist = []; $("#intro").classList.add("off"); setLevel(CH[ch].levels[li], seed); },
+  start(ch, li, seed = 1, help = 0) { ST.ch = ch; ST.li = li; ST.series = 0; ST.hist = []; ST.help = help; $("#intro").classList.add("off"); setLevel(CH[ch].levels[li], seed); },
   screenOf: v => toScreen(v), handlePos: () => handle && toScreen(handle.position), holeCenter: () => toScreen(L.hole.v.clone().addScaledVector(dir(L.hole.a1 + L.hole.s / 2), 1.2)),
-  bubble: () => bubText, reset() { localStorage.removeItem("angleshot-v3"); ST = load(); }
+  async proofCheck() { // la copie de la preuve finit-elle exactement sur le « ? » ? (même sommet, même côté, posée à plat)
+    busy = true; const c = await proof(); busy = false;
+    return { d: c.v.distanceTo(L.hole.v), a: Math.abs(((c.a1 - L.hole.a1) % 360 + 540) % 360 - 180), s: c.s - L.hole.s, y: c.mesh.position.y - Y0, fan: L.proof[L.proof.length - 1].k === "fan" };
+  },
+  cam: () => ({ y: cam.position.y, H, W, top: $("#chips").getBoundingClientRect().bottom }), bubble: () => bubText, why: k => $(`[data-why="${k}"]`).click(), judge: y => $(`[data-j="${y ? "y" : "n"}"]`).click(), canType: () => canType(),
+  reset() { localStorage.removeItem("angleshot-v3"); ST = load(); }
 };

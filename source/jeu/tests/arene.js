@@ -1,14 +1,16 @@
-// Test de l'essai « Angleshot » v3 (arene.html) : un débutant apprend en jouant.
+// Test de l'essai « Angleshot » v4 (arene.html) : un débutant apprend en jouant (Bolt, l'aide qui s'adapte, la barre de 180).
 // cd source/jeu && node arene/build.mjs && NODE_PATH=$(npm root -g) node tests/arene.js [dossier-captures]
 // 1. les maths de chaque niveau, refaites à partir des droites (pas du code du jeu) ;
 // 2. on ne peut pas réussir sans comprendre : recopier, toujours « 180 − », alterner → jamais un chapitre ;
-// 3. chaque niveau se joue au doigt ; 4. bulles de 6 mots au plus ; rien ne se chevauche ; tout est à l'écran.
+// 3. chaque niveau se joue au doigt ; 4. bulles de 6 mots au plus ; rien ne se chevauche ; tout est à l'écran ;
+// 7. l'aide suit l'élève (raison d'abord, geste montré, elle s'en va) ; 8. Bolt se trompe, l'élève le corrige ; 9. la preuve pose la pièce exactement.
 const { chromium } = require("playwright");
 const path = require("path");
 const SHOT = process.argv[2];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("ÉCHEC :", m); } };
-const CODES = ["1a", "1b", "2a", "2g", "3a", "3g", "4a", "4b", "4g"];
+const CODES = ["1a", "1b", "2a", "2x", "2g", "3a", "3x", "3g", "4a", "4b", "4x", "4g"];
 const MOVE = { "1a": [0, 0], "1b": [0, 1], "2a": [1, 0], "3a": [2, 0], "4a": [3, 0], "4b": [3, 1] };
+const AT = { ...MOVE, "2x": [1, 1], "2g": [1, 2], "3x": [2, 1], "3g": [2, 2], "4x": [3, 2], "4g": [3, 3] };
 (async () => {
   const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const open = async (w, h) => {
@@ -26,7 +28,7 @@ const MOVE = { "1a": [0, 0], "1b": [0, 1], "2a": [1, 0], "3a": [2, 0], "4a": [3,
     const p = await open(414, 896);
     const r = await p.evaluate(CODES => {
       const err = [], n360 = a => ((a % 360) + 360) % 360, same = (a, b) => Math.abs(((n360(a) - n360(b) + 540) % 360) - 180) < 1e-6;
-      const kinds = { "3g": { copy: 0, supp: 0 }, "4g": { copy: 0, supp: 0 } }, rel = {};
+      const kinds = { "3g": { copy: 0, supp: 0 }, "4g": { copy: 0, supp: 0 } }, rel = {}, bolt = { n: 0, wrong: 0 };
       const dirOf = a => ({ x: Math.cos(a * Math.PI / 180), z: -Math.sin(a * Math.PI / 180) });
       for (const code of CODES) for (let seed = 1; seed <= 200; seed++) {
         const L = __a.mkLevel(code, seed), F = L.F, h = L.hole, id = code + "/" + seed;
@@ -81,18 +83,25 @@ const MOVE = { "1a": [0, 0], "1b": [0, 1], "2a": [1, 0], "3a": [2, 0], "4a": [3,
         if (ks.includes("turn") !== same(K.a1, h.a1 + 180)) err.push(id + " : demi-tour montré à tort");
         if (ks.includes("fan") !== !eq) err.push(id + " : ligne droite montrée à tort");
         if (kinds[code]) kinds[code][eq ? "copy" : "supp"]++;
-        if (L.kind === "guess" && (L.ans < 55 || L.ans > 125)) err.push(id + " : « ? » de " + L.ans + "° (55 à 125 voulu : on ne devine pas à l'œil)");
+        if (L.kind !== "move" && (L.ans < 55 || L.ans > 125)) err.push(id + " : « ? » de " + L.ans + "° (55 à 125 voulu : on ne devine pas à l'œil)");
+        if (L.kind === "bolt") { // Bolt : son calcul est vrai calculé, son erreur est une vraie erreur d'élève (recopier / 180 − à tort)
+          const B = L.bolt; bolt.n++; if (B.wrong) bolt.wrong++;
+          if (B.v !== __a.calc(B.e)) err.push(id + " : Bolt annonce " + B.v + " pour " + B.e);
+          if (B.wrong !== (B.v !== L.ans)) err.push(id + " : Bolt « se trompe » mal noté");
+          if (![K.val, 180 - K.val].includes(B.v)) err.push(id + " : l'erreur de Bolt n'est ni recopier ni 180 −");
+        }
       }
       // la sorte ne dépend pas de ce qui s'est passé avant
       const a = __a.mkLevel("4g", 9).case; __a.ST.hist = ["copy", "copy", "copy"]; const b = __a.mkLevel("4g", 9).case; __a.ST.hist = [];
       if (a !== b) err.push("la sorte du niveau dépend de l'historique (on pourrait la deviner)");
-      return { err, kinds, rel };
+      return { err, kinds, rel, bolt };
     }, CODES);
     r.err.slice(0, 12).forEach(e => ok(false, e)); ok(!r.err.length, r.err.length + " erreurs de maths");
     for (const [c, k] of Object.entries(r.kinds)) ok(k.copy > 70 && k.supp > 70, c + " : sortes mal réparties " + JSON.stringify(k));
     ok(["correspondants", "opposés par le sommet", "alternes", "adjacents supplémentaires", "côte à côte, autre croisement"].every(k => r.rel[k] > 20), "une relation du cours manque " + JSON.stringify(r.rel));
     ok(JSON.stringify(await p.evaluate(() => ["180−118", "(180-40)-90", "62"].map(__a.calc))) === "[62,50,62]", "calculette");
-    console.log("1. maths :", JSON.stringify(r.rel), JSON.stringify(r.kinds));
+    ok(r.bolt.wrong > r.bolt.n * .55 && r.bolt.wrong < r.bolt.n * .8, "Bolt se trompe trop ou pas assez souvent " + JSON.stringify(r.bolt));
+    console.log("1. maths :", JSON.stringify(r.rel), JSON.stringify(r.kinds), "Bolt", JSON.stringify(r.bolt));
     await p.close();
   }
 
@@ -100,10 +109,15 @@ const MOVE = { "1a": [0, 0], "1b": [0, 1], "2a": [1, 0], "3a": [2, 0], "4a": [3,
   {
     const p = await open(414, 896);
     const play = async (ch, strat, n) => {
-      await p.evaluate(c => __a.start(c, c === 2 ? 1 : 2, 3), ch);
+      await p.evaluate(c => __a.start(c, c + 0, 3), ch);
       let best = 0, run = 0, fini = 0, i = 0;
       for (; i < n; i++) {
-        await p.waitForFunction(() => __a.L && __a.L.kind === "guess" && !__a.busy, null, { timeout: 20000 });
+        await p.waitForFunction(() => __a.L && __a.L.kind === "guess" && !__a.busy && (__a.canType() || /m-why/.test(document.querySelector("#panel").className)), null, { timeout: 30000 });
+        // l'aide demande la raison d'abord : chaque stratégie donne la sienne (sans regarder la figure)
+        if (await p.evaluate(() => /m-why/.test(document.querySelector("#panel").className))) {
+          await p.evaluate(s => __a.why(s === "copie" ? "copy" : s === "180" ? "supp" : s === "alterne" ? (__a.ST.g % 2 ? "copy" : "supp") : ({ opp: "copy", corr: "copy", opp2: "copy" })[__a.L.case] || "supp"), strat);
+          await p.waitForFunction(() => __a.canType() && !__a.busy, null, { timeout: 30000 });
+        }
         const v = await p.evaluate(s => { const L = __a.L, k = L.pieces[0].val; return s === "copie" ? k : s === "180" ? 180 - k : s === "alterne" ? (__a.ST.g % 2 ? k : 180 - k) : L.ans; }, strat);
         await p.evaluate(v => { __a.setExpr(String(v)); __a.fire(); }, v);
         await p.waitForSelector("#res.on", { timeout: 30000 });
@@ -141,7 +155,7 @@ const MOVE = { "1a": [0, 0], "1b": [0, 1], "2a": [1, 0], "3a": [2, 0], "4a": [3,
       ok(!v.out, `${w} ${tag} : une pièce ou le « ? » hors de vue`); ok(!v.over, `${w} ${tag} : ${v.over} étiquettes l'une sur l'autre`); ok(!v.lbUnder, `${w} ${tag} : un nombre sous la bulle ou le clavier`);
     };
     for (const code of CODES) for (const seed of [1, 2, 3]) {
-      const [ch, li] = MOVE[code] || [+code[0] - 1, code === "2g" ? 1 : CODES.filter(c => c[0] === code[0]).indexOf(code)];
+      const [ch, li] = AT[code];
       await p.evaluate(([c, l, s]) => __a.start(c, l, s), [ch, li, seed]); await p.waitForTimeout(250);
       await look(code + "/" + seed);
       if (SHOT && seed === 1) await p.screenshot({ path: path.join(SHOT, `arene-${w}-${code}.png`) });
@@ -161,6 +175,14 @@ const MOVE = { "1a": [0, 0], "1b": [0, 1], "2a": [1, 0], "3a": [2, 0], "4a": [3,
       }
       await p.waitForSelector("#res.on", { timeout: 20000 }).catch(() => {});
       ok(/PARFAIT/.test(await p.textContent("#res h1").catch(() => "")), `${w} ${code} : pas réussi au doigt`);
+      if (code === "2a") { // pourquoi 180 − : la barre (180 = la pièce + le « ? »), puis on avance jusqu'à 180
+        const t = await p.evaluate(() => ({ run: document.querySelector(".barm .run")?.textContent || "", q: document.querySelector(".barm .q.in")?.textContent || "", ch: [...document.querySelectorAll("#chips .chip")].map(c => c.textContent), k: __a.L.pieces[0].val, a: __a.L.ans }));
+        const hops = t.run.split("→").map(x => +x.trim());
+        ok(hops[0] === t.k && hops[hops.length - 1] === 180 && hops.every((x, i) => !i || x > hops[i - 1]), `${w} 2a : « on avance » faux : ${t.run}`);
+        const sum = t.q.split("=")[0].split("+").reduce((a, x) => a + +x, 0);
+        ok(sum === t.a && sum === 180 - t.k, `${w} 2a : les sauts ne font pas le « ? » : ${t.q} (${t.a})`);
+        ok(t.ch.some(c => c.replace(/\s/g, "") === `180−${t.k}=${t.a}`), `${w} 2a : « 180 − ${t.k} = ${t.a} » pas écrit (${t.ch.join(" | ")})`);
+      }
       if (code === "3a") { await p.click("#again"); await p.waitForSelector("#res.on", { timeout: 20000 }); ok(true, ""); }
     }
     // 4. bulles courtes
@@ -172,6 +194,63 @@ const MOVE = { "1a": [0, 0], "1b": [0, 1], "2a": [1, 0], "3a": [2, 0], "4a": [3,
     ok(await p.evaluate(() => __a.ST.ch === 2 && __a.ST.words.length === 2), w + " : rechargement perd le chapitre ou le carnet");
     ok(!p.errs.length, w + " : erreurs JS : " + p.errs.join(" | "));
     console.log(`3-6. ${w} × ${h} : joué au doigt, ${bubs.length} bulles relues`);
+    await p.close();
+  }
+  /* ---------- 7. l'aide suit l'élève ; 8. Bolt ; 9. la preuve pose la pièce exactement ---------- */
+  for (const [w, h] of [[414, 896], [320, 568]]) {
+    const p = await open(w, h);
+    const panel = () => p.evaluate(() => document.querySelector("#panel").className);
+    const seedOf = (code, f) => p.evaluate(([code, f]) => { for (let s = 1; s < 300; s++) if (new Function("L", "return " + f)(__a.mkLevel(code, s))) return s; return 0; }, [code, f]);
+    // un raté : l'aide monte d'un cran, la carte le dit, la série n'avance pas
+    let s = await seedOf("3g", "L.case === 'vois'");
+    await p.evaluate(s => __a.start(2, 2, s, 0), s); await p.waitForFunction(() => __a.canType());
+    await p.evaluate(() => { __a.setExpr(String(__a.L.pieces[0].val)); __a.fire(); }); await p.waitForSelector("#res.on", { timeout: 30000 });
+    ok(/coup de pouce/.test(await p.textContent("#resbox")), w + " : après un raté, la carte ne dit pas l'aide qui vient");
+    ok(await p.evaluate(() => __a.ST.help === 1), w + " : l'aide ne monte pas après un raté");
+    await p.click("#next"); await p.waitForTimeout(300);
+    ok(/m-why/.test(await panel()), w + " : aide 1 sans la question « pourquoi »");
+    // la bonne raison : elle s'écrit, la calculette commence « 180 − » si c'est la ligne droite
+    const kind = await p.evaluate(() => ({ opp: "copy", corr: "copy", opp2: "copy" })[__a.L.case] || "supp");
+    await p.evaluate(k => __a.why(k), kind); await p.waitForFunction(() => __a.canType() && !__a.busy);
+    ok((await p.textContent("#expr")) === (kind === "supp" ? "180−" : ""), w + " : la calculette ne commence pas le calcul (" + await p.textContent("#expr") + ")");
+    await p.evaluate(() => { __a.setExpr(__a.bubble() && (document.querySelector("#expr").textContent + __a.L.pieces[0].val)); __a.fire(); }); await p.waitForSelector("#res.on", { timeout: 30000 });
+    const t1 = await p.textContent("#resbox");
+    ok(/RÉUSSI/.test(t1) && /coup de pouce/.test(t1), w + " : réussi avec l'aide, mais pas dit : " + t1.slice(0, 60));
+    ok(await p.evaluate(() => __a.ST.help === 0 && __a.ST.hist.length === 0), w + " : une réussite aidée compte dans la série, ou l'aide ne s'en va pas");
+    // la mauvaise raison (ou 2 ratés) : le jeu montre le geste, puis l'élève tape ; un seul nombre par pièce
+    s = await seedOf("3g", "L.case === 'vois'");
+    await p.evaluate(s => __a.start(2, 2, s, 1), s); await p.waitForTimeout(300);
+    await p.evaluate(() => __a.why("copy")); await p.waitForFunction(() => /geste/.test(__a.bubble()));
+    await p.waitForFunction(() => __a.canType() && !__a.busy, null, { timeout: 30000 }); await p.waitForTimeout(200);
+    const d = await p.evaluate(() => { const k = __a.L.pieces[0].val, vis = e => e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== "none";
+      return { n: [...document.querySelectorAll(".lb")].filter(e => vis(e) && e.textContent === k + "°").length, ch: [...document.querySelectorAll("#chips > *")].map(e => e.textContent), e: document.querySelector("#expr").textContent, k }; });
+    ok(d.n === 1, `${w} : après la démonstration, ${d.n} étiquettes « ${d.k}° » (une seule voulue)`);
+    ok(d.e === "180−" && d.ch.length === 1 && /180−\s*\d+\s*=\s*\?/.test(d.ch[0].replace(/\s/g, "")), w + " : après la démonstration : " + JSON.stringify(d));
+    if (SHOT) await p.screenshot({ path: path.join(SHOT, `arene-${w}-aide2.png`) });
+    // 8. Bolt : il se trompe → l'élève le dit, Bolt tire (ricochet), l'élève corrige ; Bolt a raison → carte « Bien vu »
+    s = await seedOf("3x", "L.bolt.wrong");
+    await p.evaluate(s => __a.start(2, 1, s, 0), s); await p.waitForFunction(() => !__a.busy);
+    ok(/m-judge/.test(await panel()) && (await p.textContent("#expr")) === await p.evaluate(() => __a.L.bolt.e), w + " : Bolt ne montre pas son calcul");
+    if (SHOT) await p.screenshot({ path: path.join(SHOT, `arene-${w}-bolt.png`) });
+    ok(!(await p.evaluate(() => __a.canType())), w + " : on peut taper avant d'avoir jugé Bolt");
+    await p.evaluate(() => __a.judge(false)); await p.waitForFunction(() => __a.L.typing && !__a.busy, null, { timeout: 30000 });
+    ok(/Bolt/.test(await p.evaluate(() => __a.bubble())) && await p.evaluate(() => [...document.querySelectorAll("#chips s")].some(e => e.textContent.replace(/\s/g, "") === __a.L.bolt.e)), w + " : la correction ne rappelle pas le calcul de Bolt");
+    await p.evaluate(() => { __a.setExpr(String(__a.L.ans)); __a.fire(); }); await p.waitForSelector("#res.on", { timeout: 30000 });
+    ok(/Bolt a compris/.test(await p.textContent("#resbox")) && await p.evaluate(() => __a.ST.li === 2), w + " : Bolt corrigé mais le niveau n'avance pas");
+    s = await seedOf("2x", "!L.bolt.wrong");
+    await p.evaluate(s => __a.start(1, 1, s, 0), s); await p.waitForFunction(() => !__a.busy);
+    await p.evaluate(() => __a.judge(true)); await p.waitForSelector("#res.on", { timeout: 30000 });
+    ok(/BIEN VU/.test(await p.textContent("#res h1")) && await p.evaluate(() => __a.ST.li === 2), w + " : Bolt avait raison, carte ou niveau faux");
+    // 9. la preuve pose la copie exactement sur le « ? » (même sommet, même côté, à plat) ; aucune étiquette en double
+    if (w === 414) for (const code of ["1a", "1b", "3a", "3g", "4a", "4g", "4x"]) for (const sd of [1, 2, 3, 4, 5, 6]) {
+      const [ch, li] = AT[code];
+      await p.evaluate(([c, l, s]) => __a.start(c, l, s, 0), [ch, li, sd]); await p.waitForFunction(() => !__a.busy);
+      const r = await p.evaluate(() => __a.proofCheck());
+      if (r.fan) continue;
+      ok(r.d < .01 && r.a < .5 && Math.abs(r.s) < .5 && r.y < .06, `${code}/${sd} : la copie finit à côté du « ? » ${JSON.stringify(r)}`);
+    }
+    ok(!p.errs.length, w + " : erreurs JS : " + p.errs.join(" | "));
+    console.log(`7-9. ${w} : aide, Bolt, pièces posées`);
     await p.close();
   }
   await b.close();

@@ -245,3 +245,38 @@ Chaque chapitre : 2 ou 3 niveaux, **chacun différent**, et une fin visible (des
 - **L'automatisation se gagne** (Octalysis, Automation Booster) : une fois le geste compris, il n'a plus à le faire, la pièce bouge toute seule dans la preuve ; lui, il prévoit (« devine d'abord »).
 - Des points pour **bien faire** (4 de suite, les 2 sortes), jamais pour répéter.
 - Les chapitres sont accessibles à l'adulte depuis l'écran titre (pour tester).
+
+## 13. Version 4 : Bolt, l'aide qui s'adapte, des explications justes (10 décembre, nuit, 4)
+
+Le pourquoi, la recherche et la structure : **`dashboard.md`** (écrit avant de coder). Ces décisions passent avant la section 12.
+
+### 13.1 Un chapitre = 3 activités qui alternent
+| Chapitre | Le geste | Bolt se trompe | Seul |
+|---|---|---|---|
+| 1. L'ouverture | 1-1, 1-2 | — | — |
+| 2. La ligne droite | 2-1 (le demi-tour + **la barre de 180**) | 2-2 | 2-3, 2-4 |
+| 3. Le X | 3-1 | 3-2 | série de 4 |
+| 4. Les rails | 4-1, 4-2 (les rails **se croisent**, puis **ne se croisent jamais**) | 4-3 | série de 4 |
+
+- **Bolt** (robot régleur de l'arène, écran titre : « Bolt règle les portes de l'arène. Il se trompe souvent : aide-le ! ») tape un calcul, touche par touche. L'élève dit « Il a raison » / « Il se trompe », Bolt tire. 2 fois sur 3, Bolt fait une **vraie erreur d'élève** : il recopie quand il fallait 180 −, ou fait 180 − quand c'était la même mesure. Ricochet → « Aide Bolt » : la même figure, son calcul barré en haut, l'élève tape et tire. Bolt ne compte pas dans la série.
+
+### 13.2 L'aide qui suit l'élève (et qui s'en va)
+- 0 : seul. 1 : « Même mesure, ou 180 − ? » (2 gros boutons) ; la bonne raison s'écrit et la calculette commence « 180− » ; la mauvaise → le jeu montre le geste. 2 : le jeu fait le geste sur la figure (sans le résultat), puis « Tape le nombre orange ».
+- Au début de chaque chapitre : 1. Raté : un cran de plus (la carte le dit : « Prochain tir : un coup de pouce »). Réussi avec l'aide : un cran de moins, « RÉUSSI ! Avec un coup de pouce », **aucun point de série**.
+- Le calcul n'est plus un mur : la calculette fait 180 − 118. Ce qu'on apprend : **quand** faire 180 −.
+
+### 13.3 Pourquoi 180 − … (la barre)
+Demi-tour bleu posé → « Ligne droite : 180° » → la pièce orange s'en va → une **barre de 180** : orange 118, rose « ? » → on avance : 118 → 120 (+2) → 180 (+60) → « 2 + 60 = 62 » → « 180 − 118 = 62 ». Dans 2-1, « Voir pourquoi » et « Revoir ».
+
+### 13.4 Juste, étape par étape
+- Parallèles : « Ne se croisent jamais, même loin. » Rail tordu (17° à 22°) : « Il reste un trou. » → les 2 rails prolongés en pointillés, la caméra recule : « Ces 2 rails se croisent, là-bas. » (croix rouge) → « Redresse le rail. » → « Ils ne se croisent jamais. » → 3 traits jaunes de même longueur : « Même écart partout : parallèles ! » → la pièce tombe juste.
+- Correspondants : « Même place, même mesure si parallèles. »
+
+### 13.5 Corrigé
+- La copie de la preuve montait un peu à chaque image (1,4 à la fin) : vue penchée, elle avait l'air à côté du « ? ». Elle se pose maintenant exactement (testé : même sommet, même côté, à plat, 7 niveaux × 6 figures).
+- Deux « 118° » pendant la preuve : l'étiquette de la pièce se cache, celle de la copie seule reste.
+- Pendant une preuve, la calculette s'efface (toute la place pour la figure) ; les étiquettes de preuve vont en haut (debout) ou à gauche (couché), la caméra laisse leur place.
+
+### 13.6 Test (`tests/arene.js`, environ 8 min)
+Sections 1 à 6 (v3) + Bolt (son calcul est vrai, son erreur est recopier ou 180 −, 2 fois sur 3), la barre (les sauts font le « ? »), l'aide (monte, raison d'abord, calculette commencée, réussite aidée hors série, un seul nombre par pièce après la démonstration), Bolt (juger avant de taper, la correction rappelle son calcul, le niveau avance), la copie posée exactement.
+
