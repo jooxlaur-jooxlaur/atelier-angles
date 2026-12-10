@@ -621,11 +621,13 @@ function bubUI() { const b = $("#bub"); if (!b) return;
   b.style.left = (best.x + r0.left) + "px"; b.style.top = (best.y + r0.top) + "px"; }
 const MOVE_H = ["Touche un point ou un trait, puis glisse.", "Touche le « ? » pour écrire ta réponse.\nBloqué ? « Aide-moi à trouver ».",
   /* les 3 temps sont repliés : la consigne dit où est la suite */
-  "Touche un point ou un trait, puis glisse.\nFigure finie ? Touche « 2 Énoncé » en haut.", "Touche un point ou un trait, puis glisse.\nCe que dit le livre : « 2 Énoncé » en haut."];
+  "Touche un point ou un trait, puis glisse.\nFigure finie ? Touche « 2 Énoncé » en haut.", "Touche un point ou un trait, puis glisse.\nCe que dit le livre : « 2 Énoncé » en haut.",
+  /* la barre des 3 temps est cachée : la consigne dit comment marquer l'angle cherché (sinon « Aide-moi à trouver » n'arrive jamais) */
+  "Touche un point ou un trait, puis glisse.\nL'angle cherché : outil Angle, touche-le 3 fois."];
 const HINT = {
   /* + HINT_B s'il y a une 🔍. Temps « 3 Chercher » (exercice 71, 10 décembre : « et là je suis perdu ») : la consigne dit quoi faire maintenant */
   get move() { let t = 0; try { t = tpOn() ? tpNow() : 0; } catch (e) { /* pas encore prêt (démarrage) */ } const c = Object.values(F.mk || {}).includes("c");
-    return (t === 3 || (noTp && onGuide && !G)) && c ? MOVE_H[1] : t === 1 && F.L.length ? MOVE_H[2] : t === 2 && !c ? MOVE_H[3] : MOVE_H[0]; },
+    const hid = noTp && onGuide && !G; return hid && !c && F.L.length > 1 ? MOVE_H[4] : (t === 3 || hid) && c ? MOVE_H[1] : t === 1 && F.L.length ? MOVE_H[2] : t === 2 && !c ? MOVE_H[3] : MOVE_H[0]; },
   point: "Touche la feuille : un point.",
   /* feuille vide : il n'y a pas encore de point à toucher (regard à froid du 10 décembre) */
   get seg() { return (F.P.length ? "Touche 2 points" : "Touche la feuille 2 fois") + " : un segment.\nIl s'arrête aux 2 points."; },
@@ -1011,7 +1013,7 @@ function ansWrite(check) {
 Juste ? Touche-la, puis « Vérifier ».`); return; }
   /* comparée au calcul fait avec les données du livre (l'appli), sinon à la figure (et on le dit) */
   let r = null; try { r = onCheck ? onCheck(key) : { v: readOf(key), fig: true }; } catch (e) { r = null; }
-  if (!r || typeof r.v !== "number") { msg.textContent = "Je ne peux pas encore vérifier : il manque une donnée du livre.\n" + (noTp ? "L'adulte touche l'angle (outil Angle), puis écrit sa mesure." : "L'adulte la donne dans « 2 Énoncé »."); draw(); return; }
+  if (!r || typeof r.v !== "number") { msg.textContent = "Je ne peux pas encore vérifier : il manque une donnée du livre.\n" + (noTp ? "L'adulte : outil Angle, touche l'angle, puis « Sa mesure, son nom »." : "L'adulte la donne dans « 2 Énoncé »."); draw(); return; }
   const ok = Math.abs(v - r.v) < (r.fig ? 1.5 : 0.5), prev = F.chk && F.chk[key], n = ok ? 0 : prev && !prev.ok ? prev.n + 1 : 1;
   F.chk = F.chk || {}; F.chk[key] = { ok, a: v, g: dataSig(), n }; save();
   if (ok) { valClose(); say(`✓ Juste : ${v}°.` + (r.fig ? "\nD'après la figure. Au contrôle, on le calcule." : "\nBravo, tu l'as trouvé.")); return; }
@@ -1244,15 +1246,23 @@ box.addEventListener("pointerdown", e => {
   if (e.isPrimary) ptrs.clear(); /* premier doigt d'un nouveau geste : aucun autre n'est encore posé */
   dragging = false;
   const now = performance.now();
-  for (const q of ptrs.values()) { q.x = q.cx; q.y = q.cy; } /* les doigts déjà posés : on regarde s'ils bougent à partir de maintenant */
-  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY });
+  for (const [id, q] of ptrs) { q.x = q.cx; q.y = q.cy; /* les doigts déjà posés : on regarde s'ils bougent à partir de maintenant */
+    /* un doigt posé depuis plus de 0,6 s sans jamais bouger (le pouce qui tient la tablette) : JSXGraph l'oublie, sinon le nouveau doigt
+       fait avec lui un geste à 2 doigts et la feuille bouge au lieu du point (10 décembre, même vidéo) */
+    if (!q.mv && !q.drop && now - q.t0 > 600 && e.pointerType === "touch") { q.drop = true;
+      try { board.pointerUpListener({ pointerId: id, pointerType: "touch", isPrimary: false, clientX: q.cx, clientY: q.cy, target: box, preventDefault() {}, stopPropagation() {} }); } catch (err) { /* moteur : rien à faire */ } } }
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, x0: e.clientX, y0: e.clientY, t0: now, mv: false });
   /* 2 doigts posés presque ensemble (moins de 0,6 s) : un geste. Un doigt posé depuis longtemps (le pouce) ne compte pas. */
   down = down && now - down.t < 600 ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, t: now };
 }, true);
 box.addEventListener("pointermove", e => { const q = ptrs.get(e.pointerId); if (!q) return; q.cx = e.clientX; q.cy = e.clientY;
+  if (Math.hypot(q.cx - q.x0, q.cy - q.y0) > 8) q.mv = true;
+  if (q.drop) { e.stopPropagation(); return; } /* le pouce oublié : il ne fait plus rien */
   if (down && Math.hypot(q.cx - q.x, q.cy - q.y) > 8) down = null; }, true); /* un doigt qui glisse (celui du toucher ou un autre : pincer) */
-const forget = e => { ptrs.delete(e.pointerId); if (down && down.id === e.pointerId) down = null; };
+/* le pouce oublié se lève : JSXGraph ne le voit pas (sinon il arrêtait le glissé du doigt encore posé) */
+const forget = e => { const q = ptrs.get(e.pointerId); if (q && q.drop) e.stopPropagation(); ptrs.delete(e.pointerId); if (down && down.id === e.pointerId) down = null; };
 const up = e => {
+  if ((ptrs.get(e.pointerId) || {}).drop) { forget(e); return; }
   /* un point vient d'être glissé : ses nouvelles places vont dans le modèle, et la figure d'avant dans ↶ */
   if (dragging) { dragging = false; readBack(); if (pendingSnap) { H.push(pendingSnap); RE.length = 0; } pendingSnap = null; ui(); draw(); save(); }
   const tap = down && down.id === e.pointerId && performance.now() - down.t < 600;

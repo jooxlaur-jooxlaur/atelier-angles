@@ -223,6 +223,11 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - Test `proto/tests/e11-pouce.js` (vrais doigts simulés, 1280 et 414 px) : il échoue avec l'ancien code (0 point), passe avec le nouveau.
 - Le ✕ n'est là que quand la barre est repliée (ouverte, elle a déjà 6 boutons : e7 l'a vu). Pastilles resserrées sous 360 px (« Énoncé » touchait le bord).
 - Batterie du Tableau verte (e1 à e11, lettres, proto ; livre, guide, guide-garde, banc-livre, check3, installer). Publié sur main.
+- **Vérification demandée après le tour** (« vérifie oublis, incohérences ») :
+  - Oubli : pouce posé, le 1er geste qui suit (glisser la feuille) **zoomait** au lieu de déplacer (JSXGraph voyait 2 doigts : largeur de la vue 9 → 10,9). Corrigé : le moteur oublie le pouce. Le test le refait (échoue sans la correction).
+  - Oubli : barre cachée, rien ne disait comment marquer l'angle cherché (donc « Aide-moi à trouver » n'arrivait jamais). La consigne le dit : « L'angle cherché : outil Angle, touche-le 3 fois. »
+  - Message « il manque une donnée » barre cachée : il dit le vrai chemin (outil Angle, puis « Sa mesure, son nom »).
+  - Vérifié sans rien changer : glisser un point avec le pouce posé marchait déjà (ma 1re mesure était fausse : mon test touchait le point 2 fois, ce qui le désélectionne).
 
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 

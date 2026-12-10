@@ -49,6 +49,23 @@ const ROOT = (process.env.URL || "http://localhost:8765/").replace(/proto\/table
     for (const [i, fx] of [[10, 0.25], [11, 0.75]]) { const q = at(fx, 0.6, i); await T("touchStart", [thumb, q]); await p.waitForTimeout(70); await T("touchEnd", [q]); await p.waitForTimeout(250); }
     await T("touchEnd", []); await p.waitForTimeout(200);
     ok(await p.evaluate(() => window.__api.F.L.length) === l0 + 1, `${W} : pouce posé : Segment, 2 touchers = un trait`);
+    /* pouce posé : glisser un point le bouge (Bouger), glisser la feuille la déplace sans zoomer (avant : JSXGraph voyait 2 doigts et zoomait) */
+    await p.evaluate(() => { const A = window.__api; A.F = { P: [{ n: "A", t: "f", x: 1, y: 1 }, { n: "B", t: "f", x: 7, y: 1 }, { n: "C", t: "f", x: 3, y: 5 }], L: [{ id: "l1", k: "seg", p: "A", q: "B" }, { id: "l2", k: "seg", p: "B", q: "C" }, { id: "l3", k: "seg", p: "C", q: "A" }], mk: {}, all: false }; A.fitAll(false); A.setTool("move"); });
+    await p.waitForTimeout(400);
+    const cP = () => p.evaluate(() => { const A = window.__api, C = A.F.P.find(q => q.n === "C"), s = A.scr(C.x, C.y), r = document.querySelector("#board").getBoundingClientRect(); return { x: Math.round(s.x + r.left), y: Math.round(s.y + r.top), X: C.x }; });
+    const bbox = () => p.evaluate(() => { const b = JXG.boards[Object.keys(JXG.boards)[0]].getBoundingBox(); return b[2] - b[0]; });
+    let c0 = await cP(); const th2 = at(0.05, 0.85, 20), fc = { x: c0.x, y: c0.y, id: 21 };
+    await T("touchStart", [th2]); await p.waitForTimeout(900);
+    await T("touchStart", [th2, fc]); await p.waitForTimeout(60); await T("touchEnd", [fc]); await p.waitForTimeout(300);
+    await T("touchStart", [th2, fc]); for (let k = 1; k <= 6; k++) { await T("touchMove", [th2, { ...fc, x: fc.x + 8 * k }]); await p.waitForTimeout(20); }
+    await T("touchEnd", [{ ...fc, x: fc.x + 48 }]); await p.waitForTimeout(300);
+    ok(Math.abs((await cP()).X - c0.X) > 0.2, `${W} : pouce posé : C choisi puis glissé, il bouge`);
+    /* le pouce se lève et se repose : le geste d'après est le 1er avec lui (c'est là que JSXGraph voyait 2 doigts) */
+    await T("touchEnd", [th2]); await p.waitForTimeout(200); await T("touchStart", [th2]); await p.waitForTimeout(900);
+    const w0 = await bbox(), fg = { ...at(0.6, 0.3, 22) };
+    await T("touchStart", [th2, fg]); for (let k = 1; k <= 8; k++) { await T("touchMove", [th2, { ...fg, x: fg.x - 12 * k }]); await p.waitForTimeout(20); }
+    await T("touchEnd", [{ ...fg, x: fg.x - 96 }]); await p.waitForTimeout(300); await T("touchEnd", [th2]); await p.waitForTimeout(200);
+    const w1 = await bbox(); ok(Math.abs(w1 - w0) < 0.01, `${W} : pouce posé + un doigt qui glisse sur la feuille : elle se déplace, sans zoomer (largeur ${w0.toFixed(2)} → ${w1.toFixed(2)})`);
     await ctx.close();
   }
   /* ---- 2. la barre des 3 temps se cache, dans l'appli ---- */
@@ -64,6 +81,9 @@ const ROOT = (process.env.URL || "http://localhost:8765/").replace(/proto\/table
     ok(!(await seen("#sum")), "appli : ✕ touché : la barre n'est plus à l'écran");
     ok(/⋯/.test(await fr.locator("#hint").textContent()), "appli : la consigne dit comment la remettre (⋯)");
     ok(!/Énoncé/.test(await fr.evaluate(() => { window.__api.setTool("move"); return document.querySelector("#hint").textContent; })), "appli : Bouger ne parle plus de « 2 Énoncé »");
+    await fr.evaluate(() => { const A = window.__api; A.F = { P: [{ n: "A", t: "f", x: 1, y: 1 }, { n: "B", t: "f", x: 7, y: 1 }, { n: "C", t: "f", x: 3, y: 5 }], L: [{ id: "l1", k: "seg", p: "A", q: "B" }, { id: "l2", k: "seg", p: "B", q: "C" }], mk: {}, all: false }; A.setTool("move"); });
+    await p.waitForTimeout(200);
+    ok(/L'angle cherché : outil Angle/.test(await fr.locator("#hint").textContent()), "appli : barre cachée, pas encore de « ? » : la consigne dit comment marquer l'angle cherché");
     await p.reload(); await p.waitForTimeout(2500); const fr2 = p.frames().find(x => /tableau\.html/.test(x.url())); const st2 = await fr2.$("#start-draw"); if (st2 && await st2.isVisible()) await st2.tap(); await p.waitForTimeout(200);
     ok(!(await fr2.evaluate(() => { const e = document.querySelector("#sum"); return !e.hidden && e.getClientRects().length > 0; })), "appli : après rechargement, toujours cachée");
     await fr2.locator("#menu").tap(); await p.waitForTimeout(200);
