@@ -63,13 +63,16 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     { const r0 = await p.locator("#board").boundingBox(), y = r0.y + r0.height * 0.62; for (const x of [r0.x + r0.width * 0.25, r0.x + r0.width * 0.75]) { await p.touchscreen.tap(x, y); await p.waitForTimeout(250); } }
     s = await S();
     const nx = await p.evaluate(() => [...document.querySelectorAll("#sum [data-tp].next")].map(b => b.dataset.tp).join());
-    ok(s.F.L.length === 1 && s.btns === 3 && nx === "2" && /Figure finie \? Touche « 2 Énoncé »/.test(await hint()), `${tag} : 1er trait : toujours replié ; « 2 Énoncé » montré (${nx}) ; consigne « ${await hint()} »`);
+    await p.locator('#bar [data-tool="move"]').tap(); await p.waitForTimeout(200);
+    ok(s.F.L.length === 1 && s.btns === 3 && nx === "2" && /Figure finie \? Touche « 2 Énoncé »/.test(await hint()), `${tag} : 1er trait : toujours replié ; « 2 Énoncé » montré (${nx}) ; Bouger : « ${await hint()} »`);
     await shot("1");
     await pill(1); s = await S();
     ok(s.acts.join() === "go2" && /Repasse la figure/.test(s.txt) && s.btns <= 4 && s.small === 0, `${tag} : « 1 Figure » touché : il s'ouvre, une action (Figure finie) ; ${s.btns} boutons, tous de 44 px au moins`);
     await act("go2"); s = await S();
     ok(s.cur === 2 && s.F.tp === 2 && /Une mesure/.test(s.txt) && /livre/.test(await hint()), `${tag} : « Figure finie » → « 2 Énoncé » ouvert ; consigne « ${await hint()} »`);
-    { const r0 = await p.locator("#board").boundingBox(); await tap({ x: r0.x + r0.width * 0.5, y: r0.y + r0.height * 0.85 }); } s = await S();
+    /* (un endroit de la feuille sous rien : ni bouton, ni consigne, ni panneau) */
+    { const q = await p.evaluate(() => { const r0 = document.querySelector("#board").getBoundingClientRect(); for (let fy = 0.5; fy < 0.8; fy += 0.03) for (let fx = 0.15; fx < 0.9; fx += 0.1) { const x = r0.left + r0.width * fx, y = r0.top + r0.height * fy, e = document.elementFromPoint(x, y);
+        if (e && e.closest("#board") && !e.closest("button,[data-avoid]")) return { x, y }; } }); await tap(q); } s = await S();
     ok(s.btns === 3 && !/Une mesure/.test(s.txt), `${tag} : un toucher sur la feuille replie le panneau (3 pastilles)`);
     /* 2. la figure du livre : temps 2 tout seul (2 traits ou plus, pas de « ? ») ; rien sous le panneau */
     await load(PAR); s = await S();
@@ -105,7 +108,7 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     await shot("5");
     /* 6. « L'angle cherché » : un toucher → « ? », temps 3, « Aide-moi à trouver » arrive */
     await act("ask"); const aH = await angAt("H", 1); await tap(aH); s = await S();
-    ok(s.F.mk[aH.key] === "c" && s.cur === 3 && s.gb && s.btns === 3 && s.tool === "move" && /Touche le « \? »/.test(await hint()), `${tag} : « L'angle cherché », H touché : « ? », « 3 Chercher » replié, « Aide-moi à trouver » ; « ${await hint()} »`);
+    ok(s.F.mk[aH.key] === "c" && s.cur === 3 && s.gb && s.btns === 3 && s.tool === "move" && /à trouver/.test(await hint()), `${tag} : « L'angle cherché », H touché : « ? », « 3 Chercher » replié, « Aide-moi à trouver » ; « ${await hint()} »`);
     await pill(3); s = await S();
     ok(/On cherche/.test(s.txt), `${tag} : « 3 Chercher » ouvert : « ${s.txt} »`);
     ok((await under()).length === 0, `${tag} : temps 3 : aucun point sous le panneau`);
@@ -152,7 +155,7 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     if (SHOT) await p.screenshot({ path: `${SHOT}/e7-${w}-bas.png` });
     await ctx.close();
   }
-  } finally { await b.close(); }
+  } catch (e) { R.push("ÉCHEC le test s'arrête : " + e.message.split("\n")[0]); process.exitCode = 1; } finally { await b.close(); }
   console.log(R.join("\n")); if (errs.length) { console.log("ERREURS JS :\n" + errs.join("\n")); process.exitCode = 1; }
   console.log(`\n${R.filter(r => r.startsWith("OK")).length} OK, ${R.filter(r => !r.startsWith("OK")).length} échec(s)`);
 })();

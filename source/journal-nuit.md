@@ -163,6 +163,12 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Limite dite** : petite photo (lettres de 17 px) et penchée : des « pas sûr » (rond à toucher), jamais de fausse lettre.
 - Test : `lettres.js` refait ses fausses pages penchées de 8° et −12° (68 vérifications). Redressement coupé exprès : 5 échecs, dont une lettre fausse.
 
+### Tour 15 : le panneau des 3 temps replié (retour de l'utilisateur, photo de la tablette : « je n'ai pas ce gros bloc Figure Énoncé Chercher qui apparaît en permanence »)
+- **Constat** (photo regardée) : tablette couchée, le panneau prend le haut du milieu (3 pastilles + une phrase + « Figure finie ») pendant tout le dessin.
+- **Fait** : replié par défaut, seulement les 3 pastilles. Une pastille touchée l'ouvre ; un toucher sur la figure ou une action le referme.
+- **Jamais perdu** : quand la suite est prête, sa pastille est entourée (« 2 Énoncé » après le 1er trait) et la consigne de Bouger le dit : « Figure finie ? Touche « 2 Énoncé » en haut. ».
+- Test : `e7.js` (61 vérifications ; panneau ouvert par défaut remis exprès : 2 échecs) ; `guide.js` ouvre « 2 Énoncé » avant « L'angle cherché ».
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Fait cette nuit** (tout publié, sur `main`) :
