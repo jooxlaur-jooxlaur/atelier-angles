@@ -31,6 +31,8 @@ Ce fichier sert à **reprendre le travail dans n'importe quelle conversation**. 
 - **Décisions de l'utilisateur** : section 5 (à remplir au fur et à mesure).
 - **Avancement des lots** : section 6.
 
+- **Relecture à froid des pas à pas (10 décembre)** : les 16 pas à pas prêts relus d'un trait. 2 briques manquaient : « compare à 1 » (`b-cmp1`, étape 7) était donné comme astuce sans dire comment → « Le haut plus petit que le bas : moins d'une tablette. Le haut plus grand : plus d'une tablette. » ; [10/8] → 1,25 (`b-conv3`) ne disait pas que 1000 a 3 zéros (3 chiffres après la virgule). Et un « ? » seul en début de ligne à 320 px → `frP` dans `stepHTML` (espace insécable avant : ; ? ! », comme les angles). Test : `tests/briques.js` (brique enlevée exprès : échec).
+
 ## 1. Pourquoi ce fichier
 L'Atelier des angles a été audité et amélioré en 8 lots (`source/audit-angles.md`). Chaque lot a appris quelque chose qui vaut **pour les deux applis** (règle n° 1, écrans allégés, rédaction comme le prof…). L'utilisateur demande de reporter tout ça sur les fractions, puis d'auditer les fractions de la même façon.
 

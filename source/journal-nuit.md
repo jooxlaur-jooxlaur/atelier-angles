@@ -201,6 +201,13 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - Test : `tests/briques.js` (chaque brique dite avant l'étape qui la demande). Règle du Z remise après la question : échec.
 - Captures 320 et 414 regardées (étape « double » de la bissectrice, isocèle).
 
+### Tour 21 : relecture à froid des pas à pas des fractions
+- **Fait** : les 16 pas à pas relus. 2 briques manquaient :
+  - « Qui a le plus : [7/12] ou [9/8] ? Astuce : compare à 1. » sans dire comment → « Le haut plus petit que le bas : moins d'une tablette. Le haut plus grand : plus d'une tablette. »
+  - [10/8] → 1,25 : « 1000 a 3 zéros : 3 chiffres après la virgule » (dit pour 100, jamais pour 1000).
+- **Vu sur la capture à 320 px** : un « ? » tout seul en début de ligne → espace insécable avant ? : ! dans toutes les étapes des fractions.
+- Test : `fractions/tests/briques.js` (brique enlevée exprès : échec) ; toute la batterie des fractions verte.
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Fait cette nuit** (tout publié, sur `main`) :
@@ -238,7 +245,7 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Le gros bloc « Figure / Énoncé / Chercher »** : replié, seulement les 3 pastilles. La pastille de la suite s'entoure quand c'est prêt. Toucher la figure le replie.
 - **Préparer le contrôle**, 2 types de questions du manuel (refaits, rien recopié) : « On ne peut pas savoir » est parfois la bonne réponse ; un couple d'angles peut avoir 2 noms (« Adjacents et supplémentaires ») ; « (OM) est-elle la bissectrice ? » (43° et 46° : non) ; une série de 4 questions sur la même figure.
 - **Préparer** : un choix pas encore juste est entouré d'orange en pointillés (avant : rouge).
-- **Leçons** : 5 briques qui manquaient, ajoutées (Parallèles, Bissectrice, Triangle isocèle).
+- **Leçons** : 5 briques qui manquaient, ajoutées (Parallèles, Bissectrice, Triangle isocèle). Fractions : 2 (« compare à 1 », 3 chiffres après la virgule pour 1000).
 
 **Après tes photos (10 décembre, matin)** :
 - **Bouton « ? »** (ton idée) en haut à gauche : touche-le, puis ce que tu veux comprendre. Un outil → un petit essai guidé sur une figure à part (ta figure revient telle quelle). Un bouton ou la figure → 2 lignes d'explication.

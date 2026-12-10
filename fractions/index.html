@@ -832,7 +832,9 @@ const SENT_RE=/([.?!…](?:\*\*)?)[ \t]+(?=(?:\*\*)?(?:[A-ZÀ-ÖØ-Þ0-9«\[(^]|
 function sentLines(s){s=String(s||"");let cut=0;return s.replace(SENT_RE,(m,p,off)=>{const end=off+p.length,seg=s.slice(cut,end);
   if((s.slice(0,end).match(/\*\*/g)||[]).length%2||/^\s*\d+\.$/.test(seg.slice(seg.lastIndexOf("\n")+1)))return m;cut=end;return p+"\n";}).split("\n").filter(x=>x.trim());}
 const nbOps=h=>h.replace(/ (=|×|÷|\+|−|&lt;|&gt;|≈|≃|→) /g," $1 ");
-const stepHTML=s=>sentLines(s).map(l=>`<span class="ln">${nbOps(fmtText(l))}</span>`).join("");
+/* ponctuation française : espace insécable avant : ; ? ! » et après « (comme frP des angles) : jamais un « ? » seul en début de ligne */
+const frP=h=>h.replace(/ ([:;?!»])/g,"\u00a0$1").replace(/« /g,"«\u00a0");
+const stepHTML=s=>sentLines(s).map(l=>`<span class="ln">${nbOps(frP(fmtText(l)))}</span>`).join("");
 const ORD={5:"cinquième",6:"sixième",7:"septième",8:"huitième",9:"neuvième",10:"dixième",11:"onzième",12:"douzième",13:"treizième",14:"quatorzième",15:"quinzième",16:"seizième",18:"dix-huitième",20:"vingtième",25:"vingt-cinquième",50:"cinquantième",100:"centième",1000:"millième"};
 function partName(d,pl){d=Number(d);if(d===1)return pl?"unités":"unité";if(d===2)return pl?"demis":"demi";if(d===3)return "tiers";if(d===4)return pl?"quarts":"quart";const o=ORD[d];return o?o+(pl?"s":""):null;}
 function frWords(n,d){const nm=partName(d,Number(n)>1);return nm?`${n} ${nm}`:`${n} sur ${d}`;}
@@ -4266,7 +4268,7 @@ const BUILTIN={
     S_({dir:"f2d",n:10,d:8,i:1},"On essaie 1000 : 8 × 125 = **1000** ✓."),
     S_({dir:"f2d",n:10,d:8,i:2},"Chaque huitième est recoupé en 125. En haut aussi, ×125 : 10 × 125 = 1250. [10/8] = [1250/1000] : **1250 millièmes**."),
     S_({dir:"f2d",n:10,d:8,i:3},"1000 millièmes = **1 unité**. Donc 1250 millièmes = 1 unité et 250 millièmes."),
-    S_({dir:"f2d",n:10,d:8,i:4},"Quel nombre ?","1,250 = **1,25**. Le 0 à la fin ne sert à rien.",true)]},
+    S_({dir:"f2d",n:10,d:8,i:4},"1000 a **3 zéros** : 3 chiffres après la virgule. Quel nombre ?","1,250 = **1,25**. Le 0 à la fin ne sert à rien.",true)]},
    {id:"b-conv2",name:"0,75 → [3/4] : dans l'autre sens",steps:[
     S_({dir:"d2f",x:"0,75",i:0},"On part du nombre 0,75. On le range dans le tableau. Le dernier chiffre (5) est dans la colonne des **centièmes**."),
     S_({dir:"d2f",x:"0,75",i:1},"On le lit avec le nom de cette dernière colonne : « 75 centièmes »."),
@@ -4292,7 +4294,7 @@ const BUILTIN={
     S_({a:6,b:8,c:5,e:8},"On recoupe **chaque quart en 2** : même chocolat, parts plus petites. En bas : 4 × 2 = 8. En haut : 3 × 2 = 6. [3/4] = [6/8]."),
     S_({a:6,b:8,c:5,e:8},"Maintenant, même taille de parts : 6 huitièmes contre 5 huitièmes. Qui a le plus ?","6 > 5, donc [3/4] > [5/8].",true),
     S_({a:1,b:2,c:4,e:8},"Et [1/2] et [4/8] ?","On recoupe chaque demi en 4 : [1/2] = [4/8]. Égales : même quantité de chocolat.",true),
-    S_({a:7,b:12,c:9,e:8},"Et [7/12] et [9/8] ? Astuce : **compare à 1**.","[7/12] < 1 : le haut est plus petit que le bas. [9/8] > 1 : le haut est plus grand. Donc [7/12] < [9/8].",true)]}],
+    S_({a:7,b:12,c:9,e:8},"Et [7/12] et [9/8], qui a le plus ? Astuce : **compare à 1**. Le haut plus petit que le bas : moins d'une tablette. Le haut plus grand : plus d'une tablette.","[7/12] < 1 : le haut est plus petit que le bas. [9/8] > 1 : le haut est plus grand. Donc [7/12] < [9/8].",true)]}],
   quantite:[{id:"b-qte1",name:"[3/4] de 20 bonbons",steps:[
     S_({q:20,a:3,b:4,grouped:false},"20 bonbons. On veut en prendre les [3/4]."),
     S_({q:20,a:0,b:4,grouped:true},"1. On **partage** en 4 parts égales (le bas). 20 ÷ 4 = 5 bonbons par part."),

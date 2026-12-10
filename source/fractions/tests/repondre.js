@@ -123,7 +123,7 @@ await p.evaluate(()=>{const A=window.__fractions,m=A.ALL.parts;m.setState({d:5,t
 const pt=await p.evaluate(()=>{const A=window.__fractions,m=A.ALL.parts,out=[];const tap=i=>{const h=document.querySelector(`#sv-parts [data-hit="p"][data-i="${i}"]`);h.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:0,clientY:0}));};
   if(m.st.t.length)out.push('le dessin à colorier n\'est pas vide');tap(0);tap(3);document.querySelector('#ps-parts [data-tk="look"]').click();out.push(document.querySelector('#ps-parts .try-msg').innerText);
   tap(4);document.querySelector('#ps-parts [data-tk="look"]').click();out.push(document.querySelector('#ps-parts .try-msg').innerText);return out;});
-if(!/Il en faut 3/.test(pt[0]+pt[1]))issues.push('colorier 2 parts : '+pt.join(' | '));if(!/Oui : 3 parts sur 5/.test(pt.join(' ')))issues.push('colorier 3 parts : '+pt.join(' | '));
+if(!/Il en faut 3/.test(pt[0]+pt[1]))issues.push('colorier 2 parts : '+pt.join(' | '));if(!/Oui\s:\s3 parts sur 5/.test(pt.join(' ')))issues.push('colorier 3 parts : '+pt.join(' | '));
 // réglage éteint
 await p.evaluate(()=>document.getElementById('tryon').click());if(await p.$('#ps-parts .try'))issues.push('réglage éteint : la case reste');await p.evaluate(()=>document.getElementById('tryon').click());
 
