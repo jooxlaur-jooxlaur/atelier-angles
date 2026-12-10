@@ -66,6 +66,18 @@ const ROOT = (process.env.URL || "http://localhost:8765/").replace(/proto\/table
     await T("touchStart", [th2, fg]); for (let k = 1; k <= 8; k++) { await T("touchMove", [th2, { ...fg, x: fg.x - 12 * k }]); await p.waitForTimeout(20); }
     await T("touchEnd", [{ ...fg, x: fg.x - 96 }]); await p.waitForTimeout(300); await T("touchEnd", [th2]); await p.waitForTimeout(200);
     const w1 = await bbox(); ok(Math.abs(w1 - w0) < 0.01, `${W} : pouce posé + un doigt qui glisse sur la feuille : elle se déplace, sans zoomer (largeur ${w0.toFixed(2)} → ${w1.toFixed(2)})`);
+    /* 2 touchers au doigt à 14-16 px d'une droite (la vidéo : 2 traits presque l'un sur l'autre) : les points vont sur la droite, pas de 2e trait */
+    await p.evaluate(() => { const A = window.__api; A.F = { P: [{ n: "A", t: "f", x: 1, y: 1 }, { n: "B", t: "f", x: 7, y: 1 }], L: [{ id: "l1", k: "seg", p: "A", q: "B" }], mk: {}, all: false }; A.fitAll(false); });
+    await p.waitForTimeout(300);
+    const PS = nm => p.evaluate(nm => { const A = window.__api, q = A.F.P.find(x => x.n === nm), s = A.scr(q.x, q.y), r = document.querySelector("#board").getBoundingClientRect(); return { x: s.x + r.left, y: s.y + r.top }; }, nm);
+    const pa = await PS("A"), pb = await PS("B"), tp = async (x, y) => { await p.touchscreen.tap(Math.round(x), Math.round(y)); await p.waitForTimeout(250); };
+    await p.locator('[data-tool="seg"]').tap(); await p.waitForTimeout(150);
+    await tp((pa.x * 3 + pb.x) / 4, pa.y + 14); await tp((pa.x + pb.x * 3) / 4, pa.y + 16);
+    const st2 = await p.evaluate(() => ({ L: window.__api.F.L.length, on: window.__api.F.P.filter(q => q.t === "o" && q.l === "l1").length, h: document.querySelector("#hint").textContent }));
+    ok(st2.L === 1 && st2.on === 2, `${W} : 2 touchers à 14-16 px de [AB] : les 2 points sont sur [AB], pas de 2e trait (${st2.L} trait(s), ${st2.on} point(s) dessus)`);
+    ok(/déjà sur \(AB\)/.test(st2.h), `${W} : la consigne le dit (« ${st2.h} »)`);
+    await p.locator('[data-tool="line"]').tap(); await p.waitForTimeout(150); await tp(pa.x, pa.y); await tp(pb.x, pb.y);
+    ok(await p.evaluate(() => window.__api.F.L.length === 1 && window.__api.F.L[0].k === "line"), `${W} : Droite sur A et B d'un segment [AB] : il devient la droite (AB), pas un 2e trait`);
     await ctx.close();
   }
   /* ---- 2. la barre des 3 temps se cache, dans l'appli ---- */

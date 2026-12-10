@@ -675,7 +675,11 @@ function hitPoint(p, r = 22) { let best = null, bd = r; for (const q of last.sc.
 function hitBadge(p) { return (last.badges || []).find(b => Math.abs(p.x - b.x) < b.w / 2 + 4 && Math.abs(p.y - b.y) < b.h / 2 + 4) || null; }
 function hitFig(p) { const fs = (last.figs || []).filter(f => p.x > f.x1 - 14 && p.x < f.x2 + 14 && p.y > f.y1 - 14 && p.y < f.y2 + 14); return fs.sort((a, b) => (a.x2 - a.x1) * (a.y2 - a.y1) - (b.x2 - b.x1) * (b.y2 - b.y1))[0] || null; }
 function hitMeas(p) { const m = last.res && last.res.meas.find(m => Math.abs(p.x - m.x) < m.w / 2 + 6 && Math.abs(p.y - m.y) < m.h / 2 + 6); return m || null; }
-function hitLine(p, r = 14) {
+/* au doigt, un trait se prend à 24 px (≈ 4 mm, décidé au labo des gestes : labo-gestes.md section 10) ; à la souris, 14 px.
+   Avant, 14 px au doigt aussi : un toucher à 15 px d'une droite posait un point libre, et 2 comme ça traçaient une 2e droite
+   presque collée à la 1re (vidéo de la tablette, 10 décembre). */
+let ptrType = "mouse";
+function hitLine(p, r = ptrType === "touch" ? 24 : 14) {
   let best = null, bd = r;
   for (const L of last.sc.lines) { const s = drawnSeg(L), dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((p.x - s.a.x) * dx + (p.y - s.a.y) * dy) / l2)), d = Math.hypot(s.a.x + t * dx - p.x, s.a.y + t * dy - p.y); if (d < bd) { bd = d; best = L; } }
   return best;
@@ -1139,6 +1143,11 @@ function onTap(p) {
     if (!sel) { push(); sel = showHid(pointAt(p)); build(); say(`Depuis ${ptNm(sel)} : touche le 2e point.`, newPt(sel)); return; }
     const a = sel, b = showHid(pointAt(p)); sel = null;
     if (a === b) { sel = a; say("Touche un autre point."); return; }
+    /* les 2 points sont déjà sur un même trait (vidéo du 10 décembre : 2 traits presque l'un sur l'autre) : pas de 2e trait */
+    const M = F.L.find(l => onL(a, l.id) && onL(b, l.id));
+    if (M) { build(); const nm = lineTxt(M.id) || "ce trait", ab = isUnk(a) || isUnk(b) ? "Les 2 points" : `${ptNm(a)} et ${ptNm(b)}`;
+      if (tool === "line" && M.k !== "line" && !M.of) { M.k = "line"; build(); say(`${ab} sont sur ${nm} : elle est prolongée en droite.`, { label: "Annuler", fn: doUndo }); return; }
+      say(`${ab} sont déjà sur ${nm} : pas besoin d'un 2e trait.`, { label: "Annuler", fn: doUndo }); return; }
     let via = "";
     if (!F.L.some(l => [l.p, l.q].sort().join() === [a, b].sort().join())) { const L = { id: newLid(), k: tool === "seg" ? "seg" : "line", p: a, q: b }; build(); via = thru(L); F.L.push(L); }
     build(); const ab = isUnk(a) || isUnk(b) ? null : a + b; say((tool === "seg" ? (ab ? `Segment [${ab}]` : "Segment tracé") : ab ? `Droite (${ab})` : "Droite tracée") + (via ? ` : ${tool === "seg" ? "il" : "elle"} passe par ${ptNm(via)}.` : "."), newPt(b)); return;
@@ -1243,6 +1252,7 @@ function flash(key) { const t = gLab.querySelector(`[data-key="${CSS.escape(key)
    ou un doigt qui bouge (pincer, glisser), en fait un geste, pas un toucher. Un doigt levé hors du cadre est oublié aussi. */
 const ptrs = new Map(); let down = null;
 box.addEventListener("pointerdown", e => {
+  ptrType = e.pointerType || "mouse";
   if (e.isPrimary) ptrs.clear(); /* premier doigt d'un nouveau geste : aucun autre n'est encore posé */
   dragging = false;
   const now = performance.now();

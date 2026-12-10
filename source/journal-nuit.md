@@ -229,12 +229,20 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
   - Message « il manque une donnée » barre cachée : il dit le vrai chemin (outil Angle, puis « Sa mesure, son nom »).
   - Vérifié sans rien changer : glisser un point avec le pouce posé marchait déjà (ma 1re mesure était fausse : mon test touchait le point 2 fois, ce qui le désélectionne).
 
+### Tour 24 : 2 traits presque l'un sur l'autre (vu dans ta vidéo)
+- Dans la vidéo, une 2e droite était tracée juste à côté d'une droite déjà là (2 traits collés).
+- Reproduit : 2 touchers à 14-16 px d'une droite posaient 2 points libres et une 2e droite presque dessus. Cause : au doigt, un trait ne « prenait » le toucher qu'à 14 px ; le labo des gestes avait décidé 4 mm (≈ 25 px).
+- Corrigé : au doigt, un toucher à 24 px d'un trait pose le point **sur** ce trait (souris : 14 px, comme avant).
+- Corrigé : 2 points déjà sur un même trait ne font plus de 2e trait. La consigne dit « D et E sont déjà sur (AB) : pas besoin d'un 2e trait. » + « Annuler ». Outil Droite sur les 2 points d'un segment : le segment devient la droite (avant : rien ne se passait).
+- Test : `e11-pouce.js` (1280 et 414) ; il échoue avec l'ancien code (2 traits), passe avec le nouveau. Capture 320 regardée : une seule droite, message sur 2 lignes.
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Après ta vidéo (10 décembre, 13 h)** :
 - Le bug : ton pouce (ou ta paume) posé sur l'écran bloquait tous les touchers. Corrigé.
 - La barre « Figure · Énoncé · Chercher » : ✕ au bout pour la cacher ; ⋯ en haut à droite pour la remettre.
 - Publié : rouvre l'appli avec internet, puis dessine en gardant la main posée sur la tablette.
+- Les 2 traits collés de ta vidéo : un toucher près d'un trait pose le point dessus ; jamais un 2e trait sur le même.
 
 **Fait cette nuit** (tout publié, sur `main`) :
 - Le guide se souvient de l'étape si la tablette se met en veille (« Reprendre à l'étape 3 »).

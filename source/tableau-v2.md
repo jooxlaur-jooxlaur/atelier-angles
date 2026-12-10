@@ -148,6 +148,7 @@ Chaque tranche laisse le Tableau utilisable et publié (jamais à moitié fait s
 - **Changer d'appareil** (tablette → mur) : même figure (fichier ou lien), barre à la place par défaut du nouvel écran.
 - **Stylet du VPI qui se dit « souris »** : tout marche sans 2 doigts (tourner a aussi une poignée ↻ dans la bulle du trait).
 - **La main qui tient la tablette** (vidéo du 10 décembre) : un pouce posé et immobile ne compte pas : les touchers, les glissés de points et de la feuille marchent comme sans lui (`proto/tests/e11-pouce.js`).
+- **Un trait sur un trait** (vidéo du 10 décembre) : au doigt, un toucher à 24 px d'un trait pose le point dessus (4 mm du labo) ; 2 points déjà sur un même trait ne font jamais un 2e trait (la consigne le dit, « Annuler ») ; Droite sur un segment = il est prolongé.
 - **Cacher l'aide qui gêne** : la barre des 3 temps se cache (✕, ⋯ la remet) ; tout ce qu'elle proposait reste faisable avec les outils, et la consigne le dit.
 
 ## 12. Ce que je ne fais pas
