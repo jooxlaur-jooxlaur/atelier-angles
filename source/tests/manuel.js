@@ -77,6 +77,31 @@ ok(/regarde les mesures/.test(v1)&&/pas égales/.test(v1),`${W} G3 : « Oui » s
 await p.click('[data-ch="1"]');await p.waitForTimeout(150);const jt3=/Juste/.test(await p.innerText('#prep'));await p.click('[data-px="sol"]');await p.waitForTimeout(150);
 ok(jt3&&/≠/.test(await p.innerText('#prep')),`${W} G3 : « Non » : juste, la correction avec ≠`);
 if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}/manuel-g3-${W}.png`,fullPage:true});}
+/* G4 : une série de 4 questions sur la même figure (paires) */
+const S4=await p.evaluate(()=>{const A=window.__angles,out={n:0,v:0,bad:[]},IX={ai:0,co:1,opp:2,adj:3};
+  for(let i=0;i<2000;i++){const it=A.GENS.paires();out.n++;if(!it.serie)continue;out.v++;
+    if(it.parts.length!==4||new Set(it.parts.map(p=>p.rel)).size!==4)out.bad.push("pas 4 sortes de couples");
+    const keys=new Set();it.parts.forEach(p=>{const [a,b]=p.kq,r=A.relKQ(a,b);if(r!==p.rel)out.bad.push("relation "+r+" ≠ "+p.rel);if(p.ans!==IX[p.rel])out.bad.push("bonne réponse");
+      const k=[a+"",b+""].sort().join("|");if(keys.has(k))out.bad.push("même couple 2 fois");keys.add(k);
+      if((p.fig.match(/class="w k-/g)||[]).length!==2)out.bad.push("pas 2 angles coloriés");
+      p.wrong.forEach((w,j)=>{if(j!==p.ans&&!w)out.bad.push("choix sans pourquoi");});});
+    /* même figure : les droites et les lettres sont les mêmes d'une question à l'autre */
+    const bare=f=>f.replace(/<path[^>]*class="(w|arc) [^"]*"[^>]*>/g,"");if(new Set(it.parts.map(p=>bare(p.fig))).size!==1)out.bad.push("la figure change d'une question à l'autre");
+    const items=A.mkItems("paires");if(items.length>1&&!items.every(x=>/Étape \d sur 4/.test(x.part)))out.bad.push("étapes");}
+  /* une question ratée revient seule, jamais une série de 4 */
+  let multiAgain=0;for(let i=0;i<300;i++)if(A.mkItems("paires",false,true).length>1)multiAgain++;if(multiAgain)out.bad.push("série reposée après une erreur : "+multiAgain);
+  return out;});
+ok(!S4.bad.length,`${W} G4 : ${[...new Set(S4.bad)].slice(0,4).join(" | ")}`);
+ok(S4.v>0.1*S4.n&&S4.v<0.3*S4.n,`${W} G4 : la série arrive ${S4.v} fois sur ${S4.n}`);
+const got4=await p.evaluate(()=>{const A=window.__angles;let L,k=0;do L=A.mkItems("paires");while(L.length<2&&++k<400);if(L.length<2)return false;A.prepItems('paires',L);return true;});
+if(!got4)ok(false,`${W} G4 : aucune série en 400 tirages`);else{
+await p.waitForTimeout(150);
+const w0=await p.evaluate(()=>{const it=window.__angles.cur().it;return it.ans===0?1:0;});
+await p.click(`[data-ch="${w0}"]`);await p.waitForTimeout(150);
+const t4=await p.innerText('#prep');ok(/Regarde bien : ils sont/.test(t4)&&/Étape 1 sur 4/.test(t4)&&/Même figure/.test(t4),`${W} G4 : 1re question de la série, mauvais choix expliqué (${t4.slice(0,200).replace(/\n/g," ")})`);
+const ov4=await p.evaluate(()=>[...document.querySelectorAll('#prep *')].filter(e=>!e.closest('svg')&&e.getClientRects().length&&e.getBoundingClientRect().right>innerWidth+1).length);
+ok(ov4===0,`${W} G4 : rien ne déborde (${ov4})`);
+if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}/manuel-g4-${W}.png`,fullPage:true});}
 await p.context().close();}
 await b.close();
 console.log(bad.length||errs.length?'ERREURS\n'+[...bad,...errs].join('\n'):'manuel : tout est bon');})();

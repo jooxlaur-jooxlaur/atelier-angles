@@ -257,7 +257,7 @@ body.eleve .ps.quiet{display:none}
 .try-n{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.try-f{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .opks{display:inline-flex;gap:4px}.opk{font:inherit;font-size:1.1rem;font-weight:700;min-width:40px;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink-2);cursor:pointer}
 .try-f input{width:7.5em;font:inherit;font-size:1.15rem;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);text-align:center}
-.try-f input.bad{border-color:var(--bad)}.try-f input:disabled{border-color:var(--ok);color:var(--ok);opacity:1}
+.try-f input.bad{border-color:var(--a);border-style:dashed}.try-f input:disabled{border-color:var(--ok);color:var(--ok);opacity:1}
 .ord-ok,.ord-pick{margin:4px 0;padding-left:1.6em;display:flex;flex-direction:column;gap:6px}.ord-ok li{font-weight:600}.ord-pick .btn{text-align:left;white-space:normal;height:auto;min-height:40px}.try-opts.col .btn{text-align:left;white-space:normal;height:auto}
 .try-msg{margin:0;font-weight:600;color:var(--ink);border-left:4px solid var(--a);padding-left:10px}.try-msg.ok{color:var(--ok);border-left-color:var(--ok)}.try-why{margin:0;color:var(--ok);font-weight:600}
 .dots{display:flex;gap:6px;flex-wrap:wrap}
@@ -651,7 +651,7 @@ html.big body{line-height:1.6}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
 .btn.choice{text-align:left;min-height:52px;font-size:1rem}
 .btn.choice.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--sheet));opacity:1;font-weight:600}
-.btn.choice.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--sheet));opacity:1}
+.btn.choice.wrong{border-color:var(--a);border-style:dashed;background:var(--a-fill);opacity:1}
 .sol{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .sol p{margin:0}
 .aesh{background:color-mix(in srgb,var(--bis) 7%,var(--sheet));border-color:color-mix(in srgb,var(--bis) 30%,var(--line))}
@@ -4925,6 +4925,19 @@ function bisOuiNon(){
   return{type:"choice",bon:mode,fig:exfig(s),q:`La droite ${L} est-elle la bissectrice de ${AB} ?`,choices:["Oui","Non","On ne peut pas savoir"],ans,wrong:W,
     hints:["La bissectrice partage l'angle en 2 angles de même mesure. Qu'est-ce qui le dit ici : des mesures, des petits traits, ou rien ?","Les mêmes petits traits sur 2 angles = la même mesure. On ne se fie jamais au dessin."],sol};
 }
+/* G4 (manuel de l'élève, 10 décembre) : une série sur la MÊME figure. 4 couples d'angles, un de chaque sorte (Z, F, face à face, collés),
+   chacun colorié à son tour sur la même figure : on reconnaît la forme d'une question à l'autre. */
+function pairesSerie(){
+  const rot=pk([0,25,70,115,155]),phi=pk([ri(50,80),ri(100,130)]),rels=shuffle(["ai","co","opp","adj"]),CH=["Alternes-internes","Correspondants","Opposés par le sommet","Adjacents et supplémentaires"],IX={ai:0,co:1,opp:2,adj:3};
+  const desc={ai:"entre les deux droites, de chaque côté de la sécante (un Z)",co:"à la même place dans chaque carrefour (un F)",opp:"face à face dans le même carrefour",adj:"collés dans le même carrefour : ensemble, ils font 180°"};
+  const used=new Set(),parts=rels.map(rel=>{let a,b,k=0;do{a=pk(ALL8.filter(x=>ALL8.some(y=>relKQ(x,y)===rel)));b=pk(ALL8.filter(x=>relKQ(a,x)===rel));k++;}while(k<30&&(used.has(a+"|"+b)||used.has(b+"|"+a)));used.add(a+"|"+b);
+    const idx=IX[rel],nm=`${qnm(a)} et ${qnm(b)}`;
+    return{type:"choice",rel,kq:[a,b],fig:figPar(phi,0,rot,[[...a,"k-a"],[...b,"k-b"]]),q:`${qnm(a)} (orange) et ${qnm(b)} (bleu) sont…`,choices:CH,ans:idx,
+      wrong:CH.map((c,i)=>i===idx?"":`Regarde bien : ils sont ${desc[rel]}.`),
+      hints:["Même figure, autre couple. Repère les 2 droites (d), (d') et la sécante (∆).","Un Z : alternes-internes. Un F : correspondants. Face à face : opposés par le sommet. Collés : adjacents, et 180° ensemble."],
+      sol:`${nm} sont ${desc[rel]} : ils sont ${CH[idx].toLowerCase()}.`,done:`${nm} : ${CH[idx].toLowerCase()}`};});
+  return{type:"multi",serie:1,fig:figPar(phi,0,rot,[]),intro:"Les droites (d) et (d') sont coupées par la sécante (∆). Même figure, 4 couples d'angles : choisis le bon mot pour chacun.",parts};
+}
 const GENS={
   nommer:hard=>{
     if(Math.random()<(hard?.5:.3)){
@@ -5073,6 +5086,7 @@ const GENS={
   },
   paires:(hard,noTap)=>{
     if(!noTap&&Math.random()<.3)return pairesTap();
+    if(!noTap&&Math.random()<.25)return pairesSerie();
     const rot=pk([0,25,70,115,155]),phi=pk([ri(50,80),ri(100,130)]),rel=pk(["ai","co","opp","autre"]);
     let a,b;
     if(rel==="ai"){a=pk([[0,2],[0,3],[1,0],[1,1]]);b=ALL8.find(x=>relKQ(a,x)==="ai");}
@@ -5371,11 +5385,11 @@ const incOf=p=>COMPS.filter(c=>p.inc.includes(c.id));
 const nextComps=p=>incOf(p).sort((a,b)=>PRI[lvl(p.res[a.id])]-PRI[lvl(p.res[b.id])]||(p.last[a.id]||0)-(p.last[b.id]||0)).slice(0,3);
 function setInc(p,inc){p.inc=COMPS.map(c=>c.id).filter(id=>inc.includes(id));if(!p.inc.length)p.inc=[inc[0]||COMPS[0].id];p.exc=COMPS.map(c=>c.id).filter(id=>!p.inc.includes(id));}
 /* Un exercice en plusieurs étapes devient plusieurs questions qui partagent la même figure */
-function mkItems(cid,hard){
-  const it=GENS[cid](hard);if(it.type!=="multi")return[{cid,it}];
+function mkItems(cid,hard,one){
+  let it=GENS[cid](hard);for(let k=0;one&&it.type==="multi"&&k<20;k++)it=GENS[cid](hard);if(it.type!=="multi")return[{cid,it}];
   const done=[];
   return it.parts.map((p,k)=>{const prev=done.slice();if(p.done)done.push(p.done);
-    return{cid,part:`Étape ${k+1} sur ${it.parts.length}`,it:Object.assign({},p,{fig:it.fig,q:`<p>${it.intro}</p>${prev.length?`<p class="small">Déjà trouvé : ${prev.join(" ; ")}.</p>`:""}<p class="ex-sub">${p.q}</p>`})};});
+    return{cid,part:`Étape ${k+1} sur ${it.parts.length}`,it:Object.assign({},p,{fig:p.fig||it.fig,q:`<p>${it.intro}</p>${prev.length?`<p class="small">Déjà trouvé : ${prev.join(" ; ")}.</p>`:""}<p class="ex-sub">${p.q}</p>`})};});
 }
 function pickCids(type,only){
   const p=curProf(),inc=incOf(p),tested=c=>p.res[c.id]&&p.res[c.id].length;
@@ -5411,7 +5425,7 @@ function prepAnswer(val){
   const final=ok||PS.tries>=2||PS.type==="diag"||it.type==="paper";
   if(final&&!PS.answered){const good=ok&&PS.tries===1&&PS.hint===0;record(cur.cid,good);PS.res.push({cid:cur.cid,ok:good,it,part:cur.part});PS.answered=true;
     /* entraînement : une question ratée revient, une nouvelle du même type, en fin de série (pour réussir après la correction) */
-    if(PS.type==="train"&&!ok&&!cur.again&&!cur.part&&simpleC(COMP[cur.cid])&&PS.items.filter(x=>x.again).length<3){PS.items.push(...mkItems(cur.cid,false).map(x=>({...x,again:true})));PS.back=true;}}
+    if(PS.type==="train"&&!ok&&!cur.again&&!cur.part&&simpleC(COMP[cur.cid])&&PS.items.filter(x=>x.again).length<3){PS.items.push(...mkItems(cur.cid,false,true).map(x=>({...x,again:true})));PS.back=true;}}
   if(!final&&it.type==="order")PS.ord=[];
   PS.fb={ok,msg,calc};
 }
@@ -5618,7 +5632,7 @@ async function prepCloudInit(){
     else if(!localEmpty)prepSave();
   }catch(e){prepDoc=null;}
 }
-window.__angles={INK,inkOf,prepShow:(cid,it)=>{buildSession("train",cid);if(PS){PS.items=[{cid,it}];PS.i=0;resetQ();}renderPrep();},stepHTML,speakable,lireV,lireGood,LIRE_FIGS,LIRE_V,fitInput,psIntoView,fxRedPick,fxRedLesson,fxText,tryTap,fxStuck,fxMissing,relR,PSget:()=>PS,HINT,RLOOK,fxOtherReasons,calcParse,calcSays,RULE_INTRO,ruleSeen,rOptsIn,NOTION_ORDER,GENS,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
+window.__angles={INK,inkOf,prepShow:(cid,it)=>{buildSession("train",cid);if(PS){PS.items=[{cid,it}];PS.i=0;resetQ();}renderPrep();},prepItems:(cid,L)=>{buildSession("train",cid);if(PS){PS.items=L;PS.i=0;resetQ();}renderPrep();},stepHTML,speakable,lireV,lireGood,LIRE_FIGS,LIRE_V,fitInput,psIntoView,fxRedPick,fxRedLesson,fxText,tryTap,fxStuck,fxMissing,relR,PSget:()=>PS,HINT,RLOOK,fxOtherReasons,calcParse,calcSays,RULE_INTRO,ruleSeen,rOptsIn,NOTION_ORDER,GENS,relKQ,mkItems,COMPS,BUILTIN,sentLines,ALL,fxModel,fxSolve,fxLesson,fxRandom,fxPlan,TMPP,LS,RSN,tqWhy,cleanQ,cur:()=>PS&&!PS.done?PS.items[PS.i]:null};
 
 /* ======================================================= DÉMARRAGE */
 [nature,lire,adj,compl,suppl,somme,opp,bis,par,tri,tableau].forEach(m=>{setup(m);if(m.init)m.init();bindPS(m.id);bindMine(m.id);});
