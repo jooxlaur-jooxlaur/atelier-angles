@@ -31,9 +31,15 @@ const tri = (mk, val) => ({ P: [{ n: "A", t: "f", x: 1.75, y: 1.5 }, { n: "B", t
     /* 1. pas de « ? » */
     await IF(p, (w, f) => { w.__api.F = f; w.__api.fitAll(false); }, tri({ "B|A|C": "a", "A|B|C": "a" }));
     await p.waitForTimeout(250);
-    ok(await gb.isVisible(), "« Aide-moi à trouver » se voit (figure avec des traits)");
-    await gb.tap(); await p.waitForTimeout(150);
-    ok(/cherche le livre/.test(await hint(p)), "pas de « ? » : il dit comment montrer l'angle cherché");
+    /* T1 (H6) : pas de « ? » → pas de bouton qui refuserait ; le résumé propose « Montrer l'angle cherché », à côté de la figure */
+    ok(await gb.isHidden(), "pas de « ? » : « Aide-moi à trouver » n'est pas encore là (il refuserait)");
+    const sa = fr.locator("#sum-ask"); ok(await sa.isVisible(), "« On cherche : Montrer l'angle cherché » se voit");
+    await sa.tap(); await p.waitForTimeout(150);
+    ok(/l'angle que cherche le livre/.test(await hint(p)) && await IF(p, w => w.document.querySelector('[data-tool="angle"]').getAttribute("aria-pressed") === "true"), "le toucher : l'outil Angle est pris, la consigne dit quoi faire (3 fois, « ? » rose)");
+    /* l'élève (ou l'adulte) touche 3 fois l'angle C : « ? » → le bouton du guide arrive */
+    { const cp = await IF(p, w => { const a = w.__proto.last.at.find(q => q.key === "C|A|B"), d = (a.a + a.span / 2) * Math.PI / 180, r = w.document.querySelector("#board").getBoundingClientRect(); return { x: r.left + a.V.x + 45 * Math.cos(d), y: r.top + a.V.y + 45 * Math.sin(d) }; });
+      const fb0 = await p.locator("iframe").boundingBox(); for (let k = 0; k < 3; k++) { await p.touchscreen.tap(fb0.x + cp.x, fb0.y + cp.y); await p.waitForTimeout(250); } }
+    ok(await IF(p, w => w.__api.F.mk["C|A|B"] === "c") && await gb.isVisible() && await sa.count() === 0, "C touché 3 fois : « ? » rose, « Aide-moi à trouver » arrive, la proposition s'en va");
     /* 2. il manque une donnée */
     await IF(p, (w, f) => { w.__api.F = f; }, tri({ "B|A|C": "a", "C|A|B": "c" })); await p.waitForTimeout(150);
     await gb.tap(); await p.waitForTimeout(150);

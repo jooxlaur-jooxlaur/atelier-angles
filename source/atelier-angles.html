@@ -5626,9 +5626,9 @@ const livre={id:"livre",fx:null,fxM:null,stepHide:false,revealed:false};
   const hid=n=>/^[~?]/.test(n);
   m.geom=()=>{const a=LV.api;if(!a||!a.guideGeom)return{msg:"Le Tableau n'est pas encore ouvert."};const g=a.guideGeom();
     if(g.lines.length<2)return{...g,msg:"Trace d'abord la figure : au moins 2 traits."};
-    /* le nom d'une droite : 2 lettres du livre qui sont dessus (jamais un point sans lettre) */
+    /* le nom d'une droite : celui donné dans le Tableau, (d) ; sinon 2 lettres du livre qui sont dessus (jamais un point sans lettre) */
     for(const L of g.lines){const P=g.pts,a0=P[L.p[0]],b0=P[L.p[1]],u={x:b0.x-a0.x,y:b0.y-a0.y},tt=n=>(P[n].x-a0.x)*u.x+(P[n].y-a0.y)*u.y,nm=L.p.filter(n=>!hid(n)&&P[n]).sort((x,y)=>tt(x)-tt(y));
-      if(nm.length>=2)L.nm=`(${[nm[0],nm[nm.length-1]].sort().join("")})`;}
+      if(!L.nm&&nm.length>=2)L.nm=`(${[nm[0],nm[nm.length-1]].sort().join("")})`;}
     const names=Object.keys(g.pts).filter(n=>!hid(n)),lineOf=(x,y)=>g.lines.findIndex(l=>l.p.includes(x)&&l.p.includes(y)),tri=[];
     for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++)for(let k=j+1;k<names.length;k++){const [A,B,C]=[names[i],names[j],names[k]],ab=lineOf(A,B),bc=lineOf(B,C),ca=lineOf(C,A);
       if(ab>=0&&bc>=0&&ca>=0&&new Set([ab,bc,ca]).size===3)tri.push([A,B,C]);}

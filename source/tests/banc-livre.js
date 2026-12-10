@@ -36,6 +36,12 @@ const BANC = [
     F: { P: [P("A", 0, 3), P("B", 8, 3), P("C", 4 - 4 * Math.cos(55 * deg), 3 - 4 * Math.sin(55 * deg)), P("D", 4 + 4 * Math.cos(55 * deg), 3 + 4 * Math.sin(55 * deg)), { n: "O", t: "x", a: "l1", b: "l2" }],
       L: [{ id: "l1", k: "seg", p: "A", q: "B" }, { id: "l2", k: "seg", p: "C", q: "D" }], mk: { "O|A|C": "a", "O|B|C": "c" }, an: { "O|A|C": "a", "O|B|C": "b" }, val: {}, all: false },
     want: r => ({ "O|B|C": 180 - r["O|A|C"] }), lien: /supplémentaires|= 180°/, hat: true },
+  /* P2 bis (10 décembre) : le livre nomme ses droites (d), (d'), (∆) ; leurs bouts n'ont pas de lettre (seuls G et H en ont) ; angles â, b̂ */
+  { nom: "(d) // (d') et une sécante (∆), angles â et b̂ (droites nommées comme le livre)",
+    F: { P: [P("~1", 0, 2), P("~2", 9, 2), P("~3", 0, 5.5), P("~4", 9, 5.5), P("~5", 2, 0), P("~6", 2 + 7 / Math.tan(64 * deg), 7), { n: "G", t: "x", a: "l1", b: "l3" }, { n: "H", t: "x", a: "l2", b: "l3" }],
+      L: [{ id: "l1", k: "line", p: "~1", q: "~2", nm: "d" }, { id: "l2", k: "line", p: "~3", q: "~4", nm: "d'" }, { id: "l3", k: "line", p: "~5", q: "~6", nm: "∆" }], par: [["l1", "l2"]],
+      mk: { "G|H|~2": "a", "H|G|~3": "c" }, an: { "G|H|~2": "a", "H|G|~3": "b" }, val: {}, all: false },
+    want: r => ({ "H|G|~3": r["G|H|~2"] }), lien: /alternes-internes|correspondants/, hat: true, nm: true },
 ];
 (async () => {
   await new Promise(r => srv.listen(0, r)); const base = `http://localhost:${srv.address().port}/`;
@@ -55,6 +61,7 @@ const BANC = [
       const steps = await p.evaluate(() => window.__angles.livreSteps());
       const txt = JSON.stringify(steps.map(s => [s.text, s.answer, s.q && s.q.o]));
       ok(!/[~?]\d/.test(txt), `${ex.nom} : aucun point sans lettre dans les textes`);
+      if (ex.nm) ok(/\(d\)/.test(txt) && /\(d'\)/.test(txt) && !/\(GH\)|\(HG\)/.test(txt), `${ex.nom} : les textes disent (d) et (d') comme le livre`);
       if (ex.hat) ok(/\^a\^/.test(txt) && /\^b\^/.test(txt), `${ex.nom} : les angles s'appellent â et b̂ comme dans le livre`);
       /* les nombres demandés = le calcul refait ici */
       const nums = steps.filter(s => s.q && s.q.k === "n").map(s => s.q.v), exp = Object.values(want);

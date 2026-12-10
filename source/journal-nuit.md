@@ -21,3 +21,10 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
   - Bug remis (pas de suivi en direct) : attrapé.
 - Tests voisins rejoués : guide, livre, banc du livre, navigation, prep1 : OK.
 - Reste de P2 bis : noms de droites (d) compris par le guide (tour suivant).
+
+### Tour 2 : noms de droites (d), (d'), (∆)
+- **Pourquoi** (top 1) : beaucoup d'exercices du livre disent « (d) et (d') sont parallèles » sans lettre aux bouts des droites ; le guide refusait (« un point utile n'a pas de lettre »).
+- **Fait** : Renommer → toucher une droite → (d), (d'), (d''), (d1)… (∆) en boutons ; nom écrit à côté de sa droite ; échange si pris ; « Sans nom » ; « On sait : (d) // (d') » ; le guide l'utilise.
+- **Vérifié** : `tests/e5.js` 30/30 (414, 320, au doigt : nommer, échanger, Sans nom, Annuler, rechargement, effacer, toucher un point, figure plus petite) ; bug remis (résumé qui ignore le nom) : attrapé. Banc du livre : 7e exercice « (d) // (d'), sécante (∆), â, b̂ » de bout en bout, rédaction « (d) // (d'). / b̂ et â sont alternes-internes. / b̂ = â = 64°. ».
+- Défauts trouvés en regardant les captures : « ou tape-la : » restait affiché pour une droite (rien à taper) → caché.
+- **Constat pour plus tard (rédaction, pas de ce tour)** : partout, la mesure donnée n'est pas dans « On sait que » mais dans « Donc » (« (AB) // (CD). … Donc ^CJE^ = ^BIF^ = 62°. »). Le prof écrit « On sait que â = 64° et (d) // (d'). » (CLAUDE.md, corrections du 7 décembre). À regarder avec `tests/lot4.js` avant de toucher `fxText`.

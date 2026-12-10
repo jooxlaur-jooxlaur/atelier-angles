@@ -75,6 +75,10 @@ const CHECK = () => {
     const S = n => p.evaluate(n => { const P = window.__proto, q = P.last.sc.pts.find(x => x.n === n); return q && { x: q.x, y: q.y }; }, n);
     const cnt = () => p.evaluate(() => ({ P: __api.F.P.length, L: __api.F.L.length }));
 
+    /* 0. T1 (H5) : 1er lancement = feuille vide et la carte de départ, jamais la figure de quelqu'un d'autre ; « Mesures » en mot (pas « 45° ») */
+    { const st = await p.evaluate(() => ({ start: !document.querySelector("#start").hidden, P: __api.F.P.length, all: document.querySelector("#all").textContent.trim(), dev: /Prototype|JSXGraph/.test(document.querySelector("#menu-list").textContent) }));
+      ok(st.start && st.P === 0 && st.all === "Mesures" && !st.dev, `${tag} px : 1er lancement : carte de départ sur une feuille vide, bouton « Mesures », pas de texte de développeur dans ⋯ (${JSON.stringify(st)})`); }
+    await p.locator("#menu").tap(); await p.locator('[data-fig="efhg"]').tap(); await p.waitForTimeout(400);
     /* 1. la figure de l'utilisateur (2 figures sur la page : le triangle ABC et EFGHDI) */
     let c = await chk("ta figure, au départ");
     ok(await p.evaluate(() => document.querySelectorAll("#board [tabindex]").length) === 0, `${tag} px : rien de « sélectionnable » dans le dessin (sinon l'iPhone dessine un rectangle bleu autour du trait touché)`);

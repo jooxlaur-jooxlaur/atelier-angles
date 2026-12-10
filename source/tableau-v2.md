@@ -111,13 +111,32 @@ Nom vérifié : un *product tour* montre (on regarde, on clique « Suivant ») ;
 - Sur une **petite figure d'essai** posée à côté (jamais sur la figure de l'adulte) ; « Fermer » toujours visible ; rien n'est gardé de l'essai.
 - Chaque nouvelle fonction arrive **avec** son tutoriel (règle déjà écrite dans `CLAUDE.md`).
 
-## 10. L'ordre de travail (chaque étape est vue par l'utilisateur avant la suivante)
+## 10. L'ordre de travail (chaque étape est vue par l'utilisateur avant la suivante ; **remplacé le 10 décembre par la section 10 bis**)
 1. **Ce plan** (fait) et la **démonstration de la barre aimantée** (`maquette/barre.html`, à essayer sur la tablette).
 2. **Labo des gestes** (plan et construction : `source/labo-gestes.md` ; construit le 9 décembre au soir : `proto/labo.html`, en SVG simple, la raison est écrite là ; 1er essai de l'utilisateur le soir même : B 2 fois plus rapide, mais 7 objets bougés sans le vouloir sur la figure chargée contre 2 en A ; corrigé (textes, angle dans les coins, côté = figure entière) et ajout d'une façon C à essayer, `labo-gestes.md` section 11 ; 3e essai : l'utilisateur juge A et B acceptables, **le geste sera un réglage** du Tableau, façon D (court appui) ajoutée, liste des réglages prévus : section 13) : choisir le réglage de départ parmi A / B / C / D (section 5), l'accrochage, montrer / cacher un angle, la droite prise par le milieu. Mesure : gestes ratés sur 10 figures, touchers pour chaque tâche.
 3. **Wireframes** (gris, sans style) de **tous** les écrans, des 2 versions : feuille vide, une figure, bulle d'un point / d'un trait / d'un angle, 4 états d'angle, pages, capture, photo, exercice du livre (3 temps), tutoriel, tablette / téléphone / mur. Test : `budget.js` (5 à 6 choses à toucher pour l'essentiel), rien sous un doigt, rien hors du cadre.
 4. L'utilisateur juge les wireframes ; on corrige.
 5. **Le style**, petit à petit (police à trancher : Andika de la maquette ou Lexend des applis), écran par écran, sur les wireframes validés.
 6. **Construit** dans le Tableau, par tranches testées (les tests `e1` à `e4`, `guide`, `banc-livre` rejoués à chaque tranche), chaque fonction avec son tutoriel.
+
+## 10 bis. Construction directe (10 décembre, nuit) : les tranches
+Décision de l'utilisateur (9 décembre, nuit) : « enchaîne sans attendre mon avis » et « tu peux bien sûr modifier directement les applications ». Les wireframes ne sont plus un passage obligé : je construis dans le Tableau (`source/proto/`), une tranche à la fois, chacune **testée au doigt** (414, 320, tablette), captures regardées, bug remis exprès une fois, et notée dans `journal-nuit.md`. L'ancien Tableau reste sous « Pour l'adulte » tant que le nouveau n'a pas tout.
+
+Ordre (le chemin du top 1 d'abord : l'exercice du livre de bout en bout, sans se sentir nul) :
+| # | Tranche | Ce que ça change pour l'élève ou l'adulte | Test qui tranche |
+|---|---|---|---|
+| T1 | **Arriver et être aidé au bon moment** (11.4 H4, H5, H6) : on arrive sur la carte de départ (photo, galerie, dessiner), jamais sur la figure d'un autre ; « Aide-moi à trouver » n'apparaît que quand un « ? » existe ; avant, ce qui manque se dit à côté ; « 45° » devient « Mesures » | « je ne sais pas m'en servir » n'arrive plus au 1er écran | carte au 1er lancement, bouton absent puis présent, refus impossibles |
+| T2 | **Toucher, puis agir : la bulle à côté de l'objet** (H2, sections 3 et 5) : point (lettre, décrocher, effacer), trait (nom, segment / demi-droite / droite, perpendiculaire par…, parallèle par…, « parallèle à… (le livre) », effacer), angle (mesure du livre, « ? », nom â, effacer). « Plus » ne garde que ce qui n'a pas d'objet | moins de modes cachés ; on agit là où on regarde | nombre de touchers pour poser les exercices du banc, avant / après ; 0 erreur de mode |
+| T3 | **Les gestes du labo** : glisser selon le réglage (A par défaut tant que D n'est pas essayé ; B, C, D au choix), une figure entière se déplace et se tourne, 2 doigts sur le trait choisi = le tourner ; « Réglages des gestes » (`labo-gestes.md` section 13) | rien ne bouge par accident ; chacun règle à sa main | les 8 défis du labo rejoués dans le Tableau |
+| T4 | **Les 3 temps de l'exercice du livre** (H1) : 1 Figure · 2 Énoncé · 3 Chercher, chacun avec ses 2 ou 3 actions ; l'usage « expliquer » = la feuille sans temps | on sait toujours où on en est | `budget.js` (5 à 6 choses à toucher par temps) |
+| T5 | **Les 4 états d'un angle** (section 6) : donné, à trouver, ma réponse, vérifiée ; effacer une réponse à la fois | l'élève répond sur la figure, se corrige sans tout perdre | chemins de la section 6 |
+| T6 | Barre aimantée (section 8), au mur comme sur tablette | | `barre.js` porté |
+| T7 | Pages et capture (section 7) | | |
+| T8 | Visites guidées interactives, une par fonction (section 9) | | une par outil, 3 étapes, le vrai geste |
+| T9 | « L'essentiel » / « Tous les outils » (section 4) | | |
+| T10 | Le style, écran par écran (police, icônes dessinées, couleurs de l'appli) | | captures, malfaçons à 0 |
+
+Chaque tranche laisse le Tableau utilisable et publié (jamais à moitié fait sur le site).
 
 ## 11. Les chemins (à tenir pour chaque fonction)
 - **Bouger** la figure : les points accrochés glissent sur leur trait, les angles montrés suivent, les réponses de l'élève restent attachées à leur angle (clé de l'angle qui suit ses côtés, déjà en place).
