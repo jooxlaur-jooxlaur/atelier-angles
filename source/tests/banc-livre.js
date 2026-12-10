@@ -67,7 +67,7 @@ const BANC = [
       const nums = steps.filter(s => s.q && s.q.k === "n").map(s => s.q.v), exp = Object.values(want);
       ok(exp.every(v => nums.includes(v)), `${ex.nom} : les réponses attendues ${JSON.stringify(exp)} sont demandées (${JSON.stringify(nums)})`);
       const ord = steps.find(s => s.q && s.q.k === "ord");
-      ok(ord && ex.lien.test(ord.q.o.join(" ")) && ord.q.sl[0] === 0 && ord.q.sl[ord.q.sl.length - 1] === 2, `${ex.nom} : rédaction On sait que / le lien / Donc (${ord ? ord.q.o.join(" | ") : "aucune"})`);
+      ok(ord && ex.lien.test(ord.q.o.join(" ")) && ord.q.sl[0] === 0 && ord.q.sl[ord.q.sl.length - 1] === 2 && /= \d+°/.test(ord.q.o[0]), `${ex.nom} : rédaction On sait que (avec la mesure connue, comme le prof) / le lien / Donc (${ord ? ord.q.o.join(" | ") : "aucune"})`);
       /* l'élève répond, comme au doigt (bonne raison, bon nombre, lignes rangées dans l'ordre) */
       let guard = 0, answered = 0;
       while (guard++ < 20) {

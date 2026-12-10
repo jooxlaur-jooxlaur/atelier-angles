@@ -23,7 +23,9 @@ const R=await p.evaluate(OR=>{OR=new RegExp(OR);const A=window.__angles,out={n:0
           if(/^\^\w+\^ = /.test(L)&&Math.abs(nm[0]-nm.slice(1).reduce((a,b)=>a+b,0))>.01)out.bad.push(w+' : somme fausse : '+L);}
         if(!/💡/.test(q.ask||''))out.bad.push(w+' : pas de bulle 💡 qui dit ce que ça veut dire');if(q.o.some(l=>/face à face|\(face/.test(l)))out.bad.push(w+' : face à face');
         const last=q.o[q.o.length-1].match(/= (\d+(?:,\d+)?)°\.$/);if(!last||Math.abs(parseFloat(last[1].replace(',','.'))-t)>0.01)out.bad.push(w+' : finit sur '+(last&&last[1])+' ≠ '+t);
-        if(q.o.filter((l,k)=>sl[k]===2).some(l=>!/=/.test(l)))out.bad.push(w+' : ligne « Donc » sans égalité');if(new Set(q.o).size!==q.o.length)out.bad.push(w+' : lignes en double');};
+        if(q.o.filter((l,k)=>sl[k]===2).some(l=>!/=/.test(l)))out.bad.push(w+' : ligne « Donc » sans égalité');if(new Set(q.o).size!==q.o.length)out.bad.push(w+' : lignes en double');
+        /* « On sait que » donne la mesure connue, comme le prof (« On sait que â = 64° et (d) // (d'). ») : jamais seulement dans « Donc » */
+        if(!/= \d+(,\d+)?°/.test(q.o[0]))out.bad.push(w+' : « On sait que » sans la mesure connue : '+q.o[0]);};
       for(let t=0;t<30;t++){const x=A.fxRandom(M);if(!x)continue;const S=A.fxLesson(m,M,x.giv,x.find);if(!S)continue;S.forEach(s=>{if(s.q&&s.q.k==='ord')chk(s.q,M.byId[s.state.fx.hl[0]].v,id+' exercice');});}
       /* « Rédiger » : un seul calcul, la règle nouvelle expliquée avant */
       for(let t=0;t<15;t++){const r=A.fxRedPick(m,M);if(!r){out.bad.push(id+' '+(f||'')+' : rien à rédiger');break;}const S=A.fxRedLesson(m,M,r.giv,r.find);if(!S){out.bad.push(id+' : rédiger sans étapes');continue;}
