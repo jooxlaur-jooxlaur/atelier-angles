@@ -135,6 +135,10 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **#17 boutons sur la figure** : à 1024 × 600, la consigne de 2 lignes + « Remettre » faisait remonter « Aide-moi à trouver » sur le côté AB et la mesure 60° (reproduit). Le bas de l'écran grandit → la figure va dans la place qui reste (même règle que le panneau des 3 temps).
 - **#18 cartes des leçons** (les 2 applis) : à 800 px, 3 cartes par rangée de 249 px → « Complémentaire » coupé, un mot par ligne. Cartes de 330 px au moins (2 par rangée à 800, 1 sur téléphone), dessin un peu plus petit si la carte est étroite. Test `commun/tests/lecons.js` (2 applis, sommaire et lexique, 6 largeurs) : 8 échecs avec l'ancien CSS.
 
+### Tour 11 : « les outils ne sont plus utilisables » + fond vierge
+- **Outils** : sur le site (version du matin), essayé en imitant une tablette Android (Galaxy Tab S4, debout et couchée), Tableau seul et dans l'appli : Segment et Point marchent, aucune erreur. L'utilisateur a réessayé sur son iPhone : « ça semble refonctionner » (probablement l'ancienne version encore en mémoire sur l'appareil). À surveiller.
+- **Fond sans quadrillage** : ⋯ → « Fond sans quadrillage » (et « Fond quadrillé » pour le remettre), gardé sur l'appareil. Test `e10-fond.js` (414, 320 : caché, rechargement, remis).
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Fait cette nuit** (tout publié, sur `main`) :
@@ -173,6 +177,7 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Photo** : une nouvelle photo = un nouvel exercice (Annuler remet l'ancien) ; 📷 → « Effacer les traits » ; « Repérer les traits » ne double plus les traits.
 - **Boutons sur la figure** : quand la consigne grandit, la figure se range au-dessus.
 - **Leçons** : cartes plus larges, plus de mot coupé (angles et fractions).
+- **Fond sans quadrillage** : ⋯ → « Fond sans quadrillage » (tableau blanc).
 - **« Figure finie »** te fait passer à « 2 Énoncé » : c'est voulu (on écrit ensuite ce que dit le livre) ; « ? » puis « 1 Figure » ou « 2 Énoncé » l'explique.
 - **À venir** : le style (moins « appli faite par une IA »), puis la revue des leçons des 2 applis (pas à pas complets, tableaux).
 

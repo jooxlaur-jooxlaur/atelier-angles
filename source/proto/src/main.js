@@ -21,7 +21,11 @@ const board = JXG.JSXGraph.initBoard("board", {
   keyboard: { enabled: false },
   resize: { enabled: true, throttle: 60 }, precision: { touch: 24, mouse: 6, pen: 6, hasPoint: 6 }, showInfobox: false,
 });
-board.create("grid", [], { majorStep: 1, minorElements: 0, strokeColor: "#c9d8ef", strokeOpacity: 1, strokeWidth: 1, highlight: false });
+const grid = board.create("grid", [], { majorStep: 1, minorElements: 0, strokeColor: "#c9d8ef", strokeOpacity: 1, strokeWidth: 1, highlight: false });
+/* fond sans quadrillage (demande du 10 décembre : « un fond vierge » pour le tableau blanc) : un réglage de l'appareil, gardé (proto-fond) */
+let plain = false; try { plain = localStorage.getItem("proto-fond") === "vierge"; } catch (e) { /* stockage fermé */ }
+const gridUI = () => { grid.setAttribute({ visible: !plain }); document.documentElement.classList.toggle("plain", plain); const b = document.querySelector("#m-fond"); if (b) b.textContent = plain ? "▦ Fond quadrillé" : "▢ Fond sans quadrillage"; };
+gridUI();
 
 /* ---------- le modèle (ce qu'on enregistre, ce qu'on annule) ---------- */
 /* P : {n, t:"f", x, y} libre · {n, t:"o", l, x, y} sur un trait · {n, t:"x", a, b} au croisement ;
@@ -1303,7 +1307,7 @@ const HELPT = [
   ["#redo", "Rétablir : refait ce que tu viens d'annuler."],
   ["#all", "Mesures : écrit la mesure de tous les angles.\nMesurer n'est pas une preuve : au contrôle, on calcule."],
   ["#home", "Les 4 coins : la feuille se recadre\npour montrer toute la figure."],
-  ["#menu", "Le menu : nouvel exercice, photo du livre, exemples."],
+  ["#menu", "Le menu : nouvel exercice, photo du livre, exemples,\nfond sans quadrillage."],
   ["#phb, #m-ph", "La photo : la cacher, la rendre plus pâle,\nrepérer ses traits ou l'enlever."],
   ["#gbtn", "Aide-moi à trouver : le chemin, une étape à la fois.\nTu réponds à chaque étape."],
   ['[data-tp="1"]', "1 Figure : repasse la figure du livre.\nPuis « Figure finie »."],
@@ -1385,6 +1389,8 @@ document.querySelectorAll("[data-fig]").forEach(b => b.addEventListener("click",
 }));
 document.querySelectorAll("[data-photo]").forEach(b => b.addEventListener("click", () => photoNew(b.dataset.photo === "cam")));
 $("#start-draw").addEventListener("click", () => setTool("seg"));
+$("#m-fond").addEventListener("click", () => { plain = !plain; try { localStorage.setItem("proto-fond", plain ? "vierge" : "grille"); } catch (e) { /* stockage fermé */ }
+  $("#menu-list").hidden = true; gridUI(); board.update(); say(plain ? "Fond sans quadrillage.\n⋯ → « Fond quadrillé » pour le remettre." : "Fond quadrillé."); });
 $("#help").addEventListener("click", () => { if (help) helpOff(); else helpOn(); });
 try { if (!localStorage.getItem("proto-aide-vu")) $("#help").classList.add("new"); } catch (e) { /* stockage fermé */ }
 $("#m-ph").addEventListener("click", () => { $("#menu-list").hidden = true; $("#ph-list").hidden = false; ui(); });
