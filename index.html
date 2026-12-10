@@ -3573,12 +3573,14 @@ function fxModel(g){
   for(const [i,j] of g.par||[]){const li=L[i],lj=L[j];if(!li||!lj)continue;M.facts.push(`${li.nm} et ${lj.nm} sont parallèles.`);
     for(const T of L){if(T===li||T===lj)continue;const P1=T.ord.find(n=>li.p.includes(n)),P2=T.ord.find(n=>lj.p.includes(n));if(!P1||!P2||P1===P2)continue;
       const dT=rd(dirOf(pts[P1],pts[P2]));
-      for(const a of M.angles){if(a.V!==P1||!a.atom)continue;const rs=[a.r1,a.r2];if(!rs.some(r=>r.line===li.i)||!rs.some(r=>r.line===T.i))continue;
+      /* un angle formé par la parallèle et la sécante, même si une autre droite passe dedans (exercice 71 p. 209 : (FG) coupe ^BDE^ en D) :
+         sinon le chemin passait par un angle sans lettre du livre et le guide refusait */
+      for(const a of M.angles){if(a.V!==P1)continue;const rs=[a.r1,a.r2];if(!rs.some(r=>r.line===li.i)||!rs.some(r=>r.line===T.i))continue;
         const R2s=V[P2]||[],same=d=>R2s.find(r=>Math.abs(sd(r.d,d))<0.01);
         const co=find(P2,same(a.r1.d),same(a.r2.d));
-        if(co&&co.atom&&co.V===P2)R("par",[[a.id,1],[co.id,-1]],0,{a:a.id,b:co.id,kind:"co",li:li.nm,lj:lj.nm});
+        if(co&&co.V===P2)R("par",[[a.id,1],[co.id,-1]],0,{a:a.id,b:co.id,kind:"co",li:li.nm,lj:lj.nm});
         const tr=rs.find(r=>r.line===T.i);
-        if(Math.abs(sd(tr.d,dT))<0.01){const ai=find(P2,same(a.r1.d+180),same(a.r2.d+180));if(ai&&ai.atom)R("par",[[a.id,1],[ai.id,-1]],0,{a:a.id,b:ai.id,kind:"ai",li:li.nm,lj:lj.nm});}
+        if(Math.abs(sd(tr.d,dT))<0.01){const ai=find(P2,same(a.r1.d+180),same(a.r2.d+180));if(ai)R("par",[[a.id,1],[ai.id,-1]],0,{a:a.id,b:ai.id,kind:"ai",li:li.nm,lj:lj.nm});}
       }}}
   /* triangle (somme 180°) */
   for(const T of g.tri||[]){const ids=T.map((P,k)=>find(P,rayTo(P,T[(k+1)%3]),rayTo(P,T[(k+2)%3]))||find(P,rayTo(P,T[(k+2)%3]),rayTo(P,T[(k+1)%3])));
@@ -3704,7 +3706,9 @@ function fxLesson(m,M,giv,find,opt){
     if(t.r&&!ruleSeen(m.id,t.r)&&!intro.has(t.r)&&RULE_INTRO[t.r]){intro.add(t.r);steps.push({...S({known:known.slice(),q:null,hl:d.by==="rel"?d.rel.terms.map(x=>x[0]):[id]},RULE_INTRO[t.r],""),rule:t.r});}
     if(find.includes(id)&&t.red){const {L,sl}=redLines(t.red);if(L.length<=6&&new Set(L).size===L.length)ord={id,L,sl,h:t.red.h};}
     const q={k:"n",v:M.byId[id].v,lab:fxN(M,id),ask:t.ask,why:t.why,r:t.r,hint:t.hint,help:t.help};if(t.r){q.ro=rOptsIn(m.id,t.r,steps.length,intro);const kw=new Set([...giv,...known,...[...K.entries()].filter(([,v])=>v.by==="code").map(([x])=>x)]),o=fxOtherReasons(M,id,kw,q.ro,t.r);q.rw=o.rw;if(o.alt.length)q.alt=o.alt;}for(const k of ["tot","kn","traps"])if(t[k]!=null)q[k]=t[k];
-    steps.push(S({known:known.slice(),q:id,hl:d.by==="rel"?d.rel.terms.map(x=>x[0]):[id]},t.text,t.answer,q));known.push(id);});
+    steps.push(S({known:known.slice(),q:id,hl:d.by==="rel"?d.rel.terms.map(x=>x[0]):[id]},t.text,t.answer,q));known.push(id);
+    /* exercice du livre (opt.redEach) : chaque question se justifie (71 p. 209 : « 1. ^BDE^. Justifier. 2. En déduire ^BDF^ ») : sa rédaction juste après son calcul */
+    if(opt&&opt.redEach&&ord&&ord.id===id){steps.push(S({known:known.slice(),q:null,hl:[id]},`La rédaction de ${fxN(M,id)}, comme au contrôle : ${redPlan(ord.sl,1)}.${ord.h?" 💡 "+ord.h:""}`,"",{k:"ord",o:ord.L,sl:ord.sl,ask:`Range la rédaction de ${fxN(M,id)} : ${redPlan(ord.sl)}.${ord.h?" 💡 "+ord.h:""}`}));ord=null;}});
   /* La rédaction comme au contrôle : les lignes dans l'ordre (la raison d'abord, puis le calcul) */
   if(ord)steps.push(S({known:known.slice(),q:null,hl:[ord.id]},`La rédaction de ${fxN(M,ord.id)}, comme au contrôle : ${redPlan(ord.sl,1)}.${ord.h?" 💡 "+ord.h:""}`,"",{k:"ord",o:ord.L,sl:ord.sl,ask:`Range la rédaction de ${fxN(M,ord.id)} : ${redPlan(ord.sl)}.${ord.h?" 💡 "+ord.h:""}`}));
   const res=find.map(id=>`${fxN(M,id)} = ${fxV(M,id)}`);
@@ -4359,7 +4363,7 @@ function tryTap(m,aid){
   if(q.ok.includes(aid)){T.ok=true;LS.ans=true;T.msg=`✓ Oui : ${N(aid)} se calcule tout de suite.`;
     /* un autre bon départ que celui prévu : la suite de l'exercice suit le choix de l'élève */
     if(aid!==q.plan[0]){const tp=TMPP[m.id],fx0=st.state.fx;let done=false;
-      if(M&&tp&&tp.id===LS.pid&&fx0){const S2=fxLesson(m,M,q.giv,fx0.find,{first:aid}),k=S2?S2.findIndex(z=>z.q&&z.q.k==="tap"):-1;
+      if(M&&tp&&tp.id===LS.pid&&fx0){const S2=fxLesson(m,M,q.giv,fx0.find,{first:aid,redEach:m.id==="livre"}),k=S2?S2.findIndex(z=>z.q&&z.q.k==="tap"):-1;
         if(k>=0){const K=fxSolve(M,q.giv),t=fxText(M,aid,K,fx0.find.includes(aid));p.steps=[...p.steps.slice(0,LS.i),{...st,answer:`Par ${N(aid)}. Indice : ${t.hint}.`},...S2.slice(k+1)];done=true;T.msg+=" On commence par lui.";}}
       if(!done)T.msg+=` Ici, on commence par ${N(q.plan[0])} : les deux marchent.`;}}
   else{T.n++;const tg=q.plan[q.plan.length-1],TG=N(tg);
@@ -5637,7 +5641,7 @@ const livre={id:"livre",fx:null,fxM:null,stepHide:false,revealed:false};
   /* la clé d'un angle dans le Tableau : sommet + le point le plus proche sur chaque côté */
   const pk=a=>a.V+"|"+[a.r1.pts[0],a.r2.pts[0]].sort().join("|");
   m.model=g=>{g=g||m.geom();if(g.msg)return null;const M=fxModel(g);M.mod="livre";PK={};ID={};
-    for(const a of M.angles){const k=pk(a);PK[a.id]=k;if(!ID[k]||a.atom)ID[k]=a.id;if(g.an&&g.an[k])a.name=g.an[k];}
+    for(const a of M.angles){const k=pk(a);PK[a.id]=k;if(!ID[k]||a.atom)ID[k]=a.id;if(g.an&&g.an[k])a.name=g.an[k];else if(g.nm&&g.nm[k]&&(!ID[k]||ID[k]===a.id))a.name=g.nm[k];}
     m.fxM=M;return M;};
   m.getState=()=>m.fx?{fx:clone(m.fx)}:{};
   m.setState=s=>{m.fx=s&&s.fx?fxClean(s.fx):null;};
@@ -5679,9 +5683,20 @@ const livre={id:"livre",fx:null,fxM:null,stepHide:false,revealed:false};
     const VL=m.vals(M,g,giv),K=VL.K,bad=find.filter(id=>!K.has(id));
     if(VL.bad){const nm=[...new Set(VL.bad)].slice(0,3).map(id=>M.byId[id].name).join(", ");
       return{msg:`Les mesures du livre ne vont pas ensemble (${nm}).\nVérifie-les : touche une mesure pour la changer.`};}
-    if(bad.length){const miss=fxMissing(M,giv,find).filter(id=>!M.byId[id].name.split("").some(hid));
+    if(bad.length){
+      /* exercice 71 p. 209 (10 décembre, l'adulte était perdu : « Donne-moi l'angle BDC », que le livre ne donne pas) : souvent la donnée
+         qui manque, ce sont des parallèles que le livre dit et que la figure montre presque. On propose de les dire, d'un bouton. */
+      const dirL=L=>{const P=g.pts,a0=P[L.p[0]],b0=P[L.p[L.p.length-1]];return Math.atan2(b0.y-a0.y,b0.x-a0.x)*180/Math.PI;},nmL=L=>L.nm||"("+L.p.filter(n=>!hid(n)).slice(0,2).join("")+")";
+      for(let i=0;i<g.lines.length;i++)for(let j=i+1;j<g.lines.length;j++){
+        if((g.par||[]).some(([x,y])=>(x===i&&y===j)||(x===j&&y===i))||(m.noPar||[]).includes(g.lines[i].id+"|"+g.lines[j].id))continue;const d=((dirL(g.lines[i])-dirL(g.lines[j]))%180+180)%180;if(Math.min(d,180-d)>6)continue;
+        const g2={...g,par:[...(g.par||[]),[i,j]]},M2=m.model(g2),giv2=ids(Object.keys(g.given)),find2=ids(g.find).filter(x=>!giv2.includes(x)),V2=m.vals(M2,g2,giv2);
+        if(V2.bad||!find2.every(id=>V2.K.has(id)))continue;const a=LV.api,A=g.lines[i],B=g.lines[j],t=`${nmL(A)} // ${nmL(B)}`;m.model(g);
+        return{msg:`Il me manque une donnée pour trouver ${N(bad[0])}.\nLe livre dit-il que ${t} ?`,
+          act:[{label:`Oui, ${t}`,fn:()=>{if(a&&a.declarePar){a.declarePar(A.id,B.id);setTimeout(()=>m.start(),60);}}},{label:"Non",fn:()=>{m.noPar=(m.noPar||[]).concat(A.id+"|"+B.id);m.start();}}],par:[A.id,B.id]};}
+      m.model(g);
+      const miss=fxMissing(M,giv,find).filter(id=>!M.byId[id].name.split("").some(hid));
       return{msg:`Il me manque une mesure pour trouver ${N(bad[0])}.`+(miss.length?`\nDonne-moi ${miss.slice(0,2).map(N).join(" ou ")} : touche-le, puis sa mesure.`:"\nLe livre donne-t-il un autre angle ?")};}
-    const steps=fxLesson(m,M,giv,find);if(!steps)return{msg:"Je n'arrive pas à faire le pas à pas sur cette figure."};
+    const steps=fxLesson(m,M,giv,find,{redEach:true});if(!steps)return{msg:"Je n'arrive pas à faire le pas à pas sur cette figure."};
     /* un point utile sans lettre : les étapes le nommeraient « ~1 » */
     if(/[~?]\d/.test(JSON.stringify(steps.map(s=>[s.text,s.answer,s.q&&s.q.o]))))return{msg:"Un point utile n'a pas de lettre.\nRenommer : touche le point, puis sa lettre du livre."};
     return{steps};};

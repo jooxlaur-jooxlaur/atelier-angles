@@ -439,7 +439,7 @@ function draw() {
     const u = document.createElementNS(NS, "path"); u.setAttribute("class", "uline" + (k === "w" ? "" : " " + k)); u.setAttribute("d", k === "w" ? `M${R2(b.x)} ${R2(y)}Q${R2(b.x + b.width / 4)} ${R2(y - 2)} ${R2(b.x + b.width / 2)} ${R2(y)}T${R2(b.x + b.width)} ${R2(y)}` : `M${R2(b.x)} ${R2(y)}L${R2(b.x + b.width)} ${R2(y)}`); gLab.appendChild(u); } catch (e) { /* pas encore à l'écran */ } }
   sumUI(sc, [...at, ...big]); gbtnUI();
   /* « 🔍 16 » seul ne se comprend pas : la consigne de Bouger l'explique tant qu'il y en a une */
-  const h = hintT; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) { say(want); /* la consigne a changé de hauteur : on replace tout (une fois) */ if (!again) { again = true; draw(); again = false; } } }
+  const h = hintT; if (tool === "move" && MOVE_H.some(x => h === x || h === x + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) { say(want); /* la consigne a changé de hauteur : on replace tout (une fois) */ if (!again) { again = true; draw(); again = false; } } }
   bubUI(); tourTick();
   window.__proto = { F, last, board, focus, E };
 }
@@ -610,8 +610,10 @@ function bubUI() { const b = $("#bub"); if (!b) return;
     const dx = Math.max(c.x1 - A.x, 0, A.x - c.x2), dy = Math.max(c.y1 - A.y, 0, A.y - c.y2); sc += 40 * Math.hypot(dx, dy);
     if (!best || sc < best.sc) best = { x, y, sc }; }
   b.style.left = (best.x + r0.left) + "px"; b.style.top = (best.y + r0.top) + "px"; }
+const MOVE_H = ["Touche un point ou un trait, puis glisse.", "Touche le « ? » pour écrire ta réponse.\nBloqué ? « Aide-moi à trouver »."];
 const HINT = {
-  move: "Touche un point ou un trait, puis glisse.",  // + HINT_B s'il y a une 🔍
+  /* + HINT_B s'il y a une 🔍. Temps « 3 Chercher » (exercice 71, 10 décembre : « et là je suis perdu ») : la consigne dit quoi faire maintenant */
+  get move() { let t3 = false; try { t3 = !!onGuide && !G && tpNow() === 3; } catch (e) { /* pas encore prêt (démarrage) */ } return t3 && Object.values(F.mk || {}).includes("c") ? MOVE_H[1] : MOVE_H[0]; },
   point: "Touche la feuille : un point.",
   /* feuille vide : il n'y a pas encore de point à toucher (regard à froid du 10 décembre) */
   get seg() { return (F.P.length ? "Touche 2 points" : "Touche la feuille 2 fois") + " : un segment.\nIl s'arrête aux 2 points."; },
@@ -1441,7 +1443,9 @@ function guideGeom() {
     if (n && Math.abs(a.val - V[k]) >= 2) { off.push(k); read[k] = { r: Math.round(a.val), b: V[k], n: angName(a) }; }
     if (F.mk[k] === "c") find.push(k); else if ((n && !(V[k] === 90 && !F.mk[k])) || F.mk[k] === "a") given[k] = n ? V[k] : a.val; }
   for (const [x, y] of F.par || []) if (!parOk(x, y, sc)) off.push(x + "//" + y);
-  return { pts, lines, par, right, step: 1, given, find, an: { ...(F.an || {}) }, off, read, unk: sc.pts.map(p => p.n).filter(n => isUnk(n) || isHid(n)) };
+  /* le nom que le Tableau écrit (« On sait : ACD = 90° ») : le guide dit le même (exercice 71 : il disait ACE, le Tableau ACD) */
+  const nm = {}; for (const a of [...at, ...big]) { const k = a.key; if (given[k] !== undefined || find.includes(k) || rk.has(k)) { const t = angName(a); if (/^[A-Z]/.test(t) && !/^en /.test(t)) nm[k] = t; } }
+  return { pts, lines, par, right, step: 1, given, find, nm, an: { ...(F.an || {}) }, off, read, unk: sc.pts.map(p => p.n).filter(n => isUnk(n) || isHid(n)) };
 }
 /* pendant le guide : la vue va sur la figure de l'exercice (celle qui porte ses angles), dans la place laissée par la carte de l'étape */
 let gZoomT = 0;

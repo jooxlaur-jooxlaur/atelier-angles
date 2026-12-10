@@ -145,6 +145,16 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Guide, « Corriger »** : l'appli était juste, le test se trompait (clé B|A|C = sommet B = angle ABC). Test corrigé ; il vérifie que la fenêtre ouverte est bien celle de ABC.
 - Résultats : Tableau (e1 à e10, proto, proto texte agrandi, lettres) et appli (33 tests, dont livre, guide, banc-livre) verts.
 
+### Tour 13 : l'exercice 71 p. 209 sur la tablette (retour de l'utilisateur, 2 photos : « je suis perdu »)
+- **Constats** (photos regardées) : au temps « 3 Chercher », la consigne disait « Touche un point ou un trait, puis glisse » (rien sur la suite) ; « Aide-moi à trouver » demandait « l'angle BDC », que le livre ne donne pas ; les parallèles (AC) // (BD) et le 49° n'étaient pas dits ; le panneau des 3 temps cachait le haut de la figure.
+- **Cause 1 (le moteur)** : les correspondants n'étaient cherchés qu'entre « petits » angles. ^BDE^ est coupé par (FG) : le chemin passait par un angle sans lettre, et le guide refusait (« un point utile n'a pas de lettre ») même avec tout bien dit. Corrigé dans `fxModel`.
+- **Cause 2 (ce qui manque)** : le guide propose maintenant de dire les parallèles que la figure montre : « Le livre dit-il que (BD) // (AC) ? » + Oui / Non.
+- **Le livre demande « Justifier » pour chaque question** : une rédaction à ranger après chaque angle trouvé (BDE : correspondants ; BDF : 90° − 49°).
+- **Mêmes noms partout** : le guide disait ACE, le Tableau ACD : il dit ACD.
+- **Consigne du temps 3** : « Touche le « ? » pour écrire ta réponse. Bloqué ? « Aide-moi à trouver ». »
+- **Panneau des 3 temps** : 340 px de large au lieu de 400 (boutons toujours de 44 px).
+- Test : `banc-livre.js` refait l'exercice 71 de bout en bout (90°, puis 41°, 2 rédactions) et les 2 chemins (Oui, Non).
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Fait cette nuit** (tout publié, sur `main`) :

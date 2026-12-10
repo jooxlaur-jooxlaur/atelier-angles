@@ -42,6 +42,14 @@ const BANC = [
       L: [{ id: "l1", k: "line", p: "~1", q: "~2", nm: "d" }, { id: "l2", k: "line", p: "~3", q: "~4", nm: "d'" }, { id: "l3", k: "line", p: "~5", q: "~6", nm: "∆" }], par: [["l1", "l2"]],
       mk: { "G|H|~2": "a", "H|G|~3": "c" }, an: { "G|H|~2": "a", "H|G|~3": "b" }, val: {}, all: false },
     want: r => ({ "H|G|~3": r["G|H|~2"] }), lien: /alternes-internes|correspondants/, hat: true, nm: true },
+  /* exercice 71 p. 209 (10 décembre : l'adulte était perdu) : (AC) // (BD), angle droit codé en C, 49° en D, (FG) passe dans ^BDE^ ;
+     ^BDE^ (correspondants avec ^ACD^, même si (FG) le coupe) puis ^BDF^ = 90° − 49° ; les noms sont ceux du Tableau (ACD, pas ACE) */
+  { nom: "exercice 71 : parallèles, angle droit codé, une droite qui coupe l'angle cherché",
+    F: (() => { const D = [6, 2.5], u = [Math.cos(41 * deg), Math.sin(41 * deg)], v = [Math.cos(131 * deg), Math.sin(131 * deg)], ad = (a, b, k) => [a[0] + k * b[0], a[1] + k * b[1]], C = ad(D, u, -4.5);
+      return { P: [P("F", 6, 5.2), P("G", 6, -1.5), P("C", ...C), P("E", ...ad(D, u, 1.8)), P("B", ...ad(D, v, 1.8)), P("~1", ...ad(D, v, -3.5)), P("A", ...ad(C, v, 1.8)), P("~2", ...ad(C, v, -1.5)), { n: "D", t: "x", a: "l1", b: "l2" }],
+        L: [{ id: "l1", k: "line", p: "F", q: "G" }, { id: "l2", k: "line", p: "C", q: "E" }, { id: "l3", k: "line", p: "B", q: "~1" }, { id: "l4", k: "line", p: "A", q: "~2" }],
+        par: [["l3", "l4"]], mk: { "D|E|F": "a", "D|B|E": "c", "D|B|F": "c" }, val: { "C|A|D": 90, "D|E|F": 49 }, all: false }; })(),
+    want: r => ({ "D|B|E": 90, "D|B|F": 90 - 49 }), lien: /correspondants|adjacents/, names: /\^ACD\^/, nOrd: 2 },
 ];
 (async () => {
   await new Promise(r => srv.listen(0, r)); const base = `http://localhost:${srv.address().port}/`;
@@ -62,6 +70,8 @@ const BANC = [
       const txt = JSON.stringify(steps.map(s => [s.text, s.answer, s.q && s.q.o]));
       ok(!/[~?]\d/.test(txt), `${ex.nom} : aucun point sans lettre dans les textes`);
       if (ex.nm) ok(/\(d\)/.test(txt) && /\(d'\)/.test(txt) && !/\(GH\)|\(HG\)/.test(txt), `${ex.nom} : les textes disent (d) et (d') comme le livre`);
+      if (ex.nOrd) ok(steps.filter(s => s.q && s.q.k === "ord").length === ex.nOrd, `${ex.nom} : une rédaction à ranger pour chaque question du livre (${ex.nOrd})`);
+      if (ex.names) ok(ex.names.test(txt) && !/\^ACE\^/.test(txt), `${ex.nom} : les angles ont le nom écrit par le Tableau (ACD)`);
       if (ex.hat) ok(/\^a\^/.test(txt) && /\^b\^/.test(txt), `${ex.nom} : les angles s'appellent â et b̂ comme dans le livre`);
       /* les nombres demandés = le calcul refait ici */
       const nums = steps.filter(s => s.q && s.q.k === "n").map(s => s.q.v), exp = Object.values(want);
@@ -88,6 +98,22 @@ const BANC = [
       ok(/Bravo, exercice terminé/.test(await p.locator("#ps-livre").textContent()) && /Du premier coup : \d/.test(await p.locator("#ps-livre").textContent()), `${ex.nom} : « Bravo, exercice terminé ✓ », tout du premier coup`);
       await p.click('#ps-livre [data-ps="lvclose"]'); await p.waitForTimeout(150);
     }
+    /* exercice 71, comme l'adulte l'a fait (10 décembre) : les parallèles du livre pas encore dites, ni le 49° → le guide ne demande pas
+       un angle que le livre ne donne pas (« Donne-moi l'angle BDC ») : il propose « Le livre dit-il que (BD) // (AC) ? », un bouton le dit */
+    { const ex = BANC.find(e => e.nOrd), F0 = JSON.parse(JSON.stringify(ex.F)); F0.par = []; F0.val = { "C|A|D": 90 }; F0.mk = { "D|B|E": "c" };
+      await p.evaluate(f => { const w = document.querySelector("iframe").contentWindow; w.__api.F = f; w.__api.fitAll(false); }, F0); await p.waitForTimeout(250);
+      const fr = p.frameLocator("iframe"), hint = () => p.evaluate(() => document.querySelector("iframe").contentWindow.document.querySelector("#hint").textContent);
+      ok(/Touche le « \? » pour écrire ta réponse/.test(await hint()), `71 : temps « 3 Chercher » : la consigne dit quoi faire (« ${(await hint()).replace(/\n/g, " / ")} »)`);
+      await fr.locator("#gbtn").click(); await p.waitForTimeout(300); const h = await hint();
+      ok(/Le livre dit-il que \(BD\) \/\/ \(AC\) \?/.test(h) && !/BDC/.test(h), `71 : parallèles pas dites : « ${h.replace(/\n/g, " / ")} »`);
+      await fr.locator("#hint button", { hasText: "Oui" }).click(); await p.waitForTimeout(500);
+      ok(await p.evaluate(() => document.documentElement.classList.contains("lv-guide")) && await p.evaluate(() => (document.querySelector("iframe").contentWindow.__api.F.par || []).length === 1), "71 : « Oui » : les parallèles sont dites et le guide démarre");
+      await p.click('#ps-livre [data-ps="lvclose"]').catch(() => p.evaluate(() => { const b = [...document.querySelectorAll("#ps-livre button")].find(x => /Quitter/.test(x.textContent)); if (b) b.click(); })); await p.waitForTimeout(200);
+      /* « Non » : on n'insiste pas, il demande une mesure */
+      await p.evaluate(f => { const w = document.querySelector("iframe").contentWindow; w.__api.F = f; }, F0); await p.waitForTimeout(200);
+      await fr.locator("#gbtn").click(); await p.waitForTimeout(300); await fr.locator("#hint button", { hasText: "Non" }).click(); await p.waitForTimeout(300);
+      ok(/Il me manque une mesure/.test(await hint()), "71 : « Non » : il demande alors une mesure (« " + (await hint()).replace(/\n/g, " / ") + " »)");
+      await p.evaluate(() => { window.__angles.livre.noPar = null; }); }
     ok(errs.length === 0, "aucune erreur JS " + errs.join(" | "));
     await p.close();
   }
