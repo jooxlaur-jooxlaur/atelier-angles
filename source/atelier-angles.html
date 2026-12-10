@@ -5057,6 +5057,17 @@ const GENS={
       sol:rel==="adj"?`<b>On sait que</b> ${qnm(a)} = ${w}°. ${qnm(a)} et ${qnm(b)} sont supplémentaires. <b>Donc</b> ${qnm(b)} = 180° − ${w}° = ${r}°. 💡 Supplémentaires : collés dans le même carrefour, sur une ligne droite, leur somme fait 180°.`:rel==="opp"?`<b>On sait que</b> ${qnm(a)} = ${w}°. ${qnm(a)} et ${qnm(b)} sont opposés par le sommet. <b>Donc</b> ${qnm(b)} = ${qnm(a)} = ${w}°. 💡 Opposés par le sommet : face à face, ils ont la même mesure.`:`<b>On sait que</b> ${qnm(a)} = ${w}° et (d) // (d'). ${qnm(a)} et ${qnm(b)} sont ${RELTXT[rel]}. <b>Donc</b> ${qnm(b)} = ${qnm(a)} = ${w}°. 💡 Droites parallèles : deux angles ${RELTXT[rel]} ont la même mesure.`};
   },
   parprouv:()=>{
+    /* « On ne peut pas savoir » est parfois LA bonne réponse (le manuel le demande, 10 décembre) : 2 angles au même carrefour
+       (collés ou face à face) ne disent rien de l'autre droite, même si le dessin a l'air parallèle */
+    if(Math.random()<.3){const rel=pk(["adj","opp"]),k=pk([0,1]),psi=pk([0,0,-4,4]),rot=pk([0,25,70,115,155]);let phi=ri(50,130);if(Math.abs(phi-90)<8)phi=pk([72,108]);
+      const a=pk(ALL8.filter(x=>x[0]===k)),b=pk(ALL8.filter(x=>relKQ(a,x)===rel)),L=[0,psi],va=quad(L[a[0]],phi,a[1]).span,vb=quad(L[b[0]],phi,b[1]).span;
+      const Lx=k?"(d')":"(d)",Ly=k?"(d)":"(d')",lien=rel==="adj"?"collés":"face à face",lienR=rel==="adj"?"adjacents":"opposés par le sommet";
+      return{type:"choice",nsp:1,fig:figPar(phi,psi,rot,[[...a,"k-a",va+"°"],[...b,"k-b",vb+"°"]]),q:`${qnm(a)} = ${va}° et ${qnm(b)} = ${vb}°. Les droites (d) et (d') sont-elles parallèles ?`,
+        choices:["Oui : (d) et (d') sont parallèles.","Non : (d) et (d') ne sont pas parallèles.","On ne peut pas savoir avec ces mesures."],ans:2,
+        wrong:[`Le dessin en a l'air, mais on ne se fie jamais au dessin. Ces 2 angles sont ${lien} au carrefour de ${Lx} : ils ne disent rien de ${Ly}.`,
+          `Pour dire non, il faudrait un angle à chaque carrefour, en Z ou en F, pas égaux. Ici, les 2 angles sont au carrefour de ${Lx}.`,""],
+        hints:["Les 2 angles sont-ils à 2 carrefours différents ?","Pour parler de parallèles : un angle à chaque carrefour, en Z ou en F."],
+        sol:`<b>On sait que</b> ${qnm(a)} = ${va}° et ${qnm(b)} = ${vb}°. ${qnm(a)} et ${qnm(b)} sont ${lienR}, au carrefour de ${Lx} et (∆) : ils ne disent rien de ${Ly}. <b>Donc</b> on ne peut pas savoir si (d) et (d') sont parallèles. 💡 Pour le prouver, il faut un angle à chaque carrefour, en Z (alternes-internes) ou en F (correspondants), de même mesure.`};}
     const kind=pk(["ai","co"]),par=Math.random()<.5,psi=par?0:pk([-6,-5,-4,4,5,6]),rot=pk([0,25,70,115,155]);let phi=ri(50,130);if(Math.abs(phi-90)<8)phi=pk([72,108]);
     let a,b;if(kind==="ai"){a=pk([[0,2],[0,3],[1,0],[1,1]]);b=ALL8.find(x=>relKQ(a,x)==="ai");}else{a=pk(ALL8);b=[1-a[0],a[1]];}
     const L=[0,psi],va=quad(L[a[0]],phi,a[1]).span,vb=quad(L[b[0]],phi,b[1]).span,kt=RELTXT[kind];

@@ -19,7 +19,8 @@ const G=await p.evaluate(()=>{const A=window.__angles,out={n:0,nsp:0,bad:[]},str
 ok(!G.bad.length,`${W} : ${[...new Set(G.bad)].slice(0,4).join(" | ")}`);
 ok(G.nsp>0.2*G.n&&G.nsp<0.4*G.n,`${W} : la variante arrive ${G.nsp} fois sur ${G.n} (entre 20 et 40 %)`);
 /* à l'écran : « Oui » (le dessin a l'air parallèle) → le pourquoi ; puis « On ne peut pas savoir » → juste, la correction */
-await p.evaluate(()=>{const A=window.__angles;let it;do it=A.GENS.parprouv();while(!it.nsp);A.prepShow('parprouv',it);});await p.waitForTimeout(150);
+const got=await p.evaluate(()=>{const A=window.__angles;let it,k=0;do it=A.GENS.parprouv();while(!it.nsp&&++k<500);if(!it.nsp)return false;A.prepShow('parprouv',it);return true;});await p.waitForTimeout(150);
+if(!got){ok(false,`${W} : aucune question « On ne peut pas savoir » en 500 tirages`);await p.context().close();continue;}
 await p.click('[data-ch="0"]');await p.waitForTimeout(150);const t1=await p.innerText('#prep');
 ok(/on ne se fie jamais au dessin/i.test(t1)&&/ne disent rien de/.test(t1),`${W} : « Oui » : le pourquoi s'affiche (${t1.slice(0,160).replace(/\n/g," ")})`);
 await p.click('[data-ch="2"]');await p.waitForTimeout(150);const jt=/Juste/.test(await p.innerText('#prep'));await p.click('[data-px="sol"]');await p.waitForTimeout(150);const t2=await p.innerText('#prep');
