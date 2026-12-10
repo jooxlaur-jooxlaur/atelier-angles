@@ -153,6 +153,7 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Mêmes noms partout** : le guide disait ACE, le Tableau ACD : il dit ACD.
 - **Consigne du temps 3** : « Touche le « ? » pour écrire ta réponse. Bloqué ? « Aide-moi à trouver ». »
 - **Panneau des 3 temps** : 340 px de large au lieu de 400 (boutons toujours de 44 px).
+- **Outils qui ratent leurs touchers (peut-être le « les outils ne sont plus utilisables » du matin)** : le correctif #17 (la figure se range quand la consigne grandit) recadrait la vue **entre 2 touchers d'un outil** ; à 320 px, Parallèle : le 2e toucher tombait à côté de la droite (`proto.js` plantait depuis ce matin, je ne l'avais pas vu : je ne comptais que les lignes « ÉCHEC »). Maintenant : seulement avec Bouger, rien de choisi, et 0,9 s après le dernier toucher (`botFit`). Leçon : lire la dernière ligne de chaque test, pas seulement compter les échecs.
 - Test : `banc-livre.js` refait l'exercice 71 de bout en bout (90°, puis 41°, 2 rédactions) et les 2 chemins (Oui, Non).
 
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
