@@ -1185,7 +1185,13 @@ let botT = 1e9, tourOut = 0;
 /* pendant un essai (« ? »), la barre est cachée ; à la fin elle revient et le bas remonte : ce n'est pas la consigne qui grandit,
    la vue de l'adulte est remise telle quelle (tourEnd). En mode « ? » non plus : on regarde, rien ne bouge. */
 new ResizeObserver(() => { const t = $(".bottom").getBoundingClientRect().top;
-  if (t < botT - 4 && booted && !dragging && !tour && !help && performance.now() - tourOut > 600) setTimeout(sumFit, 0); botT = t; }).observe($(".bottom"));
+  if (t < botT - 4 && booted && !dragging && !tour && !help && performance.now() - tourOut > 600) botFit(); botT = t; }).observe($(".bottom"));
+/* jamais pendant qu'on se sert d'un outil (la vue bougeait entre 2 touchers : le 2e tombait à côté de la droite, 320 px, proto.js) :
+   seulement avec Bouger, rien de choisi, et pas dans les 0,9 s qui suivent un toucher (on attend, puis on regarde encore) */
+let botTm = 0;
+function botFit() { clearTimeout(botTm); const w = lastDown + 900 - performance.now();
+  if (w > 0) { botTm = setTimeout(botFit, w); return; }
+  if (tool === "move" && !sel && !dragging && !tour && !help && !G) sumFit(); }
 function tpSet(t) { F.tp = t; sumMin = false; save(); draw(); setTimeout(sumFit, 0); say(t === 1 ? "Repasse la figure : les outils sont en bas.\nUne lettre fausse ? Touche son point." : t === 2 ? "Écris ce que dit le livre :\nses mesures, ses parallèles, puis l'angle cherché." : Object.values(F.mk || {}).includes("c") ? "Tout est dit ? Touche « Aide-moi à trouver »." : "Il manque l'angle cherché : touche « 2 Énoncé »."); }
 /* « Une mesure », « L'angle cherché » : l'outil Angle le temps d'un geste ; l'angle touché va à angCb (pas colorié) */
 let angCb = null, parOnly = false;
