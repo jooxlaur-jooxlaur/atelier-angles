@@ -221,12 +221,15 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - Corrigé : chaque doigt suivi par son numéro ; un doigt posé depuis plus de 0,6 s et immobile ne compte pas ; pincer, 2 doigts ensemble, glisser = toujours un geste (aucun point).
 - La barre « Figure · Énoncé · Chercher » se cache : ✕ au bout, ou ⋯ ; gardé sur la tablette ; ⋯ → « Montrer… » la remet.
 - Test `proto/tests/e11-pouce.js` (vrais doigts simulés, 1280 et 414 px) : il échoue avec l'ancien code (0 point), passe avec le nouveau.
+- Le ✕ n'est là que quand la barre est repliée (ouverte, elle a déjà 6 boutons : e7 l'a vu). Pastilles resserrées sous 360 px (« Énoncé » touchait le bord).
+- Batterie du Tableau verte (e1 à e11, lettres, proto ; livre, guide, guide-garde, banc-livre, check3, installer). Publié sur main.
 
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Après ta vidéo (10 décembre, 13 h)** :
 - Le bug : ton pouce (ou ta paume) posé sur l'écran bloquait tous les touchers. Corrigé.
 - La barre « Figure · Énoncé · Chercher » : ✕ au bout pour la cacher ; ⋯ en haut à droite pour la remettre.
+- Publié : rouvre l'appli avec internet, puis dessine en gardant la main posée sur la tablette.
 
 **Fait cette nuit** (tout publié, sur `main`) :
 - Le guide se souvient de l'étape si la tablette se met en veille (« Reprendre à l'étape 3 »).
