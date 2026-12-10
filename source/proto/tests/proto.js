@@ -99,7 +99,7 @@ const CHECK = () => {
     await chk("G choisi");
     await p.screenshot({ path: path.join(__dirname, `proto-focus-${tag}.png`) });
     /* toucher ailleurs (loin des 2 figures) : on revient */
-    const empty = await p.evaluate(() => { const fa = __api.freeArea(), fs = __proto.last.figs; for (let y = fa.top + 30; y < fa.bot - 20; y += 17) for (let x = 20; x < fa.W - 20; x += 17) if (!fs.some(f => x > f.x1 - 40 && x < f.x2 + 40 && y > f.y1 - 40 && y < f.y2 + 40)) return { x, y }; return null; });
+    const empty = await p.evaluate(() => { const fa = __api.freeArea(), fs = __proto.last.figs; for (let y = fa.top + 30; y < fa.bot - 20; y += 17) for (let x = 20; x < fa.W - 20; x += 17) if (!fs.some(f => x > f.x1 - 40 && x < f.x2 + 40 && y > f.y1 - 40 && y < f.y2 + 40) && !__proto.last.badges.some(b => Math.abs(b.x - x) < 50 && Math.abs(b.y - y) < 30) && !document.elementFromPoint(x, y).closest("button,[data-avoid]")) return { x, y }; return null; });
     if (empty) { await tap(empty); ok(await p.evaluate(() => __proto.focus) === null, `${tag} px : toucher ailleurs (loin des figures) : G n'est plus choisi`); }
     else { await tap(await S("G")); ok(await p.evaluate(() => __proto.focus) === null, `${tag} px : retoucher G : il n'est plus choisi`); }
 

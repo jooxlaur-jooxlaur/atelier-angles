@@ -37,3 +37,7 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
   - « 45° » → « Mesures » (un mot, pas un nombre qu'on prend pour une mesure de la figure) ; son message rappelle que mesurer n'est pas une preuve.
   - ⋯ : plus de texte de développeur ; « Ta figure (E, F…) » → « Exemple : la figure E, F, G, H ».
 - Constat trouvé sur la capture : 2 consignes à la fois au départ (la carte + « Touche un point… ») → corrigé.
+- **Vérifié** : proto.js 171 OK (414, 320, 896 couché ; nouvelle section 0 = 1er lancement), `BIG=1` OK, e1 à e5 OK, guide, guide-garde, livre, banc-livre, nav OK. Bug remis (bouton du guide montré sans « ? ») : `guide.js` attrape (4 échecs).
+- Faux échec trouvé à 896 px : le « point vide » du test tombait sur la 🔍 (le bouton « Mesures », plus large, l'a poussée). Le test cherche maintenant un point sans 🔍 ni bouton dessous. Pas un bug de l'appli.
+- Captures 320 et 414 regardées : au départ, une seule consigne, un seul bouton principal (« Prendre la photo »).
+- **T1 fait, publié.**
