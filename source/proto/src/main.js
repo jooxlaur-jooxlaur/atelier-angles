@@ -1230,9 +1230,9 @@ function guideShow(o) {
 }
 /* « Aide-moi à trouver » : seulement dans l'appli (elle le demande), dès qu'il y a une figure */
 /* « Aide-moi à trouver » seulement quand l'exercice cherche quelque chose (un « ? ») : avant, il refusait (T1, H6) ; le résumé propose alors de montrer l'angle cherché */
-/* le bouton arrive sous le doigt qui vient de toucher l'angle (« ? ») : le clic qui suit ce toucher ne compte pas (400 ms, clic fantôme) */
-let gbT = 0;
-function gbtnUI() { const b = $("#gbtn"); if (!b) return; const h = !onGuide || !!G || F.L.length < 2 || !Object.values(F.mk || {}).includes("c"); if (b.hidden && !h) gbT = performance.now(); b.hidden = h; }
+/* le bouton arrive sous le doigt qui vient de toucher l'angle (« ? ») : le clic qui suit ce toucher ne compte pas (400 ms, clic fantôme) ; arrivé sans toucher (figure rechargée, Annuler) : il marche tout de suite */
+let gbT = 0, lastDown = -1e9; /* -1e9 : performance.now() part de 0 au chargement de la page */ document.addEventListener("pointerdown", () => { lastDown = performance.now(); }, true);
+function gbtnUI() { const b = $("#gbtn"); if (!b) return; const h = !onGuide || !!G || F.L.length < 2 || !Object.values(F.mk || {}).includes("c"); const t = performance.now(); if (b.hidden && !h && t - lastDown < 600) gbT = t; b.hidden = h; }
 function guideBtn(fn) { onGuide = fn || null; gbtnUI(); sumWas = ""; draw(); sumFit(); }
 $("#gbtn").addEventListener("click", () => { if (performance.now() - gbT < 400) return; if (onGuide) onGuide(); });
 window.__api = { guideGeom, guideShow, guideBtn, say, get G() { return G; }, valOpen, renOpen, holdAll, declarePar, parOk, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };

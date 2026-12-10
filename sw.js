@@ -1,5 +1,5 @@
 /* Atelier des angles : garde l'appli sur l'appareil pour l'utiliser sans internet. */
-const V = "angles-1c13813ee6";
+const V = "angles-c59c22e7be";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./fiche-memo-angles.pdf", "./proto/tableau.html"];
 /* seulement les fichiers de l'appli : toute autre page du site (maquette, essais) va au réseau, jamais à la réserve */
 const OWN = new Set(FILES.map(f => new URL(f, location).pathname));

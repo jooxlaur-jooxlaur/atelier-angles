@@ -101,6 +101,14 @@ const VIDE = { P: [], L: [], mk: {}, all: false };
     /* 9. rechargement : le temps choisi est gardé */
     await p.waitForTimeout(1200); await p.reload(); await p.waitForTimeout(600); await p.evaluate(() => __api.guideBtn(() => {})); await p.waitForTimeout(300); s = await S();
     ok(s.cur === 2 && s.F.val[aG.key] === 35 && (s.F.par || []).length === 1, `${tag} : rechargé : « 2 Énoncé », 35° et (d) // (d') gardés`);
+    /* 9 bis. clic fantôme : « Aide-moi à trouver » arrive sous le doigt qui vient de toucher l'angle ; le clic de ce toucher ne lance pas le guide ; un vrai toucher après, si.
+       Arrivé sans toucher (figure rechargée) : il marche tout de suite. */
+    const gh = await p.evaluate(async () => { let n = 0; __api.guideBtn(() => { n++; }); const F = __api.F, k = Object.keys(F.mk).find(x => F.mk[x] === "c"); delete F.mk[k]; __api.draw();
+      const b = document.querySelector("#gbtn"), was = b.hidden; document.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); F.mk[k] = "c"; __api.draw();
+      b.click(); const n0 = n; await new Promise(r => setTimeout(r, 450)); b.click(); const n1 = n;
+      delete F.mk[k]; __api.draw(); await new Promise(r => setTimeout(r, 700)); F.mk[k] = "c"; __api.draw(); b.click(); return { was, n0, n1, n2: n }; });
+    ok(gh.was && gh.n0 === 0 && gh.n1 === 1 && gh.n2 === 2, `${tag} : « Aide-moi à trouver » arrivé sous le doigt : le clic fantôme ne compte pas, le toucher d'après oui ; arrivé sans toucher : tout de suite (${JSON.stringify(gh)})`);
+    await p.evaluate(() => __api.guideBtn(() => {}));
     /* 10. pendant le guide : pas de 3 temps (la carte de l'étape parle) */
     const inG = await p.evaluate(() => { __api.guideShow({ mk: {}, val: {}, hl: [] }); return document.querySelector("#sum").classList.contains("tp"); });
     ok(!inG, `${tag} : pendant le guide : pas de 3 temps`);
