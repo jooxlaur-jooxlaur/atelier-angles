@@ -528,3 +528,13 @@ Ordre prévu : G1 « On ne peut pas savoir » juste quand il manque une donnée 
 **G3 fait (10 décembre)** : « La droite (OM) est-elle la bissectrice de ^AOB^ ? » (`bisOuiNon`, 3 fois sur 10 dans « Bissectrice : reconnaître et calculer », ancien nom « Calculer avec une bissectrice »). 4 cas : mesures égales (oui), mêmes petits traits (oui), mesures presque égales (non, ≠, comme le prof), ni mesure ni codage (on ne peut pas savoir). Se relire : la 1re capture montrait le conseil de l'adulte « multiplier au lieu de diviser » sous une question oui / non → conseil complété. Le codage (« le même petit signe ») est dit dans le pas à pas `b-bis1` et dans les notations. Test : `tests/manuel.js` (bonne réponse changée exprès : échec).
 
 **G4 fait (10 décembre)** : « Même figure, 4 couples d'angles » (`pairesSerie`, dans « Reconnaître alternes-internes et correspondants ») : 4 questions qui gardent la figure, chacune colorie son couple ; « Déjà trouvé » rappelle les réponses d'avant. Se relire : la capture montrait le mauvais choix entouré de **rouge** dans Préparer (règle : orange en pointillés, comme dans les étapes) → corrigé pour toutes les questions de Préparer. Test : `tests/manuel.js` (bonne réponse changée exprès : échec).
+
+## 7. Relecture à froid des pas à pas (10 décembre) : aucune brique ne manque
+Les 15 pas à pas prêts relus d'un trait (textes extraits de l'appli), en se demandant à chaque étape « mais pourquoi ? ».
+- 🔴 `b-par1`, étape 5 : « Les droites sont parallèles et ^AEF^ = 62°. Combien mesure ^EFD^ ? » : la règle (même mesure) n'était dite que dans la réponse. → dite avant la question.
+- 🟠 `b-par1`, étape 6 : correspondants égaux avec des parallèles jamais dit, alors que l'étape 7 dit « ne sont plus égaux ». → ajouté.
+- 🟠 `b-bis1` : seulement « la moitié » ; Préparer demande aussi l'angle entier (le double). → étape ajoutée (50° × 2 = 100°).
+- 🟠 `b-bis1` : « est-ce la bissectrice ? » (G3) demande de savoir que le dessin seul ne prouve rien. → dit avec le codage.
+- 🟠 `b-tri1` : « les angles à la base » sans dire ce qu'est la base. → « La base, c'est le 3e côté : ici [AB]. » (aussi dans le lexique).
+- Vu et gardé : `b-opp1` (prédire c avant le pourquoi : la réponse s'affiche, puis 3 étapes de preuve), `b-par3`, `b-som1`, `b-lire1`, `b-nat1`, `b-nat2`, `b-com1`, `b-sup1`, `b-tri2`, `b-tri3`, `b-bis2`, `b-adj1`, `b-par2`.
+Test : `tests/briques.js` (7 briques ; la règle du Z remise après la question : échec).

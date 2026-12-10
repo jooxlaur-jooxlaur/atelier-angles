@@ -193,6 +193,14 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Se relire** : sur la capture, le mauvais choix était entouré de rouge. Règle de l'appli : orange en pointillés (comme dans les étapes). Corrigé pour toutes les questions de Préparer.
 - Test : `tests/manuel.js` (relation de chaque couple refaite, même figure). Bonne réponse changée exprès : échec.
 
+### Tour 20 : relecture à froid des pas à pas (point n° 1 : aucune étape manquante)
+- **Fait** : les 15 pas à pas prêts relus d'un trait. 5 briques manquaient :
+  - Parallèles : « Combien mesure ^EFD^ ? » arrivait **avant** la règle (même mesure avec un Z). Règle dite avant ; même chose pour le F.
+  - Bissectrice : l'angle entier = le double d'une moitié (Préparer le demandait, la leçon ne le disait pas) ; le dessin seul ne prouve rien.
+  - Triangle isocèle : « la base » n'était jamais expliquée → « La base, c'est le 3e côté : ici [AB]. »
+- Test : `tests/briques.js` (chaque brique dite avant l'étape qui la demande). Règle du Z remise après la question : échec.
+- Captures 320 et 414 regardées (étape « double » de la bissectrice, isocèle).
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Fait cette nuit** (tout publié, sur `main`) :
@@ -230,6 +238,7 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Le gros bloc « Figure / Énoncé / Chercher »** : replié, seulement les 3 pastilles. La pastille de la suite s'entoure quand c'est prêt. Toucher la figure le replie.
 - **Préparer le contrôle**, 2 types de questions du manuel (refaits, rien recopié) : « On ne peut pas savoir » est parfois la bonne réponse ; un couple d'angles peut avoir 2 noms (« Adjacents et supplémentaires ») ; « (OM) est-elle la bissectrice ? » (43° et 46° : non) ; une série de 4 questions sur la même figure.
 - **Préparer** : un choix pas encore juste est entouré d'orange en pointillés (avant : rouge).
+- **Leçons** : 5 briques qui manquaient, ajoutées (Parallèles, Bissectrice, Triangle isocèle).
 
 **Après tes photos (10 décembre, matin)** :
 - **Bouton « ? »** (ton idée) en haut à gauche : touche-le, puis ce que tu veux comprendre. Un outil → un petit essai guidé sur une figure à part (ta figure revient telle quelle). Un bouton ou la figure → 2 lignes d'explication.

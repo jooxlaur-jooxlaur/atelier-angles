@@ -4030,8 +4030,9 @@ const BUILTIN={
       S_({dX:20,dY:120},"^AOB^ mesure 100°. La droite violette (OM) le coupe en **deux moitiés égales**."),
       S_({dX:20,dY:120},"Cette droite s'appelle la **bissectrice** de l'angle. Bi = deux, comme une bicyclette : elle coupe en deux."),
       S_({dX:20,dY:120},"Combien mesure chaque moitié ?","50°, car 100 ÷ 2 = 50.",true),
+      S_({dX:20,dY:120},"Dans l'autre sens : on connaît une moitié, 50°. L'angle entier fait le **double** : 50° × 2 = 100°."),
       S_({dX:20,dY:120,mode:"fold"},"On plie le long de (OM) : les deux côtés se superposent. La bissectrice est l'**axe de symétrie** de l'angle : la ligne de pliage."),
-      S_({dX:20,dY:120,redac:true},"Le même petit signe sur les deux moitiés veut dire : même mesure. Voici comment rédiger."),
+      S_({dX:20,dY:120,redac:true},"Le même petit signe sur les deux moitiés veut dire : même mesure. Sans mesure ni petit signe, le dessin seul ne prouve rien. Voici comment rédiger."),
       S_({dX:30,dY:110,mode:"guess"},"À toi : place la bissectrice à l'œil avec le rond qui clignote, puis appuie sur « Vérifier ».")
     ]},
     {id:"b-bis2",name:"Construire au compas",steps:[
@@ -4047,8 +4048,8 @@ const BUILTIN={
       S_({mode:"all"},"La droite (∆) les coupe toutes les deux : c'est la **sécante** (comme un sécateur, qui coupe). Ça fait 2 carrefours de 4 angles."),
       S_({mode:"ai",idx:0},"^AEF^ et ^EFD^ sont **alternes-internes**. Ils dessinent un **Z** : regarde !"),
       S_({mode:"ai",idx:0},"Internes : ils sont **entre** les deux droites. Alternes : **un de chaque côté** de la sécante."),
-      S_({mode:"ai",idx:0},"Les droites sont parallèles et ^AEF^ = 62°. Combien mesure ^EFD^ ?","62° : avec des parallèles, les angles alternes-internes sont égaux.",true),
-      S_({mode:"co",idx:0},"^BEM^ et ^EFD^ sont correspondants : même place dans chaque carrefour (en haut à droite). Ils dessinent un F."),
+      S_({mode:"ai",idx:0},"Avec des parallèles, deux angles alternes-internes ont la même mesure. Ici, ^AEF^ = 62°. Combien mesure ^EFD^ ?","62° : avec des parallèles, les angles alternes-internes sont égaux.",true),
+      S_({mode:"co",idx:0},"^BEM^ et ^EFD^ sont **correspondants** : même place dans chaque carrefour (en haut à droite). Ils dessinent un F. Avec des parallèles, ils ont aussi la même mesure."),
       S_({mode:"co",idx:0,psi:12},"(d') penche : les droites ne sont plus parallèles. Les angles correspondants ne sont plus égaux."),
       S_({mode:"ai",idx:0,redac:true},"Deux façons de rédiger : calculer un angle, ou prouver que des droites sont parallèles."),
       S_({mode:"ai",idx:0,psi:-10,redac:true},"Si les angles alternes-internes ne sont pas égaux, alors les droites ne sont pas parallèles.")
@@ -4059,7 +4060,7 @@ const BUILTIN={
       S_({V:TRI.q},"Un triangle a 3 angles : ^A^, ^B^ et ^C^."),
       S_({V:TRI.q,torn:true},"On déchire les 3 coins et on les colle côte à côte. Ils forment une ligne droite : un angle plat. Donc ^A^ + ^B^ + ^C^ = 180°."),
       S_({V:TRI.r},"Triangle rectangle : un angle de 90°. Il reste 180 − 90 = 90° pour les deux autres : ils sont complémentaires."),
-      S_({V:TRI.i},"Triangle **isocèle** : 2 côtés de même longueur. Les deux angles à la base sont égaux."),
+      S_({V:TRI.i},"Triangle **isocèle** : 2 côtés de même longueur. La **base**, c'est le 3e côté : ici [AB]. Les deux angles posés sur la base sont égaux."),
       S_({V:TRI.e},"Triangle **équilatéral** : 3 côtés de même longueur. Ses 3 angles sont égaux : 180 ÷ 3 = 60°."),
       S_({V:TRI.q},"Exercice : ^A^ = 41° et ^B^ = 60°. Combien mesure ^C^ ?","180 − 41 − 60 = 79°.",true),
       S_({V:TRI.q,redac:true},"Voici comment rédiger ce calcul.")
@@ -5442,7 +5443,7 @@ const DEFS=[
   ["supplément","Supplément","ce qu'il manque pour arriver à 180°."],
   ["adjacents","Adjacents","même sommet, un côté commun, et de part et d'autre de ce côté."],
   ["alignés","Alignés","sur une même droite. L'angle qu'ils forment est plat : 180°."],
-  ["isocèle","Isocèle","deux côtés de même longueur. Les deux angles à la base sont égaux."],
+  ["isocèle","Isocèle","deux côtés de même longueur. La base, c'est le 3e côté. Les deux angles posés sur la base sont égaux."],
   ["rectangle","Rectangle","le triangle a un angle droit (90°)."],
   ["parallèles","Parallèles","deux droites qui ne se coupent jamais."],
   ["angle droit","Angle droit","90° exactement : le coin d'une feuille."],
