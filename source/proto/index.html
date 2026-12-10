@@ -103,6 +103,16 @@ html.big #bub button{font-size:14px}
 #val-abc{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#val-abc[hidden],#val-keys[hidden]{display:none}
 #val-abc button{font-size:22px;font-weight:700;background:#f4f6fb;border-color:#e2e8f3;min-height:48px;padding:0}#val-abc button.sm{font-size:13px;font-weight:600}
 #val button.ab{flex:none;font-size:15px;padding:0 12px;color:var(--accent);background:#eef2fc;border-color:#c4d0f3}
+/* petit écran (valPlace : moins de 700 px de haut) : fenêtre compacte, en bas (debout) ou à droite (couché) ; chiffres sur 2 rangées */
+#val.cmp{gap:6px;padding:8px 10px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);border-radius:14px}
+#val.cmp.side{left:auto;right:calc(env(safe-area-inset-right,0px) + 8px);transform:none;top:calc(env(safe-area-inset-top,0px) + 64px);bottom:auto}
+#val.cmp>*{order:4}#val.cmp label{order:1;flex:1 1 0;min-width:0;font-size:15px;line-height:1.25}
+#val.cmp .val-row{order:2;flex:none;width:auto}#val.cmp #val-x{order:3;flex:none;min-width:44px;padding:0;font-size:18px}#val.cmp p{order:9}
+#val.cmp output{font-size:24px;min-width:56px;min-height:32px}#val.cmp .deg{font-size:20px}
+#val.cmp #val-keys,#val.cmp #val-abc{grid-template-columns:repeat(6,1fr);gap:4px}
+#val.cmp #val-keys button,#val.cmp #val-abc button{min-height:44px;min-width:0;padding:0;font-size:20px}
+#val.cmp p{font-size:14px;line-height:1.35}#val.cmp .lg{display:none}
+html.val-cmp #sum{display:none!important}
 @media (max-height:640px){#val-keys button,#val-abc button{min-height:40px}#val-keys,#val-abc{gap:4px}#val output{font-size:26px;min-height:34px}#val label{font-size:15px}}
 .hat{position:relative;display:inline-block;padding-top:.1em}
 .hat::before{content:"";position:absolute;left:12%;right:12%;top:-.12em;height:.32em;background:linear-gradient(to bottom right,transparent calc(50% - 1.2px),currentColor calc(50% - 1.2px),currentColor calc(50% + .6px),transparent calc(50% + .6px)) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent calc(50% - 1.2px),currentColor calc(50% - 1.2px),currentColor calc(50% + .6px),transparent calc(50% + .6px)) right/50% 100% no-repeat}

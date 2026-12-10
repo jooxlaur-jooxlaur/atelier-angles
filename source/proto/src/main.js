@@ -890,6 +890,11 @@ function spotFor(f, n) {
   renPan = renPan || bb; board.setBoundingBox([bb[0], bb[1] + dy, bb[2], bb[3] + dy], false);
 }
 let renPan = null;
+/* la fenêtre de la mesure grandit (un message plus long) : en petit écran, la figure se remet dans la place qui reste */
+let valH = 0;
+const valRO = () => { const f = $("#val"); if (f && window.ResizeObserver) new ResizeObserver(() => { const h = f.offsetHeight;
+  if (!f.hidden && valFor && f.classList.contains("cmp") && Math.abs(h - valH) > 4) { valH = h; valPlace(f, valFor.v); draw(); } else valH = h; }).observe(f); };
+if (document.readyState === "loading") addEventListener("DOMContentLoaded", valRO); else valRO();
 /* la fenêtre s'ouvre sous le doigt qui vient de toucher le point : le « clic » que le navigateur envoie juste après le toucher
    tomberait sur une lettre (C devenait Q tout seul). Pendant 400 ms, la fenêtre ne prend aucun toucher. */
 let renT = 0;
@@ -935,9 +940,28 @@ function valOpen(a, adult) { if (!a) return; renClose(); const ans = !adult && F
   $('#val-keys [data-k="?"]').style.visibility = ans ? "hidden" : ""; $("#val-ab").hidden = ans; $("#val-chk").hidden = !ans; $("#val-ok").textContent = ans ? "Écrire" : "OK";
   $("#val-o").textContent = valFor.nm; $("#val-r").textContent = valFor.read + "°"; const c = ans ? chkOf(a.key) : null;
   $("#val-msg").textContent = ans && !valS ? "Tape ta réponse, puis « Vérifier » (ou « Écrire » : tu vérifieras plus tard)." : c && !c.ok ? "Pas encore juste : change ta réponse, puis « Vérifier »." : "";
-  $("#val-del").textContent = ans ? "Effacer ma réponse" : "Enlever";
+  $("#val-del").innerHTML = ans ? 'Effacer<span class="lg"> ma réponse</span>' : "Enlever"; $("#val-del").setAttribute("aria-label", ans ? "Effacer ma réponse" : "Enlever");
   $("#val-del").hidden = ans ? av === null : !(F.val && F.val[a.key] !== undefined) && F.mk[a.key] !== "c" && !valN; valShow();
-  const f = $("#val"); f.style.top = ""; f.hidden = false; renT = performance.now(); spotFor(f, a.v); draw(); }
+  const f = $("#val"); f.style.top = ""; f.hidden = false; renT = performance.now(); valPlace(f, a.v); draw(); }
+/* petit écran (moins de 700 px de haut : téléphone, téléphone couché, tablette dans l'appli) : la fenêtre se fait compacte
+   (chiffres sur 2 rangées) et se pose en bas (debout) ou à droite (couché), sur la barre d'outils et la consigne, qui ne servent pas
+   pendant qu'on écrit ; le résumé se cache (les mesures du livre sont écrites sur la figure) ; la figure entière va dans la place
+   qui reste (remise comme avant à la fermeture). Sinon : la fenêtre en haut, la feuille glisse si elle cache le sommet (spotFor). */
+function valPlace(f, v) {
+  const W = innerWidth, H = innerHeight, cmp = H < 700, side = cmp && W >= 600 && W > H * 1.3;
+  f.classList.toggle("cmp", cmp); f.classList.toggle("side", side); f.classList.toggle("low", cmp && !side);
+  document.documentElement.classList.toggle("val-cmp", cmp);
+  if (!cmp) { spotFor(f, v); return; }
+  const r = f.getBoundingClientRect(), r0 = box.getBoundingClientRect(), fa = freeArea();
+  const g = side ? { x1: 36, x2: r.left - r0.left - 28, y1: fa.top + 24, y2: fa.bot - 24 } : { x1: 36, x2: fa.W - 36, y1: fa.top + 24, y2: r.top - r0.top - 24 };
+  const b = ptsBox(F.P.map(p => p.n)); if (!b || g.x2 - g.x1 < 60 || g.y2 - g.y1 < 60) return;
+  /* déjà toute dans la place qui reste : on ne bouge rien */
+  const bb = board.getBoundingBox(), sx = x => (x - bb[0]) * board.unitX, sy = y => (bb[1] - y) * board.unitY;
+  if (sx(b.x1) >= g.x1 && sx(b.x2) <= g.x2 && sy(b.y2) >= g.y1 && sy(b.y1) <= g.y2) return;
+  const aw = g.x2 - g.x1, ah = g.y2 - g.y1, bw = Math.max(b.x2 - b.x1, 0.5), bh = Math.max(b.y2 - b.y1, 0.5);
+  const u = Math.min(aw / bw, ah / bh, 420), L = b.x1 - (g.x1 + (aw - bw * u) / 2) / u, T = b.y2 + (g.y1 + (ah - bh * u) / 2) / u;
+  renPan = renPan || bb; board.setBoundingBox([L, T, L + fa.W / u, T - fa.H / u], false);
+}
 /* ---------- la réponse de l'élève (T5 : les 4 états d'un angle : donné, à trouver, ma réponse, vérifiée) ----------
    F.ans[clé] = sa réponse ; F.chk[clé] = {ok, a (la réponse vérifiée), g (les données du livre à ce moment), n (essais pas encore justes)} */
 let onCheck = null;
@@ -978,7 +1002,7 @@ function valAbc(on) { $("#val-keys").hidden = on; $("#val-abc").hidden = !on; co
 /* un nom d'angle n'est qu'à un angle : s'il était ailleurs, il vient ici */
 function setAn(key, n) { F.an = F.an || {}; let was = null; for (const k of Object.keys(F.an)) if (F.an[k] === n && k !== key) { delete F.an[k]; was = k; }
   if (n) F.an[key] = n; else delete F.an[key]; if (!Object.keys(F.an).length) delete F.an; return was; }
-function valClose() { valFor = null; const f = $("#val"); if (f) f.hidden = true; if (renPan) { board.setBoundingBox(renPan, false); renPan = null; } draw(); }
+function valClose() { valFor = null; const f = $("#val"); if (f) f.hidden = true; document.documentElement.classList.remove("val-cmp"); if (renPan) { board.setBoundingBox(renPan, false); renPan = null; } draw(); }
 function valOk() {
   if (!valFor) return; const v = +valS;
   if (!valS && valN) { const { key, nm } = valFor; push(); const was = setAn(key, valN); if (!F.mk[key]) F.mk[key] = "b"; if (F.val) delete F.val[key]; valClose(); holdAll(); save();
