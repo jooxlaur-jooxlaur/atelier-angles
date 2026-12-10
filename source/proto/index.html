@@ -52,10 +52,10 @@ html.start-on #hint{visibility:hidden}
 .tps button[aria-current=step]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .tps .n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;flex:none}
 .tps .ck{width:12px;height:7px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg) translate(1px,-2px);flex:none}
-.tps button.done{color:var(--ink)}.tps button.next{border:2px solid var(--accent);color:var(--accent);font-weight:700}
+@media (max-width:360px){.tps{gap:3px}.tps button{font-size:13px;gap:3px;padding:0 2px}.tps .n{width:17px;height:17px;font-size:11px}}.tps .tpx{flex:0 0 44px;padding:0;color:var(--ink2)}.tps .tpx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.tps button.done{color:var(--ink)}.tps button.next{border:2px solid var(--accent);color:var(--accent);font-weight:700}
 .tpr{display:flex;flex-wrap:wrap;gap:6px}.tpa{font:inherit;flex:1 1 auto;min-height:44px;padding:0 10px;font-size:15px;font-weight:600;border:1px solid #c4d0f3;border-radius:10px;background:#eef2fc;color:var(--accent);cursor:pointer}
 .tpa.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-html.big .tps button{font-size:16px}html.big .tpa{font-size:17px}
+html.big .tps button{font-size:16px}@media (max-width:360px){html.big .tps button{font-size:14px}html.big .tps .n{display:none}}html.big .tpa{font-size:17px}
 #all[aria-pressed=true]{background:#e6ecfb;color:var(--accent);border-color:#c4d0f3}
 .rb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #menu-list,#ph-list{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:8px;z-index:6;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(31,42,68,.18);padding:6px;display:flex;flex-direction:column;min-width:210px}
@@ -209,6 +209,7 @@ html.guide #bar,html.guide .top.l,html.guide #all,html.guide #menu,html.guide #p
   <button data-photo="gal">🖼️ Photo de la galerie</button>
   <button data-fig="vide">Nouvel exercice</button>
   <button id="m-fond">▢ Fond sans quadrillage</button>
+  <button id="m-temps" hidden>Cacher Figure, Énoncé, Chercher</button>
   <small>Exemples</small>
   <button data-fig="efhg">Exemple : la figure E, F, G, H</button>
   <button data-fig="tri">Un triangle à compléter</button>

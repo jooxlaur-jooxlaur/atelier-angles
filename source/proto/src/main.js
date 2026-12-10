@@ -452,6 +452,10 @@ function angHTML(key, all) { const an = F.an && F.an[key]; if (an) return hatH(a
 /* les 3 temps replié par défaut (10 décembre, retour de l'utilisateur sur la tablette : « ce gros bloc qui apparaît en permanence ») :
    seulement les 3 pastilles ; une pastille touchée l'ouvre ; un toucher sur la figure ou une action le referme */
 let sumMin = false, tpMin = true, sumWas = "";
+/* les 3 temps cachés (10 décembre, vidéo de la tablette : « comment enlever la barre figure, énoncé, chercher ? ») : réglage de l'appareil (proto-temps).
+   Rien ne se perd : une mesure (toucher l'angle), les parallèles (outil Parallèle, 2 droites), l'angle cherché (outil Angle, 3 fois) restent là. */
+let noTp = false; try { noTp = localStorage.getItem("proto-temps") === "non"; } catch (e) { /* stockage fermé */ }
+const tpOn = () => !!onGuide && !G && !noTp;
 function sumUI(sc, all) {
   const know = [], seek = [];
   for (const [k, v] of Object.entries(F.val || {})) if (typeof v === "number") know.push(`${angHTML(k, all)} = ${v}°`);
@@ -461,10 +465,11 @@ function sumUI(sc, all) {
   for (const [k, m] of Object.entries(F.mk)) if (m === "c") { const r = ansOf(k), c = chkOf(k); seek.push(angHTML(k, all) + (r !== null ? ` (ta réponse : ${r}°${c && c.ok ? " ✓" : ""})` : "")); }
   const el = $("#sum"); if (!el) return;
   /* dans l'appli (exercice du livre, le guide est branché) : les 3 temps (T4, H1) : 1 Figure · 2 Énoncé · 3 Chercher ; chaque temps montre ses 2 ou 3 actions */
+  if (onGuide && !G && noTp) { el.hidden = true; el.classList.remove("tp"); sumWas = ""; sumH = 0; return; }
   if (onGuide && !G) { const tp = tpNow(), T = ["Figure", "Énoncé", "Chercher"], btn = (a, t, x = "") => `<button type="button" class="tpa${x}" data-tpa="${a}">${t}</button>`;
     /* le temps d'après est prêt (un trait dessiné ; un « ? ») : sa pastille le montre, sans rien ouvrir */
     const nx = tpMin && ((tp === 1 && F.L.length) || (tp === 2 && seek.length)) ? tp + 1 : 0;
-    const pills = `<div class="tps" role="group" aria-label="Les 3 temps">${T.map((t, i) => `<button type="button" data-tp="${i + 1}"${i + 1 === tp ? ` aria-current="step" aria-expanded="${!tpMin}"` : ""}${i + 1 < tp ? ' class="done"' : i + 1 === nx ? ' class="next"' : ""}>${i + 1 < tp ? '<span class="ck" aria-hidden="true"></span>' : `<span class="n">${i + 1}</span>`}${t}</button>`).join("")}</div>`;
+    const pills = `<div class="tps" role="group" aria-label="Les 3 temps">${T.map((t, i) => `<button type="button" data-tp="${i + 1}"${i + 1 === tp ? ` aria-current="step" aria-expanded="${!tpMin}"` : ""}${i + 1 < tp ? ' class="done"' : i + 1 === nx ? ' class="next"' : ""}>${i + 1 < tp ? '<span class="ck" aria-hidden="true"></span>' : `<span class="n">${i + 1}</span>`}${t}</button>`).join("")}<button type="button" class="tpx" data-tpx aria-label="Cacher cette barre" title="Cacher cette barre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
     const ks = know.length ? `<p><b>On sait :</b> ${know.map(nw).join(" ; ")}.</p>` : "", cs = seek.length ? `<p><b>On cherche :</b> ${seek.map(nw).join(" ; ")}.</p>` : "";
     /* pendant un choix (« Une mesure », « Parallèles », « L'angle cherché »), seulement les 3 temps : la consigne est en bas, la figure a la place */
     const body = tpMin || angCb || parOnly ? "" : tp === 1 ? `<p>Repasse la figure du livre : traits, points, lettres.</p>` + (F.L.length ? `<div class="tpr">${btn("go2", "Figure finie", " main")}</div>` : "")
@@ -619,8 +624,8 @@ const MOVE_H = ["Touche un point ou un trait, puis glisse.", "Touche le « ? » 
   "Touche un point ou un trait, puis glisse.\nFigure finie ? Touche « 2 Énoncé » en haut.", "Touche un point ou un trait, puis glisse.\nCe que dit le livre : « 2 Énoncé » en haut."];
 const HINT = {
   /* + HINT_B s'il y a une 🔍. Temps « 3 Chercher » (exercice 71, 10 décembre : « et là je suis perdu ») : la consigne dit quoi faire maintenant */
-  get move() { let t = 0; try { t = onGuide && !G ? tpNow() : 0; } catch (e) { /* pas encore prêt (démarrage) */ } const c = Object.values(F.mk || {}).includes("c");
-    return t === 3 && c ? MOVE_H[1] : t === 1 && F.L.length ? MOVE_H[2] : t === 2 && !c ? MOVE_H[3] : MOVE_H[0]; },
+  get move() { let t = 0; try { t = tpOn() ? tpNow() : 0; } catch (e) { /* pas encore prêt (démarrage) */ } const c = Object.values(F.mk || {}).includes("c");
+    return (t === 3 || (noTp && onGuide && !G)) && c ? MOVE_H[1] : t === 1 && F.L.length ? MOVE_H[2] : t === 2 && !c ? MOVE_H[3] : MOVE_H[0]; },
   point: "Touche la feuille : un point.",
   /* feuille vide : il n'y a pas encore de point à toucher (regard à froid du 10 décembre) */
   get seg() { return (F.P.length ? "Touche 2 points" : "Touche la feuille 2 fois") + " : un segment.\nIl s'arrête aux 2 points."; },
@@ -1006,7 +1011,7 @@ function ansWrite(check) {
 Juste ? Touche-la, puis « Vérifier ».`); return; }
   /* comparée au calcul fait avec les données du livre (l'appli), sinon à la figure (et on le dit) */
   let r = null; try { r = onCheck ? onCheck(key) : { v: readOf(key), fig: true }; } catch (e) { r = null; }
-  if (!r || typeof r.v !== "number") { msg.textContent = "Je ne peux pas encore vérifier : il manque une donnée du livre.\nL'adulte la donne dans « 2 Énoncé »."; draw(); return; }
+  if (!r || typeof r.v !== "number") { msg.textContent = "Je ne peux pas encore vérifier : il manque une donnée du livre.\n" + (noTp ? "L'adulte touche l'angle (outil Angle), puis écrit sa mesure." : "L'adulte la donne dans « 2 Énoncé »."); draw(); return; }
   const ok = Math.abs(v - r.v) < (r.fig ? 1.5 : 0.5), prev = F.chk && F.chk[key], n = ok ? 0 : prev && !prev.ok ? prev.n + 1 : 1;
   F.chk = F.chk || {}; F.chk[key] = { ok, a: v, g: dataSig(), n }; save();
   if (ok) { valClose(); say(`✓ Juste : ${v}°.` + (r.fig ? "\nD'après la figure. Au contrôle, on le calcule." : "\nBravo, tu l'as trouvé.")); return; }
@@ -1230,19 +1235,35 @@ function rayAt(v, n) {
 }
 function flash(key) { const t = gLab.querySelector(`[data-key="${CSS.escape(key)}"]`); if (t) { t.classList.add("said"); setTimeout(() => t.classList.remove("said"), 700); } }
 
-/* un toucher = poser et lever sans bouger (le reste, glisser ou pincer, c'est JSXGraph) */
-let down = null, nPtr = 0;
-box.addEventListener("pointerdown", e => { nPtr++; dragging = false; down = nPtr === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
-box.addEventListener("pointermove", e => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) down = null; }, true);
+/* un toucher = poser et lever sans bouger (le reste, glisser ou pincer, c'est JSXGraph).
+   Chaque doigt est suivi par son numéro (pointerId). Un doigt posé AVANT et qui ne bouge pas (le pouce qui tient la tablette)
+   n'empêche pas le toucher (10 décembre, vidéo de la tablette : un pouce posé bloquait tout). Un 2e doigt posé PENDANT,
+   ou un doigt qui bouge (pincer, glisser), en fait un geste, pas un toucher. Un doigt levé hors du cadre est oublié aussi. */
+const ptrs = new Map(); let down = null;
+box.addEventListener("pointerdown", e => {
+  if (e.isPrimary) ptrs.clear(); /* premier doigt d'un nouveau geste : aucun autre n'est encore posé */
+  dragging = false;
+  const now = performance.now();
+  for (const q of ptrs.values()) { q.x = q.cx; q.y = q.cy; } /* les doigts déjà posés : on regarde s'ils bougent à partir de maintenant */
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY });
+  /* 2 doigts posés presque ensemble (moins de 0,6 s) : un geste. Un doigt posé depuis longtemps (le pouce) ne compte pas. */
+  down = down && now - down.t < 600 ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, t: now };
+}, true);
+box.addEventListener("pointermove", e => { const q = ptrs.get(e.pointerId); if (!q) return; q.cx = e.clientX; q.cy = e.clientY;
+  if (down && Math.hypot(q.cx - q.x, q.cy - q.y) > 8) down = null; }, true); /* un doigt qui glisse (celui du toucher ou un autre : pincer) */
+const forget = e => { ptrs.delete(e.pointerId); if (down && down.id === e.pointerId) down = null; };
 const up = e => {
-  nPtr = Math.max(0, nPtr - 1);
   /* un point vient d'être glissé : ses nouvelles places vont dans le modèle, et la figure d'avant dans ↶ */
   if (dragging) { dragging = false; readBack(); if (pendingSnap) { H.push(pendingSnap); RE.length = 0; } pendingSnap = null; ui(); draw(); save(); }
-  if (down && nPtr === 0 && performance.now() - down.t < 600) { const r = box.getBoundingClientRect(); onTap({ x: e.clientX - r.left, y: e.clientY - r.top }); }
-  down = null;
+  const tap = down && down.id === e.pointerId && performance.now() - down.t < 600;
+  forget(e);
+  if (tap) { const r = box.getBoundingClientRect(); onTap({ x: e.clientX - r.left, y: e.clientY - r.top }); }
 };
 let pendingSnap = null;
-box.addEventListener("pointerup", up, true); box.addEventListener("pointercancel", () => { nPtr = 0; down = null; }, true);
+box.addEventListener("pointerup", up, true); box.addEventListener("pointercancel", forget, true);
+/* un doigt levé hors du cadre (sur la barre, la consigne) : on l'oublie quand même */
+const forgetOut = e => { if (!box.contains(e.target)) forget(e); };
+document.addEventListener("pointerup", forgetOut, true); document.addEventListener("pointercancel", forgetOut, true);
 /* avant un glissé de point : on garde la figure d'avant */
 board.on("down", () => { pendingSnap = tool === "move" ? snap() : null; });
 
@@ -1332,6 +1353,7 @@ const HELPT = [
   ['[data-tp="1"]', "1 Figure : repasse la figure du livre.\nPuis « Figure finie »."],
   ['[data-tp="2"]', "2 Énoncé : écris ce que dit le livre :\nses mesures, ses parallèles, puis l'angle cherché."],
   ['[data-tp="3"]', "3 Chercher : touche le « ? » pour écrire ta réponse,\nou « Aide-moi à trouver »."],
+  ['[data-tpx]', "Cache la barre Figure, Énoncé, Chercher.\n⋯ en haut à droite la remet."],
   ['[data-tpa="go2"]', "Figure finie : on passe à l'énoncé (2).\nLa figure se modifie encore si besoin."],
   ['[data-tpa="val"]', "Une mesure : touche l'angle dont le livre donne la mesure,\npuis tape-la."],
   ['[data-tpa="par"]', "Parallèles : touche les 2 droites\nque le livre dit parallèles."],
@@ -1382,6 +1404,7 @@ $("#val-del").addEventListener("click", () => { if (ghost()) return; if (valFor 
 $("#val-ab").addEventListener("click", () => { if (!ghost()) valAbc($("#val-abc").hidden); });
 $("#val-abc").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || ghost()) return; valN = b.dataset.n; valAbc(false); $("#val-msg").textContent = valN && !valS ? "Tape sa mesure, ou ? (à trouver), ou OK (juste le nom)." : ""; valShow(); });
 $("#sum").addEventListener("click", e => { const tb = e.target.closest("[data-tp]"), ta = e.target.closest("[data-tpa]");
+  if (e.target.closest("[data-tpx]")) { tpHide(true); return; }
   if (tb) { const t = +tb.dataset.tp; if (t === tpNow()) { tpMin = !tpMin; draw(); if (!tpMin) sumFit(); } else tpSet(t); return; }
   if (ta) { tpAct(ta.dataset.tpa); return; }
   if ($("#sum").classList.contains("tp")) return;
@@ -1410,6 +1433,11 @@ document.querySelectorAll("[data-photo]").forEach(b => b.addEventListener("click
 $("#start-draw").addEventListener("click", () => setTool("seg"));
 $("#m-fond").addEventListener("click", () => { plain = !plain; try { localStorage.setItem("proto-fond", plain ? "vierge" : "grille"); } catch (e) { /* stockage fermé */ }
   $("#menu-list").hidden = true; gridUI(); board.update(); say(plain ? "Fond sans quadrillage.\n⋯ → « Fond quadrillé » pour le remettre." : "Fond quadrillé."); });
+function tpHide(v) { noTp = v; try { localStorage.setItem("proto-temps", v ? "non" : "oui"); } catch (e) { /* stockage fermé */ }
+  $("#menu-list").hidden = true; tpMin = true; sumWas = ""; tempsUI(); draw(); if (!v) sumFit();
+  say(v ? "Barre cachée.\n⋯ en haut à droite : « Montrer Figure, Énoncé, Chercher »." : "La barre est revenue, en haut."); }
+const tempsUI = () => { const b = $("#m-temps"); if (!b) return; b.hidden = !onGuide; b.textContent = noTp ? "Montrer Figure, Énoncé, Chercher" : "Cacher Figure, Énoncé, Chercher"; };
+$("#m-temps").addEventListener("click", () => tpHide(!noTp));
 $("#help").addEventListener("click", () => { if (help) helpOff(); else helpOn(); });
 try { if (!localStorage.getItem("proto-aide-vu")) $("#help").classList.add("new"); } catch (e) { /* stockage fermé */ }
 $("#m-ph").addEventListener("click", () => { $("#menu-list").hidden = true; $("#ph-list").hidden = false; ui(); });
@@ -1484,6 +1512,6 @@ function gbtnUI() { const b = $("#gbtn"); if (!b) return; const h = !onGuide || 
 function valKey(k) { const sc = scene(), at = atoms(sc), a = [...at, ...bigs(sc, at)].find(q => q.key === k); if (!a) return false;
   if (tool !== "move") setTool("move"); valOpen(a, true); return true; }
 function checkFn(fn) { onCheck = fn || null; }
-function guideBtn(fn) { onGuide = fn || null; gbtnUI(); sumWas = ""; draw(); sumFit(); }
+function guideBtn(fn) { onGuide = fn || null; gbtnUI(); tempsUI(); sumWas = ""; draw(); sumFit(); }
 $("#gbtn").addEventListener("click", () => { if (performance.now() - gbT < 400) return; if (onGuide) onGuide(); });
 window.__api = { guideGeom, guideShow, guideBtn, checkFn, say, valKey, get G() { return G; }, valOpen, renOpen, holdAll, declarePar, parOk, detectOn, detectSegs, segsToFig, bookFig, readFig, readGlyph, templates, rename, erase, fitAll, zoomHidden, centerFig, small, seenPart, freeArea, setTool, onTap, scr, usr, get F() { return F; }, set F(v) { F = v; build(); }, build, draw };

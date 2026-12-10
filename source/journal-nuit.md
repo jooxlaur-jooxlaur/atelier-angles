@@ -215,7 +215,18 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - Test : `tests/manuel.js` (pastille rouge remise exprès : échec) ; lot 1, 2, 3, règle n° 1, prep4, prep9 verts. Captures 320 et 414 regardées.
 - **Aussi dans les fractions** (règle des 2 applis) : mêmes pastilles rouges « À revoir » → même rond ; test `fractions/tests/niveaux.js`.
 
+### Tour 23 : ta vidéo de la tablette (« ça ne fonctionne plus », « comment enlever la barre ? »)
+- Regardé image par image (22 images) : outils Point, Segment, Droite ; plusieurs touchers ; rien ne se pose ; une main tient la tablette, des doigts près de l'écran.
+- Reproduit : un doigt posé et immobile sur la figure (le pouce qui tient la tablette) bloquait **tous** les touchers suivants (on comptait les doigts : 2 = un geste). 0 point sur 3 touchers.
+- Corrigé : chaque doigt suivi par son numéro ; un doigt posé depuis plus de 0,6 s et immobile ne compte pas ; pincer, 2 doigts ensemble, glisser = toujours un geste (aucun point).
+- La barre « Figure · Énoncé · Chercher » se cache : ✕ au bout, ou ⋯ ; gardé sur la tablette ; ⋯ → « Montrer… » la remet.
+- Test `proto/tests/e11-pouce.js` (vrais doigts simulés, 1280 et 414 px) : il échoue avec l'ancien code (0 point), passe avec le nouveau.
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
+
+**Après ta vidéo (10 décembre, 13 h)** :
+- Le bug : ton pouce (ou ta paume) posé sur l'écran bloquait tous les touchers. Corrigé.
+- La barre « Figure · Énoncé · Chercher » : ✕ au bout pour la cacher ; ⋯ en haut à droite pour la remettre.
 
 **Fait cette nuit** (tout publié, sur `main`) :
 - Le guide se souvient de l'étape si la tablette se met en veille (« Reprendre à l'étape 3 »).
