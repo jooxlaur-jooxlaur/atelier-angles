@@ -63,3 +63,22 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Fait** (`fxText`, toutes les relations) : « On sait que » donne les mesures connues : « (AB) et (CD) se coupent en O, et ^AOC^ = 40°. », « Dans le triangle RST, ^SRT^ = 59° et ^RST^ = 43°. », « ^AOB^ = 180° car O ∈ (AB), et ^a^ = 55°. », « ^XOY^ = 90° et ^MOX^ = 28°. », bissectrice, angles collés. Code mort enlevé (`adjS`).
 - **Vérifié** : `lot4.js` refait 585 rédactions et exige une mesure dans « On sait que » ; bug remis (parallèles sans la mesure) : attrapé. `banc-livre.js` : les 7 exercices du livre l'exigent aussi. Les 30 tests de l'appli passent. Capture 320 de la rédaction à ranger regardée.
 - Artifact claude.ai : pas trouvé depuis ce compte (il appartient au compte qui l'a créé) : pas republié. Le site des tablettes (GitHub Pages) est à jour.
+
+### Tour 6 : T4 « les 3 temps » (1 Figure · 2 Énoncé · 3 Chercher)
+- **Pourquoi** (top 1, H1) : dans l'appli, rien ne disait à l'adulte comment entrer **ce que dit le livre** (après la photo, les mesures du livre ne sont pas lues : il faut les dire). Les outils pour le faire existaient (outil Angle, fenêtre de la mesure, Parallèle « le livre le dit »), mais cachés derrière 3 ou 4 gestes qu'il fallait connaître.
+- **Fait** (dans l'appli seulement ; le Tableau seul garde son résumé) : un panneau en haut, 3 pastilles :
+  - **1 Figure** : « Repasse la figure du livre : traits, points, lettres. » + « Figure finie » ;
+  - **2 Énoncé** : « Une mesure » (toucher l'angle → le clavier de l'appli → 35 → OK), « Parallèles » (toucher les 2 droites ; un point est refusé avec la raison), « L'angle cherché » (un toucher → « ? » rose) ;
+  - **3 Chercher** : On sait / On cherche, et « Aide-moi à trouver » arrive.
+  - Le temps se devine tout seul (pas de trait → 1 ; un « ? » → 3 ; sinon 2) ; toucher une pastille y va ; toucher celle en cours replie le panneau. Gardé au rechargement.
+  - Chaque action prend l'outil le temps d'**un** geste, puis revient à Bouger ; Annuler à ce moment-là annule seulement le choix.
+  - Pendant ce geste, le panneau se réduit aux 3 pastilles : la figure a la place, la consigne est en bas.
+  - Le panneau grandit (une donnée de plus) et cache un point : la figure va dans la place qui reste.
+  - La carte de départ (photo / dessiner) reste la seule consigne tant qu'elle est là.
+- **Défauts trouvés en regardant les captures et le test** (corrigés) :
+  - à 320 px, le panneau cachait H → la figure se recale sous le panneau ;
+  - à 320 px, la consigne de l'outil faisait 4 lignes et cachait l'angle en G → consigne courte (« Touche l'angle que cherche le livre, près de son sommet. ») + panneau réduit pendant le geste ;
+  - le panneau des 3 temps se posait sur la carte de départ → caché tant qu'elle est là ;
+  - **vieux défaut** : un angle dont un côté n'a pas de lettre (droite du livre sans point) se disait « Angle ~3H » dans la consigne et la fenêtre de la mesure → « Angle en H » (`angSay`) ;
+  - pastilles de 40 px → 44 px.
+- **Vérifié** : `tests/e7.js` 44/44 (414 et 320, au doigt) ; bug remis (l'angle touché est colorié au lieu d'aller au choix) : attrapé. `guide.js` suit le nouveau chemin (« L'angle cherché » au lieu de « Montrer l'angle cherché »).

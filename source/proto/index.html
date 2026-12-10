@@ -45,7 +45,17 @@ html.big .ov-labs .name{font-size:20px}html.big .ov-labs .meas{font-size:19px}ht
 .rb[hidden]{display:none}
 #all{font-size:15px;font-weight:700;color:var(--ink2);width:auto;border-radius:24px;padding:0 14px}#all[aria-pressed=true]{background:#e6ecfb;color:var(--accent);border-color:#c4d0f3}
 html.start-on #hint{visibility:hidden}
-#sum-ask{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 12px;margin-left:4px;border-radius:10px;border:1px solid #c4d0f3;background:#e6ecfb;color:var(--accent);cursor:pointer}
+/* T4 : les 3 temps (exercice du livre, dans l'appli) */
+#sum.tp{cursor:default;padding:6px;width:min(400px,calc(100vw - 16px));display:flex;flex-direction:column;gap:6px}
+#sum.tp p{padding:0 6px;font-size:15px}
+.tps{display:flex;gap:4px}.tps button{font:inherit;flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:600;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink2);padding:0 4px;cursor:pointer}
+.tps button[aria-current=step]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.tps .n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;flex:none}
+.tps .ck{width:12px;height:7px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg) translate(1px,-2px);flex:none}
+.tps button.done{color:var(--ink)}
+.tpr{display:flex;flex-wrap:wrap;gap:6px}.tpa{font:inherit;flex:1 1 auto;min-height:44px;padding:0 10px;font-size:15px;font-weight:600;border:1px solid #c4d0f3;border-radius:10px;background:#eef2fc;color:var(--accent);cursor:pointer}
+.tpa.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+html.big .tps button{font-size:16px}html.big .tpa{font-size:17px}
 #all[aria-pressed=true]{background:#e6ecfb;color:var(--accent);border-color:#c4d0f3}
 .rb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #menu-list,#ph-list{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:8px;z-index:6;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(31,42,68,.18);padding:6px;display:flex;flex-direction:column;min-width:210px}
