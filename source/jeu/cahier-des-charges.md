@@ -186,3 +186,62 @@ Ces décisions **passent avant** les sections 1 à 10 quand elles se contredisen
   - **Manque encore dans l'essai (pour le vrai jeu)** : les 3 paliers d'aide **avant** le tir (section 4 ; un tir après une aide ne compte pas pour la série) ; après un raté, une figure **du même genre** (l'essai en tire une au hasard) ; tir trop rapide : 2,5 s ici, 2 s en section 3.
   - Le test `tests/arene.js` refait les maths **à partir de la figure dessinée** : 300 niveaux, chaque relation (correspondants selon la définition du cours, supplémentaires, opposés), chaque calcul, la conclusion, la règle dite, les mots du cours, les lettres du croquis, le pourquoi d'un raté ; aucun texte sur un autre (croquis et 3D). Il attrape un angle orange dessiné au mauvais endroit (essayé).
 - **Ce n'est pas le jeu** : c'est pour juger le style. Le décor « salle d'entraînement » peut devenir un stade, un skatepark ou une ville avec d'autres packs du même auteur.
+
+---
+
+## 12. Version 3 : un débutant total apprend en jouant (retours du 10 décembre, nuit)
+
+Ces décisions **passent avant** les sections 1 à 11.
+
+### 12.1 Ce que l'adulte a vu en jouant à l'essai 3D
+- « On ne sait pas quoi faire au début » : rien ne montrait le geste.
+- Le croquis : « l'utilisateur en fait quoi ? » Il ne servait à rien qu'on puisse faire : de la déco.
+- La correction : **beaucoup trop de texte d'un coup**, avec des mots qu'un débutant ne comprend pas. Elle ne sera ni lue ni comprise.
+- **Hasard** : « j'ai vu 51 sur un angle, j'ai noté 51 sur l'autre, ça a marché, mais je n'ai pas compris pourquoi ». Recopier marchait souvent (2 niveaux sur 3) : **la tâche ne forçait pas à comprendre**.
+- La même tâche répétée : « quand est-ce que ça s'arrête ? », « j'en ai marre ».
+- Il faut pouvoir **revoir le tir** et **comprendre** pourquoi ça a marché (le faire comprendre, pas l'écrire).
+- Nouvelle cible pour l'essai : **un élève de primaire qui n'a jamais entendu parler de ces angles**. C'est le jeu qui doit tout lui apprendre.
+
+### 12.2 L'idée : un angle est une **pièce** qu'on déplace
+- Un angle = une **pièce** en forme de part de pizza (son ouverture). On la prend, on la pose. **Le nombre suit la pièce** : si la pièce va exactement sur le « ? », le « ? » a le même nombre. On ne recopie plus un nombre : on **voit** que c'est la même pièce.
+- Les 3 propriétés du cours sont **3 gestes** sur la pièce :
+  - **Glisser** le long de la ligne de tir (la sécante) jusqu'à l'autre croisement = **correspondants**. Ça ne tombe juste **que si les rails sont parallèles** : sinon, l'élève voit le trou et redresse le rail lui-même.
+  - **Toucher la pièce** = elle fait un **demi-tour** sur sa pointe = **opposés par le sommet**.
+  - Poser le **demi-tour** (une demi-pizza de 180°) sur la ligne droite : ce qui reste à côté de la pièce = **180 − …** = **supplémentaires** (angle plat).
+- But du jeu, toujours le même : **régler la porte**. La porte tourne exactement de la taille du « ? » : l'angle est aussi **un tour**.
+- Recherche :
+  - les enfants voient l'angle dans des coins, des pentes et des tours, mais relient mal le tour aux autres : moins de 10 % pensent à « tourner » en CM1 (Mitchelmore et White, [cadre de recherche, 1998](https://researchers.mq.edu.au/en/publications/development-of-angle-concepts-a-framework-for-research/) ; [études MERGA](https://merga.net.au/wp-content/uploads/DOCS/common/Uploaded%20files/Annual%20Conference%20Proceedings/2002%20Annual%20Conference%20Proceedings/RP_Prescott_Mitchelmore_White_2002.pdf)). Ici, la pièce (ouverture) **est** le tour de la porte.
+  - Erreur classique : des côtés longs = un grand angle ([Xu et al., 2020](https://www.frontiersin.org/articles/10.3389/fpsyg.2020.568388/text)). Le niveau 1-2 la provoque exprès.
+  - **Mélanger les sortes d'exercices** oblige à choisir la méthode : 72 % contre 38 % au test (Rohrer, Dedrick et Burgess, [2014](https://link.springer.com/article/10.3758/s13423-014-0588-3)). C'est la réponse au « j'ai recopié 51 ».
+
+### 12.3 Le parcours, étape par étape (mots d'un enfant de 10 ans)
+Chaque chapitre : 2 ou 3 niveaux, **chacun différent**, et une fin visible (des points : « il en reste 1 »).
+
+| Chapitre | Ce qu'il fait (sans lire) | Ce qu'il comprend | Le mot qui arrive **après** |
+|---|---|---|---|
+| 1. L'ouverture | 1-1 : glisser la pièce sur le « ? » → la porte tourne, le ballon passe. 1-2 : 2 pièces, la plus longue n'est **pas** la bonne. | Un angle = une ouverture. La longueur des côtés ne compte pas. | **Angle** ; « seule l'ouverture compte » |
+| 2. La ligne droite | 2-1 : poser le demi-tour sur la ligne : il couvre la pièce et le « ? » ; la pièce s'en va, ce qui reste = le « ? » (« 180 − 62 = 118 » s'écrit en grand). 2-2, 2-3 : il tape le nombre d'abord. | Une ligne droite = un demi-tour = 180°. Deux angles collés sur une ligne droite font 180°. | **Angle plat** ; **supplémentaires** |
+| 3. Le X | 3-1 : toucher la pièce : demi-tour sur sa pointe, elle tombe sur le « ? » d'en face. Puis « devine d'abord », **mélangé** : en face (même nombre) ou à côté (180 − …). | Face à face = même mesure. À côté = 180 − … | **Opposés par le sommet** |
+| 4. Les rails | 4-1 : faire glisser la pièce le long du tir jusqu'à l'autre croisement. 4-2 : les rails ne sont pas parallèles : la pièce ne tombe pas juste, il **redresse le rail**, et elle tombe juste. Puis « devine d'abord », mélangé (même place, à côté, en face, en face à l'autre croisement). | Même place à chaque croisement = même mesure, **seulement avec des parallèles**. | **Correspondants** ; **parallèles** |
+
+- **Devine d'abord** : la pièce ne bouge plus. Il tape le nombre (une calculette avec − et +), la porte tourne de ce qu'il a tapé, **un seul tir**. Puis la preuve se joue (glisser, demi-tour, ligne droite) : c'est la correction, sans texte.
+- **Chapitre prouvé = 4 justes de suite, avec les 2 sortes** (recopier / 180 − …). La sorte est tirée **à pile ou face**, jamais d'après ce qui s'est passé avant : seule la figure dit laquelle c'est.
+  - Corrigé en construisant (10 décembre, nuit) : la 1re idée (« jamais 3 fois la même sorte », « après un raté, la même sorte revient ») se devinait sans regarder : après un raté, il suffisait de changer de sorte. Mesuré par le test : recopier, toujours 180 −, alterner → jamais un chapitre (meilleure série : 2).
+  - Celui qui devine la sorte au hasard : 1 chance sur 16 de faire 4 de suite. Le chapitre d'après remélange tout.
+- Après un raté : **« ▶ Voir pourquoi »** rejoue la preuve (la pièce bouge), puis le tir juste.
+- Les mesures vont de 55° à 125° : à l'œil, « aigu ou obtus » ne suffit pas toujours.
+
+### 12.4 Moins de texte, plus d'images qui bougent
+- Une **bulle de 6 mots au plus**, une à la fois, avec 🔊 (la voix la lit).
+- **Une main fantôme montre le geste** au début de chaque nouveau geste, puis **après 4 secondes sans rien faire** (Octalysis : « choix qui brille », jamais 4 s sans savoir quoi faire). La pièce à prendre pulse.
+- Un mot nouveau = **une carte** : le mot en grand, une phrase de 6 mots, 🔊. Elle va dans le **Carnet** (le cours, pour réviser).
+- La correction n'est **plus du texte** : c'est la pièce qui bouge (glisse, demi-tour, demi-pizza), avec au plus une étiquette de 4 mots (« Glisse : même place », « 180 − 62 = 118 »).
+- **▶ Revoir** sur chaque carte de fin : la preuve rejoue, puis le tir.
+- La rédaction « On sait que / Donc » viendra **plus tard**, quand les gestes sont acquis : chaque geste deviendra une ligne (section 11.4). Pas dans cet essai.
+
+### 12.5 Contre l'ennui (Octalysis)
+- **Une fin visible** : des points par chapitre, « Chapitre fini », la suite cachée en silhouette (curiosité).
+- **Chaque niveau change quelque chose** (nouveau geste, piège, rail tordu, figure tournée), jamais 2 fois la même chose sans raison.
+- **L'automatisation se gagne** (Octalysis, Automation Booster) : une fois le geste compris, il n'a plus à le faire, la pièce bouge toute seule dans la preuve ; lui, il prévoit (« devine d'abord »).
+- Des points pour **bien faire** (4 de suite, les 2 sortes), jamais pour répéter.
+- Les chapitres sont accessibles à l'adulte depuis l'écran titre (pour tester).

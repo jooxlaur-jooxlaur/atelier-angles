@@ -19,7 +19,7 @@ Adresse : `https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/` (après publ
 - **Lis d'abord** : ce fichier en entier, puis `CLAUDE.md` à la racine (section « Les 2 points à garder absolument » et « Règle n° 1 » : elles valent aussi pour le jeu).
 - **Les fichiers** :
   - `source/jeu/cahier-des-charges.md` : **ce qu'il faut construire** (validé par l'adulte).
-  - `source/jeu/arene.html` : **essai de style en 3D** (three.js + pack libre KayKit), jouable ; source dans `source/jeu/arene/` (`node build.mjs`), test `tests/arene.js`. Voir cahier des charges, section 11.
+  - `source/jeu/arene.html` : **essai de style en 3D** (three.js + pack libre KayKit), jouable ; source dans `source/jeu/arene/` (`node build.mjs`), test `tests/arene.js`. Voir cahier des charges, sections 11 et 12 (v3 : un débutant apprend en jouant).
   - `source/jeu/maquettes.html` : 9 écrans du futur jeu (choisir son monde, carte, découvrir, repérer, calculer, prouver, aide, défi, carnet) ; barre du bas = navigation des maquettes (« ? » = pourquoi cet écran) ; `maquettes.html#5` ouvre l'écran 5. Écrans 3 à 6 jouables en partie. Dessins dans le code (SVG), sans bibliothèque.
   - `source/jeu/index.html` : la page qui propose les jeux.
   - `source/jeu/panier.html` : prototype A (un seul fichier, sans bibliothèque).
@@ -191,6 +191,7 @@ Ce qui sert au jeu (et où c'est appliqué : cahier des charges, section 11) :
 ## 8. Journal
 
 - **10 décembre 2026** : analyse, recherche, prototypes A et B, test `tests/jeux.js`, ce fichier.
+- **10 décembre 2026 (nuit, 3)** : retour de l'adulte (trop de texte, schémas décoratifs, « 51 recopié sans comprendre », ennui, débutant total). Essai `arene.html` refait (v3) : un angle = une pièce ; 3 gestes = 3 propriétés (glisser = correspondants, demi-tour = opposés, demi-tour posé sur la ligne = 180 −) ; bulles de 6 mots, main fantôme, cartes de mots, « Devine d'abord », ▶ Revoir. Test `tests/arene.js` refait (maths refaites depuis les droites, 3 façons de tricher → jamais un chapitre, chaque niveau au doigt). Détail : cahier des charges, section 12.
 - **10 décembre 2026 (nuit, 2)** : vérification « tout doit être juste » : règle manquante (correspondants ⇒ même mesure), ĉ jamais montré, rédaction en 2 étapes, pourquoi d'un raté, tampon qui cachait le nombre, parallèles non dites dans 2 maquettes, niveau 12 rejouable en rechargeant. Détail : cahier des charges, section 11.7.
 - **10 décembre 2026 (nuit)** : retours de l'adulte (il choisit de jouer ; outil de calcul ; pas de look éducatif, outils faits pour le jeu ; mode créatif et stratégies ; justifications en phrases puis en code ; « ça se voit sur le dessin »). Notes Octalysis lues. Essai 3D `arene.html` (three.js + KayKit CC0), testé à 414, 320, 896 couché (`tests/arene.js`, qui attrape une porte qui bougerait avant le tir).
 - **10 décembre 2026 (soir)** : règle « aucune réussite au hasard » ; audit de A et B ; cahier des charges validé ; maquettes visuelles (3 mondes, 5 paliers, regardées à 320, 414 et 896 couché). À 320 × 568, l'écran « Calculer » laisse une petite figure (raison + clavier prennent la place) : dans le vrai jeu, replier les raisons en une pastille une fois choisie.

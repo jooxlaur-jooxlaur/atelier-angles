@@ -1,138 +1,180 @@
-// Test de l'essai 3D (arene.html) : les règles du cahier des charges qu'il montre.
-// cd source/jeu && NODE_PATH=$(npm root -g) node tests/arene.js   (après node arene/build.mjs)
+// Test de l'essai « Angleshot » v3 (arene.html) : un débutant apprend en jouant.
+// cd source/jeu && node arene/build.mjs && NODE_PATH=$(npm root -g) node tests/arene.js [dossier-captures]
+// 1. les maths de chaque niveau, refaites à partir des droites (pas du code du jeu) ;
+// 2. on ne peut pas réussir sans comprendre : recopier, toujours « 180 − », alterner → jamais un chapitre ;
+// 3. chaque niveau se joue au doigt ; 4. bulles de 6 mots au plus ; rien ne se chevauche ; tout est à l'écran.
 const { chromium } = require("playwright");
 const path = require("path");
+const SHOT = process.argv[2];
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("ÉCHEC :", m); } };
+const CODES = ["1a", "1b", "2a", "2g", "3a", "3g", "4a", "4b", "4g"];
+const MOVE = { "1a": [0, 0], "1b": [0, 1], "2a": [1, 0], "3a": [2, 0], "4a": [3, 0], "4b": [3, 1] };
 (async () => {
   const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-  for (const [w, h] of [[414, 896], [320, 568], [896, 414]]) {
-    const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true });
-    const errs = []; p.on("pageerror", e => errs.push(e.message));
+  const open = async (w, h) => {
+    const p = await b.newPage({ viewport: { width: w, height: h } });
+    p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
     await p.goto("file://" + path.resolve(__dirname, "../arene.html"));
     await p.waitForSelector('body[data-ready="1"]', { timeout: 60000 });
-    // 1. les niveaux : angle vrai 48 à 75, le croquis ment d'au moins 11°, le même numéro = le même niveau
-    const lv = await p.evaluate(() => { const r = []; for (let n = 1; n < 400; n++) r.push(__arene.mkLevel(n)); return r; });
-    ok(lv.every(L => L.t >= 48 && L.t <= 75 && Math.abs(L.dz) >= 11 && [1, 2, 3].includes(L.v)), "niveaux hors des règles");
-    ok(JSON.stringify(await p.evaluate(() => __arene.mkLevel(57))) === JSON.stringify(lv[56]), "même numéro, autre niveau");
-    // 2. la calculette
-    const c = await p.evaluate(() => [__arene.calc("180−118"), __arene.calc("(180-40)-90"), __arene.calc("62")]);
-    ok(c.join() === "62,50,62", "calcul faux " + c);
-    // 1 bis. LES MATHS, refaites à partir de la figure dessinée (pas du code du jeu)
-    const maths = await p.evaluate(() => {
-      const err = [], n360 = a => ((a % 360) + 360) % 360, cnt = { 1: 0, 2: 0, 3: 0 };
-      for (let n = 1; n <= 300; n++) {
-        __arene.setLevel(n); const L = __arene.L, P = __arene.P; cnt[L.v]++;
-        const ang = Math.atan2(-P.u.z, P.u.x) * 180 / Math.PI; // direction du tir, mesurée sur la scène
-        const size = r => r[1] - r[0], g = size(P.gs);
-        if (Math.abs(ang - L.t) > 1e-9) err.push(n + " : le tir ne fait pas t avec (d')");
-        if (size(P.ps) !== L.t || P.ps[0] !== 0) err.push(n + " : l'angle « ? » n'est pas celui de la porte");
-        // l'orange dessiné : sa taille = le nombre écrit ; et la relation dite dans la rédaction est vraie
-        const lab = [...document.querySelectorAll(".lb.o")].map(e => e.textContent)[0];
-        if (lab !== g + "°") err.push(n + " : orange écrit " + lab + ", dessiné " + g);
-        const rel = L.v === 1 ? P.gs[0] === P.ps[0] && P.gs[1] === P.ps[1]                 // même place aux 2 croisements
-          : L.v === 2 ? P.gs[0] === P.ps[1] && P.gs[1] === 180                              // collé à [0,t] en C1, sur la droite (d)
-          : n360(P.gs[0]) === n360(P.ps[0] + 180) && n360(P.gs[1]) === n360(P.ps[1] + 180); // [0,t] tourné d'un demi-tour
-        if (!rel) err.push(n + " : la relation de la rédaction (v" + L.v + ") est fausse sur la figure");
-        // correspondants selon le cours : du même côté de la sécante, l'un entre les droites, l'autre dehors
-        // (l'angle en C1 utilisé : l'orange si v = 1, sinon ĉ = [0, t] en C1 ; la porte : [0, t] en C2)
-        const mid = (C, r) => { const m = (r[0] + r[1]) / 2 * Math.PI / 180; return { x: C.x + Math.cos(m), z: C.z - Math.sin(m) }; };
-        const side = q => Math.sign(P.u.x * (q.z - P.C1.z) - P.u.z * (q.x - P.C1.x));
-        const inside = q => q.z > -3 && q.z < 3;
-        const qa = mid(P.C1, L.v === 1 ? P.gs : [0, L.t]), qb = mid(P.C2, P.ps);
-        if (side(qa) !== side(qb) || inside(qa) === inside(qb)) err.push(n + " : les « correspondants » ne le sont pas d'après le cours");
-        // chaque calcul écrit est juste, et la dernière ligne donne la réponse
-        const R = __arene.redaction(), txt = R.steps.flatMap(s => s.lines.flatMap(l => [l[1], l[2]])).join(" ") + " " + R.alt;
-        for (const m of txt.matchAll(/(\d+)° − (\d+)° = (\d+)°/g)) if (+m[1] - +m[2] !== +m[3]) err.push(n + " : calcul faux " + m[0]);
-        for (const m of txt.matchAll(/ = (\d+)°(?! −)/g)) if (+m[1] !== L.t && +m[1] !== g) err.push(n + " : nombre étranger " + m[0]);
-        const last = R.steps.at(-1).lines.at(-1)[2];
-        if (!new RegExp("^b̂ = .*" + L.t + "°\\.$").test(last)) err.push(n + " : la conclusion n'est pas b̂ = " + L.t + " : " + last);
-        // la règle est dite (brique qui manquait) et les mots du cours sont là
-        const words = { 1: ["correspondants"], 2: ["supplémentaires", "correspondants"], 3: ["opposés par le sommet", "correspondants"] }[L.v];
-        for (const w of words) if (!R.steps.some(s => s.lines.some(l => l[1].includes(w) && l[2].includes(w)))) err.push(n + " : il manque « " + w + " »");
-        if (!R.steps.every(s => s.h && s.lines.some(l => /même mesure|180°/.test(l[1])))) err.push(n + " : la règle n'est pas dite");
-        if (L.v > 1 && R.steps[1].lines[0][2] !== `(d) // (d') et ĉ = ${L.t}°.`) err.push(n + " : On sait que de l'étape 2 : " + R.steps[1].lines[0][2]);
-        if (/lignes/.test(txt)) err.push(n + " : « lignes » au lieu de « droites »");
-        // le croquis de correction montre chaque lettre dont parle la rédaction
-        const svg = __arene.sketchSVG(true), has = l => svg.includes(`data-ang="${l}"`);
-        if (!has("a") || !has("b") || has("c") !== (L.v !== 1)) err.push(n + " : lettres du croquis de correction");
-        // pourquoi ce n'est pas encore juste : d'après le nombre tapé
-        const W = v => __arene.whyMiss(v);
-        if (L.v === 2 && !/recopié l'orange/.test(W(g))) err.push(n + " : orange recopié pas reconnu");
-        if (L.v !== 2 && !/collé à la porte/.test(W(180 - L.t))) err.push(n + " : angle collé pas reconnu");
-        if (!/Presque : 2°/.test(W(L.t + 2))) err.push(n + " : presque pas reconnu");
-        if (!/croquis à l'œil/.test(W(L.t + L.dz))) err.push(n + " : croquis mesuré pas reconnu");
-      }
-      if (Object.values(cnt).some(c => c < 60)) err.push("variantes mal réparties " + JSON.stringify(cnt));
-      return err;
-    });
-    ok(!maths.length, "maths : " + maths.slice(0, 5).join(" | ") + (maths.length > 5 ? " … (" + maths.length + ")" : ""));
-    // 1 ter. le croquis : aucun texte sur un autre, rien hors du cadre (300 niveaux)
-    const sk = await p.evaluate(() => {
-      const bad = [], box = document.createElement("div"); box.style.cssText = "position:fixed;left:0;top:0;width:400px"; document.body.appendChild(box);
-      for (let n = 1; n <= 300; n++) for (const mk of [false, true]) {
-        __arene.setLevel(n); box.innerHTML = __arene.sketchSVG(mk);
-        // un nombre dans son cadre, une lettre et son chapeau = un seul objet
-        const svg = box.querySelector("svg"), bb = [...svg.querySelectorAll("[data-num], [data-ang], [data-stamp], text")].filter(e => e.matches("[data-num], [data-ang], [data-stamp]") || !e.closest("[data-num], [data-ang], [data-stamp]")).map(e => e.getBBox());
-        for (let i = 0; i < bb.length; i++) {
-          const a = bb[i]; if (a.x < 0 || a.y < 0 || a.x + a.width > 200 || a.y + a.height > 126) bad.push(n + " hors cadre");
-          for (let j = i + 1; j < bb.length; j++) { const b = bb[j]; if (a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height) bad.push(n + (mk ? " correction" : " tir") + " : textes collés"); }
+    await p.evaluate(() => { window.__fast = 1; window.__speed = .12; __a.reset();
+      window.__bubs = new Set(); new MutationObserver(() => __bubs.add(document.querySelector("#bubT").textContent)).observe(document.querySelector("#bubT"), { childList: true, characterData: true, subtree: true }); });
+    return p;
+  };
+
+  /* ---------- 1. les maths ---------- */
+  {
+    const p = await open(414, 896);
+    const r = await p.evaluate(CODES => {
+      const err = [], n360 = a => ((a % 360) + 360) % 360, same = (a, b) => Math.abs(((n360(a) - n360(b) + 540) % 360) - 180) < 1e-6;
+      const kinds = { "3g": { copy: 0, supp: 0 }, "4g": { copy: 0, supp: 0 } }, rel = {};
+      const dirOf = a => ({ x: Math.cos(a * Math.PI / 180), z: -Math.sin(a * Math.PI / 180) });
+      for (const code of CODES) for (let seed = 1; seed <= 200; seed++) {
+        const L = __a.mkLevel(code, seed), F = L.F, h = L.hole, id = code + "/" + seed;
+        if (JSON.stringify(__a.mkLevel(code, seed).hole) !== JSON.stringify(h)) err.push(id + " : la même graine ne redonne pas la même figure");
+        // les rayons au croisement du « ? » : la droite (d) ou (d') et le tir
+        const C = F.C[h.c], rail = F.lines[h.c];
+        if (Math.hypot(rail.p.x - C.x, rail.p.z - C.z) > 1e-9) err.push(id + " : le croisement n'est pas sur sa droite");
+        const d0 = { x: C.x - F.C[0].x, z: C.z - F.C[0].z };
+        if (Math.abs(d0.x * F.u.z - d0.z * F.u.x) > 1e-6) err.push(id + " : le tir ne passe pas par le croisement");
+        const sh = Math.atan2(-F.u.z, F.u.x) * 180 / Math.PI, rays = [rail.a, rail.a + 180, sh, sh + 180];
+        const isRail = a => same(a, rail.a) || same(a, rail.a + 180), isShot = a => same(a, sh) || same(a, sh + 180);
+        const e1 = h.a1, e2 = h.a1 + h.s;
+        if (!rays.some(a => same(a, e1)) || !rays.some(a => same(a, e2))) err.push(id + " : un bord du « ? » n'est pas sur une droite");
+        if (isRail(e1) === isRail(e2)) err.push(id + " : le « ? » n'est pas entre la droite et le tir");
+        if (!(h.s > 0 && h.s < 180) || L.ans !== h.s || L.ans !== Math.round(L.ans)) err.push(id + " : réponse " + L.ans + " ≠ « ? » " + h.s);
+        // la mesure du « ? » refaite avec les directions des 2 droites
+        const da = Math.abs(((sh - rail.a) % 180 + 180) % 180), m = [da, 180 - da];
+        if (!m.some(v => Math.abs(v - h.s) < 1e-6)) err.push(id + " : le « ? » ne mesure pas l'angle des droites");
+        // la porte : tournée de la réponse, elle est dans la direction du tir
+        const g = dirOf(L.gate.rest + L.gate.sign * L.ans);
+        if (Math.abs(g.x * F.u.z - g.z * F.u.x) > 1e-6) err.push(id + " : la porte tournée de la réponse ne suit pas le tir");
+        if (!isRail(L.gate.rest)) err.push(id + " : la porte n'est pas posée sur la droite");
+        if (L.ch === 1) {
+          const good = L.pieces.filter(q => q.s === L.ans);
+          if (good.length !== 1) err.push(id + " : pas une seule bonne pièce");
+          if (L.pieces.some(q => q.val !== q.s)) err.push(id + " : le nombre écrit n'est pas la taille de la pièce");
+          if (code === "1b" && !L.pieces.some(q => q.r > good[0].r && q.s < good[0].s)) err.push(id + " : 1b sans le piège « plus long = plus grand »");
+          continue;
         }
+        // la pièce orange : un angle de la figure, à son croisement
+        const K = L.pieces[0], kc = F.C.findIndex(c => Math.hypot(c.x - K.v.x, c.z - K.v.z) < 1e-9);
+        if (kc < 0) err.push(id + " : la pièce n'est pas sur un croisement");
+        if (K.val !== K.s) err.push(id + " : le nombre écrit n'est pas la taille de la pièce");
+        const kr = F.lines[kc] || rail;
+        if (![kr.a, kr.a + 180, sh, sh + 180].some(a => same(a, K.a1))) err.push(id + " : la pièce n'est pas sur la figure");
+        if (F.C.length === 2 && !same(F.lines[0].a, F.lines[1].a)) err.push(id + " : rails pas parallèles");
+        // la relation, d'après le cours : même place, face à face, ou côte à côte (même droite = angle plat)
+        let r;
+        if (same(K.a1, h.a1)) r = kc === h.c ? "même angle" : "correspondants";
+        else if (same(K.a1, h.a1 + 180)) r = kc === h.c ? "opposés par le sommet" : "alternes";
+        else if (same(K.a1 + K.s, h.a1) || same(h.a1 + h.s, K.a1)) r = kc === h.c ? "adjacents supplémentaires" : "côte à côte, autre croisement";
+        else err.push(id + " : relation inconnue");
+        rel[r] = (rel[r] || 0) + 1;
+        const eq = ["correspondants", "opposés par le sommet", "alternes"].includes(r);
+        if (r === "même angle") err.push(id + " : le « ? » est la pièce elle-même");
+        if (eq && K.val !== L.ans) err.push(id + " : " + r + " mais " + K.val + " ≠ " + L.ans);
+        if (!eq && K.val + L.ans !== 180) err.push(id + " : " + r + " mais " + K.val + " + " + L.ans + " ≠ 180");
+        if (eq !== ["opp", "corr", "opp2"].includes(L.case)) err.push(id + " : le cas " + L.case + " ne va pas avec " + r);
+        // la preuve montrée = ce qui est vrai
+        const ks = L.proof.map(s => s.k);
+        if (ks.includes("slide") !== (kc !== h.c)) err.push(id + " : glisser montré à tort");
+        if (ks.includes("turn") !== same(K.a1, h.a1 + 180)) err.push(id + " : demi-tour montré à tort");
+        if (ks.includes("fan") !== !eq) err.push(id + " : ligne droite montrée à tort");
+        if (kinds[code]) kinds[code][eq ? "copy" : "supp"]++;
+        if (L.kind === "guess" && (L.ans < 55 || L.ans > 125)) err.push(id + " : « ? » de " + L.ans + "° (55 à 125 voulu : on ne devine pas à l'œil)");
       }
-      box.remove(); return bad;
-    });
-    ok(!sk.length, "croquis : " + [...new Set(sk)].slice(0, 6).join(" | ") + " (" + sk.length + ")");
-    // 1 quater. les étiquettes de la 3D ne se chevauchent pas (60 niveaux)
-    const lb = await p.evaluate(async () => {
-      const bad = [];
-      for (let n = 1; n <= 60; n++) {
-        __arene.setLevel(n); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-        const r = [...document.querySelectorAll(".lb")].map(e => e.getBoundingClientRect());
-        for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i], b = r[j]; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) bad.push(n); }
+      // la sorte ne dépend pas de ce qui s'est passé avant
+      const a = __a.mkLevel("4g", 9).case; __a.ST.hist = ["copy", "copy", "copy"]; const b = __a.mkLevel("4g", 9).case; __a.ST.hist = [];
+      if (a !== b) err.push("la sorte du niveau dépend de l'historique (on pourrait la deviner)");
+      return { err, kinds, rel };
+    }, CODES);
+    r.err.slice(0, 12).forEach(e => ok(false, e)); ok(!r.err.length, r.err.length + " erreurs de maths");
+    for (const [c, k] of Object.entries(r.kinds)) ok(k.copy > 70 && k.supp > 70, c + " : sortes mal réparties " + JSON.stringify(k));
+    ok(["correspondants", "opposés par le sommet", "alternes", "adjacents supplémentaires", "côte à côte, autre croisement"].every(k => r.rel[k] > 20), "une relation du cours manque " + JSON.stringify(r.rel));
+    ok(JSON.stringify(await p.evaluate(() => ["180−118", "(180-40)-90", "62"].map(__a.calc))) === "[62,50,62]", "calculette");
+    console.log("1. maths :", JSON.stringify(r.rel), JSON.stringify(r.kinds));
+    await p.close();
+  }
+
+  /* ---------- 2. sans comprendre, on ne finit pas un chapitre ---------- */
+  {
+    const p = await open(414, 896);
+    const play = async (ch, strat, n) => {
+      await p.evaluate(c => __a.start(c, c === 2 ? 1 : 2, 3), ch);
+      let best = 0, run = 0, fini = 0, i = 0;
+      for (; i < n; i++) {
+        await p.waitForFunction(() => __a.L && __a.L.kind === "guess" && !__a.busy, null, { timeout: 20000 });
+        const v = await p.evaluate(s => { const L = __a.L, k = L.pieces[0].val; return s === "copie" ? k : s === "180" ? 180 - k : s === "alterne" ? (__a.ST.g % 2 ? k : 180 - k) : L.ans; }, strat);
+        await p.evaluate(v => { __a.setExpr(String(v)); __a.fire(); }, v);
+        await p.waitForSelector("#res.on", { timeout: 30000 });
+        const won = /PARFAIT/.test(await p.textContent("#res h1")); run = won ? run + 1 : 0; best = Math.max(best, run);
+        await p.click("#next"); await p.waitForTimeout(150);
+        if (await p.evaluate(() => /FINI/.test(document.querySelector("#res.on h1")?.textContent || ""))) { fini = 1; break; }
       }
-      return [...new Set(bad)];
-    });
-    ok(!lb.length, w + " : étiquettes 3D collées aux niveaux " + lb.join(", "));
-    await p.evaluate(() => { localStorage.clear(); __arene.setLevel(12); });
-    await p.click("#play");
-    // tirer tout de suite = « prends le temps de regarder » (rien ne part)
-    await p.evaluate(() => { __arene.setExpr("62"); __arene.fire(); });
-    ok(/temps de regarder/.test(await p.textContent("#msg")) && !(await p.evaluate(() => __arene.sim)), "tir trop rapide accepté");
-    await p.evaluate(() => __arene.setExpr(""));
-    // 3. taper ne fait pas tourner la porte (pas de réglage à l'œil)
-    for (const k of ["1", "8", "0", "−"]) await p.click(`[data-k="${k}"]`);
-    await p.click("#sketch [data-num]");
-    ok(await p.textContent("#eq") === "= 62", "le résultat du calcul ne s'affiche pas");
-    ok(Math.abs(await p.evaluate(() => __arene.gate)) < .01, "la porte a bougé avant le tir");
-    await p.evaluate(() => window.__fast = 1);
-    await p.click("#fire");
-    await p.waitForSelector("#res.on", { timeout: 40000 });
-    ok(/PARFAIT/.test(await p.textContent("#res h1")), "180 − 118 n'a pas réussi");
-    ok(/est parallèle à/.test(await p.textContent("#res")), "la rédaction n'est pas en phrases");
-    await p.click("#tg"); ok(/\/\/ veut dire/.test(await p.textContent("#res")), "le code // n'est pas expliqué");
-    await p.click("#next");
-    // 4 bis. recharger ne redonne pas le niveau dont on a vu la réponse
-    const lvAvant = await p.evaluate(() => __arene.level);
+      return { best, fini, i: i + 1 };
+    };
+    for (const ch of [2, 3]) {
+      for (const s of ["copie", "180", "alterne"]) { const r = await play(ch, s, 14); ok(!r.fini, `chapitre ${ch + 1} fini en jouant « ${s} » sans regarder`); console.log(`2. chapitre ${ch + 1}, « ${s} » : meilleure série ${r.best}, fini ${r.fini}`); }
+      const r = await play(ch, "juste", 30); ok(r.fini, `chapitre ${ch + 1} pas fini en répondant juste (${r.i} tirs)`); console.log(`2. chapitre ${ch + 1}, juste : fini en ${r.i} tirs`);
+    }
+    ok(!p.errs.length, "erreurs JS : " + p.errs.join(" | "));
+    await p.close();
+  }
+
+  /* ---------- 3 à 6. au doigt, sur 3 écrans ---------- */
+  for (const [w, h] of [[414, 896], [320, 568], [896, 414]]) {
+    const p = await open(w, h);
+    const drag = async (a, c) => { await p.mouse.move(a.x, a.y); await p.mouse.down(); for (let i = 1; i <= 14; i++) await p.mouse.move(a.x + (c.x - a.x) * i / 14, a.y + (c.y - a.y) * i / 14); await p.mouse.up(); };
+    const look = async (tag) => { // tout à l'écran, rien sous la bulle ni le clavier, étiquettes séparées
+      const v = await p.evaluate(() => {
+        const R = e => e && e.getBoundingClientRect(), vis = e => { const r = R(e); return r && r.width > 0 && getComputedStyle(e).opacity !== "0" && getComputedStyle(e).visibility !== "hidden" && !e.closest(".off"); };
+        const pts = [...__a.L.pieces.map(q => __a.screenOf(__a.pieceCenter(q))), __a.holeCenter()];
+        const bub = vis(document.querySelector("#bub")) ? R(document.querySelector("#bub")) : null;
+        const pan = document.body.classList.contains("guess") ? R(document.querySelector("#panel")) : null;
+        const lb = [...document.querySelectorAll(".lb")].filter(vis).map(R);
+        const inR = (p, r) => r && p.x > r.left && p.x < r.right && p.y > r.top && p.y < r.bottom;
+        let over = 0; for (let i = 0; i < lb.length; i++) for (let j = i + 1; j < lb.length; j++) { const a = lb[i], b = lb[j]; if (a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2) over++; }
+        return { out: pts.filter(q => q.x < 0 || q.x > innerWidth || q.y < 50 || q.y > innerHeight || inR(q, bub) || inR(q, pan)).length, over, lbUnder: lb.filter(r => inR({ x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }, bub) || inR({ x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }, pan)).length };
+      });
+      const cut = await p.evaluate(() => { const t = document.querySelector("#bubT"); return t.scrollWidth > t.clientWidth + 1 || t.getBoundingClientRect().height > 50; });
+      ok(!cut, `${w} ${tag} : bulle coupée ou de plus de 2 lignes`);
+      ok(!v.out, `${w} ${tag} : une pièce ou le « ? » hors de vue`); ok(!v.over, `${w} ${tag} : ${v.over} étiquettes l'une sur l'autre`); ok(!v.lbUnder, `${w} ${tag} : un nombre sous la bulle ou le clavier`);
+    };
+    for (const code of CODES) for (const seed of [1, 2, 3]) {
+      const [ch, li] = MOVE[code] || [+code[0] - 1, code === "2g" ? 1 : CODES.filter(c => c[0] === code[0]).indexOf(code)];
+      await p.evaluate(([c, l, s]) => __a.start(c, l, s), [ch, li, seed]); await p.waitForTimeout(250);
+      await look(code + "/" + seed);
+      if (SHOT && seed === 1) await p.screenshot({ path: path.join(SHOT, `arene-${w}-${code}.png`) });
+      if (!MOVE[code] || seed > 1) continue;
+      // 3. le jouer au doigt
+      const L = await p.evaluate(() => ({ n: __a.L.pieces.length, ans: __a.L.ans, s: __a.L.pieces.map(q => q.s), c: __a.L.hole.c }));
+      const at = i => p.evaluate(i => __a.screenOf(__a.pieceCenter(__a.L.pieces[i])), i);
+      const to = i => p.evaluate(i => { const q = __a.L.pieces[i], h = __a.L.hole; return __a.screenOf(__a.pieceCenter({ ...q, v: h.v, a1: q.fan ? q.a1 : h.a1 })); }, i);
+      if (code === "1b") { const wrong = L.s.findIndex(s => s !== L.ans); await drag(await at(wrong), await to(wrong)); await p.waitForTimeout(600); ok(/ouverture/.test(await p.evaluate(() => __a.bubble())), w + " 1b : la longue pièce n'est pas refusée"); await p.waitForFunction(() => !__a.busy); }
+      if (code === "3a") { const c = await at(0); await p.mouse.click(c.x, c.y); }
+      else if (code === "4a" || code === "4b") { const c = await at(0); const d = await p.evaluate(() => __a.screenOf(__a.pieceCenter({ ...__a.L.pieces[0], v: __a.L.F.C[1] }))); await drag(c, d); }
+      else { const i = code === "1b" ? L.s.indexOf(L.ans) : code === "2a" ? 1 : 0; await drag(await at(i), await to(i)); }
+      if (code === "4b") {
+        await p.waitForFunction(() => /Redresse/.test(__a.bubble()), null, { timeout: 8000 }).catch(() => ok(false, w + " 4b : rails pas parallèles non dits"));
+        const hp = await p.evaluate(() => __a.handlePos()), goal = await p.evaluate(() => { const F = __a.L.F, c = F.C[1], d = { x: Math.cos(F.rho * Math.PI / 180), z: -Math.sin(F.rho * Math.PI / 180) }; const v = c.clone(); v.x += d.x * 5.5; v.z += d.z * 5.5; v.y += .5; return __a.screenOf(v); });
+        await drag(hp, goal);
+      }
+      await p.waitForSelector("#res.on", { timeout: 20000 }).catch(() => {});
+      ok(/PARFAIT/.test(await p.textContent("#res h1").catch(() => "")), `${w} ${code} : pas réussi au doigt`);
+      if (code === "3a") { await p.click("#again"); await p.waitForSelector("#res.on", { timeout: 20000 }); ok(true, ""); }
+    }
+    // 4. bulles courtes
+    const bubs = await p.evaluate(() => [...__bubs].filter(Boolean));
+    for (const t of bubs) ok(t.replace(/[«»?!.]/g, " ").trim().split(/\s+/).length <= 6, `bulle de plus de 6 mots : « ${t} »`);
+    // 6. le chapitre et les mots restent au rechargement
+    await p.evaluate(() => { __a.ST.ch = 2; __a.ST.words = ["angle", "plat"]; localStorage.setItem("angleshot-v3", JSON.stringify(__a.ST)); });
     await p.reload(); await p.waitForSelector('body[data-ready="1"]', { timeout: 60000 });
-    ok(await p.evaluate(() => __arene.level) === lvAvant && lvAvant !== 12, "rechargé : le niveau 12 revient (réponse connue)");
-    await p.click("#play"); await p.evaluate(() => window.__fast = 1);
-    // 5. une mesure à 1° près ne passe pas, et le tir suivant a d'autres nombres
-    const L1 = await p.evaluate(() => __arene.L);
-    await p.evaluate(t => __arene.setExpr(String(t + 1)), L1.t);
-    await p.click("#fire");
-    await p.waitForSelector("#res.on", { timeout: 40000 });
-    ok(/RICOCHET/.test(await p.textContent("#res h1")), "1° d'écart a réussi");
-    ok(/Presque : 1°/.test(await p.textContent("#res .sub")), "le ricochet ne dit pas pourquoi");
-    ok(await p.$$eval("#res [data-ang]", e => e.length) >= 2, "pas de croquis avec les lettres dans la correction");
-    await p.click("#next");
-    const L2 = await p.evaluate(() => __arene.L);
-    ok(L2.n !== L1.n, "même niveau après un raté");
-    // 6. rien ne dépasse de l'écran
-    const over = await p.evaluate(() => [...document.querySelectorAll("#panel *")].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.bottom > innerHeight + 1); }).length);
-    ok(over === 0, w + " : " + over + " éléments du panneau dépassent");
-    ok(!errs.length, "erreurs : " + errs.join(" | "));
+    ok(await p.evaluate(() => __a.ST.ch === 2 && __a.ST.words.length === 2), w + " : rechargement perd le chapitre ou le carnet");
+    ok(!p.errs.length, w + " : erreurs JS : " + p.errs.join(" | "));
+    console.log(`3-6. ${w} × ${h} : joué au doigt, ${bubs.length} bulles relues`);
     await p.close();
   }
   await b.close();
-  console.log(bad ? bad + " échec(s)" : "Tout est bon.");
+  console.log(bad ? `${bad} échec(s)` : "arene : tout est juste");
   process.exit(bad ? 1 : 0);
 })();
