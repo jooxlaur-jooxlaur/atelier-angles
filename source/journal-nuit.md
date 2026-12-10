@@ -156,6 +156,13 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Outils qui ratent leurs touchers (peut-être le « les outils ne sont plus utilisables » du matin)** : le correctif #17 (la figure se range quand la consigne grandit) recadrait la vue **entre 2 touchers d'un outil** ; à 320 px, Parallèle : le 2e toucher tombait à côté de la droite (`proto.js` plantait depuis ce matin, je ne l'avais pas vu : je ne comptais que les lignes « ÉCHEC »). Maintenant : seulement avec Bouger, rien de choisi, et 0,9 s après le dernier toucher (`botFit`). Leçon : lire la dernière ligne de chaque test, pas seulement compter les échecs.
 - Test : `banc-livre.js` refait l'exercice 71 de bout en bout (90°, puis 41°, 2 rédactions) et les 2 chemins (Oui, Non).
 
+### Tour 14 : photo prise de biais (retour de l'utilisateur : « tablette en paysage, photo de l'exercice, il me fait les traits, ça donne ça »)
+- **Reproduit** (fausse photo de l'exercice 71 faite par le test, jamais la vraie) : tablette couchée 1280 × 800, dans l'appli. Page droite : lettres lues. Page penchée de 6° ou plus : presque aucune lettre (des ronds en pointillés partout), parfois une **fausse** (G au lieu d'une autre). Mesuré sur le banc des lettres : 95 % lues droites, 63 % à 10°, 39 % à 14°.
+- **Cause** : le lecteur compare la lettre à des modèles droits. Une photo prise à la main penche toujours un peu.
+- **Corrigé** (`book.js`) : il essaie la page redressée de 2° en 2° jusqu'à 16° et garde l'angle qui lit le mieux (toute la page penche pareil). Exercice 71 penché de −15° à +15° : C, A, B, E, F, D lus, aucune fausse.
+- **Limite dite** : petite photo (lettres de 17 px) et penchée : des « pas sûr » (rond à toucher), jamais de fausse lettre.
+- Test : `lettres.js` refait ses fausses pages penchées de 8° et −12° (68 vérifications). Redressement coupé exprès : 5 échecs, dont une lettre fausse.
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Fait cette nuit** (tout publié, sur `main`) :

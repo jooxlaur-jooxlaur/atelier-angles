@@ -70,8 +70,9 @@ const ok = (c, m) => { R.push((c ? "OK   " : "ÉCHEC ") + m); if (!c) process.ex
       cross: [[[800, 650], "X", [0, 42]], [[700, 316], "Y", [-36, -20]]], names: [["O", [-36, 20]]], meas: [[[420, 590], "40°"]],
       want: { pts: "OXY", lines: { ray: 2 } } },
   ];
-  for (const pg of pages) for (const sz of [1, 0.7]) {
-    const r = await p.evaluate(async ({ pg, sz }) => {
+  /* (rot : la page photographiée de biais, 10 décembre : tablette couchée, exercice 71, aucune lettre lue ; le lecteur redresse les lettres) */
+  for (const pg of pages) for (const [sz, rot] of [[1, 0], [0.7, 0], [1, 8], [1, -12], [0.7, 8], [0.7, -6]]) {
+    const r = await p.evaluate(async ({ pg, sz, rot }) => {
       const c = document.createElement("canvas"); c.width = 1200; c.height = 900; const g = c.getContext("2d");
       g.fillStyle = "#f6f4ee"; g.fillRect(0, 0, 1200, 900); g.strokeStyle = "#222"; g.lineWidth = 3; g.lineCap = "round";
       for (const [a, b] of pg.lines) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
@@ -93,23 +94,29 @@ const ok = (c, m) => { R.push((c ? "OK   " : "ÉCHEC ") + m); if (!c) process.ex
         const u = [L0[1][0] - L0[0][0], L0[1][1] - L0[0][1]], l = Math.hypot(...u), ux = u[0] / l, uy = u[1] / l; g.lineWidth = 2.5;
         for (let j = 0; j < n; j++) { const cx = x + (j - (n - 1) / 2) * 7 * ux, cy = y + (j - (n - 1) / 2) * 7 * uy; g.beginPath(); g.moveTo(cx - 10 * uy, cy + 10 * ux); g.lineTo(cx + 10 * uy, cy - 10 * ux); g.stroke(); } }
       const im = new Image(); await new Promise(r => { im.onload = r; im.src = c.toDataURL("image/jpeg", 0.75); }); g.drawImage(im, 0, 0);
+      let T = (x, y) => [x, y];
+      if (rot) { const c2 = document.createElement("canvas"); c2.width = 1200; c2.height = 900; const g2 = c2.getContext("2d"), a = rot * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+        g2.fillStyle = "#f6f4ee"; g2.fillRect(0, 0, 1200, 900); g2.translate(600, 450); g2.rotate(a); g2.drawImage(c, -600, -450);
+        T = (x, y) => [600 + cs * (x - 600) - sn * (y - 450), 450 + sn * (x - 600) + cs * (y - 450)];
+        g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c2, 0, 0); }
       const segs = __api.detectSegs(c), f = __api.bookFig(segs, __api.segsToFig(segs, 1200), 1200);
       const kinds = {}; f.lines.forEach(l => { kinds[l.k] = (kinds[l.k] || 0) + 1; });
       /* chaque point lu est-il là où le livre a mis cette lettre ? (sa croix ou son sommet) */
-      const where = {}; for (const [[x, y], L] of pg.cross || []) where[L] = [x, y]; pg.names.forEach(([L], i) => { if (named[i]) where[L] = named[i]; });
+      const where = {}; for (const [[x, y], L] of pg.cross || []) where[L] = T(x, y); pg.names.forEach(([L], i) => { if (named[i]) where[L] = T(...named[i]); });
       const misplaced = f.pts.filter(q => q.name && (!where[q.name] || Math.hypot(where[q.name][0] - q.x, where[q.name][1] - q.y) > 14)).map(q => q.name);
-      const ends = pg.lines.flatMap(([a, b]) => [a, b]).filter(e => !V.some(v => Math.hypot(v[0] - e[0], v[1] - e[1]) < 20));
+      const ends = pg.lines.flatMap(([a, b]) => [a, b]).filter(e => !V.some(v => Math.hypot(v[0] - e[0], v[1] - e[1]) < 20)).map(e => T(...e));
       let img = null; if (window.__shot) { g.lineWidth = 3; g.strokeStyle = "rgba(30,80,220,.7)"; for (const l of f.lines) { const a = f.pts[l.on[0]], b = f.pts[l.on[l.on.length - 1]]; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
         g.font = "bold 26px sans-serif"; f.pts.forEach(q => { g.fillStyle = "red"; g.fillRect(q.x - 5, q.y - 5, 10, 10); g.fillText(q.name || (q.unsure ? "?" : "·"), q.x + 8, q.y - 8); }); img = c.toDataURL("image/jpeg", 0.7); }
       /* (les poignées invisibles « hid » : bouts de droites et croisements sans lettre, jamais dessinés) */
       const vis = f.pts.filter(q => q.kind !== "hid");
-      return { img, names: vis.map(q => q.name || (q.unsure ? "?" : "·")).sort().join(""), kinds, misplaced, atEnd: vis.filter(q => ends.some(e => Math.hypot(e[0] - q.x, e[1] - q.y) < 20)).length };
-    }, { pg, sz });
-    const tag = `${pg.nm}, ${sz === 1 ? "grande" : "petite"} photo`;
-    if (r.img && process.env.SHOT) require("fs").writeFileSync(path.join(process.env.SHOT, `lettres-${pages.indexOf(pg)}-${sz}.jpg`), Buffer.from(r.img.split(",")[1], "base64"));
+      return { skew: f.read && f.read.skew, img, names: vis.map(q => q.name || (q.unsure ? "?" : "·")).sort().join(""), kinds, misplaced, atEnd: vis.filter(q => ends.some(e => Math.hypot(e[0] - q.x, e[1] - q.y) < 20)).length };
+    }, { pg, sz, rot });
+    const tag = `${pg.nm}, ${sz === 1 ? "grande" : "petite"} photo${rot ? `, penchée de ${rot}° (redressée de ${r.skew}°)` : ""}`;
+    if (r.img && process.env.SHOT) require("fs").writeFileSync(path.join(process.env.SHOT, `lettres-${pages.indexOf(pg)}-${sz}-${rot}.jpg`), Buffer.from(r.img.split(",")[1], "base64"));
     const got = r.names.replace(/[?·]/g, ""), want = pg.want.pts;
     ok(r.misplaced.length === 0 && [...got].every(c => want.includes(c)), `${tag} : aucune lettre fausse ni mal placée (lu : ${r.names})`);
-    ok(r.names.length === want.length && got.length >= Math.floor(0.7 * want.length) && !/·/.test(r.names), `${tag} : tous les points du livre (${want}) sont là : ${got.length} lus (${r.names}), ${(r.names.match(/\?/g) || []).length} entourés « pas sûr » (70 % lus au moins)`);
+    /* petite photo ET penchée : les lettres font 17 px de haut, tournées ; on exige seulement de ne jamais se tromper (une lettre pas sûre = un rond à toucher) */
+    if (!(sz < 1 && rot)) ok(r.names.length === want.length && got.length >= Math.floor(0.7 * want.length) && !/·/.test(r.names), `${tag} : tous les points du livre (${want}) sont là : ${got.length} lus (${r.names}), ${(r.names.match(/\?/g) || []).length} entourés « pas sûr » (70 % lus au moins)`);
     ok(Object.entries(pg.want.lines).every(([k, n]) => r.kinds[k] === n), `${tag} : les traits : ${JSON.stringify(r.kinds)} (attendu ${JSON.stringify(pg.want.lines)})`);
     ok(r.atEnd === 0 || !pg.want.noEnds, `${tag} : pas de point (croix ou rond) aux bouts des droites qui traversent (${r.atEnd})`);
   }

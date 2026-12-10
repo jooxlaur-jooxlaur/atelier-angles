@@ -76,13 +76,32 @@ export function bookFig(segs, fig, size) {
   const bh_ = b => b.y1 - b.y0 + 1, hOver = (a, b) => Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
   const notName = b => blobs.some(o => o && o !== b && ((bh_(o) < 0.7 * bh_(b) && o.y1 <= b.y0 + 0.15 * bh_(b) && b.y0 - o.y1 < 0.6 * bh_(b) && Math.min(o.x1, b.x1) - Math.max(o.x0, b.x0) > 0)
     || (bh_(o) > 0.6 * bh_(b) && bh_(o) < 1.6 * bh_(b) && hOver(o, b) > 0.5 * bh_(b) && Math.max(o.x0 - b.x1, b.x0 - o.x1) < 0.35 * bh_(b))));
-  const read = b => { if (!b.r) { const ids = new Set(b.ids); b.r = readGlyph((x, y) => ids.has(lab[y * w + x]), b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1); } return b.r; };
+  /* lire une tache, redressée de a degrés (une photo prise de biais : la page penche, ses lettres aussi ; 10 décembre, tablette couchée,
+     exercice 71 : aucune lettre lue). On tourne la tache, pas la photo : un pixel de la vignette va chercher son pixel dans la tache. */
+  const readA = (b, a) => { const kk = "r" + a; if (b[kk]) return b[kk]; const ids = new Set(b.ids), bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1;
+    if (!a) return (b[kk] = readGlyph((x, y) => ids.has(lab[y * w + x]), b.x0, b.y0, bw, bh));
+    const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+    let u0 = 1e9, v0 = 1e9, u1 = -1e9, v1 = -1e9;
+    for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (ids.has(lab[y * w + x])) { const u = c * (x - cx) - s * (y - cy), v = s * (x - cx) + c * (y - cy);
+      if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; }
+    /* (vignette 3 fois plus fine que la tache : une petite lettre tournée garde ses traits) */
+    const Z = 3, U0 = Math.floor(u0), V0 = Math.floor(v0), get = (i, j) => { const u = U0 + (i + 0.5) / Z - 0.5, v = V0 + (j + 0.5) / Z - 0.5, x = Math.round(cx + c * u + s * v), y = Math.round(cy - s * u + c * v);
+      return x >= b.x0 && y >= b.y0 && x <= b.x1 && y <= b.y1 && ids.has(lab[y * w + x]); };
+    return (b[kk] = readGlyph(get, 0, 0, Z * (Math.ceil(u1) - U0 + 1), Z * (Math.ceil(v1) - V0 + 1))); };
   /* 4. qui est qui : la lettre la plus proche de chaque point (à moins de 1,8 fois sa hauteur), chaque lettre à un seul point */
   const cand = [...P.map((p, i) => ({ ...p, i })), ...crosses.map((c, j) => ({ x: c.x, y: c.y, c: j }))];
   const gap = (p, b) => Math.hypot(Math.max(b.x0 - p.x, 0, p.x - b.x1), Math.max(b.y0 - p.y, 0, p.y - b.y1));
   const pairs = [];
   cand.forEach((p, ci) => L.forEach(b => { const g = gap(p, b), bh = b.y1 - b.y0 + 1; if (g > 0 && g <= 1.8 * bh) pairs.push({ ci, b, g: g / bh }); }));
   pairs.sort((a, b) => a.g - b.g);
+  /* la page penche de combien ? Toute la photo penche pareil : on essaie quelques angles sur les taches près des points, et on garde celui
+     qui lit le mieux (droit d'abord : un autre angle doit faire nettement mieux). La note d'un angle : le nombre de lettres sûres ;
+     à égalité, la distance de chaque tache à sa capitale la plus proche (plus petite = mieux lue). Mesuré : tests/lettres.js (pages penchées). */
+  const near = [...new Set(pairs.map(q => q.b))].slice(0, 16), note = a => { let n = 0, d = 0; for (const b of near) { const r = readA(b, a); if (r.ch) n++; d += Math.min(r.d, 0.05); } return { n, d }; };
+  const better = (x, y) => x.n > y.n || (x.n === y.n && x.d < 0.9 * y.d);
+  let skew = 0, best = note(0);
+  if (near.some(b => !readA(b, 0).ch)) for (let a = 2; a <= 16 && best.n < near.length; a += 2) for (const sg of [1, -1]) { const v = note(sg * a); if (better(v, best)) { best = v; skew = sg * a; } }
+  const read = b => readA(b, skew);
   const got = new Map(), used = new Set();
   for (const q of pairs) { if (got.has(q.ci) || used.has(q.b)) continue; const r = read(q.b);
     /* une mesure, un nom d'angle (â) : pas la lettre d'un point (le point cherche plus loin) */
@@ -112,7 +131,7 @@ export function bookFig(segs, fig, size) {
     lines.push({ k: f0 && f1 ? "line" : f0 || f1 ? "ray" : "seg", on: ids.filter((v, i, a) => a.indexOf(v) === i) }); });
   /* les angles droits (indices des points) suivent */
   const right = (fig.right || []).filter(r => idx.has(r.p)).map(r => ({ ...r, p: idx.get(r.p) }));
-  return { pts: out, lines, right, read: { letters: L.length, crosses: crosses.length } };
+  return { pts: out, lines, right, read: { letters: L.length, crosses: crosses.length, skew } };
 }
 
 /* Toute la photo (pas recadrée, ou mal) : la figure n'en prend qu'une partie, ses croix et ses lettres sont trop petites pour être lues.
