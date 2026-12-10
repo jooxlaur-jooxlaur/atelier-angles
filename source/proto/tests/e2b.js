@@ -231,7 +231,10 @@ const TRI = { E: [260, 760], F: [980, 700], G: [560, 260] };
     await openVal(); await key("?"); await p.waitForTimeout(150);
     const l2 = await lab();
     ok(l2.t.includes("?") && /k-c/.test(l2.c) && !(await p.evaluate(k => k in (__api.F.val || {}), kB)), `${tag} px : « ? » : l'angle est à trouver (${l2.t})`);
-    await openVal(); await p.locator("#val-del").tap(); await p.waitForTimeout(150);
+    /* T5 : toucher le « ? », c'est la fenêtre de la réponse de l'élève (pas « Enlever ») ; l'adulte enlève par la fenêtre de la mesure du livre */
+    await openVal(); ok(/ta réponse/.test(await p.locator("#val label").innerText()) && await p.locator("#val-del").isHidden(), `${tag} px : toucher le « ? » : « ta réponse » (l'élève), pas « Enlever »`);
+    await p.locator("#val-x").tap(); await p.waitForTimeout(450);
+    await p.evaluate(k => __api.valOpen([...__proto.last.at].find(a => a.key === k), true), kB); await p.waitForTimeout(450); await p.locator("#val-del").tap(); await p.waitForTimeout(150);
     const l3 = await lab();
     /* (la figure avait tourné jusqu'à 37° pour le livre : elle garde cette forme, la mesure redevient celle qu'on lit, sans couleur) */
     ok(l3.t === "37°" && !/k-[abc]\b/.test(l3.c), `${tag} px : « Enlever » : la mesure lue sur la figure revient, sans couleur (${l3.t} : la figure avait pris la mesure du livre)`);
