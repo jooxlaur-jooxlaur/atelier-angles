@@ -9,7 +9,7 @@ Statut : **en pause, recul demandé par l'adulte (10 décembre, soir).** Rien n'
 - **B à moitié** : la mesure tapée est sûre (1 chance sur 170) ; mais « Ça tient / Ça roule » = 1 chance sur 2, 3 ratés exprès font passer le niveau, et « Explique au chef » se range tout seul après 2 erreurs.
 - Pistes : produire au lieu de choisir ; la raison ET le nombre ; l'aide n'est jamais une réussite (ni points ni niveau) ; pas de réessai sur la même question (nouveaux nombres) ; un niveau = 3 réussites de suite, du 1er coup, sans aide, sur 3 figures différentes ; niveaux fabriqués (jamais 2 fois pareils).
 - Mesure du succès proposée : un exercice-témoin sur papier (3 exercices du cours, sans aide) avant le jeu et avant le contrôle ; puis la note du contrôle. Indicateurs : parties lancées seul chez lui, réussites prouvées par notion ; garde-fous : réponses au hasard, abandons après un échec.
-- Questions en attente : date du contrôle, pour lui seul ou d'autres élèves, exercice-témoin de départ, garder les prototypes pour tester ses goûts.
+- Réponses de l'adulte (10 décembre) : contrôle **pas encore fixé, sans doute la semaine prochaine** ; garder les prototypes s'il y a du bon dedans (gardés comme **référence**, voir section 4 : à garder de A = le pourquoi lié au panier choisi, le lien de défi ; de B = la mesure tapée, la conséquence visible, le générateur de niveaux ; à jeter = tout choix à 2 ou 4 réponses comme preuve de réussite). En attente : pour lui seul ou d'autres élèves ; exercice-témoin de départ (l'adulte demande à quoi il sert).
 Adresse : `https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/` (après publication).
 
 ---
@@ -145,6 +145,14 @@ Notions vues en classe, et où elles sont dans les prototypes :
 | 2 droites perpendiculaires à une même droite sont parallèles (ceinture jaune 5) | — | à faire |
 
 **Pas dans ce cours** : la somme des angles d'un triangle (180°). Ne pas la mettre dans le jeu avant de savoir si le prof l'a faite.
+
+**2e document du prof (le cours tapé, « Chapitre 5 », reçu le 10 décembre)** : mêmes notions, avec des précisions à respecter dans le jeu :
+- **Adjacents** : même sommet, un côté commun, **et de part et d'autre** de ce côté. Le cours montre 2 contre-exemples (même sommet, mais un angle par-dessus l'autre) : bon piège pour le jeu.
+- **Opposés par le sommet** : côtés dans le prolongement l'un de l'autre ; symétriques par rapport au sommet, **donc même mesure**.
+- **Correspondants** : non adjacents, **du même côté** de la sécante, **l'un entre les droites, l'autre non**. **Alternes-internes** : non adjacents, **de part et d'autre** de la sécante, **tous les 2 entre** les droites. Notation du cours : (d), (d'), sécante (∆) ; angles numérotés 1, 2, 3.
+- Propriétés dans les 2 sens : parallèles ⇒ même mesure ; même mesure ⇒ parallèles.
+- **Une même droite peut jouer 2 rôles** : dans une figure à 4 droites, (d') est une des 2 droites pour la sécante (f), et c'est la **sécante** de (e) et (f). Notion difficile : pour les derniers niveaux.
+- Rédaction du cours : « Les angles 1 et 2 sont alternes-internes par rapport à la droite (e) et sont de même mesure. Donc les droites (d) et (d'), coupées par la sécante (e), sont parallèles. »
 
 ---
 
