@@ -501,3 +501,22 @@ Légende :
     - 🟢 La fenêtre Renommer d'un croisement sans lettre affichait « ~4 » : maintenant « ce point ».
     - 🟢 `tests/proto.js` touchait la feuille sous le résumé (téléphone couché) : il évite maintenant les éléments de l'interface.
     - 🟠 Oubli (noté « à faire en E3 » le 8 décembre) : un point posé sur un côté d'un angle changeait sa clé (sommet + point le plus proche de chaque côté) : la mesure du livre, la couleur et le nom â étaient perdus. Corrigé (`remapKeys` dans `build` : on retrouve chaque côté par sa direction). Test `e4.js` section 13 (et ↶).
+
+## 6. Le manuel de l'élève comme banc d'entraînement (10 décembre)
+L'utilisateur a repéré les automatismes du manuel de la classe (chapitre « Angles », 3 parcours de niveau). **Rien n'est recopié** (textes, figures : droits de l'éditeur, dépôt public) : on prend les **types** de questions et on fabrique nos propres figures, tirées au hasard.
+
+Ce que le manuel demande, et ce que l'appli fait déjà :
+| Type de question (manuel) | Dans l'appli | Manque |
+|---|---|---|
+| Deux angles coloriés : adjacents, supplémentaires, opposés, alternes-internes, correspondants (QCM, **plusieurs réponses justes**) | `GENS.paires`, `pairesTap` | 🟠 une seule réponse juste : « adjacents **et** supplémentaires » n'existe pas |
+| Cocher toutes les paires opposées / alternes-internes / correspondantes d'une figure | `pairesTap` (toucher) | — |
+| Points alignés ? (somme des angles) | `GENS.somme` | — |
+| Cette droite est-elle la bissectrice ? (oui / non) | `GENS.bissectrice` = calculer seulement | 🟠 la question oui / non (codages, mesures 32° et 35° → non) |
+| Parallèles + sécante : mesure d'un angle | `GENS.parcalc` | — |
+| Parallèles ? oui / non / **on ne peut pas savoir** | `GENS.parprouv`, `probleme` | 🔴 « On ne peut pas savoir » n'est **jamais** la bonne réponse (piège seulement) ; le manuel l'utilise quand les angles donnés ne sont ni en Z ni en F, ou quand seule la figure « a l'air » |
+| Une figure, 8 phrases à compléter avec le bon mot | « Quel est le lien ? » une phrase à la fois | 🟢 série de questions sur la **même** figure |
+| 3 droites concourantes : quelles bissectrices ? | — | 🟢 à faire |
+| Calculs en chaîne (parallèles + triangle, droites concourantes) | `GENS.probleme`, guide du livre | — |
+| 3 niveaux (parcours) | Préparer : test, entraînement, contrôle blanc | 🟢 niveaux « pour démarrer / s'entraîner / aller plus loin », sans couleur qui juge |
+
+Ordre prévu : G1 « On ne peut pas savoir » juste quand il manque une donnée (avec le pourquoi) → G2 plusieurs réponses justes → G3 bissectrice oui / non → G4 série sur une même figure → G5 niveaux.
