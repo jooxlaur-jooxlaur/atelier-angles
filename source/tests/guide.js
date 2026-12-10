@@ -44,7 +44,7 @@ const tri = (mk, val) => ({ P: [{ n: "A", t: "f", x: 1.75, y: 1.5 }, { n: "B", t
     /* 2. il manque une donnée */
     await IF(p, (w, f) => { w.__api.F = f; }, tri({ "B|A|C": "a", "C|A|B": "c" })); await p.waitForTimeout(150);
     await gb.tap(); await p.waitForTimeout(150);
-    const h2 = await hint(p); ok(/Il me manque une mesure pour trouver l'angle ACB/.test(h2) && /Donne-moi l'angle (BAC|CAB)/.test(h2), "une donnée manque : il dit laquelle donner (" + h2.replace(/\n/g, " / ") + ")");
+    const h2 = await hint(p); ok(/Il me manque une mesure pour trouver l'angle (ACB|BCA)/.test(h2) && /Donne-moi l'angle (BAC|CAB)/.test(h2), "une donnée manque : il dit laquelle donner (" + h2.replace(/\n/g, " / ") + ")");
     ok(await p.evaluate(() => !document.documentElement.classList.contains("lv-guide")), "le guide n'a pas démarré");
     /* 3. une donnée impossible (le livre dit 100°, la figure ne peut pas) */
     await IF(p, (w, f) => { w.__api.F = f; }, tri({ "B|A|C": "a", "A|B|C": "a", "C|A|B": "c" }, { "B|A|C": 100 })); await p.waitForTimeout(150);
@@ -76,7 +76,7 @@ const tri = (mk, val) => ({ P: [{ n: "A", t: "f", x: 1.75, y: 1.5 }, { n: "B", t
       /* données qui se contredisent (A = 100, B = 100) : il le dit, avec les noms */
       { await p.evaluate(rd => { const L = window.__angles.livre, g = (L.__g0 || L.geom)(); g.given["B|A|C"] = 100; g.given["A|B|C"] = 100; L.__g0 = L.__g0 || L.geom; L.geom = () => JSON.parse(JSON.stringify(g)); }, rd);
         const b = await p.evaluate(() => window.__angles.livre.build());
-        ok(/ne vont pas ensemble/.test(b.msg || "") && /ABC|BAC|ACB/.test(b.msg || ""), "#15 : données qui se contredisent : « Les mesures du livre ne vont pas ensemble (…) »"); }
+        ok(/ne vont pas ensemble/.test(b.msg || "") && /\((?:[ABC]{3}(?:, )?)+\)/.test(b.msg || ""), "#15 : données qui se contredisent : « " + (b.msg || "").replace(/\n/g, " / ") + " »"); }
       await unforge(); await p.evaluate(() => { if (document.documentElement.classList.contains("lv-guide")) window.__angles.livre.fx = null; });
     }
     /* 4. le vrai départ : A et B donnés, C cherché */
