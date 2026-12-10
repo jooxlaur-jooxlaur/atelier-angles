@@ -175,6 +175,13 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Jamais nul** : « Oui » → « Le dessin en a l'air, mais on ne se fie jamais au dessin. Ces 2 angles sont collés au carrefour de (d) : ils ne disent rien de (d'). » ; correction rédigée On sait que / le lien / Donc + 💡.
 - Test : `tests/manuel.js` (3000 questions, géométrie refaite, 414 et 320 px). Variante coupée exprès : 4 échecs.
 
+### Tour 17 : publié, puis « un même couple d'angles peut avoir 2 noms » (G2, type de question du manuel)
+- **Publié sur `main`** : lettres sur photo de biais, 3 temps repliés, G1. Avant : 30 tests de l'appli + 12 du Tableau, tous verts ; fiche mémo à 2 pages.
+- **G2 fait** : dans « Angles opposés par le sommet », 1 fois sur 4. Choix : « Adjacents seulement / Supplémentaires seulement / Adjacents et supplémentaires / Opposés par le sommet ». Les 2 mesures sont sur la figure : la somme se lit.
+- **Se relire** : 1re version rangée dans « Reconnaître alternes-internes et correspondants » ; la capture montrait ce titre et le conseil du Z et du F au-dessus d'une question sur adjacents : incohérent. Déplacée.
+- **Pas de cases à cocher** : une seule bonne réponse qui contient 2 mots. Même geste que les autres questions (élève dys : rien de nouveau à apprendre).
+- Test : `tests/manuel.js` (somme refaite sur 3000 questions, écran 414 et 320). Bonne réponse changée exprès : échec.
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Fait cette nuit** (tout publié, sur `main`) :
@@ -206,6 +213,11 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Changé pour toi** : toucher le « ? » ouvre la fenêtre de l'élève. Pour enlever un « ? » : outil Angle (toucher l'angle fait tourner les couleurs) ou « 2 Énoncé » → « Une mesure ».
 
 **Corrigé ce matin** : à 320 px, la fenêtre de la réponse cachait la figure → compacte, en bas, la figure entière au-dessus.
+
+**Après tes photos de l'exercice 71 (10 décembre, midi)** :
+- **Photo prise de biais** : les lettres sont lues même si la page penche (jusqu'à 16°). Pas sûr = un rond à toucher, jamais une fausse lettre.
+- **Le gros bloc « Figure / Énoncé / Chercher »** : replié, seulement les 3 pastilles. La pastille de la suite s'entoure quand c'est prêt. Toucher la figure le replie.
+- **Préparer le contrôle**, 2 types de questions du manuel (refaits, rien recopié) : « On ne peut pas savoir » est parfois la bonne réponse ; un couple d'angles peut avoir 2 noms (« Adjacents et supplémentaires »).
 
 **Après tes photos (10 décembre, matin)** :
 - **Bouton « ? »** (ton idée) en haut à gauche : touche-le, puis ce que tu veux comprendre. Un outil → un petit essai guidé sur une figure à part (ta figure revient telle quelle). Un bouton ou la figure → 2 lignes d'explication.

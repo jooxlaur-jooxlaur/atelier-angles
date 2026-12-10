@@ -2,7 +2,9 @@
    G1 : « On ne peut pas savoir » est parfois LA bonne réponse. « Prouver que deux droites sont (ou non) parallèles » (parprouv) :
    2 angles au même carrefour (collés ou face à face) ne disent rien de l'autre droite, même si le dessin a l'air parallèle.
    Vérifie : la variante arrive (assez souvent, pas toujours), la géométrie (face à face = même mesure, collés = 180°),
-   « On ne peut pas savoir » est la bonne réponse seulement là, chaque mauvais choix dit pourquoi, la correction, l'écran (414 et 320 px). */
+   « On ne peut pas savoir » est la bonne réponse seulement là, chaque mauvais choix dit pourquoi, la correction, l'écran (414 et 320 px).
+   G2 : un même couple d'angles peut avoir 2 noms (opposes) : collés = adjacents et supplémentaires, face à face = opposés seulement,
+   à 2 carrefours entre les parallèles = supplémentaires seulement ; somme refaite, chaque mauvais choix dit pourquoi, écran. */
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),bad=[],errs=[],ok=(c,m)=>{if(!c)bad.push(m);};
 for(const W of [414,320]){const p=await (await b.newContext({viewport:{width:W,height:W===320?568:896}})).newPage();p.on('pageerror',e=>errs.push(e.message));
@@ -28,6 +30,29 @@ ok(jt&&/on ne peut pas savoir si/i.test(t2)&&!!(await p.$('[data-px="next"]')),`
 const ov=await p.evaluate(()=>[...document.querySelectorAll('#prep *')].filter(e=>!e.closest('svg')&&e.getClientRects().length&&e.getBoundingClientRect().right>innerWidth+1).length);
 ok(ov===0,`${W} : rien ne déborde (${ov})`);
 if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}/manuel-${W}.png`,fullPage:true});
+/* G2 : un même couple d'angles peut avoir 2 noms (opposes) */
+const H=await p.evaluate(()=>{const A=window.__angles,out={n:0,v:0,by:{},bad:[]},strip=s=>s.replace(/<\/?[a-z][^>]*>/gi,"");
+  for(let i=0;i<3000;i++){const it=A.GENS.opposes();out.n++;if(!it.noms){if(/Adjacents et/.test((it.choices||[]).join("|")))out.bad.push("choix G2 hors variante");continue;}
+    out.v++;out.by[it.noms]=(out.by[it.noms]||0)+1;const m=[...strip(it.sol).matchAll(/(\d+)° \+ (\d+)° = (\d+)°/g)][0];
+    if(!m||+m[1]+ +m[2]!==+m[3])out.bad.push("somme fausse : "+strip(it.sol));const s=m?+m[3]:0,x=m?+m[1]:0,y=m?+m[2]:0;
+    const want=it.noms==="adj"?2:it.noms==="memeIn"?1:3;if(it.ans!==want)out.bad.push("bonne réponse "+it.ans+" pour "+it.noms);
+    if(it.noms!=="opp"&&s!==180)out.bad.push(it.noms+" : somme "+s+" et pas 180");
+    if(it.noms==="opp"&&(x!==y||s===180))out.bad.push("opposés : "+x+" et "+y);
+    it.wrong.forEach((w,j)=>{if(j!==it.ans&&!w)out.bad.push("choix "+j+" sans pourquoi");if(j===it.ans&&w)out.bad.push("pourquoi sur la bonne réponse");});
+    if(!/On sait|adjacents|supplémentaires|opposés/.test(strip(it.sol)))out.bad.push("correction vide");
+    const fig=it.fig.match(/>(\d+)°</g)||[];if(fig.length!==2)out.bad.push("mesures sur la figure : "+fig.length);}
+  return out;});
+ok(!H.bad.length,`${W} G2 : ${[...new Set(H.bad)].slice(0,4).join(" | ")}`);
+ok(H.v>0.15*H.n&&H.v<0.35*H.n&&H.by.adj&&H.by.opp&&H.by.memeIn,`${W} G2 : la variante arrive ${H.v} fois sur ${H.n} (${JSON.stringify(H.by)})`);
+const got2=await p.evaluate(()=>{const A=window.__angles;let it,k=0;do it=A.GENS.opposes();while(it.noms!=="adj"&&++k<800);if(it.noms!=="adj")return false;A.prepShow('opposes',it);return true;});await p.waitForTimeout(150);
+if(!got2)ok(false,`${W} G2 : aucun couple collé en 800 tirages`);else{
+await p.click('[data-ch="0"]');await p.waitForTimeout(150);const u1=await p.innerText('#prep');
+ok(/aussi supplémentaires/.test(u1),`${W} G2 : « Adjacents seulement » : le pourquoi (${u1.slice(0,160).replace(/\n/g," ")})`);
+await p.click('[data-ch="2"]');await p.waitForTimeout(150);const jt2=/Juste/.test(await p.innerText('#prep'));
+ok(jt2&&!!(await p.$('[data-px="next"]')),`${W} G2 : « Adjacents et supplémentaires » : juste, « Suivant »`);
+const ov2=await p.evaluate(()=>[...document.querySelectorAll('#prep *')].filter(e=>!e.closest('svg')&&e.getClientRects().length&&e.getBoundingClientRect().right>innerWidth+1).length);
+ok(ov2===0,`${W} G2 : rien ne déborde (${ov2})`);
+if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}/manuel-g2-${W}.png`,fullPage:true});}
 await p.context().close();}
 await b.close();
 console.log(bad.length||errs.length?'ERREURS\n'+[...bad,...errs].join('\n'):'manuel : tout est bon');})();

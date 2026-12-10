@@ -4889,6 +4889,22 @@ function pairesTap(){
   }
   return GENS.paires(false,true);
 }
+/* G2 (manuel de l'élève, 10 décembre ; dans « Angles opposés par le sommet » : adjacents, supplémentaires et opposés sont vus) : un même couple d'angles peut avoir 2 noms. Collés au même carrefour = adjacents ET supplémentaires ;
+   face à face = opposés par le sommet seulement ; à 2 carrefours, du même côté, entre les parallèles = supplémentaires seulement (la somme se lit). */
+function pairesNoms(){
+  const rot=pk([0,25,70,115,155]),phi=pk([ri(50,80),ri(100,130)]),rel=pk(["adj","adj","opp","memeIn"]);
+  const a=pk(ALL8.filter(x=>ALL8.some(y=>relKQ(x,y)===rel))),b=pk(ALL8.filter(x=>relKQ(a,x)===rel)),va=quad(0,phi,a[1]).span,vb=quad(0,phi,b[1]).span,A=qnm(a),B=qnm(b),sm=`${va}° + ${vb}° = ${va+vb}°`;
+  const ans={adj:2,memeIn:1,opp:3}[rel];
+  const W={adj:[`Ils sont bien collés : adjacents. Regarde aussi leur somme : ${sm}. Ils sont aussi supplémentaires.`,`Leur somme fait bien 180° : supplémentaires. Mais ils sont aussi collés, avec un côté commun : adjacents.`,"",`Opposés par le sommet : face à face, sans côté commun. Ici, ils sont collés : ils ont un côté commun.`],
+    opp:[`Adjacents : collés, avec un côté commun. Ici, ils sont face à face : aucun côté commun.`,`Supplémentaires : la somme fait 180°. Ici, ${sm}.`,`Ils ne sont pas collés : face à face, aucun côté commun. Et ${sm}, pas 180°.`,""],
+    memeIn:[`Ils ne sont pas au même carrefour : pas de sommet commun. Donc pas adjacents.`,"",`Leur somme fait bien 180° : supplémentaires. Mais ils sont à 2 carrefours : pas de sommet commun, donc pas adjacents.`,`Opposés par le sommet : face à face, au même carrefour. Ici, ils sont à 2 carrefours différents.`]}[rel];
+  const sol={adj:`${A} et ${B} ont le même sommet et un côté commun : ils sont adjacents. ${sm} : ils sont aussi supplémentaires. 💡 Un couple d'angles peut avoir 2 noms.`,
+    opp:`${A} et ${B} sont face à face, au même sommet : ils sont opposés par le sommet. Pas de côté commun : pas adjacents. ${sm}, pas 180° : pas supplémentaires.`,
+    memeIn:`${sm} : ${A} et ${B} sont supplémentaires. Ils sont à 2 carrefours différents, sans sommet commun : ils ne sont pas adjacents. 💡 Supplémentaires : seule la somme compte, ils peuvent être loin l'un de l'autre.`}[rel];
+  return{type:"choice",noms:rel,fig:figPar(phi,0,rot,[[...a,"k-a",va+"°"],[...b,"k-b",vb+"°"]]),q:`Les angles ${A} (orange) et ${B} (bleu) sont… Un même couple d'angles peut avoir 2 noms.`,
+    choices:["Adjacents seulement","Supplémentaires seulement","Adjacents et supplémentaires","Opposés par le sommet"],ans,wrong:W,
+    hints:["Pose-toi 2 questions. Sont-ils collés, au même sommet ? Leur somme fait-elle 180° ?","Adjacents : même sommet, un côté commun. Supplémentaires : la somme fait 180°."],sol};
+}
 const GENS={
   nommer:hard=>{
     if(Math.random()<(hard?.5:.3)){
@@ -5012,6 +5028,7 @@ const GENS={
       sol:`${A}, ${o} et ${Dd} sont alignés : ${o} ∈ (${A}${Dd}). Donc ${hat(A+o+Dd)} est un angle plat : les trois angles font 180°. ${hat(names[which])} = 180° − ${vals[given[0]]}° − ${vals[given[1]]}° = ${vals[which]}°.`};
   },
   opposes:hard=>{
+    if(Math.random()<.25)return pairesNoms();
     const [A,B,C,Dd,o]=lets(5),O={x:200,y:135},d1=ri(10,40),x=pk([ri(40,84),ri(96,140)]),d2=d1+x,asked=(hard||Math.random()<.5)?"voisin":"oppose";
     let s=D.wedge(O,40,d1,x,"w k-a")+D.arc(O,40,d1,x,"arc k-a");
     if(asked==="oppose")s+=D.wedge(O,40,d1+180,x,"w k-b")+D.arc(O,40,d1+180,x,"arc k-b")+valLbl(pol(O,x<30?92:70,d1+180+x/2),"?","k-b",270);
