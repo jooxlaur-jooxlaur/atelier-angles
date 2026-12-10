@@ -212,7 +212,8 @@ const ptNm = n => (isUnk(n) ? "le point entouré" : isHid(n) ? "le rond" : n);
 const lnNm = L => { const a = [L.p, L.q].filter(n => !isUnk(n) && !isHid(n)); return a.length === 2 ? null : a.length ? `la droite par ${a[0]}` : "cette droite"; };
 /* la carte du départ, sur une feuille vide : la photo d'abord (on part toujours de l'exercice du livre) */
 let startOff = false;
-function startUI() { const c = $("#start"); if (c) c.hidden = startOff || F.P.length > 0 || !!F.ph; }
+/* la carte de départ est la seule consigne à l'écran : celle du bas (« Touche un point… ») attend qu'il y ait quelque chose à toucher (T1) */
+function startUI() { const c = $("#start"); if (c) { c.hidden = startOff || F.P.length > 0 || !!F.ph; document.documentElement.classList.toggle("start-on", !c.hidden); } }
 /* 📷 en haut, seulement s'il y a une photo (retour du 8 décembre : « je ne savais pas comment enlever l'image en arrière-plan ») */
 /* une photo enlevée reste de côté (F.phOff : la même photo, à la même place) : 📷 → « Remettre la photo »
    (retour du 8 décembre : « je voulais la remettre au même endroit, j'avais oublié un trait ; je ne pouvais plus ») */

@@ -28,3 +28,12 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Vérifié** : `tests/e5.js` 30/30 (414, 320, au doigt : nommer, échanger, Sans nom, Annuler, rechargement, effacer, toucher un point, figure plus petite) ; bug remis (résumé qui ignore le nom) : attrapé. Banc du livre : 7e exercice « (d) // (d'), sécante (∆), â, b̂ » de bout en bout, rédaction « (d) // (d'). / b̂ et â sont alternes-internes. / b̂ = â = 64°. ».
 - Défauts trouvés en regardant les captures : « ou tape-la : » restait affiché pour une droite (rien à taper) → caché.
 - **Constat pour plus tard (rédaction, pas de ce tour)** : partout, la mesure donnée n'est pas dans « On sait que » mais dans « Donc » (« (AB) // (CD). … Donc ^CJE^ = ^BIF^ = 62°. »). Le prof écrit « On sait que â = 64° et (d) // (d'). » (CLAUDE.md, corrections du 7 décembre). À regarder avec `tests/lot4.js` avant de toucher `fxText`.
+
+### Tour 3 : plan des tranches + T1 « arriver et être aidé au bon moment »
+- Plan de construction écrit : `tableau-v2.md` section 10 bis (T1 à T10, chacune testée et publiée).
+- **T1** :
+  - 1er lancement = feuille vide + carte de départ (photo, galerie, dessiner), plus jamais la figure d'exemple de quelqu'un d'autre ; tant que la carte est là, c'est la seule consigne (celle du bas attend).
+  - « Aide-moi à trouver » n'apparaît que quand un « ? » existe (avant, il était là et refusait : « je n'ai pas su faire ») ; avant, le résumé dit « On cherche : Montrer l'angle cherché » (outil Angle pris, la consigne dit : 3 fois, « ? » rose).
+  - « 45° » → « Mesures » (un mot, pas un nombre qu'on prend pour une mesure de la figure) ; son message rappelle que mesurer n'est pas une preuve.
+  - ⋯ : plus de texte de développeur ; « Ta figure (E, F…) » → « Exemple : la figure E, F, G, H ».
+- Constat trouvé sur la capture : 2 consignes à la fois au départ (la carte + « Touche un point… ») → corrigé.
