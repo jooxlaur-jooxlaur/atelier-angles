@@ -418,6 +418,7 @@ function draw() {
   sumUI(sc, [...at, ...big]); gbtnUI();
   /* « 🔍 16 » seul ne se comprend pas : la consigne de Bouger l'explique tant qu'il y en a une */
   const h = hintT; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) { say(want); /* la consigne a changé de hauteur : on replace tout (une fois) */ if (!again) { again = true; draw(); again = false; } } }
+  bubUI();
   window.__proto = { F, last, board, focus, E };
 }
 /* ---------- le résumé « On sait / On cherche » (en haut : comme sur la copie, avant de chercher) ---------- */
@@ -517,6 +518,64 @@ function lineEnds(L) { if (!L) return []; const ends = L.k === "perp" || L.k ===
   const ok = ends.filter(n => { const P = F.P.find(q => q.n === n); return P && (P.t === "f" || P.t === "o") && !isPinned(n) && !lockOf(n); });
   /* une droite du livre tenue par son point (J) et une poignée (le rond) : on tourne avec la poignée, autour du point */
   return ok.some(isHid) ? ok.filter(isHid) : ok; }
+/* ---------- T2 : toucher, puis agir — la bulle à côté de l'objet touché (Bouger) ----------
+   Un point ou un trait choisi : ses actions s'ouvrent à côté de lui (pas de mode caché, on agit là où on regarde).
+   Une action qui demande un 2e toucher (perpendiculaire par…, parallèle par…) prend l'outil le temps d'un geste, puis revient à Bouger. */
+let bubTool = false, focusAt = null, bubKey = "";
+/* icônes dessinées, même trait que la barre du bas (pas d'emoji) */
+const BIC = { nom: '<path d="M4 20 9 5l5 15M6 15h6"/><path d="m15 19 5-5-2-2-5 5v2z"/>', libre: '<path d="M3 20h18"/><path d="M9 4l6 6M15 4l-6 6"/><path d="M12 17v-4"/>',
+  eff: '<path d="m4 15 9-9 7 7-7 7H8z"/><path d="M9 11l6 6M8 20h12"/>', pro: '<path d="M8 16 16 8"/><path d="M3 21l1.5-1.5M20 4l1-1"/>',
+  perp: '<path d="M3 20h18M12 20V3"/><path d="M12 15h5v5"/>', par: '<path d="M3 17 17 3M7 21 21 7"/>' };
+function bubActs() {
+  if (focus) { const P = F.P.find(q => q.n === focus); if (!P) return null; const n = focus, a = [{ id: "nom", t: "Lettre", fn: () => renOpen(n) }];
+    if (P.t === "o" && !lockOf(n) && !F.L.some(L => L.via === n || L.pin === n)) a.push({ id: "libre", t: "Décrocher", fn: () => unhook(n) });
+    a.push({ id: "eff", t: "Effacer", fn: () => bubErase(n) }); return a; }
+  if (focusL) { const L = F.L.find(l => l.id === focusL); if (!L) return null; const id = L.id, a = [{ id: "nom", t: "Nom", fn: () => renOpenL(id) }];
+    if (L.k === "seg" || L.k === "ray") a.push({ id: "pro", t: "Prolonger", fn: () => prolong(id) });
+    a.push({ id: "perp", t: "Perpendiculaire", fn: () => bubWith("perp", id) }, { id: "par", t: "Parallèle", fn: () => bubWith("par", id) }, { id: "eff", t: "Effacer", fn: () => bubErase(id) });
+    return a; }
+  return null; }
+function bubWith(t, lid) { setTool(t); bubTool = true; sel = { l: lid };
+  say(t === "perp" ? "Touche un point : la perpendiculaire à ce trait passe par lui." : "Touche un point : la parallèle passe par lui.\nOu une 2e droite : le livre dit qu'elles sont parallèles."); ui(); draw(); }
+function bubDone() { if (!bubTool) return; bubTool = false; tool = "move"; sel = null; setFixed(); ui(); draw(); }
+function bubErase(w) { const isP = F.P.some(q => q.n === w), nm = isP ? (isUnk(w) || isHid(w) ? "" : " " + w) : null; push(); const k = erase(w); focus = null; focusL = null; build();
+  say(`${isP ? "Point" + nm : "Trait"} effacé${k > 1 ? " (avec ce qui en dépendait)" : ""}.`, { label: "Annuler", fn: doUndo }); }
+function unhook(n) { const P = F.P.find(q => q.n === n); if (!P || P.t !== "o") return; push(); P.t = "f"; delete P.l; build();
+  say(`${cap(ptNm(n))} est libre : il ne glisse plus sur le trait.\nGlisse-le où tu veux.`); }
+function prolong(id) { const L = F.L.find(l => l.id === id); if (!L) return; push(); const was = L.k; L.k = "line"; build();
+  say(`${was === "seg" ? "Le segment" : "La demi-droite"} devient une droite :\nelle continue des 2 côtés.`); }
+function bubUI() { const b = $("#bub"); if (!b) return;
+  const acts = tool === "move" && !G && !dragging && !renFor && !renL && !valFor && $("#more-list").hidden && $("#menu-list").hidden && $("#ph-list").hidden && last.sc ? bubActs() : null;
+  if (!acts) { b.hidden = true; bubKey = ""; return; }
+  /* là où est l'objet : le point, ou l'endroit du trait qu'on a touché */
+  let A = null;
+  if (focus) A = last.sc.pts.find(q => q.n === focus);
+  else { const S = last.sc.lines.find(m => m.id === focusL); if (S && focusAt) { const f = scr(focusAt.x, focusAt.y), dx = S.q.x - S.p.x, dy = S.q.y - S.p.y, l2 = dx * dx + dy * dy;
+    let t = l2 ? ((f.x - S.p.x) * dx + (f.y - S.p.y) * dy) / l2 : 0; if (S.k === "seg") t = Math.max(0, Math.min(1, t)); else if (S.k === "ray") t = Math.max(0, t); A = { x: S.p.x + t * dx, y: S.p.y + t * dy }; } }
+  const fa = freeArea();
+  if (!A || A.x < 0 || A.x > fa.W || A.y < fa.top || A.y > fa.bot) { b.hidden = true; return; }
+  const key = (focus ? "p:" + focus : "l:" + focusL) + ":" + acts.map(a => a.id).join();
+  if (key !== bubKey || b.hidden) { b.innerHTML = ""; for (const a of acts) { const e = document.createElement("button"); e.type = "button"; e.dataset.b = a.id; e.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${BIC[a.id]}</svg>${esc(a.t)}`; e.addEventListener("click", () => { if (!ghost()) a.fn(); }); b.append(e); } if (b.hidden) renT = performance.now(); bubKey = key; }
+  b.hidden = false; b.style.left = "0px"; b.style.top = "0px";
+  const r0 = box.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, g = 30;
+  /* des places autour de l'objet ; on garde celle qui cache le moins : un point ou sa lettre compte beaucoup, une mesure un peu,
+     le trait choisi aussi (on agit sur lui : il doit rester visible), et plus loin = un peu moins bien */
+  const tb = [...gLab.querySelectorAll("text")].map(t => { const r = t.getBoundingClientRect(), nm = t.classList.contains("name"); return { x1: r.left - r0.left, y1: r.top - r0.top, x2: r.right - r0.left, y2: r.bottom - r0.top, w: nm ? 30 : 4 }; });
+  for (const q of last.sc.pts) if (!isHid(q.n)) tb.push({ x1: q.x - 12, y1: q.y - 12, x2: q.x + 12, y2: q.y + 12, w: 30 });
+  const S = focusL && last.sc.lines.find(m => m.id === focusL);
+  if (S) for (let i = 0; i <= 40; i++) { const t = S.k === "seg" ? i / 40 : -1 + i / 20, x = S.p.x + t * (S.q.x - S.p.x), y = S.p.y + t * (S.q.y - S.p.y); tb.push({ x1: x - 4, y1: y - 4, x2: x + 4, y2: y + 4, w: 20 }); }
+  const ov = (a, c) => Math.max(0, Math.min(a.x2, c.x2) - Math.max(a.x1, c.x1)) * Math.max(0, Math.min(a.y2, c.y2) - Math.max(a.y1, c.y1));
+  let best = null; const C = [];
+  for (const dx of [-w / 2, -w + 44, -44]) C.push([A.x + dx, A.y - g - h], [A.x + dx, A.y + g]);
+  C.push([A.x + g, A.y - h / 2], [A.x - g - w, A.y - h / 2]);
+  /* tout près, ça cache un point : on essaie aussi plus haut ou plus bas (jamais sur l'objet) */
+  for (let y0 = fa.top + 4; y0 < fa.bot - h; y0 += 16) for (const dx of [-w / 2, -w + 44, -44]) C.push([A.x + dx, y0]);
+  for (const [x0, y0] of C) {
+    const x = Math.max(8, Math.min(fa.W - w - 8, x0)), y = Math.max(fa.top + 4, Math.min(fa.bot - h - 4, y0)), c = { x1: x, y1: y, x2: x + w, y2: y + h };
+    let sc = tb.reduce((s, t) => s + t.w * ov(t, c), 0); if (ov({ x1: A.x - 24, y1: A.y - 24, x2: A.x + 24, y2: A.y + 24 }, c) > 0) sc += 1e8;
+    const dx = Math.max(c.x1 - A.x, 0, A.x - c.x2), dy = Math.max(c.y1 - A.y, 0, A.y - c.y2); sc += 40 * Math.hypot(dx, dy);
+    if (!best || sc < best.sc) best = { x, y, sc }; }
+  b.style.left = (best.x + r0.left) + "px"; b.style.top = (best.y + r0.top) + "px"; }
 const HINT = {
   move: "Touche un point ou un trait, puis glisse.",  // + HINT_B s'il y a une 🔍
   point: "Touche la feuille : un point.",
@@ -549,10 +608,10 @@ function ui() {
   document.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tool === tool)));
   $("#more").setAttribute("aria-pressed", String(MORE.includes(tool))); $("#more").setAttribute("aria-expanded", String(!$("#more-list").hidden));
   $("#all").setAttribute("aria-pressed", String(!!F.all));
-  $("#undo").disabled = !H.length; $("#redo").disabled = !RE.length;
-  menuUI(); startUI();
+  $("#undo").disabled = !H.length && !bubTool; $("#redo").disabled = !RE.length;
+  menuUI(); startUI(); bubUI();
 }
-function setTool(t) { tool = t; sel = null; focusL = null; if (valFor) valClose(); if (F.P.length === 0 && !F.ph && t !== "move") { startOff = true; startUI(); } renClose(); $("#more-list").hidden = true; setFixed(); say(HINT[t]); ui(); draw(); }
+function setTool(t) { tool = t; sel = null; bubTool = false; focus = null; focusL = null; if (valFor) valClose(); if (F.P.length === 0 && !F.ph && t !== "move") { startOff = true; startUI(); } renClose(); $("#more-list").hidden = true; setFixed(); say(HINT[t]); ui(); draw(); }
 const nextName = () => { const used = new Set(F.P.map(p => p.n));
   /* la lettre d'après celle que l'adulte vient de choisir (E → F → G…), comme les lettres du livre */
   if (F.nx) { const s0 = F.nx.charCodeAt(0) - 65; for (let i = 1; i < 26; i++) { const n = String.fromCharCode(65 + ((s0 + i) % 26)); if (!used.has(n)) return n; } }
@@ -901,7 +960,7 @@ function onTap(p) {
     }
     /* toucher une droite (pas un point) : elle est choisie, ses points se glissent (retour du 8 décembre : « ouvrir ou fermer l'angle de cette droite ») */
     const Lh = hitLine(p, 16);
-    if (Lh) { const L = F.L.find(m => m.id === Lh.id), fg = hitFig(p); focus = null; focusL = focusL === L.id ? null : L.id; setFixed(); draw();
+    if (Lh) { const L = F.L.find(m => m.id === Lh.id), fg = hitFig(p); focus = null; focusL = focusL === L.id ? null : L.id; focusAt = usr(p.x, p.y); setFixed(); draw();
       /* une petite figure vient aussi au milieu (on la voit en grand pour la bouger) */
       if (fg && small(fg)) centerFig(fg);
       if (!focusL) { say(HINT.move); return; }
@@ -930,7 +989,7 @@ function onTap(p) {
     }
     let lid = sel.l, pn = sel.p;
     if (lid) {
-      if (tool === "par" && !h && L && L.id !== lid) { declarePar(lid, L.id); return; }
+      if (tool === "par" && !h && L && L.id !== lid) { declarePar(lid, L.id); bubDone(); return; }
       if (tool === "par" && ((h && onL(h, lid)) || (!h && L && L.id === lid))) { say("Ce point est sur la droite. Touche un point à côté."); return; }
       push(); pn = pointAt(p);
     } else {
@@ -938,14 +997,14 @@ function onTap(p) {
       lid = L.id; if (tool === "par" && onL(pn, lid)) { say("Ce point est sur la droite. Touche une autre droite."); return; }
       push();
     }
-    if (F.L.some(l => l.k === tool && l.of === lid && l.p === pn)) { sel = null; H.pop(); say(`Elle est déjà tracée.`); draw(); return; }
+    if (F.L.some(l => l.k === tool && l.of === lid && l.p === pn)) { sel = null; H.pop(); say(`Elle est déjà tracée.`); bubDone(); draw(); return; }
     const id = newLid(); F.L.push({ id, k: tool, of: lid, p: pn });
     /* le pied de la perpendiculaire : un point, pour que l'angle droit ait son sommet */
     let foot = "";
     if (tool === "perp" && !onL(pn, lid)) { foot = nextName(); F.P.push({ n: foot, t: "x", a: lid, b: id }); }
     sel = null; build();
     say(tool === "perp" ? `Perpendiculaire par ${pn}${foot ? ` : elle coupe la droite en ${foot}` : ""}. Le petit carré : angle droit.` : `Parallèle par ${pn}. Les flèches : droites parallèles.`);
-    return;
+    bubDone(); return;
   }
   if (tool === "name") { const h = hitPoint(p); if (h) { renOpen(h); return; } const L = hitLine(p, 16); if (L) renOpenL(L.id); else say("Touche un point (sa croix) ou une droite."); return; }
   if (tool === "del") {
@@ -1047,7 +1106,10 @@ $("#sum").addEventListener("click", e => { if (e.target.closest("#sum-ask")) { s
 $("#val-x").addEventListener("click", () => { if (ghost()) return; valClose(); say(HINT[tool]); });
 $("#ren-x").addEventListener("click", () => { if (ghost()) return; renClose(); say(HINT[tool]); });
 $("#all").addEventListener("click", () => { F.all = !F.all; ui(); draw(); save(); say(F.all ? "Toutes les mesures de la figure.\nMesurer n'est pas une preuve : au contrôle, on calcule." : "Seulement les angles coloriés et les mesures du livre."); });
-$("#undo").addEventListener("click", () => { if (!H.length) return; renClose(); if (valFor) valClose(); RE.push(snap()); F = JSON.parse(H.pop()); focus = null; focusL = null; sel = null; build(); ui(); afterUndo(true); });
+$("#undo").addEventListener("click", () => {
+  /* « Perpendiculaire par… » choisi dans la bulle, rien encore tracé : Annuler annule seulement ce choix (pas la figure d'avant) */
+  if (bubTool) { bubDone(); say("Rien n'est tracé : tu es revenu à Bouger."); return; }
+  if (!H.length) return; renClose(); if (valFor) valClose(); RE.push(snap()); F = JSON.parse(H.pop()); focus = null; focusL = null; sel = null; build(); ui(); afterUndo(true); });
 $("#redo").addEventListener("click", () => { if (!RE.length) return; renClose(); if (valFor) valClose(); H.push(snap()); F = JSON.parse(RE.pop()); build(); ui(); afterUndo(false); });
 /* ↶ / ↷ disent ce qui s'est passé (sinon la consigne d'avant restait : « J'ai repassé 3 traits » sur une photo vide) */
 function afterUndo(back) {

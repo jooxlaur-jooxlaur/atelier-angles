@@ -41,3 +41,18 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - Faux échec trouvé à 896 px : le « point vide » du test tombait sur la 🔍 (le bouton « Mesures », plus large, l'a poussée). Le test cherche maintenant un point sans 🔍 ni bouton dessous. Pas un bug de l'appli.
 - Captures 320 et 414 regardées : au départ, une seule consigne, un seul bouton principal (« Prendre la photo »).
 - **T1 fait, publié.**
+
+### Tour 4 : T2 « toucher, puis agir » (la bulle à côté de l'objet)
+- **Pourquoi** (top 1, H2) : pour nommer une droite, tracer une perpendiculaire, dire « parallèles (le livre) » ou effacer, il fallait passer par « Plus » puis un outil qui restait allumé (mode caché : le toucher d'après faisait encore une perpendiculaire). On agit maintenant **là où on regarde**.
+- **Fait** (outil Bouger) :
+  - toucher un point : bulle **Lettre · Décrocher** (s'il est posé sur un trait) **· Effacer** ;
+  - toucher un trait : bulle **Nom · Prolonger** (segment ou demi-droite) **· Perpendiculaire · Parallèle · Effacer** ;
+  - icône dessinée + mot (même trait que la barre du bas), boutons de 52 × 54 px ;
+  - « Perpendiculaire » / « Parallèle » : la consigne dit quoi toucher, puis **l'outil revient tout seul à Bouger** ; Annuler à ce moment-là annule seulement ce choix (rien n'était tracé) ;
+  - la bulle se place là où elle cache le moins (un point ou sa lettre compte beaucoup, le trait choisi aussi, puis les mesures), jamais sur l'objet ; elle suit la feuille, se cache pendant un glissé, se range quand un menu, une fenêtre ou un autre outil s'ouvre ;
+  - changer d'outil oublie le point choisi (avant : en revenant à Bouger, toucher ce point le dé-choisissait).
+- **Mesuré** : perpendiculaire par un point 4 → 3 touchers ; « parallèles (le livre) » 4 → 3 ; effacer un trait 4 → 2 (avant, il fallait aussi revenir à Bouger) ; 0 erreur de mode (le toucher d'après choisit, il ne trace plus).
+- **Vérifié** : `tests/e6.js` 57/57 (414 et 320, au doigt) ; bug remis (l'outil ne revient plus à Bouger) : 4 échecs. Batterie complète rejouée.
+- **Défauts trouvés en regardant les captures** (et corrigés) : à 320 px la bulle du trait faisait 3 rangées et cachait B et le bas du triangle → icônes + petits mots ; à 414 px elle cachait C → les points et lettres comptent 30 fois plus qu'une mesure et elle peut s'écarter (≈ 100 px au plus) ; le menu ⋯ s'ouvrait **sous** la bulle (e2b l'a attrapé) → la bulle passe sous les menus et se range quand l'un d'eux s'ouvre.
+- **Pas fait, et pourquoi** : « Plus » garde ses 4 outils (c'est la version « Tous les outils » de la section 4, T9) ; toucher l'ouverture d'un angle n'ouvre pas sa bulle (près d'un sommet, tout toucher est dans un angle : la fenêtre s'ouvrirait sans le vouloir) : l'angle garde sa fenêtre au toucher de sa mesure, et l'outil Angle.
+
