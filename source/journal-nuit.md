@@ -169,6 +169,12 @@ Précision de l'utilisateur (même soir) : « Tu peux bien sûr modifier directe
 - **Jamais perdu** : quand la suite est prête, sa pastille est entourée (« 2 Énoncé » après le 1er trait) et la consigne de Bouger le dit : « Figure finie ? Touche « 2 Énoncé » en haut. ».
 - Test : `e7.js` (61 vérifications ; panneau ouvert par défaut remis exprès : 2 échecs) ; `guide.js` ouvre « 2 Énoncé » avant « L'angle cherché ».
 
+### Tour 16 : « On ne peut pas savoir », vraie bonne réponse (G1, piochée dans le manuel de la classe : seulement le type de question)
+- **Avant** : « On ne peut pas savoir » n'était qu'un piège. Le manuel le demande quand les mesures ne suffisent pas.
+- **Fait** : « Prouver que deux droites sont (ou non) parallèles », 3 fois sur 10 : 2 angles au même carrefour (collés, ou face à face), dessin qui a l'air parallèle. Bonne réponse : « On ne peut pas savoir avec ces mesures. »
+- **Jamais nul** : « Oui » → « Le dessin en a l'air, mais on ne se fie jamais au dessin. Ces 2 angles sont collés au carrefour de (d) : ils ne disent rien de (d'). » ; correction rédigée On sait que / le lien / Donc + 💡.
+- Test : `tests/manuel.js` (3000 questions, géométrie refaite, 414 et 320 px). Variante coupée exprès : 4 échecs.
+
 ## Compte rendu du matin (10 décembre) — mis à jour à chaque tour
 
 **Fait cette nuit** (tout publié, sur `main`) :
