@@ -317,3 +317,49 @@ Ce que je ne peux pas faire seul : **voir l'élève jouer**. Les tests disent si
 - Yu-kai Chou, *Actionable Gamification* et ses cours (notes de l'adulte, pas dans le dépôt) : Strategy Dashboard, 4 phases, Plant Picker / Poison Picker (GT #11 / #89), boosters et boucle de jeu, Boss Fight (GT #14), Milestone Unlock (GT #19), Bootleg Quest (GT #107), Automation Booster (GT #108), Mode 2 joueurs (GT #114), Pet Companion (GT #135), High Five / Crowning (GT #17 / #18), Blank Fill (GT #5), points de performance contre points de travail, paradoxe du CD1.
 - Euclidea (énigmes de géométrie, record de coups), DragonBox Elements (preuves en jeu pour les 9-12 ans), Trackmania (médailles, Auteur), Rocket League (rangs, replay), Fortnite Créatif (codes de map).
 - Recherche déjà citée (conception.md) : Aleven & Koedinger 2002 (choisir la raison), Renkl / Salden (aide qui s'efface), McLaren (exemples faux), Fyfe 2014 (du concret à l'abstrait), Rohrer 2014 (mélanger les sortes).
+
+---
+
+## 15. Calé sur ce que la classe utilise (10 décembre, nuit : réponse de l'adulte)
+Pas de sujet de contrôle. Deux sources à la place (rien n'est recopié dans le dépôt : on n'écrit que les **types** de questions) :
+
+**A. Les exercices en ligne du manuel** (Mission Indigo 5e, chapitre 9, `ressources.hachette-education.com/26mi5/7956609_mi5_ei-0034.html`) : 3 ceintures.
+| Ceinture | Types de questions | Dans MIRAGE |
+|---|---|---|
+| Jaune | nommer le couple de 2 angles coloriés (adjacents / supplémentaires / opposés / alternes-internes / correspondants, **plusieurs réponses possibles**) ; cocher toutes les paires d'un type sur une figure ; points alignés ou non ; la droite rouge est-elle la bissectrice ? ; mesure d'un angle avec 2 parallèles ; parallèles / pas parallèles / **on ne peut pas savoir** | mode **Scan** (section 16) ; pouvoirs ; Démasquer |
+| Verte | compléter 8 phrases sur une même figure ; 3 droites concourantes : cocher les bissectrices exactes ; **4 angles à trouver** sur une figure avec parallèles | missions à plusieurs « ? » ; Miroir (3 droites concourantes) |
+| Noire | les mêmes, plus durs ; prouver parallèles ou pas, avec rédaction ; 3 droites concourantes, trouver un angle en plusieurs étapes | boss ; Tour du Mirage |
+- **Le boss final reprend les 3 ceintures** : la Tour du Mirage a 3 étages (jaune, verte, noire). Un étage réussi = la ceinture du jeu. Même mot que le manuel : ce qu'il gagne dans le jeu se dit en classe.
+- **À vérifier avec l'adulte** : un corrigé de la ceinture noire utilise la somme des angles du triangle (180°). Le cours reçu ne l'a pas. Tant que l'adulte ne dit pas que le prof l'a faite, elle n'est pas dans le jeu (quartier en réserve).
+
+**B. Le diaporama du prof « mémorisation des couples »** (16 figures, montrées en classe) : à chaque figure, 2 angles coloriés, on dit leur nom. Ce qu'il apprend à **voir** :
+- 2 droites qui se croisent : opposés par le sommet ; collés sur une ligne : adjacents **et** supplémentaires.
+- 3 droites par un même point : des angles au même sommet qui **ne sont pas** adjacents (un trait entre eux).
+- 3 droites qui forment un triangle (**pas de parallèles**) : alternes-internes et correspondants existent quand même (ce sont des **positions** ; l'égalité vient seulement avec des parallèles).
+- **La sécante change** selon le couple : la droite qui passe par les 2 sommets coloriés est la sécante, les 2 autres sont « les droites » (une même droite joue 2 rôles, le point difficile du cours).
+Dans MIRAGE : ce sont exactement les figures du mode **Scan** (16 types tirés de ces 4 familles, jamais les mêmes nombres ni les mêmes positions), et le Drone montre la sécante en surbrillance quand l'aide est active.
+
+## 16. La surprise : le mode **Scan** (le réflexe, façon jeu de rythme)
+Le diaporama du prof sert à **mémoriser par la vitesse**. Un jeu sait faire ça mieux que des diapos : Fruit Ninja, Beat Saber, Guitar Hero.
+- Une figure arrive, 2 angles s'allument. Il **glisse** vers le bon nom (gauche, droite, haut, bas : 4 noms à l'écran). « Adjacents **et** supplémentaires » = un glissé en diagonale (combo à 2 noms).
+- **Combo** : chaque bonne réponse accélère le tempo et monte le multiplicateur (x2, x3, x4), la musique monte avec. Une erreur casse le combo, montre **pourquoi** en 1 seconde (la sécante s'allume, « pas entre les droites »), et le tempo redescend. Rien d'autre n'est perdu.
+- Figures qui **tournent, se retournent, se déforment** (le Mirage) : on apprend à reconnaître une position, pas un dessin.
+- « **Aucun nom** » existe (2 angles au même sommet mais pas collés ; 2 angles sans sécante commune) : on ne peut pas répondre au hasard sans perdre son combo.
+- Modes : **Entraînement** (lent, sans chrono), **Run** (90 s, meilleur score, son record), **Survie** (Hardcore : 3 erreurs, fin).
+- Pourquoi ça sert le contrôle : nommer le couple est la 1re ligne de chaque rédaction (« … et … sont alternes-internes »). Le Scan rend ce nom **automatique**, comme un enchaînement de touches dans Rocket League.
+- Il se débloque au Prologue (nom par nom : chaque pouvoir appris ajoute son nom au Scan) et sert d'**échauffement** du Défi du jour.
+
+D'autres surprises gardées secrètes jusqu'au moment où il les trouve (CD7, Easter eggs) : le record Auteur ; le quartier caché sous le Stade ; le Mirage qui, au boss final, **joue contre lui en Duel** avec ses propres coups.
+
+## 17. Décisions prises par défaut (l'adulte peut les changer à tout moment)
+- Concept : **MIRAGE**.
+- Son profil (pas encore dit) : on couvre les 3 envies dans l'ordre du plan (défi : médailles et Scan d'abord ; créer : Créatif en L8 ; potes : Duel sur la même tablette en L7, codes en L8).
+- Social : **même tablette** d'abord (Duel, Duo), **codes de map** ensuite (rien ne part sur internet).
+- Contrôle : calé sur le manuel (3 ceintures) et le diaporama du prof (section 15).
+- Où il joue : fichier unique hors ligne, envoyé à chaque lot ; publication sur GitHub Pages seulement quand l'adulte le dit.
+
+## 18. Règles de la boucle autonome
+- À chaque tour : relire ce fichier (sections 12 et 15 à 17) et `journal-boucle.md`, prendre **le lot suivant** (ou la suite du lot en cours), le coder, le tester, regarder les captures (414, 320, 896 couché) avec les yeux d'un élève dys/TDAH **et** d'un joueur de 12 ans (« est-ce que je rejouerais ? »), puis écrire dans `journal-boucle.md` : fait, vérifié, ce qui cloche encore, la suite.
+- Règles qui ne bougent jamais : aucune réussite au hasard (un test le prouve à chaque lot) ; jamais se sentir nul ; aucune brique ne manque ; 6 mots par bulle ; jamais 4 s sans quoi faire ; rien du prof ni de l'élève dans le dépôt.
+- Commit et push sur la branche de la session à chaque lot ; le fichier jouable est envoyé à l'adulte à chaque lot jouable (L2, L3, L4…).
+- Arrêt et message à l'adulte : aux 2 essais avec l'élève (après L3 et après L6), ou si une décision n'appartient qu'à lui.
