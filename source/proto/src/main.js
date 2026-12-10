@@ -42,7 +42,9 @@ const push = () => { H.push(snap()); if (H.length > 80) H.shift(); RE.length = 0
 /* booted : au démarrage, on n'écrit rien (si la lecture a raté, une feuille vide écraserait la figure gardée : le navigateur écrit le stockage en différé,
    une page rechargée juste après un geste peut encore lire l'ancienne valeur) ; on écrit dès que la personne change quelque chose */
 let booted = false;
-const KEY = "proto-tableau-v1", save = () => { if (!booted) return; try { localStorage.setItem(KEY, snap()); } catch (e) { /* stockage plein ou interdit : tant pis */ } };
+/* tour : une visite guidée en cours (T8) ; la figure de l'adulte est mise de côté, rien n'est écrit dans le stockage pendant l'essai */
+let tour = null;
+const KEY = "proto-tableau-v1", save = () => { if (!booted || tour) return; try { localStorage.setItem(KEY, snap()); } catch (e) { /* stockage plein ou interdit : tant pis */ } };
 
 /* ---------- du modèle à JSXGraph ---------- */
 let E = {}, made = [];
@@ -425,8 +427,8 @@ function draw() {
     const u = document.createElementNS(NS, "path"); u.setAttribute("class", "uline" + (k === "w" ? "" : " " + k)); u.setAttribute("d", k === "w" ? `M${R2(b.x)} ${R2(y)}Q${R2(b.x + b.width / 4)} ${R2(y - 2)} ${R2(b.x + b.width / 2)} ${R2(y)}T${R2(b.x + b.width)} ${R2(y)}` : `M${R2(b.x)} ${R2(y)}L${R2(b.x + b.width)} ${R2(y)}`); gLab.appendChild(u); } catch (e) { /* pas encore à l'écran */ } }
   sumUI(sc, [...at, ...big]); gbtnUI();
   /* « 🔍 16 » seul ne se comprend pas : la consigne de Bouger l'explique tant qu'il y en a une */
-  const h = hintT; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) { say(want); /* la consigne a changé de hauteur : on replace tout (une fois) */ if (!again) { again = true; draw(); again = false; } } }
-  bubUI();
+  const h = hintT; if (tool === "move" && (h === HINT.move || h === HINT.move + HINT_B)) { const want = HINT.move + (badges.length ? HINT_B : ""); if (h !== want) { say(want, tourBtn()); /* la consigne a changé de hauteur : on replace tout (une fois) */ if (!again) { again = true; draw(); again = false; } } }
+  bubUI(); tourTick();
   window.__proto = { F, last, board, focus, E };
 }
 /* ---------- le résumé « On sait / On cherche » (en haut : comme sur la copie, avant de chercher) ---------- */
@@ -616,7 +618,7 @@ function setFixed() { const fl = tool === "move" ? lineEnds(F.L.find(L => L.id =
 /* la consigne, et parfois un bouton qui va avec (« Autre lettre » juste après un point nouveau) */
 let hintT = "";
 /* act : un bouton à côté du texte ; une liste de boutons : en rangée sous le texte (message après le repérage : 2 lignes, puis les boutons) */
-function say(t, act) { const h = $("#hint"); hintT = t; h.textContent = ""; h.classList.toggle("col", Array.isArray(act));
+function say(t, act) { if (tour && !tourOwn) return; const h = $("#hint"); hintT = t; h.textContent = ""; h.classList.toggle("col", Array.isArray(act));
   const mk = a => { const b = document.createElement("button"); b.type = "button"; b.className = "act"; b.textContent = a.label; if (a.id) b.dataset.act = a.id; b.addEventListener("click", a.fn); return b; };
   if (Array.isArray(act)) { const tx = document.createElement("span"); tx.className = "ht"; tx.textContent = t; const r = document.createElement("span"); r.className = "hb"; act.forEach(a => r.append(mk(a))); h.append(tx, r); return; }
   h.textContent = t; if (act) h.append(" ", mk(act)); }
@@ -632,7 +634,7 @@ function ui() {
   $("#undo").disabled = !H.length && !bubTool; $("#redo").disabled = !RE.length;
   menuUI(); startUI(); bubUI();
 }
-function setTool(t) { tool = t; sel = null; bubTool = false; angCb = null; parOnly = false; focus = null; focusL = null; if (valFor) valClose(); if (F.P.length === 0 && !F.ph && t !== "move") { startOff = true; startUI(); } renClose(); $("#more-list").hidden = true; setFixed(); say(HINT[t]); ui(); draw(); }
+function setTool(t) { tool = t; sel = null; bubTool = false; angCb = null; parOnly = false; focus = null; focusL = null; if (valFor) valClose(); if (F.P.length === 0 && !F.ph && t !== "move") { startOff = true; startUI(); } renClose(); $("#more-list").hidden = true; setFixed(); say(HINT[t], tourBtn()); ui(); draw(); }
 const nextName = () => { const used = new Set(F.P.map(p => p.n));
   /* la lettre d'après celle que l'adulte vient de choisir (E → F → G…), comme les lettres du livre */
   if (F.nx) { const s0 = F.nx.charCodeAt(0) - 65; for (let i = 1; i < 26; i++) { const n = String.fromCharCode(65 + ((s0 + i) % 26)); if (!used.has(n)) return n; } }
@@ -1209,6 +1211,78 @@ box.addEventListener("pointerup", up, true); box.addEventListener("pointercancel
 /* avant un glissé de point : on garde la figure d'avant */
 board.on("down", () => { pendingSnap = tool === "move" ? snap() : null; });
 
+/* ---------- T8 : visites guidées interactives (tableau-v2.md section 9) ----------
+   « Montre-moi » dans la consigne d'un outil : la figure de l'adulte est mise de côté (rien n'est écrit dans le stockage, Annuler ne remonte pas
+   jusqu'à elle), une petite figure d'essai la remplace ; chaque étape attend le VRAI geste (un rond qui pulse montre où) ; « Fermer » toujours là ;
+   à la fin, ou à « Fermer », la figure de l'adulte revient telle qu'elle était (vue, Annuler, outil). Rien n'est gardé de l'essai. */
+let tourOwn = false;
+const TRI = (lines = true) => ({ P: [{ n: "A", t: "f", x: 1, y: 1 }, { n: "B", t: "f", x: 7, y: 1 }, { n: "C", t: "f", x: 3, y: 5 }],
+  L: lines ? [{ id: "l1", k: "seg", p: "A", q: "B" }, { id: "l2", k: "seg", p: "B", q: "C" }, { id: "l3", k: "seg", p: "C", q: "A" }] : [], mk: {}, all: false });
+const DRT = () => ({ P: [{ n: "~1", t: "f", x: 0, y: 1 }, { n: "~2", t: "f", x: 8, y: 1 }, { n: "A", t: "f", x: 5, y: 4 }], L: [{ id: "l1", k: "line", p: "~1", q: "~2", nm: "d" }], mk: {}, all: false });
+/* où toucher (en pixels de la page) */
+const tPt = n => { const q = last.sc && last.sc.pts.find(x => x.n === n), r = box.getBoundingClientRect(); return q && { x: q.x + r.left, y: q.y + r.top }; };
+const tMid = (a, b) => { const p = tPt(a), q = tPt(b); return p && q && { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; };
+const tUsr = (x, y) => { const r = box.getBoundingClientRect(); return { x: r.left + board.origin.scrCoords[1] + x * board.unitX, y: r.top + board.origin.scrCoords[2] - y * board.unitY }; };
+const tAng = v => { const a = (last.at || []).filter(q => q.v === v).sort((p, q) => p.span - q.span)[0], r = box.getBoundingClientRect(); if (!a) return null;
+  const d = (a.a + a.span / 2) * Math.PI / 180; return { x: r.left + a.V.x + 45 * Math.cos(d), y: r.top + a.V.y + 45 * Math.sin(d) }; };
+const tEl = sel => { const e = document.querySelector(sel); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+const tMoved = n => tour && tour.x0 && E[n] && Math.hypot(E[n].X() - tour.x0.x, E[n].Y() - tour.x0.y) > 0.3;
+var TOURS = {
+  move: { fig: TRI, steps: [{ t: "Touche le point A : il s'entoure.", at: () => tPt("A"), ok: () => focus === "A" || tMoved("A") },
+    { t: "Glisse A avec ton doigt.", at: () => tPt("A"), ok: () => tMoved("A") }],
+    end: () => "Bravo : A a bougé.\nUn point pas touché ne bouge pas : le doigt fait glisser la feuille." },
+  point: { fig: TRI, steps: [{ t: "Touche la feuille, loin des traits : un point se pose.", at: () => tUsr(6, 4.5), ok: () => F.P.length > 3 }],
+    end: () => `Bravo : le point ${F.P[F.P.length - 1].n}.\nSa lettre se change avec Renommer, dans « Plus ».` },
+  seg: { fig: () => TRI(false), steps: [{ t: "Touche le point A.", at: () => tPt("A"), ok: () => !!sel || F.L.length > 0 },
+    { t: "Touche le point B : le segment est tracé.", at: () => tPt("B"), ok: () => F.L.length > 0 }],
+    end: () => "Bravo : un segment.\nIl s'arrête à ses 2 points." },
+  line: { fig: () => TRI(false), steps: [{ t: "Touche le point A.", at: () => tPt("A"), ok: () => !!sel || F.L.length > 0 },
+    { t: "Touche le point B : la droite est tracée.", at: () => tPt("B"), ok: () => F.L.length > 0 }],
+    end: () => "Bravo : une droite.\nElle continue des 2 côtés, sans fin." },
+  angle: { fig: TRI, steps: [{ t: "Touche l'intérieur de l'angle en A, près de A.", at: () => tAng("A"), ok: () => Object.keys(F.mk).length > 0 },
+    { t: "Touche-le encore : il change de couleur.", at: () => tAng("A"), ok: () => Object.values(F.mk).includes("b") || Object.values(F.mk).includes("c") }],
+    end: () => "Bravo.\n1 fois : orange. 2 fois : bleu. 3 fois : « ? » à trouver." },
+  perp: { fig: DRT, steps: [{ t: "Touche la droite (d).", at: () => tUsr(2, 1), ok: () => !!sel || F.L.length > 1 },
+    { t: "Touche le point A : la perpendiculaire passe par lui.", at: () => tPt("A"), ok: () => F.L.length > 1 }],
+    end: () => "Bravo : la perpendiculaire à (d) par A.\nLe petit carré veut dire : angle droit." },
+  par: { fig: DRT, steps: [{ t: "Touche la droite (d).", at: () => tUsr(2, 1), ok: () => !!sel || F.L.length > 1 },
+    { t: "Touche le point A : la parallèle passe par lui.", at: () => tPt("A"), ok: () => F.L.length > 1 }],
+    end: () => "Bravo : la parallèle à (d) par A.\nLes flèches veulent dire : parallèles." },
+  name: { fig: TRI, steps: [{ t: "Touche le point A.", at: () => tPt("A"), ok: () => !!renFor || !F.P.some(p => p.n === "A") },
+    { t: "Touche une lettre, par exemple E.", at: () => [...document.querySelectorAll("#ren-chips button")].filter(b => b.textContent === "E").map(b => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })[0] || null,
+      ok: () => !F.P.some(p => p.n === "A") }],
+    end: () => `Bravo : le point s'appelle ${(F.P.find(p => !"BC".includes(p.n)) || {}).n || "autrement"}.\nUne lettre déjà prise : les 2 points échangent.` },
+  del: { fig: TRI, steps: [{ t: "Touche le trait [AB] : il s'efface.", at: () => tMid("A", "B"), ok: () => F.L.length < 3 || F.P.length < 3 },
+    { t: "Il revient avec Annuler : la flèche en haut à gauche.", at: () => tEl("#undo"), ok: () => F.L.length === 3 && F.P.length === 3 }],
+    end: () => "Bravo : rien n'est perdu.\nAnnuler remet ce qu'on vient de faire." },
+};
+function tourBtn() { return TOURS && TOURS[tool] && !G && !tour ? { label: "Montre-moi", id: "tour", fn: () => tourStart(tool) } : null; }
+const tDot = (() => { const d = document.createElement("div"); d.id = "tour-dot"; d.hidden = true; d.setAttribute("aria-hidden", "true"); document.body.append(d); return d; })();
+function tourStart(t) {
+  if (tour || G || !TOURS[t]) return;
+  if (valFor) valClose(); renClose();
+  tour = { t, def: TOURS[t], F: snap(), H: H.splice(0), RE: RE.splice(0), bb: board.getBoundingBox(), tool, so: startOff, i: 0, x0: null };
+  document.documentElement.classList.add("tour");
+  F = tour.def.fig(); focus = null; focusL = null; startOff = true; startUI(); build(); fitAll(false);
+  if (E.A) tour.x0 = { x: E.A.X(), y: E.A.Y() };
+  setTool(t); tourShow(); draw();
+}
+function tourShow() {
+  if (!tour) return; const st = tour.def.steps, n = st.length; tourOwn = true;
+  if (tour.i < n) say(st[tour.i].t, [{ label: "Fermer l'essai", fn: tourEnd }]);
+  else say(tour.def.end(), [{ label: "Refaire", fn: () => { const t = tour.t; tourEnd(true); tourStart(t); } }, { label: "J'ai compris", fn: () => tourEnd() }]);
+  tourOwn = false; tourDot();
+}
+function tourDot() { const st = tour && tour.def.steps[tour.i], q = st && st.at(); tDot.hidden = !q; if (q) { tDot.style.left = q.x + "px"; tDot.style.top = q.y + "px"; } }
+function tourTick() { if (!tour) return; const st = tour.def.steps; let moved = false; while (tour.i < st.length && st[tour.i].ok()) { tour.i++; moved = true; } if (moved) tourShow(); else tourDot(); }
+function tourEnd(quiet) {
+  const T = tour; if (!T) return; tour = null; tDot.hidden = true; document.documentElement.classList.remove("tour");
+  renClose(); if (valFor) valClose();
+  F = JSON.parse(T.F); H.length = 0; H.push(...T.H); RE.length = 0; RE.push(...T.RE); startOff = T.so; focus = null; focusL = null;
+  build(); board.setBoundingBox(T.bb, false); startUI(); setTool(T.tool);
+  if (!quiet) say("Fin de l'essai : ta figure est revenue, comme avant.", tourBtn());
+}
+
 /* ---------- boutons ---------- */
 document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
 $("#more").addEventListener("click", () => { const m = $("#more-list"); m.hidden = !m.hidden; ui(); draw(); });
@@ -1225,8 +1299,8 @@ $("#sum").addEventListener("click", e => { const tb = e.target.closest("[data-tp
   if (ta) { tpAct(ta.dataset.tpa); return; }
   if ($("#sum").classList.contains("tp")) return;
   sumMin = !sumMin; draw(); });
-$("#val-x").addEventListener("click", () => { if (ghost()) return; valClose(); say(HINT[tool]); });
-$("#ren-x").addEventListener("click", () => { if (ghost()) return; renClose(); say(HINT[tool]); });
+$("#val-x").addEventListener("click", () => { if (ghost()) return; valClose(); say(HINT[tool], tourBtn()); });
+$("#ren-x").addEventListener("click", () => { if (ghost()) return; renClose(); say(HINT[tool], tourBtn()); });
 $("#all").addEventListener("click", () => { F.all = !F.all; ui(); draw(); save(); say(F.all ? "Toutes les mesures de la figure.\nMesurer n'est pas une preuve : au contrôle, on calcule." : "Seulement les angles coloriés et les mesures du livre."); });
 $("#undo").addEventListener("click", () => {
   /* « Perpendiculaire par… » choisi dans la bulle, rien encore tracé : Annuler annule seulement ce choix (pas la figure d'avant) */
