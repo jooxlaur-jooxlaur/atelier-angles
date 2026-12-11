@@ -13,11 +13,15 @@
 - **L'adulte est le testeur.** L'élève ne teste pas les prototypes : l'adulte n'a pas de temps avec lui pour ça. Ne jamais le proposer.
 - Avant de donner une version à l'adulte, **je la joue moi-même en entier**, comme un joueur, et je remplis la grille « Envie » (plus bas).
 
-## Le jeu en cours : un seul, figé
-- **`chantier2.html`, « Le chantier ».** Plus aucun nouveau prototype : on améliore celui-là.
+## Le jeu en cours : un seul
+- **`atelier.html`, « L'atelier » (essai n° 5, 12 décembre)** : la direction choisie avec l'adulte après le signal de l'essai n° 4 (`plan-decoupe.md`, section 8 : ses réponses et mes décisions). Pour l'instant, un morceau de 2 minutes (le cadre photo, l'étagère). **L'adulte le joue et décide si on continue** ; rien d'autre n'est codé avant.
+- Boucle courte : **prouver** (tampons dessinés : la preuve ouvre l'outil) → **régler** (molette en degrés, le mot aigu / droit suit la lame) → **couper** ou **demander au bac** (un nombre, jamais une étiquette choisie au hasard) → **assembler** (le coin ferme, bâille ou se chevauche, et le calcul le dit). La rédaction s'écrit à partir des tampons ; l'aide s'estompera (section 8 du plan).
+- Code en 3 parties dans le fichier : DONNÉES (`TP`, `OBJ`, `WALL`), MOTEUR (`cutBoard`, `cornerFit`, `wedgeFit`, `proofDone`), DESSIN + JEU. Découpé en modules seulement si la direction est validée.
+- Voix : seulement au toucher du haut-parleur, angles lus en mots (`speak`). Coupée aussi dans `chantier2.html` et `tir.html` (`S.voix`, jamais posé).
+- `chantier2.html`, « Le chantier » (essai n° 4) : archive jouable, plus touchée.
 - Tout le reste de `source/jeu/` est en pause (MIRAGE, Tir, Brouillard, Panier, arène 3D, chantier v1) : gardé, pas touché.
 - La **boucle longue** (`plan-boucle-longue.md`) : lot 1 fait le 11 décembre.
-- **Essai n° 4 (12 décembre) : signal « mauvaise direction »** (« ennuyant à souhait », trop de lecture, passif). Code arrêté. La piste de l'adulte, creusée : **couper et assembler pour de vrai** (`plan-decoupe.md`). Rien n'est codé tant qu'il n'a pas répondu aux questions et validé le morceau de 2 minutes.
+- **Essai n° 4 (12 décembre) : signal « mauvaise direction »** (« ennuyant à souhait », trop de lecture, passif). Code arrêté. La piste de l'adulte, creusée : **couper et assembler pour de vrai** (`plan-decoupe.md`). Il a répondu le 12 décembre (« c'est toi le concepteur ») : morceau de 2 minutes codé, `atelier.html`.
 
 ## Si ça part dans la mauvaise direction (11 décembre)
 - « Figé » veut dire : on ne recommence pas un jeu pour corriger un défaut. Changer de direction reste possible, mais c'est une décision prise avec l'adulte, jamais un réflexe.
@@ -78,14 +82,15 @@ Et la grille des 4 secondes, pour chaque écran : le but se voit ? ce qui se pre
 - Parler à l'adulte : tutoiement, phrases courtes, listes, un exemple concret de ce que le joueur voit.
 
 ## Commandes (depuis `source/jeu/`)
-- Tester : `NODE_PATH=$(npm root -g) node tests/chantier2.js /tmp/captures` (doit finir par « CHANTIER 2 : TOUT VA BIEN »), puis **regarder** les captures (320, 414, 896 couché).
+- Tester l'atelier : `NODE_PATH=$(npm root -g) node tests/atelier.js /tmp/captures` (« ATELIER : TOUT VA BIEN » ; 414, 320, 896 couché : preuve, scie, jour, chevauchement, réserve, bac, rechargement, mots qui jugent).
+- Tester le chantier : `NODE_PATH=$(npm root -g) node tests/chantier2.js /tmp/captures` (doit finir par « CHANTIER 2 : TOUT VA BIEN »), puis **regarder** les captures (320, 414, 896 couché).
 - `node tests/strategie.js` (registre `fonctions.md`, lancé aussi par `publier.sh`).
 - Publier : `bash publier.sh` (copie dans `jeu/` à la racine : fichiers générés, jamais modifiés à la main), puis commit, push sur la branche de la session et sur `main` (accord de l'adulte).
-- Adresse : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/chantier2.html
+- Adresses : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/atelier.html (et `chantier2.html`)
 
 ## Où est quoi
-- `chantier2.html` : le jeu (un seul fichier, sans bibliothèque). Plan du code : `REPRISE.md`, section 6.
-- `plan-decoupe.md` : la piste « couper et assembler » (12 décembre), à valider.
+- `chantier2.html` : l'archive de l'essai n° 4 (un seul fichier, sans bibliothèque). Plan du code : `REPRISE.md`, section 6.
+- `atelier.html` : le jeu en cours. `plan-decoupe.md` : pourquoi, et les décisions (section 8), ce qui est codé (section 9).
 - `plan-boucle-longue.md` : la boucle longue (validée), ce qui est fait (section 9), les lots 2 et 3 (en pause).
 - Plan du code de la boucle longue (`chantier2.html`) : `ORDER` / `TOOL` (outils = notions), `OBJ` / `SH` (commandes et leurs dessins), `FIT` + `planCmd` (la coupe d'avant donne la suivante), `newCmd`, `startCoupe`, `nextCoupe`, `epreuve`, `carnetFor`, `cabUI` / `spotTap` (la cabane). Sauvegarde : `S.cmd`, `S.cab`, `S.tools`, `S.solo`, `S.stock`.
 - `fiches/porte-7.md` : tous les essais de l'adulte et ce qui a changé.

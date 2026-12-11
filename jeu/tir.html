@@ -422,7 +422,8 @@ function goalPt() { const t = F.t, c = sp(F.P[t.v]), d = dirOf(F, t.v, t.b), far
 // ---------- son ----------
 let AC = null;
 function tone(fs, d = .09, type = "triangle", v = .12) { if (!S.son) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t0 = AC.currentTime; fs.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t0 + i * d); g.gain.exponentialRampToValueAtTime(.001, t0 + i * d + d * 1.6); o.connect(g).connect(AC.destination); o.start(t0 + i * d); o.stop(t0 + i * d + d * 1.8); }); } catch (e) {} }
-function voice(t) { if (!S.son || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g, "").replace(/°/g, " degrés").replace(/\/\//g, " parallèle à ").replace(/−/g, " moins ")); u.lang = "fr-FR"; speechSynthesis.speak(u); } catch (e) {} }
+function voice(t) { if (!S.voix || !window.speechSynthesis) return; // voix coupée (essai n° 4 : elle se lançait seule et lisait mal les angles)
+ try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g, "").replace(/°/g, " degrés").replace(/\/\//g, " parallèle à ").replace(/−/g, " moins ")); u.lang = "fr-FR"; speechSynthesis.speak(u); } catch (e) {} }
 function anim(ms, step, done) { if (reduce) ms = Math.min(ms, 150); const t0 = performance.now(); const f = n => { const t = Math.min(1, (n - t0) / ms); step(t); if (t < 1) requestAnimationFrame(f); else done && done(); }; requestAnimationFrame(f); }
 const ease = t => 1 - Math.pow(1 - t, 3);
 const later = (ms, f) => setTimeout(f, reduce ? Math.min(ms, 200) : ms);

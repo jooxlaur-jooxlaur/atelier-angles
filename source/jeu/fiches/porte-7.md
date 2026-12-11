@@ -285,3 +285,31 @@ Verdict de l'adulte : « il y a des choses intéressantes mais c'est ennuyant à
 | « 94° de trop » : « est-ce que je dois enlever 94 ? Puis 180 − 37, mais pourquoi ? Embrouillé à cause du visuel, pas de la réflexion. » ; « les étapes d'avant, très répétitives, je ne pense pas que ça m'ait aidé à apprendre » | Le retour est un texte qui ressemble à une consigne ; la démonstration qui rejoue n'explique pas ce qui cloche. | Le retour se voit sans mot ; la répétition vient de la boucle courte (voir `plan-decoupe.md`). |
 | « Fais en sorte qu'il voie quelques visuels ou "spoils" de ce qu'il pourra faire. Il faut qu'il trouve un sens. » ; « je pensais que ça aurait été un jeu de construction de meubles stylé » | Rien au début ne montre à quoi ça sert. | L'accueil montre ce qu'on pourra fabriquer, fini. |
 | Idée : « couper des formes pour faire des constructions… comme de la menuiserie… une sorte de Tangram ? … patrons à imprimer… le refaire dans la vraie vie… sans beaucoup de texte. Creuse pour être sûr qu'on parle de la même chose avant de lancer quoi que ce soit. » | — | `plan-decoupe.md` : l'idée creusée, la couverture du chapitre, un morceau de 2 minutes ; questions à l'adulte. Rien n'est codé. |
+
+## Essai n° 5 (12 décembre) : l'atelier, morceau de 2 minutes
+
+L'adulte : « c'est toi le concepteur. Contredis-moi s'il le faut. » Ses réponses : calcul pour couper et pour assembler du bois déjà coupé ; au calcul ; meubles et motifs ; « décide en anticipant l'avenir ». Décisions : `plan-decoupe.md`, section 8.
+
+| Ce qu'il dit ou demande | Ma décision | Où |
+|---|---|---|
+| « Justifier pour recevoir, des fois ? » | Toujours : la preuve (2 tampons) ouvre la scie ou le bac. Mais l'aide à la rédaction s'estompera (sinon il ne saura jamais l'écrire au contrôle). | `atelier.html`, `proofDone` |
+| « Avec calcul, qu'en penses-tu ? » | Oui, avec 3 garde-fous contre le tâtonnement : molette fermée avant la preuve, une planche par coupe, croquis pas à l'échelle à partir du 3e objet. | `plan-decoupe.md` 8.1 |
+| Assembler du bois déjà coupé | Je le contredis sur la forme : 4 étiquettes visibles = trouver au hasard. Le bac répond à un nombre (« Chercher : 55° ») ; sinon la cale est coupée sur mesure. | `pickWedge` |
+| « Associe aigu, obtus aux animations » | Le mot suit la lame quand on tourne la molette ; chaque angle de la pièce coupée porte son mot. | `workCadre` |
+| « 90° à côté de son angle », « ? » bizarre | 90° juste à côté du petit carré ; « ? » dans l'angle cherché, avec son arc. | `planCadre` |
+| « Trop grand / trop petit », « 94 de trop » | Plus de ces mots : on voit le jour ou le chevauchement, et le calcul le dit (« 40° + 40° = 80°. Le coin : 90°. »). | `ctlUI` |
+| Mots du cours en gras, explication en petit dessous | Chaque ligne de la rédaction : le gras, puis l'explication. | `.fiche small` |
+| « Bien rédigé, le chef est content » | Disparu. Le retour, c'est l'objet fini au mur. | — |
+| Pas de sens, pas de « spoil » | Le mur montre dès le début les 6 objets (4 en silhouette). | `WALL` |
+| La voix se lance seule | Coupée partout ; le haut-parleur lit sur demande, les angles en mots. | `speak` |
+| Meubles et motifs | Meubles = la campagne ; motifs = avec les chutes (pas encore codé). | plan 8.3 |
+| Avenir | « L'atelier », nouveau fichier ; DONNÉES / MOTEUR / DESSIN séparés (d'autres chapitres de géométrie pourront s'y brancher). | plan 8.4 |
+
+**Grille « Envie » (je l'ai joué en entier, 414 / 320 / 896 couché)** :
+1. Ennui : pas dans les 2 minutes. Risque : rater 3 coupes de suite, c'est 3 fois le même écran.
+2. Décisions : 4 (quels tampons, quel angle régler, poser ou recouper, quel nombre demander au bac).
+3. Envie de voir la suite : oui, les silhouettes du mur. Mais il n'y a que 2 objets.
+4. Un peu peur de rater : oui, la planche se consomme et on voit le jour.
+5. À moi : le cadre et l'étagère au mur, 2 fiches.
+
+**Ce qui reste faible (à vérifier par l'adulte)** : les tampons se trouvent encore en essayant (4 choix, chaque erreur dit pourquoi) ; au cadre, le croquis est juste, donc 45° se voit à l'œil (le piège « pas à l'échelle » arrive au 3e objet) ; recharger en plein objet le recommence (1 minute).

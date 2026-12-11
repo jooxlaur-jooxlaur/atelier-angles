@@ -105,3 +105,9 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 - Fait dans `chantier2.html` (le seul jeu) : ma cabane (accueil), 20 commandes de 2 ou 3 coupes enchaînées, l'épreuve (bille, poids, vent, tourner, niveau), on ne recoupe que la pièce fausse, les 10 outils qui s'ouvrent (une notion réussie seule 2 fois), les planches et la réserve, la cabane qui s'agrandit. Défauts connus corrigés (Lexend dans le fichier, trait de la cale, arc sous les étiquettes, Bolt en 5 mots). Détail : `plan-boucle-longue.md`, section 9.
 - `tests/chantier2.js` sections 6 et 7 : mesures imposées et plans refaits en calcul exact, règles de variété, une commande au doigt à 414 / 320 / 896 couché, une partie entière au doigt. Bugs remis exprès et attrapés : recouper efface les autres pièces ; la coupe 2 ne part pas de la mesure de la coupe 1.
 - Arrêt : essai n° 4 de l'adulte.
+
+## 12 décembre : essai n° 5, l'atelier (morceau de 2 minutes)
+- L'adulte a répondu aux questions de `plan-decoupe.md` (« c'est toi le concepteur ») ; décisions : section 8 du plan.
+- Fait : `atelier.html` (mur de 6 objets ; le cadre photo = bissectrice + 180° sur le bord ; l'étagère = complémentaires, bac qui répond à un nombre). Voix coupée dans `chantier2.html` et `tir.html`.
+- `tests/atelier.js` : 141 vérifications au doigt, 414 / 320 / 896 couché. Bug remis exprès et attrapé : un coin accepté à 80°.
+- Arrêt : l'adulte joue 2 minutes et décide.

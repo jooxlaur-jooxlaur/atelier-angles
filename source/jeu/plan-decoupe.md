@@ -1,4 +1,4 @@
-# Idée de l'adulte : apprendre les angles en coupant et en assemblant (12 décembre 2026) — à vérifier avec lui, rien n'est codé
+# Idée de l'adulte : apprendre les angles en coupant et en assemblant (12 décembre 2026) — décidé le 12 décembre (section 8), morceau de 2 minutes codé : `atelier.html`
 
 > Suit `CLAUDE.md` du jeu, section « Si ça part dans la mauvaise direction ». Le signal est là : après le lot 1, l'adulte dit « ennuyant à souhait », « ça ressemble à l'ancienne version », « tes jeux sont grave répétitifs ».
 
@@ -61,5 +61,47 @@ Les relations du cours deviennent des **astuces de menuisier** qu'on découvre e
 
 Durée de 2 minutes, une seule notion (et sa voisine), zéro phrase de plus de 6 mots. L'adulte joue, puis décide s'il faut continuer dans cette direction.
 
-## 7. Les questions à l'adulte (pour être sûr qu'on parle de la même chose)
-Voir la réponse dans la conversation du 12 décembre.
+## 7. Les questions à l'adulte
+Posées le 12 décembre. Ses réponses et mes décisions : section 8.
+
+## 8. Décisions (12 décembre, l'adulte : « c'est toi le concepteur, contredis-moi s'il le faut, va plus loin »)
+Ses réponses : calcul pour couper **et** pour assembler des bois déjà coupés ; couper au calcul ; meubles **et** motifs ; « décide en anticipant l'avenir du produit ». Sa question : « est-ce qu'il serait justifié qu'il fasse l'inverse : justifier pour recevoir ? »
+
+**1. Au calcul, oui. Mais 3 garde-fous, sinon il tâtonne.**
+- Une molette en degrés, c'est 170 essais possibles : il trouverait en tournant jusqu'à ce que ça rentre (réussite au hasard). Donc :
+  - **la molette s'ouvre seulement après la preuve** (point 2) ;
+  - **chaque coupe prend une planche** (3 sur l'établi ; jamais bloqué : la réserve en redonne, mais on le voit) ;
+  - **à partir du 3e objet, le croquis n'est pas à l'échelle** : un coin dessiné comme 45° peut faire 60°. Couper à l'œil ne rentre pas. C'est la règle du prof (« on ne se fie jamais au dessin »), vécue au lieu d'être lue.
+- **L'œil garde un rôle : estimer.** En tournant la molette, la lame tourne sur la planche et le mot s'écrit (aigu, droit, obtus). C'est ta demande « associer les mots aux animations ». Les 2 angles de chaque pièce coupée portent aussi leur mot.
+
+**2. Justifier pour recevoir : oui, et j'en fais la règle, pas « des fois ».**
+- En vrai, un menuisier trace avant de couper (« mesurer 2 fois, couper une fois »). Ici, **la preuve est le réglage de la scie** :
+  - il pose des **tampons dessinés** sur le plan (petit carré = coin droit ; 2 arcs pareils = coupé en 2 ; ligne droite ; croix…) ;
+  - « On sait que » = le tampon des données ; « le lien » = le tampon de la relation ; « Donc » = la molette, qui s'ouvre avec le calcul (90 ÷ 2 = ?).
+  - Chaque tampon posé écrit sa ligne de la rédaction, en bas. Il voit que **ses gestes = les 3 lignes du prof**.
+- Je te contredis sur un point : si la rédaction s'écrit toujours toute seule, il ne saura jamais l'écrire au contrôle. Donc **l'aide s'estompe** :
+  1. elle s'écrit seule à partir de ses tampons (début) ;
+  2. une ligne manque, il pose le bon tampon pour la faire apparaître ;
+  3. il range les 3 lignes dans l'ordre ;
+  4. la **fiche de fabrication imprimée** (avec le patron) a des trous à remplir au crayon : écrire sur papier, sans taper.
+- Une erreur de tampon n'est pas punie : le tampon se pose, on voit qu'il ne colle pas au plan (« Pas de ligne droite ici. »), il revient.
+
+**3. Meubles et motifs : les 2, mais pas en même temps.**
+- **Les meubles sont la campagne** (cadre, étagère, tabouret en X, rampe de skate, nichoir, parquet en chevrons…) : un objet = une ou deux notions.
+- **Les motifs se font avec les chutes.** Chaque coupe donne une chute avec ses angles écrits (le coin d'une planche coupé à 45° = un triangle 45, 45, 90). Les chutes vont dans le bac. Un motif (rosace, étoile, frise) ne se ferme que si ses angles font le tour (360°) ou la ligne (180°) : pas de hasard, et les chutes ont un sens (« rien ne se jette »).
+- **Assembler des bois déjà coupés** : le bac montre les chutes **par leur nombre** (étiquettes), pas par leur forme. Il choisit la bonne en calculant (90 − 35 = 55), pas en essayant les formes.
+
+**4. L'avenir du produit : je décide « l'atelier », un nouveau fichier, et pas la cabane.**
+- **Pourquoi pas la suite du chantier** : la boucle courte change entièrement (couper des pièces, pas composer un calcul avec des tuiles). Le moteur n'est plus le même (des pièces en bois avec leurs angles, des coupes, des assemblages). Rapiécer `chantier2.html` coûterait plus cher et garderait ses défauts.
+- **Pourquoi l'atelier** : c'est le lieu où l'on fabrique, et son **mur** montre tout de suite ce qu'on pourra fabriquer (le « spoil » demandé). Les objets finis s'y accrochent. Les machines et tampons nouveaux = les notions qui s'ouvrent (on garde cette idée du lot 1).
+- **Pour plus tard** : un atelier sert à beaucoup d'autres chapitres de géométrie (triangles, symétrie, parallélogrammes, aires et périmètres, et même les fractions : couper une planche en parts). Donc le code sépare **les données** (les objets, leurs plans), **le moteur** (pièces, coupes, assemblages, rédaction) et **le dessin**. Un fichier seul pour le morceau de 2 minutes ; découpé en modules (comme `source/proto/`) seulement si la direction est validée.
+- `chantier2.html` reste jouable, figé, comme archive.
+
+**5. La voix** : coupée partout (chantier, tir au but). Dans l'atelier, un bouton haut-parleur lit la fiche quand on le touche, avec les angles en vrais mots (« 90 divisé par 2 égale 45 degrés »).
+
+## 9. Le morceau de 2 minutes, tel qu'il est codé (`atelier.html`)
+1. **Le mur de l'atelier** : 6 objets ; le cadre photo s'allume, les autres sont en silhouette avec la notion qu'ils apprendront.
+2. **Le cadre photo** (bissectrice) : le plan d'un coin (petit carré, joint en pointillés coupé en 2 angles pareils, « ? »). 4 tampons. Les 2 bons ouvrent la scie : « 90 ÷ 2 = ? ». Molette (− / + et glisser), la lame tourne sur la planche, le mot aigu / droit s'écrit. Couper : la planche donne la pièce et une chute triangulaire ; sur le bord droit, 135° et 45° se voient ensemble (180°). Assembler : le coin se ferme, bâille (on voit le jour, « 40 + 40 = 80. Le coin : 90. ») ou se chevauche. Puis le cadre complet va au mur.
+3. **Le renfort d'étagère** (complémentaires, bois déjà coupé) : le coin de 90° est déjà occupé par une pièce de 35°. Tampons, « 90 − 35 = ? », puis choisir dans le bac la chute qui porte 55. Une mauvaise chute se pose et se voit (bâille ou dépasse), puis revient au bac.
+4. **Fin** : le mur avec ses 2 objets, la fiche des 2 rédactions, les objets suivants en silhouette.
+
