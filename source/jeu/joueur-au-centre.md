@@ -124,3 +124,78 @@ Sources : [Schell, table des lentilles](https://oreilly.com/library/view/the-art
 3. Un jeu (n'importe lequel) qui a « l'âme » pour toi : qu'est-ce qu'il a qu'Angleshot n'avait pas ?
 4. Dans MIRAGE, quel moment t'a semblé le plus « jeu », et lequel le plus « exercice » ?
 5. Section 3 : « compris par un enfant de 9 ans, désirable pour un ado de 13 ans » : c'est bien ce que tu veux dire ?
+
+---
+
+## 8. Réponses de l'adulte (11 décembre)
+
+1. Reformulation juste. En plus : **pas obligé de mettre des valeurs (62, 180) dès le départ.**
+2. « Aucune des 2 ; s'il fallait choisir, la 2. » Et : « Ce n'est pas une autre phrase comme ça que tu as prévu d'insérer ? » → Non. La leçon : l'âme ne viendra pas d'une meilleure phrase. Elle vient de **la situation** : il voit un but, il a envie de l'atteindre, et l'angle est le moyen. Idéalement, **aucune phrase**.
+3. Un jeu qui a « l'âme » :
+   - **j'apprends sans avoir l'impression d'apprendre** ;
+   - **ce que j'ai appris, je le réutilise ensuite** ;
+   - **je relève des défis en combinant ce que j'ai appris** (associer différents angles pour atteindre un objectif).
+   (« J'aurais beaucoup plus à dire là-dessus. »)
+4. Le plus « jeu » :
+   - **quand ses réussites faisaient avancer le jeu** ;
+   - la toute 1re fois : « Waouh, on dirait un **billard**. Ce jeu va-t-il m'apprendre des compétences de dingue qu'on peut faire avec un billard ? » ;
+   - il espérait des niveaux vraiment différents : **sortir du plateau, dézoomer, explorer le monde autour**.
+5. « Compris par un enfant de 9 ans, désirable pour un ado de 13 ans » : **oui**.
+
+## 9. Une piste à juger (pas encore décidée) : « trick shots »
+
+### 9.1 D'où elle vient
+- Son « waouh, un billard » : c'est le moment Découverte qui a marché. On l'a jeté.
+- Les jeux de l'élève sont déjà des jeux de **rebonds** :
+  - Rocket League = des tirs **contre les murs** ;
+  - au basket, le tir **contre la planche** ;
+  - au foot, la passe en une-deux.
+- Un rebond **est** de la géométrie des angles du cours. Les combos de rebonds = « **combiner** ce qu'on a appris pour atteindre un but » (sa réponse 3).
+
+### 9.2 Le cours tient dans les rebonds (vérifié)
+| Ce qui arrive à la balle | La notion du cours |
+|---|---|
+| Elle repart d'une bande comme dans un miroir : même angle avec la bande de chaque côté. Sur la bande : angle d'arrivée + angle entre les 2 trajets + angle de départ = 180° | angle plat, adjacents, supplémentaires |
+| La droite perpendiculaire à la bande, au point de rebond, coupe en 2 l'angle entre l'arrivée et le départ | bissectrice |
+| 2 trajets qui se croisent | opposés par le sommet |
+| Entre 2 bandes **parallèles**, elle fait des Z : même angle à chaque bande | alternes-internes |
+| 2 balles lancées dans la même direction coupent les lignes du terrain | correspondants |
+| Les 2 bandes **ont l'air** parallèles, mais les angles ne tombent pas pareils | réciproque : a ≠ b, donc pas parallèles |
+| Dans un coin droit : les 2 angles avec les bandes font 90° ensemble ; la balle revient parallèle à son départ | complémentaires, angle droit, triangle |
+| Une table en triangle | somme des angles du triangle |
+| Une bande qui a l'air droite mais fait un coude (179°) | points alignés ou pas |
+
+**Une règle du jeu qui n'est pas du cours** : « la balle repart comme dans un miroir » (c'est la physique du jeu, comme la gravité dans Mario). On le dit à l'adulte et dans le Carnet, pour qu'il ne la prenne pas pour une leçon.
+
+### 9.3 Sans nombres d'abord, puis les nombres deviennent un pouvoir
+- **Au début, aucun nombre** (son idée 1) : il vise au doigt, il voit le rebond, il découvre tout seul que « ça repart pareil de l'autre côté ».
+- **Puis l'œil ne suffit plus**, et le nombre devient utile :
+  - la balle passe **hors de la vue** (sous une table, derrière un mur, dans le noir) ;
+  - **plusieurs rebonds** : une petite erreur de visée grandit à chaque bande.
+  - Seul celui qui **sait** (« elle part à 40°, donc elle arrive à 40° sur l'autre bande ») réussit le coup qu'on ne voit pas.
+- C'est la règle ⛔ « aucune réussite au hasard » **vécue** : « facile au début, puis plus aucun hasard ».
+
+### 9.4 Dézoomer et explorer (sa réponse 4)
+- Chaque trick shot réussi **ouvre** quelque chose : un mur casse, une porte s'ouvre, la balle sort de la table.
+- Quand elle sort, **la caméra dézoome** : la table était posée dans une pièce, et la pièce devient la nouvelle table. Puis la cour, puis la ville…
+- Ses jouets de classe peuvent y vivre (à valider avec lui : risque « bébé ») :
+  - des tours de fluos à faire tomber (le Casseur) ;
+  - des gommes à visages, dont **la sienne**, qu'il dessine (le Bâtisseur) ;
+  - une règle qui tourne pour viser.
+
+### 9.5 Les 4 avatars, passés à la loupe
+| Avatar | Ce qu'il y trouve | Le risque |
+|---|---|---|
+| Revanchard | un tir réussi, ça se voit, et ce n'est pas une note | un coup raté 10 fois de suite = « je suis nul » : il faut que l'aide arrive avant |
+| Compétiteur | le trick shot à 4 bandes, le défi envoyé à un pote (« fais-le en moins de bandes ») | — |
+| Casseur | ce qui explose au bout du tir | sans assez de « boum », c'est du billard de papy |
+| Bâtisseur | son niveau de trick shot à lui (mode créatif), sa gomme | — |
+| Enfant de 9 ans | viser et voir rebondir, c'est compris tout de suite | les mots du cours devront arriver **après** le geste |
+
+### 9.6 Ce que ça ferait de MIRAGE
+- Le moteur (cartes, liens vérifiés, preuves comme le prof, tests) se réutilise.
+- Le Tower Defense serait mis de côté, pas jeté.
+- À trancher avec l'adulte.
+
+### 9.7 Avant tout code
+Un **storyboard jouable** des 3 premières minutes (sans moteur, des écrans qu'on touche), pour que l'adulte dise « oui, ça a l'âme » ou « non », comme Fullerton le conseille (essayer tôt, sur un brouillon).
