@@ -30,8 +30,8 @@ Contexte de jeu donné le même jour : en classe avec l'adulte, chez lui seul, e
 | 3 | L'expérience visée | validée | délégué, 11 déc., fiches/porte-3.md |
 | 4 | Les stratégies | validée | délégué, 11 déc., fiches/porte-4.md |
 | 5 | Le brainstorm | validée | délégué, 11 déc., fiches/porte-5.md |
-| 6 | Les éléments et le plan de bataille | en cours | — |
-| 7 | Le brouillon jouable | à faire | — |
+| 6 | Les éléments et le plan de bataille | validée | délégué, 11 déc., fiches/porte-6.md |
+| 7 | Le brouillon jouable | en cours | — |
 | 8 | Construire | à faire | — |
 
 État : `à faire`, `en cours`, `validée`.
@@ -87,22 +87,29 @@ Puissance et Facilité (Yu-kai) : de 1 à 5.
 
 | ID | Élément | Statut | Stratégie | Métrique | Avatars | Core Drives | Phase | Action désirée | Puissance | Facilité | Grille | Validé adulte | Pourquoi (si rejeté) / note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| E1 | Pas de valeurs (62°, 180°) au début : l'angle se vit par l'ouverture et le geste | idée | — | — | — | — | — | — | — | — | — | — | idée de l'adulte (11 déc.) : « une idée comme une autre » |
+| E1 | Pas de nombres (62°, 180°) au début : l'angle se vit par l'ouverture et le geste | retenu | S7, S2 | M1 | A5, A1 | CD3 | Premiers pas | O2, O3, O5 : vivre la relation avant de la chiffrer | 4 | 5 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | idée de l'adulte (11 déc.) ; lot 0 |
 | E2 | Rebond « comme un miroir » comme règle du jeu | idée | — | — | — | — | — | — | — | — | — | — | l'adulte : « je pense qu'il est assez mature pour le comprendre » |
-| E3 | Varier les lieux et les activités | idée | — | — | — | — | — | — | — | — | — | — | l'adulte : pas sans stratégie d'abord |
-| E4 | Mêmes types d'angles dans des dispositions différentes (variation) | idée | — | — | — | — | — | — | — | — | — | — | l'adulte : la répétition qui ancre |
+| E3 | Varier les lieux et les activités | idée | — | — | — | — | — | — | — | — | — | — | repris dans E16 |
+| E4 | Variation : même relation, disposition qui change (tournée, retournée, cachée parmi d'autres droites) | retenu | S5 | M1 | A1 | CD7, CD2 | Boucle | B2 : réutiliser dans une disposition nouvelle | 5 | 4 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | l'adulte : la répétition qui ancre ; lot 0 (tourné, 3 droites) |
 | E5 | Chasse aux angles en photo (niveau fait d'un vrai objet) | idée | — | — | — | — | — | — | — | — | — | — | question posée à l'adulte, sans réponse |
-| E6 | Lieux et objets de la vraie vie (coller) ; image du même tir sur un vrai lieu (pont) | idée | — | — | — | — | — | — | — | — | — | — | lien avec la vraie vie, demande de l'adulte |
+| E6 | Lieux et objets de la vraie vie (coller) ; image du même tir sur un vrai lieu (pont) | idée | — | — | — | — | — | — | — | — | — | — | repris dans E17 (coller) et E23 (faire le pont) |
 | E7 | Tower Defense (« défendre ») de MIRAGE comme une activité | idée | — | — | — | — | — | — | — | — | — | — | MIRAGE en pause, moteur gardé |
 | E8 | Bolt qui se trompe, l'élève le juge | idée | — | — | — | — | — | — | — | — | — | — | contre « recopier sans comprendre » (v4) |
-| E9 | Défi à 2 sur le même appareil, ou par code dit de vive voix | idée | — | — | — | — | — | — | — | — | — | — | optionnel, jamais en ligne |
+| E9 | Défi à 2 sur le même appareil (chacun son tour) | retenu | S11 | M1 | A2 | CD5 | Fin de jeu | F2 : défier un pote, optionnel | 2 | 4 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 5 ; le code dit de vive voix n'est pas retenu (pas de stratégie) |
 | E10 | Départ guidé de MIRAGE (21 bulles) | rejeté | — | — | — | — | — | — | — | — | — | — | explique avant de faire toucher (P2), murs de texte (P3) |
 | E11 | Défi en ligne, classement entre joueurs | rejeté | — | — | — | — | — | — | — | — | — | — | l'adulte : pas en ligne pour un élève (P17) |
 | E12 | Énergie (« éclairs ») de MIRAGE, telle qu'elle est | rejeté | — | — | — | — | — | — | — | — | — | — | l'adulte ne l'a pas comprise : retour qui ne déclenche rien (P7). Une limite de ressources pourra revenir, avec sa stratégie. |
-| E13 | Le coup prévu : régler un angle, lâcher, le coup part sans correction (G1) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
-| E14 | La cible cachée derrière un mur, touchée par une relation (G2) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
-| E15 | L'angle fantôme : trace du coup raté et angle qui aurait marché ; la scène bouge avant le coup suivant (G3) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
-| E16 | Mêmes relations, autres activités : viser, construire, plier, couper (G4) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
-| E17 | Objets du vrai monde : ciseaux, barrière, rails, toit (G5) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
-| E18 | Son terrain : pièces gagnées, ses coups, ses défis, gardés sur l'appareil (G6) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
-| E19 | Le boss : un défi qui reprend tout, 3 coups, retentable sans perte (G7) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
+| E13 | Le coup prévu : régler un angle, lâcher, le coup part sans correction (G1) | idée | — | — | — | — | — | — | — | — | — | — | repris dans E21 (la pièce lâchée part sans correction) |
+| E14 | Le trou caché : la place où va la pièce est dans le brouillard ; on ne peut pas la régler à l'œil | retenu | S2, S4 | M1 | A1, A5 | CD2, CD7 | Premiers pas, Boucle | O5 : réussir par une relation, pas à l'œil | 5 | 4 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 0 |
+| E15 | L'angle fantôme : après un raté, le brouillard s'ouvre, on voit le trou et la pièce posée ; le coup suivant, la figure a un peu tourné | retenu | S3 | M2 | A1 | CD3, CD7 | Premiers pas, Boucle | O4, B7 : voir pourquoi, réessayer tout de suite | 5 | 4 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 0 |
+| E16 | Autres activités, même relation : boucher, construire, ouvrir, viser | retenu | S5, S6 | M1 | A1, A3, A4 | CD3, CD7 | Boucle | B2, B3 : réutiliser et combiner ailleurs | 4 | 2 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 3 |
+| E17 | Objets du vrai monde dans les scènes : ciseaux, barrière, rails, toit | retenu | S12, S5 | M4, M5 | A1, A6 | CD7 | Boucle, Fin de jeu | F3 : reconnaître hors du jeu | 4 | 3 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 3 |
+| E18 | Son terrain : pièces gagnées posées, ses meilleurs coups, gardés sur l'appareil | retenu | S9, S11 | M3 | A4, A1 | CD4, CD2 | Boucle, Fin de jeu | B9 : revenir à ce qui est à lui | 3 | 3 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 4 |
+| E19 | Le boss : une grande figure, un seul angle donné, tous les trous à boucher, 3 coups, retentable sans perte | retenu | S4 | M1 | A1, A2 | CD2, CD8 | Boucle | B6 : vrai défi qui reprend tout | 4 | 4 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 1 |
+| E20 | Le jouet en X : 2 droites qui se croisent, on les fait tourner au doigt, les angles en face prennent la même couleur | retenu | S1, S7 | M3, M1 | A1, A3, A5 | CD3, CD7 | Découverte, Premiers pas | O1, O2 : toucher sans lire, voir la relation avant de s'en servir | 5 | 4 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 0 |
+| E21 | Les pièces d'angle : toucher un angle visible en fait une pièce ; la lâcher l'envoie vers le trou, sans correction ; le geste dit la relation (demi-tour = opposés, retourner sur la ligne = supplémentaires, glisser = correspondants) | retenu | S2, S4, S6, S7 | M1 | A1, A4, A5 | CD3, CD2 | Premiers pas, Boucle | O3, O5, B2, B3 : choisir le bon angle et le bon geste | 5 | 4 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 0 (demi-tour) ; lot 1 (ligne) ; lot 2 (glisser) |
+| E22 | Le nom du pouvoir : quand une relation est sûre, une carte s'ajoute avec le mot du prof, dit par la voix | retenu | S8 | M4 | A1, A5 | CD2, CD4 | Boucle | B8 : le mot du prof devient son mot | 3 | 4 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 1 |
+| E23 | Le coin de l'adulte : les relations vécues, avec l'objet réel qui va avec, en un coup d'œil, sur l'appareil | retenu | S12 | M4, M5 | A6 | CD2 | Boucle, Fin de jeu | F3 : l'adulte fait le pont en classe | 3 | 4 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 2 |
+| E24 | Le nombre quand l'œil ne suffit plus : des angles trop proches portent leur mesure ; une pièce à fabriquer en tapant sa mesure | retenu | S7 | M1 | A1 | CD2, CD3 | Boucle | B5 : le nombre comme pouvoir | 4 | 3 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 2 |
+| E25 | Gardé à chaque action ; parties de 1 à 3 minutes qui s'enchaînent ; reprise là où il en était | retenu | S9 | M3 | A1 | CD4 | Boucle | B9 : s'arrêter et reprendre sans rien perdre | 4 | 5 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 0 |
+| E26 | L'effet de réussite : la pièce claque dans le trou, le brouillard part, ce qui était bloqué se lève | retenu | S10 | M3 | A3, A1 | CD3, CD7 | Premiers pas, Boucle | O3 : la sensation qui donne envie d'en refaire un | 4 | 4 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 0 |

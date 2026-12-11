@@ -115,7 +115,7 @@ Choisies chez les piliers (Schell, Yu-kai, Lazzaro, Fullerton, MDA, Juul) pour c
 - **R3. Un exemple n'est pas une décision** : je dis toujours quand une phrase ou un écran est seulement là pour comprendre.
 - **R4. L'adulte joue à la place des joueurs** : ce qu'il ne comprend pas, un élève non plus. C'est un résultat d'essai, pas une question à lui poser.
 - **R5. Écrire partout** : une décision va dans le bon fichier, et l'ancien texte qui la contredit est corrigé ou barré (P14).
-- **R6. Vérifier chaque fait avant de l'écrire** : chiffre, citation, classement, règle de physique ou de géométrie. Une source par fait ; ce qui n'est pas vérifié est marqué « à vérifier ». Avant d'envoyer un document, le relire **à froid** en cherchant ses propres erreurs (règle « se relire » de `CLAUDE.md`).
+- **R6. Vérifier chaque fait avant de l'écrire** : chiffre, citation, classement, règle de physique ou de géométrie. Une source par fait ; ce qui n'est pas vérifié est marqué « à vérifier ». Avant d'envoyer un document, le relire **à froid** en cherchant ses propres erreurs (règle « se relire » de `CLAUDE.md`). **Un chiffre de mes propres fiches (un compte, un total) se compte par un outil**, jamais de tête (leçon de la porte 5 : « 21 cases » au lieu de 19).
 - **R7. La fiche de proposition** (section 5) : toute proposition à l'adulte la suit.
 - **R8. La prise de recul de l'appli** (`CLAUDE.md`, « Prise de recul avant chaque étape ») s'applique au jeu : top 1, regard à froid, chercher comment font les bons, écrire les chemins, utile / utilisable / fiable / accepté, se relire.
 - **R9. Sécurité** : rien de l'élève (photos, prénom, copie) dans le dépôt public ; jamais de jeu en ligne.
