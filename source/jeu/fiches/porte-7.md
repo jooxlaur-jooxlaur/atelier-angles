@@ -130,3 +130,17 @@ Défauts vus sur les captures et corrigés avant de publier :
 2. Le raté te dit-il pourquoi (trop grand / trop petit) ?
 3. Le mot, les lettres, les nombres, la preuve : au bon moment, trop tôt, trop lent ?
 4. La preuve rejouée : est-ce que ça ressemble à ce que le prof attend sur la copie ?
+
+---
+
+## Essai de l'adulte n° 2 (11 décembre) : visuel validé, jeu pas validé
+
+Ses mots :
+- « C'est beaucoup mieux. Je valide ce type de visuel. »
+- « Le texte de justification apparaît en bas de l'écran, mais risque de ne pas être lu. »
+- « Le calibrage est un peu trop large : si je me trompe de plusieurs degrés, la pièce est quand même acceptée. » Vérifié dans le code : la pièce est acceptée dès que **son milieu** tombe dans le trou (`release`), quel que soit l'écart ; seule la taille est comparée.
+- 2 pièces et 2 trous : « le joueur risque de ne pas avoir le réflexe de les ranger opposés par le sommet, mais juste de pivoter les 2 pièces pour qu'elles rentrent ». Vrai : le jeu juge la **forme**, pas la relation ; on peut réussir sans penser « en face ».
+- « Extrêmement répétitif, même après 10 minutes, et ça ne parle que des opposés. À ce rythme, ça va prendre énormément de temps. »
+- Symboles (//, ∈…) : ils doivent être expliqués en vraies phrases françaises, au moins une fois.
+
+Ce que ça prouve : le visuel est bon ; **la boucle de jeu, non** (un seul geste, une seule relation). Et ma méthode coûte trop cher : en 2 jours, 37 commits, 5 prototypes, 1 615 lignes de documents de conception, pour une seule notion jouable.
