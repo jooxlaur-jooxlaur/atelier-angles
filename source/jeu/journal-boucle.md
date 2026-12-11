@@ -63,3 +63,8 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 - Fait : `joueur-au-centre.md` (Yu-kai vérifié sur son site, avatars, piliers, MIRAGE au crible), `methode.md` (9 portes, 22 pièges, 13 questions, règles R1 à R10, fiche de proposition), `fonctions.md` (registre), `tests/strategie.js` (12 cas essayés : il refuse chaque erreur remise exprès), `publier.sh` refuse de publier si le registre n'est pas tenu. MIRAGE en pause.
 - Relecture à froid : chiffre Quantic Foundry attribué à la mauvaise page, classement Brawl Stars pas sûr, phrase de physique fausse, 3 étapes de Yu-kai oubliées, passages anciens qui contredisaient les nouvelles règles : corrigés.
 - Porte en cours : 0 (faire valider la méthode), puis 1 (questions sur les joueurs).
+
+## 11 décembre (suite) — boucle des portes 1 à 7
+- Portes 1 à 6 validées par délégation (« Toi, je juge au brouillon »), chacune avec sa fiche (`fiches/porte-N.md`), le test du registre vert à chaque fois.
+- Erreurs attrapées en route : « 2-3-3 » attribué à Yu-kai sans source ; numéros de contradictions cités de mémoire ; une vraie contradiction (retour proportionnel contre « pas de tâtonnement ») ; « 21 cases » au lieu de 19 (d'où : les chiffres de mes fiches se comptent par un outil, R6).
+- Porte 7 : `brouillon.html` (jouet en X, pièces d'angle, trou dans le brouillard, angle fantôme, demi-lune), test au doigt sur 3 tailles, captures regardées, publié. **Boucle arrêtée : à l'adulte d'essayer.**
