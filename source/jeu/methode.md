@@ -33,6 +33,10 @@ Et des erreurs de vérification (relecture du 11 décembre) : un chiffre attribu
 
 ---
 
+## 0 bis. Allègement (11 décembre, soir, après l'essai n° 2)
+
+L'essai n° 2 a montré que la méthode coûtait trop cher (2 jours pour une seule notion jouable). Désormais : **une version jouable de tout le chapitre d'abord**, sur une structure qui a fait ses preuves (Angle Jungle) ; chaque retour de l'adulte va dans un tableau « retour → ce qui change » (`fiches/porte-7.md`) ; un test et des captures regardées ; les portes et le registre restent pour vérifier, pas pour retarder. Décisions : Kahoot rejeté par l'adulte ; l'appli des angles n'est jamais donnée à un élève.
+
 ## 1. Les portes, dans l'ordre
 
 - On ne passe une porte que si la précédente est **validée par l'adulte**, avec ses mots (une citation et une date dans `fonctions.md`, tableau « Portes »).

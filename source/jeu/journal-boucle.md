@@ -79,3 +79,10 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 - Fait : la carte des compétences (`fonctions.md`, « Compétences » : 16 compétences × 6 temps), exigée par `tests/strategie.js` (testé avec 2 bugs remis exprès) ; S13 et E27 à E29.
 - Brouillon v2 : une seule notion de bout en bout (les opposés) : jouet, trou visible, brouillard, mot du prof + ciseaux, lettres, nombres, preuve rejouée. Demi-lune retirée. Grille des 4 secondes remplie (`fiches/porte-7.md`). 3 défauts vus sur les captures, corrigés.
 - Arrêt : essai n° 2 de l'adulte.
+
+## 11 décembre (soir) — après l'essai n° 2 : Tir cadré, tout le chapitre
+
+- Décisions de l'adulte : Kahoot rejeté ; l'appli des angles n'est jamais donnée aux élèves ; structure reprise d'un jeu qui a fait ses preuves : oui.
+- Méthode allégée : plus de nouvelle fiche de porte par élément. Une version jouable, le tableau des retours de l'essai dans `fiches/porte-7.md`, un test, les captures regardées.
+- Fait : `tir.html` (9 chapitres, but exact, « Pourquoi ? », rédaction ligne par ligne, Bolt) + `tests/tir.js`. Défauts vus sur les captures et corrigés : lettre O sur un nombre, E sur 108°, corde parasite des arcs de la bissectrice, angle droit caché sous le ballon, panneau trop haut à 320, menu qui débordait.
+- Arrêt : essai n° 3 de l'adulte.

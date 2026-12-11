@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tir cadré — les angles du chapitre</title>
+<!-- Tir cadré (11 décembre, après l'essai n° 2) : structure reprise d'Angle Jungle (CMU) : le nombre fabrique le tir.
+     8 relations du cours, une par chapitre, puis le mélange. Aucune bibliothèque, hors ligne, rien n'est envoyé. -->
+<style>
+:root{--paper:#F4EFE4;--sheet:#FFFCF5;--ink:#262626;--o:#EE8A2C;--b:#3D82C2;--g:#3AA273;--p:#D2558C;--tile:#EBDCBC;--fog:#7E8697;--bad:#E07B22}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit}
+#top{position:fixed;left:0;right:0;top:0;height:56px;display:flex;align-items:center;gap:8px;padding:6px 8px}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:#fff;box-shadow:0 1px 3px #0002;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.ib svg{width:26px;height:26px}
+#ttl{flex:1;text-align:center;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dots{display:flex;justify-content:center;gap:6px;margin-top:2px}
+#dots i{width:10px;height:10px;border-radius:50%;border:2px solid #0004;display:block}
+#dots i.on{background:var(--ink);border-color:var(--ink)}
+#stage{position:fixed;left:0;right:0;top:56px;touch-action:none}
+#sv{width:100%;height:100%;display:block}
+#pan{position:fixed;background:var(--sheet);box-shadow:0 -1px 8px #0002;padding:10px;display:flex;flex-direction:column;gap:8px}
+#expr{min-height:52px;border-radius:12px;background:#fff;border:2px solid #0002;display:flex;align-items:center;gap:6px;padding:4px 10px;font-size:22px;font-weight:700;flex-wrap:wrap}
+#expr .ph{font-weight:400;font-size:16px;color:#0008}
+#expr .eq{margin-left:auto;color:var(--b)}
+#gems{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.gem{min-width:64px;height:52px;border-radius:14px;border:0;background:#fff;box-shadow:0 2px 4px #0003;font-weight:700;font-size:20px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;cursor:pointer}
+.gem.k{background:#FBE3CB;border:3px solid var(--o)}
+.gem.op{min-width:52px;background:#E8E2F4}
+.gem.glow{animation:glow 1s ease-in-out infinite}
+.gem svg{width:22px;height:22px}
+#row{display:flex;gap:8px}
+#row .gem{flex:1}
+#shoot{flex:2!important;background:var(--ink)!important;color:#fff;font-size:20px}
+#shoot:disabled{opacity:.35}
+@keyframes glow{50%{box-shadow:0 0 0 6px #EE8A2C77}}
+.card{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:14px;z-index:8}
+.card.on{display:flex}
+.card .box{background:var(--paper);border-radius:20px;padding:16px;max-width:440px;width:100%;max-height:94vh;overflow:auto;text-align:center;font-size:18px;line-height:1.4}
+.card h2{font-size:23px;margin:6px 0}
+.card p{margin:6px 0}
+.card .vv{font-size:16px;color:#0009}
+.big{min-width:76px;height:64px;border-radius:32px;border:0;background:var(--ink);color:#fff;display:inline-grid;place-items:center;cursor:pointer;margin-top:8px;padding:0 22px;font-size:18px;font-weight:700}
+#why{position:fixed;background:var(--sheet);box-shadow:0 -1px 8px #0002;padding:12px;display:none;z-index:6;font-size:17px;line-height:1.35;overflow:auto}
+#why.on{display:block}
+#why h3{margin:0 0 8px;font-size:18px}
+#why .ch{display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;border-radius:12px;border:2px solid #0002;background:#fff;padding:8px 12px;cursor:pointer;font-size:16px}
+#why .ch.bad{border:2px dashed var(--bad);opacity:.7}
+#why .msg{color:#7a3d00;margin:6px 0}
+#why .ln{margin:4px 0}
+#why .k{font-weight:700}
+#why .lien{font-style:italic}
+#why .aide{font-size:15px;color:#0009;margin:2px 0 6px}
+#why .go{text-align:right}
+@media (max-height:700px){#why{font-size:15px;padding:8px 10px}#why h3{font-size:16px;margin-bottom:4px}#why .ch{min-height:44px;margin:4px 0;padding:6px 10px;font-size:15px}#why .aide{font-size:13px}#why .big{height:48px;margin-top:2px}}
+.an{position:relative;display:inline-block;padding-top:3px}
+.an::before{content:"";position:absolute;left:12%;right:12%;top:-2px;height:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 7' preserveAspectRatio='none'%3E%3Cpath d='M1 6 L10 1 L19 6' fill='none' stroke='%23262626' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+#menu .box{max-width:560px}
+#chlist,#mtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+@media (max-width:360px){#menu{padding:6px}#menu .box{padding:8px}#menu .ch{font-size:12px!important;padding:6px 4px!important;gap:4px!important}#menu .lvl{width:9px;height:9px}}
+#menu .ch{margin:0!important;font-size:15px!important;line-height:1.2}
+#menu .ch{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:5px 0;border-radius:12px;border:0;background:#fff;text-align:left;padding:8px 12px;cursor:pointer;box-shadow:0 1px 3px #0002;font-size:16px}
+#menu .ch[disabled]{opacity:.45}
+.lvl{width:18px;height:18px;border-radius:50%;border:2px solid var(--b);flex:none}
+.lvl.f{background:var(--b)}
+.reduce *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<div id="top">
+  <button class="ib" id="mbtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="#262626" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  <div id="ttl"><div id="tname"></div><div id="dots"></div></div>
+  <button class="ib" id="snd" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#262626"/><path id="snd-w" d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" stroke="#262626" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+</div>
+<div id="stage"><svg id="sv" aria-label="Figure"></svg></div>
+<div id="pan">
+  <div id="expr" aria-live="polite"></div>
+  <div id="gems"></div>
+  <div id="row"><button class="gem op" id="back" aria-label="Effacer le dernier">⌫</button><button class="gem" id="shoot">Tirer</button></div>
+</div>
+<div id="why"></div>
+<div class="card" id="intro" role="dialog"><div class="box"><div id="iart"></div><h2 id="ih"></h2><p id="ip"></p><p class="vv" id="iv"></p><button class="big" id="igo">C'est parti</button></div></div>
+<div class="card" id="menu" role="dialog"><div class="box" style="text-align:left">
+  <div id="mtop"><button class="ch" data-m="close"><b>Revenir au jeu</b></button><button class="ch" data-m="adulte">Pour l'adulte</button></div>
+  <div id="chlist" style="margin-top:6px"></div>
+  <div id="ad" style="display:none;font-size:15px">
+    <p>Chaque chapitre = une relation du cours. Le but est caché dans le brouillard : on ne peut pas viser à l'œil. On <b>fabrique</b> le tir avec les mesures connues (180, 90, 360…), puis on dit <b>pourquoi</b> ça rentre, et la rédaction du prof s'écrit (On sait que / le lien / Donc).</p>
+    <p>Un tir à côté : la figure change, on recommence (pas de réglage à l'œil). 2 tirs à côté : la piste s'allume. 3 : le calcul est donné, on tire.</p>
+    <p id="adst"></p>
+    <p>Rien ne quitte cet appareil.</p>
+    <button class="ch" data-m="raz">Tout effacer et recommencer</button>
+  </div>
+</div></div>
+<script>
+"use strict";
+// ---------- état (gardé sur l'appareil) ----------
+const KEY = "jeu-tir-v1";
+const fresh = () => ({ ch: 0, lv: 0, done: [], seen: [], seed: 1 + Math.floor(Math.random() * 9999), son: 1, st: { tirs: 0, buts: 0, premier: 0, aides: 0, why1: 0 } });
+let S; try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { S = fresh(); }
+for (const k in fresh()) if (S[k] === undefined) S[k] = fresh()[k];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduce) document.documentElement.classList.add("reduce");
+const $ = id => document.getElementById(id);
+let rs = 1; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const N = a => ((a % 360) + 360) % 360;
+const rad = d => d * Math.PI / 180;
+const U = d => ({ x: Math.cos(rad(d)), y: Math.sin(rad(d)) });
+const hat = t => `<span class="an" translate="no">${t}</span>`;
+
+// ---------- les chapitres : une relation du cours chacun (le tableau de difficulté, comme Angle Jungle) ----------
+// lv : 0 = découverte (seuls les nombres utiles), 1 = encore, 2 = Bolt se trompe (juger), 3 = un nombre en trop.
+const CH = [
+  { r: "opp", n: "Opposés par le sommet", ph: "Face à face, de part et d'autre du sommet : même mesure.", vv: "Comme les lames et les poignées d'une paire de ciseaux.", lvls: 4 },
+  { r: "supp", n: "Supplémentaires", ph: "Collés sur une ligne droite : ensemble, ils font 180°.", vv: "Comme une porte ouverte et le mur à côté.", lvls: 4 },
+  { r: "comp", n: "Complémentaires", ph: "Dans un coin droit (le petit carré) : ensemble, ils font 90°.", vv: "Comme le coin d'une feuille coupé en 2.", lvls: 4 },
+  { r: "tour", n: "Le tour complet", ph: "Tout autour d'un point : 360° en tout.", vv: "Comme la grande aiguille d'une horloge en 1 heure.", lvls: 4 },
+  { r: "corr", n: "Correspondants", ph: "(d) // (d') veut dire : (d) et (d') sont parallèles, elles ne se croisent jamais. Alors 2 angles à la même place, à chaque croisement, ont la même mesure.", vv: "Comme une route qui traverse 2 rails.", lvls: 4 },
+  { r: "alt", n: "Alternes-internes", ph: "Avec 2 parallèles : entre elles, de chaque côté de la sécante (en Z), même mesure.", vv: "Comme la lettre Z.", lvls: 4 },
+  { r: "tri", n: "Le triangle", ph: "Dans un triangle, les 3 angles font 180° en tout.", vv: "Comme un toit ou une équerre.", lvls: 4 },
+  { r: "bis", n: "La bissectrice", ph: "Elle coupe l'angle en 2 moitiés égales (les mêmes petits traits).", vv: "Comme une feuille pliée en 2, bord sur bord.", lvls: 4 },
+  { r: "mix", n: "Le mélange", ph: "Toutes les relations, mélangées. À toi de reconnaître laquelle.", vv: "Comme au contrôle.", lvls: 6 }
+];
+// Ce que chaque relation « a l'air » : sert à dire pourquoi un mauvais choix ne va pas.
+const LOOK = {
+  opp: "les 2 angles sont face à face, de part et d'autre du sommet",
+  supp: "les 2 angles sont collés et font une ligne droite (180°)",
+  comp: "les 2 angles sont collés et font un coin droit (90°)",
+  tour: "les angles font tout le tour du point (360°)",
+  corr: "les 2 angles sont à la même place, à chaque croisement des parallèles",
+  alt: "les 2 angles sont entre les parallèles, de chaque côté de la sécante, en Z",
+  tri: "les 3 angles sont ceux d'un triangle (180° en tout)",
+  bis: "une demi-droite coupe l'angle en 2 moitiés égales"
+};
+const REASON = {
+  opp: "Face à face : même mesure (opposés par le sommet).",
+  supp: "Sur une ligne droite : 180° ensemble (supplémentaires).",
+  comp: "Dans un coin droit : 90° ensemble (complémentaires).",
+  tour: "Le tour complet : 360° en tout.",
+  corr: "Parallèles, même place : même mesure (correspondants).",
+  alt: "Parallèles, en Z : même mesure (alternes-internes).",
+  tri: "Triangle : 180° en tout.",
+  bis: "Bissectrice : 2 moitiés égales."
+};
+
+// ---------- les figures (degrés entiers : tout tombe juste) ----------
+function pick(a, b, no) { for (let t = 0; t < 200; t++) { const v = ri(a, b); if (!no || !no(v)) return v; } return a; }
+function mkFig(r) {
+  const F = { r, P: {}, L: [], known: [], right: [], ticks: null, par: 0 };
+  const P = (k, x, y) => F.P[k] = { x, y };
+  if (r === "opp" || r === "supp") {
+    const d0 = ri(0, 179), w = pick(35, 145, v => v > 78 && v < 102);
+    P("O", 0, 0); [["A", d0], ["B", d0 + w], ["C", d0 + 180], ["D", d0 + w + 180]].forEach(([k, d]) => P(k, U(d).x, U(d).y));
+    F.L = [["A", "C", "line"], ["B", "D", "line"]];
+    F.known = [{ v: "O", a: "A", b: "B", val: w }];
+    F.t = r === "opp" ? { v: "O", a: "C", b: "D", val: w } : { v: "O", a: "B", b: "C", val: 180 - w };
+    F.gems = r === "opp" ? [w] : [180, w];
+  } else if (r === "comp") {
+    const d0 = ri(0, 359), a = pick(20, 70, v => v > 41 && v < 49);
+    P("O", 0, 0); [["A", d0], ["B", d0 + a], ["C", d0 + 90]].forEach(([k, d]) => P(k, U(d).x, U(d).y));
+    F.L = [["O", "A", "ray"], ["O", "B", "ray"], ["O", "C", "ray"]];
+    F.right = [{ v: "O", a: "A", b: "C" }];
+    F.known = [{ v: "O", a: "A", b: "B", val: a }];
+    F.t = { v: "O", a: "B", b: "C", val: 90 - a }; F.gems = [90, a];
+  } else if (r === "tour") {
+    let a, b, c; for (let t = 0; t < 200; t++) { a = ri(70, 160); b = ri(70, 160); c = 360 - a - b; if (c >= 70 && c <= 165 && Math.abs(a - b) > 12 && Math.abs(b - c) > 12 && Math.abs(a - c) > 12) break; }
+    const d0 = ri(0, 359);
+    P("O", 0, 0); [["A", d0], ["B", d0 + a], ["C", d0 + a + b]].forEach(([k, d]) => P(k, U(d).x, U(d).y));
+    F.L = [["O", "A", "ray"], ["O", "B", "ray"], ["O", "C", "ray"]];
+    F.known = [{ v: "O", a: "A", b: "B", val: a }, { v: "O", a: "B", b: "C", val: b }];
+    F.t = { v: "O", a: "C", b: "A", val: c }; F.gems = [360, a, b];
+  } else if (r === "corr" || r === "alt") {
+    const t = pick(40, 140, v => v > 78 && v < 102), h = .42, c = 1 / Math.tan(rad(t));
+    P("A", -1.15, h); P("B", 1.15, h); P("C", -1.15, -h); P("D", 1.15, -h);
+    P("E", h * c, h); P("F", -h * c, -h); const u = U(t);
+    P("G", h * c + .62 * u.x, h + .62 * u.y); P("H", -h * c - .62 * u.x, -h - .62 * u.y);
+    F.L = [["A", "B", "line"], ["C", "D", "line"], ["G", "H", "line"]]; F.par = 1;
+    F.known = [r === "corr" ? { v: "E", a: "B", b: "G", val: t } : { v: "E", a: "A", b: "F", val: t }];
+    F.t = { v: "F", a: "D", b: "E", val: t, far: "G" }; F.gems = [t];
+  } else if (r === "tri") {
+    let A, B, C; for (let t = 0; t < 200; t++) { A = ri(35, 85); B = ri(35, 85); C = 180 - A - B; if (C >= 30 && Math.abs(A - B) > 8) break; }
+    // A et B sur une base ; C au croisement des 2 côtés
+    const ax = -1, bx = 1, y = -.55, tA = Math.tan(rad(A)), tB = Math.tan(rad(B));
+    const cx = (ax * tA + bx * tB) / (tA + tB), cy = y + (cx - ax) * tA;
+    const s = Math.min(1, 1.25 / (cy - y)); // le triangle tient dans le cadre
+    P("A", ax * s, y); P("B", bx * s, y); P("C", cx * s, y + (cy - y) * s);
+    F.L = [["A", "B", "seg"], ["B", "C", "seg"], ["C", "A", "seg"]];
+    F.known = [{ v: "A", a: "B", b: "C", val: A }, { v: "B", a: "A", b: "C", val: B }];
+    F.t = { v: "C", a: "A", b: "B", val: C }; F.gems = [180, A, B];
+  } else if (r === "bis") {
+    const w = 2 * ri(30, 68), d0 = ri(0, 359);
+    P("O", 0, 0); [["A", d0], ["M", d0 + w / 2], ["B", d0 + w]].forEach(([k, d]) => P(k, U(d).x, U(d).y));
+    F.L = [["O", "A", "ray"], ["O", "M", "ray"], ["O", "B", "ray"]];
+    F.ticks = [{ v: "O", a: "A", b: "M" }, { v: "O", a: "M", b: "B" }];
+    F.known = [{ v: "O", a: "A", b: "B", val: w }];
+    F.t = { v: "O", a: "A", b: "M", val: w / 2 }; F.gems = [w]; F.half = 1;
+  }
+  return F;
+}
+const dirOf = (F, v, p) => { const a = F.P[v], b = F.P[p]; return N(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI); };
+const nm = (F, A) => A.a + A.v + A.b;
+
+// La rédaction du prof : On sait que / le lien / Donc (le lien manque pour le triangle et la bissectrice, comme dans l'appli)
+function redac(F) {
+  const t = F.t, T = hat(nm(F, t)), K = F.known.map(k => hat(nm(F, k)) + " = " + k.val + "°");
+  const k0 = hat(nm(F, F.known[0])), v = t.val;
+  switch (F.r) {
+    case "opp": return { s: K[0] + ".", o: `${k0} et ${T} sont opposés par le sommet.`, d: `${T} = ${k0} = ${v}°.`, h: "Opposés par le sommet : face à face, même mesure." };
+    case "supp": return { s: `${F.L[0][0]}, O et ${F.L[0][1]} sont alignés et ${K[0]}.`, o: `${k0} et ${T} sont supplémentaires.`, d: `${T} = 180° − ${F.known[0].val}° = ${v}°.`, h: "Supplémentaires : ensemble, ils font 180°." };
+    case "comp": return { s: `${hat("AOC")} est un angle droit et ${K[0]}.`, o: `${k0} et ${T} sont complémentaires.`, d: `${T} = 90° − ${F.known[0].val}° = ${v}°.`, h: "Complémentaires : ensemble, ils font 90°. Le petit carré veut dire : angle droit." };
+    case "tour": return { s: `${K[0]} et ${K[1]}.`, o: `${k0}, ${hat(nm(F, F.known[1]))} et ${T} font le tour du point O.`, d: `${T} = 360° − ${F.known[0].val}° − ${F.known[1].val}° = ${v}°.`, h: "Le tour complet d'un point : 360°." };
+    case "corr": return { s: `(AB) // (CD) et ${K[0]}.`, o: `${k0} et ${T} sont correspondants.`, d: `${T} = ${k0} = ${v}°.`, h: "Le signe // se lit « parallèle à » : (AB) et (CD) ne se croisent jamais. Correspondants avec des parallèles : même mesure." };
+    case "alt": return { s: `(AB) // (CD) et ${K[0]}.`, o: `${k0} et ${T} sont alternes-internes.`, d: `${T} = ${k0} = ${v}°.`, h: "Le signe // se lit « parallèle à ». Alternes-internes avec des parallèles : même mesure." };
+    case "tri": return { s: `Dans le triangle ABC, ${K[0]} et ${K[1]}.`, o: null, d: `${T} = 180° − ${F.known[0].val}° − ${F.known[1].val}° = ${v}°.`, h: "Dans un triangle, les 3 angles font 180° en tout." };
+    case "bis": return { s: `(OM) est la bissectrice de ${k0} et ${K[0]}.`, o: null, d: `${T} = ${F.known[0].val}° ÷ 2 = ${v}°.`, h: "La bissectrice coupe l'angle en 2 moitiés égales." };
+  }
+}
+// L'erreur que fait Bolt (le robot), la vraie erreur des élèves
+function boltErr(F) {
+  const k = F.known.map(x => x.val);
+  switch (F.r) {
+    case "opp": return [[180, "−", k[0]], "il croit que les angles sont collés sur une ligne droite"];
+    case "supp": return [[k[0]], "il croit que les angles sont face à face"];
+    case "comp": return [[180, "−", k[0]], "il croit que le coin fait 180°"];
+    case "tour": return [[180, "−", k[0], "−", k[1]], "il croit que le tour fait 180°"];
+    case "corr": case "alt": return [[180, "−", k[0]], "il croit que les angles sont collés sur une ligne droite"];
+    case "tri": return [[180, "−", k[0]], "il a oublié le 3e angle"];
+    case "bis": return [[k[0]], "il a oublié de couper en 2"];
+  }
+}
+
+// ---------- le niveau en cours ----------
+let F = null, X = [], gemsAv = [], ops = [], miss = 0, aided = false, busy = false, bolt = null, shot = null, rel = "opp", why = null;
+const chOf = () => CH[S.ch];
+function levelSpec() {
+  const c = chOf(), lv = S.lv;
+  rs = (S.seed * 7919 + S.ch * 104729 + lv * 1299709 + (S.st.tirs * 31)) % 2147483647 || 1;
+  rel = c.r === "mix" ? CH[ri(0, 7)].r : c.r;
+  return { rel, bolt: c.r !== "mix" && lv === 2 ? 1 : c.r === "mix" && lv % 3 === 2 ? 1 : 0, extra: lv >= 3 || c.r === "mix" };
+}
+function startLevel(again) {
+  const sp = levelSpec(); F = mkFig(sp.rel);
+  // les nombres proposés : ceux de la figure (orange) + les nombres du cours (180, 90, 360) ; « un en trop » plus loin
+  const base = F.gems.slice();
+  const std = [180, 90, 360];
+  if (sp.extra) { const add = std.filter(n => !base.includes(n)); base.push(add[ri(0, add.length - 1)]); }
+  gemsAv = [...new Set(base)].map(n => ({ n, k: F.known.findIndex(k => k.val === n), std: std.includes(n) && !F.known.some(k => k.val === n) }));
+  if (sp.extra && rnd() < .5) gemsAv.reverse();
+  const learned = CH.slice(0, S.ch + 1).map(c => c.r);
+  ops = ["−"]; if (F.half || learned.includes("bis")) ops.push("÷ 2"); if (S.ch >= 8) ops.unshift("+");
+  if (sp.rel === "opp" || sp.rel === "corr" || sp.rel === "alt") ops = S.ch >= 1 ? ops : [];
+  X = []; if (!again) { miss = 0; aided = false; }
+  bolt = sp.bolt && !again ? boltErr(F) : null;
+  if (bolt) X = bolt[0].map(t => typeof t === "number" ? { n: t } : { op: t });
+  shot = null; busy = false; why = null; $("why").classList.remove("on");
+  ui(); layout();
+  // la 1re fois d'un chapitre : la carte du mot du prof
+  if (!S.seen.includes(S.ch) && !again) intro();
+}
+// ---------- l'expression : on fabrique le tir ----------
+function val(xs) {
+  let v = null, op = null;
+  for (const t of xs) {
+    if (t.op === "÷ 2") { if (v === null) return null; v = v / 2; continue; }
+    if (t.op) { op = t.op; continue; }
+    if (v === null) v = t.n; else if (op === "−") v -= t.n; else if (op === "+") v += t.n; else return null;
+    op = null;
+  }
+  return op ? null : v;
+}
+const last = () => X[X.length - 1];
+function tapGem(i) {
+  if (busy || bolt) return; const g = gemsAv[i];
+  if (last() && (!last().op || last().op === "÷ 2")) return nudge();
+  X.push({ n: g.n, k: g.k }); tone([440 + X.length * 40], .05); ui();
+}
+function tapOp(o) {
+  if (busy || bolt) return;
+  if (!X.length) return nudge();
+  if (o === "÷ 2") { if (last().op && last().op !== "÷ 2") return nudge(); X.push({ op: o }); }
+  else if (last().op && last().op !== "÷ 2") last().op = o; else X.push({ op: o });
+  tone([330], .05); ui();
+}
+function nudge() { tone([200], .06, "sine", .05); const g = $("gems"); g.querySelectorAll(".op").forEach(b => { b.classList.add("glow"); setTimeout(() => b.classList.remove("glow"), 900); }); }
+function ui() {
+  const c = chOf(); $("tname").textContent = c.n;
+  const d = $("dots"); d.innerHTML = Array.from({ length: c.lvls }, (_, k) => `<i class="${k < S.lv ? "on" : ""}"></i>`).join("");
+  const v = val(X), e = $("expr");
+  if (!X.length) e.innerHTML = `<span class="ph">Touche les nombres pour fabriquer ton tir</span>`;
+  else e.innerHTML = (bolt ? `<span class="ph">Bolt tire :</span>` : "") + X.map(t => t.op ? `<span>${t.op}</span>` : `<span>${t.n}°</span>`).join("") + (v !== null && X.length > 1 ? `<span class="eq">= ${fmt(v)}°</span>` : "");
+  const hint = miss >= 2 && !aided ? hintGems() : [];
+  $("gems").innerHTML = gemsAv.map((g, i) => `<button class="gem${g.k >= 0 ? " k" : ""}${hint.includes(g.n) ? " glow" : ""}" data-g="${i}">${g.std ? stdIcon(g.n) : ""}${g.n}°</button>`).join("") + ops.map(o => `<button class="gem op" data-o="${o}">${o}</button>`).join("");
+  const sh = $("shoot");
+  sh.disabled = bolt ? false : !(v !== null && v > 0 && v < 360);
+  sh.textContent = bolt ? "Ça rentre ?" : "Tirer";
+  $("back").style.visibility = bolt ? "hidden" : "visible";
+  $("gems").style.opacity = bolt ? .4 : 1;
+  draw();
+}
+const fmt = v => Number.isInteger(v) ? String(v) : String(v).replace(".", ",");
+function stdIcon(n) {
+  if (n === 180) return `<svg viewBox="0 0 24 24"><path d="M2 14h20" stroke="#262626" stroke-width="2.6"/><path d="M6 14a6 6 0 0 1 12 0" fill="none" stroke="#3D82C2" stroke-width="2"/></svg>`;
+  if (n === 90) return `<svg viewBox="0 0 24 24"><path d="M5 4v15h15" fill="none" stroke="#262626" stroke-width="2.6"/><rect x="5" y="13" width="6" height="6" fill="none" stroke="#3D82C2" stroke-width="2"/></svg>`;
+  return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#3D82C2" stroke-width="2.4"/><circle cx="12" cy="12" r="2" fill="#262626"/></svg>`;
+}
+function hintGems() { // la piste : les nombres du bon calcul brillent
+  const k = F.known.map(x => x.val);
+  return { opp: [k[0]], supp: [180, k[0]], comp: [90, k[0]], tour: [360, ...k], corr: [k[0]], alt: [k[0]], tri: [180, ...k], bis: [k[0]] }[F.r];
+}
+function answerX() {
+  const k = F.known.map(x => x.val);
+  return { opp: [k[0]], supp: [180, "−", k[0]], comp: [90, "−", k[0]], tour: [360, "−", k[0], "−", k[1]], corr: [k[0]], alt: [k[0]], tri: [180, "−", k[0], "−", k[1]], bis: [k[0], "÷ 2"] }[F.r].map(t => typeof t === "number" ? { n: t } : { op: t });
+}
+
+// ---------- dessin ----------
+const sv = $("sv"), NS = "http://www.w3.org/2000/svg";
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || sv).appendChild(e); return e; };
+let W = 0, H = 0, SC = 100, CX = 0, CY = 0, fx = [];
+const sp = p => ({ x: CX + p.x * SC, y: CY - p.y * SC });
+function layout() {
+  const land = innerWidth > innerHeight * 1.15, pan = $("pan"), wy = $("why");
+  let ph = 0, pw = 0;
+  if (land) { pw = Math.min(340, innerWidth * .42); pan.style.cssText = `right:0;top:56px;bottom:0;width:${pw}px;justify-content:center`; wy.style.cssText = `right:0;top:56px;bottom:0;width:${pw}px`; }
+  else { pan.style.cssText = `left:0;right:0;bottom:0`; ph = pan.offsetHeight; wy.style.cssText = `left:0;right:0;bottom:0;max-height:${Math.round(innerHeight * .64)}px`; }
+  const stg = $("stage"); stg.style.right = pw + "px"; stg.style.bottom = (why && !land ? Math.max(ph, wy.offsetHeight) : ph) + "px";
+  const r = stg.getBoundingClientRect(); W = r.width; H = r.height;
+  sv.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  SC = Math.max(60, Math.min(W, H) / 2 - 40) / 1.15; CX = W / 2; CY = H / 2;
+  draw();
+}
+addEventListener("resize", layout);
+function arcPath(c, r, d0, d1) { // de d0 à d1 (degrés, sens maths), le plus court
+  let dd = N(d1 - d0); const sw = dd <= 180 ? 1 : 0; if (dd > 180) dd = 360 - dd;
+  const p0 = { x: c.x + r * Math.cos(rad(d0)), y: c.y - r * Math.sin(rad(d0)) }, p1 = { x: c.x + r * Math.cos(rad(d1)), y: c.y - r * Math.sin(rad(d1)) };
+  return `M${c.x} ${c.y}L${p0.x} ${p0.y}A${r} ${r} 0 0 ${sw ? 0 : 1} ${p1.x} ${p1.y}Z`;
+}
+const arcOnly = (c, r, a, b) => arcPath(c, r, a, b).replace(/^M[^L]+L/, "M").replace(/Z$/, "");
+function lineEnds(a, b, kind) {
+  const A = sp(F.P[a]), B = sp(F.P[b]);
+  if (kind === "seg") return [A, B];
+  const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, ext = SC * .35;
+  return kind === "ray" ? [A, { x: B.x + ux * ext, y: B.y + uy * ext }] : [{ x: A.x - ux * ext, y: A.y - uy * ext }, { x: B.x + ux * ext, y: B.y + uy * ext }];
+}
+function angRadius(A) { const r = Math.min(...[A.a, A.b].map(p => Math.hypot(F.P[p].x - F.P[A.v].x, F.P[p].y - F.P[A.v].y))) * SC; return Math.min(r * .55, SC * .5); }
+function draw() {
+  if (!F) return; sv.textContent = "";
+  const gTrail = el("g", {});
+  el("defs", {}).innerHTML = `<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${Math.max(4, SC / 22)}"/></filter>`;
+  const hl = miss >= 2 && !aided;
+  // les angles connus : orange, avec leur nombre
+  F.known.forEach((k, i) => {
+    const c = sp(F.P[k.v]), r = angRadius(k), d0 = dirOf(F, k.v, k.a), d1 = dirOf(F, k.v, k.b);
+    const used = X.some(t => t.k === i);
+    const m0 = d0 + (N(d1 - d0) <= 180 ? N(d1 - d0) : N(d1 - d0) - 360) / 2;
+    let m = m0, rr = r * .62;
+    if (F.half) { // le grand angle : un anneau autour des 2 moitiés, son nombre à l'extérieur, dans la moitié qu'on ne cherche pas
+      const R2 = r * 1.45; el("path", { d: arcOnly(c, R2, d0, d1), fill: "none", stroke: "var(--o)", "stroke-width": used ? 14 : 10, "stroke-opacity": .8 });
+      m = d0 + (N(d1 - d0) <= 180 ? 1 : -1) * k.val * .75; rr = R2 + 24;
+    } else el("path", { d: arcPath(c, r, d0, d1), fill: "var(--o)", "fill-opacity": used ? .75 : .45, stroke: hl ? "var(--o)" : "none", "stroke-width": 4 });
+    const q = { x: c.x + rr * Math.cos(rad(m)), y: c.y - rr * Math.sin(rad(m)) };
+    el("text", { x: q.x, y: q.y, "font-size": Math.max(16, Math.min(22, SC / 6)), "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", translate: "no" }).textContent = k.val + "°";
+  });
+  // l'angle cherché : dans le brouillard, un « ? »
+  const t = F.t, tc = sp(F.P[t.v]), tr = angRadius(t), t0 = dirOf(F, t.v, t.a), t1 = dirOf(F, t.v, t.b);
+  if (!shot || !shot.done || !shot.in) {
+    const g = el("g", { filter: "url(#blur)" }); el("path", { d: arcPath(tc, tr * 1.25, t0 - 6, t1 + 6), fill: "var(--fog)", opacity: .9 }, g);
+    const m = t0 + (N(t1 - t0) <= 180 ? N(t1 - t0) : N(t1 - t0) - 360) / 2, q = { x: tc.x + tr * .7 * Math.cos(rad(m)), y: tc.y - tr * .7 * Math.sin(rad(m)) };
+    el("text", { x: q.x, y: q.y, "font-size": 22, "font-weight": 700, fill: "#fff", "text-anchor": "middle", "dominant-baseline": "central" }).textContent = "?";
+  } else {
+    el("path", { d: arcPath(tc, tr, t0, t1), fill: "var(--b)", "fill-opacity": .6 });
+    const m = t0 + (N(t1 - t0) <= 180 ? N(t1 - t0) : N(t1 - t0) - 360) / 2, q = { x: tc.x + tr * .62 * Math.cos(rad(m)), y: tc.y - tr * .62 * Math.sin(rad(m)) };
+    el("text", { x: q.x, y: q.y, "font-size": Math.max(16, Math.min(22, SC / 6)), "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central" }).textContent = t.val + "°";
+  }
+  // la piste : la ligne droite, le coin, le tour… s'allument
+  if (hl) {
+    if (F.r === "supp") { const [a, b] = lineEnds(F.L[0][0], F.L[0][1], "line"); el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "var(--o)", "stroke-width": 9, "stroke-opacity": .5 }); }
+    if (F.r === "tri") el("path", { d: `M${sp(F.P.A).x} ${sp(F.P.A).y}L${sp(F.P.B).x} ${sp(F.P.B).y}L${sp(F.P.C).x} ${sp(F.P.C).y}Z`, fill: "var(--o)", "fill-opacity": .15 });
+  }
+  // les traits
+  F.L.forEach(([a, b, k]) => { const [p, q] = lineEnds(a, b, k); el("line", { x1: p.x, y1: p.y, x2: q.x, y2: q.y, stroke: "var(--ink)", "stroke-width": 3, "stroke-linecap": "round" }); });
+  if (F.par) [["A", "B"], ["C", "D"]].forEach(([a, b]) => { const p = sp(F.P[b]); el("path", { d: `M${p.x - 26} ${p.y - 7}l8 7-8 7`, fill: "none", stroke: "var(--ink)", "stroke-width": 2.5 }); });
+  F.right.forEach(R => { const c = sp(F.P[R.v]), a = U(dirOf(F, R.v, R.a)), b = U(dirOf(F, R.v, R.b)), s = 24; el("path", { d: `M${c.x + a.x * s} ${c.y - a.y * s}L${c.x + (a.x + b.x) * s} ${c.y - (a.y + b.y) * s}L${c.x + b.x * s} ${c.y - b.y * s}`, fill: "none", stroke: "var(--ink)", "stroke-width": 2 }); });
+  if (F.ticks) F.ticks.forEach(T => { const c = sp(F.P[T.v]), d0 = dirOf(F, T.v, T.a), d1 = dirOf(F, T.v, T.b), m = d0 + (N(d1 - d0) <= 180 ? N(d1 - d0) : N(d1 - d0) - 360) / 2, r = angRadius(F.t) * 1.12; el("path", { d: arcOnly(c, r, d0, d1), fill: "none", stroke: "var(--ink)", "stroke-width": 2 }); const p = { x: c.x + r * Math.cos(rad(m)), y: c.y - r * Math.sin(rad(m)) }, u = U(m); el("line", { x1: p.x - u.x * 7, y1: p.y + u.y * 7, x2: p.x + u.x * 7, y2: p.y - u.y * 7, stroke: "var(--ink)", "stroke-width": 2.5 }); });
+  // le but : au bout de la demi-droite cherchée
+  const gp = goalPt(), gd = N(dirOf(F, t.v, t.b));
+  const gu = U(gd), gn = { x: -gu.y, y: gu.x };
+  const post = (s) => ({ x: gp.x + gn.x * 26 * s, y: gp.y - gn.y * 26 * s });
+  const p1 = post(1), p2 = post(-1), back = { x: gu.x * 20, y: -gu.y * 20 }, scored = shot && shot.done && shot.in;
+  const net = el("g", { id: "goal" });
+  el("path", { d: `M${p1.x} ${p1.y}L${p1.x + back.x} ${p1.y + back.y}L${p2.x + back.x} ${p2.y + back.y}L${p2.x} ${p2.y}Z`, fill: scored ? "var(--g)" : "#fff", "fill-opacity": scored ? .45 : .85, stroke: "none" }, net);
+  for (let k = -1; k <= 1; k += 1 / 3) { const a = post(k); el("line", { x1: a.x, y1: a.y, x2: a.x + back.x, y2: a.y + back.y, stroke: "#0006", "stroke-width": 1 }, net); }
+  for (let k = 1 / 3; k < 1; k += 1 / 3) { const a = post(1), b = post(-1); el("line", { x1: a.x + back.x * k, y1: a.y + back.y * k, x2: b.x + back.x * k, y2: b.y + back.y * k, stroke: "#0006", "stroke-width": 1 }, net); }
+  el("path", { d: `M${p1.x} ${p1.y}L${p1.x + back.x} ${p1.y + back.y}L${p2.x + back.x} ${p2.y + back.y}L${p2.x} ${p2.y}`, fill: "none", stroke: "var(--ink)", "stroke-width": 4.5, "stroke-linejoin": "round" }, net);
+  // les lettres
+  const fs = Math.max(16, Math.min(21, SC / 6.5));
+  for (const k in F.P) {
+    const p = sp(F.P[k]); let dx = 0, dy = 0;
+    if (k === "O") {
+      const secs = [...F.known, F.t].filter(A => A.v === "O").map(A => { const a = dirOf(F, "O", A.a), w = N(dirOf(F, "O", A.b) - a); return w <= 180 ? [a, w] : [N(a + w), 360 - w]; });
+      const ds = F.L.flat().filter(x => typeof x === "string" && F.P[x] && x !== "O").map(x => dirOf(F, "O", x)).concat(secs.map(([a, w]) => a + w / 2));
+      let best = 0, bg = -1;
+      for (let d = 0; d < 360; d += 5) { let g = Math.min(...ds.map(x => Math.min(N(x - d), N(d - x)))); if (secs.some(([a, w]) => N(d - a) < w)) g *= .45; if (g > bg) { bg = g; best = d; } }
+      dx = Math.cos(rad(best)) * 18; dy = -Math.sin(rad(best)) * 18;
+    }
+    else { const o = F.P.O ? { x: 0, y: 0 } : centroid(); const u = { x: F.P[k].x - o.x, y: F.P[k].y - o.y }, L = Math.hypot(u.x, u.y) || 1; dx = u.x / L * 22; dy = -u.y / L * 22; if (F.par && "EF".includes(k)) { const t = dirOf(F, "F", "E"), d = k === "F" || F.r === "corr" ? (180 + t + 180) / 2 : t / 2; dx = Math.cos(rad(d)) * 22; dy = -Math.sin(rad(d)) * 22; } if (F.par && "GH".includes(k)) { dx = 18; dy = 0; } }
+    el("text", { x: p.x + dx, y: p.y + dy, "font-size": fs, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", translate: "no" }).textContent = k;
+  }
+  // le ballon
+  const bp = shot ? shot.p : tc;
+  el("circle", { cx: bp.x, cy: bp.y, r: 10, fill: "#fff", stroke: "var(--ink)", "stroke-width": 2.5 });
+  el("path", { d: Array.from({ length: 5 }, (_, i) => `${i ? "L" : "M"}${bp.x + 4.2 * Math.cos(rad(90 + i * 72))} ${bp.y - 4.2 * Math.sin(rad(90 + i * 72))}`).join("") + "Z", fill: "var(--ink)" });
+  if (shot && shot.trail) el("line", { x1: tc.x, y1: tc.y, x2: bp.x, y2: bp.y, stroke: shot.in ? "var(--g)" : "var(--bad)", "stroke-width": 4, "stroke-opacity": .8 }, gTrail);
+  if (shot && shot.sweep !== undefined) { const r = tr * .9; el("path", { d: arcPath(tc, r, t0, t0 + shot.sweep * sgn()), fill: "none", stroke: "var(--b)", "stroke-width": 4 }); }
+  fx.forEach(f => f());
+}
+const centroid = () => { const ks = Object.keys(F.P); return { x: ks.reduce((s, k) => s + F.P[k].x, 0) / ks.length, y: ks.reduce((s, k) => s + F.P[k].y, 0) / ks.length }; };
+function sgn() { const d = N(dirOf(F, F.t.v, F.t.b) - dirOf(F, F.t.v, F.t.a)); return d <= 180 ? 1 : -1; }
+function goalPt() { const t = F.t, c = sp(F.P[t.v]), d = dirOf(F, t.v, t.b), far = F.t.far ? sp(F.P[F.t.far]) : sp(F.P[t.b]); const L = Math.hypot(far.x - c.x, far.y - c.y) + 42; return { x: c.x + Math.cos(rad(d)) * L, y: c.y - Math.sin(rad(d)) * L }; }
+
+// ---------- son ----------
+let AC = null;
+function tone(fs, d = .09, type = "triangle", v = .12) { if (!S.son) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t0 = AC.currentTime; fs.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t0 + i * d); g.gain.exponentialRampToValueAtTime(.001, t0 + i * d + d * 1.6); o.connect(g).connect(AC.destination); o.start(t0 + i * d); o.stop(t0 + i * d + d * 1.8); }); } catch (e) {} }
+function voice(t) { if (!S.son || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g, "").replace(/°/g, " degrés").replace(/\/\//g, " parallèle à ").replace(/−/g, " moins ")); u.lang = "fr-FR"; speechSynthesis.speak(u); } catch (e) {} }
+function anim(ms, step, done) { if (reduce) ms = Math.min(ms, 150); const t0 = performance.now(); const f = n => { const t = Math.min(1, (n - t0) / ms); step(t); if (t < 1) requestAnimationFrame(f); else done && done(); }; requestAnimationFrame(f); }
+const ease = t => 1 - Math.pow(1 - t, 3);
+const later = (ms, f) => setTimeout(f, reduce ? Math.min(ms, 200) : ms);
+
+// ---------- le tir ----------
+function shoot(xs, cb) {
+  const v = val(xs); busy = true; S.st.tirs++; save();
+  const ok = v === F.t.val, t = F.t, tc = sp(F.P[t.v]), d0 = dirOf(F, t.v, t.a);
+  shot = { p: tc, sweep: 0 };
+  tone([300, 380], .06);
+  anim(700, x => { shot.sweep = Math.min(v, 359) * ease(x); draw(); }, () => {
+    const d = d0 + sgn() * v, g = goalPt(), L = Math.hypot(g.x - tc.x, g.y - tc.y) + (ok ? 6 : 60);
+    shot.trail = 1; shot.in = ok;
+    anim(500, x => { shot.p = { x: tc.x + Math.cos(rad(d)) * L * x, y: tc.y - Math.sin(rad(d)) * L * x }; draw(); }, () => {
+      shot.done = 1; draw();
+      if (ok) { tone([523, 659, 784, 1046], .08); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} } else tone([260, 200], .12, "sine", .1);
+      cb(ok);
+    });
+  });
+}
+function onShoot() {
+  if (busy) return;
+  if (bolt) return boltAsk();
+  const v = val(X); if (v === null) return;
+  const X0 = X.slice();
+  shoot(X, ok => {
+    if (ok) { S.st.buts++; if (!miss && !aided) S.st.premier++; if (aided) S.st.aides++; save(); later(700, () => askWhy(X0)); return; }
+    miss++; later(1300, () => {
+      // à côté : la figure change (on ne règle rien à l'œil), le travail reste
+      if (miss >= 3) { aided = true; }
+      const keep = miss; startLevel(true); miss = keep; if (aided) { X = answerX(); } ui();
+    });
+  });
+}
+// Bolt tire ; l'élève dit avant si ça rentre
+function boltAsk() {
+  const w = $("why"); why = 1; w.classList.add("on");
+  w.innerHTML = `<h3>Bolt tire : ${X.map(t => t.op || t.n + "°").join(" ")}. Ça rentre ?</h3><button class="ch" data-b="1">Oui, ça rentre</button><button class="ch" data-b="0">Non, à côté</button>`;
+  layout();
+  w.querySelectorAll("[data-b]").forEach(b => b.onclick = () => {
+    const said = b.dataset.b === "1", B = bolt; w.classList.remove("on"); why = null; layout();
+    shoot(X, ok => {
+      const right = said === ok;
+      later(900, () => {
+        w.classList.add("on"); why = 1;
+        w.innerHTML = `<h3>${right ? "Bien vu." : "Regarde le tir."} Bolt s'est trompé : ${B[1]}.</h3><p>${LOOK[F.r][0].toUpperCase() + LOOK[F.r].slice(1)}.</p><p>À toi de tirer.</p><div class="go"><button class="big" data-b="go">Je tire</button></div>`;
+        layout(); voice(`Bolt s'est trompé : ${B[1]}.`);
+        w.querySelector("[data-b=go]").onclick = () => { w.classList.remove("on"); why = null; bolt = null; X = []; shot = null; busy = false; ui(); layout(); };
+      });
+    });
+  });
+}
+// Pourquoi ça rentre ? Puis la rédaction du prof, à côté de la figure, qu'on ne peut pas sauter
+function askWhy(X0) {
+  const w = $("why"); why = 1; w.classList.add("on");
+  // les 2 autres choix : ceux qu'on confond le plus, puis les relations déjà vues ; le mot d'une relation pas encore vue n'est pas dit
+  const seen = CH.slice(0, Math.min(S.ch, 7) + 1).map(c => c.r);
+  const CONF = { opp: ["supp", "corr"], supp: ["opp", "comp"], comp: ["supp", "tour"], tour: ["tri", "supp"], corr: ["alt", "opp"], alt: ["corr", "supp"], tri: ["tour", "supp"], bis: ["opp", "comp"] };
+  const others = [...new Set([...CONF[F.r], ...seen.filter(r => r !== F.r)])].slice(0, 2);
+  const say = r => seen.includes(r) ? REASON[r] : REASON[r].split(" (")[0] + ".";
+  rs = (rs + 7) % 2147483647;
+  const opts = [F.r, ...others].sort(() => rnd() - .5);
+  w.innerHTML = `<h3>But. Pourquoi ${fmtX(X0)} ?</h3>` + opts.map(r => `<button class="ch" data-r="${r}">${say(r)}</button>`).join("") + `<p class="msg" id="wmsg"></p>`;
+  layout();
+  let tries = 0;
+  w.querySelectorAll("[data-r]").forEach(b => b.onclick = () => {
+    if (b.classList.contains("bad")) return;
+    if (b.dataset.r !== F.r) {
+      tries++; b.classList.add("bad");
+      $("wmsg").textContent = `« ${b.textContent.replace(/\.$/, "")} » voudrait dire : ${LOOK[b.dataset.r]}. Ici, ${LOOK[F.r]}.`;
+      tone([220], .08, "sine", .06); return;
+    }
+    if (!tries) S.st.why1++; save();
+    showRedac();
+  });
+}
+const fmtX = xs => xs.map(t => t.op || t.n + "°").join(" ") + (xs.length > 1 ? " = " + fmt(val(xs)) + "°" : "");
+function showRedac() {
+  const r = redac(F), w = $("why");
+  const lines = [[`<span class="k">On sait que</span> ${r.s}`, ""], r.o ? [r.o, "lien"] : null, [`<span class="k">Donc</span> ${r.d}`, ""]].filter(Boolean);
+  w.innerHTML = `<h3>Comme sur la copie :</h3>` + lines.map((l, i) => `<div class="ln ${l[1]}" data-i="${i}" style="opacity:0">${l[0]}</div>`).join("") + `<p class="aide">${r.h}</p><div class="go"><button class="big" id="wgo" style="visibility:hidden">Suivant</button></div>`;
+  layout();
+  let i = 0;
+  const step = () => {
+    const e = w.querySelector(`[data-i="${i}"]`); if (!e) { $("wgo").style.visibility = "visible"; return; }
+    e.style.opacity = 1; voice(e.innerHTML); i++; later(1700, step);
+  };
+  step();
+  $("wgo").onclick = () => { w.classList.remove("on"); why = null; next(); };
+}
+function next() {
+  const c = chOf(); S.lv++;
+  if (S.lv >= c.lvls) { if (!S.done.includes(S.ch)) S.done.push(S.ch); if (S.ch < CH.length - 1) { S.ch++; S.lv = 0; } else S.lv = 0; }
+  save(); startLevel();
+}
+// ---------- la carte du mot du prof ----------
+function intro() {
+  const c = chOf(); S.seen.push(S.ch); save();
+  $("ih").textContent = c.n; $("ip").textContent = c.ph; $("iv").textContent = c.vv;
+  $("iart").innerHTML = ""; $("intro").classList.add("on"); voice(c.n + ". " + c.ph);
+  $("igo").onclick = () => { $("intro").classList.remove("on"); try { speechSynthesis.cancel(); } catch (e) {} };
+}
+// ---------- entrées ----------
+$("gems").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.g !== undefined) tapGem(+b.dataset.g); else if (b.dataset.o) tapOp(b.dataset.o); });
+$("back").onclick = () => { if (busy || bolt) return; X.pop(); ui(); };
+$("shoot").onclick = onShoot;
+$("snd").onclick = () => { S.son = S.son ? 0 : 1; save(); $("snd-w").style.display = S.son ? "" : "none"; };
+$("mbtn").onclick = () => { menuUI(); $("menu").classList.add("on"); };
+function menuUI() {
+  $("chlist").innerHTML = CH.map((c, i) => `<button class="ch" data-c="${i}" ${i <= Math.max(S.ch, ...S.done, 0) || S.done.includes(i - 1) ? "" : "disabled"}><span class="lvl${S.done.includes(i) ? " f" : ""}"></span>${c.n}</button>`).join("");
+  const t = S.st; $("adst").textContent = `Tirs : ${t.tirs}. Buts : ${t.buts}, dont ${t.premier} du premier coup et ${t.aides} avec le calcul donné. « Pourquoi » trouvé du premier coup : ${t.why1}.`;
+}
+$("menu").onclick = e => {
+  const b = e.target.closest("button"), m = b && b.dataset.m;
+  if (e.target === $("menu") || m === "close") $("menu").classList.remove("on");
+  if (b && b.dataset.c !== undefined && !b.disabled) { S.ch = +b.dataset.c; S.lv = 0; save(); $("menu").classList.remove("on"); startLevel(); }
+  if (m === "adulte") $("ad").style.display = $("ad").style.display === "none" ? "" : "none";
+  if (m === "raz") { S = fresh(); save(); $("menu").classList.remove("on"); startLevel(); }
+};
+$("snd-w").style.display = S.son ? "" : "none";
+window.__t = { get S() { return S; }, get F() { return F; }, get X() { return X; }, get busy() { return busy; }, get bolt() { return bolt; }, get miss() { return miss; }, val, mkFig, redac, answerX: () => answerX(), go: (c, l) => { S.ch = c; S.lv = l; if (!S.seen.includes(c)) S.seen.push(c); save(); startLevel(); }, gemsAv: () => gemsAv };
+startLevel();
+</script>
+</body>
+</html>

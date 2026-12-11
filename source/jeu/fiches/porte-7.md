@@ -144,3 +144,23 @@ Ses mots :
 - Symboles (//, ∈…) : ils doivent être expliqués en vraies phrases françaises, au moins une fois.
 
 Ce que ça prouve : le visuel est bon ; **la boucle de jeu, non** (un seul geste, une seule relation). Et ma méthode coûte trop cher : en 2 jours, 37 commits, 5 prototypes, 1 615 lignes de documents de conception, pour une seule notion jouable.
+
+## Version 3 : « Tir cadré », tout le chapitre (11 décembre, après l'essai n° 2)
+
+Réponses de l'adulte : l'élève ne teste pas (« jeu répétitif, uniquement l'angle opposé ») ; reprendre une structure qui a fait ses preuves : d'accord ; moteur et ressources libres : « si tu veux » ; **l'appli des angles n'est jamais donnée à un élève** ; Kahoot (DragonBox Geometry) essayé : « ce n'est pas ce qui est recherché ».
+
+Structure reprise : **Angle Jungle** (CMU, 2017, CM1 à 6e) : le nombre fabrique le geste (on « forge » une valeur, elle devient un tir) ; un tableau des éléments de jeu, ajoutés un par un ; une baisse de difficulté à chaque nouveauté ; « peut-on jouer sans penser à la notion ? » doit répondre non.
+
+| Retour de l'essai n° 2 | Dans Tir cadré |
+|---|---|
+| Calibrage trop large | Le but n'est accepté qu'au **degré exact** (nombre entier calculé, pas de visée au doigt). |
+| On fait rentrer par la forme | Le but est **dans le brouillard** : on ne vise pas à l'œil, on fabrique le nombre (180 − 43, 90 − 29, 360 − a − b, 130 ÷ 2). Choisir les nombres et le signe = reconnaître la relation. |
+| Le texte du bas n'est pas lu | Après le but : « Pourquoi ça rentre ? » (3 choix, il faut toucher le bon ; un mauvais dit ce que son mot voudrait dire) ; puis la rédaction arrive ligne par ligne, lue à voix haute, « Suivant » seulement à la fin, à la place des boutons (là où sont les yeux). |
+| Répétitif, seulement les opposés | 9 chapitres : opposés, supplémentaires, complémentaires, tour complet, correspondants, alternes-internes, triangle, bissectrice, puis le mélange (sans fin). 4 tirs par chapitre : découverte, encore, **Bolt se trompe** (on juge son tir avant de le voir), un nombre en trop. |
+| Symboles en vraies phrases | Carte du chapitre : « (d) // (d') veut dire : (d) et (d') sont parallèles, elles ne se croisent jamais. » ; sous la rédaction : « Le signe // se lit « parallèle à » ». Le chapeau des angles est dessiné. |
+
+Raté : le ballon part à côté (trait plein, pas de pointillés), la figure change (on ne règle rien à l'œil). 2 ratés : les nombres utiles brillent et la piste s'allume (la ligne droite, le triangle). 3 : le calcul est écrit, il reste à tirer (compté « avec le calcul donné », jamais « raté »).
+
+Test : `NODE_PATH=$(npm root -g) node tests/tir.js [captures]` (2 400 figures refaites depuis les points ; 1° de trop = à côté ; chaque chapitre au doigt à 414, 4 à 320 et à 896 couché ; mauvais choix expliqué ; rédaction ligne par ligne ; Bolt ; piste et calcul donné ; rechargement ; menu ; 44 px, textes séparés).
+
+Pas encore : avatar, ballon ou maillot au choix ; récompenses entre les chapitres (la « cabane » d'Angle Jungle) ; nommer les angles soi-même (lettres à toucher). À décider après l'essai n° 3.
