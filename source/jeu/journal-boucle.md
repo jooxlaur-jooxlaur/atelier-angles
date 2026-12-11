@@ -68,3 +68,7 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 - Portes 1 à 6 validées par délégation (« Toi, je juge au brouillon »), chacune avec sa fiche (`fiches/porte-N.md`), le test du registre vert à chaque fois.
 - Erreurs attrapées en route : « 2-3-3 » attribué à Yu-kai sans source ; numéros de contradictions cités de mémoire ; une vraie contradiction (retour proportionnel contre « pas de tâtonnement ») ; « 21 cases » au lieu de 19 (d'où : les chiffres de mes fiches se comptent par un outil, R6).
 - Porte 7 : `brouillon.html` (jouet en X, pièces d'angle, trou dans le brouillard, angle fantôme, demi-lune), test au doigt sur 3 tailles, captures regardées, publié. **Boucle arrêtée : à l'adulte d'essayer.**
+
+## 11 décembre — essai de l'adulte n° 1 du brouillon : « perdu »
+- But invisible (losange dans le brouillard), rien ne dit ce qui se prend, demi-lune à 3 règles cachées, pointillés du raté incompris, trop d'essais-erreurs. Détail : `fiches/porte-7.md`.
+- Porte 7 pas validée. Grille des 4 secondes ajoutée à la méthode.

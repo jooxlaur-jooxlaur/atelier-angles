@@ -48,3 +48,30 @@
 - « Le jouet en X » du menu remettait la progression à zéro : corrigé et testé.
 
 **Contre-avis :** « Un brouillon fait en 1 soirée, sans aucun essai d'élève, risque de répéter l'erreur de MIRAGE : du travail avant d'avoir vu un joueur. » C'est pour ça que la boucle s'arrête ici : rien de plus n'est construit avant ton essai.
+
+---
+
+## Essai de l'adulte n° 1 (11 décembre) : pas validée
+
+Ses mots :
+- « Perdu. J'ai vraiment eu du mal à comprendre ce qu'il fallait faire. »
+- « J'ai pas tout de suite compris que le losange entouré de bleu, c'est la pièce à compléter. »
+- « Le gros demi-cercle, j'ai pas vraiment compris comment l'utiliser. »
+- « Il n'y a aucune indication sur les pièces qui peuvent bouger et les pièces fixes. »
+- « Une fois le gros demi-cercle bleu placé, pourquoi des parties de celui-ci disparaissent ? »
+- « Pourquoi il y a des pointillés qui apparaissent des fois sur les figures ? »
+- « Après énormément d'essais-erreurs (beaucoup trop pour un début de jeu). »
+- « Il y a peut-être quelque chose à faire avec tout ça. Mais dans l'état, ce n'est pas abouti. »
+
+Ce que ça prouve (R4 : ce qu'il ne comprend pas, l'élève non plus) :
+
+| Constat | Piège | Cause chez moi |
+|---|---|---|
+| Le but ne se voit pas : un losange dans du brouillard ne dit pas « remplis-moi » | P4, P7 | j'ai choisi le brouillard pour empêcher de viser à l'œil (S4) et j'ai caché le but avec |
+| Rien ne dit ce qui se prend | P4, P20 (Nielsen : visibilité) | oubli |
+| La demi-lune = 3 règles cachées (la poser sur une droite, du bon côté sans couvrir l'autre brouillard, toucher ce qu'il faut enlever) | P2 inversé : rien n'explique, rien ne montre non plus | Facilité notée 4 sans essai : c'était 1 |
+| Les pointillés du raté ne disent rien | P7 | un retour pensé par moi, jamais regardé par un débutant |
+| Trop d'essais-erreurs : on tâtonne pour **comprendre le jeu**, pas l'angle | P16 à l'envers, P22 | 2 relations et 5 mécaniques en 3 minutes |
+| Mon « testé » ne testait que les gestes, pas la compréhension | P13 | les tests disaient « ça marche », personne n'avait joué en débutant |
+
+Décision : porte 7 reste en cours. Règle ajoutée à `methode.md`, porte 7 : la **grille des 4 secondes** pour chaque écran avant de publier.
