@@ -1,18 +1,37 @@
-# Registre des éléments du jeu (11 décembre 2026)
+# Registre du jeu : portes, métriques, stratégies, éléments (11 décembre 2026)
 
-Suit `methode.md`. **Un élément n'entre dans le jeu que s'il est « retenu » ici, avec sa stratégie.** Vérifié par `node tests/strategie.js` (depuis `source/jeu/`).
+Suit `methode.md`. **Un élément n'entre dans le jeu que s'il est « retenu » ici, avec sa stratégie, et quand sa porte est ouverte.** Vérifié par `node tests/strategie.js` (depuis `source/jeu/`), lancé aussi par `publier.sh`.
 
-Format :
-- les tableaux ci-dessous sont lus par le test, ne pas changer leurs colonnes ;
+Format (lu par le test) :
+- ne pas changer les colonnes des tableaux ;
 - une case vide s'écrit `—` ;
-- plusieurs valeurs sont séparées par des virgules.
+- plusieurs valeurs sont séparées par des virgules ;
+- « Validé adulte » = une date **et** ses mots entre « ».
 
-## Métriques (porte 2 : à écrire avec l'adulte)
+## Portes
 
-| ID | Métrique | Rang |
-|---|---|---|
+| Porte | Nom | État | Validé adulte |
+|---|---|---|---|
+| 0 | Comprendre | en cours | — |
+| 1 | Les joueurs | en cours | — |
+| 2 | Le Strategy Dashboard | à faire | — |
+| 3 | L'expérience visée | à faire | — |
+| 4 | Les stratégies | à faire | — |
+| 5 | Le brainstorm | à faire | — |
+| 6 | Les éléments et le plan de bataille | à faire | — |
+| 7 | Le brouillon jouable | à faire | — |
+| 8 | Construire | à faire | — |
 
-## Avatars (porte 1 : `joueur-au-centre.md`, section 4)
+État : `à faire`, `en cours`, `validée`.
+
+## Métriques
+
+| ID | Métrique | Rang | Validé adulte |
+|---|---|---|---|
+
+## Avatars
+
+Le détail est dans `joueur-au-centre.md`, section 4.
 
 | ID | Avatar |
 |---|---|
@@ -23,10 +42,10 @@ Format :
 | A5 | Enfant de 9 ans (doit comprendre) |
 | A6 | Adulte testeur |
 
-## Stratégies (porte 4 : à écrire, puis à valider par l'adulte)
+## Stratégies
 
-| ID | Pour obtenir (action désirée) | Chez | Phase | Core Drives | Par quel moyen | Métrique | Statut |
-|---|---|---|---|---|---|---|---|
+| ID | Pour obtenir (action désirée) | Chez | Phase | Core Drives | Par quel moyen | Métrique | Statut | Validé adulte |
+|---|---|---|---|---|---|---|---|---|
 
 ## Éléments
 
@@ -35,17 +54,19 @@ Statut :
 - `retenu` : tout est exigé ;
 - `rejeté` : le pourquoi est exigé.
 
-| ID | Élément | Statut | Stratégie | Métrique | Avatars | Core Drives | Phase | Action désirée | Grille | Validé adulte | Pourquoi (si rejeté) / note |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| E1 | Pas de valeurs (62°, 180°) au début : l'angle se vit par l'ouverture et le geste | idée | — | — | — | — | — | — | — | — | idée de l'adulte (11 déc.) |
-| E2 | Rebond « comme un miroir » comme règle du jeu | idée | — | — | — | — | — | — | — | — | l'adulte : il est assez mature pour la comprendre |
-| E3 | Varier les lieux et les activités | idée | — | — | — | — | — | — | — | — | l'adulte : pas sans stratégie d'abord |
-| E4 | Mêmes types d'angles dans des dispositions différentes (variation) | idée | — | — | — | — | — | — | — | — | l'adulte : la répétition qui ancre |
-| E5 | Chasse aux angles en photo (niveau fait d'un vrai objet) | idée | — | — | — | — | — | — | — | — | question posée à l'adulte, sans réponse |
-| E6 | Lieux et objets de la vraie vie (coller) ; image du même tir sur un vrai lieu (pont) | idée | — | — | — | — | — | — | — | — | transfert, demande de l'adulte |
-| E7 | Tower Defense (« défendre ») de MIRAGE comme une activité | idée | — | — | — | — | — | — | — | — | MIRAGE en pause, moteur gardé |
-| E8 | Bolt qui se trompe, l'élève le juge | idée | — | — | — | — | — | — | — | — | contre « recopier sans comprendre » (v4) |
-| E9 | Défi à 2 sur le même appareil, ou par code dit de vive voix | idée | — | — | — | — | — | — | — | — | optionnel, jamais en ligne |
-| E10 | Départ guidé de MIRAGE (21 bulles) | rejeté | — | — | — | — | — | — | — | — | explique avant de faire toucher (P2), murs de texte (P3) |
-| E11 | Défi en ligne, classement entre joueurs | rejeté | — | — | — | — | — | — | — | — | l'adulte : pas en ligne pour un élève (P17) |
-| E12 | Énergie (« éclairs ») de MIRAGE | rejeté | — | — | — | — | — | — | — | — | l'adulte ne l'a pas comprise : retour qui ne déclenche rien (P7) |
+Puissance et Facilité (Yu-kai) : de 1 à 5.
+
+| ID | Élément | Statut | Stratégie | Métrique | Avatars | Core Drives | Phase | Action désirée | Puissance | Facilité | Grille | Validé adulte | Pourquoi (si rejeté) / note |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| E1 | Pas de valeurs (62°, 180°) au début : l'angle se vit par l'ouverture et le geste | idée | — | — | — | — | — | — | — | — | — | — | idée de l'adulte (11 déc.) : « une idée comme une autre » |
+| E2 | Rebond « comme un miroir » comme règle du jeu | idée | — | — | — | — | — | — | — | — | — | — | l'adulte : « je pense qu'il est assez mature pour le comprendre » |
+| E3 | Varier les lieux et les activités | idée | — | — | — | — | — | — | — | — | — | — | l'adulte : pas sans stratégie d'abord |
+| E4 | Mêmes types d'angles dans des dispositions différentes (variation) | idée | — | — | — | — | — | — | — | — | — | — | l'adulte : la répétition qui ancre |
+| E5 | Chasse aux angles en photo (niveau fait d'un vrai objet) | idée | — | — | — | — | — | — | — | — | — | — | question posée à l'adulte, sans réponse |
+| E6 | Lieux et objets de la vraie vie (coller) ; image du même tir sur un vrai lieu (pont) | idée | — | — | — | — | — | — | — | — | — | — | lien avec la vraie vie, demande de l'adulte |
+| E7 | Tower Defense (« défendre ») de MIRAGE comme une activité | idée | — | — | — | — | — | — | — | — | — | — | MIRAGE en pause, moteur gardé |
+| E8 | Bolt qui se trompe, l'élève le juge | idée | — | — | — | — | — | — | — | — | — | — | contre « recopier sans comprendre » (v4) |
+| E9 | Défi à 2 sur le même appareil, ou par code dit de vive voix | idée | — | — | — | — | — | — | — | — | — | — | optionnel, jamais en ligne |
+| E10 | Départ guidé de MIRAGE (21 bulles) | rejeté | — | — | — | — | — | — | — | — | — | — | explique avant de faire toucher (P2), murs de texte (P3) |
+| E11 | Défi en ligne, classement entre joueurs | rejeté | — | — | — | — | — | — | — | — | — | — | l'adulte : pas en ligne pour un élève (P17) |
+| E12 | Énergie (« éclairs ») de MIRAGE, telle qu'elle est | rejeté | — | — | — | — | — | — | — | — | — | — | l'adulte ne l'a pas comprise : retour qui ne déclenche rien (P7). Une limite de ressources pourra revenir, avec sa stratégie. |

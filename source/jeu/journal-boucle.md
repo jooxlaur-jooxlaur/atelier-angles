@@ -57,3 +57,9 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
   - « On sait » : chaque fait se touche (l'angle clignote, la voix le lit).
 - Tests : `mirage-jeu.js` vert (guide suivi à 414, 320, 896 couché : bulle visible, jamais sur la cible, un seul bouton actif ; mondes 1 et 2 gagnés) ; `mirage-moteur.js 300` vert.
 - Réponse donnée sur les 1ers prototypes : Panier → le Scan (L7) ; Chantier → mini-jeu bonus possible plus tard.
+
+## 11 décembre — méthode avant tout (boucle arrêtée, à la demande de l'adulte)
+- L'adulte : « l'âme d'un jeu » = le joueur et ses Core Drives au centre ; apprendre sans s'en rendre compte, réutiliser, combiner ; varier les lieux et les activités ; lien avec la vraie vie ; compris par un enfant de 9 ans, désirable pour un ado ; jamais en ligne ; aucun élément sans stratégie ; l'échec doit exister, sans faire lâcher.
+- Fait : `joueur-au-centre.md` (Yu-kai vérifié sur son site, avatars, piliers, MIRAGE au crible), `methode.md` (9 portes, 22 pièges, 13 questions, règles R1 à R10, fiche de proposition), `fonctions.md` (registre), `tests/strategie.js` (12 cas essayés : il refuse chaque erreur remise exprès), `publier.sh` refuse de publier si le registre n'est pas tenu. MIRAGE en pause.
+- Relecture à froid : chiffre Quantic Foundry attribué à la mauvaise page, classement Brawl Stars pas sûr, phrase de physique fausse, 3 étapes de Yu-kai oubliées, passages anciens qui contredisaient les nouvelles règles : corrigés.
+- Porte en cours : 0 (faire valider la méthode), puis 1 (questions sur les joueurs).

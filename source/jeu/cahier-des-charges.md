@@ -1,5 +1,7 @@
 # Jeu des angles : cahier des charges (10 décembre 2026)
 
+> **11 décembre** : pour la façon de concevoir, `methode.md` passe avant ce fichier ; pour le joueur, `joueur-au-centre.md`. Les contradictions relevées : section 14.
+
 Validé par l'adulte (« OK pour le cahier des charges »). À lire avec `conception.md` (le pourquoi, la recherche, le cours) et `maquettes.html` (à quoi ça ressemble). **C'est ce document que suit le Claude qui construit le vrai jeu.** Il peut le contredire s'il a une meilleure idée, en écrivant pourquoi ; les règles marquées ⛔ ne se discutent pas.
 
 ---

@@ -1,17 +1,21 @@
-# Méthode de conception du jeu (11 décembre 2026)
+# Méthode de conception du jeu (11 décembre 2026, revue le même jour)
 
 Demande de l'adulte :
 - « Crée d'abord les outils qui te permettront de ne pas tomber dans les pièges des mauvais concepteurs de jeux, et que tu suivras systématiquement. »
 - « Ne jamais rajouter des éléments juste pour rajouter. Aie une ou plusieurs stratégies avant de le faire. »
 - « Agis comme un concepteur de jeu centré sur l'humain. »
+- « Assure-toi que tout soit juste à 100 %, qu'il ne te manque rien, et que tu suivras vraiment systématiquement à chaque fois les instructions. »
 
-**Ce fichier se suit à chaque fois, avant toute idée, tout écran, toute ligne de code.** Il passe avant `dashboard.md`, `cahier-des-charges.md` et `joueur-au-centre.md` pour la façon de travailler. Le registre des éléments est `fonctions.md` ; `tests/strategie.js` vérifie qu'il est tenu.
+**Ce fichier se suit à chaque fois, avant toute idée, tout écran, toute ligne de code.**
+- Pour la façon de travailler, il passe avant `dashboard.md`, `cahier-des-charges.md` et `joueur-au-centre.md`.
+- Les règles ⛔ de l'adulte et les « 2 points à garder absolument » de `CLAUDE.md` restent au-dessus de tout.
+- Le registre est `fonctions.md` (les portes, les métriques, les stratégies, les éléments) ; `tests/strategie.js` vérifie qu'il est tenu ; `publier.sh` refuse de publier s'il ne l'est pas.
 
 ---
 
 ## 0. Pourquoi cette méthode : mes erreurs jusqu'ici
 
-Chaque piège de la section 2 vient d'abord d'une erreur que j'ai faite, sur ce jeu :
+Chaque piège de la section 2 vient d'une source (recherche, piliers du game design, l'adulte). 9 d'entre eux, je les ai faits moi-même sur ce jeu :
 
 | Mon erreur | Le piège |
 |---|---|
@@ -23,25 +27,29 @@ Chaque piège de la section 2 vient d'abord d'une erreur que j'ai faite, sur ce 
 | Des éléments proposés avant la stratégie (variété, histoire, défi en ligne) | P10 |
 | Croire qu'il écrirait « la balle rebondit » sur sa copie : le sous-estimer | P15 |
 | Des tests verts, mais personne n'avait joué en se mettant dans la peau d'un débutant | P13 |
-| 3 plans successifs (cahier des charges, dashboard, passes) qui se contredisent sans qu'aucun ne dise lequel commande | P14 |
+| 3 plans (cahier des charges, dashboard, passes) qui se contredisent sans qu'aucun ne dise lequel commande | P14 |
+
+Et des erreurs de vérification (relecture du 11 décembre) : un chiffre attribué à la mauvaise page (Quantic Foundry), un classement d'âge pas vérifié (Brawl Stars), une phrase de physique fausse (« l'erreur grandit à chaque bande »), 3 étapes de Yu-kai oubliées. D'où la règle R6 (section 4).
 
 ---
 
 ## 1. Les portes, dans l'ordre
 
-On ne passe une porte que si la précédente est faite **et** validée. On peut toujours revenir en arrière, **et tout refaire** si on est parti dans la mauvaise direction (l'adulte : « n'hésite jamais »).
+- On ne passe une porte que si la précédente est **validée par l'adulte**, avec ses mots (une citation et une date dans `fonctions.md`, tableau « Portes »).
+- On peut toujours revenir en arrière, **et tout refaire** si on est parti dans la mauvaise direction (l'adulte : « n'hésite jamais »). Revenir à une porte = la remettre « en cours », et toutes celles d'après aussi.
+- Les étapes de Yu-kai (Octalysis en 5 étapes) sont les portes 2, 5, 6, 7 et 8 ; les autres viennent de Schell, Fullerton et des règles de l'appli.
 
-| Porte | Ce qui doit exister pour passer | Qui valide |
+| Porte | Ce qui doit exister pour passer | D'où ça vient |
 |---|---|---|
-| **0. Comprendre** | Chaque demande de l'adulte est **reformulée** avec un exemple concret, et il a dit « oui, c'est ça ». Un mot flou → une question, jamais une supposition. | l'adulte |
-| **1. Les joueurs** | Les avatars (`joueur-au-centre.md`, section 4) : ce qu'ils aiment, leurs 30 premières secondes, ce qui les fait partir, ce qu'ils doivent ressentir. Ce qu'on **sait** séparé de ce qu'on **suppose**. | l'adulte |
-| **2. Le Strategy Dashboard** (Yu-kai, 5 cases) | Métriques classées (M1, M2…) ; joueurs ; actions désirées dans l'ordre, par phase (Découverte, Premiers pas, Boucle, Fin de jeu), chacune avec sa victoire ; retours qui déclenchent une action ; récompenses (statut, accès, pouvoir, objets). | l'adulte |
-| **3. L'expérience visée** (Schell : expérience essentielle ; Fullerton : buts d'expérience) | Pour chaque phase, ce que le joueur doit **ressentir**, dans ses mots à lui (« je suis fort à ça »), et l'essentiel de cette expérience. | l'adulte |
-| **4. Les stratégies** | S1, S2… Chacune dit : pour obtenir **telle action désirée** chez **tel avatar**, à **telle phase**, on s'appuie sur **tel Core Drive**, par **tel moyen**, au service de **telle métrique**. Écrites dans `fonctions.md`. | l'adulte |
-| **5. Les éléments** | Brainstorm (4 phases × 8 Core Drives), puis le registre `fonctions.md` : chaque élément est relié à une stratégie, noté Puissance × Facilité. **Un élément sans stratégie n'existe pas.** | moi, puis l'adulte |
-| **6. La grille** | Chaque élément retenu passe les pièges (section 2) et les questions (section 3). Ce qui ne passe pas est réécrit ou jeté, et on écrit pourquoi. | moi (écrit dans le registre) |
-| **7. Le brouillon jouable** | Des écrans qu'on touche, sans moteur de jeu : les 3 premières minutes. L'adulte y joue « dans la peau » d'un avatar. | l'adulte |
-| **8. Construire** | Lot par lot : tests, captures regardées, **et** un essai humain à chaque lot jouable. Un retour de l'adulte qui contredit le plan : on revient à la porte concernée. | l'adulte (essais) |
+| **0. Comprendre** | Chaque demande de l'adulte est reformulée avec un exemple concret, et il a dit « oui, c'est ça ». Un mot flou = une question, jamais une supposition. La méthode elle-même est validée. | Yu-kai (« ton évidence n'est pas la leur ») ; l'adulte |
+| **1. Les joueurs** | Les avatars (`joueur-au-centre.md`, section 4) : ce qu'ils aiment, leurs 30 premières secondes, ce qui les fait partir (**anti-Core Drives**), ce qu'ils doivent ressentir. Ce qu'on **sait** séparé de ce qu'on **suppose**. Pour l'avatar prioritaire : 2 Core Drives forts, 3 moyens, 3 faibles (règle 2-3-3 de Yu-kai). | Yu-kai (matrice 2 × 2, 2-3-3) ; Schell (lentille du joueur) |
+| **2. Le Strategy Dashboard** | Les 5 cases : métriques classées (M1, M2…) ; joueurs ; **actions désirées** dans l'ordre, par phase (Découverte, Premiers pas, Boucle, Fin de jeu), **aucune étape trop petite**, chacune avec sa victoire ; retours qui déclenchent une action ; récompenses (statut, accès, pouvoir, objets). | Yu-kai, étape 1 |
+| **3. L'expérience visée** | Pour chaque phase, ce que le joueur doit **ressentir**, dans ses mots à lui (« je suis fort à ça »), et l'essentiel de cette expérience. | Schell (expérience essentielle) ; Fullerton (buts d'expérience) ; MDA |
+| **4. Les stratégies** | S1, S2… Chacune : pour obtenir **telle action désirée** chez **tel avatar**, à **telle phase**, on s'appuie sur **tel Core Drive**, par **tel moyen**, au service de **telle métrique**. | Yu-kai (le dashboard avant le design) ; l'adulte |
+| **5. Le brainstorm** | 4 phases × 8 Core Drives = 32 cases, des idées reliées entre elles et à une stratégie (pas une liste à cocher). | Yu-kai, étape 2 |
+| **6. Les éléments** | Le registre `fonctions.md` : chaque élément est relié à une stratégie, noté **Puissance × Facilité**, passé par la grille (sections 2 et 3). Ce qui ne passe pas est réécrit ou rejeté, avec pourquoi. Puis le **plan de bataille** (l'ordre de construction). | Yu-kai, étapes 3 et 4 |
+| **7. Le brouillon jouable** | Des écrans qu'on touche, sans moteur de jeu (comme les wireframes) : les 3 premières minutes, puis une boucle. L'adulte y joue « dans la peau » d'un avatar. | Yu-kai, étape 5 ; Fullerton (tester tôt) |
+| **8. Construire** | Lot par lot : tests, captures regardées (regard d'élève dys et TDAH, `CLAUDE.md`), **et** un essai de l'adulte à chaque lot jouable. Un retour qui contredit le plan = retour à la porte concernée. | règles de l'appli ; Fullerton |
 
 ---
 
@@ -53,7 +61,7 @@ On ne passe une porte que si la précédente est faite **et** validée. On peut 
 | P2 | **Expliquer avant de laisser toucher** | Yu-kai (« la pire erreur ») | Le joueur touche-t-il **avant** toute explication ? |
 | P3 | **Les murs de texte** : un texte qu'on ne lira pas | Yu-kai ; Andersen et coll., 2012 | Est-ce que ça marche si **personne ne lit** ? |
 | P4 | **Se sentir bête** au début | Yu-kai (« déjà perdu ») ; règle n° 1 de l'appli | Un débutant total sait-il quoi faire en 4 secondes, et se sent-il malin ? |
-| P5 | **Le Black Hat comme fondation** (peur, perte, rareté) | Yu-kai (« un assaisonnement, pas une fondation ») | Le Black Hat est-il un assaisonnement, après la 1re grande victoire ? (Le garder, mais dosé.) |
+| P5 | **Le Black Hat comme fondation** (peur, perte, rareté) | Yu-kai (« un assaisonnement, pas une fondation ») | Le Black Hat est-il un assaisonnement ? Léger au début (un peu de suspense, le 1er boss qui rend « un peu nerveux »), plus présent ensuite, jamais la base. **Le garder, dosé** (l'adulte). |
 | P6 | **Des points comme salaire** (récompenser le fait de jouer) | Deci, Koestner et Ryan, 1999 | Le retour dit-il **ce qu'il sait faire**, ou le paie-t-il pour avoir joué ? |
 | P7 | **Un retour qui ne déclenche rien** (ou qu'on ne comprend pas) | Yu-kai (Strategy Dashboard) | Ce retour fait-il faire une action désirée ? L'adulte l'a-t-il compris sans explication ? |
 | P8 | **L'illusion de choix** (un seul bon choix déguisé) | Yu-kai (« Plant Picker » contre « Poison Picker ») | Y a-t-il **plusieurs façons justes**, chacune avec son intérêt ? |
@@ -68,45 +76,72 @@ On ne passe une porte que si la précédente est faite **et** validée. On peut 
 | P17 | **Le danger pour un enfant** : contact en ligne, données qui partent, achats | l'adulte (« pas en ligne ») ; règles de l'appli | Est-ce que ça met en contact, envoie quelque chose, ou pousse à payer ? |
 | P18 | **Le savoir qui reste dans le jeu** (rien vers la vraie vie ni vers la copie) | l'adulte ; Perkins et Salomon, 1988 | Comment ça **ressemble** à la vraie vie (coller), et où le lien est-il **dit** (faire le pont) ? |
 | P19 | **Une étape qui manque** dans ce qu'on apprend | les 2 points absolus de l'appli | Chaque nouvelle chose s'appuie-t-elle sur une chose déjà vécue ? |
-| P20 | **Lisibilité dys / TDAH** oubliée | règles de l'appli | Une chose qui brille, peu de nombres à la fois, rien d'empilé, la voix ? |
+| P20 | **Lisibilité dys / TDAH** oubliée | règles de l'appli (`CLAUDE.md`, regard d'élève dys) ; `source/banc-essai.md` (10 règles de Nielsen) | Une chose qui brille, peu de nombres à la fois, rien d'empilé, la voix ? |
+| P21 | **La réussite garantie** : un jeu qui fait gagner à tous les coups | l'adulte (« ça ne veut pas dire que le jeu doit le faire réussir systématiquement ») ; Juul, 2013 (les joueurs préfèrent les jeux où ils se sentent **responsables** de leurs échecs) ; Lazzaro (le « fiero » vient d'un vrai obstacle) | Peut-il **vraiment** échouer ? La victoire a-t-elle de la valeur ? |
+| P22 | **L'échec qui fait lâcher** | l'adulte (« il a déjà lâché après un échec ») ; Juul (le cycle échec → on voit ce qui manque → on cherche → on progresse) ; Yu-kai (le boss : pas de dégât définitif, on peut réessayer) | Après un échec : comprend-il **pourquoi**, voit-il **quoi essayer**, rejoue-t-il **tout de suite**, sans rien perdre de ce qu'il a gagné, sans témoin qui juge ? |
+
+P21 et P22 vont ensemble : **l'échec doit exister, et il doit donner envie de réessayer.**
 
 ---
 
 ## 3. Les questions à se poser sur chaque proposition (les lentilles)
 
-Choisies chez les piliers (Schell, Yu-kai, Lazzaro, Fullerton, MDA) pour ce jeu-ci. Une réponse « je ne sais pas » = une question à l'adulte, ou un essai.
+Choisies chez les piliers (Schell, Yu-kai, Lazzaro, Fullerton, MDA, Juul) pour ce jeu-ci. Une réponse « je ne sais pas » = une question à l'adulte, ou un essai.
 
 1. **L'expérience** (Schell) : quelle expérience je veux qu'il vive ici ? Qu'en est-il l'essentiel ? Cette proposition la sert-elle ?
 2. **Le joueur** (Schell) : quel avatar ? Qu'aime-t-il, qu'attend-il, qu'est-ce qui lui déplairait ?
 3. **Le jouet** (Schell) : est-ce amusant à manipuler **même sans but** ?
 4. **Le ressenti** (MDA) : quel plaisir parmi les 8 (sensation, imaginaire, histoire, défi, entre potes, découverte, s'exprimer, passe-temps) ? Le joueur part du ressenti, pas des règles.
-5. **Les 4 clés** (Lazzaro) : y a-t-il le poing levé après un truc dur (« fiero ») ? de la curiosité ? du sens ? des autres (sans écran en ligne) ?
-6. **Les Core Drives** (Yu-kai) : lesquels sont touchés ? White Hat ou Black Hat ? à quelle phase ?
+5. **Les 4 clés** (Lazzaro) : le fun dur (le poing levé, « fiero », après un vrai obstacle) ? le fun facile (curiosité, explorer) ? le fun sérieux (ça change quelque chose en lui, ou dans sa vraie vie) ? le fun avec les autres (sans rien en ligne) ?
+6. **Les Core Drives** (Yu-kai) : lesquels sont touchés ? White Hat ou Black Hat ? à quelle phase ? Et les **anti-Core Drives** (ce qui le pousse à partir) ?
 7. **Le choix** : est-ce un vrai choix, avec plusieurs bonnes réponses ?
-8. **La difficulté** : juste au-dessus de son niveau ? Facile au début, plus aucun hasard ensuite ?
+8. **La difficulté et l'échec** (Juul) : juste au-dessus de son niveau ? Peut-il échouer pour de vrai ? Après un échec, sait-il quoi essayer ?
 9. **Apprendre sans s'en rendre compte** (l'adulte) : apprend-il en jouant, réutilise-t-il, combine-t-il ?
 10. **La variation** (Marton) : ce qui reste et ce qui change sont-ils les bons ?
 11. **Le lien avec la vraie vie** (Perkins et Salomon) : coller, faire le pont ?
 12. **Le cours** : quelle notion, dite avec les mots du prof, quand elle arrive sur la copie ?
+13. **Une action principale par écran** (Yu-kai) : à chaque écran, une seule chose à faire ressort ?
 
 ---
 
-## 4. Comment je travaille avec l'adulte
+## 4. Les règles de travail (pour moi, à chaque fois)
 
-- **Creuser avant d'agir** : je reformule avec un exemple ; je pose des questions ouvertes ; un mot qui peut se lire de 2 façons = une question.
-- **Ne jamais présenter une phrase ou un écran comme décidé** quand c'est un exemple pour comprendre.
-- **Citer ses mots exacts** (jamais les résumer en les changeant).
-- **L'adulte joue à la place des joueurs** : ce qu'il ne comprend pas, un élève ne le comprendra pas non plus. C'est un résultat d'essai, pas une question à lui poser.
-- **Tout ce qui est décidé** va dans le bon fichier, et l'ancien texte qui le contredit est corrigé (P14).
-- **Sécurité** : rien de l'élève (photos, prénom, copie) dans le dépôt public ; jamais de jeu en ligne.
+- **R1. Creuser avant d'agir** : je reformule avec un exemple ; je pose des questions ouvertes ; un mot qui peut se lire de 2 façons = une question.
+- **R2. Citer ses mots exacts**, jamais les résumer en les changeant.
+- **R3. Un exemple n'est pas une décision** : je dis toujours quand une phrase ou un écran est seulement là pour comprendre.
+- **R4. L'adulte joue à la place des joueurs** : ce qu'il ne comprend pas, un élève non plus. C'est un résultat d'essai, pas une question à lui poser.
+- **R5. Écrire partout** : une décision va dans le bon fichier, et l'ancien texte qui la contredit est corrigé ou barré (P14).
+- **R6. Vérifier chaque fait avant de l'écrire** : chiffre, citation, classement, règle de physique ou de géométrie. Une source par fait ; ce qui n'est pas vérifié est marqué « à vérifier ». Avant d'envoyer un document, le relire **à froid** en cherchant ses propres erreurs (règle « se relire » de `CLAUDE.md`).
+- **R7. La fiche de proposition** (section 5) : toute proposition à l'adulte la suit.
+- **R8. La prise de recul de l'appli** (`CLAUDE.md`, « Prise de recul avant chaque étape ») s'applique au jeu : top 1, regard à froid, chercher comment font les bons, écrire les chemins, utile / utilisable / fiable / accepté, se relire.
+- **R9. Sécurité** : rien de l'élève (photos, prénom, copie) dans le dépôt public ; jamais de jeu en ligne.
+- **R10. Au début de chaque travail sur le jeu** : relire ce fichier, regarder où en sont les portes (`fonctions.md`), lancer `node tests/strategie.js`.
 
 ---
 
-## 5. Ce qui est vérifié par un test
+## 5. La fiche de proposition (avant de proposer quoi que ce soit à l'adulte)
 
-`cd source/jeu && node tests/strategie.js` :
-- chaque élément **retenu** de `fonctions.md` a : une stratégie qui existe, une métrique qui existe, un ou plusieurs avatars connus, un ou plusieurs Core Drives (CD1 à CD8), une phase connue, une action désirée, la grille passée (date), la validation de l'adulte (date) ;
-- chaque stratégie retenue sert au moins une métrique qui existe ;
-- aucun élément retenu n'a « en ligne » ni « classement public » dans son nom ou son moyen (P17).
+```
+Porte : (laquelle, et est-elle ouverte ?)
+Ce que j'ai compris de sa demande : (ses mots cités + ma reformulation + un exemple)
+Pour qui : (avatars)
+Quelle stratégie ça sert : (S…, ou « aucune encore : porte 4 pas passée »)
+Pièges vérifiés : (ceux qui menacent cette proposition, et la parade)
+Questions (section 3) qui n'ont pas de réponse : (→ questions à l'adulte ou essai)
+Faits vérifiés : (chaque chiffre ou citation avec sa source)
+Ce que ça change ailleurs : (fichiers à corriger, P14)
+```
 
-Le test ne juge pas si une idée est bonne. Il empêche seulement qu'un élément entre dans le jeu **sans sa stratégie**.
+---
+
+## 6. Ce qui est vérifié par un outil
+
+`cd source/jeu && node tests/strategie.js` (lancé aussi par `publier.sh`, qui refuse de publier s'il échoue) :
+- **Portes** : dans l'ordre ; une porte validée a une date et la citation de l'adulte (« … ») ; aucune porte validée après une porte qui ne l'est pas.
+- **Métriques** : il en faut au moins une validée (date + citation) avant toute stratégie retenue ; la porte 2 doit être validée.
+- **Stratégies retenues** : la porte 4 est validée ; métrique, avatars, phase, Core Drives connus ; moyen non vide ; validées par l'adulte (date + citation).
+- **Éléments retenus** : la porte 6 est validée ; stratégie retenue qui existe, métrique, avatars, Core Drives (CD1 à CD8), phase, action désirée ; Puissance et Facilité notées de 1 à 5 ; grille passée (date) ; validés par l'adulte (date + citation).
+- **Éléments rejetés** : un pourquoi.
+- **Jamais** « en ligne », « classement public » ou « achat » dans un élément ou une stratégie retenus (P17).
+
+Le test ne juge pas si une idée est bonne. Il empêche qu'un élément entre dans le jeu **sans sa stratégie**, ou **avant son tour**.

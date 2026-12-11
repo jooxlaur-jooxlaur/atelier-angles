@@ -29,7 +29,7 @@ Tes notes sont incomplètes : j'ai lu 4 pages de son site sur le début d'un jeu
 | « The worst onboarding mistake is explaining the product before letting the user touch it. » « Let them play first, explain later. » | [l'onboarding bundle](https://yukaichou.com/gamification-study/game-design-techniques-the-onboarding-bundle/) | Mon guide fait exactement cette erreur : 5 bulles avant le 1er toucher utile. |
 | « Users skim onboarding… it will be skipped. » Pas de murs de texte. Montrer, pas dire. | les 5 premières minutes | Les ados passent les explications : un guide en 21 bulles ne sera pas lu. |
 | « Speed Before Comprehensiveness » : apprendre juste assez pour la 1re action qui compte. | les 5 premières minutes | Une notion à la fois, au moment où il en a besoin. |
-| Black Hat : « seasoning, not foundation. Sprinkle them carefully. » Trop tôt : le produit devient « a stress machine ». | les 5 premières minutes | Le Black Hat reste (tu l'as dit), mais **en assaisonnement**, et après la 1re grande victoire. |
+| Black Hat : « seasoning, not foundation. Sprinkle them carefully. » Trop tôt : le produit devient « a stress machine ». | les 5 premières minutes | Le Black Hat reste (tu l'as dit), mais **en assaisonnement** : léger au début (un peu de suspense), plus présent ensuite, jamais la base. |
 | Le 1er « boss » doit « make them feel a little nervous ». | phase 2, onboarding | Un peu de peur de perdre, oui : c'est la 1re vraie vague. |
 | « Completing a tutorial » n'est **pas** une victoire ; la 1re grande victoire = « Wow, this actually works for me ». | [1re grande victoire](https://yukaichou.com/gamification-analysis/first-major-win-state-onboarding-design/) | Finir mon guide n'est pas une victoire. |
 | « Les gens ne veulent pas un produit intelligent, ils veulent se sentir intelligents. » « Ton évidence n'est pas la leur. » | tes notes (Strategy Dashboard) | Ce qui me semble évident (« On sait ^AOB^ = 60° ») ne l'est pas pour lui. |
@@ -48,8 +48,8 @@ Je propose de **séparer 2 choses** :
 | **Qui doit comprendre** | un enfant de 9 ou 10 ans qui n'a **jamais** entendu parler d'angles, et qui lit mal | si lui comprend, tout le monde comprend (l'élève, ses potes, l'adulte qui a tout oublié) |
 | **Qui doit avoir envie** | un ado de 13 ans qui joue à Rocket League, Fortnite, Roblox, Minecraft | si le jeu a l'air « bébé », il le ferme en 10 secondes |
 
-- Les jeux qu'il aime font déjà ça : Minecraft et Brawl Stars sont classés « dès 7 ans » (PEGI 7), et des ados y jouent.
-- C'est la loi de Bushnell (créateur d'Atari) : « facile à apprendre, difficile à maîtriser ».
+- Les jeux qu'il aime font déjà ça : Minecraft est classé « dès 7 ans » (PEGI 7), Roblox et Brawl Stars « 9 ans et plus » sur l'App Store, et des ados y jouent.
+- C'est la loi de Bushnell (cofondateur d'Atari) : « facile à apprendre, difficile à maîtriser ».
 - Le risque : un jeu pour enfant a l'air « bébé ». La parade : **le fond pour l'enfant** (des gestes, aucun mot savant au début), **la forme pour l'ado** (style, effets, défis, frime).
 
 ## 4. Les joueurs (avatars)
@@ -62,10 +62,11 @@ Je propose de **séparer 2 choses** :
   - il fait **tourner sa règle** pliable ;
   - il joue avec son taille-crayon.
 - **Ce que ça dit (lentille du jouet, Schell)** : ce qui l'amuse, ce sont des objets à lui (les gommes ont **son** visage), des combats, des tours qui tiennent ou tombent, quelque chose qui **tourne**. Une règle qui tourne, c'est déjà un angle.
+- **Sait (l'adulte, 11 décembre)** : **il a déjà lâché après un échec.** « Mais ça ne veut pas dire que le jeu doit le faire réussir systématiquement. »
 - **Suppose (à vérifier)** : il a peur d'avoir l'air nul ; il ne lit pas ; il joue sur téléphone.
 
 ### 4.2 Les ados qui jouent aujourd'hui (recherche)
-- Chez les 13 à 25 ans, les 2 motivations les plus fréquentes sont **la compétition** et **la destruction** (casser, faire exploser). Les moins fréquentes : la découverte et la puissance qui monte lentement ([Quantic Foundry](https://quanticfoundry.com/?p=3973), 466 000 joueurs ; ce sont des joueurs qui ont répondu d'eux-mêmes).
+- Chez les 13 à 25 ans, les 2 motivations les plus fréquentes sont **la compétition** et **la destruction** (casser, faire exploser). Les moins fréquentes : la découverte et la puissance qui monte lentement ([Quantic Foundry](https://quanticfoundry.com/?p=6679), 134 562 joueurs de 13 à 25 ans ; ce sont des joueurs qui ont rempli le questionnaire d'eux-mêmes : pas un échantillon de tous les ados).
 - Les joueurs passent le texte. Dans un jeu simple, un tutoriel ne fait pas jouer plus longtemps : on apprend **en essayant**, pas en lisant (Andersen et coll., [CHI 2012](https://grail.cs.washington.edu/projects/game-abtesting/chi2012/), 45 000 joueurs, 3 jeux). Le tutoriel n'aidait que dans le jeu le plus compliqué.
 - Apprendre en faisant, dans une situation qui a du sens pour lui (Celia Hodent, psychologue, ex-Epic Games / Fortnite, *Dans le cerveau du gamer*).
 
@@ -144,6 +145,8 @@ Sources : [Schell, table des lentilles](https://oreilly.com/library/view/the-art
 
 ## 9. Une piste à juger (pas encore décidée) : « trick shots »
 
+> **Gelée (11 décembre)** : c'est une idée (registre `fonctions.md`, E2, E3, E6), pas une décision. Elle ne sera reprise qu'après les portes 2 à 4 de `methode.md` (Strategy Dashboard, expérience visée, stratégies).
+
 ### 9.1 D'où elle vient
 - Son « waouh, un billard » : c'est le moment Découverte qui a marché. On l'a jeté.
 - Les jeux de l'élève sont déjà des jeux de **rebonds** :
@@ -171,7 +174,7 @@ Sources : [Schell, table des lentilles](https://oreilly.com/library/view/the-art
 - **Au début, aucun nombre** (son idée 1) : il vise au doigt, il voit le rebond, il découvre tout seul que « ça repart pareil de l'autre côté ».
 - **Puis l'œil ne suffit plus**, et le nombre devient utile :
   - la balle passe **hors de la vue** (sous une table, derrière un mur, dans le noir) ;
-  - **plusieurs rebonds** : une petite erreur de visée grandit à chaque bande.
+  - **un long trajet à plusieurs rebonds** : une petite erreur de visée donne un grand écart à l'arrivée (l'écart de direction reste le même à chaque rebond, mais plus le trajet est long, plus on tombe loin).
   - Seul celui qui **sait** (« elle part à 40°, donc elle arrive à 40° sur l'autre bande ») réussit le coup qu'on ne voit pas.
 - C'est la règle ⛔ « aucune réussite au hasard » **vécue** : « facile au début, puis plus aucun hasard ».
 
@@ -187,7 +190,7 @@ Sources : [Schell, table des lentilles](https://oreilly.com/library/view/the-art
 | Avatar | Ce qu'il y trouve | Le risque |
 |---|---|---|
 | Revanchard | un tir réussi, ça se voit, et ce n'est pas une note | un coup raté 10 fois de suite = « je suis nul » : il faut que l'aide arrive avant |
-| Compétiteur | le trick shot à 4 bandes, le défi envoyé à un pote (« fais-le en moins de bandes ») | — |
+| Compétiteur | le trick shot à 4 bandes, battre un pote à 2 sur la même tablette (« fais-le en moins de bandes »), jamais en ligne | — |
 | Casseur | ce qui explose au bout du tir | sans assez de « boum », c'est du billard de papy |
 | Bâtisseur | son niveau de trick shot à lui (mode créatif), sa gomme | — |
 | Enfant de 9 ans | viser et voir rebondir, c'est compris tout de suite | les mots du cours devront arriver **après** le geste |
@@ -243,6 +246,8 @@ Sources : [Transfer of learning](https://en.wikipedia.org/wiki/Transfer_of_learn
 - Sources : [HKU, variation theory](https://kb.edu.hku.hk/approaches_variation_theory/), [Cambridge Mathematics](https://cambridgemaths.org/Images/espresso_20_variation_theory_in_mathematics_education.pdf), [ZDM, 2017](https://link.springer.com/article/10.1007/s11858-017-0858-4).
 
 ### 11.2 Une structure possible (à juger) : « mêmes pouvoirs, situations qui changent »
+
+> **Gelée (11 décembre)** : l'adulte demande une stratégie avant toute variété (section 12). Gardée comme idée (E3, E4, E7), reprise à la porte 5.
 - **Ce qui reste** : ses pouvoirs = les relations entre angles, apprises une fois par un geste, puis **réutilisées et combinées** partout (sa réponse 3).
 - **Ce qui change** : le lieu et **l'activité**. Des activités où un angle compte vraiment, choisies pour ce qu'elles font ressentir, pas parce qu'il y joue :
   - **viser** (un tir, un rebond, un lancer) ;
@@ -271,3 +276,10 @@ Seulement les types de questions, rien de recopié :
 - 3 angles collés sur une ligne droite, dont un angle droit codé : ? = 180 − 90 − 28 (rédaction « ^CBI^ = 180° car B ∈ (CI), puis ^CBI^ = ^IBG^ + ^GBR^ + ^CBR^ ») ;
 - points alignés ou pas : une somme qui fait 179° et pas 180° ; « cette réponse n'était-elle pas évidente ? » (le dessin trompe).
 Pour la métrique n° 1 (prêt pour le contrôle) : lire une figure chargée et y trouver les angles utiles fait partie de ce qu'il faut savoir faire.
+
+## 13. Réponse de l'adulte sur l'échec (11 décembre)
+
+- « Oui, il a déjà lâché après un échec. Mais ça ne veut pas dire que le jeu doit le faire réussir systématiquement. »
+- Ce que j'en tire : 2 pièges qui vont ensemble (`methode.md`, P21 et P22). **L'échec doit exister** (sinon la victoire ne vaut rien : Juul, 2013, les joueurs préfèrent les jeux où ils se sentent responsables de leurs échecs ; le « fiero » de Lazzaro vient d'un vrai obstacle), **et il doit donner envie de réessayer** : comprendre pourquoi, voir quoi essayer, rejouer tout de suite, sans rien perdre de ce qui est gagné.
+- Sources : [MIT Press, *The Art of Failure*](https://mitpressbookstore.mit.edu/book/9780262529952), [Big Think, résumé](https://bigthink.com/personal-growth/play-video-games-to-fail).
+- Questions encore sans réponse (porte 1) : où il jouera, sur quel appareil, combien de temps d'affilée ; l'ordre des métriques (porte 2).

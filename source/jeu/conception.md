@@ -1,5 +1,7 @@
 # Jeu des angles : conception (10 décembre 2026)
 
+> **11 décembre** : pour la façon de concevoir, `methode.md` passe avant ce fichier ; pour le joueur, `joueur-au-centre.md` ; le registre des éléments : `fonctions.md`. Les sections 0 et 3 sont en partie dépassées (`cahier-des-charges.md`, section 14.4).
+
 Ce fichier est **la mémoire du jeu**. Il sert à l'adulte (choisir) et au Claude qui construira le vrai jeu (reprendre sans rien perdre). Le tenir à jour à chaque étape.
 
 Statut (10 décembre, soir) : **cahier des charges validé** (`cahier-des-charges.md` : c'est lui que suit le vrai jeu) ; **maquettes visuelles** (`maquettes.html`, 9 écrans) à montrer à l'élève pour choisir son monde. Rien n'est publié sur `main`.
