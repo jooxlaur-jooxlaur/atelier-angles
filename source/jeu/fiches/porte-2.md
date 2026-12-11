@@ -149,3 +149,12 @@ Chaque relation : d'abord **vécue** (geste, sans nombre), puis **utile** (elle 
 **Contre-avis :**
 - L'argument contre : « 5 métriques dont 2 que le jeu ne voit pas (M4, M5) : un dashboard qu'on ne peut pas mesurer. »
 - Pourquoi je garde : ce sont les vrais buts de l'adulte ; les enlever ferait optimiser le jeu pour le jeu (le piège du savoir qui reste dans le jeu, P18). Elles sont classées après celles qu'on mesure, et l'adulte est déjà là pour les voir.
+
+## Revue du 11 décembre (rappel de l'adulte sur les objectifs du cours)
+
+Citation : « les objectifs finaux (… pédagogiques) c'est de comprendre tous les angles des cours (obtu, plat, etc), Savoir les calculer, Savoir justifier pourquoi, etc. … il y a des compétences à apprendre, et surtout à comprendre. si possible, qu'il puisse faire le lien dans sa vie réelle ».
+
+Ce qui manquait dans mes actions désirées : le **calcul écrit** et la **justification comme le prof**. Les métriques M4 et M5 les nommaient, mais aucune action du jeu n'y menait directement.
+- **B10** : il calcule l'angle (un nombre, pas seulement une pièce posée) et dit d'où il vient.
+- **F4** : il justifie comme le prof (On sait que / le lien / Donc), sur sa propre figure.
+- La liste des compétences du cours, avec les 6 temps (vivre, utiliser, nommer, calculer, justifier, vraie vie), est dans `fonctions.md`, section « Compétences » ; `tests/strategie.js` refuse une case vide.

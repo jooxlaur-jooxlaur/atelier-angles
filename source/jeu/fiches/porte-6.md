@@ -115,3 +115,17 @@ Pas retenus (restent « idée », sans stratégie qui les demande aujourd'hui) :
 **Contre-avis :**
 - L'argument contre : « Prendre une pièce et la poser, c'est un puzzle calme ; l'ado qui aime Fortnite et Rocket League va trouver ça mou. »
 - Pourquoi je garde : le **brouillard** (on ne voit pas où ça va), le **coup sans correction** et l'**effet** quand ça claque font un coup de jeu, pas un puzzle ; et le Compétiteur aura le boss et le défi à 2. Mais c'est exactement ce que le brouillon doit montrer à l'adulte : s'il le trouve mou en jouant, c'est la porte 3 (l'expérience) ou celle-ci qu'on rouvre.
+
+## Revue du 11 décembre (rappel de l'adulte sur les objectifs du cours)
+
+3 éléments ajoutés, pour que chaque compétence du cours passe par les 6 temps (`fonctions.md`, « Compétences ») :
+
+| Élément | Stratégie | Puissance | Facilité | Lot | Pourquoi |
+|---|---|---|---|---|---|
+| E27 Le replay = la preuve | S13, S8 | 5 | 3 | 2 (montré), 3 (le lien), 4 (ranger) | la seule façon de passer de « je l'ai fait » à « je sais l'écrire » sans casser le rythme : la preuve est le replay de son propre coup |
+| E28 Les formes de l'angle (aimant 90° et 180°) | S1, S7 | 4 | 4 | 1 | nul, aigu, droit, obtus, plat se vivent en tournant le jouet avant d'être nommés |
+| E29 Les lettres | S8, S12 | 3 | 4 | 2 | nommer un angle comme le livre ; sans lettres, la rédaction est impossible |
+
+Pièges vérifiés : P18 (le savoir ne reste pas dans le jeu : la preuve s'écrit avec les mots du prof), P5 (le jeu ne devient pas un exercice déguisé : la preuve arrive après le coup, sur son coup, jamais avant), P11 (une nouveauté à la fois : E27 arrive en 3 lots).
+
+Ordre des lots, revu : lot 0 = « en face = pareil » (opposés), le but visible ; lot 1 = formes de l'angle + adjacents / supplémentaires / complémentaires ; lot 2 = lettres, parallèles, preuve montrée ; lot 3 = bissectrice, réciproque, le lien choisi ; lot 4 = triangle, alignés, perpendiculaires, ranger la preuve.

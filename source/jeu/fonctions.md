@@ -75,6 +75,7 @@ Le détail est dans `joueur-au-centre.md`, section 4.
 | S10 | O3 : premier but atteint, avec la sensation qui donne envie d'en refaire un | A3, A1 | Premiers pas, Boucle | CD3, CD7 | chaque réussite produit un effet d'autant plus fort que le coup est juste ; rien n'est donné pour avoir seulement joué | M3 | retenu | délégué, 11 déc., fiches/porte-4.md |
 | S11 | F2 : inventer un défi, défier un pote sur le même appareil (optionnel) | A4, A2 | Fin de jeu | CD3, CD4, CD5 | il compose un défi avec les relations qu'il possède ; le jeu vérifie qu'il a une solution ; un pote le joue sur le même appareil | M1 | retenu | délégué, 11 déc., fiches/porte-4.md |
 | S12 | F3 : reconnaître le jeu dans un exercice du livre ou dans la vraie vie | A1, A6 | Boucle, Fin de jeu | CD7, CD2 | les dispositions du jeu ressemblent aux figures du livre et à des objets réels (coller) ; l'adulte trouve sur l'appareil, en un coup d'œil, ce que l'élève a vécu, pour faire le pont en classe (faire le pont) | M4, M5 | retenu | délégué, 11 déc., fiches/porte-4.md |
+| S13 | B10, F4 : justifier son coup comme le prof (On sait que, le lien, Donc) | A1, A5 | Boucle, Fin de jeu | CD2, CD4 | le coup réussi se rejoue en 3 temps, sur sa propre figure, chaque temps une ligne de la rédaction ; d'abord montré, puis il choisit le lien, puis il range les 3 lignes ; une preuve rangée garde le coup dans son terrain | M4 | retenu | délégué, 11 déc., fiches/porte-4.md |
 
 ## Éléments
 
@@ -113,3 +114,29 @@ Puissance et Facilité (Yu-kai) : de 1 à 5.
 | E24 | Le nombre quand l'œil ne suffit plus : des angles trop proches portent leur mesure ; une pièce à fabriquer en tapant sa mesure | retenu | S7 | M1 | A1 | CD2, CD3 | Boucle | B5 : le nombre comme pouvoir | 4 | 3 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 2 |
 | E25 | Gardé à chaque action ; parties de 1 à 3 minutes qui s'enchaînent ; reprise là où il en était | retenu | S9 | M3 | A1 | CD4 | Boucle | B9 : s'arrêter et reprendre sans rien perdre | 4 | 5 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 0 |
 | E26 | L'effet de réussite : la pièce claque dans le trou, le brouillard part, ce qui était bloqué se lève | retenu | S10 | M3 | A3, A1 | CD3, CD7 | Premiers pas, Boucle | O3 : la sensation qui donne envie d'en refaire un | 4 | 4 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 0 |
+| E27 | Le replay = la preuve : le coup réussi se rejoue en 3 temps, chaque temps écrit une ligne (On sait que / le lien / Donc) ; plus tard il choisit le lien, puis il range les lignes | retenu | S13, S8 | M4 | A1, A5 | CD2, CD4 | Boucle, Fin de jeu | B8, B10 : dire et écrire pourquoi, avec les mots du prof | 5 | 3 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 2 (montré), lot 3 (le lien), lot 4 (ranger) |
+| E28 | Les formes de l'angle dans le jouet : en tournant, l'angle s'aimante au coin droit (petit carré) et au plat (les 2 côtés alignés) ; nul, aigu, obtus se voient par rapport à eux | retenu | S1, S7 | M1 | A1, A5 | CD3, CD7 | Découverte, Premiers pas, Boucle | O2, B4 : vivre droit, plat, aigu, obtus, nul avant de les nommer | 4 | 4 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 1 |
+| E29 | Les lettres : les points portent des lettres comme dans le livre ; le trou est désigné par son nom (^AOD^) ; le replay les écrit | retenu | S8, S12 | M4 | A1, A5 | CD2 | Boucle | B8 : nommer un angle comme le livre | 3 | 4 | 11 déc. | délégué, 11 déc., fiches/porte-6.md | lot 2 |
+
+## Compétences
+
+Les objectifs du cours (l'adulte, 11 déc. : « comprendre tous les angles du cours, savoir les calculer, savoir justifier pourquoi… si possible, qu'il puisse faire le lien dans sa vie réelle »). **Chaque compétence passe par les 6 temps**, dans l'ordre : la **vivre** (un geste, sans mot), l'**utiliser** (elle fait réussir), la **nommer** (le mot du prof), la **calculer** (le nombre), la **justifier** (On sait que / le lien / Donc), la retrouver dans la **vraie vie**. Une case = les éléments retenus qui le font, ou `— : la raison`. Vérifié par `tests/strategie.js`.
+
+| ID | Compétence (cours) | Vivre | Utiliser | Nommer | Calculer | Justifier | Vraie vie | Lot |
+|---|---|---|---|---|---|---|---|---|
+| C1 | Un angle : un sommet, 2 côtés (demi-droites) ; plus ou moins ouvert | E20 | E21 | E22 | — : pas de calcul, c'est la base des suivantes | — : rien à prouver, c'est une définition | E17 | 0 |
+| C2 | Nommer un angle (sommet au milieu ; plusieurs noms possibles) | E29 | E29 | E22 | — : pas de calcul | E27 | — : les lettres n'existent que sur une figure ; le lien se fait sur l'exercice du livre (E23) | 2 |
+| C3 | Nature : nul, aigu, droit, obtus, plat (points alignés) | E28 | E28 | E22 | E24 | E27 | E17 | 1 |
+| C4 | Mesurer, estimer (repères 45°, 90°, 135°, 180°) | E28 | E24 | E22 | E24 | — : mesurer n'est pas une preuve (règle du prof) ; le rapporteur est dans l'appli | E17 | 2 |
+| C5 | Adjacents (même sommet, un côté commun, de part et d'autre) | E21 | E21 | E22 | E24 | E27 | E17 | 1 |
+| C6 | Complémentaires (ensemble, un angle droit : 90°) | E28 | E21 | E22 | E24 | E27 | E17 | 1 |
+| C7 | Supplémentaires (ensemble, un angle plat : 180°) | E21 | E21 | E22 | E24 | E27 | E17 | 1 |
+| C8 | Opposés par le sommet (même mesure) | E20 | E21 | E22 | E24 | E27 | E17 | 0 |
+| C9 | Bissectrice (2 moitiés égales ; l'angle entier = le double) | E16 | E16 | E22 | E24 | E27 | E17 | 3 |
+| C10 | Correspondants, alternes-internes (reconnaître) | E21 | E21 | E22 | — : reconnaître ne se calcule pas ; le calcul est C11 | E27 | E17 | 2 |
+| C11 | Avec des parallèles : correspondants et alternes-internes ont la même mesure | E21 | E21 | E22 | E24 | E27 | E17 | 2 |
+| C12 | Même mesure, donc parallèles ; a ≠ b, donc pas parallèles | E16 | E16 | E22 | E24 | E27 | E17 | 3 |
+| C13 | Triangle : les 3 angles font 180° | E21 | E21 | E22 | E24 | E27 | E17 | 4 |
+| C14 | Alignés ou pas (179° n'est pas 180°) | E28 | E16 | E22 | E24 | E27 | E17 | 4 |
+| C15 | 2 perpendiculaires à une même droite sont parallèles | E16 | E16 | E22 | — : pas de calcul, un raisonnement | E27 | E17 | 4 |
+| C16 | Rédiger : On sait que / le lien / Donc | E27 | E27 | E22 | E24 | E27 | E23 | 2 |

@@ -149,6 +149,28 @@ for (const e of E.rows) {
   if (INTERDIT.test(e["Élément"] + " " + e["Action désirée"])) erreurs.push(`${q} : interdit pour un élève (P17)`);
 }
 
+// --- Compétences du cours (l'adulte, 11 déc.) : chacune passe par les 6 temps
+if (/^## Compétences\s*$/m.test(txt)) {
+  const C = table("Compétences");
+  const TEMPS = ["Vivre", "Utiliser", "Nommer", "Calculer", "Justifier", "Vraie vie"];
+  colonnes(C, ["ID", "Compétence (cours)", ...TEMPS, "Lot"], "Compétences");
+  const ret = new Set(E.rows.filter(e => e.Statut === "retenu").map(e => e.ID));
+  const lot = new Map(E.rows.map(e => [e.ID, e]));
+  if (C.rows.length < 16) erreurs.push(`Compétences : ${C.rows.length} au lieu de 16 au moins (tout le cours)`);
+  for (const c of C.rows) {
+    const q = `Compétence ${c.ID}`;
+    if (!/^C\d+$/.test(c.ID)) erreurs.push(`${q} : identifiant C1, C2…`);
+    if (!/^\d$/.test(c.Lot || "")) erreurs.push(`${q} : lot (0 à 9) attendu`);
+    for (const k of TEMPS) {
+      const v = (c[k] || "").trim();
+      if (v.startsWith("—")) { if (!/^—\s*:\s*\S.{7,}/.test(v)) erreurs.push(`${q}, ${k} : « — » sans raison`); continue; }
+      const ids = liste(v);
+      if (!ids.length) { erreurs.push(`${q}, ${k} : vide (un élément retenu, ou « — : la raison »)`); continue; }
+      for (const id of ids) if (!ret.has(id)) erreurs.push(`${q}, ${k} : ${id} n'est pas un élément retenu`);
+    }
+  }
+} else erreurs.push("Section « ## Compétences » absente : les objectifs du cours doivent être suivis");
+
 if (erreurs.length) {
   console.log(`REGISTRE PAS TENU (${erreurs.length}) :\n- ` + erreurs.join("\n- "));
   process.exit(1);

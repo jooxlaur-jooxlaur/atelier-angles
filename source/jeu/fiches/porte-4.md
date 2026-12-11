@@ -108,3 +108,7 @@ Les autres (3 qui commande, 6, 7 3D ou 2D, 8 triangle, 9 Bolt, 13 réponse en mo
 **Contre-avis :**
 - L'argument contre : « 12 stratégies, c'est beaucoup pour un petit jeu : on va tout vouloir faire. »
 - Pourquoi je garde : une stratégie n'est pas une fonction. Plusieurs seront servies par le **même** élément (un bon élément sert S2, S4, S6 à la fois), et c'est ce que mesure la note Puissance × Facilité (porte 6). Ce qui ne trouvera aucun élément simple sera repoussé, pas forcé.
+
+## Revue du 11 décembre (rappel de l'adulte sur les objectifs du cours)
+
+Nouvelle stratégie **S13** : justifier son coup comme le prof (B10, F4 → M4). Le coup réussi se rejoue en 3 temps ; chaque temps écrit une ligne : On sait que / le lien / Donc. D'abord montré, puis il choisit le lien, puis il range les 3 lignes (même progression que l'appli, `ordRed`). Core Drives : CD2 (je deviens capable d'écrire comme au contrôle), CD4 (la preuve rangée garde le coup). Pas de nouveau Black Hat.

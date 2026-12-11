@@ -146,6 +146,7 @@ Ce que ça change ailleurs : (fichiers à corriger, P14)
 - **Stratégies retenues** : la porte 4 est validée ; métrique, avatars, phase, Core Drives connus ; moyen non vide ; validées par l'adulte (date + citation).
 - **Éléments retenus** : la porte 6 est validée ; stratégie retenue qui existe, métrique, avatars, Core Drives (CD1 à CD8), phase, action désirée ; Puissance et Facilité notées de 1 à 5 ; grille passée (date) ; validés par l'adulte (date + citation).
 - **Éléments rejetés** : un pourquoi.
+- **Compétences du cours** (section « ## Compétences », 11 décembre) : 16 compétences au moins ; chacune a ses 6 temps (vivre, utiliser, nommer, calculer, justifier, vraie vie) : un élément retenu, ou « — : la raison ». Les buts du cours ne peuvent plus être oubliés en route.
 - **Jamais** « en ligne », « classement public » ou « achat » dans un élément ou une stratégie retenus (P17).
 
 Le test ne juge pas si une idée est bonne. Il empêche qu'un élément entre dans le jeu **sans sa stratégie**, ou **avant son tour**.
