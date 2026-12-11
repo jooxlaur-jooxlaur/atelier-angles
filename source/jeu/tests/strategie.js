@@ -35,7 +35,31 @@ const liste = v => vide(v) ? [] : v.split(",").map(s => s.trim()).filter(Boolean
 const PHASES = ["Découverte", "Premiers pas", "Boucle", "Fin de jeu"];
 const DATE = /\b\d{1,2} (janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)\w*\.?|\b\d{4}-\d{2}-\d{2}\b/;
 const CITE = /«[^»]{3,}»/;
-const valide = v => DATE.test(v || "") && CITE.test(v || "");
+// Délégation (11 décembre) : l'adulte peut confier des portes à Claude. Une validation déléguée
+// = « délégué » + date + citation de la délégation + une fiche fiches/porte-N.md complète.
+const DEL = (() => {
+  const m = txt.match(/## Délégation\n([\s\S]*?)(?=\n## |$)/);
+  if (!m) return null;
+  const d = m[1], pm = d.match(/Portes déléguées\s*:\s*([0-9 ,]+)/);
+  return { ok: DATE.test(d) && CITE.test(d), portes: new Set(pm ? pm[1].split(",").map(x => x.trim()).filter(Boolean) : []) };
+})();
+const FICHE = ["Porte :", "Ce que j'ai compris", "Pour qui :", "Quelle stratégie", "Pièges vérifiés :", "Questions", "Faits vérifiés :", "Ce que ça change ailleurs :", "Relecture à froid :", "Contre-avis :"];
+const delegue = v => /délégué/i.test(v || "");
+function valideP(v, porte, q) {
+  if (!delegue(v)) return DATE.test(v || "") && CITE.test(v || "");
+  if (!DEL || !DEL.ok) { erreurs.push(`${q} : « délégué » sans section Délégation (date + « citation » de l'adulte)`); return false; }
+  if (!DEL.portes.has(String(porte))) { erreurs.push(`${q} : la porte ${porte} n'est pas déléguée par l'adulte`); return false; }
+  if (!DATE.test(v)) { erreurs.push(`${q} : validation déléguée sans date`); return false; }
+  const f = (v.match(/fiches\/[\w-]+\.md/) || [])[0];
+  if (!f) { erreurs.push(`${q} : validation déléguée sans fiche (fiches/porte-N.md)`); return false; }
+  const fp = path.join(__dirname, "..", f);
+  if (!fs.existsSync(fp)) { erreurs.push(`${q} : fiche ${f} introuvable`); return false; }
+  const t = fs.readFileSync(fp, "utf8");
+  const manque = FICHE.filter(h => !t.includes(h));
+  if (manque.length) { erreurs.push(`${q} : fiche ${f} incomplète (${manque.join(", ")})`); return false; }
+  return true;
+}
+const valide = v => DATE.test(v || "") && CITE.test(v || "") && !delegue(v);
 const INTERDIT = /en ligne|classement public|multijoueur|achat/i;
 const erreurs = [];
 
@@ -49,7 +73,7 @@ P.rows.forEach((r, k) => {
   if (!["à faire", "en cours", "validée"].includes(r["État"])) erreurs.push(`Porte ${r.Porte} : état « ${r["État"]} » inconnu`);
   if (r["État"] === "validée") {
     if (!ouverte) erreurs.push(`Porte ${r.Porte} validée alors qu'une porte d'avant ne l'est pas`);
-    if (!valide(r["Validé adulte"])) erreurs.push(`Porte ${r.Porte} validée sans date ni citation de l'adulte`);
+    if (!valideP(r["Validé adulte"], r.Porte, `Porte ${r.Porte}`)) erreurs.push(`Porte ${r.Porte} validée sans date ni citation de l'adulte (ou délégation)`);
   } else ouverte = false;
   etat[r.Porte] = r["État"] === "validée";
 });
@@ -61,10 +85,10 @@ colonnes(M, ["ID", "Métrique", "Rang", "Validé adulte"], "Métriques");
 const met = new Set();
 for (const m of M.rows) {
   if (!/^M\d+$/.test(m.ID)) erreurs.push(`Métrique ${m.ID} : identifiant M1, M2…`);
-  if (!valide(m["Validé adulte"])) erreurs.push(`Métrique ${m.ID} : pas validée par l'adulte (date + « citation »)`);
+  if (!valideP(m["Validé adulte"], 2, `Métrique ${m.ID}`)) erreurs.push(`Métrique ${m.ID} : pas validée par l'adulte (date + « citation », ou délégué + fiche)`);
   else met.add(m.ID);
 }
-if (M.rows.length && !etat["2"] && M.rows.some(m => valide(m["Validé adulte"]))) erreurs.push("Métriques validées mais porte 2 pas validée : la valider dans le tableau des portes");
+if (M.rows.length && !etat["2"] && M.rows.some(m => met.has(m.ID))) erreurs.push("Métriques validées mais porte 2 pas validée : la valider dans le tableau des portes");
 
 // --- Avatars
 const ava = new Set(table("Avatars").rows.map(r => r.ID));
@@ -73,7 +97,7 @@ const ava = new Set(table("Avatars").rows.map(r => r.ID));
 const S = table("Stratégies");
 colonnes(S, ["ID", "Pour obtenir (action désirée)", "Chez", "Phase", "Core Drives", "Par quel moyen", "Métrique", "Statut", "Validé adulte"], "Stratégies");
 const strat = new Map(S.rows.map(r => [r.ID, r]));
-function verifCommun(q, r, chez) {
+function verifCommun(q, r, chez, porteDe) {
   const ms = liste(r["Métrique"]);
   if (!ms.length) erreurs.push(`${q} : aucune métrique`);
   for (const m of ms) if (!met.has(m)) erreurs.push(`${q} : métrique ${m} inconnue ou pas validée`);
@@ -86,7 +110,7 @@ function verifCommun(q, r, chez) {
   const ps = liste(r.Phase);
   if (!ps.length) erreurs.push(`${q} : aucune phase`);
   for (const p of ps) if (!PHASES.includes(p)) erreurs.push(`${q} : phase inconnue ${p}`);
-  if (!valide(r["Validé adulte"])) erreurs.push(`${q} : pas validé par l'adulte (date + « citation »)`);
+  if (!valideP(r["Validé adulte"], porteDe, q)) erreurs.push(`${q} : pas validé par l'adulte (date + « citation », ou délégué + fiche)`);
 }
 for (const s of S.rows) {
   const q = `Stratégie ${s.ID}`;
@@ -94,7 +118,7 @@ for (const s of S.rows) {
   if (!["idée", "retenu", "rejeté"].includes(s.Statut)) erreurs.push(`${q} : statut « ${s.Statut} » inconnu`);
   if (s.Statut !== "retenu") continue;
   if (!etat["4"]) erreurs.push(`${q} : retenue alors que la porte 4 (stratégies) n'est pas validée`);
-  verifCommun(q, s, "Chez");
+  verifCommun(q, s, "Chez", 4);
   for (const k of ["Pour obtenir (action désirée)", "Par quel moyen"]) if (vide(s[k])) erreurs.push(`${q} : « ${k} » vide`);
   if (INTERDIT.test(s["Par quel moyen"] + " " + s["Pour obtenir (action désirée)"])) erreurs.push(`${q} : interdit pour un élève (P17)`);
 }
@@ -118,7 +142,7 @@ for (const e of E.rows) {
     if (!strat.has(s)) erreurs.push(`${q} : stratégie ${s} inconnue`);
     else if (strat.get(s).Statut !== "retenu") erreurs.push(`${q} : stratégie ${s} pas retenue`);
   }
-  verifCommun(q, e, "Avatars");
+  verifCommun(q, e, "Avatars", 6);
   if (vide(e["Action désirée"])) erreurs.push(`${q} : aucune action désirée`);
   for (const k of ["Puissance", "Facilité"]) if (!/^[1-5]$/.test(e[k] || "")) erreurs.push(`${q} : ${k} de 1 à 5 attendue`);
   if (!DATE.test(e.Grille || "")) erreurs.push(`${q} : grille des pièges pas passée (date attendue)`);

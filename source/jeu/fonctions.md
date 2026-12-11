@@ -8,11 +8,23 @@ Format (lu par le test) :
 - plusieurs valeurs sont séparées par des virgules ;
 - « Validé adulte » = une date **et** ses mots entre « ».
 
+## Délégation
+
+L'adulte, 11 déc., à la question « qui valide les portes ? » : « Toi, je juge au brouillon ». Je valide seul les portes 1 à 6 ; la boucle s'arrête au brouillon jouable (porte 7), que l'adulte essaie et juge. Les portes 0, 7 et 8 restent les siennes.
+
+Portes déléguées : 1, 2, 3, 4, 5, 6
+
+Une validation déléguée s'écrit `délégué, <date>, fiches/porte-N.md`. La fiche suit `methode.md` section 5, plus 2 rubriques (le test les exige) :
+- **Relecture à froid :** mes erreurs cherchées et corrigées (R6) ;
+- **Contre-avis :** le meilleur argument contre ma décision, et pourquoi je décide quand même.
+
+Contexte de jeu donné le même jour : en classe avec l'adulte, chez lui seul, en permanence ou au CDI ; tablette Android, iPad du collège, son téléphone, ordinateur ; durée « ça dépend » (le jeu doit marcher en 5 min comme en 30 min).
+
 ## Portes
 
 | Porte | Nom | État | Validé adulte |
 |---|---|---|---|
-| 0 | Comprendre | en cours | — |
+| 0 | Comprendre | validée | 11 déc., « commence » (réponse à « tu valides la méthode ? ») |
 | 1 | Les joueurs | en cours | — |
 | 2 | Le Strategy Dashboard | à faire | — |
 | 3 | L'expérience visée | à faire | — |

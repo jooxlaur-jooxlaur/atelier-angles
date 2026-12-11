@@ -53,6 +53,10 @@ Et des erreurs de vérification (relecture du 11 décembre) : un chiffre attribu
 
 ---
 
+### Délégation (11 décembre)
+
+L'adulte : « Toi, je juge au brouillon ». Je valide seul les portes 1 à 6, chacune avec sa fiche `fiches/porte-N.md` (section 5 + « Relecture à froid » + « Contre-avis »). Le test refuse une porte déléguée sans fiche complète, et toute délégation des portes 0, 7, 8. Arrêt obligatoire au brouillon jouable : l'adulte l'essaie, valide ou fait tout refaire. Ce qu'il dit alors peut rouvrir n'importe quelle porte.
+
 ## 2. Les pièges des mauvais concepteurs (à vérifier pour chaque élément)
 
 | # | Le piège | D'où vient l'alerte | La question à se poser |
