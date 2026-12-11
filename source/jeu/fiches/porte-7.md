@@ -313,3 +313,20 @@ L'adulte : « c'est toi le concepteur. Contredis-moi s'il le faut. » Ses répon
 5. À moi : le cadre et l'étagère au mur, 2 fiches.
 
 **Ce qui reste faible (à vérifier par l'adulte)** : les tampons se trouvent encore en essayant (4 choix, chaque erreur dit pourquoi) ; au cadre, le croquis est juste, donc 45° se voit à l'œil (le piège « pas à l'échelle » arrive au 3e objet) ; recharger en plein objet le recommence (1 minute).
+
+## Essai n° 5 bis (12 décembre) : l'atelier, tout à la main
+
+| Retour de l'adulte | Ce qui change |
+|---|---|
+| « Pose deux tampons sur le plan : pas assez clair » | 2 ronds en pointillés, nommés « On sait que » et « Le lien », reliés au coin et au joint ; la bulle est à côté du rond ; un doigt dessiné montre le geste. |
+| « Pas clair qu'il faille déplacer le curseur pour couper » | Plus de curseur : un bouton bleu à tourner sur une graduation de scie, puis une poignée à tirer. La bulle est collée au bouton. |
+| « 135 obtus : je ne voyais pas à quoi il correspondait » | Une étape à part : « Touche le coin le plus ouvert ». Le nombre s'écrit dans le coin, avec son arc ; l'autre angle de l'autre côté du trait ; le bord s'allume. |
+| « On coupe une seule pièce, tout le cadre se fait tout seul… de A à Z » | Les 4 côtés coupés un par un (pousser jusqu'à la butée, tirer), la 1re essayée dans le coin, puis assemblés à la main ; la photo choisie. |
+| « Pas tout le texte au même moment, step by step » | Une ligne de la rédaction à la fois, quand sa preuve est posée ; une seule bulle de 6 mots au plus. |
+| « Ligne droite et 2 morceaux se ressemblent » | Tampons redessinés en formes pleines : demi-disque (ligne droite), quart en 2 couleurs avec le petit carré (2 morceaux). |
+| « L'étagère : participer davantage » | Fixer l'étagère, l'équerre, la 1re cale, le rapporteur, couper la 2e cale, poser le ballon et la coupe. |
+| « Animations, déplacer des objets » | Tout se glisse (ou se touche) ; la scie tourne, la lame descend, copeaux. Pas de bibliothèque de jeu (raisons : `plan-decoupe.md`, section 10). |
+| « Mes fiches : que du texte » | Dessin de l'objet + schéma du coin en couleur + chaque ligne avec son tampon + « Refaire ». |
+| « Le test du foot : tu as modifié quelque chose ? » | Une seule ligne dans `tir.html` : la voix ne parle plus toute seule (seulement les bruits). Rien d'autre. |
+
+La cause : en version 1, on choisissait au lieu de manipuler, et l'appli faisait le reste. Grille « Envie » : `plan-decoupe.md`, section 11.

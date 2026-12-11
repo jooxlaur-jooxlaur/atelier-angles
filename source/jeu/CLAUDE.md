@@ -14,9 +14,10 @@
 - Avant de donner une version à l'adulte, **je la joue moi-même en entier**, comme un joueur, et je remplis la grille « Envie » (plus bas).
 
 ## Le jeu en cours : un seul
-- **`atelier.html`, « L'atelier » (essai n° 5, 12 décembre)** : la direction choisie avec l'adulte après le signal de l'essai n° 4 (`plan-decoupe.md`, section 8 : ses réponses et mes décisions). Pour l'instant, un morceau de 2 minutes (le cadre photo, l'étagère). **L'adulte le joue et décide si on continue** ; rien d'autre n'est codé avant.
-- Boucle courte : **prouver** (tampons dessinés : la preuve ouvre l'outil) → **régler** (molette en degrés, le mot aigu / droit suit la lame) → **couper** ou **demander au bac** (un nombre, jamais une étiquette choisie au hasard) → **assembler** (le coin ferme, bâille ou se chevauche, et le calcul le dit). La rédaction s'écrit à partir des tampons ; l'aide s'estompera (section 8 du plan).
-- Code en 3 parties dans le fichier : DONNÉES (`TP`, `OBJ`, `WALL`), MOTEUR (`cutBoard`, `cornerFit`, `wedgeFit`, `proofDone`), DESSIN + JEU. Découpé en modules seulement si la direction est validée.
+- **`atelier.html`, « L'atelier » (essai n° 5 bis, 12 décembre)** : la direction choisie avec l'adulte après le signal de l'essai n° 4 (`plan-decoupe.md`, section 8). Un morceau (le cadre photo, l'étagère), **tout à la main, de A à Z** depuis son retour sur la version 1 (sections 10 et 11 du plan). **L'adulte le joue et décide si on continue** ; rien d'autre n'est codé avant.
+- Boucle courte : **prouver** (tampons glissés dans des ronds reliés au coin ; l'équerre et le rapporteur prouvent aussi) → **régler** (bouton de scie sur une graduation, − / +) → **couper** (tirer la poignée ; pousser jusqu'à la butée) → **essayer et assembler** (le coin ferme, bâille ou se chevauche, et le calcul le dit). Une ligne de rédaction par preuve posée.
+- Gestes : tout objet `[data-drag]` se glisse ou se touche (il va à sa place) ; boutons de la suite dessinés dans la scène (`sbtn`, `[data-tap="go:…"]`). Une seule bulle (`bubble`, 6 mots au plus) à côté de ce qu'elle fait toucher ; doigt dessiné (`ghost`) la 1re fois. Clic fantôme : le mur ignore les touchers 450 ms après son retour (`wallT`).
+- Code en 3 parties dans le fichier : DONNÉES (`TP`, `OBJ`, `WALL`, `SLOT`, `TRAY`), MOTEUR (`cross`, `sawSplit`, `slideD`, `cornerGap`, `calePoly`), DESSIN (`viewPlan`, `viewBench`, `viewTable`, `viewWall`) + JEU (`setPh`, `intro`, `H` = les gestes, `GO` = les boutons). Découpé en modules seulement si la direction est validée.
 - Voix : seulement au toucher du haut-parleur, angles lus en mots (`speak`). Coupée aussi dans `chantier2.html` et `tir.html` (`S.voix`, jamais posé).
 - `chantier2.html`, « Le chantier » (essai n° 4) : archive jouable, plus touchée.
 - Tout le reste de `source/jeu/` est en pause (MIRAGE, Tir, Brouillard, Panier, arène 3D, chantier v1) : gardé, pas touché.
@@ -82,7 +83,7 @@ Et la grille des 4 secondes, pour chaque écran : le but se voit ? ce qui se pre
 - Parler à l'adulte : tutoiement, phrases courtes, listes, un exemple concret de ce que le joueur voit.
 
 ## Commandes (depuis `source/jeu/`)
-- Tester l'atelier : `NODE_PATH=$(npm root -g) node tests/atelier.js /tmp/captures` (« ATELIER : TOUT VA BIEN » ; 414, 320, 896 couché : preuve, scie, jour, chevauchement, réserve, bac, rechargement, mots qui jugent).
+- Tester l'atelier : `NODE_PATH=$(npm root -g) node tests/atelier.js /tmp/captures` (« ATELIER : TOUT VA BIEN » ; 414, 320, 896 couché et 414 animé ; doigt et souris : tampons, bouton de scie, poignée, coin obtus, butée, coupe d'essai, jour, chevauchement, assemblage, photo, équerre, rapporteur, cale, rechargement, fiches, bulles de 6 mots, mots qui jugent).
 - Tester le chantier : `NODE_PATH=$(npm root -g) node tests/chantier2.js /tmp/captures` (doit finir par « CHANTIER 2 : TOUT VA BIEN »), puis **regarder** les captures (320, 414, 896 couché).
 - `node tests/strategie.js` (registre `fonctions.md`, lancé aussi par `publier.sh`).
 - Publier : `bash publier.sh` (copie dans `jeu/` à la racine : fichiers générés, jamais modifiés à la main), puis commit, push sur la branche de la session et sur `main` (accord de l'adulte).

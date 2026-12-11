@@ -105,3 +105,36 @@ Ses réponses : calcul pour couper **et** pour assembler des bois déjà coupés
 3. **Le renfort d'étagère** (complémentaires, bois déjà coupé) : le coin de 90° est déjà occupé par une pièce de 35°. Tampons, « 90 − 35 = ? », puis choisir dans le bac la chute qui porte 55. Une mauvaise chute se pose et se voit (bâille ou dépasse), puis revient au bac.
 4. **Fin** : le mur avec ses 2 objets, la fiche des 2 rédactions, les objets suivants en silhouette.
 
+
+## 10. Version 2 du morceau (12 décembre, retours de l'adulte sur l'essai n° 5)
+Ses mots : « Pose deux tampons : pas assez clair » ; « pas clair qu'il faille déplacer le curseur pour couper » ; « 135 obtus : je n'ai pas distingué à quoi il correspondait » ; « on coupe une seule pièce, et tout le tableau se fait tout seul. J'aurais aimé participer… de A à Z » ; « pas tout le texte au même moment, step by step » ; « ligne droite et 2 morceaux se ressemblent » ; « n'hésite pas à faire des animations, déplacer des objets » ; « Mes fiches : que du texte ».
+
+**La cause** : en version 1, le joueur choisissait (boutons, curseur) au lieu de manipuler, et l'appli faisait le reste (3 coins, 3 lignes de texte d'un coup).
+
+**Ce qui change** :
+- **Tout se fait à la main, de A à Z**, comme un vrai menuisier. On peut glisser les objets ou les toucher : toucher les envoie à leur place, pour qui a du mal à glisser.
+  - Cadre : poser les tampons dans leurs cases → poser la planche sur la scie → tourner le bouton de la scie (une vraie graduation, comme une scie à onglet) → tirer la poignée vers le bas pour couper → toucher l'angle obtus → pousser la planche jusqu'à la butée → couper la 1re pièce → **l'essayer dans le coin** (coupe d'essai : le jour se voit tout de suite, et ça ne coûte qu'une pièce) → couper les 3 autres → assembler les 4 côtés (les coins se ferment un par un) → choisir la photo.
+  - Étagère : poser l'étagère sur le mur → **l'équerre** dans le coin prouve « le coin est droit » → poser la 1re cale → **le rapporteur** la mesure (35°) → le tampon du lien → couper la 2e cale à la scie → la poser → poser le ballon et la coupe dessus.
+- **La preuve vient des gestes** : l'équerre posée écrit « On sait que le coin est droit » ; le rapporteur écrit la mesure.
+- **Une consigne à la fois, à côté de ce qu'elle fait toucher**, avec un doigt dessiné qui montre le geste. Les lignes de la rédaction arrivent une par une ; ce qu'elles disent s'allume sur le dessin.
+- **Les nombres collés à leur angle** : le 135° s'écrit dans le coin obtus de la planche, avec son arc.
+- **Tampons redessinés** : formes pleines, toutes différentes (quart de disque partagé = 2 morceaux ; demi-disque = ligne droite).
+- **Mes fiches** : un dessin par objet (le coin et ses angles en couleur), chaque ligne avec son tampon ou son instrument.
+- **Pas de bibliothèque de jeu** : j'ai regardé Phaser, PixiJS, Matter.js, interact.js. Glisser, aimanter et animer se font très bien en SVG. Les moteurs de jeu dessinent sur un canevas : textes moins nets pour un lecteur dys, rien de lisible par les outils d'accessibilité, environ 1 Mo de plus. Matter.js (licence MIT) servira peut-être pour les épreuves physiques (bille qui roule).
+
+## 11. La version 2, telle qu'elle est codée (12 décembre, `atelier.html`)
+- **Cadre, de A à Z** : 2 tampons glissés dans leurs ronds (« On sait que » relié au coin, « Le lien » relié au joint) → planche glissée sur la scie → bouton bleu tourné sur la graduation (30 à 90, comme une scie à onglet ; − / + pour finir au degré) → poignée tirée vers soi = la coupe, avec copeaux → « Touche le coin le plus ouvert » : 140° · obtus et 40° s'écrivent de part et d'autre du trait, le bord s'allume en vert, l'astuce « 180° » s'ajoute à la fiche → la scie tourne seule de l'autre côté (« 40° aussi ») → planche poussée jusqu'à la butée → 1re pièce → essayée dans le coin, sa jumelle en pointillés : jour, chevauchement ou coin fermé, et le calcul (« 40° + 40° = 80°. Il faut 90°. ») → « Régler la scie » si besoin (on recoupe le bout) → 3 autres côtés (pousser, tirer) → les 4 côtés glissés dans le cadre, chaque coin se ferme avec son petit carré → la photo (foot, basket, skate, fusée) → au mur, avec sa photo.
+- **Étagère, de A à Z** : l'étagère glissée au mur → l'équerre dans le coin écrit « On sait que le coin est droit » → la 1re cale glissée → le rapporteur s'y pose et lit 35° (ajouté à la ligne) → le tampon du lien → la scie : le coin de la planche suit la lame, la chute est la cale (montrée en grand, sa pointe écrite) → posée dans le coin : jour ou chevauchement + calcul, « Recouper » (une planche de plus) → ballon et coupe glissés sur l'étagère.
+- **Chaque objet se glisse ou se touche** (toucher = il va à sa place, en glissant). Clavier : Tab + Entrée.
+- **Une seule bulle**, de 6 mots au plus, à côté de ce qu'elle fait toucher ; un doigt dessiné montre le geste 3 fois, la 1re fois seulement. Les boutons de la suite (« À la scie », « Suivant », « Couper les 3 autres »…) sont dessinés dans la scène, sous la bulle.
+- **La rédaction** : une ligne apparaît quand son tampon (ou son instrument) est posé, surlignée ; le résultat (« 45°. ») seulement quand la pièce va.
+- **Bandeau d'étapes** : Prouver · Régler · Couper · Essayer · Finir (étagère : Fixer · Mesurer · Prouver · Couper · Poser).
+- **Mes fiches** : le dessin de l'objet + le schéma du coin avec ses mesures en couleur + les 3 lignes avec leur tampon + « Refaire ».
+- Pas encore fait (prévu en section 10) : la ligne de la rédaction qui allume sur le dessin ce qu'elle dit (aujourd'hui : un trait pointillé relie chaque tampon à son coin).
+- **Ma grille « Envie »** (joué en entier, 414 px) :
+  1. Ennui : vers la 3e minute, les 3 derniers côtés du cadre (pousser, tirer, 3 fois). Gardé parce que l'adulte voulait « tout faire » ; à surveiller.
+  2. Décisions : 4 (les 2 tampons, l'angle de la scie, la mesure de la cale). Le reste, ce sont des gestes.
+  3. Envie de voir la suite : oui (l'étagère s'ouvre, le mur montre la rampe et le parquet).
+  4. Peur de rater : un peu, à la coupe d'essai (on voit le jour avant d'avoir tout coupé).
+  5. À moi : le cadre avec la photo que j'ai choisie, au mur.
+- Durée : le cadre prend maintenant 3 à 4 minutes (2 en version 1).

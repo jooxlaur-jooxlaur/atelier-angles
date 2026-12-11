@@ -111,3 +111,9 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 - Fait : `atelier.html` (mur de 6 objets ; le cadre photo = bissectrice + 180° sur le bord ; l'étagère = complémentaires, bac qui répond à un nombre). Voix coupée dans `chantier2.html` et `tir.html`.
 - `tests/atelier.js` : 141 vérifications au doigt, 414 / 320 / 896 couché. Bug remis exprès et attrapé : un coin accepté à 80°.
 - Arrêt : l'adulte joue 2 minutes et décide.
+
+## 12 décembre (suite) : essai n° 5 bis, l'atelier tout à la main
+- Retours de l'adulte sur la version 1 (tampons pas clairs, curseur pas vu, 135 loin, « de A à Z », texte d'un coup, tampons qui se ressemblent, fiches en texte) : tableau dans `fiches/porte-7.md`.
+- Fait : `atelier.html` réécrit (plan, établi, table, mur ; tout se glisse ou se touche ; bouton de scie, poignée, butée, coupe d'essai, assemblage, photo ; équerre, rapporteur, cale coupée). Détail : `plan-decoupe.md`, section 11.
+- `tests/atelier.js` : 592 vérifications (doigt et souris ; 414, 320, 896 couché, et 414 avec les animations). Bug remis exprès et attrapé : un coin accepté à 80°. Clic fantôme trouvé par le test et corrigé (le toucher qui accroche au mur ouvrait la carte d'à côté).
+- Arrêt : l'adulte rejoue.
