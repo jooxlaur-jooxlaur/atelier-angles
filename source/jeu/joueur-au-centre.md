@@ -219,3 +219,40 @@ Sources : [Transfer of learning](https://en.wikipedia.org/wiki/Transfer_of_learn
   - « **Chasse aux angles** » (bonus, au choix) : il prend en photo un vrai objet (escalier, ciseaux, grillage). Le jeu repère ses traits (le Tableau de l'appli sait déjà le faire) et en fait **un niveau à lui**. La photo ne quitte jamais l'appareil ; jamais de visage.
   - Dans **Rocket League**, ses tirs contre les murs sont les mêmes rebonds. Le jeu peut le lui faire remarquer : c'est son monde à lui qui devient le pont.
 - **L'adulte fait aussi le pont** : le Carnet montre, à côté de chaque notion, le niveau où il l'a vécue et un exemple réel, pour que l'adulte puisse dire en classe « tu vois, c'est ton rebond du niveau 12 ».
+
+## 11. Réponses de l'adulte (suite) et ce que j'en tire
+
+**Ses mots** :
+- « Dézoomer » n'est pas à prendre au pied de la lettre : **faire varier les lieux et les activités**. Les mêmes actions pendant tout un jeu, c'est long, sauf si c'est très bien construit.
+- La balle qui repart comme dans un miroir : « je pense qu'il est assez mature pour le comprendre ».
+- Il parlait d'**Angleshot**. Ses réussites faisaient avancer le jeu **les 1 ou 2 premières fois** (la balle touche la cible). Ensuite : « J'espère ne pas avoir cette même scène et ces mêmes actions pendant tout le jeu. »
+- La répétition pour apprendre ne le dérange pas : **revoir les mêmes types d'angles dans différentes dispositions** aide à les ancrer, et à repérer des situations semblables dans la vraie vie.
+- Ne pas s'arrêter aux rebonds parce qu'il joue à des jeux de rebonds, ni au matériel scolaire parce qu'il en utilise.
+- Ne pas oublier les phases du jeu (onboarding, scaffolding…).
+- MIRAGE : « je te laisse décider ».
+
+**Mon erreur** : j'ai pris ses goûts au pied de la lettre (il joue à des jeux de rebonds → un jeu de rebonds). Ses goûts disent **pourquoi** il joue (gagner, casser, construire, se montrer), pas **à quoi** il doit jouer.
+
+**Le miroir** : d'accord avec l'adulte. Tout le monde a vu une balle rebondir ; c'est aussi la symétrie axiale de 6e. Seul risque : qu'il écrive « la balle rebondit » comme raison sur sa copie. Parade : la copie n'utilise que les mots du cours, et le Carnet range le miroir à part (« règle du jeu »).
+
+**Décision MIRAGE** : en pause. Pas de polissage. Son moteur (cartes, liens vérifiés, preuves comme le prof) et ses tests sont gardés. Le Tower Defense pourra revenir comme **une activité parmi d'autres** (« défendre »), si la nouvelle structure en a besoin.
+
+### 11.1 La répétition qui ancre, sans ennuyer : la théorie de la variation
+- Pour qu'on **voie** ce qui compte (ici : la relation entre 2 angles), il faut **garder ce qui compte** et **faire varier tout le reste** : le lieu, le sens de la figure, la taille, l'activité (Marton, théorie de la variation).
+- C'est exactement « les mêmes types d'angles dans différentes dispositions ».
+- Sources : [HKU, variation theory](https://kb.edu.hku.hk/approaches_variation_theory/), [Cambridge Mathematics](https://cambridgemaths.org/Images/espresso_20_variation_theory_in_mathematics_education.pdf), [ZDM, 2017](https://link.springer.com/article/10.1007/s11858-017-0858-4).
+
+### 11.2 Une structure possible (à juger) : « mêmes pouvoirs, situations qui changent »
+- **Ce qui reste** : ses pouvoirs = les relations entre angles, apprises une fois par un geste, puis **réutilisées et combinées** partout (sa réponse 3).
+- **Ce qui change** : le lieu et **l'activité**. Des activités où un angle compte vraiment, choisies pour ce qu'elles font ressentir, pas parce qu'il y joue :
+  - **viser** (un tir, un rebond, un lancer) ;
+  - **construire** (quelque chose qui tient, ou qui penche) ;
+  - **défendre** (une zone de tir = un angle : le Tower Defense de MIRAGE) ;
+  - **guider** (un rayon de lumière, un laser, un drone) ;
+  - **se faufiler** (le champ de vision d'un garde = un angle ; passer dans l'angle mort) ;
+  - **piloter** (prendre un virage, garder un cap parallèle).
+- **Par phase** :
+  - **Découverte** : un « waouh » dès la 1re image (le billard l'a fait).
+  - **Premiers pas (onboarding)** : une seule activité, aucun nombre, toucher d'abord, 1 pouvoir, une 1re grande victoire qui casse quelque chose.
+  - **La boucle (scaffolding)** : chaque lieu apporte une autre activité et réutilise les pouvoirs d'avant ; les nombres arrivent quand l'œil ne suffit plus ; les combos.
+  - **Fin de jeu (endgame)** : créer ses niveaux, défier un pote, la « chasse aux angles », un boss qui ressemble au contrôle.
