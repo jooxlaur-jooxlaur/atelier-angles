@@ -195,3 +195,22 @@ Question de l'adulte : l'épaisseur de la planche change-t-elle l'angle ? Non. L
 - Ce qu'un doigt touche est calculé depuis le point touché (étiquettes d'abord), pas laissé au navigateur (il « aimantait » le doigt vers une planche).
 - Les textes du dessin cherchent une place libre ; sinon un petit trait les relie à leur angle.
 - Test : `NODE_PATH=$(npm root -g) node tests/chantier2.js [captures]` (3 000 figures refaites depuis les planches, chaque chapitre au doigt à 414, 5 à 320, 4 à 896 couché : démonstration, pièce fausse vue, carnet, mauvais lien, 3 erreurs, nombre remplacé, Bolt, cale, carte, rechargement, 44 px, textes séparés).
+
+**Grille des 4 secondes (oubliée avant de publier ; remplie le 11 décembre, nuit, sur les captures 320, 414 et 896 couché) :**
+
+| Écran | Le but se voit ? | Ce qui se prend se voit ? | Le retour se comprend sans mot ? | Une seule nouveauté ? |
+|---|---|---|---|---|
+| Carte | oui : le chapitre à faire est entouré d'orange, « Continuer » en vert | oui : 11 cartes avec leur dessin | — | oui |
+| Démonstration | — (on regarde) | ▶ seul, en bas | l'arc bleu de 180° s'ouvre le long de la planche ; â et b̂ en prennent chacun une part | oui (la relation) |
+| Niveau | oui : le coin vide en pointillés roses, « b̂ = ? » | oui : tuiles de nombres (orange = ceux de la figure), « Couper » grisé tant qu'il n'y a pas de mesure | — | oui |
+| Pièce fausse | oui | oui : le calcul reste dans la case | oui : la pièce dépasse (hachurée, « 63° de trop ») ou laisse un trou rose | oui |
+| 2 ratés | oui | les tuiles utiles brillent | « Les nombres utiles brillent. » | oui |
+| Bolt | oui : sa pièce est posée, son calcul est écrit | oui | sa pièce dépasse ou laisse un trou | **non : 3 lignes, 19 mots** à lire avant de jouer |
+| La cale | oui : « cale = ? » | oui : « 0° : pas de cale » est une tuile | après la coupe : le niveau à bulle sur l'étagère | oui |
+| Carnet | oui : 3 lignes à remplir, la 1re en gras | la consigne dit quoi toucher | un mauvais lien rejoue sa preuve, bouton en pointillés orange | oui (une ligne à la fois) |
+
+Défauts vus à froid sur ces captures, **pas corrigés** (l'adulte juge la version publiée) :
+- **La cale** : quand aucune place libre n'est trouvée près de la jonction, l'étiquette « cale = ? » (puis « cale 3° ») part loin, sur l'autre planche, **sans trait de rappel** (`caleDraw` : `spot` sans le trait de `labelAt`). On ne sait plus où est la cale.
+- **Démonstration de la planche droite** : l'arc bleu de 180° passe sur l'étiquette « b̂ = ? ».
+- **Bolt** : sa bulle fait 3 lignes (19 mots) ; règle des bulles = 6 mots.
+- **Police** : Lexend n'est pas embarquée dans `chantier2.html` (ni `tir.html`, `brouillon.html`).

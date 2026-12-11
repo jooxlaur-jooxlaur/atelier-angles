@@ -60,7 +60,8 @@
 
 | Essai | Ce qu'on a montré | Verdict de l'adulte | Ce qu'on a fait après |
 |---|---|---|---|
-| n° 1 | `brouillon.html` v1 (« Brouillard », les opposés) | « Perdu » dès le 1er écran | Brouillon v2 : les opposés de bout en bout |
+| avant | MIRAGE (Tower Defense, mondes 1 et 2), après les prototypes `panier.html` et `chantier.html` | « Je ne comprends rien dès le 1er écran » | Départ guidé ajouté, puis **arrêt** : l'adulte a demandé une méthode d'abord (`methode.md`, `joueur-au-centre.md`, `fonctions.md`, portes 1 à 6) |
+| n° 1 | `brouillon.html` v1 (« Brouillard », les opposés) | « Perdu. J'ai vraiment eu du mal à comprendre ce qu'il fallait faire. » (but invisible, rien ne dit ce qui se prend, trop d'essais-erreurs) | Grille des 4 secondes ajoutée à la méthode ; brouillon v2 : les opposés de bout en bout |
 | n° 2 | `brouillon.html` v2 | « Je valide ce type de visuel », mais : trop répétitif, ne parle que des opposés ; pièce acceptée même avec plusieurs degrés d'écart ; on la fait entrer par la forme ; texte du bas pas lu | `tir.html` « Tir cadré » : tout le chapitre, but au degré exact dans le brouillard, on fabrique le nombre (180 − 43) |
 | n° 3 | Tir, MIRAGE, le basket (`panier.html`), les planches (`chantier.html`) | **Planches + nombres de Tir** (choix « Planches + Tir ») | `chantier2.html` « Le chantier », 11 chapitres |
 | **n° 4** | **`chantier2.html`** | **à venir : c'est toi qui le reçois** | — |
@@ -83,7 +84,7 @@ Le détail de chaque essai (ses mots, puis ce qui a changé) est dans `fiches/po
 - **Adresse à jouer** : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/chantier2.html
 - Page des jeux : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/ (Le chantier en 1er, puis « Les essais d'avant »).
 - **Source** : `source/jeu/chantier2.html`, un seul fichier (HTML + CSS + JS + SVG), sans bibliothèque, environ 750 lignes.
-- **Dernier commit** : 947cc67, sur `main` et sur `claude/friendly-fermat-5aj5n3`.
+- **Dernier changement du jeu** : commit 947cc67 (ensuite, seulement ce fichier de reprise), sur `main` et sur `claude/friendly-fermat-5aj5n3`.
 
 ### Ce que voit l'élève
 
@@ -114,7 +115,7 @@ Le détail de chaque essai (ses mots, puis ce qui a changé) est dans `fiches/po
 | 1 | Les coins | aigu, droit, obtus, plat (on choisit le type) |
 | 2 | La planche droite | supplémentaires (180) |
 | 3 | Le coin du mur | complémentaires (90) |
-| 4 | Le tréteau en X | opposés par le sommet (aux niveaux 4 et plus : parfois l'angle collé, 180 −) |
+| 4 | Le tréteau en X | opposés par le sommet (au niveau 4 : une fois sur 2, l'angle collé, 180 −) |
 | 5 | La roue | tour complet (360) |
 | 6 | L'étagère sous le toit | correspondants |
 | 7 | Le renfort en Z | alternes-internes |
@@ -123,13 +124,17 @@ Le détail de chaque essai (ses mots, puis ce qui a changé) est dans `fiches/po
 | 10 | Le cadre photo | bissectrice (coupe d'onglet, ÷ 2) |
 | 11 | Le grand chantier | mélange |
 
-Les 4 niveaux d'un chapitre :
+Les 4 niveaux d'un chapitre (chapitres 2 à 10) :
 1. découverte ;
 2. encore ;
 3. Bolt ;
-4. une tuile de trop (un étalon en plus).
+4. une tuile de trop (un étalon 180, 90 ou 360 déjà vu, en plus).
 
-Aux chapitres « même mesure » (opposés, correspondants, alternes), 180 est toujours proposé : c'est le piège des élèves.
+Exceptions :
+- **Chapitre 1 (les coins)** : pas de Bolt ni de tuile de trop. Les 4 tuiles sont les 4 types (aigu, droit, obtus, plat), et l'élève choisit le bon.
+- **Grand chantier** : une relation déjà vue au hasard à chaque niveau, Bolt aux niveaux 3 et 6, une tuile de trop à chaque fois.
+
+Aux chapitres « même mesure » (opposés, correspondants, alternes), 180 est proposé dès que la planche droite a été vue : c'est le piège des élèves.
 
 ### Pas fait (idées notées, à décider avec l'adulte)
 
@@ -137,6 +142,11 @@ Aux chapitres « même mesure » (opposés, correspondants, alternes), 180 est t
 - Avatar, maillot, récompenses entre les chapitres (la « cabane » d'Angle Jungle).
 - Nommer les angles soi-même (lettres à toucher).
 - Plus de niveaux et des figures plus variées (l'adulte l'avait demandé pour les autres notions : c'est fait par les 11 chapitres, mais chaque chapitre n'a que 4 niveaux tirés au hasard).
+- **Police : Lexend n'est pas dans le fichier** (`chantier2.html`, `tir.html`, `brouillon.html` : seul `mirage.html` l'embarque). Sans Lexend installée, l'appareil prend sa police à lui. La règle du projet est « une seule police, Lexend ». Pas changé avant l'essai n° 4, pour que l'adulte juge la version qu'il a reçue. À faire ensuite : l'embarquer en base64 (la police est dans `source/fonts/` après `bash source/publier.sh`, ou comme `mirage/build.mjs`), puis relancer le test (les textes s'élargissent un peu).
+- **Défauts vus à froid après publication** (grille des 4 secondes, `fiches/porte-7.md`, fin de la section du chantier v2), pas corrigés pour que l'adulte juge la version qu'il a reçue :
+  - **la cale** : l'étiquette « cale = ? » peut partir loin de la jonction, sans trait de rappel (`caleDraw`) ;
+  - **la démonstration de la planche droite** : l'arc bleu de 180° passe sur « b̂ = ? » ;
+  - **Bolt** : sa bulle fait 3 lignes (19 mots), au-delà des 6 mots des bulles.
 - Petits défauts vus et laissés :
   - la bulle du niveau peut toucher le haut de la planche (∆) ;
   - le triangle reste petit à 320 px ;
@@ -152,9 +162,9 @@ Aux chapitres « même mesure » (opposés, correspondants, alternes), 180 est t
 | Bulles d'erreur | `HCAP` (6 mots au plus) |
 | Figures | `gen(rel, o)` : angles en degrés entiers. Secteurs `{V, a, s, val, n}` avec n = "a", "b", "c" (chapeau dessiné). Planches `{p, q, k, nm}`. Codages : `F.par`, `F.sq`, `F.ticks`, `F.joint`. Miroir au hasard : `F.mir`. La cale : `F.T.cale` |
 | Calcul | `useful()` (tuiles utiles), `answerX()` (la bonne pièce), `boltX()` (l'erreur de Bolt et ce qu'il croit), `val()` (de gauche à droite, − et ÷ 2), `okVal`, `why()` (piste : nombre négatif, 360, plus de 180, cale de 90 ou plus) |
-| Jouer | `startLevel`, `tapNum` (un nombre après un nombre le remplace), `tapOp`, `cut` (dans le bloc `tap`), `next` |
+| Jouer | `startLevel` (tuiles, Bolt, aide), `tapNum` (un nombre après un nombre le remplace), `tapOp`, `cut()` (bouton Couper : pièce juste, trou ou dépassement, ratés), `next` |
 | Dessin | `draw`, `labelAt` + `spot` (place libre, sinon trait de rappel), `gapLabel`, `airFx`, `caleDraw`, `layout` (panneau en bas, ou à droite si l'écran est couché) |
-| Démonstrations | `DEMO[rel]` (étapes rythmées par ▶) ; animations `claim(rel)` : `copyOv`, `wholeOv`, `refOv`, `rotP` |
+| Démonstrations | `demo(rel)` joue `DEMO[rel]` (étapes rythmées par ▶) ; animations `claim(rel)` : `copyOv`, `wholeOv`, `refOv`, `rotP` |
 | Carnet | `redac()`, `openCarnet`, `carnetUI`, `nextCarnetHint`, `lienChoices`, `tapFig` |
 | Toucher | `hitAt(x, y)` : on calcule nous-mêmes ce qui est touché (étiquettes d'abord), car Chrome « aimantait » le doigt vers une planche |
 | Son, voix | `tone` (WebAudio), `voice` (synthèse vocale fr-FR, â lu « angle a »), `say` |
@@ -204,13 +214,14 @@ git add -A && git commit -m "Jeu : …" && git push -u origin <ta-branche> && gi
    - est-ce que ça sert le but (comprendre, calculer, justifier, vraie vie) ?
    - regarde l'écran à froid (captures), compte les choses à toucher ;
    - écris les chemins : se tromper, recharger, changer d'appareil.
-4. Change `chantier2.html`. Garde ce qui a été validé ; si tu enlèves quelque chose, dis-le.
-5. Mets à jour `tests/chantier2.js`. Un test doit attraper vraiment le bug : remets le bug une fois pour vérifier.
-6. Lance les tests et **regarde les captures**.
-7. Ajoute une entrée dans `journal-boucle.md` (décisions, ce qui est fait, défauts vus et corrigés, « Arrêt : essai n° 5 »).
-8. Mets à jour la ligne du jeu dans `CLAUDE.md` et ce fichier (section 4 et 5).
-9. Publie, commit, push sur ta branche et sur `main`.
-10. Réponds à l'adulte : court, en liste, ce que l'élève voit maintenant, ce qui a été vérifié et comment, l'adresse à jouer.
+4. Pour chaque écran que tu changes, la **grille des 4 secondes** (`methode.md`, porte 7), avant de publier : le but se voit-il ? ce qui se prend se voit-il ? chaque retour se comprend-il sans mot ? une seule chose nouvelle à la fois ? Une case « non » = pas publié.
+5. Change `chantier2.html`. Garde ce qui a été validé ; si tu enlèves quelque chose, dis-le.
+6. Mets à jour `tests/chantier2.js`. Un test doit attraper vraiment le bug : remets le bug une fois pour vérifier.
+7. Lance les tests et **regarde les captures**.
+8. Ajoute une entrée dans `journal-boucle.md` (décisions, ce qui est fait, défauts vus et corrigés, « Arrêt : essai n° 5 »).
+9. Mets à jour la ligne du jeu dans `CLAUDE.md` et ce fichier (section 4 et 5).
+10. Publie, commit, push sur ta branche et sur `main`.
+11. Réponds à l'adulte : court, en liste, ce que l'élève voit maintenant, ce qui a été vérifié et comment, l'adresse à jouer.
 
 Méthode allégée (depuis l'essai n° 2, `methode.md` section 0 bis) : **une version jouable d'abord**, puis le tableau des retours, un test, des captures regardées. Les « portes » et le registre servent à vérifier, pas à retarder.
 
@@ -240,8 +251,15 @@ Méthode allégée (depuis l'essai n° 2, `methode.md` section 0 bis) : **une ve
 8. `conception.md` : le besoin (section 1), la recherche citée (section 2), le cours couvert (section 5), les notes Octalysis de l'adulte (section 5 bis).
 9. Pour l'histoire seulement : `cahier-des-charges.md`, `dashboard.md`, `passes-octalysis.md`, `fiches/porte-1.md` à `porte-6.md`.
 
-## 11. Ce qui ne passe pas d'un compte à l'autre
+## 11. Si l'adulte parle de l'appli, pas du jeu
+
+Le dépôt contient aussi l'Atelier des angles (l'appli de l'AESH, le Tableau) et l'Atelier des fractions. Pour eux : `CLAUDE.md` en entier, puis `source/diagnostic.md` (l'ordre P1 à P6), `source/plan-produit.md`, `source/tableau-v2.md`, `source/audit-angles.md` (section 4, « Avancement ») et `source/fractions/audit-fractions.md` (section 0). La dernière étape faite dans l'appli est notée dans ces fichiers et dans `source/journal-nuit.md`.
+
+## 12. Ce qui ne passe pas d'un compte à l'autre
 
 - **L'artifact claude.ai** de l'Atelier des angles appartient au compte qui l'a créé : depuis un autre compte, la republication est refusée. N'en crée pas un autre sans l'accord de l'adulte. Le jeu n'a pas d'artifact : GitHub Pages suffit.
 - **Les conversations d'avant** ne sont pas lisibles : tout ce qui compte est dans les fichiers ci-dessus.
 - **Les captures et photos de l'adulte** ne sont pas dans le dépôt (vie privée). S'il en faut, demande-les-lui.
+- **Les préférences de l'adulte** (sa façon d'écrire, section 3) sont réglées dans son compte Claude, pas dans le dépôt. S'il ne les a pas recopiées dans le nouveau compte, suis quand même la section 3.
+- **L'accès GitHub** : le nouveau compte doit être relié au même compte GitHub (propriétaire du dépôt `jooxlaur-jooxlaur/atelier-angles`), avec l'application Claude installée sur ce dépôt. Sinon : pas de clone ni de push. Ta session aura sa propre branche : travaille dessus, puis pousse aussi sur `main` (accord de l'adulte).
+- **Les outils** : dans une session Claude Code dans le cloud, Chromium et Playwright sont déjà installés (`require('playwright')`). Ailleurs : `npm i -g playwright && npx playwright install chromium`.
