@@ -75,3 +75,58 @@ Ce que ça prouve (R4 : ce qu'il ne comprend pas, l'élève non plus) :
 | Mon « testé » ne testait que les gestes, pas la compréhension | P13 | les tests disaient « ça marche », personne n'avait joué en débutant |
 
 Décision : porte 7 reste en cours. Règle ajoutée à `methode.md`, porte 7 : la **grille des 4 secondes** pour chaque écran avant de publier.
+
+---
+
+## Version 2 (11 décembre, après l'essai n° 1 et le rappel des objectifs du cours)
+
+Rappel de l'adulte : « comprendre tous les angles du cours… savoir les calculer, savoir justifier pourquoi… le lien dans sa vie réelle ». La v2 fait donc **2 choses** :
+1. réparer ce qui t'a perdu (le but, ce qui se prend, le raté, trop de règles) ;
+2. montrer **toute la chaîne d'une compétence**, de bout en bout, sur une seule notion : les **opposés par le sommet** (C8 dans `fonctions.md`, « Compétences »). Les autres notions suivront le même chemin, lot par lot.
+
+**Le chemin (une seule nouveauté par niveau) :**
+
+| Niveau | La nouveauté | Temps de la compétence |
+|---|---|---|
+| Jouet en X | 2 droites à tourner ; en face = même couleur | Vivre |
+| 1 | Le **trou se voit** (creux sombre) ; les pièces sont en relief et respirent ; le doigt dessiné montre tout de suite le geste | Utiliser |
+| 2 | Plus de couleurs | Utiliser |
+| 3 | Le **brouillard** arrive : on voit le trou, puis le brouillard roule dessus | Utiliser (sans l'œil) |
+| 4 | 3 droites | Utiliser |
+| 5 | 2 trous | Utiliser |
+| après 2 réussites sans aide dans le brouillard | **Le mot du prof** : une carte « Opposés par le sommet », lue à voix haute, avec des **ciseaux** (vraie vie) | Nommer, Vraie vie |
+| suivant | Les **lettres** (A, B, C, D, O) | Nommer (comme le livre) |
+| suivant | Les **nombres** : chaque pièce porte sa mesure ; elle la garde en entrant dans le trou | Calculer |
+| suivant | **Le replay = la preuve** : après la réussite, le coup se rejoue en 3 temps, chaque temps écrit sa ligne : On sait que / le lien / Donc | Justifier |
+| puis | La boucle : tout mélangé ; la preuve revient 1 niveau sur 3 | |
+
+**Ce qui change pour le raté :** plus de pointillés. La pièce entre dans le trou : **trop grande, elle dépasse** (le bout qui dépasse est entouré) ; **trop petite, il reste un creux**. Puis elle revient à sa place. Dans le brouillard, la figure se remélange ensuite (elle tourne et change), pour qu'on ne règle rien à l'œil. Après 2 ratés : la bonne pièce brille et le doigt montre le demi-tour (la réussite qui suit ne compte pas « sans aide »).
+
+**Ce qui sort :** la demi-lune (elle reviendra au lot 1, en un seul geste, après les supplémentaires vécus dans le jouet).
+
+**Toucher le trou ou le brouillard** (le réflexe de l'essai n° 1) : les pièces qu'on peut prendre sautent une fois, et le doigt dessiné montre le geste.
+
+**Grille des 4 secondes (captures regardées à 320, 414 et 896 couché, avant de publier) :**
+
+| Écran | Le but se voit ? | Ce qui se prend se voit ? | Le retour se comprend sans mot ? | Une seule nouveauté ? |
+|---|---|---|---|---|
+| Jouet | oui : rien à gagner, on joue (▶ arrive après) | oui : ronds blancs au bout des droites + doigt dessiné tout de suite | oui : les couleurs d'en face changent ensemble | oui |
+| Niveau 1 | oui : le creux sombre | oui : pièces en relief qui respirent, posées sur un plateau plus sombre ; doigt tout de suite | oui : ça claque, le creux prend la couleur | oui (le trou) |
+| Niveau 2 | oui | oui | raté : la place d'origine reste vide, la pièce est dans le trou, le creux qui reste (ou le bout qui dépasse) est entouré en orange ; elle revient | oui (plus de couleurs) |
+| Niveau 3 | oui : on voit le trou, puis le brouillard roule dessus | oui | 2 ratés : la bonne pièce brille, le doigt montre | oui (le brouillard) |
+| Carte du mot | — (une carte, ▶) | ▶ seul | les 2 dessins : la croix et les ciseaux, angles d'en face de la même couleur ; la voix lit | oui (le mot) |
+| Lettres / Nombres | oui | oui | la pièce entre avec sa mesure, le « ? » devient le nombre | oui chacun |
+| Preuve | — (on regarde) | ▶ arrive à la fin | chaque ligne arrive avec son geste : l'angle donné s'allume, le demi-tour se rejoue, l'angle cherché s'allume | oui (la phrase) |
+
+Défauts vus sur les captures et corrigés avant de publier :
+- les pièces se confondaient avec le fond : plateau plus sombre sous elles, ombre plus forte ;
+- au raté, la pièce avait la même couleur que sa voisine et on ne la voyait pas : sa place d'origine reste vide pendant le coup (vérifié par le test) ;
+- le ▶ de la preuve sortait de l'écran à 320 px (attrapé par le test) : il est à côté des lignes.
+
+**Faits vérifiés (v2) :** `node tests/brouillon.js` : 400 niveaux (en face égaux, mesures entières, une nouveauté à la fois) ; au doigt à 414, 320, 896 couché : aucun mot avant de toucher, doigt dessiné en moins de 1,5 s, trou visible, 3 pièces en relief, toucher le trou les fait sauter, raté sans pointillé avec la place vide, brouillard qui arrive, remélange, piste, carte du mot après 2 figures sûres, lettres, mesure qui entre avec la pièce, preuve refaite (noms et mesure recalculés depuis la figure), rechargement, menu.
+
+**Questions pour ton essai n° 2 :**
+1. À chaque écran, sais-tu quoi faire en 4 secondes ?
+2. Le raté te dit-il pourquoi (trop grand / trop petit) ?
+3. Le mot, les lettres, les nombres, la preuve : au bon moment, trop tôt, trop lent ?
+4. La preuve rejouée : est-ce que ça ressemble à ce que le prof attend sur la copie ?

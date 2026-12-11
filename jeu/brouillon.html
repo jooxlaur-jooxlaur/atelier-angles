@@ -3,35 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Brouillard — brouillon jouable</title>
-<!-- Brouillon de la porte 7 (methode.md) : fiches/porte-6.md (éléments du lot 0). Aucune bibliothèque, hors ligne, rien n'est envoyé. -->
+<title>Brouillard — brouillon jouable (v2)</title>
+<!-- Brouillon de la porte 7, version 2 (fiches/porte-7.md) : les opposés par le sommet, de « vivre » à « justifier ». Aucune bibliothèque, hors ligne, rien n'est envoyé. -->
 <style>
-:root{--paper:#F4EFE4;--ink:#262626;--soft:#E6DECC;--o:#EE8A2C;--b:#3D82C2;--g:#3AA273;--fog:#C9CCD6;--bad:#E07B22}
+:root{--paper:#F4EFE4;--ink:#262626;--o:#EE8A2C;--b:#3D82C2;--g:#3AA273;--tile:#EBDCBC;--board:#BCA781;--hole:#4A4339;--fog:#7E8697;--bad:#E07B22}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #top{position:fixed;left:0;right:0;top:0;height:56px;display:flex;align-items:center;gap:8px;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top))}
 .ib{width:44px;height:44px;border-radius:12px;border:0;background:#fff;box-shadow:0 1px 3px #0002;display:grid;place-items:center;cursor:pointer;padding:0}
-.ib svg{width:24px;height:24px}
+.ib svg{width:26px;height:26px}
 #dots{flex:1;display:flex;justify-content:center;gap:8px}
 #dots i{width:12px;height:12px;border-radius:50%;border:2px solid #0004;display:block}
 #dots i.on{background:var(--ink);border-color:var(--ink)}
-#pow{display:flex;gap:6px}
-#pow .ib{opacity:.25;transition:opacity .4s,transform .4s}
-#pow .ib.on{opacity:1}
-#pow .ib.pop{transform:scale(1.25)}
+#p-opp{display:none}
+#p-opp.on{display:grid}
+#p-opp.pop{animation:pop .6s}
+@keyframes pop{50%{transform:scale(1.3)}}
 #stage{position:fixed;left:0;right:0;top:56px;bottom:0;touch-action:none}
 #stage svg{width:100%;height:100%;display:block;touch-action:none}
-#tray{position:fixed;display:none;align-items:center;justify-content:center}
-#tray.on{display:flex}
-#lune{width:76px;height:76px;border-radius:16px;background:#fff;box-shadow:0 1px 4px #0003;display:grid;place-items:center;touch-action:none;cursor:grab}
-#lune.glow{animation:glow 1.2s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 0 6px #EE8A2C66}}
 #go{position:fixed;width:76px;height:76px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:none;place-items:center;cursor:pointer;box-shadow:0 2px 8px #0004}
 #go.on{display:grid;animation:glow 1.2s ease-in-out infinite}
-#go svg{width:34px;height:34px}
+#go svg,.big svg{width:34px;height:34px}
+@keyframes glow{50%{box-shadow:0 0 0 7px #EE8A2C66}}
+/* les pièces qu'on peut prendre : en relief, elles respirent */
+.tile{transform-box:view-box;transform-origin:var(--ox) var(--oy);animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.035)}}
+.tile.jump{animation:jump .5s ease-out}
+@keyframes jump{40%{transform:scale(1.09)}}
+.tile.hint{animation:breathe 1s ease-in-out infinite}
+.wob{transform-box:view-box;transform-origin:var(--ox) var(--oy);animation:wob .45s ease-in-out 3}
+@keyframes wob{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+.pulse{animation:pls .6s ease-in-out infinite}
+@keyframes pls{50%{stroke-opacity:.55}}
+/* la carte du mot du prof */
+#card{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:14px;z-index:8}
+#card.on{display:flex}
+#card .box{background:var(--paper);border-radius:20px;padding:18px;max-width:420px;width:100%;max-height:96vh;overflow:auto;text-align:center}
+#card h2{font-size:24px;margin:8px 0 4px}
+#card p{font-size:18px;margin:4px 0 10px}
+#card .art{display:flex;gap:10px;justify-content:center;align-items:center}
+#card .art svg{width:46%;max-width:170px;height:auto}
+.big{width:76px;height:76px;border-radius:50%;border:0;background:var(--ink);display:inline-grid;place-items:center;cursor:pointer;margin-top:6px}
+/* la preuve : le coup rejoué, une ligne par temps */
+#proof{position:fixed;display:none;background:#FFFCF5;border-radius:16px;box-shadow:0 2px 10px #0003;padding:12px 14px;font-size:18px;line-height:1.4;z-index:5}
+#proof.on{display:block}
+#proof.on{display:flex;gap:10px;align-items:flex-end}
+#proof .lines{flex:1;min-width:0}
+#proof .ln{opacity:0;transition:opacity .4s;margin:4px 0}
+#pgo{width:64px;height:64px;flex:none}
+#pgo.wait{visibility:hidden}
+#proof .ln.on{opacity:1}
+#proof .k{font-weight:700}
+#proof .lien{font-style:italic}
+.an{position:relative;display:inline-block;padding-top:3px}
+.an::before{content:"";position:absolute;left:15%;right:15%;top:-2px;height:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 7' preserveAspectRatio='none'%3E%3Cpath d='M1 6 L10 1 L19 6' fill='none' stroke='%23262626' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat center/100% 100%}
 #menu{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 #menu.on{display:flex}
-#menu .box{background:var(--paper);border-radius:18px;padding:18px;max-width:420px;width:100%;max-height:90vh;overflow:auto;font-size:16px;line-height:1.45}
+#menu .box{background:var(--paper);border-radius:18px;padding:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;font-size:16px;line-height:1.45}
 #menu button.row{display:block;width:100%;min-height:48px;margin:6px 0;border-radius:12px;border:0;background:#fff;font:inherit;text-align:left;padding:10px 14px;cursor:pointer;box-shadow:0 1px 3px #0002}
 #menu h2{font-size:18px;margin:4px 0 8px}
 #menu .ad{display:none}
@@ -39,31 +67,37 @@ html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-fam
 #menu table{border-collapse:collapse;width:100%;margin:6px 0}
 #menu td{padding:4px 6px;border-bottom:1px solid #0001}
 #menu td:last-child{text-align:right;font-weight:600}
-.reduce *{animation:none!important}
+.reduce *{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
 <div id="top">
   <button class="ib" id="mbtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="#262626" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   <div id="dots" aria-hidden="true"></div>
-  <div id="pow">
-    <span class="ib" id="p-opp" title="Demi-tour"><svg viewBox="0 0 24 24"><path d="M12 12 L20 6 A10 10 0 0 0 12 2 Z" fill="#EE8A2C"/><path d="M12 12 L4 18 A10 10 0 0 0 12 22 Z" fill="#EE8A2C"/><path d="M3 21 L21 3" stroke="#262626" stroke-width="1.6"/><path d="M5 3 L19 21" stroke="#262626" stroke-width="1.6"/></svg></span>
-    <span class="ib" id="p-lune" title="Demi-lune"><svg viewBox="0 0 24 24"><path d="M2 16 A10 10 0 0 1 22 16 Z" fill="#3D82C2"/><path d="M1 16 H23" stroke="#262626" stroke-width="1.8"/></svg></span>
-  </div>
+  <button class="ib" id="p-opp" aria-label="Opposés par le sommet"><svg viewBox="0 0 24 24"><path d="M12 12 L21 7 A10 10 0 0 0 12 2 Z" fill="#EE8A2C"/><path d="M12 12 L3 17 A10 10 0 0 0 12 22 Z" fill="#EE8A2C"/><path d="M2 18 L22 6" stroke="#262626" stroke-width="1.8"/><path d="M12 1 L12 23" stroke="#262626" stroke-width="1.8"/></svg></button>
   <button class="ib" id="snd" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#262626"/><path id="snd-w" d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" stroke="#262626" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
 </div>
 <div id="stage"><svg id="sv" aria-label="Figure"></svg></div>
-<div id="tray"><div id="lune" aria-label="Demi-lune"><svg viewBox="0 0 60 40" width="56"><path d="M4 34 A26 26 0 0 1 56 34 Z" fill="#3D82C2"/><path d="M2 34 H58" stroke="#262626" stroke-width="3"/></svg></div></div>
 <button id="go" aria-label="Jouer"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg></button>
+<div id="proof" aria-live="polite"><div class="lines"><div class="ln" id="pl1"></div><div class="ln lien" id="pl2"></div><div class="ln" id="pl3"></div></div><button class="big wait" id="pgo" aria-label="Continuer"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg></button></div>
+<div id="card" role="dialog" aria-label="Opposés par le sommet"><div class="box">
+  <div class="art">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50 L86 30 A41 41 0 0 0 50 9 Z" fill="#EE8A2C" opacity=".8"/><path d="M50 50 L14 70 A41 41 0 0 0 50 91 Z" fill="#EE8A2C" opacity=".8"/><path d="M6 74 L94 26" stroke="#262626" stroke-width="4" stroke-linecap="round"/><path d="M50 4 L50 96" stroke="#262626" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#262626"/></svg>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 52 L74 6 A52 52 0 0 0 26 6 Z" fill="#EE8A2C" opacity=".55"/><path d="M50 52 L30 90 A43 43 0 0 0 70 90 Z" fill="#EE8A2C" opacity=".55"/><path d="M50 52 L76 4" stroke="#8A97A6" stroke-width="7" stroke-linecap="round"/><path d="M50 52 L24 4" stroke="#8A97A6" stroke-width="7" stroke-linecap="round"/><path d="M50 52 L36 78" stroke="#262626" stroke-width="5"/><path d="M50 52 L64 78" stroke="#262626" stroke-width="5"/><circle cx="31" cy="86" r="9" fill="none" stroke="#262626" stroke-width="5"/><circle cx="69" cy="86" r="9" fill="none" stroke="#262626" stroke-width="5"/><circle cx="50" cy="52" r="4" fill="#fff" stroke="#262626" stroke-width="2"/></svg>
+  </div>
+  <h2>Opposés par le sommet</h2>
+  <p>En face : la même mesure.</p>
+  <button class="big" id="cgo" aria-label="Continuer"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg></button>
+</div></div>
 <div id="menu"><div class="box">
   <button class="row" data-m="close">Revenir au jeu</button>
   <button class="row" data-m="toy">Le jouet en X</button>
   <button class="row" data-m="snd">Son : oui</button>
   <button class="row" data-m="adulte">Pour l'adulte</button>
   <div class="ad">
-    <h2>Brouillon jouable (porte 7)</h2>
-    <p>Joue <b>dans la peau de l'élève</b> : ne lis rien, touche. Ce brouillon montre les 3 premières minutes, puis une boucle.</p>
-    <p>Ce qu'on veut savoir : sais-tu quoi faire sans explication ? Le jouet amuse-t-il sans but ? Le 1er trou sans couleurs donne-t-il « je suis fort à ça » ? Un raté donne-t-il envie de réessayer ? Est-ce trop calme ?</p>
+    <h2>Brouillon jouable, version 2</h2>
+    <p>Joue <b>dans la peau de l'élève</b> : ne lis rien, touche. Une seule notion, de bout en bout : <b>les opposés par le sommet</b>. Vivre (le jouet), utiliser (boucher les trous), puis le mot du prof et les ciseaux, les lettres, les nombres, et la preuve rejouée (On sait que / le lien / Donc).</p>
+    <p>Ce qu'on veut savoir : sais-tu quoi faire, à chaque écran, en 4 secondes ? Un raté te dit-il pourquoi, sans mot ? Le mot, le nombre et la preuve arrivent-ils au bon moment, ou trop tôt ?</p>
     <table id="stats"></table>
     <p style="font-size:14px">Rien ne quitte cet appareil.</p>
     <button class="row" data-m="raz">Tout effacer et recommencer</button>
@@ -72,13 +106,14 @@ html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-fam
 <script>
 "use strict";
 // ---------- état et sauvegarde (E25) ----------
-const KEY = "jeu-brouillon-v1";
-const fresh = () => ({ lv: 0, seed: 1, st: { coups: 0, premier: 0, rates: 0, reessai: 0, aides: 0 }, sure: { opp: [], lune: [] }, son: 1, vu: {} });
+const KEY = "jeu-brouillon-v2";
+const fresh = () => ({ lv: 0, seed: 1, st: { coups: 0, premier: 0, rates: 0, reessai: 0, aides: 0 }, sure: [], named: 0, son: 1 });
 let S; try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { S = fresh(); }
 for (const k in fresh()) if (S[k] === undefined) S[k] = fresh()[k];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (reduce) document.documentElement.classList.add("reduce");
+const $ = id => document.getElementById(id);
 
 // ---------- hasard reproductible ----------
 let rs = 1; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
@@ -95,138 +130,157 @@ function wedge(a, w, r0, r1) {
   const q0 = P(a, r0), q1 = P(a + w, r0);
   return `M${q0.x} ${q0.y}L${p0.x} ${p0.y}A${r1} ${r1} 0 ${big} 0 ${p1.x} ${p1.y}L${q1.x} ${q1.y}A${r0} ${r0} 0 ${big} 1 ${q0.x} ${q0.y}Z`;
 }
-// Secteurs d'une figure : demi-droites triées, secteur k entre ray[k] et ray[k+1]. En face de k : k + n.
+// Secteurs : demi-droites triées à partir de la 1re droite ; secteur k entre la demi-droite k et k+1 ; en face de k : k + n.
 function sectors(L) {
-  // triées à partir de la 1re droite : quand toute la figure tourne, chaque angle garde son numéro
   const b0 = N(L.dirs[0]), rays = []; L.dirs.forEach(d => { rays.push(N(d)); rays.push(N(d + 180)); });
   rays.sort((a, b) => N(a - b0) - N(b - b0));
   return rays.map((a, k) => { const b = rays[(k + 1) % rays.length]; return { k, a, w: N(b - a) || 360 }; });
 }
+const opp = (k, m) => (k + m / 2) % m;
 const PAIR = ["var(--o)", "var(--b)", "var(--g)"];
+const LET = "ABCDEF";
+const angName = k => { const m = sectors(LV).length; return LET[k] + "O" + LET[(k + 1) % m]; };
 
-// ---------- niveaux ----------
-// Une figure : dirs (directions des droites), etat[k] : "v" visible, "h" trou à boucher, "f" brouillard sans trou.
+// ---------- niveaux : une seule nouveauté à la fois (fiches/porte-7.md, version 2) ----------
 function mkDirs(n) {
   for (let t = 0; t < 400; t++) {
     const base = ri(0, 179);
-    if (n === 2) {
-      const al = rnd() < .5 ? ri(40, 68) : ri(112, 140);
-      return [base, base + al];
-    }
+    if (n === 2) return [base, base + (rnd() < .5 ? ri(40, 68) : ri(112, 140))];
     const a = ri(35, 95), b = ri(35, 95), c = 180 - a - b;
-    const ws = [a, b, c];
-    if (c < 35) continue;
-    if (Math.abs(a - b) < 22 || Math.abs(b - c) < 22 || Math.abs(a - c) < 22) continue;
+    if (c < 35 || Math.abs(a - b) < 22 || Math.abs(b - c) < 22 || Math.abs(a - c) < 22) continue;
     return [base, base + a, base + a + b];
   }
   return [0, 60, 125];
 }
-function mkLevel(i) {
+const sig = sp => sp.n + "/" + sp.holes;
+function specOf(i) {
   rs = (S.seed * 7919 + i * 104729) % 2147483647 || 1;
-  let spec;
-  if (i === 1) spec = { t: "opp", n: 2, holes: 1, col: 1, fixed: [25, 80], hole: "bas" };
-  else if (i === 2) spec = { t: "opp", n: 2, holes: 1 };
-  else if (i === 3) spec = { t: "opp", n: 3, holes: 1 };
-  else if (i === 4) spec = { t: "opp", n: 2, holes: 2 };
-  else if (i === 5) spec = { t: "lune", n: 2, intro: 1 };
-  else { const r = rnd(); spec = r < .4 ? { t: "opp", n: rnd() < .5 ? 2 : 3, holes: rnd() < .5 ? 1 : 2 } : r < .7 ? { t: "lune", n: 2 } : { t: "mix", n: 3 }; }
-  return build(spec);
+  if (i === 1) return { n: 2, holes: 1, col: 1, fog: 0, fixed: [25, 80], hole: "bas" };
+  if (i === 2) return { n: 2, holes: 1, fog: 0 };
+  if (i === 3) return { n: 2, holes: 1, fog: 1, roll: 1 };
+  if (i === 4) return { n: 3, holes: 1, fog: 1 };
+  if (i === 5) return { n: 2, holes: 2, fog: 1 };
+  const sp = { n: rnd() < .5 ? 2 : 3, holes: rnd() < .5 ? 1 : 2, fog: 1 };
+  const off = S.named ? i - S.named : -1;
+  if (off >= 1) sp.letters = 1;
+  if (off >= 2) sp.nums = 1;
+  if (off === 3 || (off > 3 && (off - 3) % 3 === 0)) sp.proof = 1;
+  if (off === 3) sp.holes = 1;
+  return sp;
 }
 function build(spec) {
   const L = { spec, dirs: spec.fixed ? spec.fixed.slice() : mkDirs(spec.n), etat: [] };
-  const sc = sectors(L), m = sc.length, n = m / 2;
+  const sc = sectors(L), m = sc.length;
   L.etat = sc.map(() => "v");
-  if (spec.t === "opp") {
-    let h0 = spec.hole === "bas" ? sc.findIndex(s => N(s.a + s.w / 2) > 220 && N(s.a + s.w / 2) < 320) : ri(0, m - 1);
-    if (h0 < 0) h0 = 0;
-    L.etat[h0] = "h";
-    if (spec.holes === 2) L.etat[(h0 + 1) % m] = "h";
-  } else if (spec.t === "lune") {
-    const h0 = ri(0, m - 1); L.etat[h0] = "h"; L.etat[(h0 + n) % m] = "f";
-  } else { // mix : un trou dont l'en-face est visible, un autre dont l'en-face est dans le brouillard
-    const h0 = ri(0, m - 1); L.etat[h0] = "h"; L.etat[(h0 + n) % m] = "f";
-    const h1 = (h0 + 1) % m; if (L.etat[(h1 + n) % m] === "v") L.etat[h1] = "h";
-  }
-  // brouillard serré : il déborde un peu (on ne lit pas la taille du trou), sans cacher les voisins, qu'on doit pouvoir prendre
-  const m2 = sc.length;
-  L.fogPad = sc.map((s, k) => [Math.min(ri(4, 10), sc[(k + m2 - 1) % m2].w * .2), Math.min(ri(4, 10), sc[(k + 1) % m2].w * .2)]);
+  let h0 = spec.hole === "bas" ? sc.findIndex(s => N(s.a + s.w / 2) > 220 && N(s.a + s.w / 2) < 320) : ri(0, m - 1);
+  if (h0 < 0) h0 = 0;
+  L.etat[h0] = "h";
+  if (spec.holes === 2) L.etat[(h0 + 1) % m] = "h";
+  // brouillard un peu plus large que le trou, au hasard : on ne lit pas sa taille à l'œil
+  L.fogPad = sc.map((s, k) => [Math.min(ri(5, 12), sc[(k + m - 1) % m].w * .22), Math.min(ri(5, 12), sc[(k + 1) % m].w * .22)]);
   return L;
 }
 
 // ---------- dessin ----------
-const sv = document.getElementById("sv");
-const NS = "http://www.w3.org/2000/svg";
+const sv = $("sv"), NS = "http://www.w3.org/2000/svg";
 const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || sv).appendChild(e); return e; };
-let LV = null, mode = "toy", drag = null, fx = [], hintOn = false, triesHere = 0, lastMiss = 0, aided = false, busy = false;
+let LV = null, mode = "toy", drag = null, fx = [], triesHere = 0, lastMiss = 0, aided = false, busy = false, fogT = 1, jumpT = 0, proofOn = false;
 
 function layout() {
-  const st = document.getElementById("stage").getBoundingClientRect();
-  W = st.width; H = st.height;
-  const land = W > H * 1.15, trayOn = document.getElementById("tray").classList.contains("on");
-  const tr = document.getElementById("tray");
-  let w = W, h = H;
-  if (trayOn) { if (land) { w -= 96; tr.style.cssText = `right:8px;top:${56 + H / 2 - 40}px;width:84px;height:84px`; } else { h -= 96; tr.style.cssText = `left:${W / 2 - 42}px;bottom:10px;width:84px;height:84px`; } }
+  const stg = $("stage").getBoundingClientRect();
+  W = stg.width; H = stg.height;
+  const land = W > H * 1.15;
+  let w = W, h = H, x0 = 0;
+  const pr = $("proof");
+  if (proofOn) {
+    if (land) { const pw = Math.min(340, W * .42); w -= pw + 16; pr.style.cssText = `right:8px;top:${56 + 8}px;width:${pw}px;max-height:${H - 16}px;overflow:auto`; }
+    else { pr.style.cssText = `left:8px;right:8px;bottom:8px`; h -= pr.offsetHeight + 12; }
+  }
   sv.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  O = { x: w / 2, y: h / 2 }; R = Math.max(80, Math.min(w, h) / 2 - 30);
-  const go = document.getElementById("go");
-  go.style.left = (land ? W - 96 : W / 2 - 38) + "px"; go.style.top = (land ? 56 + H / 2 - 38 : 56 + H - 96) + "px";
-  if (land && trayOn) go.style.top = (56 + H - 96) + "px";
+  const toyGo = mode === "toy" ? 92 : 0;
+  if (land) w -= toyGo; else h -= toyGo;
+  O = { x: x0 + w / 2, y: h / 2 }; R = Math.max(70, Math.min(w, h) / 2 - 46);
+  sv.style.setProperty("--ox", O.x + "px"); sv.style.setProperty("--oy", O.y + "px");
+  const go = $("go");
+  go.style.left = (land ? W - 90 : W / 2 - 38) + "px"; go.style.top = (land ? 56 + H / 2 - 38 : 56 + H - 88) + "px";
   draw();
 }
 addEventListener("resize", layout);
 
 function draw() {
   sv.textContent = "";
-  el("defs", {}).innerHTML = `<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${Math.max(4, R / 22)}"/></filter><clipPath id="disc"><circle cx="${O.x}" cy="${O.y}" r="${R + 6}"/></clipPath>`;
+  el("defs", {}).innerHTML = `<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${Math.max(5, R / 18)}"/></filter><filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter><clipPath id="disc"><circle cx="${O.x}" cy="${O.y}" r="${R + 8}"/></clipPath>`;
   if (mode === "toy") return drawToy();
-  const sc = sectors(LV);
-  const showCol = LV.spec.col;
+  const sc = sectors(LV), m = sc.length, sp = LV.spec;
+  const done = !LV.etat.includes("h");
+  // le fond : chaque angle de la figure, à plat
   sc.forEach((s, k) => {
-    const opp = (k + sc.length / 2) % sc.length;
-    const pairIdx = Math.min(k, opp) % 3;
-    let fill = showCol ? PAIR[pairIdx] : "#E2D6BC";
-    if (LV.etat[k] === "ok") fill = PAIR[pairIdx];
-    const g = el("path", { d: wedge(s.a, s.w, 0, R), fill, "fill-opacity": LV.etat[k] === "ok" ? .9 : showCol ? .55 : 1, stroke: "#fff", "stroke-width": 2, "data-k": k });
-    if (drag && drag.k === k) g.setAttribute("fill-opacity", .25);
+    const e = LV.etat[k], o = opp(k, m), pi = Math.min(k, o) % 3;
+    if (e === "h") return;
+    const paired = e === "ok" || LV.etat[o] === "ok", under = e === "v" && !done && (!paired || sp.col);
+    // sous une pièce à prendre : le plateau, plus sombre (la pièce est posée dessus, en relief)
+    const fill = paired || (sp.col && !under) ? PAIR[pi] : under ? (sp.col ? PAIR[pi] : "var(--board)") : "var(--tile)";
+    el("path", { d: wedge(s.a, s.w, 0, R), fill, "fill-opacity": under && sp.col ? .35 : 1, stroke: "#fff", "stroke-width": 2 });
   });
-  LV.dirs.forEach(d => { const a = P(d, R + 14), b = P(d + 180, R + 14); el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "var(--ink)", "stroke-width": 3.2, "stroke-linecap": "round" }); });
-  // brouillard
+  // le trou : un creux sombre (il se voit tant qu'il n'y a pas de brouillard)
   sc.forEach((s, k) => {
-    if (LV.etat[k] !== "h" && LV.etat[k] !== "f") return;
-    if (LV.reveal === k) return;
-    const [p0, p1] = LV.fogPad[k], a0 = s.a - p0, w = s.w + p0 + p1;
-    const g = el("g", { "clip-path": "url(#disc)" }, el("g", {}));
-    const gf = el("g", { filter: "url(#blur)", "data-fog": k, opacity: .97 }, g);
-    const opp = (k + sc.length / 2) % sc.length, tint = hintOn && LV.etat[k] === "h" && LV.etat[opp] !== "f" ? PAIR[Math.min(k, opp) % 3] : "var(--fog)";
-    el("path", { d: wedge(a0, w, R * .1, R), fill: tint }, gf);
-    if (LV.etat[k] === "h") { const p = P(s.a + s.w / 2, R * .62); el("path", { d: `M${p.x} ${p.y - 10}l8 10-8 10-8-10z`, fill: "#fff", opacity: .9, "data-gem": k }); }
+    if (LV.etat[k] !== "h") return;
+    el("path", { d: wedge(s.a, s.w, 0, R), fill: "var(--hole)", stroke: "#fff", "stroke-width": 2 });
+    el("path", { d: wedge(s.a + 2, s.w - 4, R * .1, R - 5), fill: "none", stroke: "#000", "stroke-opacity": .35, "stroke-width": 4 });
+  });
+  // les pièces à prendre : en relief, elles respirent
+  if (!done) sc.forEach((s, k) => {
+    if (LV.etat[k] !== "v") return;
+    const o = opp(k, m), paired = LV.etat[o] === "ok";
+    if (paired && !sp.col) return;
+    if ((drag && drag.k === k) || LV.away === k) return; // la pièce est soulevée : sa place sur le plateau reste vide
+    const fill = sp.col || paired ? PAIR[Math.min(k, o) % 3] : "var(--tile)";
+    const p = el("path", { d: wedge(s.a + 2.5, s.w - 5, R * .08, R * .95), fill, stroke: LV.hint === k ? "var(--o)" : "#fff", "stroke-width": LV.hint === k ? 5 : 2, "data-k": k });
+    p.setAttribute("filter", "url(#lift)"); p.setAttribute("class", "tile" + (LV.hint === k ? " hint" : "") + (performance.now() - jumpT < 500 ? " jump" : "")); p.style.animationDelay = (k * .37) + "s";
+  });
+  LV.dirs.forEach(d => { const a = P(d, R + 12), b = P(d + 180, R + 12); el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "var(--ink)", "stroke-width": 3.2, "stroke-linecap": "round" }); });
+  // le brouillard sur le trou
+  if (sp.fog) sc.forEach((s, k) => {
+    if (LV.etat[k] !== "h" || LV.reveal === k) return;
+    const [p0, p1] = LV.fogPad[k];
+    const g = el("g", { "clip-path": "url(#disc)", opacity: fogT });
+    const gf = el("g", { filter: "url(#blur)", "data-fog": k }, g);
+    el("path", { d: wedge(s.a - p0, s.w + p0 + p1, R * .08, R + 4), fill: "var(--fog)" }, gf);
   });
   el("circle", { cx: O.x, cy: O.y, r: 5, fill: "var(--ink)" });
-  // pièce en main
-  if (drag && drag.kind === "piece") el("path", { d: wedge(drag.a + drag.th, drag.w, 0, R * .9), fill: drag.col, "fill-opacity": .85, stroke: "var(--ink)", "stroke-width": 2.5, "pointer-events": "none" });
-  if (drag && drag.kind === "lune") el("path", { d: wedge(drag.a + drag.th, 180, 0, R * .95), fill: "var(--b)", "fill-opacity": .7, stroke: "var(--ink)", "stroke-width": 2.5, "pointer-events": "none" });
-  if (LV.cut) drawCut(sc);
+  // les lettres (comme le livre)
+  if (sp.letters) {
+    const fs = Math.max(17, Math.min(22, R / 7));
+    sc.forEach((s, k) => { const q = P(s.a, R + 30); el("text", { x: q.x, y: q.y, "font-size": fs, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: "var(--ink)", translate: "no" }).textContent = LET[k]; });
+    const bis = sc[0].a + sc[0].w / 2 + 180, q = P(bis, 18);
+    el("text", { x: q.x, y: q.y, "font-size": fs - 2, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: "var(--ink)", translate: "no" }).textContent = "O";
+  }
+  // les nombres : chaque angle porte sa mesure ; le trou attend la sienne
+  if (sp.nums) sc.forEach((s, k) => {
+    const e = LV.etat[k]; if ((drag && drag.k === k) || LV.away === k) return;
+    const q = P(s.a + s.w / 2, R * .64), t = e === "h" ? "?" : Math.round(s.w) + "°";
+    el("text", { x: q.x, y: q.y, "font-size": Math.max(18, Math.min(26, R / 6)), "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: e === "h" ? "#fff" : "var(--ink)", translate: "no", "pointer-events": "none" }).textContent = t;
+  });
+  // la pièce en main
+  if (drag) {
+    el("path", { d: wedge(drag.a + drag.th, drag.w, 0, R * .97), fill: drag.col, stroke: "var(--ink)", "stroke-width": 2.5, filter: "url(#lift)", "pointer-events": "none" });
+    if (sp.nums) { const q = P(drag.a + drag.th + drag.w / 2, R * .64); el("text", { x: q.x, y: q.y, "font-size": Math.max(18, Math.min(26, R / 6)), "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: "var(--ink)", "pointer-events": "none" }).textContent = Math.round(drag.w) + "°"; }
+  }
   fx.forEach(f => f(sv));
 }
 function drawToy() {
   const sc = sectors(LV);
-  sc.forEach((s, k) => { const opp = (k + sc.length / 2) % sc.length; el("path", { d: wedge(s.a, s.w, 0, R), fill: PAIR[Math.min(k, opp) % 3], "fill-opacity": .6, stroke: "#fff", "stroke-width": 2 }); });
+  sc.forEach((s, k) => { el("path", { d: wedge(s.a, s.w, 0, R), fill: PAIR[Math.min(k, opp(k, sc.length)) % 3], "fill-opacity": .6, stroke: "#fff", "stroke-width": 2 }); });
   LV.dirs.forEach((d, i) => {
-    const a = P(d, R + 14), b = P(d + 180, R + 14);
+    const a = P(d, R + 12), b = P(d + 180, R + 12);
     el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "var(--ink)", "stroke-width": drag && drag.i === i ? 6 : 4, "stroke-linecap": "round" });
-    for (const q of [a, b]) el("circle", { cx: q.x, cy: q.y, r: 13, fill: "#fff", stroke: "var(--ink)", "stroke-width": 3 });
+    for (const q of [a, b]) el("circle", { cx: q.x, cy: q.y, r: 14, fill: "#fff", stroke: "var(--ink)", "stroke-width": 3 });
   });
   el("circle", { cx: O.x, cy: O.y, r: 7, fill: "var(--ink)" });
   fx.forEach(f => f(sv));
 }
-// demi-lune posée : on touche ce qui est déjà là pour le découper
-function drawCut(sc) {
-  const c = LV.cut;
-  el("path", { d: wedge(c.s, 180, 0, R * .95), fill: "var(--b)", "fill-opacity": .35, stroke: "var(--ink)", "stroke-width": 2.5, "stroke-dasharray": "0", "pointer-events": "none" });
-  c.vis.forEach(k => { if (c.done.includes(k)) return; const s = sc[k]; el("path", { d: wedge(s.a, s.w, 0, R * .95), fill: "var(--b)", "fill-opacity": .6, stroke: "var(--o)", "stroke-width": 4, class: "pulse", "data-cut": k }); });
-}
 
-// ---------- son et vibration ----------
+// ---------- son, voix, vibration ----------
 let AC = null;
 function tone(fs, d = .09, type = "triangle", v = .12) {
   if (!S.son) return;
@@ -235,6 +289,8 @@ function tone(fs, d = .09, type = "triangle", v = .12) {
   } catch (e) {}
 }
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function voice(t) { if (!S.son || !window.speechSynthesis) return; try { const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; u.rate = .95; speechSynthesis.speak(u); } catch (e) {} }
+function audioWake() { if (S.son && !AC) tone([1], .01, "sine", .0001); }
 
 // ---------- animations ----------
 function anim(ms, step, done) {
@@ -244,138 +300,98 @@ function anim(ms, step, done) {
   requestAnimationFrame(f);
 }
 const ease = t => 1 - Math.pow(1 - t, 3);
+const later = (ms, f) => setTimeout(f, reduce ? Math.min(ms, 200) : ms);
 
-// ---------- le doigt dessiné (montre le geste, 3 fois, après 3 s sans rien faire) ----------
-let idleT = null, ghostOn = false;
-function idle() { clearTimeout(idleT); ghostOn = false; fx = fx.filter(f => !f.ghost); idleT = setTimeout(showGhost, 3000); }
+// ---------- le doigt dessiné : il montre le geste ----------
+let idleT = null, ghostOn = false, ghostSeen = 0;
+function idle(ms) { clearTimeout(idleT); ghostOn = false; fx = fx.filter(f => !f.ghost); idleT = setTimeout(showGhost, ms === undefined ? 4000 : ms); }
+// le geste de ce niveau : la pièce d'en face du trou, un demi-tour
+function ghostArc() {
+  if (mode === "toy") return [LV.dirs[0], LV.dirs[0] + 55, R + 12];
+  const sc = sectors(LV), h = LV.etat.indexOf("h"); if (h < 0) return null;
+  const o = opp(h, sc.length), a = sc[o].a + sc[o].w / 2;
+  return [a, a + 180, R * .6];
+}
 function showGhost() {
-  let from, to, arc = null;
-  if (mode === "toy") { from = P(LV.dirs[0], R + 14); arc = [LV.dirs[0], LV.dirs[0] + 50]; }
-  else if (S.lv === 5 && LV.cut) { const sc = sectors(LV), k = LV.cut.vis.find(x => !LV.cut.done.includes(x)); if (k === undefined) return; from = to = P(sc[k].a + sc[k].w / 2, R * .6); }
-  else if (S.lv === 1 || (S.lv === 5 && !LV.cut)) {
-    const sc = sectors(LV);
-    if (LV.spec.t === "lune") { const r = document.getElementById("lune").getBoundingClientRect(), st = document.getElementById("stage").getBoundingClientRect(); from = { x: r.left + r.width / 2 - st.left, y: r.top + r.height / 2 - st.top }; const h = LV.etat.indexOf("h"); to = P(sc[h].a + sc[h].w / 2, R * .5); }
-    else { const h = LV.etat.indexOf("h"), o = (h + sc.length / 2) % sc.length; arc = [sc[o].a + sc[o].w / 2, sc[o].a + sc[o].w / 2 + 180]; }
-  } else return;
+  if (busy || drag || $("card").classList.contains("on") || $("menu").classList.contains("on")) return;
+  const g0 = ghostArc(); if (!g0) return;
   let n = 0; ghostOn = true;
   const run = () => {
-    if (!ghostOn || n++ >= 3) { fx = fx.filter(f => !f.ghost); draw(); return; }
-    anim(1300, t => {
-      const e = ease(t); let p;
-      if (arc) { const rr = mode === "toy" ? R + 14 : R * .6; p = P(arc[0] + (arc[1] - arc[0]) * e, rr); }
-      else p = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
-      const rr2 = from && to && from.x === to.x ? 18 + 10 * Math.sin(t * Math.PI) : 22;
-      const g = s => { el("circle", { cx: p.x, cy: p.y, r: rr2, fill: "#262626", "fill-opacity": .22, stroke: "#262626", "stroke-width": 2, "pointer-events": "none" }, s); };
-      g.ghost = 1; fx = fx.filter(f => !f.ghost).concat(g); if (ghostOn) draw();
-    }, () => setTimeout(run, 350));
+    if (!ghostOn || n++ >= 3) { ghostOn = false; fx = fx.filter(f => !f.ghost); draw(); return; }
+    anim(1400, t => {
+      if (!ghostOn) return;
+      const p = P(g0[0] + (g0[1] - g0[0]) * ease(t), g0[2]);
+      const g = s => { el("circle", { cx: p.x, cy: p.y, r: 22, fill: "#262626", "fill-opacity": .25, stroke: "#262626", "stroke-width": 2.5, "pointer-events": "none", class: "ghost" }, s); };
+      g.ghost = 1; fx = fx.filter(f => !f.ghost).concat(g); draw();
+    }, () => later(400, run));
   };
-  run();
+  ghostSeen++; run();
 }
 
 // ---------- entrées ----------
-const st = () => document.getElementById("stage").getBoundingClientRect();
-const loc = e => { const r = st(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+const stR = () => $("stage").getBoundingClientRect();
+const loc = e => { const r = stR(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 const angOf = p => N(Math.atan2(O.y - p.y, p.x - O.x) * 180 / Math.PI);
 const distO = p => Math.hypot(p.x - O.x, p.y - O.y);
+const secAt = a => sectors(LV).findIndex(s => N(a - s.a) < s.w);
 
 sv.addEventListener("pointerdown", e => {
-  if (busy) return; idle(); audioWake();
+  if (busy || proofOn) return; audioWake();
   const p = loc(e), a = angOf(p), r = distO(p);
   if (mode === "toy") {
     let best = -1, bd = 99;
     LV.dirs.forEach((d, i) => { const dd = Math.min(ad(a, d), ad(a, d + 180)); if (dd < bd) { bd = dd; best = i; } });
     if (best < 0 || r < R * .15) return;
-    const flip = ad(a, LV.dirs[best]) > 90 ? 180 : 0;
+    idle(); const flip = ad(a, LV.dirs[best]) > 90 ? 180 : 0;
     drag = { kind: "line", i: best, off: N(a - LV.dirs[best] - flip), flip };
     sv.setPointerCapture(e.pointerId); draw(); return;
   }
-  if (LV.cut) { // découper ce qui est déjà là sous la demi-lune
-    const sc = sectors(LV), k = sc.findIndex(s => N(a - s.a) < s.w);
-    if (k >= 0 && LV.cut.vis.includes(k) && !LV.cut.done.includes(k)) { LV.cut.done.push(k); tone([520], .06); draw(); if (LV.cut.vis.every(x => LV.cut.done.includes(x))) cutDone(); }
-    else if (!(k >= 0 && LV.cut.done.includes(k))) { LV.cut = null; draw(); } // toucher ailleurs : la demi-lune revient
+  if (r < R * .1 || r > R * 1.12) return;
+  const k = secAt(a), m = sectors(LV).length;
+  if (k < 0) return;
+  if (LV.etat[k] !== "v" || (LV.etat[opp(k, m)] === "ok" && !LV.spec.col)) {
+    // toucher le trou, le brouillard ou une pièce déjà posée : les pièces qu'on peut prendre sautent, le doigt montre
+    if (LV.etat.includes("h")) { jumpT = performance.now(); tone([440], .05, "sine", .06); draw(); idle(300); }
     return;
   }
-  if (r < R * .12 || r > R * 1.08) return;
-  const sc = sectors(LV), k = sc.findIndex(s => N(a - s.a) < s.w);
-  if (k < 0 || LV.etat[k] !== "v") return;
-  const opp = (k + sc.length / 2) % sc.length;
-  drag = { kind: "piece", k, a: sc[k].a, w: sc[k].w, th: 0, g0: a, last: a, col: PAIR[Math.min(k, opp) % 3] };
+  idle();
+  const sc = sectors(LV);
+  drag = { kind: "piece", k, a: sc[k].a, w: sc[k].w, th: 0, last: a, col: LV.spec.col ? PAIR[Math.min(k, opp(k, m)) % 3] : "var(--tile)" };
   tone([330], .05); sv.setPointerCapture(e.pointerId); draw();
 });
 sv.addEventListener("pointermove", e => {
   if (!drag) return;
-  const p = loc(e), a = angOf(p);
+  const a = angOf(loc(e));
   if (drag.kind === "line") {
     const nd = N(a - drag.off - drag.flip) % 180, others = LV.dirs.filter((_, j) => j !== drag.i);
-    if (others.every(o => Math.min(ad(nd, o), ad(nd + 180, o)) > 12)) { const before = LV.dirs[drag.i]; LV.dirs[drag.i] = nd; LV.turn = (LV.turn || 0) + Math.min(ad(nd, before), 20); if (LV.turn > 70) goOn(); }
+    if (others.every(o => Math.min(ad(nd, o), ad(nd + 180, o)) > 12)) { const before = LV.dirs[drag.i]; LV.dirs[drag.i] = nd; LV.turn = (LV.turn || 0) + Math.min(ad(nd, before), 20); if (LV.turn > 70) $("go").classList.add("on"); }
     draw(); return;
   }
-  if (drag.kind === "piece" || drag.kind === "lune") {
-    let d = N(a - drag.last); if (d > 180) d -= 360; drag.th += d; drag.last = a;
-    if (drag.kind === "lune" && !drag.on) { drag.on = distO(p) < R * 1.1; drag.a = a - 90; drag.th = 0; drag.last = a; if (!drag.on) { drawLuneFree(p); return; } }
-    draw();
-  }
+  let d = N(a - drag.last); if (d > 180) d -= 360; drag.th += d; drag.last = a; draw();
 });
-const up = e => {
-  if (!drag) return;
-  const d = drag; drag = null;
-  if (d.kind === "line") { draw(); return; }
-  if (d.kind === "piece") return release(d);
-  if (d.kind === "lune") return releaseLune(d);
-};
-sv.addEventListener("pointerup", up); sv.addEventListener("pointercancel", e => { drag = null; draw(); });
+sv.addEventListener("pointerup", () => { if (!drag) return; const d = drag; drag = null; if (d.kind === "line") { draw(); idle(); return; } release(d); });
+sv.addEventListener("pointercancel", () => { drag = null; draw(); });
 
-// ---------- la pièce lâchée part, sans correction (E21, S4) ----------
-function snapPiece(a, w, th) {
-  const rays = sectors(LV).map(s => s.a);
-  let best = 0, bd = 1e9;
-  rays.forEach(r => { for (const c of [r - a, r - a - w]) for (const t of [c - 360, c, c + 360]) { const dd = Math.abs(t - th); if (dd < bd) { bd = dd; best = t; } } });
-  return best;
+// ---------- la pièce lâchée : elle entre dans le trou, ou elle revient ----------
+function flyPiece(from, to, w, col, ms, done) {
+  const g = s => { el("path", { d: wedge(g.a, w, 0, R * .97), fill: col, stroke: "var(--ink)", "stroke-width": 2.5, filter: "url(#lift)", "pointer-events": "none" }, s); };
+  g.a = from; fx.push(g);
+  anim(ms, t => { g.a = from + (to - from) * ease(t); draw(); }, () => { fx = fx.filter(f => f !== g); done && done(); });
 }
 function release(d) {
-  const th = snapPiece(d.a, d.w, d.th), s0 = N(d.a + th), mid = N(s0 + d.w / 2);
-  const sc = sectors(LV), t = sc.findIndex(s => N(mid - s.a) < s.w);
-  if (t < 0 || LV.etat[t] !== "h") { draw(); return; } // lâchée ailleurs que sur un trou : elle revient, rien ne compte
-  const fit = Math.abs(d.w - sc[t].w) < .6 && ad(s0, sc[t].a) < .6;
-  judge(fit, t, { a: s0, w: d.w, col: d.col }, "opp");
-}
-// ---------- la demi-lune ----------
-const lune = document.getElementById("lune");
-function drawLuneFree(p) { draw(); el("path", { d: `M${p.x - 40} ${p.y + 10}A40 40 0 0 1 ${p.x + 40} ${p.y + 10}Z`, fill: "var(--b)", "fill-opacity": .8, stroke: "var(--ink)", "stroke-width": 2.5, "pointer-events": "none" }); }
-lune.addEventListener("pointerdown", e => {
-  if (busy || mode === "toy" || LV.cut) return; idle(); audioWake();
-  e.preventDefault(); lune.classList.remove("glow");
-  drag = { kind: "lune", on: false, a: 0, th: 0, last: 0 };
-  lune.setPointerCapture(e.pointerId);
-});
-lune.addEventListener("pointermove", e => { if (drag && drag.kind === "lune") sv.dispatchEvent(new PointerEvent("pointermove", { clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId })); });
-lune.addEventListener("pointerup", e => { if (drag && drag.kind === "lune") up(e); });
-lune.addEventListener("pointercancel", () => { drag = null; draw(); });
-function releaseLune(d) {
-  if (!d.on) { draw(); return; }
-  const mid = N(d.a + d.th + 90);
-  // se pose sur la droite la plus proche, du côté du doigt
-  let best = null, bd = 1e9;
-  LV.dirs.forEach(dir => { for (const s of [N(dir), N(dir + 180)]) { const dd = ad(N(s + 90), mid); if (dd < bd) { bd = dd; best = s; } } });
-  const sc = sectors(LV), inside = sc.filter(s => ad(N(s.a + s.w / 2), N(best + 90)) < 90).map(s => s.k);
-  if (!inside.some(k => LV.etat[k] === "h")) { draw(); return; }
-  LV.cut = { s: best, vis: inside.filter(k => LV.etat[k] === "v" || LV.etat[k] === "ok"), holes: inside.filter(k => LV.etat[k] === "h"), fogs: inside.filter(k => LV.etat[k] === "f"), done: [] };
-  tone([392, 523], .07); draw(); idle();
-  if (!LV.cut.vis.length) cutDone();
-}
-function cutDone() {
-  const c = LV.cut, sc = sectors(LV);
-  LV.cut = null;
-  if (c.fogs.length) { // il reste un brouillard sans trou dans la demi-lune : la pièce ne va pas
-    const t = c.holes[0];
-    judge(false, t, { a: c.s, w: 180, col: "var(--b)", lune: 1 }, "lune"); return;
+  const sc = sectors(LV), at = d.a + d.th, t = secAt(N(at + d.w / 2));
+  if (t < 0 || LV.etat[t] !== "h") { // lâchée ailleurs que sur le trou : elle revient, rien ne compte
+    busy = true; LV.away = d.k; flyPiece(at, d.a + Math.round((at - d.a) / 360) * 360, d.w, d.col, 320, () => { busy = false; LV.away = null; draw(); idle(); });
+    return;
   }
-  // le reste de la demi-lune = les trous qu'elle couvre
-  c.holes.forEach((t, i) => judge(true, t, { a: sc[t].a, w: sc[t].w, col: "var(--b)" }, "lune", i < c.holes.length - 1));
+  const h = sc[t], fit = Math.abs(d.w - h.w) < .6;
+  let to = h.a; while (to - at > 180) to -= 360; while (at - to > 180) to += 360;
+  busy = true; LV.away = d.k;
+  flyPiece(at, to, d.w, d.col, 160, () => { busy = false; if (fit) LV.away = null; judge(fit, t, d); });
 }
 
-// ---------- juger : réussite ou angle fantôme (E15, E26) ----------
-function judge(fit, t, piece, rel, more) {
+// ---------- juger : réussite, ou le raté qui montre pourquoi (E15, E26) ----------
+function judge(fit, t, piece) {
   S.st.coups++;
   if (lastMiss && performance.now() - lastMiss < 60000) S.st.reessai++;
   lastMiss = 0;
@@ -383,83 +399,127 @@ function judge(fit, t, piece, rel, more) {
   if (fit) {
     if (!triesHere && !aided) S.st.premier++;
     if (aided) S.st.aides++;
-    LV.etat[t] = "ok"; save();
+    LV.etat[t] = "ok"; LV.hint = null; LV.last = { src: piece.k, hole: t, w: sc[t].w }; save();
     burst(sc[t]);
-    if (!more && !LV.etat.includes("h")) win(rel);
+    if (!LV.etat.includes("h")) win();
     return;
   }
-  // raté : le brouillard s'ouvre, on voit le trou et la pièce posée
+  // raté : la pièce est dans le trou ; trop grande, elle dépasse ; trop petite, il reste un creux
   S.st.rates++; triesHere++; lastMiss = performance.now(); save();
-  busy = true; LV.reveal = t; tone([300, 220], .11, "sine", .1); buzz([20, 40, 20]);
+  busy = true; LV.reveal = t; tone([300, 200], .12, "sine", .1); buzz([20, 40, 20]);
+  const h = sc[t], big = piece.w > h.w;
   const g = s => {
-    const h = sc[t];
-    el("path", { d: wedge(h.a, h.w, 0, R), fill: "none", stroke: "var(--ink)", "stroke-width": 4 }, s);
-    el("path", { d: wedge(piece.a, piece.w, 0, R * .9), fill: piece.col, "fill-opacity": .45, stroke: "var(--bad)", "stroke-width": 4, "stroke-dasharray": "10 7" }, s);
+    const wrap = el("g", { class: big ? "wob" : "" }, s);
+    if (!big) el("path", { d: wedge(h.a + piece.w, h.w - piece.w, 0, R - 2), fill: "var(--hole)", stroke: "var(--bad)", "stroke-width": 6, class: "pulse" }, s);
+    el("path", { d: wedge(h.a, piece.w, 0, R * .97), fill: piece.col, stroke: "var(--ink)", "stroke-width": 3, filter: "url(#lift)" }, wrap);
+    if (big) el("path", { d: wedge(h.a + h.w, piece.w - h.w, 0, R * .97), fill: "none", stroke: "var(--bad)", "stroke-width": 6, class: "pulse" }, s);
   };
   fx.push(g); draw();
-  setTimeout(() => {
+  later(1500, () => {
     fx = fx.filter(f => f !== g); LV.reveal = null;
-    // la figure a un peu tourné et changé : pas d'ajustement à l'œil d'un coup à l'autre (S3, S4)
-    const old = LV.dirs.slice(), nw = build(LV.spec).dirs, rot = ri(15, 40) * (rnd() < .5 ? -1 : 1);
-    const target = nw.map((d, i) => d - nw[0] + old[0] + rot);
-    const keep = LV.etat.slice();
-    anim(650, x => { LV.dirs = old.map((d, i) => d + (target[i] - d) * ease(x)); draw(); }, () => {
-      LV.dirs = target.map(N); LV.etat = keep.map(e => e === "ok" ? "ok" : e);
-      if (triesHere >= 2) { hintOn = true; aided = true; if (LV.spec.t !== "opp") lune.classList.add("glow"); setTimeout(() => { hintOn = false; draw(); }, 2200); }
-      busy = false; draw(); idle();
+    flyPiece(h.a, piece.a + Math.round((h.a - piece.a) / 360) * 360, piece.w, piece.col, 450, () => {
+      LV.away = null; draw();
+      const after = () => {
+        if (triesHere >= 2) { aided = true; LV.hint = opp(LV.etat.indexOf("h"), sectors(LV).length); }
+        busy = false; LV.away = null; draw(); idle(triesHere >= 2 ? 200 : undefined);
+      };
+      if (!LV.spec.fog) return after();
+      // dans le brouillard, la figure se remélange : pas de réglage à l'œil d'un coup à l'autre (S3, S4)
+      const old = LV.dirs.slice(), nw = build(LV.spec).dirs, rot = ri(90, 200) * (rnd() < .5 ? -1 : 1);
+      const target = nw.map(d => d - nw[0] + old[0] + rot);
+      tone([520, 440, 360], .06, "sine", .05);
+      anim(800, x => { LV.dirs = old.map((d, i) => d + (target[i] - d) * ease(x)); draw(); }, () => { LV.dirs = target.map(N); after(); });
     });
-  }, 1700);
+  });
 }
 function burst(s) {
   tone([523, 659, 784], .08); buzz(25);
   const c = P(s.a + s.w / 2, R * .62);
-  const parts = Array.from({ length: 10 }, (_, i) => ({ a: i * 36 + ri(0, 20), v: ri(60, 120) }));
-  const g = sv => { parts.forEach(p => { const q = { x: c.x + Math.cos(p.a * Math.PI / 180) * p.d, y: c.y + Math.sin(p.a * Math.PI / 180) * p.d }; el("circle", { cx: q.x, cy: q.y, r: 6 * (1 - p.t), fill: "#fff", stroke: "var(--o)", "stroke-width": 2 }, sv); }); };
+  const parts = Array.from({ length: 12 }, (_, i) => ({ a: i * 30 + ri(0, 20), v: ri(60, 130), d: 0, t: 0 }));
+  const g = sv => { parts.forEach(p => { const q = { x: c.x + Math.cos(p.a * Math.PI / 180) * p.d, y: c.y + Math.sin(p.a * Math.PI / 180) * p.d }; el("circle", { cx: q.x, cy: q.y, r: 7 * (1 - p.t), fill: "#fff", stroke: "var(--o)", "stroke-width": 2 }, sv); }); };
   fx.push(g);
   anim(700, t => { parts.forEach(p => { p.d = p.v * ease(t); p.t = t; }); draw(); }, () => { fx = fx.filter(f => f !== g); draw(); });
 }
-function win(rel) {
+function win() {
   busy = true;
-  if (!aided && triesHere === 0) { const k = rel === "opp" ? "opp" : "lune", sig = LV.spec.t + LV.spec.n; if (!S.sure[k].includes(sig)) S.sure[k].push(sig); }
-  powers(true);
-  setTimeout(() => { busy = false; next(); }, reduce ? 300 : 1100);
+  if (!aided && triesHere === 0 && LV.spec.fog && !S.sure.includes(sig(LV.spec))) S.sure.push(sig(LV.spec));
+  save();
+  if (LV.spec.proof) return later(800, proof);
+  later(1100, () => { busy = false; next(); });
 }
-function powers(pop) {
-  [["opp", "p-opp"], ["lune", "p-lune"]].forEach(([k, id]) => {
-    const e = document.getElementById(id), on = S.sure[k].length >= 2;
-    if (on && !e.classList.contains("on") && pop) { e.classList.add("pop"); tone([660, 880, 1046], .09); setTimeout(() => e.classList.remove("pop"), 600); }
-    e.classList.toggle("on", on);
+
+// ---------- la preuve : le coup rejoué en 3 temps, une ligne par temps (E27, S13) ----------
+const hat = t => `<span class="an" translate="no">${t}</span>`;
+function proof() {
+  const L = LV.last, sc = sectors(LV), v = Math.round(L.w), a1 = angName(L.src), a2 = angName(L.hole);
+  proofOn = true; $("proof").classList.add("on"); $("pgo").classList.add("wait");
+  ["pl1", "pl2", "pl3"].forEach(i => $(i).classList.remove("on"));
+  $("pl1").innerHTML = `<span class="k">On sait que</span> ${hat(a1)} = ${v}°.`;
+  $("pl2").innerHTML = `${hat(a1)} et ${hat(a2)} sont opposés par le sommet.`;
+  $("pl3").innerHTML = `<span class="k">Donc</span> ${hat(a2)} = ${v}°.`;
+  const sp = t => t.split("").join(" ");
+  layout();
+  // 1. ce qu'on sait : l'angle donné s'allume
+  const glow = k => s => { const q = sc[k]; el("path", { d: wedge(q.a, q.w, 0, R), fill: "none", stroke: "var(--o)", "stroke-width": 6 }, s); };
+  let g = glow(L.src); fx.push(g); $("pl1").classList.add("on"); voice(`On sait que l'angle ${sp(a1)} mesure ${v} degrés.`); draw();
+  later(2600, () => {
+    // 2. le lien : le demi-tour, rejoué
+    fx = fx.filter(f => f !== g); $("pl2").classList.add("on"); voice(`${sp(a1)} et ${sp(a2)} sont opposés par le sommet.`);
+    const s0 = sc[L.src].a; let to = sc[L.hole].a; while (to - s0 < 0) to += 360; if (to - s0 > 270) to -= 360;
+    flyPiece(s0, to, L.w, "var(--o)", 1600, () => {
+      // 3. donc : la mesure arrive dans l'angle cherché
+      later(500, () => {
+        g = glow(L.hole); fx.push(g); $("pl3").classList.add("on"); voice(`Donc l'angle ${sp(a2)} mesure ${v} degrés.`); tone([523, 784], .1); draw();
+        later(900, () => { $("pgo").classList.remove("wait"); });
+        $("pgo").onclick = () => { fx = fx.filter(f => f !== g); proofOn = false; $("proof").classList.remove("on"); busy = false; next(); };
+      });
+    });
   });
 }
 
+// ---------- la carte du mot du prof (E22, nommer ; les ciseaux : la vraie vie, E17) ----------
+function card(then) {
+  $("card").classList.add("on"); voice("Opposés par le sommet. En face, la même mesure.");
+  $("cgo").onclick = () => { $("card").classList.remove("on"); try { speechSynthesis.cancel(); } catch (e) {} then && then(); };
+}
+$("p-opp").onclick = () => card();
+
 // ---------- suite ----------
-function goOn() { document.getElementById("go").classList.add("on"); }
-// ▶ réagit au doigt qui se lève (après un glissé, le navigateur ne fait pas toujours un « clic ») ; le clic reste pour le clavier
-const goAct = () => { const g = document.getElementById("go"); if (!g.classList.contains("on")) return; g.classList.remove("on"); S.vu.toy = 1; save(); if (S.lv === 0) next(); else start(); };
-document.getElementById("go").addEventListener("pointerup", goAct);
-document.getElementById("go").addEventListener("click", e => { if (e.detail === 0) goAct(); });
-function openToy() { mode = "toy"; LV = { dirs: [30, 100], etat: [] }; fx = []; document.getElementById("tray").classList.remove("on"); document.getElementById("go").classList.add("on"); layout(); }
-function next() { S.lv++; save(); start(); }
+const goAct = () => { const g = $("go"); if (!g.classList.contains("on")) return; g.classList.remove("on"); if (S.lv === 0) next(); else start(); };
+$("go").addEventListener("pointerup", goAct);
+$("go").addEventListener("click", e => { if (e.detail === 0) goAct(); });
+function openToy() { mode = "toy"; LV = { dirs: [30, 100], etat: [] }; fx = []; $("go").classList.add("on"); layout(); idle(600); }
+function next() {
+  S.lv++;
+  // le mot du prof arrive quand le demi-tour est sûr : 2 figures différentes réussies sans aide dans le brouillard
+  if (!S.named && S.lv > 5 && S.sure.length >= 2) { S.named = S.lv; save(); start(); $("p-opp").classList.add("on", "pop"); return card(() => idle(1500)); }
+  save(); start();
+}
 function start() {
-  triesHere = 0; aided = false; hintOn = false; LV = null; fx = [];
-  const tray = document.getElementById("tray");
-  if (S.lv === 0) { mode = "toy"; LV = { dirs: [30, 100], etat: [] }; tray.classList.remove("on"); }
-  else { mode = "play"; LV = mkLevel(S.lv); tray.classList.toggle("on", S.lv >= 5); lune.classList.toggle("glow", S.lv === 5); }
-  dots(); powers(false); layout(); idle();
+  triesHere = 0; aided = false; LV = null; fx = []; busy = false; proofOn = false; $("proof").classList.remove("on");
+  if (S.lv === 0) { mode = "toy"; LV = { dirs: [30, 100], etat: [] }; }
+  else { mode = "play"; LV = build(specOf(S.lv)); }
+  $("p-opp").classList.toggle("on", !!S.named);
+  dots(); layout();
+  // le doigt montre tout de suite tant que le geste n'a pas été réussi (jouet, niveaux 1 et 2)
+  idle(S.lv <= 2 ? 700 : undefined);
+  if (mode === "play" && LV.spec.roll) { // le brouillard arrive : on voit le trou, puis il roule dessus
+    fogT = 0; busy = true; draw();
+    later(1100, () => anim(1200, t => { fogT = t; draw(); }, () => { fogT = 1; busy = false; draw(); idle(); }));
+  } else fogT = 1;
 }
 function dots() {
-  const d = document.getElementById("dots"); d.textContent = "";
+  const d = $("dots"); d.textContent = "";
   if (S.lv === 0) return;
   const i = (S.lv - 1) % 5;
   for (let k = 0; k < 5; k++) { const e = document.createElement("i"); if (k < i) e.className = "on"; d.appendChild(e); }
 }
-function audioWake() { if (S.son && !AC) tone([1], .01, "sine", .0001); }
 
 // ---------- menu ----------
-const menu = document.getElementById("menu");
-document.getElementById("mbtn").onclick = () => { menu.className = "on"; stats(); sndLbl(); };
-function sndLbl() { menu.querySelector('[data-m="snd"]').textContent = "Son : " + (S.son ? "oui" : "non"); document.getElementById("snd-w").style.display = S.son ? "" : "none"; }
-document.getElementById("snd").onclick = () => { S.son = S.son ? 0 : 1; save(); sndLbl(); };
+const menu = $("menu");
+$("mbtn").onclick = () => { menu.className = "on"; stats(); sndLbl(); };
+function sndLbl() { menu.querySelector('[data-m="snd"]').textContent = "Son : " + (S.son ? "oui" : "non"); $("snd-w").style.display = S.son ? "" : "none"; }
+$("snd").onclick = () => { S.son = S.son ? 0 : 1; save(); sndLbl(); };
 menu.onclick = e => {
   const m = e.target.dataset && e.target.dataset.m;
   if (e.target === menu || m === "close") menu.className = "";
@@ -469,12 +529,12 @@ menu.onclick = e => {
   if (m === "raz") { S = fresh(); S.seed = 1 + Math.floor(Math.random() * 9999); save(); menu.className = ""; start(); }
 };
 function stats() {
-  const t = S.st, rows = [["Coups lâchés", t.coups], ["Trous bouchés du premier coup", t.premier], ["Ratés", t.rates], ["Ratés suivis d'un nouvel essai en moins d'une minute", t.reessai], ["Réussis après la piste (ne comptent pas)", t.aides], ["Demi-tour sûr (2 figures différentes sans aide)", S.sure.opp.length >= 2 ? "oui" : "pas encore"], ["Demi-lune sûre", S.sure.lune.length >= 2 ? "oui" : "pas encore"], ["Niveau", S.lv]];
-  document.getElementById("stats").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+  const t = S.st, rows = [["Coups lâchés", t.coups], ["Trous bouchés du premier coup", t.premier], ["Ratés", t.rates], ["Ratés suivis d'un nouvel essai en moins d'une minute", t.reessai], ["Réussis après la piste (ne comptent pas)", t.aides], ["Demi-tour sûr (2 figures différentes sans aide, dans le brouillard)", S.sure.length >= 2 ? "oui" : "pas encore"], ["Mot du prof vu", S.named ? "oui" : "pas encore"], ["Niveau", S.lv]];
+  $("stats").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
 }
 sndLbl();
 // pour les tests : rien n'est envoyé, on lit seulement l'état
-window.__b = { get S() { return S; }, get LV() { return LV; }, sectors: () => sectors(LV), pt: (a, r) => { const p = P(a, R * r), b = st(); return { x: p.x + b.left, y: p.y + b.top }; }, get R() { return R; }, get busy() { return busy; }, get mode() { return mode; }, start: () => start() };
+window.__b = { get S() { return S; }, get LV() { return LV; }, sectors: () => sectors(LV), pt: (a, r) => { const p = P(a, R * r), b = stR(); return { x: p.x + b.left, y: p.y + b.top }; }, get R() { return R; }, get busy() { return busy; }, get mode() { return mode; }, get proofOn() { return proofOn; }, get ghost() { return ghostOn; }, start: () => start(), specOf: i => specOf(i), angName: k => angName(k) };
 start();
 </script>
 </body>

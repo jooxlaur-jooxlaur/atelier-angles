@@ -72,3 +72,10 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 ## 11 décembre — essai de l'adulte n° 1 du brouillon : « perdu »
 - But invisible (losange dans le brouillard), rien ne dit ce qui se prend, demi-lune à 3 règles cachées, pointillés du raté incompris, trop d'essais-erreurs. Détail : `fiches/porte-7.md`.
 - Porte 7 pas validée. Grille des 4 secondes ajoutée à la méthode.
+
+## 11 décembre (suite) — rappel des objectifs du cours, puis brouillon v2
+
+- L'adulte : « n'oublie jamais qu'au final, il y a des compétences à apprendre, et surtout à comprendre… le lien dans sa vie réelle ».
+- Fait : la carte des compétences (`fonctions.md`, « Compétences » : 16 compétences × 6 temps), exigée par `tests/strategie.js` (testé avec 2 bugs remis exprès) ; S13 et E27 à E29.
+- Brouillon v2 : une seule notion de bout en bout (les opposés) : jouet, trou visible, brouillard, mot du prof + ciseaux, lettres, nombres, preuve rejouée. Demi-lune retirée. Grille des 4 secondes remplie (`fiches/porte-7.md`). 3 défauts vus sur les captures, corrigés.
+- Arrêt : essai n° 2 de l'adulte.
