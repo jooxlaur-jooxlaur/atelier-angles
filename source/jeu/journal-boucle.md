@@ -15,3 +15,8 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 - `passes-octalysis.md`, passe 2 : critique de la v5 (7 défauts, le plus grave : le fun arrivait **après** les maths, comme le « brocoli au chocolat » ; la mesure ne servait à rien dans le jeu ; trop large) → nouveau cœur **MIRAGE TD : chaque tour est une preuve** (on ne bâtit que sur un angle dont on connaît la mesure ; le lien choisi décide du type de tour ; la tour tire dans son angle ; vagues annoncées, aucun hasard ; les Doutes effacent les tours dont la preuve n'est pas écrite). Joueur en 2 × 2 (prioritaire : « le Revanchard »), anti-Core Drives, métriques revues, ce qu'on coupe.
 - Relu : un chiffre non vérifié sur l'âge des joueurs de Tower Defense enlevé ; remplacé par une source (site de suivi).
 - Suite : passe 3 (4 phases × 8 CD pour le TD, boucle principale, actions fines du 1er quart d'heure, lisibilité dys/TDAH, temps d'une vague, hasard), puis réécrire `dashboard.md` et le plan de bataille.
+
+## 11 décembre, tour 1 (suite) : passe 3 faite, plan final
+- `passes-octalysis.md`, passe 3 : 10 doutes sur la passe 2 tranchés (zone de tir = l'angle ; Préparer / Vague séparés ; lien faux = 1 énergie ; prouver obligatoire pour gagner ; Doutes annoncés ; campagne linéaire en kishōtenketsu ; codes de carte au lieu d'un écran coupé ; 3D gardée ; lettres dès le monde 1 ; geste fait par le joueur les 3 premières fois), 4 phases × 8 CD, boucle avec flèches vertes, 1er quart d'heure geste par geste.
+- `dashboard.md` réécrit : MIRAGE TD, règles exactes pour coder, campagne, calage sur le manuel et le diaporama, Scan, lisibilité, plan L1 à L9, technique.
+- Suite : **L1, le moteur** (`source/jeu/mirage/src/moteur/`, testé sous Node).

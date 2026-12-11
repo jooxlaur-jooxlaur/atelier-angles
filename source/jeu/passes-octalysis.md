@@ -123,3 +123,72 @@ Son profil est inconnu (l'adulte n'habite pas chez lui). On croise **ce qui le f
 - **Le temps** : une vague doit être courte (20 à 40 s). Sinon on regarde plus qu'on ne prouve.
 - **Le hasard** : peut-on gagner une vague sans prouver ? (Non : les terrains donnés ne suffisent jamais ; le test le vérifiera.) Peut-on prouver en essayant tous les liens ? (Chaque essai faux coûte de l'énergie, et la maîtrise exige le bon lien du premier coup.)
 - Est-ce qu'on garde la 3D ? (Vue de dessus inclinée : lisible, les modèles CC0 suffisent.)
+
+---
+
+## Passe 3 (11 décembre) : critique de la passe 2, puis le plan final
+
+### 3.1 Ce qui cloche encore dans la passe 2, et la décision
+| # | Doute sur la passe 2 | Décision |
+|---|---|---|
+| 1 | « Un angle étroit tire plus loin » : une règle inventée, pas lisible. | **La zone de tir d'une tour = son angle, dessiné en couleur** (le secteur colorié de la v4). Portée égale pour toutes. Un grand angle couvre plus. La mesure se **voit** et **sert**. |
+| 2 | Un Tower Defense devient vite un fouillis (dys, TDAH). | **2 temps qui ne se mélangent jamais** (Into the Breach) : **Préparer** (le temps est arrêté, on prouve, on bâtit) puis **Vague** (20 à 40 s, on regarde, on ne fait rien). 8 illusions à l'écran au plus, grosses et lentes ; un tir = un trait lumineux ; une seule chose qui brille. |
+| 3 | On peut essayer les 7 liens un par un jusqu'à ce que ça marche. | Un lien faux **coûte 1 énergie** et montre pourquoi (la pièce ne va pas) ; la tour aidée ou après erreur se pose mais **ne compte pas** pour la maîtrise ni pour la 3e étoile. Points de performance, jamais de travail. |
+| 4 | Peut-on gagner sans prouver ? | Règle du générateur, vérifiée par un test : les tours sur terrains **donnés** n'arrêtent jamais plus de la moitié d'une vague. |
+| 5 | Les « Doutes » qui effacent une tour : du Black Hat qui punit. | Ils sont **annoncés** une vague avant (« Vague 4 : 2 Doutes visent la tour Miroir »). Le joueur a le temps de **certifier** (écrire la preuve). Jamais de surprise punitive. |
+| 6 | 8 quartiers non linéaires : coûteux, et l'ordre du cours compte. | **Une campagne linéaire de 6 mondes**, chacun = **une** nouvelle tour (kishōtenketsu : présenter, développer, retourner, défi). Le choix (CD3) est **dans** la carte (où, quoi, quel lien), pas dans l'ordre des mondes. Des **cartes défi** à côté. |
+| 7 | Le Duel à 2 sur une tablette en portrait : écran coupé en 2, illisible. | **Codes de carte** : chaque carte générée a un code court (5 caractères = la graine). Un pote, un parent tape le code, joue **la même carte**, compare ses étoiles et son score. Aucun réseau, aucune donnée. Le **Duo** (chacun son tour, même carte) reste pour la séance. |
+| 8 | 3D ou 2D ? | **3D vue de dessus inclinée** (three.js, déjà maîtrisé) : routes plates, tours en volume, illusions qui flottent. Lisible comme une figure, avec l'allure d'un jeu. |
+| 9 | Le nom des angles (^AOB^) du contrôle. | Les points ont leurs **lettres dès le 1er monde** ; la voix les lit ; chaque ligne de preuve les utilise. Les couleurs aident, les lettres restent. |
+| 10 | Le geste de la v3 (glisser, demi-tour) aidait à comprendre. | Gardé : après le lien choisi, **la pièce fait le mouvement** (demi-tour, glisse, Z, pli sur la ligne). Les 3 premières fois, c'est **le joueur** qui fait le geste ; ensuite c'est automatique. |
+
+### 3.2 4 phases × 8 Core Drives, pour MIRAGE TD (gras = gardé)
+| CD | Découverte | Premiers pas (15 min) | Tous les jours | Fin de jeu |
+|---|---|---|---|---|
+| 1 Sens | **« Seul ce qui est prouvé tient. »** | la ville redevient réelle là où il bâtit | chaque monde libéré du Mirage | **la Tour = le contrôle** ; « tu l'as déjà battue ici » |
+| 2 Accomplissement | une vague arrêtée en 20 s | **1re tour en 20 s, sans calcul** ; 1re victoire de carte en moins de 5 min | **3 étoiles par carte** ; maîtrise de chaque tour (3 crans) | **ceintures jaune, verte, noire** (comme le manuel) ; Cauchemar réussi |
+| 3 Créativité | « tu poses tes tours où tu veux » | 2 façons de prouver le même terrain → 2 tours différentes | **choisir sa preuve selon la tour voulue** ; placer ; enchaîner les preuves | cartes défi : record d'énergie, solutions à lui |
+| 4 Possession | — | ses tours, ses couleurs | améliorer une tour (certifiée = niveau 2) ; skins de tours gagnés par les étoiles | sa **copie** (toutes ses preuves, imprimable) |
+| 5 Social | l'adulte lance la 1re carte avec lui | — | **Duo** en séance (chacun son tour) | **codes de carte** : un pote ou un parent joue la même carte, on compare |
+| 6 Rareté | les mondes à venir, en violet, sur la carte | — | l'énergie limitée par vague ; une carte défi par jour | skins rares (Cauchemar) |
+| 7 Surprise | le Mirage tord la carte quand on regarde « à l'œil » | une illusion nouvelle à chaque monde | **vagues jamais pareilles** (annoncées, jamais au hasard pendant) ; le Mirage qui ment sur les parallèles | le boss qui retourne une de ses tours |
+| 8 Perte (au choix) | — | jamais | **vies de la base** (on retente sans rien perdre) ; Doutes annoncés | **mode Cauchemar** : moins d'énergie, vagues qui partent seules, pas d'aide |
+
+### 3.3 La boucle principale (ce qu'il répète) et ses flèches vertes
+```
+PRÉPARER (temps arrêté)                       VAGUE (20-40 s, il regarde)
+ lire la vague annoncée ──► choisir un terrain « ? » ──► prendre un angle connu
+        ▲                                                       │
+        │                                        choisir LE LIEN (= le type de tour)
+        │                                                       │
+        │                              la pièce fait le mouvement, calcul si 180 − / 90 −
+        │                                                       │
+        │                                   la tour se pose, sa preuve s'écrit
+        │                                                       ▼
+  étoiles, maîtrise ◄── la vague se brise sur SES tours ◄── « Lancer la vague »
+        │
+        └──► (flèches vertes) une tour prouvée sert de source pour la suivante (la chaîne de la preuve) ;
+             une tour certifiée monte au niveau 2 ; un lien maîtrisé fait son mouvement tout seul (plus rapide)
+```
+
+### 3.4 Le 1er quart d'heure, geste par geste (aucune étape n'est trop petite)
+| # | Il fait | Ce qu'il voit (win-state) | Temps |
+|---|---|---|---|
+| 1 | Ouvre le lien, touche JOUER | la ville en 3D, une illusion violette qui flotte au loin | 0:05 |
+| 2 | (rien à lire) un doigt dessiné montre le terrain orange « 62° » | le terrain brille | 0:08 |
+| 3 | Touche le terrain | une tour sort du sol, sa zone de tir = l'angle orange | 0:12 |
+| 4 | Touche « Lancer la vague » (qui brille) | 3 illusions arrivent, la tour les brise | 0:35 |
+| 5 | Vague 2 annoncée : elles passent de l'autre côté. Le terrain en face est « ? » | le doigt dessiné montre : prendre 62°, le tourner d'un demi-tour | 0:45 |
+| 6 | Fait le demi-tour au doigt | la pièce tombe pile, « Opposés : même mesure », tour **Miroir** | 1:00 |
+| 7 | Lance la vague 2 | la Miroir tire des 2 côtés | 1:25 |
+| 8 | Vague 3 annoncée : une route sans tour. Terrain « ? » collé au 62° sur la ligne | le demi-tour ne va pas : la pièce dépasse (« pas en face ») | 1:40 |
+| 9 | Pose la pièce sur la ligne | un demi-cercle de 180 s'allume, 62 orange, le reste rose « ? » | 1:50 |
+| 10 | Calculette : 180 − 62 = 118, glisse 118 dans le « ? » | la pièce de 118 remplit le terrain, tour **Rempart**, « Ligne droite : 180 − 62 = 118 » | 2:20 |
+| 11 | Vague 3, puis vague 4 (il choisit seul) | 1re carte gagnée, étoiles, sa preuve en 3 lignes, comme le prof | 4:30 |
+| 12 | Carte 2 : 2 carrefours, 2 façons de prouver le même terrain | il choisit Miroir **ou** Rempart : vrai choix | 10:00 |
+| 13 | Fin de carte 2 : « Ta copie » (les preuves de ses tours) | elle ressemble au contrôle ; l'adulte voit ce qu'il sait | 15:00 |
+
+### 3.5 Ce que la passe 3 a corrigé en se relisant
+- Passe 2 : « la tour Rail tire jusqu'à l'autre carrefour », « Zigzag rebondit » : bien, mais il faut que **chaque type de tour** soit compris **sans texte** : son effet se voit la 1re fois qu'elle tire (le doigt dessiné ne sert que pour les gestes).
+- Passe 2 : le Revanchard « a peur d'échouer » : déduit, pas observé (l'adulte ne connaît pas son profil). Le jeu doit marcher pour les 4 cases ; l'adulte testeur juge.
+- Passe 1 et 2 : « 6 mots par bulle » gardé ; « jamais 4 s sans savoir quoi faire » : le doigt dessiné arrive après 4 s sans geste.
