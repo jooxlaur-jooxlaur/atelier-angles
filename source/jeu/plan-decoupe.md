@@ -138,3 +138,32 @@ Ses mots : « Pose deux tampons : pas assez clair » ; « pas clair qu'il faille
   4. Peur de rater : un peu, à la coupe d'essai (on voit le jour avant d'avoir tout coupé).
   5. À moi : le cadre avec la photo que j'ai choisie, au mur.
 - Durée : le cadre prend maintenant 3 à 4 minutes (2 en version 1).
+
+## 12. Version 3 (plan, 12 décembre au soir) : retours de l'adulte sur la version 2
+
+**Ses mots** (8 captures sur iPhone) : « 2 cercles d'un coup, plusieurs informations : dose les explications, leur nombre et la manière dont elles apparaissent » ; « "le lien" : une colle pour lier les 2 planches ??? » ; « je n'ai absolument pas compris comment utiliser la scie » ; « 90 ÷ 2 écrit 2 fois sans résultat : risqué pour qui ne sait pas calculer » ; « après la mesure, on aurait dit que j'avais faux » ; « je pensais que c'était une 2e équerre, ou une équerre dans le mauvais sens » ; « "le coin est droit 90" cache l'image » ; « le rapporteur disparaît tout de suite » ; « les icônes "coin en 2 morceaux" : soigne-les ou remplace-les » ; « pas d'aide pour les calculs » ; « pourquoi 2 planches alors qu'il m'en restait une ? » ; « "c'est plein" ? » ; « soigne les visuels ».
+
+**Le signal** : 2e retour de suite sur la même cause (« pas clair », après une version faite pour ça). Je m'arrête et j'écris la cause.
+
+**La cause, en 3 lignes**
+1. Boucle courte, moments « prouver » et « régler ».
+2. Règle cassée : *une seule nouveauté par écran* (grille des 4 secondes). Le plan montrait 2 ronds, 4 tampons, 2 traits, des étiquettes ; la scie montrait bouton, poignée, graduation, angle, − / +, en même temps.
+3. Vocabulaire : « On sait que / Le lien / Donc » est la structure de la rédaction du prof, pas des mots de joueur. Et les pointillés voulaient dire 2 choses (« pose ici » et « pas encore juste »).
+
+**Corrigeable dans l'atelier ?** Oui : la direction (couper, essayer, assembler) n'est pas en cause. Ce sont le dosage, les mots, la scie et le dessin.
+
+**Ce qui change**
+- **Une chose à la fois.** Rien n'apparaît avant d'être utile. Plan du cadre : d'abord le coin seul, qui s'allume, avec une question (« Comment est ce coin ? ») et 3 tampons ; puis le joint (« Le joint coupe le coin comment ? »). Jamais 2 ronds en même temps.
+- **Plus de mot « lien ».** Les 3 lignes de la fiche : « On sait que… », « La règle… », « Donc… ». Chaque ligne arrive seule : le tampon vole du dessin vers la fiche, la ligne s'écrit, ce dont elle parle clignote 2 fois sur le dessin. Une courte pause, puis la suite.
+- **Tampons redessinés, avec des mots de joueur** : « Coin droit », « Moitié-moitié », « Ensemble 90° », « Ensemble 180° ». Le dessin montre un vrai coin de bois, pas un schéma.
+- **Le calcul a son étape, avec de l'aide** (règle n° 1 : jamais bloqué). « 90 ÷ 2 = ? » : il écrit le nombre. Aides graduées : « ÷ 2, c'est partager en 2 parts égales » → 90 dessiné en 9 barres de 10, partagées en 2 → la réponse à recopier. Le nombre trouvé s'affiche ensuite en gros sur la scie (« Règle sur 45° »). On ne voit plus jamais « 90 ÷ 2 = … » sans suite.
+- **La scie simplifiée** : on tourne la lame elle-même (un seul objet), le nombre est écrit en gros contre la planche, − / + juste à côté. Puis un seul geste : glisser le long de la lame pour couper. Plus de bouton ni de poignée séparés.
+- **« Pose ici » ne se dessine plus en pointillés** (les pointillés restent pour « pas encore juste ») : une ombre pâle, pleine, qui respire doucement. Plus de contour d'équerre (on croyait à une 2e équerre) : c'est le coin qui s'allume.
+- **Les bulles ne cachent plus le dessin** : placées dans un espace libre. Un résultat (« coin droit : 90° ») s'écrit sur le coin lui-même (petit carré + 90° qui apparaissent), pas dans une bulle.
+- **Le rapporteur reste** : l'aiguille monte lentement de 0 à 35 (2 secondes), le joueur touche « 35° » pour le mettre dans la fiche, puis le rapporteur repart. Moins de 5 secondes.
+- **Mots** : « c'est plein » → « Pas de trou, rien ne dépasse ! ». Après une cale fausse : « Il faut 90° − 35° = ? » avec la même aide au calcul.
+- **Les planches** : un seul stock pour tout l'atelier (gardé d'un objet à l'autre). Stock vide : un chariot apporte 3 planches, et la bulle le dit (« Plus de planches : en voici 3. »). Jamais une planche qui apparaît sans raison.
+- **Une commande au départ** de chaque objet : une carte, un dessin, une phrase (« Un cadre carré pour ta photo. Les coins sont coupés en biais. ») et « C'est parti ».
+- **Visuels** : bois avec veinage et ombre douce, outils plus grands. En portrait, le dessin prend toute la largeur et plus de hauteur (la fiche est plus courte).
+
+**Outils extérieurs ?** Pas besoin. Le problème venait du dosage et des mots, pas de l'outil. Pour animer : les animations du navigateur suffisent (sans bibliothèque). Une bibliothèque d'icônes libre (Phosphor, Tabler : licence MIT, par npm) ne sert pas : elles n'ont pas de coins de bois ni de tampons d'angles. Des dessins tout faits (Kenney, CC0) : leur site n'est pas autorisé depuis ici, et leur style ne parle pas des angles. Je dessine moi-même, avec un style fixé (bois veiné, ombres, traits arrondis).

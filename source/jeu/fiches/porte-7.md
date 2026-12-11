@@ -330,3 +330,22 @@ L'adulte : « c'est toi le concepteur. Contredis-moi s'il le faut. » Ses répon
 | « Le test du foot : tu as modifié quelque chose ? » | Une seule ligne dans `tir.html` : la voix ne parle plus toute seule (seulement les bruits). Rien d'autre. |
 
 La cause : en version 1, on choisissait au lieu de manipuler, et l'appli faisait le reste. Grille « Envie » : `plan-decoupe.md`, section 11.
+
+## Retour sur l'essai n° 5 bis (12 décembre au soir) : signal, 2e fois « pas clair »
+
+| Retour de l'adulte | Ce qui change (plan : `plan-decoupe.md`, section 12) |
+|---|---|
+| 2 cercles d'un coup, trop d'informations | Une seule question à la fois : le coin, puis le joint. Rien n'apparaît avant d'être utile. |
+| « Le lien » : une colle ? | Le mot disparaît : « On sait que… », « La règle… », « Donc… ». |
+| La scie : pas compris | On tourne la lame elle-même, le nombre en gros contre la planche ; couper = glisser le long de la lame. |
+| 90 ÷ 2 écrit 2 fois sans résultat | Étape du calcul, avec aides graduées (partager en 2, barres de 10, puis la réponse). |
+| Après la mesure, on aurait dit que j'avais faux | Plus de pointillés pour « pose ici » (ils veulent dire « pas encore juste »). |
+| 2e équerre ? / texte qui cache l'image | Plus de contour d'équerre : le coin s'allume. Résultat écrit sur le coin, bulles dans un espace libre. |
+| Le rapporteur disparaît tout de suite | L'aiguille monte en 2 s, le joueur touche « 35° », puis l'outil repart. |
+| Icônes « coin en 2 morceaux » | Tampons redessinés : « Coin droit », « Moitié-moitié », « Ensemble 90° », « Ensemble 180° ». |
+| Pas d'aide pour les calculs ; consigne de départ ? | Aide au calcul partout ; une carte « commande » au début de chaque objet. |
+| 2 planches alors qu'il en restait une | Un seul stock pour tout l'atelier ; le chariot qui en apporte 3 se voit et se dit. |
+| « C'est plein » ? | « Pas de trou, rien ne dépasse ! » |
+| Soigne les visuels | Bois veiné, ombres, outils plus grands, dessin plus haut en portrait. |
+
+Cause : une seule nouveauté par écran n'était pas tenue ; des mots du prof (« le lien ») au lieu de mots de joueur ; pointillés à double sens.
