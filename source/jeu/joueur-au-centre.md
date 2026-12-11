@@ -233,7 +233,7 @@ Sources : [Transfer of learning](https://en.wikipedia.org/wiki/Transfer_of_learn
 
 **Mon erreur** : j'ai pris ses goûts au pied de la lettre (il joue à des jeux de rebonds → un jeu de rebonds). Ses goûts disent **pourquoi** il joue (gagner, casser, construire, se montrer), pas **à quoi** il doit jouer.
 
-**Le miroir** : d'accord avec l'adulte. Tout le monde a vu une balle rebondir ; c'est aussi la symétrie axiale de 6e. Seul risque : qu'il écrive « la balle rebondit » comme raison sur sa copie. Parade : la copie n'utilise que les mots du cours, et le Carnet range le miroir à part (« règle du jeu »).
+**Le miroir** : d'accord avec l'adulte. Tout le monde a vu une balle rebondir ; c'est aussi la symétrie axiale de 6e. ~~Seul risque : qu'il écrive « la balle rebondit » comme raison sur sa copie.~~ Corrigé par l'adulte : « Il n'apprend pas ses cours, mais il n'est pas bête. Il sait la différence entre un jeu et la vie réelle. » Erreur de ma part : le croire incapable de faire la différence, c'est le sous-estimer.
 
 **Décision MIRAGE** : en pause. Pas de polissage. Son moteur (cartes, liens vérifiés, preuves comme le prof) et ses tests sont gardés. Le Tower Defense pourra revenir comme **une activité parmi d'autres** (« défendre »), si la nouvelle structure en a besoin.
 
@@ -255,4 +255,19 @@ Sources : [Transfer of learning](https://en.wikipedia.org/wiki/Transfer_of_learn
   - **Découverte** : un « waouh » dès la 1re image (le billard l'a fait).
   - **Premiers pas (onboarding)** : une seule activité, aucun nombre, toucher d'abord, 1 pouvoir, une 1re grande victoire qui casse quelque chose.
   - **La boucle (scaffolding)** : chaque lieu apporte une autre activité et réutilise les pouvoirs d'avant ; les nombres arrivent quand l'œil ne suffit plus ; les combos.
-  - **Fin de jeu (endgame)** : créer ses niveaux, défier un pote, la « chasse aux angles », un boss qui ressemble au contrôle.
+  - **Fin de jeu (endgame)** : créer ses niveaux, la « chasse aux angles », un boss qui ressemble au contrôle.
+
+## 12. Retours de l'adulte (11 décembre, suite) : ce qui change
+
+- **Le miroir** : il sait la différence entre un jeu et la vraie vie (section 11 corrigée).
+- **Défier un pote : optionnel, et jamais en ligne.** C'est un élève : pas de connexion avec d'autres joueurs (dangereux, pas fait pour ça). Seulement à 2 sur le même appareil, ou un code qu'on se donne de vive voix. Rien qui met en contact.
+- **Aucun élément sans stratégie d'abord** : pas de variété, pas d'histoire, pas de personnage « pour ajouter ». D'abord le Strategy Dashboard, une ou plusieurs stratégies, puis seulement les éléments qui les servent. Les questions 1 à 4 de la section 11 sont retirées : elles demandaient de choisir des éléments avant la stratégie.
+- **Créer d'abord les outils** qui empêchent de tomber dans les pièges des mauvais concepteurs, et les suivre à chaque fois : `methode.md` (la méthode et les pièges) et `fonctions.md` (le registre : rien n'est retenu sans sa stratégie), vérifié par `tests/strategie.js`.
+
+### 12.1 Ce que montrent les exercices de classe envoyés par l'adulte (photos gardées hors du dépôt)
+Seulement les types de questions, rien de recopié :
+- des figures **chargées** : 3 ou 4 droites qui passent par un même point, une étoile à 5 branches ; il faut **trouver le bon angle parmi beaucoup** ;
+- « Donner un angle plat » ; « Relier les paires d'angles au vocabulaire » (sur l'étoile) ;
+- 3 angles collés sur une ligne droite, dont un angle droit codé : ? = 180 − 90 − 28 (rédaction « ^CBI^ = 180° car B ∈ (CI), puis ^CBI^ = ^IBG^ + ^GBR^ + ^CBR^ ») ;
+- points alignés ou pas : une somme qui fait 179° et pas 180° ; « cette réponse n'était-elle pas évidente ? » (le dessin trompe).
+Pour la métrique n° 1 (prêt pour le contrôle) : lire une figure chargée et y trouver les angles utiles fait partie de ce qu'il faut savoir faire.
