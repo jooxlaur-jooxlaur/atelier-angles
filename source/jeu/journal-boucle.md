@@ -47,3 +47,13 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 - Captures regardées : 2-1 (nouvelle tour, balayage du coin agrandi, calculette), 1-1 à 320 (balayage de la ligne droite).
 - Reste vu et pas corrigé : à 320 × 568, la carte garde 200 px de haut même quand le panneau a de la place (elle ne grandit pas d'un écran à l'autre, pour ne pas sauter).
 - Suite : message à l'adulte pour l'essai n° 1, puis L4 (Rails : correspondants, certifier, Doutes ; Fleuve : Zigzag, Bouclier).
+
+## 11 décembre — essai de l'adulte n° 1 : « je ne comprends rien dès le 1er écran » (boucle arrêtée)
+- Retour : perdu dès l'accueil (vague ? diamant ? images ?) ; « On sait ^AOB^ = 62° » illisible pour un joueur qui n'a eu aucun cours ; le doigt dessiné visait le mauvais endroit ; « Plus vite » inutile ; le calcul « 180 − » arrivait sans aucune étape (il a tapé 62) ; 180 − 62 trop dur au début.
+- Fait :
+  - **départ guidé** (1re partie seulement, `COACH`, 21 étapes) : cristal, fantômes, chemin, ce qu'est un angle, son nom (trait jaune A → O → B), sa mesure, 1re tour, ce que veut dire « On sait », éclairs ; puis un « ? » prouvé par les opposés, puis par la ligne droite, le calcul en 2 temps (pourquoi 180 − 60, puis quelles touches). Tout le reste est éteint, la zone utile est éclairée, un faux toucher redit la consigne. JOUER ouvre 1-1 tant que le guide n'a pas été vu.
+  - **nombres ronds** : dizaines au monde 1 (1-1 = 60° / 120°), multiples de 5 au monde 2.
+  - « Plus vite » enlevé ; le doigt suit le guide (pendant le calcul : la touche suivante).
+  - « On sait » : chaque fait se touche (l'angle clignote, la voix le lit).
+- Tests : `mirage-jeu.js` vert (guide suivi à 414, 320, 896 couché : bulle visible, jamais sur la cible, un seul bouton actif ; mondes 1 et 2 gagnés) ; `mirage-moteur.js 300` vert.
+- Réponse donnée sur les 1ers prototypes : Panier → le Scan (L7) ; Chantier → mini-jeu bonus possible plus tard.

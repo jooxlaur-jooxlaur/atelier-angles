@@ -43,7 +43,7 @@ function cran(l) {
 
 // ---------- écrans ----------
 function ecran(id) { for (const e of document.querySelectorAll(".ecran")) e.classList.toggle("on", e.id === id); if (id !== "jeu") doigt(null); }
-$("#jouer").onclick = () => { reveil(); const n = prochaine(); if (n) lancer(n[0], n[1]); else listeMondes(); };
+$("#jouer").onclick = () => { reveil(); const n = SV.coachFait ? prochaine() : [0, 0]; if (n) lancer(n[0], n[1]); else listeMondes(); };
 $("#vers-mondes").onclick = () => { reveil(); listeMondes(); };
 $("#m-retour").onclick = () => ecran("accueil");
 $("#j-retour").onclick = () => { P = null; listeMondes(); };
