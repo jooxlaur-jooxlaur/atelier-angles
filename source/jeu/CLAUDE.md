@@ -90,6 +90,7 @@ Et la grille des 4 secondes, pour chaque écran : le but se voit ? ce qui se pre
 - Adresses : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/atelier.html (et `chantier2.html`)
 
 ## Où est quoi
+- **`recul.md` (12 décembre au soir) : la prise de recul demandée par l'adulte (concepteur de jeu + codeur d'app). Passe avant la section 12 de `plan-decoupe.md`.** Fondations d'abord (scène qui garde ses objets, metteur en scène, caméra, recettes, grammaire visuelle testée), puis le labo de la scie (A / B / C), puis le cadre v3 avec la rédaction à la fin de l'objet. En attente de la décision de l'adulte.
 - `chantier2.html` : l'archive de l'essai n° 4 (un seul fichier, sans bibliothèque). Plan du code : `REPRISE.md`, section 6.
 - `atelier.html` : le jeu en cours. `plan-decoupe.md` : pourquoi, et les décisions (section 8), ce qui est codé (section 9).
 - `plan-boucle-longue.md` : la boucle longue (validée), ce qui est fait (section 9), les lots 2 et 3 (en pause).
