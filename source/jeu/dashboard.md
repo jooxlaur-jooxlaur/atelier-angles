@@ -359,7 +359,16 @@ D'autres surprises gardées secrètes jusqu'au moment où il les trouve (CD7, Ea
 - Contrôle : calé sur le manuel (3 ceintures) et le diaporama du prof (section 15).
 - Où il joue : fichier unique hors ligne, **publié sur GitHub Pages** (accord de l'adulte, 10 décembre, nuit) : `…/atelier-angles/jeu/` ; à chaque lot jouable, `bash source/jeu/publier.sh`, commit, push sur la branche **et** sur `main`.
 
+## 17 bis. Réponses de l'adulte (11 décembre)
+- **Revoir les étapes d'Octalysis 2 ou 3 fois avant de coder** (surtout le Dashboard) : les premières idées ne sont pas forcément les bonnes. Chaque passe = relire les notes de Yu-kai, chercher ailleurs (recherche, jeux connus), critiquer la passe d'avant (« idée juste cool » à jeter, être génial à quelques endroits plutôt que moyen partout, discipline 2-3-3, anti-Core Drives, boucle principale surchargée), réécrire ce fichier. Les passes sont notées dans `journal-boucle.md`.
+- **Le testeur, c'est l'adulte** (un joueur), pas l'élève : l'adulte valide le jeu, puis le montre à l'élève. Les « essais avec l'élève » du plan deviennent des **essais de l'adulte**.
+- Son profil de joueur : inconnu (l'adulte n'habite pas chez lui). Il a des copains et des parents : le Duel sur la même tablette et les codes de map ont du sens.
+- Pas de sujet de contrôle : le manuel (3 ceintures) et le diaporama du prof (section 15). Somme du triangle vue en classe.
+- Le jeu est publié sur GitHub Pages (`…/atelier-angles/jeu/`).
+- But de la boucle : un jeu **achevé et fonctionnel**.
+
 ## 18. Règles de la boucle autonome
+- **Avant tout code : les passes 2 et 3 du design** (section 17 bis). Le plan de bataille (section 12) peut changer après elles.
 - À chaque tour : relire ce fichier (sections 12 et 15 à 17) et `journal-boucle.md`, prendre **le lot suivant** (ou la suite du lot en cours), le coder, le tester, regarder les captures (414, 320, 896 couché) avec les yeux d'un élève dys/TDAH **et** d'un joueur de 12 ans (« est-ce que je rejouerais ? »), puis écrire dans `journal-boucle.md` : fait, vérifié, ce qui cloche encore, la suite.
 - Règles qui ne bougent jamais : aucune réussite au hasard (un test le prouve à chaque lot) ; jamais se sentir nul ; aucune brique ne manque ; 6 mots par bulle ; jamais 4 s sans quoi faire ; rien du prof ni de l'élève dans le dépôt.
 - Commit et push sur la branche de la session à chaque lot ; à chaque lot jouable (L2, L3, L4…), publier (`publier.sh`, push sur `main`) et donner le lien à l'adulte.
