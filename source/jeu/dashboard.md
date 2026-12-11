@@ -46,10 +46,10 @@
 - **Droites et segments** avec des **points nommés** (lettres du cours, lues par la voix).
 - **Carrefours**, chacun avec 4 terrains (ou plus si 3 droites s'y croisent).
 - **Une base** (le Noyau, à protéger) et **des entrées** d'où viennent les illusions.
-- Les illusions **suivent les routes** jusqu'au Noyau ; leur chemin est **montré** avant chaque vague.
+- Les illusions **flottent en ligne droite** (1 virage au plus) du bord jusqu'au Noyau ; leur chemin est **montré** avant chaque vague. *(Décidé au lot L1 : sur les routes, elles longeaient les bords des terrains et la taille de l'angle ne servait à rien. En ligne droite, elles traversent les terrains : plus l'angle est grand, plus la tour tire longtemps.)*
 - Chaque carte a sa **carte « On sait »** (toujours visible, repliable) : les mesures données, les parallèles données (flèches sur les routes), les angles droits codés (petit carré).
 - **Ce qui n'est pas dans « On sait » n'est jamais vrai**, même si ça en a l'air.
-- **Effet Mirage** : la figure n'est **pas à l'échelle** (déformée de 8 à 15° au hasard **au dessin seulement**, jamais dans les valeurs). Viser à l'œil ne marche pas.
+- **Effet Mirage** : la figure n'est **pas à l'échelle** (chaque route tournée de 3 à 8° **au dessin seulement**, jamais dans les valeurs ; mesuré au lot L1 : la moitié des « ? » sont dessinés à 5° ou plus de leur mesure). Viser à l'œil ne marche pas.
 
 ### 4.2 Les terrains
 - **Donné** (orange, sa mesure écrite) : on y bâtit tout de suite.
@@ -85,6 +85,7 @@ Aucune réussite au hasard :
 | **Moitié** (bissectrice) | pliée en 2 | **Lance** | un tir long, au milieu de l'angle | 5 |
 | **Triangle** (somme = 180, vue en classe) | les 3 pièces bout à bout sur une ligne | **Prisme** | touche tout ce qui est dans le triangle | 6 |
 
+- **La zone de tir = la forme de la preuve** (lot L1) : Borne et Miroir = l'angle (+ l'angle opposé pour le Miroir) ; Rempart = le demi-disque de la ligne droite ; Équerre = le coin droit codé ; Rail et Zigzag = l'angle + celui de l'autre carrefour ; Lance = l'angle entier coupé par la bissectrice, longue portée ; Prisme = l'intérieur du triangle.
 - **Démasquer** (monde 5) : 2 angles correspondants (ou alternes-internes) **égaux** → les routes **sont** parallèles (elles reçoivent leurs flèches, Rail et Zigzag deviennent possibles). **Différents** → « pas parallèles » (le Mirage est démasqué). **Aucune mesure** → « on ne peut pas savoir ». Aussi : 3 points qui ont l'air alignés, mais la ligne fait 179° → pas une ligne droite (pas de Rempart possible).
 
 ### 4.5 Énergie, vagues, Noyau
@@ -192,8 +193,9 @@ Rien du prof ni du manuel n'est recopié dans le dépôt : seulement les types d
 | — | **Essai final de l'adulte** : la boucle s'arrête | — |
 
 ## 11. Technique
-- Code : `source/jeu/mirage/src/` (petits fichiers : `moteur/` en calculs purs, testables sans navigateur ; `rendu/` three.js ; `ui/`), assemblés par esbuild en **un seul fichier hors ligne** : `source/jeu/mirage.html`, copié en `jeu/mirage.html` par `publier.sh`.
-- three.js (MIT), modèles et sons **CC0 seulement** (KayKit, OpenGameArt ; sons faits par le code si rien ne va). Polices : Lexend (déjà dans le dépôt).
+- **Rendu en 2D (canvas), vu de dessus, sans perspective** (décidé au lot L1, contre le plan de départ en 3D) : la zone de tir **est** l'angle, une perspective le déformerait en plus du Mirage ; un canvas tient sur une vieille tablette ; l'essai 3D (Angleshot) n'a rien apporté au jeu. L'allure de jeu vient de l'éclairage (ville de nuit, néon), des effets et du son.
+- Code : `source/jeu/mirage/src/` (petits fichiers : `moteur/` en calculs purs, testables sans navigateur ; `ui/` le jeu), assemblés par esbuild en **un seul fichier hors ligne** : `source/jeu/mirage.html`, copié en `jeu/mirage.html` par `publier.sh`.
+- Modèles et sons **CC0 seulement** (KayKit, OpenGameArt ; sons faits par le code si rien ne va). Polices : Lexend (déjà dans le dépôt).
 - Sauvegarde : localStorage (`mirage-…`), aucune donnée ne quitte la tablette.
 - Tests : `source/jeu/tests/mirage-*.js` (Node pour le moteur, Playwright pour le jeu).
 

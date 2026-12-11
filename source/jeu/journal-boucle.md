@@ -20,3 +20,10 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 - `passes-octalysis.md`, passe 3 : 10 doutes sur la passe 2 tranchés (zone de tir = l'angle ; Préparer / Vague séparés ; lien faux = 1 énergie ; prouver obligatoire pour gagner ; Doutes annoncés ; campagne linéaire en kishōtenketsu ; codes de carte au lieu d'un écran coupé ; 3D gardée ; lettres dès le monde 1 ; geste fait par le joueur les 3 premières fois), 4 phases × 8 CD, boucle avec flèches vertes, 1er quart d'heure geste par geste.
 - `dashboard.md` réécrit : MIRAGE TD, règles exactes pour coder, campagne, calage sur le manuel et le diaporama, Scan, lisibilité, plan L1 à L9, technique.
 - Suite : **L1, le moteur** (`source/jeu/mirage/src/moteur/`, testé sous Node).
+
+## 11 décembre — lot L1 : le moteur (fait)
+- `mirage/src/moteur/` : `geom.js`, `rng.js`, `carte.js` (figure dessinée + figure vraie, refusée si le Mirage change l'ordre des routes), `liens.js` (7 liens vérifiés par la forme, jamais par les nombres ; `relation` servira au Scan), `solveur.js`, `preuve.js` (rédaction de l'appli : On sait que / le lien / Donc), `vague.js` (tours, zones, illusions, simulation au pas de 50 ms), `generateur.js` (17 modèles de figures, données minimales, Noyau, chemins, vagues, réglage par un joueur modèle), `code.js` (5 caractères).
+- Test `tests/mirage-moteur.js` : 2000 cartes, 25 434 preuves refaites, 531 711 liens refusés dont 70 420 où le nombre tombait pareil (piège « même nombre, mauvais lien ») ; 135 cartes réglées : le bon joueur garde 7 vies ou plus, les données seules arrêtent la moitié au plus ; même code = même carte. Il attrape le bug remis exprès (côté d'une route mesuré dans le sens du rayon : 456 échecs).
+- Erreur trouvée en route : les alternes-internes étaient pris pour des co-internes (côté mesuré dans le sens du rayon, qui s'inverse). Corrigé, et c'est ce bug que le test remet.
+- Décisions (dans `dashboard.md`) : illusions en ligne droite ; zone de tir = forme de la preuve ; rendu 2D canvas (pourquoi) ; Mirage mesuré (49 % des « ? » à 5° ou plus).
+- Suite : L2, le monde 1 jouable.
