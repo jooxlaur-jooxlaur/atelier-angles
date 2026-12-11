@@ -37,3 +37,13 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 - Tests : `tests/mirage-jeu.js` (1-1 au doigt à 414, 320, 896 couché : doigt + bulle en attendant, demi-tour, erreur payée 1, calculette, énergie jamais négative, panneau jamais coupé, victoire, copie sans « Or » ni « face à face » ; puis 1-2 à 1-4 jouées par un joueur appliqué). Il attrape la calculette qui déborde (remise exprès : 2 boutons hors de l'écran). `tests/mirage-moteur.js` : + « le débutant gagne ».
 - Captures regardées : 414, 320, 896 couché, 1024 (accueil, attente, erreur, calculette, fin, copie, liste des mondes, 1-4).
 - Suite : L3 (monde 2 Équerre, progression, maîtrise, aide).
+
+## 11 décembre — lot L3 : le monde 2 « Le Chantier » (fait, publié)
+- Monde 2 ouvert (`OUVERTS = 2`) : tour Équerre (coin droit codé, 90 − x), illusion Rapide. Carte « Nouvelle tour : Équerre » à la 1re carte.
+- Geste les 3 premières fois (dashboard 4.3, point 7) pour **chaque** lien, plus seulement le Miroir : ligne droite = balayer le demi-tour plat (180°), coin = balayer le quart de tour (90°) ; contour en pointillés de ce qu'il faut balayer ; pendant un geste, il n'y a que « Annuler » dans le panneau (une seule chose à faire).
+- Caméra : pendant un geste ou un calcul, la carte s'approche des angles de la preuve (2,2 fois au plus, seulement si ça grossit d'au moins 20 %), puis revient. Le décor de la ville est dessiné une fois, en coordonnées de la carte.
+- Maîtrise (dashboard 6) : « appris » (prouvé une fois), « sûr » (3 preuves seul et sans erreur), « expert » (8, presque sans erreur), écrite à côté de chaque tour dans la liste des mondes. Une tour aidée ne compte pas.
+- Tests ajoutés à `mirage-jeu.js` : le monde 2 s'ouvre quand le monde 1 est fini ; maîtrise montrée ; indice 1 (la source), 2 (le lien), 3 (le calcul), tour aidée pas comptée ; les 4 cartes du monde 2 gagnées au doigt ; après rechargement, étoiles et maîtrise gardées ; **copie exacte** sur les 7 cartes jouées (chaque calcul écrit refait, chaque « Donc » finit sur la vraie mesure, ni « Or » ni « face à face »).
+- Captures regardées : 2-1 (nouvelle tour, balayage du coin agrandi, calculette), 1-1 à 320 (balayage de la ligne droite).
+- Reste vu et pas corrigé : à 320 × 568, la carte garde 200 px de haut même quand le panneau a de la place (elle ne grandit pas d'un écran à l'autre, pour ne pas sauter).
+- Suite : message à l'adulte pour l'essai n° 1, puis L4 (Rails : correspondants, certifier, Doutes ; Fleuve : Zigzag, Bouclier).

@@ -20,7 +20,7 @@ const MONDES = [
   { nom: "Le Canyon", dit: "Des triangles partout." },
   { nom: "La Tour du Mirage", dit: "3 étages. Tout ce que tu sais." },
 ];
-const OUVERTS = 1; // mondes jouables dans cette version (les autres arrivent lot par lot)
+const OUVERTS = 2; // mondes jouables dans cette version (les autres arrivent lot par lot)
 const DIT_LIEN = {
   opp: "Face à face : même mesure.", line: "Sur une ligne droite : 180° en tout.", corner: "Dans le coin droit : 90° en tout.",
   corr: "En F, avec des parallèles : même mesure.", alt: "En Z, avec des parallèles : même mesure.", half: "La bissectrice coupe en 2 moitiés égales.", tri: "Dans un triangle : 180° en tout.",
@@ -33,6 +33,14 @@ const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(SV)); } ca
 const cleCarte = (m, i) => m + "-" + i;
 const ouverte = (m, i) => m < OUVERTS && (i === 0 ? m === 0 || (SV.etoiles[cleCarte(m - 1, 3)] || 0) > 0 : (SV.etoiles[cleCarte(m, i - 1)] || 0) > 0);
 
+// maîtrise d'un lien (dashboard 6) : appris (déjà prouvé une fois), sûr (3 preuves seul, sans erreur), expert (8, presque sans erreur)
+function cran(l) {
+  const u = SV.usage[l] || 0, m = SV.maitrise[l] || { ok: 0, faux: 0 };
+  if (m.ok >= 8 && m.faux * 4 <= m.ok) return "expert";
+  if (m.ok >= 3) return "sûr";
+  return u ? "appris" : "";
+}
+
 // ---------- écrans ----------
 function ecran(id) { for (const e of document.querySelectorAll(".ecran")) e.classList.toggle("on", e.id === id); if (id !== "jeu") doigt(null); }
 $("#jouer").onclick = () => { reveil(); const n = prochaine(); if (n) lancer(n[0], n[1]); else listeMondes(); };
@@ -44,7 +52,7 @@ function listeMondes() {
   const nx = prochaine();
   $("#liste").innerHTML = MONDES.map((M, m) => {
     const ouv = m < OUVERTS, n = m === 6 ? 3 : 4;
-    const tours = LIENS_MONDE[m].filter(l => m === 0 || !LIENS_MONDE[m - 1].includes(l)).map(l => `<span class="puce" style="color:${TOUR_COUL[l]}">${TOURS[l].nom}</span>`).join("");
+    const tours = LIENS_MONDE[m].filter(l => m === 0 || !LIENS_MONDE[m - 1].includes(l)).map(l => { const c = cran(l); return `<span class="puce" style="color:${TOUR_COUL[l]}">${TOURS[l].nom}${c ? ` · <i>${c}</i>` : ""}</span>`; }).join("");
     const btns = Array.from({ length: n }, (_, i) => {
       const o = ouv && ouverte(m, i), e = SV.etoiles[cleCarte(m, i)] || 0;
       return `<button class="cbtn ${o ? "" : "ferme"} ${nx && nx[0] === m && nx[1] === i ? "next" : ""}" ${o ? `data-c="${m},${i}"` : "disabled"} aria-label="Carte ${m + 1}-${i + 1}">${m + 1}-${i + 1}<span class="st">${"★".repeat(e)}</span></button>`;
@@ -139,6 +147,10 @@ function actions0() {
     $("#a-vite").onclick = () => { P.vitesse = P.vitesse === 1 ? 2.5 : 1; actions(); };
     return;
   }
+  if (P.geste) { // pendant un geste : rien d'autre à toucher que la carte (et Annuler)
+    a.innerHTML = `<div class="ligne"><button class="btn" id="a-ann">Annuler</button></div>`;
+    $("#a-ann").onclick = annulerSel; return;
+  }
   if (P.calc) {
     // peu de place (petit téléphone, tablette couchée) : 5 colonnes, Poser à côté de l'écran
     const serre = P.panH < 480;
@@ -189,9 +201,9 @@ cv.addEventListener("pointermove", e => {
   const r = cv.getBoundingClientRect(), mp = V.toMap([e.clientX - r.left, e.clientY - r.top]), a = angTo(P.geste.o, mp);
   let d = a - geste.a; while (d > 180) d -= 360; while (d < -180) d += 360;
   geste.a = a; P.geste.rot += d;
-  if (Math.abs(P.geste.rot) >= 160) { const g = P.geste; P.geste = null; geste = null; g.fin(); }
+  if (Math.abs(P.geste.rot) >= (P.geste.need || 160)) { const g = P.geste; P.geste = null; geste = null; g.fin(); }
 });
-const finGeste = () => { if (geste && P && P.geste) { if (Math.abs(P.geste.rot) < 160) { P.geste.rot = 0; P.geste.rate++; bulle(P.geste.rate >= 2 ? "Tourne ton doigt autour du carrefour." : "Encore : un demi-tour complet."); } } geste = null; };
+const finGeste = () => { if (geste && P && P.geste) { const g = P.geste; if (Math.abs(g.rot) < (g.need || 160)) { g.rot = 0; g.rate++; bulle(g.encore ? g.encore(g.rate) : g.rate >= 2 ? "Tourne ton doigt autour du carrefour." : "Encore : un demi-tour complet."); } } geste = null; };
 cv.addEventListener("pointerup", finGeste); cv.addEventListener("pointercancel", finGeste);
 
 function toucherTerrain(id) {
@@ -239,8 +251,10 @@ function choisirLien(link) {
   if (res.ok && P.E < 2) { annulerSel(); bulle("Plus assez d'énergie. Lance la vague !"); S.rate(); return; }
   if (res.ok) {
     S.clac();
-    const premiere = (SV.usage[link] || 0) < 3 && link === "opp";
-    if (premiere) return gesteDemiTour(res);
+    // les 3 premières fois, le joueur fait le geste lui-même (dashboard 4.3, point 7)
+    const premiere = (SV.usage[link] || 0) < 3;
+    if (premiere && link === "opp") return gesteDemiTour(res);
+    if (premiere && (link === "line" || link === "corner")) { const r = regionCalc(res); if (r) return gesteBalaye(res, r); }
     animerJuste(res, () => apresJuste(res));
     return;
   }
@@ -356,7 +370,28 @@ function gesteDemiTour(res) {
   P.geste = { o: C.verts[T.v].p, rot: 0, rate: 0, fin: () => { const r0 = P.piece; void r0; animerJuste(res, () => apresJuste(res)); } };
   P.piece = { t0: performance.now(), dur: 1, frame: () => P.geste ? { o: C.verts[T.v].p, a: s.a.d + P.geste.rot, w: s.dv, R, col, txt } : null };
   bulle("Fais-lui faire un demi-tour !");
-  P.dernier = performance.now() - 2500; // le doigt dessiné montre le geste tout de suite
+  actions(); P.dernier = performance.now() - 2500; // le doigt dessiné montre le geste tout de suite
+}
+
+// la ligne droite (demi-tour plat) ou le coin droit (quart de tour) à balayer : début dessiné et largeur dessinée
+function regionCalc(res) {
+  const { C } = P, ids = res.link === "line" ? [P.sel.T, ...res.src] : res.info.right.secs.slice();
+  const ss = ids.map(id => C.sectors[id]); if (ss.some(x => !x) || ss.some(x => x.v !== ss[0].v)) return null;
+  const W = ss.reduce((a, x) => a + x.dv, 0);
+  for (const s0 of ss) { const ok = ss.every(x => { let d = x.a.d - s0.a.d; while (d < 0) d += 360; while (d >= 360) d -= 360; return d < W - 0.5; }); if (ok) return { v: ss[0].v, a0: s0.a.d, W, tot: res.tot }; }
+  return null;
+}
+function gesteBalaye(res, r) {
+  const { C } = P, o = C.verts[r.v].p, R = rayonTerrain(C, r.v), plat = res.link === "line";
+  P.geste = { o, rot: 0, rate: 0, need: r.W * 0.9,
+    encore: n => n >= 2 ? (plat ? "Glisse d'un bout de la ligne à l'autre." : "Glisse d'un côté du coin à l'autre.") : "Encore : jusqu'au bout.",
+    fin: () => { S.clac(); apresJuste(res); } };
+  P.piece = { t0: performance.now(), dur: 1, frame: () => {
+    if (!P.geste) return null; const g = P.geste, w = Math.min(r.W, Math.abs(g.rot)), a = g.rot >= 0 ? r.a0 : r.a0 + r.W - w;
+    return { o, a, w: Math.max(1, w), R: R * 1.02, col: "#ffd23f", txt: w > r.W * 0.5 ? (plat ? "180°" : "90°") : null, txtR: 1.3, cadre: { a: r.a0, w: r.W } };
+  } };
+  bulle(plat ? "Balaye la ligne droite avec ton doigt : 180°." : "Balaye le coin droit avec ton doigt : 90°.");
+  actions(); P.dernier = performance.now() - 2500;
 }
 
 // ---------- l'aide : Bolt (raison d'abord, puis le lien, puis le calcul) ----------
@@ -454,7 +489,7 @@ function doigt(p) { const d = $("#doigt"); if (!p) { d.classList.remove("on"); r
 function conseil() {
   if (!P || P.phase !== "prep" || $("#voile").classList.contains("on")) return null;
   const { C, st } = P;
-  if (P.geste) { const a = P.geste.o, t = performance.now() / 600, r = 120; return [ecranDe([a[0] + r * Math.cos(t), a[1] + r * Math.sin(t)]), "Tourne ton doigt : un demi-tour."]; }
+  if (P.geste) { const a = P.geste.o, t = performance.now() / 600, r = 120; return [ecranDe([a[0] + r * Math.cos(t), a[1] + r * Math.sin(t)]), P.geste.need ? "Glisse ton doigt autour du carrefour." : "Tourne ton doigt : un demi-tour."]; }
   if (P.piece && !P.calc) return null;
   if (P.calc) return [centreDe($("#c-ecr")), "Écris le calcul, puis Poser."];
   if (P.sel) {
@@ -494,7 +529,15 @@ function disposer() {
   P.lay = { couche, zw, zh, hud };
   pan.classList.toggle("serre", P.panH < 480);
   V.resize(zw, zh);
-  OPT.tk = Math.max(1, 0.414 / V.s);
+}
+// pendant le geste et le calcul, la caméra s'approche des angles de la preuve (les sources choisies restent dans le cadre)
+function cadreFocus() {
+  if (!P || !P.sel || !(P.geste || P.calc)) return null;
+  const { C } = P, vs = new Set([C.sectors[P.sel.T].v]);
+  for (const id of P.sel.src) if (C.sectors[id]) vs.add(C.sectors[id].v);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const v of vs) { const p = C.verts[v].p, R = rayonTerrain(C, v) * 1.55; x0 = Math.min(x0, p[0] - R); y0 = Math.min(y0, p[1] - R); x1 = Math.max(x1, p[0] + R); y1 = Math.max(y1, p[1] + R); }
+  return [x0, y0, x1, y1];
 }
 // le panneau ne défile jamais : téléphone debout, la carte cède la place qu'il faut (170 px au moins)
 function ajuster() {
@@ -505,7 +548,7 @@ function ajuster() {
   let zh = L.zh; z.style.height = zh + "px"; pan.style.top = (L.hud + zh) + "px";
   const trop = pan.scrollHeight - pan.clientHeight;
   if (trop > 1) { zh = Math.max(170, L.zh - trop); z.style.height = zh + "px"; pan.style.top = (L.hud + zh) + "px"; }
-  if (zh !== V.ch) { V.resize(L.zw, zh); OPT.tk = Math.max(1, 0.414 / V.s); }
+  if (zh !== V.ch) V.resize(L.zw, zh);
 }
 addEventListener("resize", () => P && (disposer(), ajuster()));
 
@@ -515,6 +558,8 @@ function boucle(now) {
   const dt = (now - avant) / 1000; avant = now;
   if (P && $("#jeu").classList.contains("on")) {
     if (P.phase === "vague") pasVague(now, dt);
+    V.vise(cadreFocus()); V.anime(dt);
+    OPT.tk = Math.max(1, 0.414 / V.base.s) * Math.pow(V.base.s / V.s, 0.75);
     if (P.piece && P.piece.fin && now - P.piece.t0 >= P.piece.dur) { const f = P.piece.fin; P.piece.fin = null; f(); }
     const M = { C: P.C, cj: P.cj, chemins: P.chemins || (P.chemins = P.cj.paths.map(chemin)), pointA, st: P.st, sel: P.sel, piece: P.piece, annonce: P.annonce, sim: P.sim, coupNoyau: P.coupNoyau, tourChoisie: P.tourChoisie, donnesCode: P.donnesCode,
       parsDessin: [...P.st.par].map(k => k.split("|")), rumeurs: P.cj.spec.rumeur || [],
@@ -530,4 +575,4 @@ function boucle(now) {
 requestAnimationFrame(boucle);
 
 // pour les tests (aucune donnée d'élève) : l'état de la partie
-window.__mirage = { get P() { return P; }, V, lancer, terrainSous, ecranDe, SV, sauver, calculer, meilleur: () => { const m = meilleurCoup(); return m && { T: m.T, link: m.link, src: m.coup ? m.coup.src : [], value: m.coup ? m.coup.value : null }; }, coups: T => coups(P.C, P.st, T, [...P.appris]) };
+window.__mirage = { get P() { return P; }, cran, listeMondes, V, lancer, terrainSous, ecranDe, SV, sauver, calculer, meilleur: () => { const m = meilleurCoup(); return m && { T: m.T, link: m.link, src: m.coup ? m.coup.src : [], value: m.coup ? m.coup.value : null }; }, coups: T => coups(P.C, P.st, T, [...P.appris]) };

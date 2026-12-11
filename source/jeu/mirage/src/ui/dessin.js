@@ -16,7 +16,18 @@ export function creerVue(cv) {
     cv.width = Math.round(w * V.dpr); cv.height = Math.round(h * V.dpr); cv.style.width = w + "px"; cv.style.height = h + "px";
     V.cw = w; V.ch = h;
     const [x0, y0, x1, y1] = V.cadre;
-    V.s = Math.min(w / (x1 - x0), h / (y1 - y0)); V.ox = w / 2 - V.s * (x0 + x1) / 2; V.oy = h / 2 - V.s * (y0 + y1) / 2; V.fond = null;
+    V.s = Math.min(w / (x1 - x0), h / (y1 - y0)); V.ox = w / 2 - V.s * (x0 + x1) / 2; V.oy = h / 2 - V.s * (y0 + y1) / 2;
+    V.base = { s: V.s, ox: V.ox, oy: V.oy }; V.but = V.base;
+  };
+  // la caméra s'approche d'une partie de la carte (pendant un geste ou un calcul), puis revient
+  V.vise = c => {
+    if (!c || !V.base) { V.but = V.base; return; }
+    const [x0, y0, x1, y1] = c, s = Math.min(V.cw / (x1 - x0), V.ch / (y1 - y0), V.base.s * 2.2);
+    V.but = s < V.base.s * 1.2 ? V.base : { s, ox: V.cw / 2 - s * (x0 + x1) / 2, oy: V.ch / 2 - s * (y0 + y1) / 2 };
+  };
+  V.anime = dt => {
+    if (!V.but) return; const k = Math.min(1, dt * 6);
+    for (const q of ["s", "ox", "oy"]) V[q] += (V.but[q] - V[q]) * (Math.abs(V.but[q] - V[q]) < 0.01 ? 1 : k);
   };
   V.visible = () => { const a = V.toMap([0, 0]), b = V.toMap([V.cw, V.ch]); return [a[0], a[1], b[0], b[1]]; };
   V.toScreen = p => [V.ox + p[0] * V.s, V.oy + p[1] * V.s];
@@ -38,12 +49,8 @@ export function placeTerrain(C, id) {
 }
 
 function fondVille(V, cj) {
-  const c = document.createElement("canvas"); c.width = V.cv.width; c.height = V.cv.height;
+  const c = document.createElement("canvas"); c.width = 1000; c.height = 900;
   const g = c.getContext("2d"), r = rng(cj.graine * 31 + cj.monde * 7 + 5);
-  g.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
-  const grd = g.createRadialGradient(V.cw / 2, V.ch / 2, 10, V.cw / 2, V.ch / 2, Math.max(V.cw, V.ch) * 0.7);
-  grd.addColorStop(0, "#1a1540"); grd.addColorStop(1, "#08071a"); g.fillStyle = grd; g.fillRect(0, 0, V.cw, V.ch);
-  g.save(); g.translate(V.ox, V.oy); g.scale(V.s, V.s);
   // des pâtés de maisons, sombres, avec quelques fenêtres allumées
   for (let x = 10; x < 1000; x += 70) for (let y = 10; y < 900; y += 70) {
     if (r() < 0.25) continue;
@@ -51,7 +58,6 @@ function fondVille(V, cj) {
     g.fillStyle = r() < 0.5 ? "#151231" : "#1a1638"; g.fillRect(x, y, w, h);
     for (let k = 0; k < 3; k++) if (r() < 0.35) { g.fillStyle = r() < 0.5 ? "rgba(255,210,63,.35)" : "rgba(62,240,255,.28)"; g.fillRect(x + 6 + r() * (w - 14), y + 6 + r() * (h - 14), 5, 5); }
   }
-  g.restore();
   return c;
 }
 
@@ -59,9 +65,12 @@ const wedge = (g, o, a, w, R) => { g.beginPath(); g.moveTo(o[0], o[1]); g.arc(o[
 
 export function dessiner(V, M, now) {
   const { g } = V, { C, cj } = M;
-  if (!V.fond) V.fond = fondVille(V, cj);
-  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(V.fond, 0, 0);
+  if (!V.fond || V.fondDe !== cj) { V.fond = fondVille(V, cj); V.fondDe = cj; }
+  g.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+  const grd = g.createRadialGradient(V.cw / 2, V.ch / 2, 10, V.cw / 2, V.ch / 2, Math.max(V.cw, V.ch) * 0.7);
+  grd.addColorStop(0, "#1a1540"); grd.addColorStop(1, "#08071a"); g.fillStyle = grd; g.fillRect(0, 0, V.cw, V.ch);
   g.setTransform(V.dpr * V.s, 0, 0, V.dpr * V.s, V.dpr * V.ox, V.dpr * V.oy);
+  g.drawImage(V.fond, 0, 0);
   const t = now / 1000;
   // zones de tir des tours (pâles) ; celle de la tour choisie, plus forte
   for (const T of M.toursDessin) {
@@ -199,8 +208,9 @@ function dessinerPiece(g, C, P, now) {
   g.save();
   g.fillStyle = hexA(f.col, 0.75); g.strokeStyle = "#fff"; g.lineWidth = 4;
   if (f.shake) g.translate(Math.sin(now / 25) * 6, 0);
+  if (f.cadre) { g.save(); g.setLineDash([10, 8]); g.strokeStyle = "rgba(255,210,63,.9)"; g.lineWidth = 3; wedge(g, f.o, f.cadre.a, f.cadre.w, f.R); g.stroke(); g.restore(); }
   wedge(g, f.o, f.a, f.w, f.R); g.fill(); g.stroke();
-  if (f.txt) pastille(g, f.txt, f.o[0] + f.R * 0.65 * Math.cos((f.a + f.w / 2) * Math.PI / 180), f.o[1] + f.R * 0.65 * Math.sin((f.a + f.w / 2) * Math.PI / 180), 30, f.col);
+  if (f.txt) { const k = f.txtR || 0.65; pastille(g, f.txt, f.o[0] + f.R * k * Math.cos((f.a + f.w / 2) * Math.PI / 180), f.o[1] + f.R * k * Math.sin((f.a + f.w / 2) * Math.PI / 180), 30, f.col); }
   if (f.extra) for (const x of f.extra) { g.fillStyle = hexA(x.col, 0.6); wedge(g, f.o, x.a, x.w, f.R); g.fill(); g.stroke(); if (x.txt) pastille(g, x.txt, f.o[0] + f.R * 0.65 * Math.cos((x.a + x.w / 2) * Math.PI / 180), f.o[1] + f.R * 0.65 * Math.sin((x.a + x.w / 2) * Math.PI / 180), 30, x.col); }
   g.restore();
 }

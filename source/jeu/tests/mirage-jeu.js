@@ -62,6 +62,11 @@ async function partie(b, w, h) {
   await p.waitForTimeout(900);
   // 6. ligne droite + calculette
   await tap("O2"); await clic('[data-l="line"]'); await p.waitForTimeout(400);
+  // les 3 premières fois, il balaye lui-même la ligne droite (180°)
+  ok(await p.evaluate(() => !!(window.__mirage.P.geste && window.__mirage.P.geste.need)), "le balayage de la ligne droite n'est pas demandé");
+  ok(/Balaye/.test((await st()).bulle), "la bulle ne dit pas de balayer");
+  if (CAP) await p.screenshot({ path: `${CAP}/mj-${w}-3a-balaye.png` });
+  await demiTour(); await p.waitForTimeout(300);
   ok(await p.$("#c-ecr"), "pas de calculette"); await panneauEntier("calculette");
   for (const k of ["1", "8", "0", "−", "6", "2"]) await clic(`[data-k="${k}"]`);
   ok(/118/.test(await p.textContent("#c-ecr")), "la calculette ne montre pas 118");
@@ -71,7 +76,7 @@ async function partie(b, w, h) {
   await clic("#a-go"); await finVague();
   if (await p.$("#n-ok")) await clic("#n-ok");
   // 7. le dernier angle, puis la vague 4
-  if ((await st()).E >= 2) { await tap("O1"); await tap("O0"); await clic('[data-l="line"]'); await p.waitForTimeout(500); for (const k of ["1", "8", "0", "−", "6", "2"]) await clic(`[data-k="${k}"]`); await clic('[data-k="OK"]'); await p.waitForTimeout(500); }
+  if ((await st()).E >= 2) { await tap("O1"); await tap("O0"); await clic('[data-l="line"]'); await p.waitForTimeout(500); if (await p.evaluate(() => !!window.__mirage.P.geste)) await demiTour(); for (const k of ["1", "8", "0", "−", "6", "2"]) await clic(`[data-k="${k}"]`); await clic('[data-k="OK"]'); await p.waitForTimeout(500); }
   await clic("#a-go"); await finVague(); await p.waitForTimeout(1500);
   s = await st(); ok(s.phase === "fin" && s.vies >= 7, "pas de victoire : " + JSON.stringify(s));
   if (CAP) await p.screenshot({ path: `${CAP}/mj-${w}-4-fin.png` });
@@ -87,14 +92,14 @@ async function partie(b, w, h) {
 }
 
 // Les autres cartes du monde : un joueur appliqué, au doigt (tour la plus utile, preuve, calcul tapé).
-async function monde(b, m, n) {
+async function monde(b, m, de, n) {
   const p = await b.newPage({ viewport: { width: 414, height: 896 }, hasTouch: true });
   const errs = []; p.on("pageerror", e => errs.push(e.message));
   await p.goto(URL);
   await p.evaluate(() => { window.__minE = 99; setInterval(() => { const P = window.__mirage && window.__mirage.P; if (P) window.__minE = Math.min(window.__minE, P.E); }, 30); });
   const tapId = async id => { const pt = await p.evaluate(id => { const M = window.__mirage, C = M.P.C; const s = C.sectors[id], v = C.verts[s.v].p; const u = [Math.cos(s.mid * Math.PI / 180), Math.sin(s.mid * Math.PI / 180)]; return M.ecranDe([v[0] + 70 * u[0], v[1] + 70 * u[1]]); }, id); await p.touchscreen.tap(pt[0], pt[1]); await p.waitForTimeout(200); };
   const clic = async sel => { const e = await p.waitForSelector(sel, { timeout: 3000 }); await e.click(); await p.waitForTimeout(120); };
-  for (let i = 1; i < n; i++) {
+  for (let i = de; i < n; i++) {
     await p.evaluate(([m, i]) => window.__mirage.lancer(m, i), [m, i]); await p.waitForTimeout(400);
     const nom = `${m + 1}-${i + 1}`;
     for (let tour = 0; tour < 40; tour++) {
@@ -119,6 +124,13 @@ async function monde(b, m, n) {
       await p.waitForTimeout(900);
       if (await p.$("#c-ecr")) { for (const k of String(c.value)) await clic(`[data-k="${k}"]`); await clic('[data-k="OK"]'); await p.waitForTimeout(500); }
     }
+    // la copie est exacte : chaque calcul écrit est juste, chaque « Donc » finit sur la vraie mesure
+    const cp = await p.evaluate(() => { const P = window.__mirage.P; return P.copie.map(x => ({ d: x.red.d.join(" "), s: x.red.s, o: x.red.o, vrai: P.C.sectors[x.T].tv })); });
+    for (const x of cp) {
+      const fin = x.d.match(/= (\d+(?:,\d+)?)°\.?$/); ok(fin && +fin[1].replace(",", ".") === x.vrai, `copie : « ${x.d} » ne finit pas sur ${x.vrai}°`);
+      for (const m of x.d.matchAll(/(\d+)° ([−+]) (\d+)°(?: ([−+]) (\d+)°)? = (\d+)°/g)) { let v = +m[1]; v = m[2] === "+" ? v + +m[3] : v - +m[3]; if (m[5]) v = m[4] === "+" ? v + +m[5] : v - +m[5]; ok(v === +m[6], "calcul faux dans la copie : " + m[0]); }
+      ok(!/\bOr\b|face à face/.test(x.s + " " + (x.o || "") + " " + x.d), "copie : « Or » ou « face à face » : " + x.d);
+    }
     const f = await p.evaluate(() => { const P = window.__mirage.P; return { phase: P.phase, vies: P.vies, tours: P.tours.length, copie: P.copie.length }; });
     ok(f.phase === "fin", `${nom} : pas finie ${JSON.stringify(f)}`);
     ok(f.copie >= 1, `${nom} : aucune preuve`);
@@ -130,10 +142,55 @@ async function monde(b, m, n) {
   await p.close();
 }
 
+// Le monde 2 s'ouvre après le monde 1 ; l'indice de Bolt ; tout reste après un rechargement.
+async function progression(b) {
+  const ctx = await b.newContext({ viewport: { width: 414, height: 896 }, hasTouch: true }), p = await ctx.newPage();
+  await p.goto(URL);
+  await p.evaluate(() => localStorage.setItem("mirage-v1", JSON.stringify({ etoiles: { "0-0": 3, "0-1": 2, "0-2": 1, "0-3": 1 }, usage: { opp: 4, line: 5 }, maitrise: { opp: { ok: 4, faux: 0 }, line: { ok: 2, faux: 1 } } })));
+  await p.reload(); await p.click("#vers-mondes"); await p.waitForTimeout(300);
+  const etat = () => p.evaluate(() => [...document.querySelectorAll(".cbtn")].map(b => b.textContent.trim() + (b.disabled ? ":fermé" : ":ouvert")));
+  let e = await etat();
+  ok(e.includes("1-1★★★:ouvert") && e.includes("2-1:ouvert") && e.includes("2-2:fermé"), "monde 2 pas ouvert après le monde 1 : " + e.slice(0, 8).join(" "));
+  const chips = await p.textContent("#liste"); ok(/Miroir · sûr/.test(chips) && /Rempart · appris/.test(chips), "maîtrise pas montrée : " + chips.slice(0, 120));
+  // l'indice : 1 = la source, 2 = le lien ; une tour aidée ne compte pas pour la maîtrise
+  await p.evaluate(() => window.__mirage.lancer(1, 0)); await p.waitForTimeout(400);
+  if (await p.$("#n-ok")) await p.click("#n-ok");
+  const T = await p.evaluate(() => { const M = window.__mirage; for (const T of M.P.C.terrains) { const k = M.coups(T).find(c => c.link === "corner"); if (k) return T; } });
+  await p.evaluate(T => window.__mirage.terrainSous && 0, T);
+  const pt = await p.evaluate(id => { const M = window.__mirage, C = M.P.C; const s = C.sectors[id], v = C.verts[s.v].p; const u = [Math.cos(s.mid * Math.PI / 180), Math.sin(s.mid * Math.PI / 180)]; return M.ecranDe([v[0] + 70 * u[0], v[1] + 70 * u[1]]); }, T);
+  await p.touchscreen.tap(pt[0], pt[1]); await p.waitForTimeout(200);
+  await p.click("#a-ind"); await p.waitForTimeout(200);
+  let q = await p.evaluate(() => { const P = window.__mirage.P; return { src: P.sel.src.length, b: P.bulleTxt, aide: P.sel.aide }; });
+  ok(q.src > 0 && /Bolt/.test(q.b) && q.aide, "indice 1 : la source n'est pas allumée " + JSON.stringify(q));
+  await p.click("#a-ind"); await p.waitForTimeout(200);
+  q = await p.evaluate(() => ({ glow: document.querySelector(".lb.glow") && document.querySelector(".lb.glow").dataset.l, b: window.__mirage.P.bulleTxt }));
+  ok(q.glow === "corner" && /90°/.test(q.b), "indice 2 : le lien n'est pas montré " + JSON.stringify(q));
+  await p.click('[data-l="corner"]'); await p.waitForTimeout(300);
+  ok(/Balaye le coin/.test(await p.evaluate(() => window.__mirage.P.bulleTxt)), "pas de balayage du coin droit");
+  const o = await p.evaluate(() => { const M = window.__mirage; return M.ecranDe(M.P.geste.o); });
+  await p.mouse.move(o[0] + 80, o[1]); await p.mouse.down(); for (let a = 10; a <= 130; a += 10) { await p.mouse.move(o[0] + 80 * Math.cos(a * Math.PI / 180), o[1] + 80 * Math.sin(a * Math.PI / 180)); await p.waitForTimeout(16); } await p.mouse.up(); await p.waitForTimeout(400);
+  ok(await p.$("#c-ecr"), "pas de calculette après le coin");
+  await p.click("#a-ind"); await p.waitForTimeout(200);
+  const rep = (await p.evaluate(() => window.__mirage.P.bulleTxt)).match(/= (\d+)/);
+  ok(rep, "indice 3 : pas de calcul donné");
+  const okAvant = await p.evaluate(() => (window.__mirage.SV.maitrise.corner || { ok: 0 }).ok);
+  for (const k of rep[1]) await p.click(`[data-k="${k}"]`); await p.click('[data-k="OK"]'); await p.waitForTimeout(400);
+  const apres = await p.evaluate(() => ({ ok: (window.__mirage.SV.maitrise.corner || { ok: 0 }).ok, t: window.__mirage.P.tours.length, aide: window.__mirage.P.copie[0] && window.__mirage.P.copie[0].aide }));
+  ok(apres.t === 1 && apres.aide && apres.ok === okAvant, "tour aidée comptée pour la maîtrise " + JSON.stringify(apres));
+  // le monde 2 au doigt, puis rechargement : tout est gardé
+  await p.close(); await monde(ctx, 1, 0, 4);
+  const p2 = await ctx.newPage(); await p2.goto(URL); await p2.click("#vers-mondes"); await p2.waitForTimeout(300);
+  e = await p2.evaluate(() => [...document.querySelectorAll(".cbtn")].map(b => b.textContent.trim() + (b.disabled ? ":fermé" : ":ouvert")));
+  ok(e.filter(x => /^2-\d★+:ouvert/.test(x)).length === 4, "après rechargement, le monde 2 n'a pas ses étoiles : " + e.slice(4, 8).join(" "));
+  ok(/Équerre · (appris|sûr|expert)/.test(await p2.textContent("#liste")), "l'Équerre n'a pas sa maîtrise après rechargement");
+  await ctx.close();
+}
+
 (async () => {
   const b = await chromium.launch();
   if (!process.env.MONDE_SEUL) for (const [w, h] of [[414, 896], [320, 568], [896, 414]]) await partie(b, w, h);
-  console.log("== monde 1, cartes 2 à 4"); await monde(b, 0, 4);
+  console.log("== monde 1, cartes 2 à 4"); await monde(b, 0, 1, 4);
+  console.log("== monde 2, sauvegarde, indice"); await progression(b);
   await b.close();
   console.log(fails ? `${fails} ÉCHEC(S)` : "MIRAGE 1-1 : TOUT VA BIEN");
   process.exit(fails ? 1 : 0);
