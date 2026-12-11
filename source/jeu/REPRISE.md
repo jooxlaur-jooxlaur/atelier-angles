@@ -1,8 +1,7 @@
 # Reprise du jeu des angles par un autre compte Claude (11 décembre 2026)
 
-> **Pour le Claude qui reprend.** Ce fichier dit où on en est. Lis-le en entier avant de toucher à quoi que ce soit.
-> L'adulte va te donner ses retours sur `chantier2.html` (« Le chantier », version 4) : c'est l'**essai n° 4**.
-> Ta 1re tâche : noter ses retours, puis changer le jeu en suivant la section 8.
+> **Pour le Claude qui reprend.** Lis d'abord **`CLAUDE.md` du jeu** (`source/jeu/CLAUDE.md`) : il commande. Ce fichier-ci est l'histoire.
+> **À jour le 11 décembre (soir)** : diagnostic « répétitif » fait (`fiches/porte-7.md`, dernière section). `chantier2.html` est **figé** (plus de nouveau prototype). L'adulte est le testeur, l'élève ne teste pas. La suite : `plan-boucle-longue.md`, **à valider par l'adulte avant tout code** ; puis lot 1 et essai n° 4.
 
 ---
 
@@ -64,7 +63,8 @@
 | n° 1 | `brouillon.html` v1 (« Brouillard », les opposés) | « Perdu. J'ai vraiment eu du mal à comprendre ce qu'il fallait faire. » (but invisible, rien ne dit ce qui se prend, trop d'essais-erreurs) | Grille des 4 secondes ajoutée à la méthode ; brouillon v2 : les opposés de bout en bout |
 | n° 2 | `brouillon.html` v2 | « Je valide ce type de visuel », mais : trop répétitif, ne parle que des opposés ; pièce acceptée même avec plusieurs degrés d'écart ; on la fait entrer par la forme ; texte du bas pas lu | `tir.html` « Tir cadré » : tout le chapitre, but au degré exact dans le brouillard, on fabrique le nombre (180 − 43) |
 | n° 3 | Tir, MIRAGE, le basket (`panier.html`), les planches (`chantier.html`) | **Planches + nombres de Tir** (choix « Planches + Tir ») | `chantier2.html` « Le chantier », 11 chapitres |
-| **n° 4** | **`chantier2.html`** | **à venir : c'est toi qui le reçois** | — |
+| diagnostic (11 déc., soir) | l'analyse « pourquoi c'est répétitif » | « ok » : jeu à part, sans date limite ; l'adulte est le testeur | `CLAUDE.md` du jeu, chantier figé, `plan-boucle-longue.md` à valider |
+| **n° 4** | **`chantier2.html` + lot 1 de la boucle longue** | à venir | — |
 
 Le détail de chaque essai (ses mots, puis ce qui a changé) est dans `fiches/porte-7.md`. Le tableau de l'essai n° 3 y est complet (12 lignes).
 
@@ -206,7 +206,9 @@ git add -A && git commit -m "Jeu : …" && git push -u origin <ta-branche> && gi
 - GitHub Pages publie en 1 à 2 minutes après le push sur `main`. Le push sur `main` est autorisé par l'adulte.
 - Les commits se terminent par les lignes d'attribution que donne ta session. Ne mets jamais de nom de modèle dans un commit ou un fichier.
 
-## 8. Quand l'adulte t'envoie ses retours de l'essai n° 4
+## 8. Quand l'adulte t'envoie ses retours (essai n° 4 et suivants)
+
+> Depuis le 11 décembre (soir) : avant de publier, joue toi-même la version et remplis la grille « Envie » (`CLAUDE.md` du jeu), en plus de la grille des 4 secondes. Ne propose jamais de faire tester l'élève.
 
 1. **Écris ses mots** dans `fiches/porte-7.md`, nouvelle section « Essai de l'adulte n° 4 », avec un tableau **« Retour (ses mots) | Ce qui change »**, comme pour l'essai n° 3.
 2. Si un retour est ambigu, **une** question (AskUserQuestion), avec ta recommandation en 1er. Sinon, avance.

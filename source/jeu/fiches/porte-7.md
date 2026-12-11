@@ -214,3 +214,26 @@ Défauts vus à froid sur ces captures, **pas corrigés** (l'adulte juge la vers
 - **Démonstration de la planche droite** : l'arc bleu de 180° passe sur l'étiquette « b̂ = ? ».
 - **Bolt** : sa bulle fait 3 lignes (19 mots) ; règle des bulles = 6 mots.
 - **Police** : Lexend n'est pas embarquée dans `chantier2.html` (ni `tir.html`, `brouillon.html`).
+
+---
+
+## Diagnostic du 11 décembre (soir) : pourquoi les jeux sont répétitifs, et pourquoi tout se refait
+
+Question de l'adulte : « Les jeux créés jusqu'à présent sont assez répétitifs, ils n'incluent pas les motivations qui poussent à jouer. Je dois à chaque fois te faire refaire plusieurs fois ce qui a été créé. Analyse les sources pour comprendre pourquoi. »
+
+Ce que j'ai trouvé (documents relus, code du chantier v2, historique) :
+- 8 versions en 23 heures, 42 commits, 2 814 lignes de documents de conception.
+- **La même boucle courte partout** (1 question → 1 bonne réponse → la suivante), seul l'habillage change ; **aucune boucle longue** (rien ne grandit, rien ne s'ouvre, rien n'est à soi). MIRAGE était la seule version où une réponse changeait la suite.
+- À « répétitif », j'ai répondu par **plus de chapitres** (9, puis 11) : plus de la même boucle.
+- Les stratégies qui donnent envie (S6 combiner, S7 débloquer, S11 créer, M3 revenir) sont écrites dans `fonctions.md`, pas dans le jeu. Portes 1 à 6 validées par moi seul, en 11 minutes.
+- Les règles de l'appli (jamais raté, aides en 3 niveaux, aucune étape qui manque) appliquées au jeu entier : ça laisse un tuteur, pas un jeu.
+- Je construis tout le chapitre avant d'avoir vérifié le cœur ; je corrige les symptômes de chaque retour, pas la cause ; mes tests vérifient que ça marche, pas que ça donne envie.
+
+Avis d'une autre IA, transmis par l'adulte (sans les fichiers de `source/jeu/`) : `CLAUDE.md` trop long (mesuré : 136 000 caractères sur 278 lignes, le jeu y était noyé) ; on change de jeu au lieu de l'améliorer ; Octalysis utilisé comme liste à cocher ; **échec dans le jeu ≠ échec de la personne** ; règles de variété testables par le code. Gardé. Nuancé : le hasard n'est pas ce qui manque (les décisions, oui) ; la justification ne devient pas optionnelle (c'est un des 4 buts) mais un pouvoir.
+
+| Réponse de l'adulte (ses mots) | Ce qui change |
+|---|---|
+| « L'élève n'a jamais joué : le problème n'est pas là pour l'instant. Pas besoin de l'élève pour le moment. Ne rejette pas la faute sur lui. » ; « Je n'ai quasiment aucun temps avec l'élève hors des cours… Je fais office de testeur. » | L'adulte est le testeur, on ne propose plus de faire essayer l'élève. Avant chaque version, je la joue moi-même et je remplis la grille « Envie » (`CLAUDE.md` du jeu). |
+| « Pourquoi est-ce qu'il faudrait une seule boucle ? Je n'ai pas compris. » | Mal dit de ma part : il en faut 2, emboîtées (courte et longue) ; c'est la longue qui manque. |
+| « Le jeu est un autre chantier, sans date limite : ok. » | Le jeu n'est plus l'outil de révision du contrôle. |
+| « ok » au plan (consignes du jeu à part, jeu figé, boucle longue montrée avant d'être codée) | `source/jeu/CLAUDE.md` (consignes courtes, qui commandent) ; 1 ligne dans le grand `CLAUDE.md` ; `chantier2.html` figé, plus de nouveau prototype ; `plan-boucle-longue.md` à valider. |

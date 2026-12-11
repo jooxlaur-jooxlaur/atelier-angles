@@ -92,3 +92,9 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 - Décision de l'adulte : les planches + ce qui marche dans Tir. MIRAGE, le basket et Tir en pause (gardés, toujours sur la page des jeux).
 - Fait : `chantier2.html` (11 chapitres, démonstrations, pièce exacte, trou ou dépassement montré, carnet du chef dans chaque niveau, Bolt à recouper, la cale, carte du chantier) + `tests/chantier2.js`. Défauts vus sur les captures et corrigés : étiquettes l'une sur l'autre (placement libre), doigt aimanté vers une planche (toucher calculé), cale qui flottait entre les planches (dans la jonction), « Dans le triangle » après « On sait que », triangle illisible à 320 (étiquettes dehors, panneau plus compact), coin droit de la démonstration sans ses 2 côtés.
 - Arrêt : essai n° 4 de l'adulte.
+
+## 11 décembre (soir) — diagnostic « répétitif », jeu figé, plan de la boucle longue
+
+- Diagnostic demandé par l'adulte (détail : `fiches/porte-7.md`, dernière section) : même boucle courte dans les 8 versions, aucune boucle longue, stratégies écrites mais pas construites, règles de l'appli qui ne laissent que l'exercice.
+- Fait : `source/jeu/CLAUDE.md` (consignes du jeu, courtes, qui commandent) ; la ligne du jeu dans le grand `CLAUDE.md` réduite à un renvoi ; `chantier2.html` figé ; `plan-boucle-longue.md` (commandes de 2 à 4 coupes, épreuve à la fin, ma cabane, outils qui s'ouvrent, gabarit = justification qui devient un pouvoir, surprises).
+- Rien de codé. Arrêt : l'adulte valide le plan.

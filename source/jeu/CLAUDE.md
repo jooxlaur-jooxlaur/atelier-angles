@@ -1,0 +1,79 @@
+# Le jeu des angles (5e) — consignes pour Claude
+
+> Ce fichier commande le travail sur le jeu. Il passe avant les autres documents de `source/jeu/`.
+> L'historique est dans `REPRISE.md` et `fiches/porte-7.md` : à lire seulement si besoin.
+
+## Le but
+- Un jeu sur **tout le chapitre des angles de 5e**, pour un élève peu motivé qui aime les jeux vidéo (Rocket League, Minecraft, Roblox, Fortnite) et le sport.
+- 4 buts : **comprendre** chaque angle du cours, **le calculer**, **le justifier** (On sait que / le lien / Donc), **le relier à la vraie vie**.
+- Il joue seul, chez lui ou au collège, sur un appareil inconnu (téléphone, tablette, PC), au doigt, à la souris ou au clavier, hors ligne.
+- Pas de date limite (décision du 11 décembre). Le jeu n'est pas l'outil de révision du contrôle.
+
+## Qui teste
+- **L'adulte est le testeur.** L'élève ne teste pas les prototypes : l'adulte n'a pas de temps avec lui pour ça. Ne jamais le proposer.
+- Avant de donner une version à l'adulte, **je la joue moi-même en entier**, comme un joueur, et je remplis la grille « Envie » (plus bas).
+
+## Le jeu en cours : un seul, figé
+- **`chantier2.html`, « Le chantier ».** Plus aucun nouveau prototype : on améliore celui-là.
+- Tout le reste de `source/jeu/` est en pause (MIRAGE, Tir, Brouillard, Panier, arène 3D, chantier v1) : gardé, pas touché.
+- Prochaine étape : la **boucle longue** (`plan-boucle-longue.md`), montrée à l'adulte **avant** de la coder.
+
+## Ce qui rend un jeu répétitif (diagnostic du 11 décembre)
+- **2 boucles, emboîtées** :
+  - la **boucle courte** (quelques secondes) : ce qu'on refait sans arrêt. Ici : fabriquer la mesure, couper la pièce ;
+  - la **boucle longue** (des minutes, des jours) : ce vers quoi les boucles courtes mènent (quelque chose qui grandit, s'ouvre, reste à soi).
+- Les 8 versions d'avant avaient toutes la même boucle courte (1 question → 1 bonne réponse → la suivante) et **aucune boucle longue**.
+- Ajouter des chapitres ne règle pas la répétition : 11 chapitres de la même boucle = 11 fois la même chose.
+- Ce qui donne envie : des **décisions**, une **conséquence** qui reste, quelque chose **à soi**, de la **surprise**. Pas le hasard des figures.
+
+## Les règles qui ne se discutent pas
+- **Les 2 points** de `CLAUDE.md` (racine) : il ne manque aucune étape ; jamais se sentir nul.
+- **Échec dans le jeu ≠ échec de la personne** (proposé le 11 décembre, à valider avec le plan) :
+  - permis : la cabane penche, la bille roule, une planche est gâchée, on rejoue en 10 secondes ;
+  - interdit : un mot qui juge (« faux », « raté », « nul »), un compteur d'échecs, perdre ce qu'on a gagné.
+- **Aucune réussite au hasard** : pas de choix Oui / Non comme preuve. La réponse se fabrique.
+- **Jamais en ligne.** Défier quelqu'un : seulement sur le même appareil.
+- **Rien ne quitte l'appareil** (`localStorage`). Aucune donnée d'élève, aucun document du prof dans le dépôt (il est public).
+- **Le jeu ne renvoie jamais vers l'appli des angles** (elle n'est pas donnée aux élèves).
+- Kahoot : rejeté par l'adulte.
+
+## Règles de variété (vérifiées par le test)
+- Jamais plus de 3 niveaux de suite avec le même geste.
+- Chaque chapitre apporte une chose nouvelle : un geste, un obstacle ou une règle.
+- Après les premiers chapitres, une commande demande d'enchaîner 2 relations ou plus.
+- Au moins une commande sur 3 accepte 2 chemins justes.
+- Ce qui est réussi reste visible (la boucle longue grandit).
+
+## La grille « Envie » (je la remplis en jouant ; l'adulte aussi, en 2 minutes)
+1. À quelle minute je m'ennuie ?
+2. Combien de vraies décisions en 2 minutes (pas seulement trouver la réponse) ?
+3. Ai-je eu envie de refaire, ou d'aller voir la suite ?
+4. Ai-je eu un peu peur de rater ?
+5. Qu'est-ce qui est à moi à la fin ?
+
+Et la grille des 4 secondes, pour chaque écran : le but se voit ? ce qui se prend se voit ? le retour se comprend sans mot ? une seule nouveauté ?
+
+## Forme
+- Police Lexend **dans le fichier** (base64). Pas d'emoji : icônes dessinées en SVG.
+- Erreur = orange ou pointillés, jamais rouge. La réponse juste : forme + mot, jamais la couleur seule.
+- Boutons de 44 px au moins. Bulle de 6 mots au plus. Une étape : 4 phrases et 32 mots au plus.
+- Les symboles s'expliquent en vraies phrases la 1re fois (// = « parallèle à », ≠, â).
+
+## Comment je travaille
+- Un plan court (une page) avant un gros changement ; l'adulte le valide ; puis je code.
+- Chaque retour de l'adulte : ses mots dans `fiches/porte-7.md`, tableau « Retour | Ce qui change ». Chercher **la cause**, pas seulement le symptôme.
+- Les tests vérifient que ça marche ; la grille « Envie », que ça donne envie. Les deux.
+- Parler à l'adulte : tutoiement, phrases courtes, listes, un exemple concret de ce que le joueur voit.
+
+## Commandes (depuis `source/jeu/`)
+- Tester : `NODE_PATH=$(npm root -g) node tests/chantier2.js /tmp/captures` (doit finir par « CHANTIER 2 : TOUT VA BIEN »), puis **regarder** les captures (320, 414, 896 couché).
+- `node tests/strategie.js` (registre `fonctions.md`, lancé aussi par `publier.sh`).
+- Publier : `bash publier.sh` (copie dans `jeu/` à la racine : fichiers générés, jamais modifiés à la main), puis commit, push sur la branche de la session et sur `main` (accord de l'adulte).
+- Adresse : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/chantier2.html
+
+## Où est quoi
+- `chantier2.html` : le jeu (un seul fichier, sans bibliothèque). Plan du code : `REPRISE.md`, section 6.
+- `plan-boucle-longue.md` : la suite, à valider.
+- `fiches/porte-7.md` : tous les essais de l'adulte et ce qui a changé.
+- `REPRISE.md` : l'histoire, pour un autre compte Claude.
+- Documents de conception (gardés, ne commandent plus) : `methode.md` (les 22 pièges restent utiles), `joueur-au-centre.md`, `fonctions.md`, `conception.md`, `cahier-des-charges.md`, `dashboard.md`, `passes-octalysis.md`, `fiches/porte-1.md` à `porte-6.md`.

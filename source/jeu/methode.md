@@ -6,6 +6,8 @@ Demande de l'adulte :
 - « Agis comme un concepteur de jeu centré sur l'humain. »
 - « Assure-toi que tout soit juste à 100 %, qu'il ne te manque rien, et que tu suivras vraiment systématiquement à chaque fois les instructions. »
 
+> **11 décembre (soir)** : `CLAUDE.md` du jeu passe avant ce fichier (consignes courtes, jeu figé, 2 boucles, grille « Envie », règles de variété). Ce fichier reste la liste des pièges ; les portes 1 à 6 n'avancent plus le travail. Ajouté : P23 (ci-dessous).
+
 **Ce fichier se suit à chaque fois, avant toute idée, tout écran, toute ligne de code.**
 - Pour la façon de travailler, il passe avant `dashboard.md`, `cahier-des-charges.md` et `joueur-au-centre.md`.
 - Les règles ⛔ de l'adulte et les « 2 points à garder absolument » de `CLAUDE.md` restent au-dessus de tout.
@@ -89,6 +91,8 @@ L'adulte : « Toi, je juge au brouillon ». Je valide seul les portes 1 à 6, ch
 | P22 | **L'échec qui fait lâcher** | l'adulte (« il a déjà lâché après un échec ») ; Juul (le cycle échec → on voit ce qui manque → on cherche → on progresse) ; Yu-kai (le boss : pas de dégât définitif, on peut réessayer) | Après un échec : comprend-il **pourquoi**, voit-il **quoi essayer**, rejoue-t-il **tout de suite**, sans rien perdre de ce qu'il a gagné, sans témoin qui juge ? |
 
 P21 et P22 vont ensemble : **l'échec doit exister, et il doit donner envie de réessayer.**
+
+**P23. Pas de boucle longue** (diagnostic du 11 décembre : 8 versions, même boucle ; l'adulte : « quand ses réussites faisaient avancer le jeu »). Chaque niveau repart de zéro, rien ne grandit, rien ne s'ouvre, rien n'est à soi ; répondre à « répétitif » par plus de chapitres. La question : qu'est-ce qui **reste** et **grandit** après cette réussite ? Quelle décision le joueur prend-il, en dehors de trouver la réponse ?
 
 ---
 
