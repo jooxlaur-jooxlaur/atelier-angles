@@ -261,3 +261,27 @@ Ce que je te demande de regarder à l'essai n° 4 :
 - La 3e commande : l'épreuve qui trouve ta pièce fausse (coupe exprès une pièce fausse), puis recouper seulement elle.
 - La cabane après 5 ou 6 objets.
 - Pour aller vite : « Pour l'adulte » → « Tout ouvrir » donne les 10 outils.
+
+---
+
+## Essai n° 4 (12 décembre) : retours de l'adulte sur le lot 1 (et sur l'ancienne version)
+
+Verdict de l'adulte : « il y a des choses intéressantes mais c'est ennuyant à souhait » ; « plusieurs choses semblent ressembler à l'ancienne version » ; « pour un élève il y a beaucoup de choses à lire, et c'est assez passif ». C'est le **signal « mauvaise direction »** de `CLAUDE.md` du jeu : j'arrête de coder. Cause et piste : `plan-decoupe.md`.
+
+| Retour de l'adulte (ses mots) | Cause | Ce qui change |
+|---|---|---|
+| « 90 degrés devrait être écrit à côté de l'angle de 90°. Pourquoi il y a un "?" à côté du texte ? » | Le « 90° » de la démonstration est posé là où il y a de la place, pas sur l'angle ; « b̂ = ? » reste affiché pendant la démonstration. | Une mesure toujours dans son angle ; rien d'écrit pendant une démonstration sauf ce qu'elle montre. |
+| « La voix de synthèse s'active ici. Pourquoi ? » ; jeu de foot : « ça ne sert à rien ici, surtout que ça lit mal les angles » | Le son est allumé par défaut et chaque consigne est lue (pensé pour un élève qui lit difficilement). Les angles sont mal lus. | Voix coupée par défaut ; un bouton « écouter » ; les angles lus en vrais mots. |
+| « Associe tes explications d'aigu, obtus… à des animations pendant que tu les expliques. » | Le texte arrive avant ou après l'animation, pas avec elle. | Le mot apparaît sur l'animation, au moment où elle le montre. |
+| « On ne voit pas toute la planche plate. Un dézoom serait adapté. » | Le cadrage suit les angles, pas les planches entières. | La figure entière toujours dans l'écran. |
+| « Touche angle b, écris la conclusion » : « pas tout compris, est-ce qu'on va me demander un calcul ? qu'est-ce que je dois toucher précisément ? » ; « ça ne veut pas dire grand-chose » ; « beaucoup trop flou » | Une consigne en mots pour un geste qu'on ne voit pas. | Ce qu'il faut toucher se montre (il brille, un doigt dessiné), sans phrase. |
+| « Pourquoi il y a écrit "trop grand" / "trop petit" ici ? » | Le mot arrive sans qu'on voie à quoi il se rapporte. | Le retour se voit sur la pièce (elle bâille ou dépasse), sans mot. |
+| « Donc b est un angle droit : le coin d'une feuille » : « le coin d'une feuille ne fait pas partie de la justification, c'est un exemple » | J'ai mis l'exemple pour comprendre dans la ligne à recopier (règle de l'appli : à recopier ≠ pour comprendre). | L'exemple sort de la rédaction. |
+| « Enlève le texte "Bien rédigé, le chef est content". » | Phrase vide. | Enlevée. |
+| « Image et texte se chevauchent à certains endroits. "Une planche droite : un demi-tour" et sur l'image 42° et 180°. Choisis ce qui reste affiché. » | Trop de textes en même temps. | Une seule chose écrite à la fois. |
+| « Le carnet du chef, touche ce qu'on sait » : « la planche droite en surbrillance, intéressant, mets-la davantage en relief. Les étapes d'après vont trop vite. » ; « beaucoup trop flou ; je touche 145°, rien ne se passe, alors que je sais ce nombre » | La consigne ne dit pas quoi toucher ; la mesure connue (l'étiquette) n'est pas prise comme « ce qu'on sait ». | Ce qu'on sait se touche partout où il se voit (le nombre aussi) ; plus de relief ; le rythme est donné par le joueur. |
+| « 180 − 35 à sélectionner plutôt qu'à déduire, intéressant (au début). Mets ces nombres mieux en relief, et aide à comprendre visuellement pourquoi on fait ce calcul. » | Le « pourquoi 180 » est dans la démonstration, pas sur les tuiles. | Gardé ; le 180 relié à ce qu'il mesure (la planche droite). |
+| « Les mots comme "supplémentaires" : en gras sur la 1re ligne, et l'explication plus petite en dessous ? » | — | Oui. |
+| « 94° de trop » : « est-ce que je dois enlever 94 ? Puis 180 − 37, mais pourquoi ? Embrouillé à cause du visuel, pas de la réflexion. » ; « les étapes d'avant, très répétitives, je ne pense pas que ça m'ait aidé à apprendre » | Le retour est un texte qui ressemble à une consigne ; la démonstration qui rejoue n'explique pas ce qui cloche. | Le retour se voit sans mot ; la répétition vient de la boucle courte (voir `plan-decoupe.md`). |
+| « Fais en sorte qu'il voie quelques visuels ou "spoils" de ce qu'il pourra faire. Il faut qu'il trouve un sens. » ; « je pensais que ça aurait été un jeu de construction de meubles stylé » | Rien au début ne montre à quoi ça sert. | L'accueil montre ce qu'on pourra fabriquer, fini. |
+| Idée : « couper des formes pour faire des constructions… comme de la menuiserie… une sorte de Tangram ? … patrons à imprimer… le refaire dans la vraie vie… sans beaucoup de texte. Creuse pour être sûr qu'on parle de la même chose avant de lancer quoi que ce soit. » | — | `plan-decoupe.md` : l'idée creusée, la couverture du chapitre, un morceau de 2 minutes ; questions à l'adulte. Rien n'est codé. |

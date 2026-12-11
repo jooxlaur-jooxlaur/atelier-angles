@@ -16,7 +16,8 @@
 ## Le jeu en cours : un seul, figé
 - **`chantier2.html`, « Le chantier ».** Plus aucun nouveau prototype : on améliore celui-là.
 - Tout le reste de `source/jeu/` est en pause (MIRAGE, Tir, Brouillard, Panier, arène 3D, chantier v1) : gardé, pas touché.
-- La **boucle longue** (`plan-boucle-longue.md`, validé le 11 décembre) : **lot 1 fait** (ma cabane, commandes enchaînées, épreuve, outils = notions, planches). Prochaine étape : l'essai n° 4 de l'adulte, puis le lot 2 (gabarit, 2 chemins justes, surprises, tempête).
+- La **boucle longue** (`plan-boucle-longue.md`) : lot 1 fait le 11 décembre.
+- **Essai n° 4 (12 décembre) : signal « mauvaise direction »** (« ennuyant à souhait », trop de lecture, passif). Code arrêté. La piste de l'adulte, creusée : **couper et assembler pour de vrai** (`plan-decoupe.md`). Rien n'est codé tant qu'il n'a pas répondu aux questions et validé le morceau de 2 minutes.
 
 ## Si ça part dans la mauvaise direction (11 décembre)
 - « Figé » veut dire : on ne recommence pas un jeu pour corriger un défaut. Changer de direction reste possible, mais c'est une décision prise avec l'adulte, jamais un réflexe.
@@ -84,7 +85,8 @@ Et la grille des 4 secondes, pour chaque écran : le but se voit ? ce qui se pre
 
 ## Où est quoi
 - `chantier2.html` : le jeu (un seul fichier, sans bibliothèque). Plan du code : `REPRISE.md`, section 6.
-- `plan-boucle-longue.md` : la boucle longue (validée), ce qui est fait (section 9), les lots 2 et 3.
+- `plan-decoupe.md` : la piste « couper et assembler » (12 décembre), à valider.
+- `plan-boucle-longue.md` : la boucle longue (validée), ce qui est fait (section 9), les lots 2 et 3 (en pause).
 - Plan du code de la boucle longue (`chantier2.html`) : `ORDER` / `TOOL` (outils = notions), `OBJ` / `SH` (commandes et leurs dessins), `FIT` + `planCmd` (la coupe d'avant donne la suivante), `newCmd`, `startCoupe`, `nextCoupe`, `epreuve`, `carnetFor`, `cabUI` / `spotTap` (la cabane). Sauvegarde : `S.cmd`, `S.cab`, `S.tools`, `S.solo`, `S.stock`.
 - `fiches/porte-7.md` : tous les essais de l'adulte et ce qui a changé.
 - `REPRISE.md` : l'histoire, pour un autre compte Claude.
