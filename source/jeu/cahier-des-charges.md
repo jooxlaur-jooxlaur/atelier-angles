@@ -335,3 +335,8 @@ Relu : ce fichier (sections 1 à 13), `conception.md`, `dashboard.md` (MIRAGE), 
 | 30 | `maquettes.html` | Look « appli scolaire » jugé à jeter (§11.3), 3 univers, 5 paliers : plus le jeu. | Marquer « ancienne idée » en tête. |
 | 31 | Les tests (`mirage-jeu.js`) | Le test du guide accepte 24 mots par bulle : il valide ce que la règle des 6 mots interdit. | Le régler sur la décision du n° 2. |
 | 32 | §1 « un 5e qui n'a pas appris sa leçon » ; §12.1 « un élève de primaire qui n'a jamais entendu parler de ces angles » ; dashboard §2 « 5e, a décroché ». | Séparer « qui doit comprendre » (un enfant de 9 ans) et « qui doit avoir envie » (un ado de 13 ans) : `joueur-au-centre.md`, section 3. En attente de l'adulte. |
+
+
+### 14.5 Tranché le 11 décembre (porte 4, `fiches/porte-4.md`, section 3)
+
+Les contradictions 1, 2, 4, 5, 10, 11, 12, 14, 15, 19 et 20 sont tranchées par les stratégies S1 à S12 (`fonctions.md`). Ce qui est écrit plus haut et les contredit ne vaut plus.
