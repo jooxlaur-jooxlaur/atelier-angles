@@ -18,6 +18,17 @@
 - Tout le reste de `source/jeu/` est en pause (MIRAGE, Tir, Brouillard, Panier, arène 3D, chantier v1) : gardé, pas touché.
 - Prochaine étape : la **boucle longue** (`plan-boucle-longue.md`), montrée à l'adulte **avant** de la coder.
 
+## Si ça part dans la mauvaise direction (11 décembre)
+- « Figé » veut dire : on ne recommence pas un jeu pour corriger un défaut. Changer de direction reste possible, mais c'est une décision prise avec l'adulte, jamais un réflexe.
+- **Le signal** : la grille « Envie » (la mienne ou celle de l'adulte) bute sur la même cause 2 fois de suite, après une correction faite pour elle. Ou l'adulte dit « mauvaise direction ».
+- **Ce que je fais alors** :
+  1. J'arrête de coder.
+  2. J'écris la cause en 3 lignes : quelle boucle, quelle règle, quel moment de jeu.
+  3. Je dis si on peut la corriger dans le chantier (le plus souvent : oui).
+  4. Sinon, une page : ce qu'on garde (le moteur : figures, calcul exact, carnet, tests), ce qui change, et un petit morceau jouable de 2 minutes (une commande), jamais 11 chapitres.
+  5. L'adulte décide.
+- Pour que changer coûte peu : le moteur (figures, calculs, rédaction) reste séparé de l'habillage, et chaque lot est petit.
+
 ## Ce qui rend un jeu répétitif (diagnostic du 11 décembre)
 - **2 boucles, emboîtées** :
   - la **boucle courte** (quelques secondes) : ce qu'on refait sans arrêt. Ici : fabriquer la mesure, couper la pièce ;
