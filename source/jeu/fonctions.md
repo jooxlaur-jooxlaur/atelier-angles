@@ -29,8 +29,8 @@ Contexte de jeu donné le même jour : en classe avec l'adulte, chez lui seul, e
 | 2 | Le Strategy Dashboard | validée | délégué, 11 déc., fiches/porte-2.md |
 | 3 | L'expérience visée | validée | délégué, 11 déc., fiches/porte-3.md |
 | 4 | Les stratégies | validée | délégué, 11 déc., fiches/porte-4.md |
-| 5 | Le brainstorm | en cours | — |
-| 6 | Les éléments et le plan de bataille | à faire | — |
+| 5 | Le brainstorm | validée | délégué, 11 déc., fiches/porte-5.md |
+| 6 | Les éléments et le plan de bataille | en cours | — |
 | 7 | Le brouillon jouable | à faire | — |
 | 8 | Construire | à faire | — |
 
@@ -99,3 +99,10 @@ Puissance et Facilité (Yu-kai) : de 1 à 5.
 | E10 | Départ guidé de MIRAGE (21 bulles) | rejeté | — | — | — | — | — | — | — | — | — | — | explique avant de faire toucher (P2), murs de texte (P3) |
 | E11 | Défi en ligne, classement entre joueurs | rejeté | — | — | — | — | — | — | — | — | — | — | l'adulte : pas en ligne pour un élève (P17) |
 | E12 | Énergie (« éclairs ») de MIRAGE, telle qu'elle est | rejeté | — | — | — | — | — | — | — | — | — | — | l'adulte ne l'a pas comprise : retour qui ne déclenche rien (P7). Une limite de ressources pourra revenir, avec sa stratégie. |
+| E13 | Le coup prévu : régler un angle, lâcher, le coup part sans correction (G1) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
+| E14 | La cible cachée derrière un mur, touchée par une relation (G2) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
+| E15 | L'angle fantôme : trace du coup raté et angle qui aurait marché ; la scène bouge avant le coup suivant (G3) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
+| E16 | Mêmes relations, autres activités : viser, construire, plier, couper (G4) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
+| E17 | Objets du vrai monde : ciseaux, barrière, rails, toit (G5) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
+| E18 | Son terrain : pièces gagnées, ses coups, ses défis, gardés sur l'appareil (G6) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
+| E19 | Le boss : un défi qui reprend tout, 3 coups, retentable sans perte (G7) | idée | — | — | — | — | — | — | — | — | — | — | brainstorm, fiches/porte-5.md |
