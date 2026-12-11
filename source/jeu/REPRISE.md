@@ -1,7 +1,7 @@
 # Reprise du jeu des angles par un autre compte Claude (11 décembre 2026)
 
 > **Pour le Claude qui reprend.** Lis d'abord **`CLAUDE.md` du jeu** (`source/jeu/CLAUDE.md`) : il commande. Ce fichier-ci est l'histoire.
-> **À jour le 11 décembre (soir)** : diagnostic « répétitif » fait (`fiches/porte-7.md`, dernière section). `chantier2.html` est **figé** (plus de nouveau prototype). L'adulte est le testeur, l'élève ne teste pas. La suite : `plan-boucle-longue.md`, **à valider par l'adulte avant tout code** ; puis lot 1 et essai n° 4.
+> **À jour le 11 décembre (nuit)** : plan de la boucle longue validé par l'adulte ; **lot 1 codé** dans `chantier2.html` (ma cabane, commandes enchaînées, épreuve, outils qui s'ouvrent, planches ; `plan-boucle-longue.md`, section 9). L'adulte est le testeur, l'élève ne teste pas. La suite : l'essai n° 4 de l'adulte, puis les lots 2 et 3.
 
 ---
 

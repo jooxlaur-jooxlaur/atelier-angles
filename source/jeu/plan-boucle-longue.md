@@ -1,6 +1,7 @@
-# Plan : la boucle longue du chantier (11 décembre 2026) — à valider par l'adulte avant tout code
+# Plan : la boucle longue du chantier (11 décembre 2026)
 
-> Suit `CLAUDE.md` du jeu. Rien de ce fichier n'est codé tant que l'adulte n'a pas dit oui (ou changé ce qu'il veut).
+> Suit `CLAUDE.md` du jeu. **Validé par l'adulte (« ok », 11 décembre au soir)**, avec les planches comptées à partir de la 3e commande.
+> **Lot 1 codé le 11 décembre (nuit)** : voir la section 9 (ce qui a été fait, et ce qui diffère du plan). Lots 2 et 3 : après l'essai n° 4.
 
 ## 1. Ce qui reste (validé aux essais n° 2 et 3)
 - Le visuel des planches, les croquis toujours dessinés parallèles (seuls les nombres disent la vérité).
@@ -48,3 +49,16 @@
 ## 8. Les 2 questions à l'adulte
 1. Cette direction (commandes, épreuve, ma cabane, outils, gabarit) : oui, ou qu'est-ce qui ne va pas ?
 2. Planches comptées (une coupe fausse gâche une planche de la pile, la pile se remplit à chaque commande) : un peu de tension en plus, ou pas ? Mon avis : oui, mais seulement à partir de la 3e commande.
+
+## 9. Lot 1 : ce qui a été fait (11 décembre, nuit)
+- **Ma cabane** = l'écran d'accueil (à la place de la carte des 11 chapitres) : la cabane vue de côté, 4 places par pièce, les objets posés là où le joueur les met (déplaçables) ; 2 ou 3 commandes au choix ; les outils gagnés ; la réserve de planches.
+- **20 commandes** de 2 ou 3 coupes (le banc, la rampe, l'étagère, le tréteau, la roue, l'échelle, le plancher, le toit, le cadre photo…). La 2e coupe part de la mesure trouvée à la 1re (`planCmd` : le plan entier est tiré d'avance, chaque nombre vérifié).
+- **Les outils = les notions** : la scie (les coins) au départ ; une notion réussie seule 2 fois (du premier coup, sans aide) ouvre l'outil suivant (règle, équerre, serre-joint, compas, niveau, fausse équerre, maillet, triangle, boîte à onglets). Toucher un outil = s'entraîner sur sa notion (les 4 figures de l'ancien chapitre). « Tout ouvrir » pour l'adulte.
+- **Jugée tout de suite ou à l'épreuve** : une notion pas encore sue (moins de 2 réussites seules) est jugée à chaque coupe (trou ou pièce qui dépasse, carnet du chef), comme avant. Une notion sue, à partir de la 3e commande : la pièce est posée sans rien dire ; l'objet fini passe **l'épreuve** (bille, poids de 10 kg, vent, on le fait tourner, niveau à bulle). Une pièce fausse : l'objet penche, la pièce est entourée et numérotée ; on ne recoupe **qu'elle**. Puis le carnet du chef sur une pièce, puis on pose l'objet.
+- **Planches** (à partir de la 3e commande) : coupes + 2 par commande ; chaque coupe en use une ; ce qui reste va dans la réserve ; 6 planches = la cabane s'agrandit (4 places). Plus de planche : on coupe quand même. Cabane pleine : le chef agrandit.
+- Défauts connus corrigés : Lexend dans le fichier ; étiquette de la cale reliée par un trait ; l'arc de 180° passe sous les étiquettes ; Bolt en 5 mots (« Bolt s'est trompé. Recoupe juste. »).
+- **Ce qui diffère du plan** :
+  - 2 ou 3 coupes par commande, pas 4 (règle de variété : jamais plus de 3 fois le même geste de suite ; les gestes nouveaux arrivent au lot 3).
+  - La mesure qui passe d'une coupe à l'autre est celle **de la charpente** (la vraie), pas celle que le joueur a coupée : ainsi recouper une pièce ne change jamais les autres. Si sa coupe 1 était fausse, la coupe 2 lui montre la vraie mesure : c'est un indice doux, pas un jugement.
+  - Bolt passe une commande sur 3 (à partir de la 4e) ; les surprises et la tempête restent au lot 2.
+  - « Une commande sur 3 avec 2 chemins justes » : pas encore (lot 2, avec le gabarit).

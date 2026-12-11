@@ -237,3 +237,27 @@ Avis d'une autre IA, transmis par l'adulte (sans les fichiers de `source/jeu/`) 
 | « Pourquoi est-ce qu'il faudrait une seule boucle ? Je n'ai pas compris. » | Mal dit de ma part : il en faut 2, emboîtées (courte et longue) ; c'est la longue qui manque. |
 | « Le jeu est un autre chantier, sans date limite : ok. » | Le jeu n'est plus l'outil de révision du contrôle. |
 | « ok » au plan (consignes du jeu à part, jeu figé, boucle longue montrée avant d'être codée) | `source/jeu/CLAUDE.md` (consignes courtes, qui commandent) ; 1 ligne dans le grand `CLAUDE.md` ; `chantier2.html` figé, plus de nouveau prototype ; `plan-boucle-longue.md` à valider. |
+
+---
+
+## Lot 1 de la boucle longue (11 décembre, nuit) — pour l'essai n° 4
+
+Fait (détail : `plan-boucle-longue.md`, section 9) : ma cabane (accueil), 20 commandes de 2 ou 3 coupes enchaînées, l'épreuve, on ne recoupe que la pièce fausse, 10 outils qui s'ouvrent, planches et réserve, cabane qui s'agrandit (étages). Défauts connus de l'essai n° 3 corrigés (cale, arc, Bolt, Lexend).
+
+Ma grille « Envie », remplie en jouant (une partie entière au doigt : 29 commandes, puis les 5 premières jouées en regardant chaque écran) :
+
+| Question | Ma réponse | Ce que j'ai changé avant de te donner la version |
+|---|---|---|
+| 1. À quelle minute je m'ennuie ? | Vers la 3e minute, la 1re fois : le carnet du chef revenait à chaque coupe (2 carnets pour la rampe, les mêmes 3 touchers). | Un seul carnet par objet, sur la pièce de la notion la moins sue. |
+| 2. Combien de vraies décisions en 2 minutes ? | 2 ou 3 : quelle commande, où poser l'objet (et le déplacer). Dans la coupe, toujours « trouver le nombre ». | Rien de plus au lot 1. Lot 2 : le gabarit (choisir de rédiger pour aller plus vite), 2 chemins justes. |
+| 3. Envie de voir la suite ? | Oui : l'outil « à gagner » en pointillés, la bannière « Nouvel outil », la cabane qui prend des étages. | — |
+| 4. Un peu peur de rater ? | Pas aux 2 premières commandes (tout est jugé tout de suite). À partir de la 3e : oui, un peu (pas de vérification avant l'épreuve, planches comptées). | « Le chef ne vérifie plus : l'épreuve dira. » pour qu'on sache pourquoi rien ne se passe. |
+| 5. Qu'est-ce qui est à moi à la fin ? | La cabane, avec mes objets là où je les ai mis. | — |
+
+Grille des 4 secondes : la cabane (le but = la bannière, ce qui se prend = les cartes de commande, une seule nouveauté) ; l'épreuve (l'objet, la pièce entourée et son numéro, un seul bouton). Point faible restant : sur téléphone, les outils sont sous les commandes (il faut descendre pour les voir).
+
+Ce que je te demande de regarder à l'essai n° 4 :
+- Les 2 premières commandes (5 minutes) : est-ce que choisir sa commande et poser l'objet donne envie de faire la suivante ?
+- La 3e commande : l'épreuve qui trouve ta pièce fausse (coupe exprès une pièce fausse), puis recouper seulement elle.
+- La cabane après 5 ou 6 objets.
+- Pour aller vite : « Pour l'adulte » → « Tout ouvrir » donne les 10 outils.

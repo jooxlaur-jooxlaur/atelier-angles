@@ -98,3 +98,10 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 - Diagnostic demandé par l'adulte (détail : `fiches/porte-7.md`, dernière section) : même boucle courte dans les 8 versions, aucune boucle longue, stratégies écrites mais pas construites, règles de l'appli qui ne laissent que l'exercice.
 - Fait : `source/jeu/CLAUDE.md` (consignes du jeu, courtes, qui commandent) ; la ligne du jeu dans le grand `CLAUDE.md` réduite à un renvoi ; `chantier2.html` figé ; `plan-boucle-longue.md` (commandes de 2 à 4 coupes, épreuve à la fin, ma cabane, outils qui s'ouvrent, gabarit = justification qui devient un pouvoir, surprises).
 - Rien de codé. Arrêt : l'adulte valide le plan.
+
+## 11 décembre (nuit) — lot 1 de la boucle longue
+
+- L'adulte : « ok » au plan (commandes, épreuve, cabane, outils, gabarit ; planches comptées à partir de la 3e commande).
+- Fait dans `chantier2.html` (le seul jeu) : ma cabane (accueil), 20 commandes de 2 ou 3 coupes enchaînées, l'épreuve (bille, poids, vent, tourner, niveau), on ne recoupe que la pièce fausse, les 10 outils qui s'ouvrent (une notion réussie seule 2 fois), les planches et la réserve, la cabane qui s'agrandit. Défauts connus corrigés (Lexend dans le fichier, trait de la cale, arc sous les étiquettes, Bolt en 5 mots). Détail : `plan-boucle-longue.md`, section 9.
+- `tests/chantier2.js` sections 6 et 7 : mesures imposées et plans refaits en calcul exact, règles de variété, une commande au doigt à 414 / 320 / 896 couché, une partie entière au doigt. Bugs remis exprès et attrapés : recouper efface les autres pièces ; la coupe 2 ne part pas de la mesure de la coupe 1.
+- Arrêt : essai n° 4 de l'adulte.

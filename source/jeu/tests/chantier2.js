@@ -2,7 +2,9 @@
 // 1. Les figures : chaque angle refait depuis les planches (ses 2 côtés sont des planches qui partent du sommet), chaque relation refaite.
 // 2. La pièce n'entre qu'au degré près ; une pièce fausse montre le trou ou ce qui dépasse, change la figure ; 2 = nombres qui brillent ; 3 = calcul écrit.
 // 3. Chaque chapitre joué au doigt : démonstration (▶), nombres, Couper, carnet du chef (touche ce qu'on sait, le lien, le « ? »).
-// 4. Bolt, carte du chantier, rechargement. 5. Rien ne déborde, boutons de 44 px, textes de la figure séparés et dans la figure.
+// 4. Bolt, la cale, les outils de la cabane pour s'entraîner. 5. Rien ne déborde, boutons de 44 px, textes de la figure séparés et dans la figure.
+// 6. La boucle longue (lot 1) : mesures imposées refaites, plans des 20 commandes (la coupe d'avant donne la suivante), règles de variété,
+//    une commande jouée au doigt de la cabane à la cabane, l'épreuve qui trouve la pièce fausse, recouper sans rien perdre, planches, outils, rechargement.
 // Usage (depuis source/jeu) : NODE_PATH=$(npm root -g) node tests/chantier2.js [dossier-captures]
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -15,8 +17,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let shot = 0;
 const cap = async (page, tag, name) => { if (CAP) await page.screenshot({ path: path.join(CAP, `${tag}-${String(++shot).padStart(2, "0")}-${name}.png`) }); };
 const box = (page, sel) => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; });
-const tapSel = async (page, sel) => { const b = await box(page, sel); if (!b.w) throw new Error("invisible " + sel); await page.touchscreen.tap(b.x, b.y); await sleep(70); };
-const waitFor = async (page, fn, ms = 9000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await page.evaluate(fn)) return true; await sleep(80); } return false; };
+const tapSel = async (page, sel) => { await page.$eval(sel, e => e.scrollIntoView({ block: "nearest" })); const b = await box(page, sel); if (!b.w) throw new Error("invisible " + sel); await page.touchscreen.tap(b.x, b.y); await sleep(70); };
+const waitFor = async (page, fn, ms = 9000, arg) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await page.evaluate(fn, arg)) return true; await sleep(80); } return false; };
 
 async function layout(page, tag) {
   const r = await page.evaluate(() => {
@@ -93,8 +95,8 @@ async function carnet(page, wrongFirst, tag) {
   const br = await chromium.launch();
   const errs = [];
 
-  // ---------- 1. les figures ----------
-  console.log("1. Figures refaites depuis les planches");
+  // ---------- 1. les figures ---------- (SEUL6=1 : seulement la boucle longue)
+  if (!process.env.SEUL6) { console.log("1. Figures refaites depuis les planches");
   {
     const page = await br.newPage({ viewport: { width: 414, height: 896 } });
     page.on("pageerror", e => errs.push(e.message));
@@ -143,10 +145,9 @@ async function carnet(page, wrongFirst, tag) {
     page.on("pageerror", e => errs.push(tag + " " + e.message));
     await page.goto(URL); await sleep(300);
     // 1er lancement : la carte du chantier
-    const m0 = await page.evaluate(() => ({ on: document.getElementById("map").classList.contains("on"), n: document.querySelectorAll("#cards .card").length }));
-    ok(m0.on && m0.n === 11, `${tag} : 1er lancement = la carte du chantier, 11 chapitres ouverts`);
-    await cap(page, tag, "carte"); await layout(page, tag + " carte");
-    await tapSel(page, "#cont"); await sleep(200);
+    const m0 = await page.evaluate(() => ({ on: document.getElementById("cab").classList.contains("on"), n: document.querySelectorAll("#cmds [data-cmd]").length, t: document.querySelectorAll("#tools .tool:not(.off)").length }));
+    ok(m0.on && m0.n === 2 && m0.t === 1, `${tag} : 1er lancement = ma cabane, 2 commandes au choix, 1 outil (${m0.n}, ${m0.t})`);
+    await cap(page, tag, "cabane"); await layout(page, tag + " cabane");
     for (const c of chs) {
       const name = await page.evaluate(c => { __c.go(c, 0, c === 10); return __c.S && document.getElementById("tname").textContent; }, c);
       await sleep(150);
@@ -213,14 +214,246 @@ async function carnet(page, wrongFirst, tag) {
       await sleep(300); await cap(page, "414", "cale-coupee");
       const ct = await carnet(page, false, "414 cale");
       ok(cl.dl === 0 ? /pas de cale/.test(ct) : /≠/.test(ct) && /pas parallèles/.test(ct), `414 cale (${cl.k.join(" et ")}) : ${ct.replace(/\n/g, " / ").slice(0, 140)}`);
-      // la carte et le rechargement
+      // un outil de la cabane = s'entraîner sur sa notion ; rechargement
       await tapSel(page, "#mbtn"); await sleep(200);
-      await cap(page, "414", "carte-apres"); await layout(page, "414 carte après");
-      await tapSel(page, '#cards [data-c="6"]'); await sleep(200);
-      ok(await page.evaluate(() => __c.S.ch === 6), "414 : la carte mène au chapitre touché");
+      await page.evaluate(() => { __c.S.tools = __c.ORDER.slice(0, 7); __c.home(); });
+      await cap(page, "414", "cabane-outils"); await layout(page, "414 cabane outils");
+      await tapSel(page, '#tools [data-tool="alt"]'); await sleep(150);
+      await tapSel(page, "#train"); await sleep(250);
+      ok(await page.evaluate(() => __c.S.ch === 6 && __c.S.scr === "ch" && !document.getElementById("cab").classList.contains("on")), "414 : l'outil touché → s'entraîner sur sa notion (le renfort en Z)");
       await page.reload(); await sleep(400);
-      ok(await page.evaluate(() => __c.S.ch === 6 && !document.getElementById("map").classList.contains("on") && !!__c.F), "414 : rechargement = on reprend au même chapitre");
+      ok(await page.evaluate(() => __c.S.ch === 6 && !document.getElementById("cab").classList.contains("on") && !!__c.F), "414 : rechargement = on reprend au même entraînement");
     }
+    await ctx.close();
+  }
+  }
+  // ---------- 6. la boucle longue ----------
+  if (!process.env.SEUL7) { console.log("6. La boucle longue : commandes, épreuve, cabane");
+  {
+    const page = await br.newPage({ viewport: { width: 414, height: 896 } });
+    page.on("pageerror", e => errs.push("6 " + e.message));
+    await page.goto(URL); await sleep(300);
+    const r = await page.evaluate(() => {
+      const bad = [], R = __c.ORDER.slice(1);
+      // a. une mesure imposée (la coupe d'avant) : la figure la garde, le reste est refait comme avant
+      let n = 0;
+      for (const rel of R) for (let i = 0; i < 200; i++) {
+        __c.seed(3 + i * 104729);
+        let v; for (let t = 0; t < 400; t++) { v = 20 + Math.floor(Math.random() * 150); if (__c.FIT[rel](v)) break; }
+        if (!__c.FIT[rel](v)) continue;
+        const o = { k0: v }; if (rel === "cale") o.dl = [0, 2, -3][i % 3];
+        const F = __c.gen(rel, o), k = F.known.map(x => x.val), T = F.T.val; n++;
+        const want = { supp: 180 - v, comp: 90 - v, opp: v, tour: 360 - v - k[1], corr: v, alt: v, cale: Math.abs(o.dl || 0), tri: 180 - v - k[1], bis: v / 2 }[rel];
+        if (k[0] !== v) bad.push(rel + " : mesure imposée " + v + " → " + k[0]);
+        if (T !== want) bad.push(rel + " : " + T + " ≠ " + want);
+      }
+      // b. les plans des 20 commandes : la coupe d'avant donne la suivante, chaque mesure refaite
+      let np = 0;
+      for (const O of __c.OBJ) for (let i = 0; i < 150; i++) {
+        __c.seed(11 + i * 7919 + O.id.length * 31);
+        const plan = __c.planCmd(O.r); np++;
+        if (!plan) { bad.push(O.id + " : pas de plan"); continue; }
+        plan.forEach((p, k) => {
+          const F = __c.gen(p.rel, __c.cutSpec(p));
+          if (p.rel === "coins" ? F.ty !== p.ty : F.T.val !== p.t) bad.push(`${O.id} coupe ${k + 1} : ${F.T.val} ≠ ${p.t}`);
+          if (p.rel !== "coins" && !Number.isInteger(p.t)) bad.push(O.id + " : pas entier");
+          const prev = plan[k - 1];
+          if (prev && prev.rel !== "coins" && prev.rel !== "cale" && p.rel !== "coins" && (!p.ch || p.k0 !== prev.t)) bad.push(`${O.id} coupe ${k + 1} : ne part pas de la coupe d'avant (${p.k0} / ${prev.t})`);
+        });
+      }
+      // c. règles de variété (CLAUDE.md du jeu)
+      const V = [];
+      if (__c.OBJ.some(o => o.r.length > 3)) V.push("une commande de plus de 3 coupes (3 fois le même geste de suite au plus)");
+      const seenRel = new Set(["coins"]);
+      __c.ORDER.forEach((r, i) => { if (i && seenRel.has(r)) V.push("l'outil " + r + " n'apporte rien de nouveau"); seenRel.add(r); });
+      __c.ORDER.slice(2).forEach(r => { if (!__c.OBJ.some(o => o.r.includes(r) && new Set(o.r).size >= 2)) V.push(r + " : aucune commande qui enchaîne 2 relations"); });
+      __c.ORDER.forEach(r => { if (__c.OBJ.filter(o => o.r.includes(r) && o.r.every(x => __c.ORDER.indexOf(x) <= __c.ORDER.indexOf(r))).length < 2) V.push(r + " : moins de 2 commandes au choix quand son outil s'ouvre"); });
+      return { n, np, bad: bad.slice(0, 6), nb: bad.length, V };
+    });
+    ok(r.nb === 0, `${r.n} figures à mesure imposée, ${r.np} plans de commande refaits ${r.bad.join(" | ")}`);
+    ok(!r.V.length, `règles de variété : 3 coupes au plus par commande, chaque outil = une notion nouvelle, enchaînements, 2 commandes au choix ${r.V.join(" | ")}`);
+    await page.close();
+  }
+  for (const [w, h, tag] of [[414, 896, "414"], [320, 568, "320"], [896, 414, "896"]]) {
+    console.log(`6. Une commande jouée au doigt à ${tag}`);
+    const ctx = await br.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 800, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    page.on("pageerror", e => errs.push(tag + " 6 " + e.message));
+    await page.goto(URL); await sleep(300);
+    const T = `${tag} boucle`;
+    // joue toutes les coupes de la commande en cours ; wrong = indices des coupes à couper faux (sans jugement)
+    async function playCmd(wrong = [], tagc = T) {
+      for (let guard = 0; guard < 12; guard++) {
+        if (await page.evaluate(() => document.getElementById("ep").classList.contains("on"))) return true;
+        await demoThrough(page);
+        const st = await page.evaluate(() => ({ k: __c.S.cmd.k, late: __c.S.cmd.cuts[__c.S.cmd.k].late, rel: __c.F.rel }));
+        let xs = await page.evaluate(() => __c.answerX());
+        if (wrong.includes(st.k)) xs = await page.evaluate(() => { const t = __c.tiles(), T = __c.F.T; if (__c.F.rel === "coins") { const x = t.find(x => x.ty !== __c.F.ty); return [{ n: x.n }]; } const k = t.find(x => x.n !== T.val && x.n > 0 && x.n < 180); return [{ n: k.n }]; });
+        await playX(page, xs); await tapSel(page, "#cut");
+        if (st.late) {
+          await waitFor(page, () => !__c.busy, 6000);
+          continue;
+        }
+        await waitFor(page, k => __c.mode === "carnet" || document.getElementById("ep").classList.contains("on") || (!__c.busy && __c.S.cmd.k !== k && __c.mode !== "test"), 6000, st.k);
+        if (await page.evaluate(() => __c.mode === "carnet")) { await carnet(page, false, tagc); await tapSel(page, "#go"); await sleep(150); }
+      }
+      return page.evaluate(() => document.getElementById("ep").classList.contains("on"));
+    }
+    const epEnd = () => waitFor(page, () => !__c.epBusy() && !document.getElementById("epbtn").hidden, 8000);
+    // --- 1re commande : le banc (démonstration, chaque coupe jugée tout de suite, carnet) ---
+    await tapSel(page, '#cmds [data-cmd="banc"]'); await sleep(200);
+    ok(await page.evaluate(() => __c.S.cmd && __c.S.cmd.id === "banc" && __c.mode === "demo" && /banc/.test(document.getElementById("tname").textContent)), `${T} : la commande « Le banc » commence par la démonstration des coins`);
+    ok(await page.evaluate(() => document.getElementById("pile").hidden), `${T} : 1re commande = pas de planches comptées`);
+    ok(await playCmd(), `${T} : les 2 coupes du banc faites → l'épreuve`);
+    await epEnd();
+    const e1 = await page.evaluate(() => ({ t: document.getElementById("eptxt").textContent, b: document.getElementById("epbtn").textContent }));
+    ok(/tient/.test(e1.t) && /Poser/.test(e1.b), `${T} : épreuve du banc réussie (« ${e1.t} », « ${e1.b} »)`);
+    await cap(page, tag, "epreuve-ok"); await layout(page, T + " épreuve");
+    await tapSel(page, "#epbtn"); await sleep(200);
+    const pl = await page.evaluate(() => ({ on: document.getElementById("cab").classList.contains("on"), free: document.querySelectorAll("#csv .spot.free").length, b: document.getElementById("banner").textContent }));
+    ok(pl.on && pl.free === 4 && /Où poser/.test(pl.b), `${T} : de retour à la cabane, 4 places libres à toucher (« ${pl.b} »)`);
+    await cap(page, tag, "poser"); await layout(page, T + " poser");
+    const sp = await box(page, '#csv [data-spot="2"] rect'); ok(sp.w >= 40 && sp.h >= 36, `${T} : une place se touche du doigt (${Math.round(sp.w)} × ${Math.round(sp.h)} px)`);
+    await tapSel(page, '#csv [data-spot="2"]'); await sleep(200);
+    const c1 = await page.evaluate(() => ({ it: __c.S.cab.items, n: __c.S.nCmd, tools: __c.S.tools, b: document.getElementById("banner").textContent, offer: [...document.querySelectorAll("#cmds [data-cmd]")].map(b => b.dataset.cmd) }));
+    ok(c1.it.length === 1 && c1.it[0].o === "banc" && c1.it[0].s === 2 && c1.n === 1, `${T} : le banc est dans la cabane, à la place choisie`);
+    ok(c1.tools.includes("supp") && /Nouvel outil/.test(c1.b), `${T} : les coins réussis seuls 2 fois → nouvel outil, la règle (« ${c1.b} »)`);
+    ok(c1.offer.length >= 2 && c1.offer.length <= 3 && c1.offer.some(id => ["rampe", "pupitre"].includes(id)), `${T} : 2 ou 3 commandes, dont une avec la nouvelle notion (${c1.offer.join(", ")})`);
+    await cap(page, tag, "cabane-1"); await layout(page, T + " cabane 1");
+    // déplacer un objet : le toucher, puis une autre place
+    await tapSel(page, '#csv [data-spot="2"]'); await sleep(100); await tapSel(page, '#csv [data-spot="0"]'); await sleep(150);
+    ok(await page.evaluate(() => __c.S.cab.items[0].s === 0), `${T} : le banc se déplace (toucher, puis une autre place)`);
+    await page.reload(); await sleep(400);
+    ok(await page.evaluate(() => __c.S.cab.items[0].s === 0 && document.querySelectorAll('#csv [data-spot="0"] path').length > 2 && document.getElementById("cab").classList.contains("on")), `${T} : rechargement = la cabane, le banc à sa place`);
+    // --- 2e commande : la rampe ; la 2e coupe part de la mesure de la 1re ---
+    const nc0 = await page.evaluate(() => __c.nc);
+    await tapSel(page, '#cmds [data-cmd="rampe"]'); await sleep(200);
+    await demoThrough(page);
+    const p0 = await page.evaluate(() => __c.F.T.val);
+    await playX(page, await page.evaluate(() => __c.answerX())); await tapSel(page, "#cut");
+    ok(await waitFor(page, () => __c.S.cmd.k === 1 && __c.mode === "play" && !__c.busy, 6000), `${T} : coupe 1 juste → coupe 2 (le carnet viendra sur une seule pièce)`);
+    const ch = await page.evaluate(() => ({ k0: __c.F.known[0].val, h: document.getElementById("htxt").textContent, k: __c.S.cmd.k }));
+    ok(ch.k === 1 && ch.k0 === p0 && /coupe 1/.test(ch.h), `${T} : coupe 2 : â = ${ch.k0}°, la mesure trouvée à la coupe 1 (${p0}°) — « ${ch.h} »`);
+    await cap(page, tag, "enchaine"); await layout(page, T + " enchaîne");
+    // rechargement au milieu de la commande : on reprend à la même coupe
+    await page.reload(); await sleep(400);
+    ok(await page.evaluate(p0 => __c.S.cmd.k === 1 && __c.F.known[0].val === p0 && __c.mode === "play", p0), `${T} : rechargement = même coupe, même mesure`);
+    ok(await playCmd(), `${T} : rampe finie → l'épreuve`); await epEnd();
+    ok(await page.evaluate(nc0 => __c.nc === nc0 + 1, nc0), `${T} : un seul carnet du chef pour tout l'objet`);
+    await tapSel(page, "#epbtn"); await sleep(150); await tapSel(page, '#csv [data-spot="3"]'); await sleep(150);
+    // --- 3e commande : notion sue → coupes jugées à l'épreuve, planches comptées ---
+    await page.evaluate(() => { __c.S.solo.supp = 2; if (!__c.S.tools.includes("comp")) __c.S.tools.push("comp"); __c.S.stock = 0; });
+    await page.evaluate(() => __c.newCmd("rampe")); await sleep(200);
+    const s3 = await page.evaluate(() => ({ late: __c.S.cmd.cuts.map(c => c.late), pile: __c.S.cmd.pile, vis: !document.getElementById("pile").hidden }));
+    ok(s3.late.every(Boolean) && s3.vis && s3.pile === 4, `${T} : 3e commande, notion sue : coupes jugées à l'épreuve, 4 planches (${JSON.stringify(s3)})`);
+    const before = await page.evaluate(() => __c.F.T.val);
+    ok(await playCmd([0]), `${T} : coupe 1 faite fausse, coupe 2 juste, sans rien dire → l'épreuve`);
+    await cap(page, tag, "epreuve-anim");
+    await epEnd();
+    const e2 = await page.evaluate(() => ({ t: document.getElementById("eptxt").textContent, b: document.getElementById("epbtn").textContent, bad: document.querySelectorAll("#epsv .badp").length, c: __c.S.cmd.cuts.map(c => [c.ok, c.v]), pile: __c.S.cmd.pile }));
+    ok(/pièce 1/.test(e2.t) && /Recouper la pièce 1/.test(e2.b) && e2.bad === 1, `${T} : l'épreuve trouve la pièce fausse (« ${e2.t} »)`);
+    ok(!/faux|raté|nul|erreur/i.test(e2.t), `${T} : aucun mot qui juge`);
+    ok(e2.pile === 2, `${T} : 2 coupes = 2 planches utilisées (reste ${e2.pile})`);
+    await cap(page, tag, "epreuve-faux"); await layout(page, T + " épreuve fausse");
+    const keep = e2.c[1];
+    await tapSel(page, "#epbtn"); await sleep(200);
+    const rc = await page.evaluate(() => ({ k: __c.S.cmd.k, late: __c.S.cmd.cuts[0].late, t: __c.F.T.val }));
+    ok(rc.k === 0 && !rc.late && rc.t === before, `${T} : on recoupe la pièce 1 (même mesure à trouver : ${rc.t}°), jugée tout de suite`);
+    await playX(page, await page.evaluate(() => __c.answerX())); await tapSel(page, "#cut");
+    ok(await waitFor(page, () => document.getElementById("ep").classList.contains("on"), 6000), `${T} : pièce recoupée → l'épreuve recommence`);
+    await epEnd();
+    const e3 = await page.evaluate(() => ({ t: document.getElementById("eptxt").textContent, b: document.getElementById("epbtn").textContent, c: __c.S.cmd.cuts.map(c => [c.ok, c.v]), solo: __c.S.solo.supp }));
+    ok(/tient/.test(e3.t) && JSON.stringify(e3.c[1]) === JSON.stringify(keep), `${T} : ça tient ; la pièce 2 n'a pas bougé (rien d'autre perdu)`);
+    ok(/carnet/.test(e3.b), `${T} : après l'épreuve, le carnet du chef (« ${e3.b} »)`);
+    await tapSel(page, "#epbtn"); await sleep(200);
+    await carnet(page, false, T + " carnet après épreuve");
+    await tapSel(page, "#go"); await sleep(200);
+    ok(await page.evaluate(() => document.getElementById("cab").classList.contains("on") && __c.S.cmd.ph === "place"), `${T} : carnet écrit → poser l'objet`);
+    const st0 = await page.evaluate(() => __c.S.stock);
+    await tapSel(page, '#csv [data-spot="1"]'); await sleep(150);
+    const fin = await page.evaluate(() => ({ stock: __c.S.stock, n: __c.S.nCmd, items: __c.S.cab.items.length, b: document.getElementById("banner").textContent }));
+    ok(fin.stock === st0 + 1 && fin.items === 3, `${T} : la planche qui reste va dans la réserve (${fin.stock}) ; 3 objets dans la cabane`);
+    await cap(page, tag, "cabane-3"); await layout(page, T + " cabane 3");
+    // jamais bloqué : plus de planche nulle part → on coupe quand même
+    await page.evaluate(() => { __c.S.stock = 0; __c.newCmd("rampe"); __c.S.cmd.pile = 0; }); await sleep(200);
+    await playX(page, await page.evaluate(() => __c.answerX())); await tapSel(page, "#cut"); await waitFor(page, () => !__c.busy, 4000);
+    ok(await page.evaluate(() => __c.S.cmd.cuts[0].done === 1 && __c.S.stock === 0), `${T} : plus de planche : la coupe se fait quand même`);
+    // la cabane s'agrandit avec 6 planches ; pleine, le chef agrandit
+    await page.evaluate(() => { __c.S.cmd = null; __c.S.stock = 7; __c.home(); }); await sleep(100);
+    await tapSel(page, "#grow"); await sleep(150);
+    ok(await page.evaluate(() => __c.S.cab.rooms === 2 && __c.S.stock === 1 && document.querySelectorAll("#csv rect[width='100']").length === 2), `${T} : 6 planches → la cabane s'agrandit (2 pièces)`);
+    await cap(page, tag, "agrandie"); await layout(page, T + " agrandie");
+    if (tag === "414") {
+      // la commande en cours se reprend depuis la cabane
+      await page.evaluate(() => __c.newCmd("treteau")); await sleep(200); await demoThrough(page);
+      await tapSel(page, "#mbtn"); await sleep(150);
+      ok(await page.evaluate(() => /Reprendre/.test(document.getElementById("cmds").textContent)), "414 : la cabane propose « Reprendre » la commande en cours");
+      await tapSel(page, '#cmds [data-resume]'); await sleep(200);
+      ok(await page.evaluate(() => __c.mode === "play" && __c.S.cmd.id === "treteau"), "414 : Reprendre = retour à la coupe");
+      // « Tout ouvrir » pour l'adulte
+      await tapSel(page, "#mbtn"); await sleep(100); await tapSel(page, "#adbtn"); await tapSel(page, "#all"); await sleep(100);
+      ok(await page.evaluate(() => __c.S.tools.length === 10 && document.querySelectorAll("#tools .tool:not(.off)").length === 10), "414 : « Tout ouvrir » ouvre les 10 outils");
+      await cap(page, tag, "tout-ouvert"); await layout(page, "414 tout ouvert");
+      // chaque objet se dessine dans la cabane et à l'épreuve (pièces numérotées = coupes)
+      const sh = await page.evaluate(() => __c.OBJ.filter(o => !__c.SH[o.id] || __c.SH[o.id].j.length !== o.r.length).map(o => o.id));
+      ok(!sh.length, "chaque objet a son dessin, une pièce par coupe " + sh.join(", "));
+    }
+    await ctx.close();
+  }
+  }
+  // ---------- 7. une partie entière au doigt : de la cabane vide aux 10 outils ----------
+  {
+    console.log("7. Une partie entière au doigt (414)");
+    const ctx = await br.newContext({ viewport: { width: 414, height: 896 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    page.on("pageerror", e => errs.push("7 " + e.message));
+    await page.goto(URL); await sleep(300);
+    ok(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check("700 16px Lexend") && !!document.getElementById("lexend"); }), "Lexend est dans le fichier et chargée (hors ligne)");
+    const log = [], t0 = Date.now(); let wrongs = 0, offers = [], badSteps = [];
+    for (let c = 0; c < 40; c++) {
+      const st = await page.evaluate(() => ({ tools: __c.S.tools.length, offer: [...document.querySelectorAll("#cmds [data-cmd]")].map(b => b.dataset.cmd) }));
+      if (st.tools === 10 && c >= 22) break;
+      offers.push(st.offer.length);
+      const id = st.offer[c % st.offer.length]; // on ne prend pas toujours la 1re : un joueur choisit
+      await tapSel(page, `#cmds [data-cmd="${id}"]`); await sleep(120);
+      for (let g = 0; g < 30; g++) {
+        if (await page.evaluate(() => document.getElementById("ep").classList.contains("on"))) {
+          await waitFor(page, () => !__c.epBusy() && !document.getElementById("epbtn").hidden, 8000);
+          const b = await page.evaluate(() => document.getElementById("epbtn").textContent);
+          await tapSel(page, "#epbtn"); await sleep(150);
+          if (/Poser/.test(b)) break;
+          continue;
+        }
+        if (await page.evaluate(() => __c.mode === "carnet")) { await carnet(page, false, "7 " + id); await tapSel(page, "#go"); await sleep(120); if (await page.evaluate(() => __c.S.cmd && __c.S.cmd.ph === "place")) break; continue; }
+        await demoThrough(page);
+        const s = await page.evaluate(() => ({ k: __c.S.cmd.k, late: __c.S.cmd.cuts[__c.S.cmd.k].late, h: document.getElementById("htxt").textContent }));
+        if (s.h.split(/\s+/).length > 9) badSteps.push(s.h);
+        const mk = (c * 7 + s.k * 3) % 5 === 0; // une coupe sur 5 environ : faite fausse
+        if (mk) {
+          const w = await page.evaluate(() => { const t = __c.tiles(), T = __c.F.T; if (__c.F.rel === "coins") { const x = t.find(x => x.ty !== __c.F.ty); return [{ n: x.n }]; } if (__c.F.rel === "cale") return __c.F.dl ? [{ n: 0 }] : null; const k = t.find(x => x.n !== T.val && x.n > 0 && x.n < 180); return k ? [{ n: k.n }] : null; });
+          if (w) { wrongs++; await playX(page, w); await tapSel(page, "#cut"); await waitFor(page, () => !__c.busy, 8000); await sleep(60); if (s.late) continue; }
+        }
+        await playX(page, await page.evaluate(() => __c.answerX())); await tapSel(page, "#cut");
+        await waitFor(page, () => !__c.busy || __c.mode === "carnet" || document.getElementById("ep").classList.contains("on"), 8000); await sleep(80);
+      }
+      const pl = await page.evaluate(() => __c.S.cmd && __c.S.cmd.ph === "place");
+      if (!pl) { ok(false, `7 : la commande ${id} n'arrive pas à « Poser »`); break; }
+      const free = await page.evaluate(() => [...document.querySelectorAll("#csv .spot.free")].map(g => +g.dataset.spot));
+      await tapSel(page, `#csv [data-spot="${free[free.length - 1]}"]`); await sleep(120);
+      if (await page.evaluate(() => !!__c.S.cmd)) { ok(false, `7 : ${id} pas posé (places libres ${free.join(",")})`); await cap(page, "414", "pas-pose"); break; }
+      log.push(id + (await page.evaluate(() => __c.S.fresh ? "→" + __c.S.fresh : "")));
+      if (await page.evaluate(() => __c.S.stock >= 6 && __c.S.cab.rooms < 9)) { ok(await waitFor(page, () => !document.getElementById("grow").hidden, 2000), `7 : réserve ≥ 6 → « Agrandir » se voit`); await tapSel(page, "#grow"); await sleep(100); }
+    }
+    const fin = await page.evaluate(() => ({ tools: __c.S.tools, n: __c.S.nCmd, items: __c.S.cab.items.length, rooms: __c.S.cab.rooms, stock: __c.S.stock, built: Object.keys(__c.S.built).length }));
+    console.log(`  partie : ${log.join(" · ")}`);
+    console.log(`  ${fin.n} commandes, ${wrongs} coupes faites fausses exprès, ${fin.items} objets, ${fin.rooms} pièces, réserve ${fin.stock}, ${Math.round((Date.now() - t0) / 1000)} s`);
+    ok(fin.tools.length === 10 && fin.items === fin.n, `7 : partie entière : les 10 outils ouverts en ${fin.n} commandes, chaque objet posé`);
+    ok(fin.built >= 15, `7 : ${fin.built} objets différents construits (sur 20)`);
+    ok(offers.every(n => n >= 2 && n <= 3), `7 : à chaque fois, 2 ou 3 commandes au choix (${offers.join(" ")})`);
+    ok(!badSteps.length, "7 : consignes de 9 mots au plus " + badSteps.slice(0, 3).join(" | "));
+    await cap(page, "414", "partie-finie"); await layout(page, "414 partie finie");
+    await page.reload(); await sleep(400);
+    ok(await page.evaluate(n => __c.S.cab.items.length === n && document.querySelectorAll("#csv .spot:not(.free)").length === n, fin.items), "7 : rechargement : toute la cabane revient");
     await ctx.close();
   }
   ok(!errs.length, "aucune erreur JavaScript " + errs.slice(0, 3).join(" | "));
