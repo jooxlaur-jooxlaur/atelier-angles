@@ -319,3 +319,16 @@ Relu : ce fichier (sections 1 à 13), `conception.md`, `dashboard.md` (MIRAGE), 
 
 ### 14.3 Ma propre erreur relevée en relisant
 - J'ai écrit que tu jugeais Angleshot « sans âme ». Tes mots (conception, journal du 10 décembre, nuit 5) : « **pas l'âme d'un jeu** », avec « grave répétitif », « pas de défis qui ont du sens », « pas de stratégies », « on dirait un jeu fait par un prof de math pour un enfant ». Je n'ai jamais demandé ce que tu mettais dans « l'âme d'un jeu » : la question est posée.
+
+### 14.4 Les autres documents (relus à la demande de l'adulte)
+| # | Document | Ce qui ne va plus | Proposition |
+|---|---|---|---|
+| 23 | `passes-octalysis.md` 3.4 (le 1er quart d'heure) | « rien à lire », « 62° », « la ville en 3D », 1re tour à 0:12 : remplacé par le départ guidé (60° / 120°, 2D, bulles). | Le réécrire d'après le guide réel, avec les temps mesurés. |
+| 24 | `conception.md` (tête et §0) | « Rien n'est publié sur main » ; « le vrai jeu sera fait par un autre Claude, sur un autre compte » ; fichiers listés sans MIRAGE. | Mettre à jour : MIRAGE publié, fait ici. |
+| 25 | `conception.md` §3 (les 10 règles) | Règle 2 « deviner marche parfois » contre la règle ⛔ « aucune réussite au hasard » (venue après) ; règle 10 « argumenter = ranger des tuiles, bonus, pas obligatoire » contre la Tour (tout écrire). | Réécrire les 10 règles d'après les décisions récentes. |
+| 26 | `CLAUDE.md` (ligne du jeu) | Décrit encore v3 et v4 comme si c'était le jeu ; « Les 3 premières fois, chaque lien se fait au doigt » sans le départ guidé. | La raccourcir : MIRAGE + où lire. |
+| 27 | `CLAUDE.md`, règle n° 1 et « 2 points absolus » | Valent pour le jeu (conception §0). Mais « 32 mots par étape, 20 par phrase » (appli) contre « 6 mots par bulle » (jeu) : 2 règles de texte. | Écrire laquelle vaut dans le jeu. |
+| 28 | `diagnostic.md` | « Aucun emoji (ni ⭐ ni 💪 : on ne fait pas un jeu) » : vrai pour l'appli ; le jeu, lui, affiche des étoiles. | Préciser « dans l'appli ». Les étoiles du jeu restent (jamais en creux, dashboard §9). |
+| 29 | `source/jeu/index.html` | Disait « Monde 1 jouable » (2 mondes le sont). | **Corrigé.** |
+| 30 | `maquettes.html` | Look « appli scolaire » jugé à jeter (§11.3), 3 univers, 5 paliers : plus le jeu. | Marquer « ancienne idée » en tête. |
+| 31 | Les tests (`mirage-jeu.js`) | Le test du guide accepte 24 mots par bulle : il valide ce que la règle des 6 mots interdit. | Le régler sur la décision du n° 2. |
