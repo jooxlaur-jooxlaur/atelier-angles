@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La scie (essai web)</title>
+<!--LEXEND-->
+<style>
+/* Essai web : la scie. Même scène que essais/godot-scie, pour comparer (essais/README.md). */
+:root{--paper:#F4EFE4;--sheet:#FFFCF5;--ink:#2B2A33;--blue:#2E6FD8;--orange:#E07A1F;--green:#2F8F4E;--wood:#DDB07A;--wood-d:#B98650}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);font-family:Lexend,system-ui,sans-serif;color:var(--ink);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+svg#w{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
+#bub{position:fixed;left:50%;top:32px;transform:translateX(-50%);background:var(--sheet);border:2px solid #E3D9C6;border-radius:16px;padding:12px 20px;font-weight:650;font-size:19px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.12);transition:border-color .3s,color .3s}
+#bub.ok{border-color:var(--green);color:var(--green)}
+#bub.no{border-color:var(--orange)}
+#ctl{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:34px}
+#ctl[hidden],#sum[hidden],#again[hidden]{display:none}
+.pm{width:56px;height:56px;border-radius:50%;border:2px solid #CFC3AE;background:var(--sheet);font:650 30px Lexend,system-ui;color:var(--ink);box-shadow:0 3px 6px rgba(0,0,0,.12);touch-action:manipulation}
+#read{text-align:center;min-width:110px}
+#deg{display:block;font-weight:650;font-size:48px;color:var(--blue);line-height:1}
+#word{display:block;font-size:18px;color:#5A5566;margin-top:6px}
+#sum{position:fixed;left:0;right:0;bottom:calc(110px + env(safe-area-inset-bottom));text-align:center}
+#sum b{display:block;font-weight:650;font-size:24px}
+#sum span{display:block;font-size:17px;color:#5A5566;margin-top:8px}
+#again{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));width:220px;height:56px;border:0;border-radius:14px;background:var(--blue);color:var(--sheet);font:650 19px Lexend,system-ui}
+@media (orientation:landscape) and (max-height:560px){
+  #ctl{left:auto;right:calc(18px + env(safe-area-inset-right));top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;gap:14px;background:var(--sheet);border-radius:20px;padding:12px;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+  #sum{left:calc(18px + env(safe-area-inset-left));right:auto;top:50%;bottom:auto;transform:translateY(-50%);width:230px}
+  #again{left:auto;right:calc(18px + env(safe-area-inset-right));transform:none}
+}
+.lab{font-weight:650;font-size:22px;dominant-baseline:central;text-anchor:middle;paint-order:stroke;stroke:#FFFCF5;stroke-width:5px;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<svg id="w" aria-label="Une planche sur l'établi, et la lame de la scie">
+  <defs>
+    <clipPath id="cL"><polygon id="cLp"/></clipPath>
+    <clipPath id="cR"><polygon id="cRp"/></clipPath>
+    <g id="grain"></g>
+  </defs>
+  <rect x="-400" y="377" width="1160" height="26" fill="#8B6A4E"/>
+  <rect x="-400" y="377" width="1160" height="4" fill="#6E5139"/>
+  <g id="pL"><polygon class="sh" fill="#000" opacity=".13" transform="translate(0 7)"/><polygon class="pc" fill="var(--wood)"/><use href="#grain" clip-path="url(#cL)"/><polygon class="pc ed" fill="none" stroke="#8A5E33" stroke-width="2" stroke-linejoin="round"/></g>
+  <g id="pR"><polygon class="sh" fill="#000" opacity=".13" transform="translate(0 7)"/><polygon class="pc" fill="var(--wood)"/><use href="#grain" clip-path="url(#cR)"/><polygon class="pc ed" fill="none" stroke="#8A5E33" stroke-width="2" stroke-linejoin="round"/>
+    <g id="aA" opacity="0"><path fill="none" stroke="var(--blue)" stroke-width="3"/><text class="lab" fill="var(--blue)"></text></g>
+    <g id="aB" opacity="0"><path fill="none" stroke="var(--orange)" stroke-width="3"/><text class="lab" fill="var(--orange)"></text></g>
+  </g>
+  <g id="flash" opacity="0" stroke="var(--green)" stroke-width="5" stroke-linecap="round"><line id="fl1"/><line id="fl2"/></g>
+  <g id="dust"></g>
+  <g id="blade">
+    <line id="bsh" stroke="#000" opacity=".15" stroke-width="6" stroke-linecap="round"/>
+    <line id="bl" stroke="#5B6B7A" stroke-width="5" stroke-linecap="round"/>
+    <path id="teeth" fill="none" stroke="#5B6B7A" stroke-width="2"/>
+    <g id="ghost" opacity="0"><circle r="16" fill="var(--blue)" opacity=".25"/><circle r="8" fill="var(--blue)" opacity=".5"/></g>
+    <g id="hd" role="slider" tabindex="0" aria-label="Angle de la lame" aria-valuemin="30" aria-valuemax="150">
+      <circle r="24" cy="3" fill="#000" opacity=".15"/><circle id="hdc" r="24" fill="var(--blue)"/>
+      <path d="M-8.8-9.6A13 13 0 0 1 9.6-8.8M9.8 8.6A13 13 0 0 1-9.6 8.8" fill="none" stroke="#FFFCF5" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
+<div id="bub" role="status">Tourne la lame jusqu'à 45°</div>
+<div id="ctl"><button class="pm" id="minus" aria-label="Moins 1 degré">−</button><div id="read"><span id="deg">90°</span><span id="word">droit</span></div><button class="pm" id="plus" aria-label="Plus 1 degré">+</button></div>
+<div id="sum" hidden><b id="sumt"></b><span>Le bord est droit.</span></div>
+<button id="again" hidden>Recommencer</button>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const PV = { x: 180, y: 325 }, YT = 280, YB = 370, XL = 14, XR = 346, LB = 150, GOAL = 45;
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const S = { a: 90, state: "set", cut: 0, verdict: "", drag: "", touched: false, off: 0, cam: { x: 180, y: 325, z: 1 } };
+const rad = d => d * Math.PI / 180;
+const dirv = d => ({ x: Math.cos(rad(d)), y: -Math.sin(rad(d)) });
+const cuts = d => { const c = Math.cos(rad(d)) / Math.sin(rad(d)); return [PV.x + 45 * c, PV.x - 45 * c]; };
+const word = d => d < 90 ? "aigu" : d === 90 ? "droit" : "obtus";
+const pts = a => a.map(p => p.join(",")).join(" ");
+const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
+
+// ---- le grain du bois (une seule fois) ----
+(() => { let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; let h = "";
+  for (let i = 0; i < 10; i++) { const y = YT + 6 + i * 8.6 + (rnd() * 4 - 2), ph = rnd() * 6; let d = "";
+    for (let x = XL - 60; x <= XR + 60; x += 10) d += (d ? "L" : "M") + x + " " + (y + Math.sin(x / 37 + ph) * 1.6).toFixed(1);
+    h += `<path d="${d}" fill="none" stroke="#B98650" stroke-opacity=".55" stroke-width="1.4"/>`; }
+  $("grain").innerHTML = h; })();
+
+// ---- la caméra : le viewBox suit (x, y, z) ----
+// Comme « expand » de Godot : la zone 360 × 640 tient toujours entière, l'écran en montre plus sur le côté long.
+function camApply() { const k = Math.min(innerWidth / 360, innerHeight / 640), W = innerWidth / k, H = innerHeight / k, z = S.cam.z;
+  $("w").setAttribute("viewBox", [S.cam.x - W / 2 / z, S.cam.y - H / 2 / z, W / z, H / z].map(v => v.toFixed(2)).join(" ")); }
+function camTo(x, y, z, ms) { const a = { ...S.cam }; if (RM) ms = 0;
+  return new Promise(res => { const t0 = performance.now(); const step = now => { const k = ms ? Math.min(1, (now - t0) / ms) : 1, e = .5 - Math.cos(Math.PI * k) / 2;
+    S.cam = { x: a.x + (x - a.x) * e, y: a.y + (y - a.y) * e, z: a.z + (z - a.z) * e }; camApply(); k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); }); }
+
+// ---- le dessin : les mêmes éléments, seulement mis à jour ----
+function setPoly(g, poly) { g.querySelectorAll("polygon").forEach(p => p.setAttribute("points", pts(poly))); }
+function drawWood() { const cut = S.state === "cut" || S.state === "done", xs = cuts(cut ? S.cut : S.a);
+  const L = cut ? [[XL, YT], [xs[0], YT], [xs[1], YB], [XL, YB]] : [[XL, YT], [XR, YT], [XR, YB], [XL, YB]];
+  const R = cut ? [[xs[0], YT], [XR, YT], [XR, YB], [xs[1], YB]] : [[XR, YT], [XR, YT], [XR, YB], [XR, YB]];
+  setPoly($("pL"), L); setPoly($("pR"), R); $("cLp").setAttribute("points", pts(L)); $("cRp").setAttribute("points", pts(R));
+  $("pR").setAttribute("transform", `translate(${S.off.toFixed(2)} 0)`); }
+function drawBlade() { const d = dirv(S.a), p1 = { x: PV.x - d.x * LB, y: PV.y - d.y * LB }, p2 = { x: PV.x + d.x * LB, y: PV.y + d.y * LB };
+  for (const [id, o] of [["bl", 0], ["bsh", 4]]) { const l = $(id); l.setAttribute("x1", p1.x); l.setAttribute("y1", p1.y + o); l.setAttribute("x2", p2.x); l.setAttribute("y2", p2.y + o); }
+  const n = { x: -d.y, y: d.x }; let t = ""; const sh = (S.prog || 0) * 3 % (LB * 2);
+  for (let k = 0; k < LB * 2; k += 12) { const s = (k + sh) % (LB * 2), q = { x: p1.x + d.x * s, y: p1.y + d.y * s };
+    t += `M${q.x.toFixed(1)} ${q.y.toFixed(1)}l${(n.x * 5 + d.x * 4).toFixed(1)} ${(n.y * 5 + d.y * 4).toFixed(1)}`; }
+  $("teeth").setAttribute("d", t);
+  $("hd").setAttribute("transform", `translate(${p2.x.toFixed(1)} ${p2.y.toFixed(1)})`);
+  $("hd").setAttribute("aria-valuenow", S.a);
+  $("deg").textContent = S.a + "°"; $("word").textContent = word(S.a); }
+function arcD(c, a0, a1, r) { const p = a => [c.x + Math.cos(a) * r, c.y + Math.sin(a) * r], A = p(a0), B = p(a1);
+  return `M${A[0].toFixed(1)} ${A[1].toFixed(1)}A${r} ${r} 0 ${Math.abs(a1 - a0) > Math.PI ? 1 : 0} 1 ${B[0].toFixed(1)} ${B[1].toFixed(1)}`; }
+function setAng(id, c, a0, a1, txt) { const g = $(id), r = 24, m = (a0 + a1) / 2;
+  g.querySelector("path").setAttribute("d", arcD(c, a0, a1, r));
+  const t = g.querySelector("text"); t.textContent = txt; t.setAttribute("x", (c.x + Math.cos(m) * (r + 20)).toFixed(1)); t.setAttribute("y", (c.y + Math.sin(m) * (r + 20)).toFixed(1));
+  g.style.transformOrigin = `${c.x}px ${c.y}px`; }
+function render() { drawWood(); if (S.state === "set" || S.state === "ready") drawBlade(); pub(); }
+
+// ---- une seule consigne ----
+function say(t, cls = "") { const b = $("bub"); b.textContent = t; b.className = cls; }
+
+// ---- les sons (fabriqués ici, comme le bruit de l'essai Godot) ----
+let AC = null;
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") AC.resume(); return AC; }
+function sawSound() { const c = ac(); if (!c) return null; const sr = c.sampleRate, n = Math.floor(sr * .75), buf = c.createBuffer(1, n, sr), d = buf.getChannelData(0); let lp = 0;
+  for (let i = 0; i < n; i++) { const t = i / sr, env = Math.abs(Math.sin(t * Math.PI * 4)) * .8 + .2; lp = lp * .6 + (Math.random() * 2 - 1) * .4; d[i] = lp * env * .9 * Math.min(1, (.75 - t) * 8); }
+  const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.start(); return s; }
+function clacSound() { const c = ac(); if (!c) return; const sr = c.sampleRate, n = Math.floor(sr * .12), buf = c.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) { const t = i / sr; d[i] = (Math.sin(2 * Math.PI * 900 * t) * .6 + (Math.random() * 2 - 1) * .4) * Math.exp(-t * 45); }
+  const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.start(); }
+
+// ---- copeaux ----
+function chip(x, y) { if (RM) return; const c = document.createElementNS("http://www.w3.org/2000/svg", "circle"), r = 1 + Math.random() * 1.5;
+  c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", r); c.setAttribute("fill", "#C9A06A"); $("dust").appendChild(c);
+  const vx = (Math.random() - .5) * 80, vy = 30 + Math.random() * 70;
+  c.animate([{ transform: "translate(0,0)", opacity: 1 }, { transform: `translate(${vx}px,${vy + 60}px)`, opacity: 0 }], { duration: 700, easing: "cubic-bezier(.3,.1,.7,1)" }).onfinish = () => c.remove(); }
+
+// ---- le doigt dessiné, le long de la lame ----
+let ghostAnim = null;
+function ghostOn() { const d = dirv(S.a), g = $("ghost"), p2 = { x: PV.x + d.x * LB, y: PV.y + d.y * LB }, p1 = { x: PV.x - d.x * LB, y: PV.y - d.y * LB };
+  if (ghostAnim) ghostAnim.cancel(); if (RM) return;
+  ghostAnim = g.animate([{ transform: `translate(${p2.x}px,${p2.y}px)`, opacity: .9 }, { transform: `translate(${p1.x}px,${p1.y}px)`, opacity: .4 }], { duration: 1600, iterations: Infinity }); }
+function ghostOff() { if (ghostAnim) { ghostAnim.cancel(); ghostAnim = null; } }
+
+// ---- gestes ----
+const svg = $("w");
+function toW(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+function setA(v) { S.a = Math.max(30, Math.min(150, Math.round(v))); if (S.state === "set") { S.state = "ready"; say("Glisse le long de la lame"); } render(); if (!S.touched) ghostOn(); }
+let sawSnd = null, start = null;
+svg.addEventListener("pointerdown", e => { if (S.state !== "set" && S.state !== "ready") return; const p = toW(e), d = dirv(S.a);
+  const h = { x: PV.x + d.x * LB, y: PV.y + d.y * LB };
+  if (Math.hypot(p.x - h.x, p.y - h.y) < 40) { S.drag = "handle"; svg.setPointerCapture(e.pointerId); return; }
+  if (S.state === "ready") { const rx = p.x - PV.x, ry = p.y - PV.y;
+    if (Math.abs(rx * -d.y + ry * d.x) < 30 && Math.abs(rx * d.x + ry * d.y) < LB) { S.drag = "blade"; start = p; S.prog = 0; S.touched = true; ghostOff(); sawSnd = sawSound(); svg.setPointerCapture(e.pointerId); } } });
+svg.addEventListener("pointermove", e => { if (!S.drag) return; const p = toW(e);
+  if (S.drag === "handle") setA(Math.atan2(PV.y - p.y, p.x - PV.x) * 180 / Math.PI);
+  else { const d = dirv(S.a); S.prog = Math.abs((p.x - start.x) * d.x + (p.y - start.y) * d.y); const xs = cuts(S.a), k = Math.min(1, S.prog / 110);
+    chip(xs[0] + (xs[1] - xs[0]) * k, YT + (YB - YT) * k); drawBlade(); if (S.prog >= 110) doCut(); } });
+const up = () => { if (S.drag === "blade" && sawSnd) { try { sawSnd.stop(); } catch (e) {} } S.drag = ""; };
+svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
+$("minus").onclick = () => setA(S.a - 1); $("plus").onclick = () => setA(S.a + 1);
+$("hd").addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowDown") { setA(S.a - 1); e.preventDefault(); } if (e.key === "ArrowRight" || e.key === "ArrowUp") { setA(S.a + 1); e.preventDefault(); } });
+$("again").onclick = reset;
+
+// ---- la coupe : le metteur en scène montre une chose à la fois ----
+const pop = el => el.animate([{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1.08)", offset: .7 }, { opacity: 1, transform: "scale(1)" }], { duration: RM ? 1 : 350, fill: "forwards" }).finished;
+async function doCut() { S.drag = ""; S.cut = S.a; S.state = "cut"; $("blade").style.display = "none"; $("ctl").hidden = true; say("Regarde les 2 coins");
+  const xs = cuts(S.cut), ra = rad(S.cut);
+  setAng("aA", { x: xs[1], y: YB }, -ra, 0, S.cut + "°"); setAng("aB", { x: xs[0], y: YT }, 0, Math.PI - ra, (180 - S.cut) + "°");
+  render();
+  const t0 = performance.now(), move = now => { const k = RM ? 1 : Math.min(1, (now - t0) / 500), e = 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2); S.off = 44 * e; drawWood(); if (k < 1) requestAnimationFrame(move); };
+  requestAnimationFrame(move);
+  await camTo((xs[0] + xs[1]) / 2 + 40, (YT + YB) / 2, 1.7, 700);
+  await pop($("aA")); await sleep(900);
+  await pop($("aB")); await sleep(900);
+  $("sumt").textContent = `${S.cut}° + ${180 - S.cut}° = 180°`; $("sum").hidden = false; $("sum").animate([{ opacity: 0 }, { opacity: 1 }], { duration: RM ? 1 : 300 });
+  $("fl1").setAttribute("x1", XL); $("fl1").setAttribute("x2", xs[1]); $("fl2").setAttribute("x1", xs[1] + 44); $("fl2").setAttribute("x2", XR + 44);
+  for (const l of ["fl1", "fl2"]) { $(l).setAttribute("y1", YB + 1); $(l).setAttribute("y2", YB + 1); }
+  $("flash").animate([{ opacity: 0 }, { opacity: 1 }], { duration: RM ? 1 : 300, fill: "forwards" });
+  await sleep(1000); finish(); }
+function finish() { S.state = "done"; S.verdict = S.cut === GOAL ? "ok" : "no";
+  say(S.verdict === "ok" ? "Juste : 45°" : "Il faut 45° : recommence", S.verdict); if (S.verdict === "ok") clacSound();
+  camTo(180, 325, 1, 600); $("flash").animate([{ opacity: 1 }, { opacity: 0 }], { duration: RM ? 1 : 600, fill: "forwards" });
+  $("again").hidden = false; pub(); }
+function reset() { Object.assign(S, { a: 90, state: "set", verdict: "", cut: 0, off: 0, touched: false, prog: 0 });
+  for (const id of ["aA", "aB"]) { $(id).getAnimations().forEach(a => a.cancel()); $(id).setAttribute("opacity", 0); }
+  $("flash").getAnimations().forEach(a => a.cancel()); $("blade").style.display = ""; $("ctl").hidden = false; $("sum").hidden = true; $("again").hidden = true;
+  say("Tourne la lame jusqu'à 45°"); render(); }
+
+// ---- pont pour les tests : mêmes champs que l'essai Godot ----
+function frac(p) { const m = svg.getScreenCTM(), r = svg.getBoundingClientRect(); return [((p.x * m.a + m.e) - r.left) / r.width, ((p.y * m.d + m.f) - r.top) / r.height]; }
+function cfrac(id) { const r = $(id).getBoundingClientRect(); return [(r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight]; }
+function pub() { const d = dirv(S.a);
+  window.__g = { state: S.state, a: S.a, cut: S.cut, verdict: S.verdict, hint: $("bub").textContent,
+    handle: frac({ x: PV.x + d.x * LB, y: PV.y + d.y * LB }), bladeTop: frac({ x: PV.x + d.x * 100, y: PV.y + d.y * 100 }), bladeBot: frac({ x: PV.x - d.x * 100, y: PV.y - d.y * 100 }),
+    minus: cfrac("minus"), plus: cfrac("plus"), restart: cfrac("again") }; }
+addEventListener("resize", () => { camApply(); pub(); });
+camApply(); render();
+</script>
+</body>
+</html>
