@@ -280,3 +280,42 @@ Demi-tour bleu posé → « Ligne droite : 180° » → la pièce orange s'en va
 ### 13.6 Test (`tests/arene.js`, environ 8 min)
 Sections 1 à 6 (v3) + Bolt (son calcul est vrai, son erreur est recopier ou 180 −, 2 fois sur 3), la barre (les sauts font le « ? »), l'aide (monte, raison d'abord, calculette commencée, réussite aidée hors série, un seul nombre par pièce après la démonstration), Bolt (juger avant de taper, la correction rappelle son calcul, le niveau avance), la copie posée exactement.
 
+
+---
+
+## 14. Contradictions et zones floues (relecture du 11 décembre, demandée par l'adulte)
+
+Relu : ce fichier (sections 1 à 13), `conception.md`, `dashboard.md` (MIRAGE), `passes-octalysis.md`, et le code de MIRAGE. Chaque ligne = 2 textes qui disent le contraire, ou un texte que le jeu ne respecte pas. « Qui tranche » : **l'adulte** quand ça touche à ce qu'il a demandé ou à une règle ⛔ ; sinon je propose.
+
+### 14.1 🔴 Ce qui touche une règle ⛔ ou un retour de l'adulte
+| # | Ce qui se contredit | Ce que fait MIRAGE aujourd'hui | Proposition | Qui tranche |
+|---|---|---|---|---|
+| 1 | ⛔ « Aucune réussite au hasard », « jamais 2 choix seulement » (§3) ; « pas de nouvel essai sur la même figure » (§3) ; « seul le 1er tir compte » (§11.6) | Au monde 1, le lien se choisit entre 2 ou 3 icônes ; pour « Opposés », le nombre se recopie tout seul ; un lien faux coûte 1 éclair et on réessaie **le même terrain**. On peut gagner une carte en essayant les icônes une par une. Seule la maîtrise est protégée. | Le nombre se tape toujours (même pour « même mesure ») ; après un lien faux, le pourquoi, puis l'aide (raison d'abord) prend la main : la tour est posée « aidée ». | **l'adulte** |
+| 2 | « Découverte jouée, sans texte, puis le mot » (§5) ; « 6 mots par bulle » (§12.4, dashboard §9) ; « pas de tutoriel à lire », « l'explication arrive après l'essai » (conception, règles 5 et 6) | Après « je ne comprends rien », le départ guidé a 21 bulles, jusqu'à 24 mots, et explique **avant** de faire faire. | Garder le guide (ton retour passe avant), mais inverser là où c'est possible : faire d'abord, le mot après. | **l'adulte** |
+| 3 | « Jamais un code qu'on ne lui a pas montré avec sa phrase » (§11.5) ; règle n° 1 (jamais une notion pas vue) | « Ta copie » écrit « supplémentaires », « angle plat », « O ∈ (AB) » : le jeu ne les explique jamais. | Chaque mot arrive en carte (§12.4) au 1er usage ; la copie ne l'écrit qu'après. | moi |
+| 4 | Après une aide : « la même sorte revient, avec d'autres nombres », « finir sur une réussite » (§3, §4) | Indice 3 = le calcul à recopier, sur **le même** terrain. Rien ne revient ensuite. | Après une tour aidée : une mini-carte du même lien, d'autres nombres, à faire seul. | moi |
+| 5 | « Une conséquence proportionnelle à l'erreur permet de corriger à l'œil, essai après essai » : à éviter (§11.6) | Nombre faux : la pièce dépasse ou laisse un trou, et on retape. On peut viser au trou. | Le pourquoi d'après le calcul tapé (« 180 − 60, pas 60 »), et la pièce ne montre pas de combien. | moi |
+
+### 14.2 🟠 Deux documents qui disent le contraire
+| # | Ce qui se contredit | Proposition |
+|---|---|---|
+| 6 | Qui commande ? Ce fichier dit « c'est ce document que suit le Claude » ; `dashboard.md` dit « le plan à suivre ». Et §13 renvoie à `dashboard.md` pour Bolt, mais ce fichier parle maintenant de MIRAGE. | Une ligne en tête : pour MIRAGE, `dashboard.md` passe avant, sauf les ⛔ et les sections 11 à 14 (retours de l'adulte). |
+| 7 | 3D : §11.3 (« 3D », three.js retenu), dashboard §1 (« en 3D, three.js ») et §12 (« on garde three.js ») ; mais dashboard §11 : « 2D canvas, décidé au L1 ». | Écrire 2D partout. |
+| 8 | Triangle : §5 « pas la somme des angles d'un triangle » ; conception (« vue en classe ») et dashboard (monde 6, Prisme) la mettent. | Corriger §5 : elle y est. |
+| 9 | Bolt : §13, il se trompe et l'élève le juge (la parade au « 51 recopié ») ; dashboard : Bolt = le drone qui donne l'indice. L'activité « juger une erreur » a disparu. | Lui rendre ce rôle (une preuve de Bolt à juger, de temps en temps). |
+| 10 | Ordre du cours (§5) ≠ ordre des mondes. Absents de MIRAGE : nommer un angle ; aigu / droit / obtus / plat / nul ; adjacents et leurs contre-exemples ; « 2 perpendiculaires à une même droite ⇒ parallèles ». La bissectrice vient après les parallèles (le cours la met avant). | Les ajouter (Scan et cartes) ; garder l'ordre du jeu, mais vérifier qu'aucun monde n'a besoin d'une notion pas encore vue. |
+| 11 | Une notion prouvée = « 3 de suite, du 1er coup, sans aide, sur 3 figures différentes » (§2, §3) ; le code compte « sûr » = 3 au total (`cran`). | Aligner le code : 3 **de suite**. |
+| 12 | « 2 échecs = un cran plus facile, sans le dire » (§4, conception règle 7) ; MIRAGE : aucun hasard, même code = même carte (défis). | Adapter seulement hors défi (ex. 1 éclair de plus après 2 vagues perdues), et le dire dans le Carnet de l'adulte. |
+| 13 | « Réponse trop rapide (moins de 2 s) : pas de points » (§2, §3 ; 2,5 s dans l'arène) | Absent de MIRAGE. À ajouter au calcul. |
+| 14 | Croquis faux de 11 à 18° (§11.6) ; dashboard : 3 à 8° par route. | Garder 3 à 8° (mesuré : la moitié des « ? » à 5° ou plus) et corriger §11.6. |
+| 15 | Mesures de 55° à 125° « pour que l'œil ne suffise pas » (§12.3) ; demande de l'adulte : nombres ronds au début. | Ta demande passe avant : dizaines au monde 1, multiples de 5 au monde 2, puis au degré. |
+| 16 | Univers au choix (chantier, stade, bureau), niveaux numérotés à l'infini (« je suis au niveau 120, bats-moi » : ton besoin, conception §1) ; MIRAGE : une ville, 6 mondes, codes de 5 lettres. | Après la campagne, des cartes numérotées à l'infini : le numéro sert de code de défi. |
+| 17 | Le Carnet de l'élève (le cours, les cartes de mots, à relire et imprimer, §5, §12.4) : absent du plan MIRAGE (seul le carnet de l'adulte, L6). | L'ajouter (il répare aussi le n° 3). |
+| 18 | « Rien ne se range tout seul » (§3) ; « la rédaction plus tard, quand les gestes sont acquis » (§12.4) ; MIRAGE écrit la copie tout seul dès 1-1 (il la lit, il ne la produit pas). | La copie = une récompense à lire ; la vraie rédaction = « Certifier » (monde 3). Écrire que la copie automatique ne compte pas comme preuve. |
+| 19 | Un lien faux coûte 1 éclair ; or « l'échec ne coûte rien » (conception) et ton retour v4 : « Black Hat **au choix** » (Cauchemar). | Garder 1 éclair (c'est ce qui rend le choix réel), ou le réserver au Cauchemar : **l'adulte**. |
+| 20 | « 1re grande victoire en moins d'une minute » (§11.1), « 1re tour en moins de 20 s » (L2) ; le guide pose la 1re tour après 5 bulles. | Mesurer le temps réel ; raccourcir les bulles d'avant la 1re tour. |
+| 21 | « À chaque étape : 5 minutes à l'élève » (§10) ; dashboard : l'adulte teste, l'élève voit le jeu fini (ta consigne de la boucle). | Ta consigne la plus récente passe avant : rien à changer, sauf le §10. |
+| 22 | « Sons courts et coupables » (§6) : à lire « qu'on peut couper ». | Corriger le mot. |
+
+### 14.3 Ma propre erreur relevée en relisant
+- J'ai écrit que tu jugeais Angleshot « sans âme ». Tes mots (conception, journal du 10 décembre, nuit 5) : « **pas l'âme d'un jeu** », avec « grave répétitif », « pas de défis qui ont du sens », « pas de stratégies », « on dirait un jeu fait par un prof de math pour un enfant ». Je n'ai jamais demandé ce que tu mettais dans « l'âme d'un jeu » : la question est posée.
