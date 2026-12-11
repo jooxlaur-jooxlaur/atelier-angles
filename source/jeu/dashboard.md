@@ -1,5 +1,7 @@
 # MIRAGE TD — le plan du jeu (final, après 3 passes Octalysis)
 
+> **En pause (11 décembre)** : `joueur-au-centre.md` passe avant ce fichier pour tout ce qui touche au joueur. Le départ guidé (21 bulles) est à refaire ; le reste attend les réponses de l'adulte.
+
 11 décembre 2026. Ce fichier est **le plan à suivre** par la boucle autonome.
 - Les 3 passes qui y mènent : `passes-octalysis.md` (passe 1 = v5 dans git, passe 2 = critique et Tower Defense, passe 3 = critique et plan).
 - Le journal : `journal-boucle.md`.

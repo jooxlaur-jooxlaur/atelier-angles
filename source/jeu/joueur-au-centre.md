@@ -1,0 +1,126 @@
+# Le joueur au centre (11 décembre 2026)
+
+Écrit après le retour de l'adulte sur le départ guidé de MIRAGE et sur « l'âme d'un jeu ». **Rien n'est construit tant que les questions de la section 7 n'ont pas de réponse.** Ce fichier passe avant `dashboard.md` pour tout ce qui touche au joueur.
+
+---
+
+## 1. Ce que l'adulte a dit (ses mots)
+
+- Angleshot était sympa, mais « pas l'âme d'un jeu ».
+- Pourquoi : « Le joueur (ses Core Drives, qui doivent le pousser à l'action) n'était pas mis au centre du moteur du jeu. »
+- « Des phrases comme "le ? fait combien", "tape le nombre", "même mesure ou 180 −" : on sent que le héros principal, ce sont les maths et les formules à connaître. »
+- « Comprends vraiment à qui tu t'adresses avant de créer le jeu. L'utilisateur doit être au centre. »
+- « Même un jeune enfant doit comprendre les concepts enseignés sur les angles. »
+- « N'hésite jamais à tout refaire si tu estimes être parti dans la mauvaise direction. »
+
+**Ce que j'en comprends (à confirmer, section 7)** :
+- Le joueur joue pour **ses** raisons à lui : gagner, casser, construire, frimer devant un pote.
+- Les angles sont **l'outil qui le rend plus fort**, jamais la tâche qu'on lui donne.
+- Le jeu ne lui parle jamais comme un exercice (« tape », « calcule », « le ? fait combien »).
+
+## 2. Ce que Yu-kai enseigne vraiment (vérifié sur son site, pas seulement dans les notes)
+
+Tes notes sont incomplètes : j'ai lu 4 pages de son site sur le début d'un jeu (onboarding).
+
+| Ce qu'il dit | Source | Ce que ça veut dire pour MIRAGE |
+|---|---|---|
+| « If a user feels stupid during onboarding, you've already lost. » | [phase 2, onboarding](https://yukaichou.com/gamification-examples/experience-phases-gamification/4-experience-phases-gamification-phase-2-onboarding-phase/) | Tu avais raison : au début, il ne doit jamais se sentir nul. |
+| « Making Users Feel Smart, Not Taught » : « Taught feels passive », « Smart feels active ». | [les 5 premières minutes](https://yukaichou.com/gamification-analysis/onboarding-design-gamification-first-five-minutes/) | Mon guide **enseigne** : c'est passif. |
+| « The worst onboarding mistake is explaining the product before letting the user touch it. » « Let them play first, explain later. » | [l'onboarding bundle](https://yukaichou.com/gamification-study/game-design-techniques-the-onboarding-bundle/) | Mon guide fait exactement cette erreur : 5 bulles avant le 1er toucher utile. |
+| « Users skim onboarding… it will be skipped. » Pas de murs de texte. Montrer, pas dire. | les 5 premières minutes | Les ados passent les explications : un guide en 21 bulles ne sera pas lu. |
+| « Speed Before Comprehensiveness » : apprendre juste assez pour la 1re action qui compte. | les 5 premières minutes | Une notion à la fois, au moment où il en a besoin. |
+| Black Hat : « seasoning, not foundation. Sprinkle them carefully. » Trop tôt : le produit devient « a stress machine ». | les 5 premières minutes | Le Black Hat reste (tu l'as dit), mais **en assaisonnement**, et après la 1re grande victoire. |
+| Le 1er « boss » doit « make them feel a little nervous ». | phase 2, onboarding | Un peu de peur de perdre, oui : c'est la 1re vraie vague. |
+| « Completing a tutorial » n'est **pas** une victoire ; la 1re grande victoire = « Wow, this actually works for me ». | [1re grande victoire](https://yukaichou.com/gamification-analysis/first-major-win-state-onboarding-design/) | Finir mon guide n'est pas une victoire. |
+| « Les gens ne veulent pas un produit intelligent, ils veulent se sentir intelligents. » « Ton évidence n'est pas la leur. » | tes notes (Strategy Dashboard) | Ce qui me semble évident (« On sait ^AOB^ = 60° ») ne l'est pas pour lui. |
+| L'utilisateur au centre (« design centré sur l'humain ») | ses pages le disent en titre ; tes notes : « personne n'est obligé de jouer » | Oui, c'est ce qu'il enseigne. Et je l'ai écrit dans les plans sans le faire. |
+
+Une nuance honnête : 2 de ses pages proposent un tutoriel pas à pas (une suite de « choix qui brillent ») ; une autre dit « supprime le tutoriel ». Le point commun : **toucher d'abord, très peu de mots**.
+
+## 3. À qui on s'adresse : 2 questions différentes
+
+L'adulte : « Même un jeune enfant doit comprendre. » Le cahier se contredisait déjà : la section 12.1 visait « un élève de primaire » ; le plan MIRAGE est revenu à « un 5e qui a décroché ».
+
+Je propose de **séparer 2 choses** :
+
+| | Qui | Pourquoi |
+|---|---|---|
+| **Qui doit comprendre** | un enfant de 9 ou 10 ans qui n'a **jamais** entendu parler d'angles, et qui lit mal | si lui comprend, tout le monde comprend (l'élève, ses potes, l'adulte qui a tout oublié) |
+| **Qui doit avoir envie** | un ado de 13 ans qui joue à Rocket League, Fortnite, Roblox, Minecraft | si le jeu a l'air « bébé », il le ferme en 10 secondes |
+
+- Les jeux qu'il aime font déjà ça : Minecraft et Brawl Stars sont classés « dès 7 ans » (PEGI 7), et des ados y jouent.
+- C'est la loi de Bushnell (créateur d'Atari) : « facile à apprendre, difficile à maîtriser ».
+- Le risque : un jeu pour enfant a l'air « bébé ». La parade : **le fond pour l'enfant** (des gestes, aucun mot savant au début), **la forme pour l'ado** (style, effets, défis, frime).
+
+## 4. Les joueurs (avatars)
+
+### 4.1 Lui : ce qu'on sait (l'adulte) et ce qu'on suppose (à vérifier)
+- **Sait** : 5e, n'apprend pas ses cours, copie la correction ; aime Rocket League, Minecraft, Roblox, Fortnite, le foot et le basket.
+- **Sait, en classe** :
+  - il dessine des visages sur ses gommes et les fait **se battre** ;
+  - il met ses fluos debout pour **construire des tours** ;
+  - il fait **tourner sa règle** pliable ;
+  - il joue avec son taille-crayon.
+- **Ce que ça dit (lentille du jouet, Schell)** : ce qui l'amuse, ce sont des objets à lui (les gommes ont **son** visage), des combats, des tours qui tiennent ou tombent, quelque chose qui **tourne**. Une règle qui tourne, c'est déjà un angle.
+- **Suppose (à vérifier)** : il a peur d'avoir l'air nul ; il ne lit pas ; il joue sur téléphone.
+
+### 4.2 Les ados qui jouent aujourd'hui (recherche)
+- Chez les 13 à 25 ans, les 2 motivations les plus fréquentes sont **la compétition** et **la destruction** (casser, faire exploser). Les moins fréquentes : la découverte et la puissance qui monte lentement ([Quantic Foundry](https://quanticfoundry.com/?p=3973), 466 000 joueurs ; ce sont des joueurs qui ont répondu d'eux-mêmes).
+- Les joueurs passent le texte. Dans un jeu simple, un tutoriel ne fait pas jouer plus longtemps : on apprend **en essayant**, pas en lisant (Andersen et coll., [CHI 2012](https://grail.cs.washington.edu/projects/game-abtesting/chi2012/), 45 000 joueurs, 3 jeux). Le tutoriel n'aidait que dans le jeu le plus compliqué.
+- Apprendre en faisant, dans une situation qui a du sens pour lui (Celia Hodent, psychologue, ex-Epic Games / Fortnite, *Dans le cerveau du gamer*).
+
+### 4.3 Les 4 avatars (gardés de la passe 2, rendus concrets)
+| Avatar | Ce qu'il aime | Ses 30 premières secondes | Ce qui le fait partir | Ce qu'il doit ressentir |
+|---|---|---|---|---|
+| **Le Revanchard** (prioritaire : c'est sans doute lui) | gagner, enfin réussir en maths sans que ça se voie | il touche tout ce qui bouge, sans lire | se sentir bête ; une phrase d'école ; perdre devant quelqu'un | « Je suis fort à ça. » |
+| **Le Compétiteur** (Rocket League, Brawl Stars) | battre quelqu'un, montrer son niveau, des parties courtes | il cherche ce qui rapporte le plus | attendre, lire, ne pas pouvoir montrer son score | « Je l'ai battu. » |
+| **Le Casseur** (Fortnite) | les effets, les explosions, l'action | il veut voir quelque chose exploser tout de suite | 5 bulles avant la 1re explosion | « Boum. » |
+| **Le Bâtisseur** (Minecraft, Roblox) | construire **son** truc, le décorer | il veut poser quelque chose à lui | ne rien pouvoir posséder ni choisir | « C'est ma ville. » |
+
+**L'enfant de 9 ans** (qui doit comprendre) passe dans chaque case : aucun mot savant avant qu'il en ait vu le sens ; un geste, puis le mot.
+
+**L'adulte testeur** : il joue **à la place** de ces joueurs. Ce qu'il ne comprend pas, eux non plus. Exemple : il n'a pas compris à quoi servent les « éclairs » (l'énergie) : c'est une preuve que ça ne marche pas, pas une question à lui poser.
+
+## 5. Les outils des piliers du game design (ce qui peut aider ici)
+
+| Qui | L'outil | La question qu'il fait poser |
+|---|---|---|
+| **Jesse Schell** (*The Art of Game Design: A Book of Lenses*, plus de 100 « lentilles ») | Lentille de l'expérience essentielle | Quelle expérience je veux que **le joueur** vive ? Qu'est-ce qui en est l'essentiel ? Comment le jeu la capte ? |
+| | Lentille du joueur | Qu'aime-t-il ? Qu'attend-il ? Qu'est-ce qui lui déplairait ? |
+| | Lentille du jouet | Est-ce amusant à manipuler **même sans but** ? |
+| **Hunicke, LeBlanc, Zubek** (MDA, 2004) | Règles → ce qui se passe en jouant → ce que le joueur ressent | Le concepteur part des règles, **le joueur part du ressenti**. Partir du ressenti voulu (8 sortes de plaisir : sensation, imaginaire, histoire, défi, entre potes, découverte, s'exprimer, passe-temps). |
+| **Nicole Lazzaro** (4 clés du fun) | Fun dur, fun facile, fun sérieux, fun avec les autres | Y a-t-il le « Fiero » (le poing levé après un truc dur) ? de la curiosité ? des potes ? |
+| **Tracy Fullerton** (*Game Design Workshop*) | Conception centrée sur le jeu : buts d'expérience d'abord, puis faire tester tôt et souvent | Le concepteur est « l'avocat du joueur ». |
+| **Celia Hodent** (UX des jeux, ex-Fortnite) | Apprendre en faisant ; tutoriels actifs | Est-ce qu'il apprend en faisant, au moment où il en a besoin ? |
+| **Habgood et Ainsworth** (2011) | Intégration intrinsèque : la matière **est** le geste du jeu | 7 fois plus de temps joué de plein gré. Nuance (Cutting et Iacovides, 2022) : le gain viendrait de **l'attention**, pas de la motivation. |
+| **Andersen et coll.** (2012) | Tutoriels : utiles seulement dans un jeu complexe | Un jeu simple s'apprend en essayant. |
+
+Ce que je retiens : **partir du ressenti du joueur, pas des maths** (MDA, Schell, Fullerton) ; **toucher d'abord** (Yu-kai, Hodent, Andersen) ; **les maths sont le geste, mais vu du joueur, c'est un pouvoir** (Habgood).
+
+Sources : [Schell, table des lentilles](https://oreilly.com/library/view/the-art-of/9781351803632/xhtml/C02b_tol.xhtml), [MDA](https://users.cs.northwestern.edu/~hunicke/MDA.pdf), [Lazzaro](https://edisciplinas.usp.br/pluginfile.php/7739573/mod_resource/content/1/Game_Usability_2008_cap20_Nicole_Lazzaro.pdf), [Fullerton](https://gamedeveloper.com/design/book-excerpt-game-design-workshop), [Hodent, GDC 2016](https://classcentral.com/course/youtube-the-gamer-s-brain-part-2-ux-of-onboarding-and-player-engagement-158058), [Habgood et Ainsworth](https://shura.shu.ac.uk/3556), [Cutting et Iacovides](https://eprints.whiterose.ac.uk/189921/1/LearningByDoingCuttingAndIacovides090822.pdf).
+
+## 6. MIRAGE passé au crible (honnête)
+
+**Où les maths sont le héros** (ce que tu as senti dans Angleshot, c'est aussi là) :
+- La règle centrale « pas de tour sans preuve » est un **péage** : les maths se mettent entre le joueur et son plaisir (poser une tour). Vu du joueur, ce n'est pas un pouvoir, c'est un contrôle à l'entrée.
+- Les phrases : « Tape 180, puis −, puis 60. Ensuite : Poser. », « Écris le calcul », « On sait : ^AOB^ = 60° » dès le 1er écran.
+- Le départ guidé : 21 bulles, il explique avant de faire toucher. C'est **la pire erreur** selon Yu-kai. **Il est à refaire, quoi qu'on décide.**
+- Les « éclairs » (l'énergie) : l'adulte n'a pas compris à quoi ils servent. Un retour qu'on ne comprend pas ne déclenche aucune action : selon tes notes de Yu-kai, on le range hors de vue ou on le change.
+- Pendant la vague, il regarde. Le Casseur et le Compétiteur n'ont rien à faire au moment le plus fun.
+
+**Ce qui va dans le bon sens** :
+- La zone de tir d'une tour **est** son angle : plus l'angle est ouvert, plus la tour couvre. Là, l'angle est un pouvoir, pas une question.
+- Le lien choisi décide du type de tour : un vrai choix de stratégie.
+- Un genre qu'il connaît (Roblox est plein de Tower Defense).
+
+**Mon avis** : la direction « Tower Defense où les angles donnent le pouvoir » peut tenir. Mais le jeu est construit **autour de la preuve**, et non **autour de ce que veut le joueur**. Je ne sais pas encore s'il faut le retourner (même jeu, vu du joueur) ou tout refaire : je le décide avec tes réponses, en passant chaque avatar par les lentilles de Schell, puis en faisant un petit essai papier avant de coder.
+
+## 7. Questions à l'adulte (pour creuser)
+
+1. Ma reformulation de « l'âme » (section 1) est-elle juste ? Qu'est-ce qui manque ?
+2. Ces 2 façons de dire la même chose : laquelle a « l'âme » ?
+   - A : « Le « ? » fait combien ? Tape le nombre. »
+   - B : « Un fantôme arrive par là. Tu veux une tour ici ? Elle ne peut couvrir que l'ouverture de ce coin. » (et c'est en cherchant à agrandir sa tour qu'il tombe sur les angles)
+3. Un jeu (n'importe lequel) qui a « l'âme » pour toi : qu'est-ce qu'il a qu'Angleshot n'avait pas ?
+4. Dans MIRAGE, quel moment t'a semblé le plus « jeu », et lequel le plus « exercice » ?
+5. Section 3 : « compris par un enfant de 9 ans, désirable pour un ado de 13 ans » : c'est bien ce que tu veux dire ?
