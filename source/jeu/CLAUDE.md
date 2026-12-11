@@ -91,6 +91,7 @@ Et la grille des 4 secondes, pour chaque écran : le but se voit ? ce qui se pre
 
 ## Où est quoi
 - **`recul.md` (12 décembre au soir) : la prise de recul demandée par l'adulte (concepteur de jeu + codeur d'app). Passe avant la section 12 de `plan-decoupe.md`.** Fondations d'abord (scène qui garde ses objets, metteur en scène, caméra, recettes, grammaire visuelle testée), puis le labo de la scie (A / B / C), puis le cadre v3 avec la rédaction à la fin de l'objet. En attente de la décision de l'adulte.
+- **`essais/` (12 décembre au soir) : web ou Godot (et Unity) ?** La scie et la bille, faites 2 fois à l'identique (web SVG / Godot 4.7.2 par Docker) ; Unity bloqué à la licence (compte à connecter). Résultats : `essais/README.md` (web 0,1 Mo et 0,2 s, Godot 10 Mo et 11 s sur une vieille tablette, texte illisible pour le navigateur). Fabriquer : `bash essais/build.sh` ; tester : `node tests/serveur-gz.js ../../jeu/essais 8767` puis `node tests/essais.js http://localhost:8767 /tmp/captures`. Adresse : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/essais/
 - `chantier2.html` : l'archive de l'essai n° 4 (un seul fichier, sans bibliothèque). Plan du code : `REPRISE.md`, section 6.
 - `atelier.html` : le jeu en cours. `plan-decoupe.md` : pourquoi, et les décisions (section 8), ce qui est codé (section 9).
 - `plan-boucle-longue.md` : la boucle longue (validée), ce qui est fait (section 9), les lots 2 et 3 (en pause).

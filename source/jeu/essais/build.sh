@@ -9,7 +9,7 @@ mkdir -p "$OUT/godot-scie" "$OUT/godot-bille"
 python3 - <<'PY'
 import re
 lex = re.search(r'<style id="lexend">.*?</style>', open('../atelier.html', encoding='utf-8').read(), re.S).group(0)
-for n in ('web-scie.html', 'web-bille.html'):
+for n in ('index.html', 'web-scie.html', 'web-bille.html'):
     src = open(n, encoding='utf-8').read()
     open('../../../jeu/essais/' + n, 'w', encoding='utf-8').write(src.replace('<!--LEXEND-->', lex, 1))
 PY
