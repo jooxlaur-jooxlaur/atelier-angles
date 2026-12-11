@@ -102,11 +102,12 @@ async function monde(b, m, n) {
       const P = await p.evaluate(() => { const P = window.__mirage.P; return { phase: P.phase, E: P.E }; });
       if (P.phase === "fin") break;
       if (P.phase !== "prep") { await p.waitForTimeout(300); continue; }
-      const id = P.E >= 2 ? await p.evaluate(() => window.__mirage.meilleur()) : null;
+      const mc = P.E >= 2 ? await p.evaluate(() => window.__mirage.meilleur()) : null, id = mc && mc.T;
+      if (!id && process.env.DBG) console.log("   vague", JSON.stringify(await p.evaluate(() => { const P = window.__mirage.P; return { k: P.k, E: P.E, vies: P.vies, tours: P.tours.map(t => t.T + ":" + t.link), hpk: P.cj.hpk }; })));
       if (!id) { await clic("#a-go"); await p.evaluate(() => { window.__mirage.P.vitesse = 6; }); await p.waitForFunction(() => window.__mirage.P.phase !== "vague", null, { timeout: 90000 }); await p.waitForTimeout(300); continue; }
       const connu = await p.evaluate(id => window.__mirage.P.st.val[id] != null, id);
       if (connu) { await tapId(id); continue; }
-      const c = await p.evaluate(id => { const k = window.__mirage.coups(id)[0]; return k && { link: k.link, src: k.src, value: k.value, kind: k.kind }; }, id);
+      const c = mc;
       await tapId(id); for (const s of c.src) await tapId(s);
       await clic(`[data-l="${c.link}"]`); await p.waitForTimeout(300);
       if (await p.evaluate(() => !!window.__mirage.P.geste)) {
@@ -131,7 +132,7 @@ async function monde(b, m, n) {
 
 (async () => {
   const b = await chromium.launch();
-  for (const [w, h] of [[414, 896], [320, 568], [896, 414]]) await partie(b, w, h);
+  if (!process.env.MONDE_SEUL) for (const [w, h] of [[414, 896], [320, 568], [896, 414]]) await partie(b, w, h);
   console.log("== monde 1, cartes 2 à 4"); await monde(b, 0, 4);
   await b.close();
   console.log(fails ? `${fails} ÉCHEC(S)` : "MIRAGE 1-1 : TOUT VA BIEN");

@@ -184,14 +184,14 @@ function fabriquerVagues(r, monde, nPaths, nV) {
 }
 
 // ---- le joueur modèle (pour régler la carte) : à chaque Préparer, la tour la plus utile qu'il sait prouver ----
-const couverture = (C, carteJeu, tour, futures) => {
+export const couverture = (C, carteJeu, tour, futures) => {
   const T = { ...tour, def: TOURS[tour.link] }, R = T.def.R, z = zones(C, tour.T, tour.coup, R);
   const dps = T.def.slow ? 1.4 : T.def.dmg / T.def.cd;
   let s = 0;
   for (const [pi, w] of futures) { const ch = chemin(carteJeu.paths[pi]); let n = 0; for (let d = 0; d < ch.len; d += 12) if (z.some(zz => dansZone(zz, pointA(ch, d)))) n++; s += w * n * 12 / 60 * dps; }
   return s;
 };
-export function planModele(C, carteJeu, links) {
+export function planModele(C, carteJeu, links, naif) {
   const st = etatDepart(C, carteJeu.givens), tours = [], plan = [];
   let E = carteJeu.energie.depart;
   carteJeu.vagues.forEach((vg, k) => {
@@ -208,7 +208,8 @@ export function planModele(C, carteJeu, links) {
         else for (const c of coups(C, st, T, links)) opts.push({ T, link: c.link, coup: c });
       }
       if (!opts.length) break;
-      for (const o of opts) o.sc = couverture(C, carteJeu, o, F) + 0.01;
+      // le débutant pose d'abord ses tours sur ce qu'il connaît déjà (les Bornes), puis prouve
+      for (const o of opts) o.sc = couverture(C, carteJeu, o, F) + 0.01 + (naif && o.link === "borne" ? 1e6 : 0);
       opts.sort((a, b) => b.sc - a.sc);
       const o = opts[0];
       if (o.coup) st.val[o.T] = o.coup.value;
@@ -263,7 +264,17 @@ function regler(C, carteJeu, links) {
   let lo = 0.3, hi = 8;
   if (jouerPlan(C, carteJeu, plan, lo).vies < 7) return "trop dur";
   for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; if (jouerPlan(C, carteJeu, plan, m).vies >= 7) lo = m; else hi = m; }
-  carteJeu.hpk = Math.round(lo * 0.8 * 100) / 100;
+  // un débutant (Bornes d'abord, puis la tour la plus utile) doit gagner aussi : Noyau à 5 au moins au monde 1, à 1 ensuite
+  const naif = planModele(C, carteJeu, links, true), seuil = carteJeu.monde <= 0 ? 5 : 1;
+  let nlo = 0.05, nhi = lo;
+  if (jouerPlan(C, carteJeu, naif, nhi).vies >= seuil) nlo = nhi;
+  else for (let i = 0; i < 9; i++) { const m = (nlo + nhi) / 2; if (jouerPlan(C, carteJeu, naif, m).vies >= seuil) nlo = m; else nhi = m; }
+  // la force n'est pas tout à fait monotone (une illusion plus faible arrive plus tôt) : on vérifie la valeur gardée
+  let hk = Math.min(lo * 0.8, nlo * 0.95), essais = 0;
+  while (essais++ < 6 && (jouerPlan(C, carteJeu, naif, hk).vies < seuil || jouerPlan(C, carteJeu, plan, hk).vies < 7)) hk *= 0.9;
+  carteJeu.hpk = Math.round(hk * 100) / 100;
+  if (jouerPlan(C, carteJeu, naif, carteJeu.hpk).vies < seuil || jouerPlan(C, carteJeu, plan, carteJeu.hpk).vies < 7) return "trop dur";
+  if (carteJeu.hpk < lo * 0.35) return "trop dur";
   carteJeu.plan = plan.map(p => p.map(t => ({ T: t.T, link: t.link })));
   const g = seulsDonnes(C, carteJeu);
   carteJeu.donnesArretent = g;

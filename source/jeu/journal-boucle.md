@@ -27,3 +27,13 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 - Erreur trouvée en route : les alternes-internes étaient pris pour des co-internes (côté mesuré dans le sens du rayon, qui s'inverse). Corrigé, et c'est ce bug que le test remet.
 - Décisions (dans `dashboard.md`) : illusions en ligne droite ; zone de tir = forme de la preuve ; rendu 2D canvas (pourquoi) ; Mirage mesuré (49 % des « ? » à 5° ou plus).
 - Suite : L2, le monde 1 jouable.
+
+## 11 décembre — lot L2 : le monde 1 jouable (fait, publié)
+- `mirage/src/ui/` (`main.js`, `dessin.js`, `sons.js`, `icones.js`) + `src/page.html` → `node build.mjs` → `source/jeu/mirage.html` (130 ko, hors ligne, police Lexend dedans) → `publier.sh` → `jeu/mirage.html`.
+- Carte 1-1 « Le Carrefour » faite à la main (`fixes.js`) : Borne sur le 62° donné, Miroir par un vrai demi-tour au doigt, une erreur prévue (« Collés : pas face à face », 1 d'énergie), Rempart avec la calculette (180 − 62), victoire, « Ta copie » comme au contrôle. Cartes 1-2 à 1-4 tirées par le générateur.
+- Jamais 4 s sans savoir quoi faire : doigt dessiné (1,5 s au tutoriel), puis la bulle le dit en mots (« Touche le 62° : pose une tour. »), sans effacer un message de moins de 3,5 s. Le doigt et le joueur modèle visent la même tour (la plus utile pour les vagues qui restent, `couverture`).
+- Écrans : la calculette passe en 5 colonnes quand la place manque (320 × 568, téléphone couché) ; le panneau ne défile jamais, la carte cède la place (170 px au moins). Pastille « nouveau » qui ne sort plus du bouton. Pas de double « 62° » sur la pièce.
+- Erreur trouvée : un débutant qui pose ses Bornes d'abord **perdait 1-2** (Noyau à 0) alors que le joueur modèle gagnait ; et le doigt montrait « Lance la vague » avec 8 d'énergie (il ne regardait que la vague annoncée et le secteur seul, pas la vraie zone de tir). Corrigé : le réglage exige aussi qu'un débutant gagne (Noyau à 5 au monde 1, à 1 ensuite ; valeur gardée vérifiée, la force n'est pas tout à fait monotone) ; le doigt utilise la vraie zone sur les vagues qui restent.
+- Tests : `tests/mirage-jeu.js` (1-1 au doigt à 414, 320, 896 couché : doigt + bulle en attendant, demi-tour, erreur payée 1, calculette, énergie jamais négative, panneau jamais coupé, victoire, copie sans « Or » ni « face à face » ; puis 1-2 à 1-4 jouées par un joueur appliqué). Il attrape la calculette qui déborde (remise exprès : 2 boutons hors de l'écran). `tests/mirage-moteur.js` : + « le débutant gagne ».
+- Captures regardées : 414, 320, 896 couché, 1024 (accueil, attente, erreur, calculette, fin, copie, liste des mondes, 1-4).
+- Suite : L3 (monde 2 Équerre, progression, maîtrise, aide).

@@ -1,6 +1,6 @@
 // MIRAGE TD — le jeu. Chaque tour est une preuve.
 // Le plan : source/jeu/dashboard.md. Le moteur (calculs purs, testé sans navigateur) : ../moteur/.
-import { genererCarte, CAMPAGNE, LIENS_MONDE } from "../moteur/generateur.js";
+import { genererCarte, CAMPAGNE, LIENS_MONDE, couverture } from "../moteur/generateur.js";
 import { etatDepart } from "../moteur/solveur.js";
 import { verifier, coups, LIENS } from "../moteur/liens.js";
 import { rediger, lineName } from "../moteur/preuve.js";
@@ -467,19 +467,18 @@ function conseil() {
   return [centreDe($("#a-go")), P.E >= 2 ? "Prêt ? Lance la vague." : "Plus d'énergie : lance la vague."];
 }
 // le terrain le plus utile pour la vague annoncée (posable ou prouvable maintenant)
-function meilleurTerrain() {
+function meilleurTerrain() { const m = meilleurCoup(); return m ? m.T : null; }
+// la tour la plus utile pour les vagues qui restent (la même mesure que le joueur modèle du générateur)
+function meilleurCoup() {
   const { C, st, cj } = P; let best = null;
-  const paths = (P.annonce ? P.annonce.paths : []).map(i => chemin(cj.paths[i]));
-  for (const id of C.terrains) {
-    if (P.tours.some(t => t.T === id)) continue;
-    const ok = st.val[id] != null || coups(C, st, id, [...P.appris]).length;
-    if (!ok) continue;
-    const s = C.sectors[id], z = { k: "sec", o: C.verts[s.v].p, a: s.a.d, w: s.dv, R: 230 };
-    let n = 0; for (const ch of paths) for (let d = 0; d < ch.len; d += 15) if (dansZone(z, pointA(ch, d))) n++;
-    const sc = n + (st.val[id] != null ? 0.5 : 0);
-    if (!best || sc > best.sc) best = { id, sc };
+  const fut = new Map(); for (const v of cj.vagues.slice(P.k)) for (const g of v) fut.set(g.path, (fut.get(g.path) || 0) + g.n);
+  const F = [...fut.entries()];
+  for (const T of C.terrains) {
+    if (P.tours.some(t => t.T === T)) continue;
+    const opts = st.val[T] != null ? [{ T, link: "borne", coup: null }] : coups(C, st, T, [...P.appris]).map(c => ({ T, link: c.link, coup: c }));
+    for (const o of opts) { o.sc = couverture(C, cj, o, F); if (!best || o.sc > best.sc) best = o; }
   }
-  return best && best.sc > 0 ? best.id : null;
+  return best && best.sc > 0 ? best : null;
 }
 
 // ---------- mise en page (téléphone debout, couché, tablette) ----------
@@ -488,7 +487,7 @@ function disposer() {
   const couche = w > h * 1.15;
   let zw, zh;
   if (couche) { zh = h - hud; zw = Math.min(w * 0.6, zh * 1000 / 900); z.style.cssText = `left:0;top:${hud}px;width:${zw}px;height:${zh}px`; pan.style.cssText = `left:${zw}px;top:${hud}px;right:0;bottom:0`; }
-  else { zw = w; zh = Math.max(200, Math.min(w * 0.9, h - hud - 260)); z.style.cssText = `left:0;top:${hud}px;width:${zw}px;height:${zh}px`; pan.style.cssText = `left:0;top:${hud + zh}px;right:0;bottom:0`; }
+  else { zw = w; zh = Math.max(200, Math.min(w * 1.15, h - hud - 330)); z.style.cssText = `left:0;top:${hud}px;width:${zw}px;height:${zh}px`; pan.style.cssText = `left:0;top:${hud + zh}px;right:0;bottom:0`; }
   const c = P.C.cadre, N = P.cj.noyau;
   V.cadre = [Math.min(c[0], N[0] - 70), Math.min(c[1], N[1] - 70), Math.max(c[2], N[0] + 70), Math.max(c[3], N[1] + 70)];
   P.panH = couche ? h - hud : h - hud - zh;
@@ -531,4 +530,4 @@ function boucle(now) {
 requestAnimationFrame(boucle);
 
 // pour les tests (aucune donnée d'élève) : l'état de la partie
-window.__mirage = { get P() { return P; }, V, lancer, terrainSous, ecranDe, SV, sauver, calculer, meilleur: () => meilleurTerrain(), coups: T => coups(P.C, P.st, T, [...P.appris]) };
+window.__mirage = { get P() { return P; }, V, lancer, terrainSous, ecranDe, SV, sauver, calculer, meilleur: () => { const m = meilleurCoup(); return m && { T: m.T, link: m.link, src: m.coup ? m.coup.src : [], value: m.coup ? m.coup.value : null }; }, coups: T => coups(P.C, P.st, T, [...P.appris]) };

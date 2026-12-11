@@ -62,6 +62,8 @@ const M = p => import(path.join(__dirname, "../mirage/src/moteur", p));
     const { C, carteJeu } = g;
     const j = jouerPlan(C, carteJeu, planModele(C, carteJeu, carteJeu.liens), carteJeu.hpk);
     if (j.vies < 7) bad("le bon joueur perd", carteJeu.code, j.vies);
+    // un débutant (Bornes d'abord) gagne aussi : Noyau à 5 au monde 1, à 1 ensuite
+    if (carteJeu.modele !== 0 || carteJeu.monde !== 0) { const jn = jouerPlan(C, carteJeu, planModele(C, carteJeu, carteJeu.liens, true), carteJeu.hpk); if (jn.vies < (carteJeu.monde <= 0 ? 5 : 1)) bad("le débutant perd", carteJeu.code, jn.vies); }
     const d = seulsDonnes(C, carteJeu);
     if (d > 0.5) bad("les terrains donnés suffisent", carteJeu.code, d);
     // même code = même carte
