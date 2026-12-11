@@ -25,8 +25,8 @@ Contexte de jeu donné le même jour : en classe avec l'adulte, chez lui seul, e
 | Porte | Nom | État | Validé adulte |
 |---|---|---|---|
 | 0 | Comprendre | validée | 11 déc., « commence » (réponse à « tu valides la méthode ? ») |
-| 1 | Les joueurs | en cours | — |
-| 2 | Le Strategy Dashboard | à faire | — |
+| 1 | Les joueurs | validée | délégué, 11 déc., fiches/porte-1.md |
+| 2 | Le Strategy Dashboard | en cours | — |
 | 3 | L'expérience visée | à faire | — |
 | 4 | Les stratégies | à faire | — |
 | 5 | Le brainstorm | à faire | — |

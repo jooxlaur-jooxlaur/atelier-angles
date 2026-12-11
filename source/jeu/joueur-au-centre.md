@@ -63,7 +63,9 @@ Je propose de **séparer 2 choses** :
   - il joue avec son taille-crayon.
 - **Ce que ça dit (lentille du jouet, Schell)** : ce qui l'amuse, ce sont des objets à lui (les gommes ont **son** visage), des combats, des tours qui tiennent ou tombent, quelque chose qui **tourne**. Une règle qui tourne, c'est déjà un angle.
 - **Sait (l'adulte, 11 décembre)** : **il a déjà lâché après un échec.** « Mais ça ne veut pas dire que le jeu doit le faire réussir systématiquement. »
-- **Suppose (à vérifier)** : il a peur d'avoir l'air nul ; il ne lit pas ; il joue sur téléphone.
+- **Sait (l'adulte, 11 décembre, contexte)** : il jouera en classe avec l'adulte, chez lui seul, en permanence ou au CDI ; sur la tablette Android de l'adulte, un iPad du collège, son téléphone ou un ordinateur ; durée « ça dépend ».
+- **Suppose (à vérifier par l'essai)** : il a peur d'avoir l'air nul (appuyé par : il a lâché après un échec) ; il ne lit pas les consignes (appuyé par Andersen et coll., pas par lui).
+- Le détail (Core Drives forts et faibles, anti-Core Drives, contextes) : `fiches/porte-1.md`.
 
 ### 4.2 Les ados qui jouent aujourd'hui (recherche)
 - Chez les 13 à 25 ans, les 2 motivations les plus fréquentes sont **la compétition** et **la destruction** (casser, faire exploser). Les moins fréquentes : la découverte et la puissance qui monte lentement ([Quantic Foundry](https://quanticfoundry.com/?p=6679), 134 562 joueurs de 13 à 25 ans ; ce sont des joueurs qui ont rempli le questionnaire d'eux-mêmes : pas un échantillon de tous les ados).
