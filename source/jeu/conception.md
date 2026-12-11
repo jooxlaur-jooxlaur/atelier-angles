@@ -18,6 +18,8 @@ Adresse : `https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/` (après publ
 
 ## 0. Pour le Claude qui reprend (autre compte)
 
+> **À jour (11 décembre, nuit) : lis d'abord `source/jeu/REPRISE.md`** (où on en est, essai n° 4 de `chantier2.html`, commandes, quoi faire des retours). La liste ci-dessous date des prototypes A et B.
+
 - **Lis d'abord** : ce fichier en entier, puis `CLAUDE.md` à la racine (section « Les 2 points à garder absolument » et « Règle n° 1 » : elles valent aussi pour le jeu).
 - **Les fichiers** :
   - `source/jeu/cahier-des-charges.md` : **ce qu'il faut construire** (validé par l'adulte).
@@ -57,7 +59,7 @@ Adresse : `https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/` (après publ
   - faire **comprendre** (pourquoi c'est parallèle ou pas, donc bancal ou pas), puis laisser l'élève faire ses stratégies ;
   - faire **argumenter** comme au contrôle (« On sait que », « Donc »), sans le faire lâcher ;
   - se jouer **chez lui**, seul (sur quoi ? **on ne sait pas** : téléphone, PC, tablette → tout doit marcher, doigt, souris, clavier).
-- Organisation : l'adulte réfléchit avec Claude (ce compte) et reçoit les prototypes. **Le vrai jeu sera fait par un autre Claude, sur un autre compte**, à partir de ces bases.
+- Organisation : l'adulte réfléchit avec Claude (ce compte) et reçoit les prototypes. (Dépassé : le jeu a été fait ici jusqu'à la version 4, `chantier2.html`. La suite peut se faire sur un autre compte : `REPRISE.md`.)
 
 ---
 
