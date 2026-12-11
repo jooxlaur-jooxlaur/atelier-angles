@@ -199,3 +199,23 @@ Sources : [Schell, table des lentilles](https://oreilly.com/library/view/the-art
 
 ### 9.7 Avant tout code
 Un **storyboard jouable** des 3 premières minutes (sans moteur, des écrans qu'on touche), pour que l'adulte dise « oui, ça a l'âme » ou « non », comme Fullerton le conseille (essayer tôt, sur un brouillon).
+
+## 10. Faire le lien avec sa vraie vie (demande de l'adulte, 11 décembre)
+
+« Dans sa vie réelle, il devrait pouvoir faire le lien entre ce qu'il a compris dans le jeu et son quotidien, même si le jeu ne l'enseigne pas directement. Il y a des angles partout. »
+
+**Ce que dit la recherche** : passer d'une situation à une autre (le « transfert ») ne se fait pas tout seul. Perkins et Salomon (1988) proposent 2 moyens, à utiliser ensemble :
+- **« Coller » (hugging)** : que la situation du jeu **ressemble** à la vraie. Exemple : des rebonds sur une vraie planche de basket, pas sur un décor abstrait.
+- **« Faire le pont » (bridging)** : **dire** le lien, par une comparaison (« c'est le même rebond qu'au niveau 12 »).
+
+Sources : [Transfer of learning](https://en.wikipedia.org/wiki/Transfer_of_learning), [Delaware, conseils pour le transfert](https://www1.udel.edu/dssep/transfer/Tips%20on%20Teaching%20for%20Transfer.pdf), [SRI, hugging and bridging](https://www.sri.com/?p=9534).
+
+**Idées pour le jeu** (à trier, rien n'est décidé) :
+- **Coller** :
+  - Le monde qu'on découvre en dézoomant = des lieux qu'il connaît : sa chambre, la classe, la cour (lignes du terrain parallèles), le gymnase (planche de basket), la rue (passage piéton, rails, toits, échelle contre un mur).
+  - Les objets du décor sont de vrais objets à angles : ciseaux (opposés par le sommet), porte qui s'ouvre, aiguilles d'horloge, barrière en Z, escalier.
+- **Faire le pont, sans leçon** :
+  - Après un monde, une image d'un vrai lieu avec **le même tir dessiné dessus** (la planche de basket, le mur de Rocket League). Aucun texte, ou 6 mots.
+  - « **Chasse aux angles** » (bonus, au choix) : il prend en photo un vrai objet (escalier, ciseaux, grillage). Le jeu repère ses traits (le Tableau de l'appli sait déjà le faire) et en fait **un niveau à lui**. La photo ne quitte jamais l'appareil ; jamais de visage.
+  - Dans **Rocket League**, ses tirs contre les murs sont les mêmes rebonds. Le jeu peut le lui faire remarquer : c'est son monde à lui qui devient le pont.
+- **L'adulte fait aussi le pont** : le Carnet montre, à côté de chaque notion, le niveau où il l'a vécue et un exemple réel, pour que l'adulte puisse dire en classe « tu vois, c'est ton rebond du niveau 12 ».
