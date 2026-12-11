@@ -164,3 +164,34 @@ Raté : le ballon part à côté (trait plein, pas de pointillés), la figure ch
 Test : `NODE_PATH=$(npm root -g) node tests/tir.js [captures]` (2 400 figures refaites depuis les points ; 1° de trop = à côté ; chaque chapitre au doigt à 414, 4 à 320 et à 896 couché ; mauvais choix expliqué ; rédaction ligne par ligne ; Bolt ; piste et calcul donné ; rechargement ; menu ; 44 px, textes séparés).
 
 Pas encore : avatar, ballon ou maillot au choix ; récompenses entre les chapitres (la « cabane » d'Angle Jungle) ; nommer les angles soi-même (lettres à toucher). À décider après l'essai n° 3.
+
+## Essai de l'adulte n° 3 (11 décembre) : 4 jeux, une seule base gardée
+
+Décision de l'adulte : **on garde les planches (Le chantier), avec ce qui marche dans Tir** (quelques nombres à choisir, mesure exacte). MIRAGE et le basket restent en pause. Version 2 du chantier : `chantier2.html`.
+
+| Retour (ses mots, raccourcis) | Ce qui change |
+|---|---|
+| Tir : « On sait que » arrive trop vite, juste du texte en dessous | La rédaction se fait **sur la figure**, au rythme du joueur : il touche ce qu'on sait, choisit le lien, touche le « ? » ; chaque ligne s'écrit dans le carnet, en haut, à côté de la figure. |
+| Tir : « 180 − … » incompréhensible à ce stade | Chaque chapitre commence par une **démonstration animée** (un arc de 180° s'ouvre le long de la planche droite, â en prend une part, le reste est b̂). Le nombre 180 et le signe − arrivent après elle. |
+| Tir : où est le joueur, où regarde-t-il ? | Plus de ballon : le joueur est le menuisier, la pièce à couper est dans ses mains (en bas), elle se pose dans le coin vide. |
+| Après une erreur : trop de texte, montre-le | Le coin montre ce qui ne va pas : un trou rose (il manque 7°, l'air passe) ou la pièce qui dépasse (7° de trop). Puis la démonstration rejoue sur la figure, 6 mots au plus. |
+| Mauvaise réponse : je ne peux pas tirer | Rien n'est bloqué : un nombre touché après un nombre le remplace ; « Couper » marche dès qu'il y a une mesure. |
+| Réponse par chance (Oui / Non) | Plus de choix à 2 réponses. Bolt pose une pièce fausse : on la **recoupe** avec les nombres. « Ça tient / ça roule » devient « La cale » : on calcule la cale (â − b̂, ou 0). |
+| Planches : on voit quand ce n'est pas parallèle | Toutes les figures sont des croquis : les planches sont **dessinées** parallèles, seuls les nombres disent la vérité (« le dessin ne prouve rien »). Le niveau à bulle le montre après la coupe (bulle au milieu = droit). |
+| Planches : « Explique au chef » ouvert une fois par curiosité | Le carnet du chef fait partie de chaque niveau, et il se remplit en touchant la figure (pas de liste de phrases à ranger). |
+| Il faudra d'autres niveaux pour les autres notions | 11 chapitres : les coins (aigu, droit, obtus, plat), planche droite (180), coin du mur (90), tréteau en X (opposés), la roue (360), étagère sous le toit (correspondants), renfort en Z (alternes-internes), la cale (parallèles ou pas), ferme du toit (triangle), cadre photo (bissectrice, coupe d'onglet), le grand chantier (mélange). |
+| Basket : adjacents = un demi-cercle ? | Jamais un demi-disque pour dire « adjacents » : 2 parts de couleurs différentes, collées. |
+| Menu des mini-jeux à soigner | Une carte du chantier : un bouton par chapitre, avec son dessin et ses niveaux faits ; tous ouverts (l'adulte peut aller partout). |
+| Texte coupé « Regarde â et b̂, puis par… » | Le chantier v2 n'écrit plus dans le dessin ; test « aucun texte ne dépasse ». |
+
+Question de l'adulte : l'épaisseur de la planche change-t-elle l'angle ? Non. Les 2 bords d'une planche sont parallèles : l'angle de la coupe est le même sur le bord du haut et sur le bord du bas (correspondants). L'épaisseur change les longueurs, jamais les angles.
+
+### Construit : `chantier2.html` (11 décembre, nuit)
+
+- Une pièce = la mesure fabriquée avec les nombres (orange = ceux de la figure ; 180, 90, 360 arrivent avec leur démonstration ; − et ÷ 2). Elle n'entre qu'au degré près. Elle se dessine dans la main du joueur pendant qu'il calcule (aperçu en bas à gauche).
+- Chaque chapitre : démonstration au rythme du joueur (▶), 4 niveaux (8 au grand chantier) : découverte, encore, Bolt (sa pièce fausse est posée, on la recoupe), un nombre en trop. Aux chapitres « même mesure » (opposés, correspondants, alternes), 180 est toujours proposé : c'est le piège des élèves, il faut choisir.
+- Carnet du chef à chaque niveau : toucher ce qu'on sait (planche droite, petit carré, flèches des parallèles, petits traits, mesures) → « On sait que » ; le lien parmi 3 (un mauvais lien rejoue sa preuve : on voit qu'il ne tombe pas sur b̂) ; toucher b̂ → « Donc ». Les signes en vraies phrases les 2 premières fois (« â se lit angle a », « // se lit parallèle à », « ≠ se lit n'est pas égal à »).
+- La cale : â et b̂ correspondants, l'étagère dessinée parallèle ; si â ≠ b̂, la cale (dessinée dans la jonction) vaut la différence ; si â = b̂, « pas de cale ». Rédaction du prof : « â et b̂ sont correspondants, mais â ≠ b̂. Donc (d) et (d') ne sont pas parallèles. »
+- Ce qu'un doigt touche est calculé depuis le point touché (étiquettes d'abord), pas laissé au navigateur (il « aimantait » le doigt vers une planche).
+- Les textes du dessin cherchent une place libre ; sinon un petit trait les relie à leur angle.
+- Test : `NODE_PATH=$(npm root -g) node tests/chantier2.js [captures]` (3 000 figures refaites depuis les planches, chaque chapitre au doigt à 414, 5 à 320, 4 à 896 couché : démonstration, pièce fausse vue, carnet, mauvais lien, 3 erreurs, nombre remplacé, Bolt, cale, carte, rechargement, 44 px, textes séparés).

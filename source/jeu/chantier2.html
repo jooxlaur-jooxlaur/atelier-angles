@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le chantier — les angles</title>
+<!-- Le chantier, version 2 (11 décembre, après l'essai n° 3). Base gardée par l'adulte : les planches + ce qui marche dans Tir.
+     On coupe la pièce qui bouche le coin vide. La mesure se fabrique avec quelques nombres (exacte, au degré).
+     Rien n'est envoyé : tout reste sur l'appareil. Aucune bibliothèque. -->
+<style>
+:root{--paper:#F4EFE4;--sheet:#FFFCF5;--ink:#262626;--o:#E07A1F;--b:#2F74B5;--g:#2E9466;--p:#D2558C;--wood:#D9A066;--woodd:#7A4E22;--wall:#EFE3CC}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit}
+#top{position:fixed;left:0;right:0;top:0;height:56px;display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--paper);z-index:3}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:#fff;box-shadow:0 1px 3px #0002;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.ib svg{width:26px;height:26px}
+#ttl{flex:1;min-width:0;text-align:center}
+#tname{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dots{display:flex;justify-content:center;gap:6px;margin-top:3px}
+#dots i{width:10px;height:10px;border-radius:50%;border:2px solid #0005;display:block}
+#dots i.on{background:var(--ink);border-color:var(--ink)}
+#dots i.cur{border-color:var(--o);border-width:3px}
+#stage{position:fixed;left:0;right:0;top:56px;touch-action:manipulation}
+#sv{width:100%;height:100%;display:block}
+#pan{position:fixed;background:var(--sheet);box-shadow:0 -1px 8px #0002;padding:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
+#hint{display:flex;align-items:center;gap:10px;min-height:52px}
+#prev{width:76px;height:52px;flex:none;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 2px #0001}
+#htxt{flex:1;font-size:17px;line-height:1.25;font-weight:600}
+#expr{min-height:48px;border-radius:12px;background:#fff;border:2px solid #0002;display:flex;align-items:center;gap:6px;padding:4px 10px;font-size:22px;font-weight:700;flex-wrap:wrap}
+#expr .ph{font-weight:400;font-size:15px;color:#0009}
+#expr .eq{margin-left:auto;color:var(--b)}
+#tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tile{min-width:60px;height:52px;border-radius:14px;border:0;background:#fff;box-shadow:0 2px 4px #0003;font-weight:700;font-size:20px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;cursor:pointer}
+.tile.k{background:#FBE3CB;border:3px solid var(--o)}
+.tile.op{min-width:52px;background:#E8E2F4}
+.tile.ty{font-size:16px;flex-direction:column;gap:0;height:64px;min-width:72px}
+.tile.ty svg{width:40px;height:24px}
+.tile.glow{animation:glow 1s ease-in-out infinite}
+.tile svg{width:22px;height:22px}
+.tile .an{font-size:15px;font-weight:600}
+@keyframes glow{50%{box-shadow:0 0 0 6px #E07A1F66}}
+#row{display:flex;gap:8px}
+#row button{height:56px;border-radius:14px;border:0;font-weight:700;font-size:20px;cursor:pointer}
+#back{width:64px;background:#E8E2F4}
+#cut{flex:1;background:var(--g);color:#fff}
+#cut:disabled{background:#9DB8AA}
+#go{flex:1;background:var(--ink);color:#fff}
+.ch{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:52px;border-radius:12px;border:2px solid #0002;background:#fff;padding:6px 12px;cursor:pointer;font-size:16px}
+.ch svg{width:44px;height:30px;flex:none}
+.ch b{display:block}
+.ch small{display:block;color:#0009;font-size:13px}
+.ch.bad{border:2px dashed var(--o);opacity:.75}
+#carnet{position:fixed;left:8px;right:8px;top:62px;background:#FFFDF6;border-radius:14px;box-shadow:0 2px 10px #0003;padding:8px 12px;font-size:17px;line-height:1.35;z-index:2;display:none;background-image:repeating-linear-gradient(transparent 0 29px,#2F74B522 29px 30px)}
+#carnet.on{display:block}
+#carnet .ln{margin:2px 0;min-height:30px}
+#carnet .ln.todo{color:#0006}
+#carnet .k{font-weight:700}
+#carnet .lien{font-style:italic}
+#carnet .aide{font-size:14px;color:#0009;margin:0 0 4px}
+#carnet .new{animation:ink .6s ease-out}
+@keyframes ink{from{opacity:0;transform:translateX(-8px)}}
+.an{position:relative;display:inline-block;padding-top:3px}
+.an::before{content:"";position:absolute;left:12%;right:12%;top:-2px;height:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 7' preserveAspectRatio='none'%3E%3Cpath d='M1 6 L10 1 L19 6' fill='none' stroke='%23262626' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+.ov{position:fixed;inset:0;background:var(--paper);z-index:8;display:none;overflow:auto;padding:12px}
+.ov.on{display:block}
+#map h1{font-size:24px;margin:4px 0 2px;text-align:center}
+#map .sub{text-align:center;color:#0009;margin:0 0 10px;font-size:15px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;max-width:900px;margin:0 auto}
+.card{border:0;border-radius:16px;background:#fff;box-shadow:0 2px 6px #0002;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-height:136px;text-align:center}
+.card svg{width:78px;height:56px}
+.card b{font-size:15px;line-height:1.2}
+.card .dd{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.card .dd i{width:9px;height:9px;border-radius:50%;border:2px solid #0005}
+.card .dd i.on{background:var(--g);border-color:var(--g)}
+.card.next{box-shadow:0 0 0 3px var(--o),0 2px 6px #0002}
+.card.done{background:#F1F8F3}
+#maptop{display:flex;justify-content:center;gap:10px;margin:8px 0 12px;flex-wrap:wrap}
+#maptop button{min-height:52px;border-radius:14px;border:0;padding:0 20px;font-weight:700;font-size:18px;cursor:pointer}
+#cont{background:var(--g);color:#fff}
+#adbtn{background:#fff;box-shadow:0 1px 3px #0002}
+#ad{max-width:640px;margin:10px auto;font-size:15px;display:none;background:#fff;border-radius:12px;padding:10px 14px}
+#ad button{min-height:44px;border-radius:12px;border:2px solid #0002;background:#fff;padding:0 14px;cursor:pointer}
+.lab.hl rect{stroke-width:5;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{stroke-opacity:.35}}
+@media (max-height:640px){
+  #pan{padding:6px 8px;gap:6px}
+  #hint{min-height:44px}#prev{width:62px;height:44px}#htxt{font-size:16px}
+  #expr{min-height:42px;font-size:20px}
+  .tile{height:46px;font-size:18px;min-width:52px;padding:0 8px}.tile svg{display:none}.tile.ty svg{display:block}.tile.ty{height:56px}
+  #row button{height:48px}
+}
+.reduce *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<div id="top">
+  <button class="ib" id="mbtn" aria-label="La carte du chantier"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 9.5V20h12V9.5" fill="none" stroke="#262626" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 20v-5h4v5" fill="none" stroke="#262626" stroke-width="2"/></svg></button>
+  <div id="ttl"><div id="tname"></div><div id="dots"></div></div>
+  <button class="ib" id="snd" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#262626"/><path id="sndw" d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" stroke="#262626" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+</div>
+<div id="stage"><svg id="sv" aria-label="Le chantier"></svg></div>
+<div id="carnet" aria-live="polite"></div>
+<div id="pan">
+  <div id="hint"><svg id="prev" viewBox="0 0 76 52" aria-hidden="true"></svg><div id="htxt"></div></div>
+  <div id="expr" aria-live="polite"></div>
+  <div id="tiles"></div>
+  <div id="row"><button id="back" aria-label="Effacer le dernier">⌫</button><button id="cut">Couper</button><button id="go" hidden>Suivant</button></div>
+</div>
+<div class="ov" id="map" role="dialog" aria-label="La carte du chantier">
+  <h1>Le chantier</h1>
+  <p class="sub">Coupe chaque pièce au degré près.</p>
+  <div id="maptop"><button id="cont">Continuer</button><button id="adbtn">Pour l'adulte</button></div>
+  <div id="ad">
+    <p>Chaque chapitre est une notion du cours. Il commence par une démonstration animée (le joueur avance quand il veut). Puis on fabrique la mesure avec quelques nombres : la pièce n'entre que si la mesure est exacte. Ensuite le carnet du chef : on touche ce qu'on sait, on choisit le lien, on touche le « ? » : la rédaction du prof s'écrit (On sait que / le lien / Donc).</p>
+    <p>Une pièce fausse montre ce qui ne va pas (trou ou pièce qui dépasse), la figure change, et la démonstration rejoue. 2 pièces fausses : les nombres utiles brillent. 3 : le calcul est écrit. Les figures sont des croquis : on calcule, on ne mesure pas.</p>
+    <p id="adst"></p>
+    <p>Rien ne quitte cet appareil.</p>
+    <button id="raz">Tout effacer et recommencer</button>
+  </div>
+  <div id="cards"></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduce) document.documentElement.classList.add("reduce");
+const rad = d => d * Math.PI / 180, N = a => ((a % 360) + 360) % 360;
+const U = d => ({ x: Math.cos(rad(d)), y: Math.sin(rad(d)) });
+const add = (p, d, L) => ({ x: p.x + U(d).x * L, y: p.y + U(d).y * L });
+const hat = t => `<span class="an" translate="no">${t}</span>`;
+const fmt = v => Number.isInteger(v) ? String(v) : String(v).replace(".", ",");
+
+// ---------- sauvegarde (sur l'appareil seulement) ----------
+const KEY = "jeu-chantier-v2";
+const fresh = () => ({ ch: 0, lv: 0, seen: [], done: {}, son: 1, seed: 1 + Math.floor(Math.random() * 9999), sym: {}, st: { coupes: 0, premier: 0, aides: 0, lien1: 0, niveaux: 0 } });
+let S; try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { S = fresh(); }
+for (const k in fresh()) if (S[k] === undefined) S[k] = fresh()[k];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let rs = 1; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const pick = (a, b, no) => { for (let t = 0; t < 300; t++) { const v = ri(a, b); if (!no || !no(v)) return v; } return a; };
+
+// ---------- les chapitres (une notion du cours chacun) ----------
+const CH = [
+  { r: "coins", n: "Les coins", lv: 4 },
+  { r: "supp", n: "La planche droite", lv: 4 },
+  { r: "comp", n: "Le coin du mur", lv: 4 },
+  { r: "opp", n: "Le tréteau en X", lv: 4 },
+  { r: "tour", n: "La roue", lv: 4 },
+  { r: "corr", n: "L'étagère sous le toit", lv: 4 },
+  { r: "alt", n: "Le renfort en Z", lv: 4 },
+  { r: "cale", n: "La cale", lv: 4 },
+  { r: "tri", n: "La ferme du toit", lv: 4 },
+  { r: "bis", n: "Le cadre photo", lv: 4 },
+  { r: "mix", n: "Le grand chantier", lv: 8 }
+];
+// Le lien en mots simples (le mot du cours seulement après sa démonstration)
+const SHORT = { supp: "Sur une planche droite", comp: "Dans un coin droit", opp: "Face à face", tour: "Tout autour du point", corr: "À la même place (F)", alt: "En Z", tri: "Dans un triangle", bis: "Coupé en 2" };
+const WORD = { supp: "supplémentaires", comp: "complémentaires", opp: "opposés par le sommet", tour: "le tour complet", corr: "correspondants", alt: "alternes-internes", tri: "180° à 3", bis: "bissectrice" };
+const CONF = { supp: ["opp", "comp"], comp: ["supp", "opp"], opp: ["supp", "corr"], tour: ["supp", "opp"], corr: ["alt", "opp"], alt: ["corr", "supp"], cale: ["alt", "opp"] };
+// Ce qu'on voit après une pièce fausse (6 mots au plus) : la démonstration rejoue avec
+const HCAP = { supp: "Planche droite : 180 − â.", comp: "Coin droit : 90 − â.", opp: "Face à face : même mesure.", tour: "Le tour : 360 moins les autres.", corr: "Même place : même mesure.", alt: "En Z : même mesure.", cale: "La cale : la différence.", tri: "3 coins = 180°.", bis: "Une moitié : ÷ 2.", coins: "Compare au coin droit." };
+const TYPES = [["aigu", 45, "plus petit qu'un coin droit"], ["droit", 90, "le coin d'une feuille"], ["obtus", 135, "plus grand qu'un coin droit"], ["plat", 180, "une planche droite"]];
+
+// ---------- les figures (degrés entiers : tout tombe juste) ----------
+const sec = (V, a, s, n) => ({ V, a, s, val: Math.abs(s), n });
+function gen(rel, o) {
+  const F = { rel, planks: [], par: null, sq: [], ticks: null, known: [], T: null, mir: rnd() < .5 };
+  const pl = (p, q, k, nm) => F.planks.push({ p, q, k: k || "w", nm });
+  if (rel === "coins") {
+    const ty = o.ty, val = ty === "aigu" ? pick(25, 65) : ty === "droit" ? 90 : ty === "obtus" ? pick(115, 160) : 180, V = { x: 0, y: -.5 };
+    if (ty === "plat") pl(add(V, 180, 2), add(V, 0, 2)); else { pl(V, add(V, 0, 2.2)); pl(V, add(V, val, 2.2)); }
+    F.T = sec(V, 0, val, "b"); F.ty = ty; F.nail = V;
+  } else if (rel === "supp" || (rel === "opp" && o.adj)) {
+    if (rel === "supp") {
+      const V = { x: 0, y: -.5 }, d = pick(35, 145, v => v > 77 && v < 103);
+      pl({ x: -2.2, y: -.5 }, { x: 2.2, y: -.5 }, "w", "(d)"); pl(V, add(V, d, 2.2));
+      const A = sec(V, 0, d), B = sec(V, d, 180 - d); const sw = rnd() < .5;
+      F.known = [Object.assign(sw ? B : A, { n: "a" })]; F.T = Object.assign(sw ? A : B, { n: "b" }); F.whole = sec(V, 0, 180); F.line = 0;
+    } else { // tréteau, angle d'à côté : 180 − â
+      const V = { x: 0, y: 0 }, d0 = ri(0, 179), w = pick(35, 145, v => v > 77 && v < 103);
+      pl(add(V, d0 + 180, 2), add(V, d0, 2), "w", "(d)"); pl(add(V, d0 + w + 180, 2), add(V, d0 + w, 2));
+      F.known = [sec(V, d0, w, "a")]; F.T = sec(V, d0 + w, 180 - w, "b"); F.whole = sec(V, d0, 180); F.rel = "supp"; F.line = 0; F.x = 1;
+    }
+  } else if (rel === "comp") {
+    const V = { x: -1, y: -.9 }, a = pick(20, 70, v => v > 41 && v < 49);
+    pl(V, { x: 1.6, y: -.9 }, "floor"); pl(V, { x: -1, y: 1.7 }, "wall"); pl(V, add(V, a, 2.5));
+    F.sq = [{ V, a: 0 }];
+    const A = sec(V, 0, a), B = sec(V, a, 90 - a), sw = rnd() < .5;
+    F.known = [Object.assign(sw ? B : A, { n: "a" })]; F.T = Object.assign(sw ? A : B, { n: "b" }); F.whole = sec(V, 0, 90);
+  } else if (rel === "opp") {
+    const V = { x: 0, y: 0 }, d0 = ri(0, 179), w = pick(35, 145, v => v > 77 && v < 103);
+    pl(add(V, d0 + 180, 2), add(V, d0, 2)); pl(add(V, d0 + w + 180, 2), add(V, d0 + w, 2));
+    F.known = [sec(V, d0, w, "a")]; F.T = sec(V, d0 + 180, w, "b"); F.x = 1;
+  } else if (rel === "tour") {
+    let a, b, c; for (let t = 0; t < 300; t++) { a = ri(70, 160); b = ri(70, 160); c = 360 - a - b; if (c >= 70 && c <= 165 && Math.abs(a - b) > 12 && Math.abs(b - c) > 12 && Math.abs(a - c) > 12) break; }
+    const V = { x: 0, y: 0 }, d0 = ri(0, 359);
+    [d0, d0 + a, d0 + a + b].forEach(d => pl(V, add(V, d, 1.9)));
+    F.known = [sec(V, d0, a, "a"), sec(V, d0 + a, b, "c")]; F.T = sec(V, d0 + a + b, c, "b"); F.whole = sec(V, d0, 360); F.post = V;
+  } else if (rel === "corr" || rel === "alt" || rel === "cale") {
+    const t = pick(40, 140, v => v > 77 && v < 103), h = .65, c = 1 / Math.tan(rad(t));
+    const E = { x: -h * c, y: -h }, Fp = { x: h * c, y: h };
+    pl({ x: -2.3, y: -h }, { x: 2.3, y: -h }, "w", "(d)"); pl({ x: -2.3, y: h }, { x: 2.3, y: h }, "w", "(d')"); pl(add(E, t + 180, .75), add(Fp, t, .75), "w", "(∆)");
+    F.par = [0, 1]; F.E = E; F.F = Fp;
+    const pos = (X, k) => [sec(X, 0, t), sec(X, t, 180 - t), sec(X, 180, t), sec(X, 180 + t, 180 - t)][k];
+    if (rel === "corr") { const k = ri(0, 3), sw = rnd() < .5; F.known = [Object.assign(pos(sw ? Fp : E, k), { n: "a" })]; F.T = Object.assign(pos(sw ? E : Fp, k), { n: "b" }); }
+    else if (rel === "alt") { const k = ri(0, 1), sw = rnd() < .5, A = pos(E, k), B = pos(Fp, k + 2); F.known = [Object.assign(sw ? B : A, { n: "a" })]; F.T = Object.assign(sw ? A : B, { n: "b" }); }
+    else { // la cale : â en bas, b̂ en haut, à la même place ; le dessin est un croquis (planches dessinées parallèles)
+      const dl = o.dl; F.known = [sec(E, 0, t, "a"), Object.assign(sec(Fp, 0, t, "b"), { val: t - dl })];
+      F.T = { cale: 1, V: Fp, val: Math.abs(dl), n: "la cale" }; F.dl = dl;
+    }
+  } else if (rel === "tri") {
+    let A, B, C; for (let k = 0; k < 300; k++) { A = ri(35, 80); B = ri(35, 80); C = 180 - A - B; if (C >= 30 && Math.abs(A - B) > 8) break; }
+    const tA = Math.tan(rad(A)), tB = Math.tan(rad(B)), ax = -1.6, bx = 1.6, y = -.8, cx = (ax * tA + bx * tB) / (tA + tB), cy = y + (cx - ax) * tA;
+    const s = Math.min(1, 2 / (cy - y)), Pa = { x: ax * s, y }, Pb = { x: bx * s, y }, Pc = { x: cx * s, y: y + (cy - y) * s };
+    pl(Pa, Pb); pl(Pa, Pc); pl(Pb, Pc);
+    F.known = [sec(Pa, 0, A, "a"), sec(Pb, 180 - B, B, "c")]; F.T = sec(Pc, 180 + A, C, "b");
+  } else if (rel === "bis") {
+    const w = rnd() < .4 ? 90 : 2 * ri(30, 68), V = { x: -.9, y: -.9 };
+    pl(V, add(V, 0, 2.6)); pl(V, add(V, w, 2.6)); F.joint = [V, add(V, w / 2, 1.9)];
+    const lo = sec(V, 0, w / 2), hi = sec(V, w / 2, w / 2), sw = rnd() < .5;
+    F.known = [sec(V, 0, w, "a")]; F.T = Object.assign(sw ? hi : lo, { n: "b" }); F.other = sw ? lo : hi; F.ticks = [lo, hi]; F.ring = 1;
+  }
+  if (rel === "cale") F.mir = false;
+  return F;
+}
+
+// ---------- les calculs ----------
+const kv = i => F.known[i].val;
+function useful() { const f = { supp: () => [180, kv(0)], comp: () => [90, kv(0)], opp: () => [kv(0)], tour: () => [360, kv(0), kv(1)], corr: () => [kv(0)], alt: () => [kv(0)], cale: () => [kv(0), kv(1), 0], tri: () => [180, kv(0), kv(1)], bis: () => [kv(0)], coins: () => [] }[F.rel]; return f(); }
+function answerX() {
+  const k = F.known.map(x => x.val), n = v => ({ n: v }), m = { op: "−" };
+  const big = k[0] >= (k[1] || 0);
+  if (F.rel === "coins") return [{ n: TYPES.find(t => t[0] === F.ty)[1], ty: F.ty }];
+  return { supp: [n(180), m, n(k[0])], comp: [n(90), m, n(k[0])], opp: [n(k[0])], tour: [n(360), m, n(k[0]), m, n(k[1])], corr: [n(k[0])], alt: [n(k[0])], cale: F.dl === 0 ? [n(0)] : [n(big ? k[0] : k[1]), m, n(big ? k[1] : k[0])], tri: [n(180), m, n(k[0]), m, n(k[1])], bis: [n(k[0]), { op: "÷ 2" }] }[F.rel];
+}
+function boltX() { // la vraie erreur des élèves, et ce qu'il a cru
+  const k = F.known.map(x => x.val), n = v => ({ n: v }), m = { op: "−" };
+  return { supp: [[n(k[0])], "face à face"], comp: [[n(180), m, n(k[0])], "une planche droite"], opp: [[n(180), m, n(k[0])], "collés sur une droite"], tour: [[n(360), m, n(k[0])], "il a oublié ĉ"], corr: [[n(180), m, n(k[0])], "collés sur une droite"], alt: [[n(180), m, n(k[0])], "collés sur une droite"], cale: [[n(0)], "le dessin suffit"], tri: [[n(180), m, n(k[0])], "2 coins suffisent"], bis: [[n(k[0])], "pas besoin de couper en 2"] }[F.rel];
+}
+function val(xs) {
+  let v = null, op = null;
+  for (const t of xs) {
+    if (t.op === "÷ 2") { if (v === null) return null; v = v / 2; continue; }
+    if (t.op) { op = t.op; continue; }
+    if (v === null) v = t.n; else if (op === "−") v -= t.n; else if (op === "+") v += t.n; else return null;
+    op = null;
+  }
+  return op ? null : v;
+}
+const okVal = v => v !== null && Number.isFinite(v) && (F.rel === "cale" ? v >= 0 && v < 90 : v > 0 && v <= 180);
+
+// ---------- l'état du niveau ----------
+let F = null, X = [], tiles = [], ops = [], miss = 0, aided = false, busy = false, bolt = null, mode = "play", piece = null, OV = [], air = 0, carnet = null, hl = {};
+const chOf = () => CH[S.ch];
+const seen = r => S.seen.includes(r);
+function relOfLevel() {
+  const c = chOf();
+  if (c.r !== "mix") return c.r;
+  const pool = CH.slice(1, 10).map(x => x.r).filter(seen);
+  return pool.length ? pool[ri(0, pool.length - 1)] : "supp";
+}
+function startLevel(again) {
+  const c = chOf();
+  rs = (S.seed * 7919 + S.ch * 104729 + S.lv * 1299709 + S.st.coupes * 31) % 2147483647 || 1;
+  const rel = relOfLevel(), o = {};
+  if (rel === "coins") o.ty = TYPES[(S.lv + (again ? ri(1, 3) : 0)) % 4][0];
+  if (rel === "opp" && S.lv >= 3 && seen("supp") && rnd() < .5) o.adj = 1;
+  if (rel === "cale") o.dl = (c.r === "cale" && S.lv === 2) ? ri(1, 3) : [0, 1, 2, 3, -1, -2, 0][ri(0, 6)];
+  F = gen(rel, o);
+  const isBolt = !again && rel !== "coins" && (c.r === "mix" ? S.lv % 3 === 2 : S.lv === 2);
+  // les nombres proposés : ceux de la figure (orange), les nombres du cours déjà montrés ; un en trop plus loin
+  if (rel === "coins") { tiles = TYPES.map(t => ({ ty: t[0], n: t[1] })); ops = []; }
+  else {
+    const base = useful().slice();
+    const std = [[180, "supp"], [90, "comp"], [360, "tour"]].filter(([, r]) => seen(r)).map(([n]) => n);
+    if (["opp", "corr", "alt"].includes(rel) && seen("supp") && !base.includes(180)) base.push(180); // le piège des élèves : 180 − â
+    if (S.lv >= 3 || c.r === "mix") { const ex = std.filter(n => !base.includes(n)); if (ex.length) base.push(ex[ri(0, ex.length - 1)]); }
+    tiles = [...new Set(base)].map(n => ({ n, k: F.known.findIndex(k => k.val === n), std: [180, 90, 360].includes(n) && !F.known.some(k => k.val === n) }));
+    if (S.lv >= 3 && rnd() < .5) tiles.reverse();
+    ops = [];
+    if (seen("supp") || ["supp", "comp", "tour", "tri", "cale"].includes(rel) || F.x) ops.push("−");
+    if (seen("bis") || rel === "bis") ops.push("÷ 2");
+  }
+  X = []; if (!again) { miss = 0; aided = false; }
+  bolt = null; piece = null; OV = []; hl = {}; carnet = null; busy = false;
+  if (isBolt) { const b = boltX(); bolt = { x: b[0], why: b[1], v: val(b[0]) }; piece = { v: bolt.v, bolt: 1 }; }
+  if (aided) X = answerX();
+  mode = "play";
+  $("carnet").classList.remove("on");
+  $("go").onclick = null; ui(); layout();
+  if (!again && !seen(rel === "supp" && F.x ? "supp" : rel)) demo(rel);
+  else if (!again) say(firstHint());
+}
+function firstHint() {
+  if (bolt) return `Bolt a coupé ${fmtX(bolt.x)}. Il a cru : ${bolt.why}. Recoupe juste.`;
+  if (F.rel === "coins") return "Quel coin faut-il ?";
+  if (F.rel === "cale") return "Quelle cale faut-il ? Calcule-la.";
+  return "Fabrique la mesure de b̂.";
+}
+
+// ---------- l'expression ----------
+const last = () => X[X.length - 1];
+function tapNum(n) {
+  if (busy || mode !== "play") return;
+  if (F.rel === "coins") { X = [{ n, ty: tiles.find(t => t.n === n).ty }]; tone([500], .05); ui(); return; }
+  if (last() && !last().op) X[X.length - 1] = { n }; // un nombre après un nombre le remplace : jamais bloqué
+  else if (last() && last().op === "÷ 2") X = [{ n }];
+  else X.push({ n });
+  tone([440 + X.length * 40], .05); ui(); why();
+}
+function why() {
+  const v = val(X); if (v === null || F.rel === "coins") return;
+  if (v < 0) say("Commence par le plus grand nombre.");
+  else if (v === 360) say("360°, c'est tout le tour : enlève les autres.");
+  else if (v > 180 && F.rel !== "cale") say("Plus de 180° : trop grand pour ce coin.");
+  else if (F.rel === "cale" && v >= 90) say("Une cale, c'est un petit coin.");
+}
+function tapOp(o) {
+  if (busy || mode !== "play") return;
+  if (!X.length) { say("D'abord un nombre, puis le signe."); return; }
+  if (last().op && last().op !== "÷ 2") last().op = o; else X.push({ op: o });
+  tone([330], .05); ui();
+}
+const fmtX = xs => xs.map(t => t.op || (t.ty ? t.ty : t.n + "°")).join(" ") + (xs.length > 1 && val(xs) !== null ? " = " + fmt(val(xs)) + "°" : "");
+function ui() {
+  const c = chOf();
+  $("tname").textContent = c.n;
+  $("dots").innerHTML = Array.from({ length: c.lv }, (_, k) => `<i class="${(S.done[S.ch] || []).includes(k) ? "on" : ""}${k === S.lv ? " cur" : ""}"></i>`).join("");
+  const play = mode === "play";
+  $("expr").style.display = $("tiles").style.display = play ? "" : "none";
+  $("back").hidden = $("cut").hidden = !play; $("go").hidden = true; if (play) $("tiles").style.flexDirection = "";
+  if (play) {
+    const v = val(X), e = $("expr");
+    if (!X.length) e.innerHTML = `<span class="ph">${F.rel === "coins" ? "Touche le coin qu'il faut" : "Touche les nombres pour fabriquer la mesure"}</span>`;
+    else e.innerHTML = X.map(t => t.op ? `<span>${t.op}</span>` : `<span>${t.ty || t.n + "°"}</span>`).join("") + (X.length > 1 && v !== null ? `<span class="eq">= ${fmt(v)}°</span>` : "");
+    const glowN = miss >= 2 && !aided ? useful() : [];
+    $("tiles").innerHTML = tiles.map((t, i) => t.ty
+      ? `<button class="tile ty" data-n="${t.n}">${typeIcon(t.n)}${t.ty}</button>`
+      : `<button class="tile${t.k >= 0 ? " k" : ""}${glowN.includes(t.n) ? " glow" : ""}" data-n="${t.n}">${t.std ? stdIcon(t.n) : ""}${t.n === 0 && F.rel === "cale" ? "0° : pas de cale" : t.n + "°"}${t.k >= 0 ? ` ${hat(F.known[t.k].n)}` : ""}</button>`).join("")
+      + ops.map(o => `<button class="tile op" data-o="${o}">${o}</button>`).join("");
+    $("cut").disabled = !okVal(v);
+    $("cut").textContent = F.rel === "coins" ? "Poser" : "Couper";
+  }
+  drawPrev(); draw();
+}
+function stdIcon(n) {
+  if (n === 180) return `<svg viewBox="0 0 24 24"><path d="M2 15h20" stroke="#262626" stroke-width="2.6"/><path d="M5 15a7 7 0 0 1 14 0" fill="none" stroke="#2F74B5" stroke-width="2"/></svg>`;
+  if (n === 90) return `<svg viewBox="0 0 24 24"><path d="M5 4v15h15" fill="none" stroke="#262626" stroke-width="2.6"/><rect x="5" y="13" width="6" height="6" fill="none" stroke="#2F74B5" stroke-width="2"/></svg>`;
+  return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#2F74B5" stroke-width="2.4"/><circle cx="12" cy="12" r="2" fill="#262626"/></svg>`;
+}
+function typeIcon(v) { const c = { x: 12, y: 21 }, p = { x: c.x + 24 * Math.cos(rad(v)), y: c.y - 20 * Math.sin(rad(v)) }; return `<svg viewBox="0 0 40 24"><path d="M${v === 180 ? 2 : 12} 21H38M12 21L${p.x.toFixed(1)} ${Math.max(1, p.y).toFixed(1)}" stroke="#262626" stroke-width="2.4" fill="none"/>${v === 90 ? '<rect x="12" y="15" width="6" height="6" fill="none" stroke="#2F74B5" stroke-width="1.6"/>' : ""}</svg>`; }
+// la pièce dans les mains du joueur : elle suit la mesure fabriquée
+function drawPrev() {
+  const pv = $("prev"), v = mode === "play" ? val(X) : null;
+  if (F && F.rel === "cale") { const a = okVal(v) ? Math.min(v, 12) * 2.2 : 0; pv.innerHTML = `<path d="M8 40H68L68 ${40 - a}Z" fill="#D9A066" stroke="#7A4E22" stroke-width="2"/><text x="38" y="20" font-size="15" font-weight="700" text-anchor="middle">${okVal(v) ? fmt(v) + "°" : "?"}</text>`; return; }
+  const ok = okVal(v), c = { x: 14, y: 44 }, r = 34, d = ok ? Math.min(v, 180) : 0;
+  const p1 = { x: c.x + r, y: c.y }, p2 = { x: c.x + r * Math.cos(rad(d)), y: c.y - r * Math.sin(rad(d)) };
+  pv.innerHTML = ok ? `<path d="M${c.x} ${c.y}L${p1.x} ${p1.y}A${r} ${r} 0 ${d > 180 ? 1 : 0} 0 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}Z" fill="#D9A066" stroke="#7A4E22" stroke-width="2" stroke-linejoin="round"/><text x="${d > 120 ? 60 : 58}" y="18" font-size="15" font-weight="700" text-anchor="middle">${fmt(v)}°</text>`
+    : `<text x="38" y="34" font-size="22" font-weight="700" text-anchor="middle" fill="#0006">?</text>`;
+}
+
+// ---------- dessin ----------
+const sv = $("sv");
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || sv).appendChild(e); return e; };
+let W = 0, H = 0, SC = 80, CX = 0, CY = 0, CT = 0;
+const P = p => ({ x: CX + (F.mir ? -p.x : p.x) * SC, y: CY - p.y * SC });
+const R0 = () => ({ tri: .5, corr: .5, alt: .5, cale: .5, bis: .9, supp: .9, comp: .8, opp: .7, tour: .75, coins: .7 })[F.rel] || .6;
+function arcPts(S0, r) { const n = Math.max(2, Math.ceil(Math.abs(S0.s) / 4)); const out = []; for (let i = 0; i <= n; i++) out.push(P(add(S0.V, S0.a + S0.s * i / n, r))); return out; }
+function pie(S0, r) { const v = P(S0.V); return `M${v.x} ${v.y}` + arcPts(S0, r).map(q => `L${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join("") + "Z"; }
+function arcD(S0, r) { return arcPts(S0, r).map((q, i) => `${i ? "L" : "M"}${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join(""); }
+function bbox() {
+  const pts = []; F.planks.forEach(p => pts.push(p.p, p.q));
+  [...F.known, F.T].forEach(k => { if (k && k.V && !k.cale) for (let i = 0; i <= 8; i++) pts.push(add(k.V, k.a + k.s * i / 8, R0() * (F.ring ? 1.5 : 1) + .45)); });
+  const xs = pts.map(p => F.mir ? -p.x : p.x), ys = pts.map(p => p.y);
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+}
+function layout() {
+  const land = innerWidth > innerHeight * 1.15, pan = $("pan"), cn = $("carnet");
+  let pw = 0, ph = 0;
+  if (land) { pw = Math.min(360, Math.round(innerWidth * .42)); pan.style.cssText = `right:0;top:56px;bottom:0;width:${pw}px;justify-content:center`; cn.style.right = (pw + 8) + "px"; }
+  else { pan.style.cssText = "left:0;right:0;bottom:0"; ph = pan.offsetHeight; cn.style.right = "8px"; }
+  const stg = $("stage"); stg.style.right = pw + "px"; stg.style.bottom = ph + "px";
+  const r = stg.getBoundingClientRect(); W = r.width; H = r.height;
+  CT = cn.classList.contains("on") ? cn.offsetHeight + 8 : 0;
+  sv.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  if (!F) return;
+  const B = bbox(), m = 34, ah = H - CT;
+  SC = Math.max(30, Math.min((W - 2 * m) / (B.x1 - B.x0), (ah - 2 * m) / (B.y1 - B.y0)));
+  CX = W / 2 - (B.x0 + B.x1) / 2 * SC; CY = CT + ah / 2 + (B.y0 + B.y1) / 2 * SC;
+  draw();
+}
+addEventListener("resize", () => { layout(); });
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (F) layout(); }); ro.observe($("pan")); ro.observe($("carnet")); }
+function plankPath(p, q, w) {
+  const a = P(p), b = P(q), dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L * w / 2, ny = dx / L * w / 2;
+  return { d: `M${a.x + nx} ${a.y + ny}L${b.x + nx} ${b.y + ny}L${b.x - nx} ${b.y - ny}L${a.x - nx} ${a.y - ny}Z`, a, b, nx, ny };
+}
+// les textes du dessin : chacun cherche une place libre (jamais sur un autre texte, ni sous le carnet, ni hors du cadre)
+let placed = [];
+const hits = (b, m = 3) => placed.some(c => b.x < c.x + c.w + m && c.x < b.x + b.w + m && b.y < c.y + c.h + m && c.y < b.y + b.h + m);
+const inside = b => b.x >= 4 && b.x + b.w <= W - 4 && b.y >= CT + 4 && b.y + b.h <= H - 4;
+function spot(cands, w, h) { // cands : centres possibles, du meilleur au moins bon
+  for (const q of cands) { const b = { x: q.x - w / 2, y: q.y - h / 2, w, h }; if (inside(b) && !hits(b)) { placed.push(b); return q; } }
+  const q0 = cands[0]; // sinon : la place libre la plus proche, en tournant autour ; un petit trait la relie à son angle
+  for (let r = 24; r < 260; r += 14) for (let k = 0; k < 24; k++) { const q = { x: q0.x + r * Math.cos(k * Math.PI / 12), y: q0.y + r * Math.sin(k * Math.PI / 12) }, b = { x: q.x - w / 2, y: q.y - h / 2, w, h }; if (inside(b) && !hits(b)) { placed.push(b); q.far = 1; return q; } }
+  const b = { x: Math.max(4, Math.min(W - w - 4, q0.x - w / 2)), y: Math.max(CT + 4, Math.min(H - h - 4, q0.y - h / 2)), w, h }; placed.push(b); return { x: b.x + w / 2, y: b.y + h / 2 };
+}
+function labelAt(S0, nm, txt, col, r, id, big) {
+  const mid = S0.a + S0.s / 2, fs = Math.max(15, Math.min(19, SC / 4.6)), h = fs + 12;
+  const g = el("g", { "data-hit": id || "", class: "lab" + (hl[id] ? " hl" : "") });
+  const rc = el("rect", { height: h, rx: 8, fill: "#fff", stroke: col, "stroke-width": 2.5 }, g);
+  const tx = el("text", { x: 0, "font-size": fs, "font-weight": 700, fill: col, "dominant-baseline": "central", translate: "no" }, g);
+  let a = null;
+  if (nm) { a = document.createElementNS(NS, "tspan"); a.textContent = nm; tx.appendChild(a); }
+  const b = document.createElementNS(NS, "tspan"); b.textContent = (nm ? " " : "") + txt; tx.appendChild(b);
+  let w = 40; try { w = tx.getComputedTextLength() || w; } catch (e) {}
+  const half = Math.min(25, Math.abs(S0.s) / 2 - 4) * Math.sign(S0.s || 1), cands = [];
+  if (F.rel === "tri") for (const dr of [0, 14, 30]) for (const da of [0, 25, -25, 50, -50]) cands.push(P(add(S0.V, mid + 180 + da, (dr + 30) / SC + .12))); // dehors, contre son coin
+  for (const dr of [0, 16, 34, 54, 76, 100, 130]) for (const da of [0, .5, -.5, .9, -.9, 1.5, -1.5]) cands.push(P(add(S0.V, mid + da * half, r + ((big ? 34 : 26) + dr) / SC + (Math.abs(S0.s) < 50 ? 14 / SC : 0))));
+  const q = spot(cands, w + 14, h + 4), x0 = q.x - w / 2;
+  const vv = P(S0.V); if (Math.hypot(q.x - vv.x, q.y - vv.y) > r * SC + 75) q.far = 1; // loin de son angle : un petit trait l'y relie
+  if (q.far) { const o = P(add(S0.V, mid, r * .8)); sv.insertBefore(Object.assign(document.createElementNS(NS, "line"), {}), g); const ln = g.previousSibling; [["x1", o.x], ["y1", o.y], ["x2", q.x], ["y2", q.y], ["stroke", col], ["stroke-width", 2], ["stroke-dasharray", "3 3"]].forEach(([k, v]) => ln.setAttribute(k, v)); }
+  tx.setAttribute("x", x0); tx.setAttribute("y", q.y + 3); rc.setAttribute("x", x0 - 7); rc.setAttribute("width", w + 14); rc.setAttribute("y", q.y - h / 2 + 2);
+  if (a) { let lw = fs * .6; try { lw = a.getComputedTextLength() || lw; } catch (e) {} const y = q.y + 3 - fs * .52; el("path", { d: `M${x0 + lw * .12} ${y}L${x0 + lw / 2} ${y - fs * .26}L${x0 + lw * .88} ${y}`, fill: "none", stroke: col, "stroke-width": 2 }, g); }
+  return g;
+}
+function draw() {
+  if (!F || !W) return;
+  sv.textContent = ""; placed = []; const gaps = [];
+  const defs = el("defs", {});
+  defs.innerHTML = `<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F6C48F"/><line x1="0" y1="0" x2="0" y2="7" stroke="#E07A1F" stroke-width="3"/></pattern>`;
+  // mur de briques claires
+  el("rect", { x: 0, y: 0, width: W, height: H, fill: "var(--wall)" });
+  const bs = Math.max(26, SC * .42), bk = el("g", { stroke: "#A0825A22", "stroke-width": 1 });
+  for (let y = H, i = 0; y > 0; y -= bs / 2, i++) { el("line", { x1: 0, y1: y, x2: W, y2: y }, bk); for (let x = (i % 2) * bs / 2; x < W; x += bs) el("line", { x1: x, y1: y, x2: x, y2: y - bs / 2 }, bk); }
+  const r = R0() * SC, r0 = R0();
+  // les angles connus (orange) et le coin vide (rose)
+  F.known.forEach((k, i) => {
+    if (F.ring) { el("path", { d: arcD(k, r0 * 1.5), fill: "none", stroke: "var(--o)", "stroke-width": hl["k" + i] ? 13 : 9, "stroke-opacity": .75, "data-hit": "k" + i }); return; }
+    el("path", { d: pie(k, r0), fill: "var(--o)", "fill-opacity": hl["k" + i] ? .7 : .35, "data-hit": "k" + i });
+    el("path", { d: arcD(k, r0), fill: "none", stroke: "var(--o)", "stroke-width": hl["k" + i] ? 5 : 3 });
+  });
+  const T = F.T;
+  if (!T.cale) {
+    const done = piece && piece.v === T.val && !piece.bolt;
+    if (!done) { el("path", { d: pie(T, r0 * 1.02), fill: "var(--p)", "fill-opacity": .16, "data-hit": "T" }); el("path", { d: arcD(T, r0 * 1.02), fill: "none", stroke: "var(--p)", "stroke-width": 3, "stroke-dasharray": "7 5" }); }
+    if (piece) {
+      const sg = Math.sign(T.s) || 1, pv = Math.min(piece.v, 359), Sp = sec(T.V, T.a, sg * pv);
+      el("path", { d: pie(Sp, r0 * .98), fill: "var(--wood)", stroke: "var(--woodd)", "stroke-width": 2, "stroke-linejoin": "round", class: piece.drop ? "drop" : "", opacity: piece.fade ? .35 : 1 });
+      el("path", { d: arcD(sec(T.V, T.a, sg * pv), r0 * .6), fill: "none", stroke: "#7A4E2255", "stroke-width": 1.5 });
+      const co = F.rel === "coins";
+      if (piece.v < T.val) { const G = sec(T.V, T.a + sg * pv, sg * (T.val - pv)); el("path", { d: pie(G, r0 * 1.02), fill: "var(--p)", "fill-opacity": .55 }); gaps.push([G, co ? "trop petit" : `il manque ${fmt(T.val - pv)}°`]); airFx(G); }
+      if (piece.v > T.val) { const G = sec(T.V, T.a + T.s, sg * (pv - T.val)); el("path", { d: pie(G, r0 * .98), fill: "url(#hatch)", stroke: "var(--o)", "stroke-width": 2 }); gaps.push([G, co ? "trop grand" : `${fmt(pv - T.val)}° de trop`]); }
+    }
+  }
+  // les planches
+  const shake = piece && piece.v > T.val && !T.cale && piece.shake ? `translate(${Math.sin(performance.now() / 30) * 3} 0)` : "";
+  const gp = el("g", { transform: shake });
+  F.planks.forEach((pk, i) => {
+    const w = (pk.k === "floor" || pk.k === "wall" ? .2 : .13) * SC, pp = plankPath(pk.p, pk.q, w);
+    const fill = pk.k === "floor" ? "#8B5E34" : pk.k === "wall" ? "#C9B89A" : "var(--wood)";
+    el("path", { d: pp.d, fill, stroke: hl["pl" + i] ? "var(--b)" : "var(--woodd)", "stroke-width": hl["pl" + i] ? 4 : 1.5 }, gp);
+    if (pk.k === "w") el("line", { x1: pp.a.x + pp.nx * .3, y1: pp.a.y + pp.ny * .3, x2: pp.b.x + pp.nx * .3, y2: pp.b.y + pp.ny * .3, stroke: "#7A4E2244", "stroke-width": 1.2 }, gp);
+  });
+  F.planks.forEach((pk, i) => { const a = P(pk.p), b = P(pk.q); el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "#000", "stroke-opacity": 0, "stroke-width": 34, "data-hit": "pl" + i }); });
+  if (F.post) el("circle", { cx: P(F.post).x, cy: P(F.post).y, r: .16 * SC, fill: "#8B5E34", stroke: "var(--woodd)", "stroke-width": 2 });
+  if (F.nail) el("circle", { cx: P(F.nail).x, cy: P(F.nail).y, r: 4, fill: "#555" });
+  // codages : parallèles (flèches), coin droit (petit carré), moitiés égales (petits traits), le joint
+  if (F.par) F.par.forEach(i => { const pk = F.planks[i], a = P(pk.p), b = P(pk.q), m = { x: a.x + (b.x - a.x) * .8, y: a.y + (b.y - a.y) * .8 }, u = { x: (b.x - a.x), y: (b.y - a.y) }, L = Math.hypot(u.x, u.y); u.x /= L; u.y /= L; const n = { x: -u.y, y: u.x }; el("path", { d: `M${m.x - u.x * 9 + n.x * 8} ${m.y - u.y * 9 + n.y * 8}L${m.x} ${m.y}L${m.x - u.x * 9 - n.x * 8} ${m.y - u.y * 9 - n.y * 8}`, fill: "none", stroke: hl.par ? "var(--b)" : "var(--ink)", "stroke-width": hl.par ? 5 : 3 }); el("circle", { cx: m.x, cy: m.y, r: 24, fill: "#000", "fill-opacity": 0, "data-hit": "par" }); });
+  F.sq.forEach(q => { const v = q.V, s = .22; const pts = [add(v, q.a, s), add(add(v, q.a, s), q.a + 90, s), add(v, q.a + 90, s)].map(P); el("path", { d: `M${pts[0].x} ${pts[0].y}L${pts[1].x} ${pts[1].y}L${pts[2].x} ${pts[2].y}`, fill: "none", stroke: hl.sq ? "var(--b)" : "var(--ink)", "stroke-width": hl.sq ? 5 : 2.5 }); el("circle", { cx: pts[1].x, cy: pts[1].y, r: 24, fill: "#000", "fill-opacity": 0, "data-hit": "sq" }); });
+  if (F.joint) { const a = P(F.joint[0]), b = P(F.joint[1]); el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: hl.ticks ? "var(--b)" : "var(--woodd)", "stroke-width": 3, "stroke-dasharray": "8 6" }); el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "#000", "stroke-opacity": 0, "stroke-width": 30, "data-hit": "ticks" }); }
+  if (F.ticks) F.ticks.forEach(t => { const m = add(t.V, t.a + t.s / 2, r0 * 1.15), u = U(t.a + t.s / 2), q1 = P({ x: m.x - u.x * .09, y: m.y - u.y * .09 }), q2 = P({ x: m.x + u.x * .09, y: m.y + u.y * .09 }); el("path", { d: arcD(t, r0 * 1.15), fill: "none", stroke: "var(--ink)", "stroke-width": 1.5 }); el("line", { x1: q1.x, y1: q1.y, x2: q2.x, y2: q2.y, stroke: hl.ticks ? "var(--b)" : "var(--ink)", "stroke-width": hl.ticks ? 5 : 3 }); el("circle", { cx: (q1.x + q2.x) / 2, cy: (q1.y + q2.y) / 2, r: 24, fill: "#000", "fill-opacity": 0, "data-hit": "ticks" }); });
+  // noms des planches (d), (d'), (∆)
+  if (F.par || F.line !== undefined) F.planks.forEach(pk => { if (!pk.nm) return; const b = P(pk.q), a = P(pk.p), u = { x: b.x - a.x, y: b.y - a.y }, L = Math.hypot(u.x, u.y); u.x /= L; u.y /= L; const cands = []; for (const t of [24, 50, 80]) for (const sd of [1, -1]) for (const E of [b, a]) { const k = E === b ? -1 : 1; cands.push({ x: E.x + k * u.x * t + sd * u.y * 17, y: E.y + k * u.y * t - sd * u.x * 17 }); } const w = pk.nm.length * 9 + 4, q = spot(cands, w, 22); el("text", { x: q.x, y: q.y, "font-size": 16, "font-style": "italic", "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central", translate: "no", fill: "var(--woodd)" }).textContent = pk.nm; });
+  // les mesures
+  if (T.cale) caleDraw(); // la cale d'abord : les mesures se rangent autour d'elle
+  F.known.forEach((k, i) => labelAt(k, k.n, `= ${k.val}°`, "var(--o)", F.ring ? r0 * 1.5 : r0, "k" + i, !!F.ring));
+  if (!T.cale) {
+    const done = piece && piece.v === T.val && !piece.bolt;
+    labelAt(T, T.n, done ? `= ${T.val}°` : "= ?", done ? "var(--b)" : "var(--p)", r0, "T");
+  }
+  gaps.forEach(g => gapLabel(g[0], g[1]));
+  OV.forEach(o => o());
+}
+function gapLabel(G, txt) {
+  const w = txt.length * 8.2 + 14, cands = [];
+  for (const k of [1.55, 1.9, 2.3, 1.2, 2.8]) for (const da of [0, .3, -.3]) cands.push(P(add(G.V, G.a + G.s / 2 + da * Math.min(30, Math.abs(G.s) / 2), R0() * k)));
+  const q = spot(cands, w, 28);
+  el("rect", { x: q.x - w / 2, y: q.y - 14, width: w, height: 28, rx: 14, fill: "var(--p)" });
+  el("text", { x: q.x, y: q.y + 1, "font-size": 15, "font-weight": 700, fill: "#fff", "text-anchor": "middle", "dominant-baseline": "central" }).textContent = txt;
+}
+function airFx(G) { // l'air passe par le trou
+  const t = (performance.now() / 900) % 1;
+  for (let i = 0; i < 3; i++) { const d = G.a + G.s * (i + 1) / 4, a = P(add(G.V, d, R0() * (.3 + ((t + i / 3) % 1) * 1.2))), b = P(add(G.V, d, R0() * (.55 + ((t + i / 3) % 1) * 1.2))); el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "#5FA8E8", "stroke-width": 3, "stroke-linecap": "round", opacity: .8 }); }
+}
+// La cale : sous le bout de l'étagère. Après la coupe : niveau à bulle et bille.
+function caleDraw() { // la cale se glisse dans la jonction de l'étagère et du renfort (dessinée plus ouverte pour qu'on la voie)
+  const T = F.T, v = P(T.V), done = piece && !piece.bolt && piece.v === T.val;
+  const res = piece ? (F.dl < 0 ? -1 : 1) * (Math.abs(F.dl) - piece.v) : null;
+  const wd = [T.V, add(T.V, 0, .95), add(T.V, 13, .95)].map(P), show = piece && piece.v > 0;
+  el("path", { d: `M${wd[0].x} ${wd[0].y}L${wd[1].x} ${wd[1].y}L${wd[2].x} ${wd[2].y}Z`, fill: show ? "var(--wood)" : "var(--p)", "fill-opacity": show ? 1 : .18, stroke: show ? "var(--woodd)" : "var(--p)", "stroke-width": 2.5, "stroke-dasharray": show ? "" : "6 4", "data-hit": "T" });
+  placed.push({ x: Math.min(wd[0].x, wd[1].x) - 2, y: Math.min(wd[1].y, wd[2].y) - 2, w: Math.abs(wd[1].x - wd[0].x) + 4, h: Math.abs(wd[2].y - wd[1].y) + 4 });
+  const txt = piece ? `cale ${fmt(piece.v)}°` : "cale = ?", col = done ? "var(--b)" : piece ? "var(--woodd)" : "var(--p)", w = txt.length * 9 + 16;
+  const cands = []; for (const d of [-14, -30, 30, -55, 55]) for (const k of [1.3, 1.6, 1.0, 2.0]) cands.push(P(add(T.V, d, k)));
+  const q = spot(cands, w, 26);
+  const g = el("g", { "data-hit": "T", class: "lab" + (hl.T ? " hl" : "") });
+  el("rect", { x: q.x - w / 2, y: q.y - 13, width: w, height: 26, rx: 8, fill: "#fff", stroke: col, "stroke-width": 2.5 }, g);
+  el("text", { x: q.x, y: q.y + 1, "font-size": 16, "font-weight": 700, fill: col, "text-anchor": "middle", "dominant-baseline": "central" }, g).textContent = txt;
+  if (piece) { // niveau à bulle posé sur l'étagère : la bulle au milieu = droit
+    const off = Math.max(-1, Math.min(1, res / 3)) * 34, cands = [-.2, -1.2, .6, -1.8].map(x => { const p = P({ x, y: .65 }); return { x: p.x, y: p.y - 20 }; });
+    const lv = spot(cands, 104, 26);
+    el("rect", { x: lv.x - 50, y: lv.y - 11, width: 100, height: 22, rx: 8, fill: "#F2D24B", stroke: "#8A6D00", "stroke-width": 2 });
+    el("rect", { x: lv.x - 22, y: lv.y - 8, width: 44, height: 16, rx: 6, fill: "#E9F5D9", stroke: "#8A6D00" });
+    el("line", { x1: lv.x - 8, y1: lv.y - 8, x2: lv.x - 8, y2: lv.y + 8, stroke: "#8A6D00" }); el("line", { x1: lv.x + 8, y1: lv.y - 8, x2: lv.x + 8, y2: lv.y + 8, stroke: "#8A6D00" });
+    el("ellipse", { cx: lv.x + off, cy: lv.y, rx: 7, ry: 5, fill: "#fff", stroke: "#4A8A2A", "stroke-width": 2 });
+  }
+}
+
+// ---------- démonstrations et preuves animées (montrer plutôt qu'expliquer) ----------
+function anim(ms, step) { return new Promise(res => { if (reduce) ms = Math.min(ms, 120); const t0 = performance.now(); const f = n => { const t = Math.min(1, (n - t0) / ms); step(t); draw(); if (t < 1) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }); }
+const wait = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 80) : ms));
+const ease = t => 1 - Math.pow(1 - t, 3);
+const rotP = (p, c, th) => { const s = Math.sin(rad(th)), k = Math.cos(rad(th)), x = p.x - c.x, y = p.y - c.y; return { x: c.x + x * k - y * s, y: c.y + x * s + y * k }; };
+// une copie de l'angle â qui bouge : tournée autour de c, ou glissée
+function copyOv(K, f) { return () => { const S0 = f(); el("path", { d: pie(S0, R0()), fill: "var(--o)", "fill-opacity": .55, stroke: "var(--o)", "stroke-width": 3 }); const q = P(add(S0.V, S0.a + S0.s / 2, R0() * .62)); el("text", { x: q.x, y: q.y, "font-size": 16, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: "#7a3d00" }).textContent = K.val + "°"; }; }
+function wholeOv(Wh, p, txt) { return () => { const S0 = sec(Wh.V, Wh.a, Wh.s * p); el("path", { d: arcD(S0, R0() * 1.28), fill: "none", stroke: "var(--b)", "stroke-width": 6, "stroke-linecap": "round" }); if (p > .95 && txt) { const cands = []; for (const k of [.3, .5, .75, 1]) for (const da of [0, 20, -20, 45, -45]) cands.push(P(add(Wh.V, Wh.a + Wh.s / 2 + da, R0() * 1.28 + k))); const q = spot(cands, 64, 30); el("rect", { x: q.x - 30, y: q.y - 14, width: 60, height: 28, rx: 14, fill: "var(--b)" }); el("text", { x: q.x, y: q.y + 1, "font-size": 16, "font-weight": 700, fill: "#fff", "text-anchor": "middle", "dominant-baseline": "central" }).textContent = txt; } }; }
+// un coin de référence (le coin d'une feuille, ou une planche droite) qui s'ouvre sur le coin à comparer
+function refOv(T, d) { return () => {
+  const L = 1.7, V = T.V, a = P(add(V, T.a, L)), o = P(V), b = P(add(V, T.a + d, L));
+  el("path", { d: `M${a.x} ${a.y}L${o.x} ${o.y}L${b.x} ${b.y}`, fill: "none", stroke: "var(--b)", "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": "12 7" });
+  if (d > 89.5 && d < 90.5) { const q = [add(V, T.a, .26), add(add(V, T.a, .26), T.a + 90, .26), add(V, T.a + 90, .26)].map(P); el("path", { d: `M${q[0].x} ${q[0].y}L${q[1].x} ${q[1].y}L${q[2].x} ${q[2].y}`, fill: "none", stroke: "var(--b)", "stroke-width": 3 }); }
+  if (d > 89.5) { const cands = []; for (const k of [1.2, 1.6, .8]) for (const da of [.5, .3, .7]) cands.push(P(add(V, T.a + d * da, k))); const q = spot(cands, 64, 30); el("rect", { x: q.x - 32, y: q.y - 15, width: 64, height: 30, rx: 15, fill: "var(--b)" }); el("text", { x: q.x, y: q.y + 1, "font-size": 16, "font-weight": 700, fill: "#fff", "text-anchor": "middle", "dominant-baseline": "central" }).textContent = Math.round(d) + "°"; }
+}; }
+// la preuve en mouvement d'une relation (sur la figure du niveau) ; elle sert à la démonstration, à l'aide et au carnet
+async function claim(rel, ms = 1400) {
+  const K = F.known[0], T = F.T;
+  if (rel === "opp") { await anim(ms, t => { OV = [copyOv(K, () => ({ V: K.V, a: K.a + 180 * ease(t), s: K.s }))]; }); return { V: K.V, a: K.a + 180, s: K.s }; }
+  if (rel === "corr" || rel === "cale") { const dx = T.V.x - K.V.x, dy = T.V.y - K.V.y, to = rel === "cale" ? F.known[1].V : T.V; const ex = to.x - K.V.x, ey = to.y - K.V.y; hl.par = 1; await anim(ms, t => { OV = [copyOv(K, () => ({ V: { x: K.V.x + ex * ease(t), y: K.V.y + ey * ease(t) }, a: K.a, s: K.s }))]; }); return { V: to, a: K.a, s: K.s, dx, dy }; }
+  if (rel === "alt") { const M = { x: (K.V.x + T.V.x) / 2, y: (K.V.y + T.V.y) / 2 }; hl.par = 1; await anim(ms, t => { OV = [copyOv(K, () => ({ V: rotP(K.V, M, 180 * ease(t)), a: K.a + 180 * ease(t), s: K.s }))]; }); return { V: rotP(K.V, M, 180), a: K.a + 180, s: K.s }; }
+  if (rel === "supp" || rel === "comp" || rel === "tour") {
+    const tot = { supp: 180, comp: 90, tour: 360 }[rel], Wh = F.whole && F.rel === rel ? F.whole : sec(K.V, K.a, Math.sign(K.s) * tot);
+    await anim(ms, t => { OV = [wholeOv(Wh, ease(t), tot + "°")]; }); return Wh;
+  }
+  if (rel === "tri") {
+    const [A, B] = F.known, mA = { x: (A.V.x + T.V.x) / 2, y: (A.V.y + T.V.y) / 2 }, mB = { x: (B.V.x + T.V.x) / 2, y: (B.V.y + T.V.y) / 2 };
+    await anim(ms, t => { const e = ease(t); OV = [copyOv(A, () => ({ V: rotP(A.V, mA, 180 * e), a: A.a + 180 * e, s: A.s })), copyOv(B, () => ({ V: rotP(B.V, mB, 180 * e), a: B.a + 180 * e, s: B.s }))]; });
+    const last = OV.slice(); OV = [...last, () => { const a = P(add(T.V, 180, 1.1)), b = P(add(T.V, 0, 1.1)); el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "var(--b)", "stroke-width": 4, "stroke-dasharray": "10 6" }); }];
+    return { V: T.V };
+  }
+  if (rel === "bis") { const O = F.other, th = T.a - O.a; await anim(ms, t => { OV = [copyOv(O, () => ({ V: O.V, a: O.a + th * ease(t), s: O.s }))]; }); OV = [OV[0]]; return T; }
+  if (rel === "coins") { await anim(ms, t => { OV = [refOv(T, 90 * ease(t))]; }); return null; }
+}
+// la démonstration du chapitre : chaque pas = une animation + 8 mots au plus ; le joueur avance quand il veut
+const DEMO = {
+  coins: [["Un coin droit : le coin d'une feuille.", "q90"], ["Plus petit : aigu. Plus grand : obtus.", "q90"], ["Une planche droite : un angle plat.", "q180"]],
+  supp: [["Une planche droite : un demi-tour.", "whole"], ["Un demi-tour, c'est 180°.", "whole"], ["â en prend une part.", "known"], ["Le reste, c'est b̂ : 180 − â.", "rest"]],
+  comp: [["Le petit carré : un coin droit.", "sq"], ["Un coin droit, c'est 90°.", "whole"], ["â en prend une part.", "known"], ["Le reste, c'est b̂ : 90 − â.", "rest"]],
+  opp: [["2 planches qui se croisent.", "lines"], ["Fais faire un demi-tour à â.", "claim"], ["Il tombe sur b̂ : même mesure.", "rest"]],
+  tour: [["Tout autour du poteau : un tour.", "whole"], ["Un tour complet, c'est 360°.", "whole"], ["Le reste : 360 − â − ĉ.", "rest"]],
+  corr: [["(d) // (d') : parallèles. Elles ne se croisent jamais.", "par"], ["Fais glisser â le long de (∆).", "claim"], ["Il tombe sur b̂ : même mesure.", "rest"]],
+  alt: [["(d) // (d') : parallèles. Elles ne se croisent jamais.", "par"], ["Fais tourner â, comme un Z.", "claim"], ["Il tombe sur b̂ : même mesure.", "rest"]],
+  cale: [["Le dessin ne prouve rien : on calcule.", "known"], ["Si â = b̂, c'est parallèle : pas de cale.", "claim"], ["Sinon, la cale fait la différence.", "rest"]],
+  tri: [["Les 3 coins du toit.", "known"], ["Rassemble â et ĉ en haut.", "claim"], ["Avec b̂ : une ligne droite, 180°.", "rest"]],
+  bis: [["Le joint coupe le coin en 2.", "ticks"], ["2 moitiés égales : mêmes petits traits.", "claim"], ["Une moitié : â ÷ 2.", "rest"]]
+};
+async function demo(rel) {
+  mode = "demo"; ui();
+  const steps = DEMO[rel] || [];
+  for (let i = 0; i < steps.length; i++) {
+    const [txt, fx] = steps[i];
+    say(txt); $("go").textContent = i < steps.length - 1 ? "▶" : "À moi";
+    OV = []; hl = {};
+    if (fx === "whole") await claim(rel);
+    if (fx === "known") F.known.forEach((k, j) => hl["k" + j] = 1);
+    if (fx === "sq") hl.sq = 1;
+    if (fx === "par") hl.par = 1;
+    if (fx === "ticks") hl.ticks = 1;
+    if (fx === "lines") { hl.pl0 = 1; hl.pl1 = 1; }
+    if (fx === "claim") await claim(rel);
+    if (fx === "rest") { if (rel === "supp" || rel === "comp" || rel === "tour") { await claim(rel, 300); F.known.forEach((k, j) => hl["k" + j] = 1); } else await claim(rel, 900); hl.T = 1; }
+    if (fx === "q90") await claim("coins");
+    if (fx === "q180") await anim(900, t => { OV = [refOv(F.T, 180 * ease(t))]; });
+    draw();
+    await tap($("go"));
+  }
+  if (!S.seen.includes(rel)) S.seen.push(rel); save();
+  OV = []; hl = {}; mode = "play"; startLevel(true); miss = 0; say(firstHint());
+}
+const tap = b => new Promise(r => { b.hidden = false; b.onclick = () => { b.onclick = null; r(); }; });
+
+// ---------- couper et poser ----------
+async function cut() {
+  if (busy || mode !== "play") return;
+  const v = val(X); if (!okVal(v)) return;
+  busy = true; S.st.coupes++; save(); OV = []; hl = {};
+  tone([180, 240, 180, 240, 180], .06, "sawtooth", .05);
+  const T = F.T, ok = F.rel === "coins" ? X[0].ty === F.ty : v === T.val;
+  piece = { v: ok ? T.val : v, drop: 1, shake: 1 }; draw();
+  await wait(250);
+  if (ok) {
+    tone([523, 659, 784, 1046], .08); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+    if (!miss && !aided && !bolt) S.st.premier++; if (aided) S.st.aides++; save();
+    piece = { v }; bolt = null; draw();
+    await wait(600); openCarnet(); return;
+  }
+  // pièce fausse : on voit le trou ou ce qui dépasse, l'air passe ; puis la figure change et la preuve rejoue
+  tone([220, 160], .14, "sine", .1); miss++;
+  const t0 = performance.now(); await anim(1600, () => {});
+  piece.shake = 0;
+  if (miss >= 3) aided = true;
+  const m = miss, a = aided; startLevel(true); miss = m; aided = a; if (aided) X = answerX();
+  busy = true;
+  say(HCAP[F.rel] || "Regarde.");
+  await claim(F.rel, 1300); await wait(500);
+  if (F.rel !== "coins" && F.rel !== "cale" && F.rel !== "tri" && F.rel !== "bis") { OV = []; draw(); }
+  busy = false; ui();
+  say(miss >= 3 ? "Le calcul est écrit : coupe." : miss >= 2 ? "Les nombres utiles brillent." : HCAP[F.rel]);
+}
+
+// ---------- le carnet du chef : la rédaction se fait en touchant la figure ----------
+function redac() {
+  const T = F.T, k = F.known, H = n => hat(n), K0 = k[0] ? H(k[0].n) + " = " + k[0].val + "°" : "";
+  switch (F.rel) {
+    case "coins": return { facts: [], s: null, o: null, d: `${H("b")} est un angle ${F.ty} : ${TYPES.find(t => t[0] === F.ty)[2]}.` };
+    case "supp": return { facts: [["pl0", "(d) est une droite"], ["k0", K0]], o: `${H(k[0].n)} et ${H("b")} sont supplémentaires.`, d: `${H("b")} = 180° − ${k[0].val}° = ${T.val}°.` };
+    case "comp": return { facts: [["sq", "le coin est droit"], ["k0", K0]], o: `${H(k[0].n)} et ${H("b")} sont complémentaires.`, d: `${H("b")} = 90° − ${k[0].val}° = ${T.val}°.` };
+    case "opp": return { facts: [["k0", K0]], o: `${H(k[0].n)} et ${H("b")} sont opposés par le sommet.`, d: `${H("b")} = ${H(k[0].n)} = ${T.val}°.` };
+    case "tour": return { facts: [["k0", K0], ["k1", H(k[1].n) + " = " + k[1].val + "°"]], o: `${H("a")}, ${H("c")} et ${H("b")} font le tour du poteau.`, d: `${H("b")} = 360° − ${k[0].val}° − ${k[1].val}° = ${T.val}°.` };
+    case "corr": return { facts: [["par", "(d) // (d')"], ["k0", K0]], o: `${H("a")} et ${H("b")} sont correspondants.`, d: `${H("b")} = ${H("a")} = ${T.val}°.` };
+    case "alt": return { facts: [["par", "(d) // (d')"], ["k0", K0]], o: `${H("a")} et ${H("b")} sont alternes-internes.`, d: `${H("b")} = ${H("a")} = ${T.val}°.` };
+    case "cale": return F.dl === 0
+      ? { facts: [["k0", K0], ["k1", H("b") + " = " + k[1].val + "°"]], o: `${H("a")} et ${H("b")} sont correspondants, et ${H("a")} = ${H("b")}.`, d: `(d) // (d') : pas de cale.` }
+      : { facts: [["k0", K0], ["k1", H("b") + " = " + k[1].val + "°"]], o: `${H("a")} et ${H("b")} sont correspondants, mais ${H("a")} ≠ ${H("b")}.`, d: `(d) et (d') ne sont pas parallèles : cale de ${T.val}°.` };
+    case "tri": return { facts: [["k0", K0], ["k1", H("c") + " = " + k[1].val + "°"]], o: null, pre: "dans le triangle, ", d: `${H("b")} = 180° − ${k[0].val}° − ${k[1].val}° = ${T.val}°.` };
+    case "bis": return { facts: [["ticks", "le joint coupe " + H("a") + " en 2"], ["k0", K0]], o: null, d: `${H("b")} = ${k[0].val}° ÷ 2 = ${T.val}°.` };
+  }
+}
+let CN = null;
+function openCarnet() {
+  const R = redac(); CN = { R, got: [], step: R.facts.length ? "s" : R.o ? "o" : "d", lines: [], tries: 0 };
+  mode = "carnet"; busy = false; $("carnet").classList.add("on"); carnetUI(); layout(); ui(); nextCarnetHint();
+}
+function carnetUI() {
+  const R = CN.R, L = [];
+  if (R.facts.length) L.push(`<div class="ln ${CN.step === "s" ? "todo" : ""}"><span class="k">On sait que</span> ${R.pre || ""}${CN.got.map(i => R.facts[i][1]).join(" et ")}${CN.step === "s" ? " …" : "."}</div>`);
+  if (R.o) L.push(`<div class="ln ${CN.step === "o" ? "todo" : ""} lien">${CN.step === "s" ? "" : CN.step === "o" ? "… (le lien)" : R.o}</div>`);
+  L.push(`<div class="ln ${CN.step === "end" ? "" : "todo"}">${CN.step === "end" ? `<span class="k">Donc</span> ${R.d}` : "<span class='k'>Donc</span> …"}</div>`);
+  // les signes expliqués en vraies phrases, les 2 premières fois
+  const notes = [];
+  if ((S.sym.hat || 0) < 2) notes.push(`${hat("a")} se lit « angle a ».`);
+  if (/\/\//.test(R.o + R.d + R.facts.map(f => f[1]).join("")) && (S.sym.par || 0) < 2) notes.push("// se lit « parallèle à » : elles ne se croisent jamais.");
+  if (/≠/.test(R.o || "") && (S.sym.ne || 0) < 2) notes.push("≠ se lit « n'est pas égal à ».");
+  $("carnet").innerHTML = L.join("") + notes.map(n => `<p class="aide">${n}</p>`).join("");
+  layout();
+}
+function nextCarnetHint() {
+  const R = CN.R; hl = {};
+  if (CN.step === "s") { R.facts.forEach((f, i) => { if (!CN.got.includes(i)) hl[f[0]] = 1; }); say("Le carnet du chef. Touche ce qu'on sait."); $("tiles").style.display = "none"; }
+  if (CN.step === "o") { say("Quel est le lien entre â et b̂ ?"); lienChoices(); }
+  if (CN.step === "d") { hl.T = 1; say("Touche b̂ : écris la conclusion."); }
+  if (CN.step === "end") { $("go").textContent = "Suivant"; $("go").hidden = false; $("go").onclick = next; say("Bien rédigé. Le chef est content."); voice($("carnet").innerHTML); }
+  draw();
+}
+function lienChoices() {
+  const r = F.rel, seenR = x => seen(x) ? `<small>${WORD[x]}</small>` : "";
+  const opts = [r, ...(CONF[r] || [])].map(x => x === "cale" ? "corr" : x);
+  rs = (rs + 11) % 2147483647; const sh = [...new Set(opts)].sort(() => rnd() - .5);
+  const t = $("tiles"); t.style.display = "flex"; t.style.flexDirection = "column";
+  t.innerHTML = sh.map(x => `<button class="ch" data-l="${x}">${relIcon(x)}<span><b>${SHORT[x]}</b>${seenR(x)}</span></button>`).join("");
+}
+async function pickLien(x, b) {
+  if (busy || b.classList.contains("bad")) return;
+  const r = F.rel === "cale" ? "corr" : F.rel;
+  if (x === r) { if (!CN.tries) S.st.lien1++; save(); CN.step = "d"; $("tiles").innerHTML = ""; $("tiles").style.flexDirection = ""; tone([660, 880], .07); carnetUI(); voice(CN.R.o.replace(/<[^>]+>/g, "")); nextCarnetHint(); return; }
+  CN.tries++; b.classList.add("bad"); busy = true;
+  say(`${SHORT[x]} : regarde où ça tombe.`); await claim(x, 1200); await wait(700);
+  say(`Ça ne tombe pas sur b̂. Essaie un autre lien.`); OV = []; draw(); busy = false;
+}
+function tapFig(id) {
+  if (mode === "play" && /^k\d$/.test(id) && F.rel !== "coins") { const t = tiles.find(t => t.n === F.known[+id[1]].val); if (t) tapNum(t.n); return; }
+  if (mode !== "carnet" || busy) return;
+  const R = CN.R;
+  if (CN.step === "s") { const i = R.facts.findIndex(f => f[0] === id || (f[0] === "pl0" && /^pl/.test(id) && F.planks[+id.slice(2)].nm === "(d)")); if (i >= 0 && !CN.got.includes(i)) { CN.got.push(i); tone([600 + 80 * CN.got.length], .06); if (CN.got.length === R.facts.length) { CN.step = R.o ? "o" : "d"; } carnetUI(); nextCarnetHint(); } return; }
+  if (CN.step === "d" && id === "T") { CN.step = "end"; tone([523, 784], .08); if (/\/\//.test(R.o + R.d + R.facts.map(f => f[1]).join(""))) S.sym.par = (S.sym.par || 0) + 1; if (/≠/.test(R.o || "")) S.sym.ne = (S.sym.ne || 0) + 1; S.sym.hat = (S.sym.hat || 0) + 1; save(); carnetUI(); nextCarnetHint(); }
+}
+function next() {
+  const c = chOf(); S.done[S.ch] = [...new Set([...(S.done[S.ch] || []), S.lv])]; S.st.niveaux++;
+  S.lv++; if (S.lv >= c.lv) { S.lv = 0; if (S.ch < CH.length - 1) S.ch++; }
+  save(); $("go").onclick = null; startLevel();
+}
+function relIcon(x) {
+  const P2 = { supp: "M3 22h38M22 22L32 4", comp: "M6 26V2M6 26h36M6 26L34 8", opp: "M4 26L40 2M4 2l36 24", tour: "M22 14L4 6M22 14l18-6M22 14v14", corr: "M2 8h40M2 22h40M10 28L34 2", alt: "M2 8h40M2 22h40M10 28L34 2", tri: "M4 26h36L24 3Z", bis: "M4 26h38M4 26L26 4M4 26l38-12", coins: "M4 26h36M4 26l24-20" }[x] || "";
+  const ex = { corr: '<path d="M22 22a8 8 0 0 0-4-6M30 8a8 8 0 0 0-4-6" stroke="#E07A1F" stroke-width="2.4" fill="none"/>', alt: '<path d="M22 22a8 8 0 0 0-4-6M26 8a8 8 0 0 0 4 4" stroke="#E07A1F" stroke-width="2.4" fill="none"/>' }[x] || "";
+  return `<svg viewBox="0 0 44 30"><path d="${P2}" stroke="#262626" stroke-width="2.4" fill="none"/>${ex}</svg>`;
+}
+
+// ---------- consigne, voix, son ----------
+const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const hatify = t => t.replace(/b̂/g, hat("b")).replace(/â/g, hat("a")).replace(/ĉ/g, hat("c"));
+function say(t) { $("htxt").innerHTML = hatify(esc(t)); if (t) voice(t); }
+let AC = null;
+function tone(fs, d = .09, type = "triangle", v = .12) { if (!S.son) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t0 = AC.currentTime; fs.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t0 + i * d); g.gain.exponentialRampToValueAtTime(.001, t0 + i * d + d * 1.6); o.connect(g).connect(AC.destination); o.start(t0 + i * d); o.stop(t0 + i * d + d * 1.8); }); } catch (e) {} }
+function voice(t) { if (!S.son || !window.speechSynthesis || !t) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/<span class="an"[^>]*>([a-z])<\/span>/g, "angle $1").replace(/<p class="aide">.*?<\/p>/g, "").replace(/<[^>]+>/g, " ").replace(/b̂/g, "angle b").replace(/â/g, "angle a").replace(/ĉ/g, "angle c").replace(/°/g, " degrés").replace(/\/\//g, " parallèle à ").replace(/≠/g, " n'est pas égal à ").replace(/−/g, " moins ").replace(/÷/g, " divisé par ")); u.lang = "fr-FR"; speechSynthesis.speak(u); } catch (e) {} }
+
+// ---------- la carte du chantier (le menu) ----------
+function mapUI() {
+  const nx = CH.findIndex((c, i) => (S.done[i] || []).length < c.lv);
+  $("cards").innerHTML = CH.map((c, i) => { const d = S.done[i] || []; return `<button class="card${i === nx ? " next" : ""}${d.length >= c.lv ? " done" : ""}" data-c="${i}">${relIcon(c.r === "mix" ? "tri" : c.r === "cale" ? "corr" : c.r)}<b>${c.n}</b><span class="dd">${Array.from({ length: c.lv }, (_, k) => `<i class="${d.includes(k) ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("");
+  const t = S.st; $("adst").textContent = `Pièces coupées : ${t.coupes}. Niveaux faits : ${t.niveaux}, dont ${t.premier} du premier coup et ${t.aides} avec le calcul écrit. Lien trouvé du premier coup : ${t.lien1}.`;
+}
+$("mbtn").onclick = () => { mapUI(); $("map").classList.add("on"); };
+$("cont").onclick = () => { $("map").classList.remove("on"); if (!F) { save(); startLevel(); } };
+$("adbtn").onclick = () => { const a = $("ad"); a.style.display = a.style.display === "block" ? "none" : "block"; };
+$("raz").onclick = () => { S = fresh(); save(); $("map").classList.remove("on"); startLevel(); };
+$("cards").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; const i = +b.dataset.c, d = S.done[i] || []; S.ch = i; S.lv = Math.max(0, Array.from({ length: CH[i].lv }, (_, k) => k).find(k => !d.includes(k)) ?? 0); save(); $("map").classList.remove("on"); startLevel(); };
+$("snd").onclick = () => { S.son = S.son ? 0 : 1; save(); $("sndw").style.display = S.son ? "" : "none"; };
+$("sndw").style.display = S.son ? "" : "none";
+$("tiles").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.l) return pickLien(b.dataset.l, b); if (b.dataset.n !== undefined) tapNum(+b.dataset.n); else if (b.dataset.o) tapOp(b.dataset.o); });
+$("back").onclick = () => { if (busy || mode !== "play") return; X.pop(); ui(); };
+$("cut").onclick = cut;
+// Ce qu'un doigt touche : calculé depuis le point touché (le navigateur « aimante » un doigt vers les grandes zones : on ne s'y fie pas).
+// D'abord les étiquettes, puis les codages, puis les angles, puis les planches.
+function hitAt(x, y) {
+  const labs = [...sv.querySelectorAll("g.lab[data-hit]")].reverse();
+  for (const g of labs) { const r = g.querySelector("rect"); if (!r) continue; const bx = +r.getAttribute("x"), by = +r.getAttribute("y"), bw = +r.getAttribute("width"), bh = +r.getAttribute("height"); if (x > bx - 6 && x < bx + bw + 6 && y > by - 6 && y < by + bh + 6) return g.dataset.hit; }
+  let best = null, bd = 1e9;
+  sv.querySelectorAll("circle[data-hit]").forEach(c => { const d = Math.hypot(x - c.getAttribute("cx"), y - c.getAttribute("cy")); if (d < +c.getAttribute("r") && d < bd) { bd = d; best = c.dataset.hit; } });
+  if (best) return best;
+  const w = { x: (x - CX) / SC * (F.mir ? -1 : 1), y: (CY - y) / SC }, inSec = (S0, r1) => { const d = Math.hypot(w.x - S0.V.x, w.y - S0.V.y); if (d > r1 || d < .05) return false; const an = Math.atan2(w.y - S0.V.y, w.x - S0.V.x) * 180 / Math.PI, rel = N((an - S0.a) * Math.sign(S0.s || 1)); return rel <= Math.abs(S0.s); };
+  if (F.T.cale) { const p = sv.querySelector("path[data-hit='T']"); if (p) { const b = p.getBBox(); if (x > b.x - 12 && x < b.x + b.width + 12 && y > b.y - 12 && y < b.y + b.height + 12) return "T"; } }
+  else if (inSec(F.T, R0() * 1.6)) return "T";
+  for (let i = 0; i < F.known.length; i++) if (inSec(F.known[i], R0() * (F.ring ? 1.9 : 1.6))) return "k" + i;
+  sv.querySelectorAll("line[data-hit]").forEach(l => { const g = k => +l.getAttribute(k), ax = g("x1"), ay = g("y1"), dx = g("x2") - ax, dy = g("y2") - ay, L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2)), d = Math.hypot(x - ax - t * dx, y - ay - t * dy); if (d < 20 && d < bd) { bd = d; best = l.dataset.hit; } });
+  return best;
+}
+let down = null;
+sv.addEventListener("pointerdown", e => { const r = sv.getBoundingClientRect(); down = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+sv.addEventListener("pointerup", e => { if (!down) return; const r = sv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, d0 = down; down = null; if (Math.hypot(x - d0.x, y - d0.y) > 16) return; const id = hitAt(d0.x, d0.y); if (id) tapFig(id); });
+// l'air qui passe et la pièce qui tremble bougent tout seuls
+(function loop() { if (piece && !busy && piece.v < F.T.val && !F.T.cale) draw(); setTimeout(() => requestAnimationFrame(loop), 60); })();
+window.__c = { hitAt, get S() { return S; }, get F() { return F; }, get X() { return X; }, get mode() { return mode; }, get busy() { return busy; }, get miss() { return miss; }, get bolt() { return bolt; }, get CN() { return CN; }, val, gen, answerX: () => answerX(), tiles: () => tiles, go: (c, l, sk) => { $("map").classList.remove("on"); S.ch = c; S.lv = l; if (sk) { const r = CH[c].r; if (r === "mix") CH.slice(0, 10).forEach(x => { if (!S.seen.includes(x.r)) S.seen.push(x.r); }); else if (!S.seen.includes(r)) S.seen.push(r); } save(); startLevel(); }, claim, redac: () => redac(), seed: n => { rs = n; } };
+if (!localStorage.getItem(KEY)) { mapUI(); $("map").classList.add("on"); } else startLevel();
+</script>
+</body>
+</html>

@@ -86,3 +86,9 @@ Une entrée par tour : ce qui est fait, comment c'est vérifié, ce qui cloche e
 - Méthode allégée : plus de nouvelle fiche de porte par élément. Une version jouable, le tableau des retours de l'essai dans `fiches/porte-7.md`, un test, les captures regardées.
 - Fait : `tir.html` (9 chapitres, but exact, « Pourquoi ? », rédaction ligne par ligne, Bolt) + `tests/tir.js`. Défauts vus sur les captures et corrigés : lettre O sur un nombre, E sur 108°, corde parasite des arcs de la bissectrice, angle droit caché sous le ballon, panneau trop haut à 320, menu qui débordait.
 - Arrêt : essai n° 3 de l'adulte.
+
+## 11 décembre (nuit) — après l'essai n° 3 : le chantier, version 2
+
+- Décision de l'adulte : les planches + ce qui marche dans Tir. MIRAGE, le basket et Tir en pause (gardés, toujours sur la page des jeux).
+- Fait : `chantier2.html` (11 chapitres, démonstrations, pièce exacte, trou ou dépassement montré, carnet du chef dans chaque niveau, Bolt à recouper, la cale, carte du chantier) + `tests/chantier2.js`. Défauts vus sur les captures et corrigés : étiquettes l'une sur l'autre (placement libre), doigt aimanté vers une planche (toucher calculé), cale qui flottait entre les planches (dans la jonction), « Dans le triangle » après « On sait que », triangle illisible à 320 (étiquettes dehors, panneau plus compact), coin droit de la démonstration sans ses 2 côtés.
+- Arrêt : essai n° 4 de l'adulte.
