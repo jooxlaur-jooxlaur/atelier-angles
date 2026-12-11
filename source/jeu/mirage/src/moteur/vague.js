@@ -16,7 +16,7 @@ export const TOURS = {
 };
 // les illusions. hp avant le réglage de la carte, v = unités par seconde, vies = ce qu'elle prend au Noyau
 export const ILLUSIONS = {
-  brume: { nom: "Brume", hp: 4, v: 62, r: 22, vies: 1 },
+  brume: { nom: "Brume", hp: 4, v: 50, r: 22, vies: 1 },
   rapide: { nom: "Rapide", hp: 2.5, v: 112, r: 16, vies: 1 },
   doute: { nom: "Doute", hp: 5, v: 55, r: 24, vies: 1, doute: 170 },
   bouclier: { nom: "Bouclier", hp: 6, v: 55, r: 24, vies: 1, bouclier: 0.35 },
@@ -48,7 +48,7 @@ export function dansZone(z, p) {
 export function fabriquerTour(C, t) {
   const def = TOURS[t.link], k = t.cert ? 1.5 : 1, R = def.R * (t.cert ? 1.1 : 1);
   const s = C.sectors[t.T], v = C.verts[s.v], m = s.mid * Math.PI / 180;
-  return { ...t, def, dmg: def.dmg * k, R, cdMax: def.cd, cd: 0, z: zones(C, t.T, t.coup, R), pos: [v.p[0] + 62 * Math.cos(m), v.p[1] + 62 * Math.sin(m)] };
+  return { ...t, def, dmg: def.dmg * k, R, cdMax: def.cd, cd: 0, z: zones(C, t.T, t.coup, R), pos: [v.p[0] + 50 * Math.cos(m), v.p[1] + 50 * Math.sin(m)] };
 }
 // longueur d'un chemin et point à une distance donnée
 export function chemin(pts) { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + dist(pts[i - 1], pts[i])); return { pts, L, len: L[L.length - 1] }; }
@@ -64,7 +64,7 @@ export class Vague {
     this.C = C; this.paths = carteJeu.paths.map(chemin); this.tours = tours.map(t => fabriquerTour(C, t));
     this.hpk = hpk; this.t = 0; this.en = []; this.ev = []; this.tues = 0; this.fuites = 0; this.viesPerdues = 0; this.id = 0;
     this.sched = [];
-    for (const g of def) for (let i = 0; i < g.n; i++) this.sched.push({ at: g.at + i * g.gap, type: g.type, path: g.path });
+    for (const g of def) for (let i = 0; i < g.n; i++) this.sched.push({ at: g.at + i * g.gap, type: g.type, path: g.path, hp: g.hp });
     this.sched.sort((a, b) => a.at - b.at || a.path - b.path);
     this.total = this.sched.length;
   }
@@ -73,7 +73,8 @@ export class Vague {
     const dt = DT; this.t += dt; this.ev = [];
     while (this.sched.length && this.sched[0].at <= this.t + 1e-9) {
       const s = this.sched.shift(), I = ILLUSIONS[s.type];
-      this.en.push({ id: ++this.id, type: s.type, I, hp: I.hp * this.hpk, hp0: I.hp * this.hpk, path: s.path, d: 0, p: this.paths[s.path].pts[0].slice(), slow: 1 });
+      const hp = I.hp * this.hpk * (s.hp || 1);
+      this.en.push({ id: ++this.id, type: s.type, I, hp, hp0: hp, path: s.path, d: 0, p: this.paths[s.path].pts[0].slice(), slow: 1 });
     }
     // les Doutes éteignent les tours non certifiées autour d'eux
     for (const T of this.tours) T.off = !T.cert && this.en.some(e => e.I.doute && dist(e.p, T.pos) < e.I.doute);

@@ -70,7 +70,7 @@ const M = p => import(path.join(__dirname, "../mirage/src/moteur", p));
     const g2 = genererCarte(c.monde, c.modele, c.graine);
     if (JSON.stringify(g2.carteJeu) !== JSON.stringify(carteJeu)) bad("même code, autre carte", carteJeu.code);
     // même vague = même résultat
-    const tours = j && carteJeu.plan[2].map(t => ({ ...t, coup: null, link: "borne" }));
+    const tours = carteJeu.givens.filter(id => C.sectors[id]).map(T => ({ T, link: "borne", coup: null }));
     const a = new Vague(C, carteJeu, tours, carteJeu.vagues[2], carteJeu.hpk).jusquauBout(), b = new Vague(C, carteJeu, tours, carteJeu.vagues[2], carteJeu.hpk).jusquauBout();
     if (JSON.stringify(a) !== JSON.stringify(b)) bad("vague pas reproductible");
   }

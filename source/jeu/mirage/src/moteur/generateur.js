@@ -7,6 +7,7 @@ import { coups } from "./liens.js";
 import { vec, n360, angTo, dist, distSeg } from "./geom.js";
 import { Vague, TOURS, ILLUSIONS, zones, dansZone, chemin, pointA } from "./vague.js";
 import { versCode } from "./code.js";
+import { carte11 } from "./fixes.js";
 
 export const LIENS_MONDE = [
   ["opp", "line"], ["opp", "line", "corner"], ["opp", "line", "corner", "corr"], ["opp", "line", "corner", "corr", "alt"],
@@ -230,6 +231,7 @@ export function jouerPlan(C, carteJeu, plan, hpk) {
 
 // ---- une carte complète ----
 export function genererCarte(monde, modele, graine, opts = {}) {
+  if (monde === 0 && modele === 0) { const f = carte11(); f.carteJeu.graine = graine; f.carteJeu.code = versCode(0, 0, graine); return f; }
   const r = rng((graine * 7919 + monde * 104729 + modele * 1299709) >>> 0);
   const nomModele = (CAMPAGNE[monde] && CAMPAGNE[monde].modeles[modele]) || opts.modele;
   const links = LIENS_MONDE[monde];

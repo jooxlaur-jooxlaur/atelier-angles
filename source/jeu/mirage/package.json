@@ -1,0 +1,8 @@
+{
+  "name": "jeu-angles-mirage",
+  "private": true,
+  "type": "module",
+  "description": "MIRAGE TD : le jeu des angles (chaque tour est une preuve). Construit en un seul fichier hors ligne par build.mjs.",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

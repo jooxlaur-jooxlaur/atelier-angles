@@ -6,7 +6,7 @@
 import { vec, n360, inter, clip, dist } from "./geom.js";
 
 const LETTRES = "ABCDEFGHJKLMNPRSTUVXYZ"; // sans I, O, Q, W (O est gardé pour un carrefour seul)
-export const W = 1000, H = 900, BORD = 110, BOUT = 46;
+export const W = 1000, H = 900, BORD = 110, BOUT = 46, CADRE = 270;
 
 export function carte(spec) {
   const err = m => ({ err: m });
@@ -34,10 +34,16 @@ export function carte(spec) {
     v.roads.add(a.id); v.roads.add(b.id);
   }
   if (!V.length) return err("aucun carrefour");
-  // stations le long des routes : carrefours et bouts (points nommés près du bord)
+  // le cadre : ce que l'écran montre (les carrefours et la portée des tours autour) ; les bouts nommés sont à son bord
+  let x0 = Math.min(...V.map(v => v.p[0])) - CADRE, x1 = Math.max(...V.map(v => v.p[0])) + CADRE, y0 = Math.min(...V.map(v => v.p[1])) - CADRE, y1 = Math.max(...V.map(v => v.p[1])) + CADRE;
+  x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(Wd, x1); y1 = Math.min(Hd, y1);
+  const cadre = [x0, y0, x1, y1];
+  // stations le long des routes : carrefours et bouts (points nommés près du bord du cadre)
   for (const r of roads) {
     for (const v of V) if (v.roads.has(r.id)) r.st.push({ v, t: (v.p[0] - r.P[0]) * r.u[0] + (v.p[1] - r.P[1]) * r.u[1] });
-    const ends = r.kind === "ray" ? [r.hi - BOUT] : [r.lo + BOUT, r.hi - BOUT];
+    const cc = clip(r.P, r.u, x0, y0, x1, y1);
+    if (!cc) return err("route hors du cadre");
+    const ends = r.kind === "ray" ? [cc[1] - BOUT] : [cc[0] + BOUT, cc[1] - BOUT];
     for (const t of ends) r.st.push({ end: true, t, p: [r.P[0] + t * r.u[0], r.P[1] + t * r.u[1]] });
     r.st.sort((a, b) => a.t - b.t);
     for (let k = 0; k + 1 < r.st.length; k++) if (r.st[k + 1].t - r.st[k].t < 70) return err("points trop serrés sur une route");
@@ -51,7 +57,7 @@ export function carte(spec) {
   vs.forEach((v, i) => { v.n = take(fix["v" + i] || (V.length === 1 ? "O" : null)); pts[v.n] = v.p; });
   const ends = [];
   for (const r of roads) for (const s of r.st) if (s.end) ends.push(s);
-  ends.sort((a, b) => Math.atan2(a.p[1] - Hd / 2, a.p[0] - Wd / 2) - Math.atan2(b.p[1] - Hd / 2, b.p[0] - Wd / 2));
+  ends.sort((a, b) => Math.atan2(a.p[1] - (y0 + y1) / 2, a.p[0] - (x0 + x1) / 2) - Math.atan2(b.p[1] - (y0 + y1) / 2, b.p[0] - (x0 + x1) / 2));
   ends.forEach(s => { s.n = take(); pts[s.n] = s.p; });
   const nameOf = s => s.v ? s.v.n : s.n;
   // rayons et secteurs à chaque carrefour
@@ -77,7 +83,7 @@ export function carte(spec) {
     if (Math.abs(sumT - 360) > 1e-6) return err("le Mirage a changé l'ordre des routes en " + v.n);
     verts[v.n] = { n: v.n, p: v.p, roads: [...v.roads], rays, sectors: sec };
   }
-  const C = { W: Wd, H: Hd, roads: R, roadList: roads.map(r => r.id), verts, sectors, pts, par: [], right: [], bis: [], tri: [], spec };
+  const C = { W: Wd, H: Hd, cadre, roads: R, roadList: roads.map(r => r.id), verts, sectors, pts, par: [], right: [], bis: [], tri: [], spec };
   C.terrains = Object.values(sectors).filter(s => s.terrain).map(s => s.id);
   C.vOf = (a, b) => Object.values(verts).find(v => v.roads.includes(a) && v.roads.includes(b));
   // parallèles données
