@@ -4,7 +4,7 @@ import { genererCarte, CAMPAGNE, LIENS_MONDE, couverture } from "../moteur/gener
 import { etatDepart } from "../moteur/solveur.js";
 import { verifier, coups, LIENS } from "../moteur/liens.js";
 import { rediger, lineName } from "../moteur/preuve.js";
-import { Vague, DT, fabriquerTour, TOURS, dansZone, chemin, pointA } from "../moteur/vague.js";
+import { Vague, DT, fabriquerTour, TOURS, ILLUSIONS, dansZone, chemin, pointA } from "../moteur/vague.js";
 import { inSector, angTo, dist, vec } from "../moteur/geom.js";
 import { creerVue, dessiner, eclats, placeTerrain, rayonTerrain, TOUR_COUL, COUL, OPT } from "./dessin.js";
 import { S, reveil } from "./sons.js";
@@ -67,7 +67,8 @@ function listeMondes() {
 let P = null;
 const V = creerVue($("#cv"));
 const fmt = v => String(Math.round(v * 100) / 100).replace(".", ",");
-const angHTML = s => s.replace(/\^([^^]+)\^/g, '<span class="ang">$1</span>');
+// ponctuation à la française : jamais « ? » ou « : » seul en début de ligne (espace insécable)
+const angHTML = s => s.replace(/« /g, "«\u00a0").replace(/ (»|:|\?|!|;)/g, "\u00a0$1").replace(/\^([^^]+)\^/g, '<span class="ang">$1</span>');
 const angVoix = s => s.replace(/\^([^^]+)\^/g, (m, x) => "l'angle " + x.split("").join(" ")).replace(/\/\//g, "parallèle à").replace(/°/g, " degrés").replace(/−/g, " moins ");
 
 function lancer(m, i) {
@@ -79,7 +80,9 @@ function lancer(m, i) {
   };
   P.donnesCode = C.right.filter(q => q.secs.length === 1).map(q => q.secs[0]);
   P.appris = liensAuDebut();
+  P.coach = cj.tuto && !SV.coachFait ? { i: 0, attend: null } : null;
   ecran("jeu"); disposer(); preparer(true);
+  if (P.coach) coachMontre();
 }
 function liensAuDebut() {
   const { cj, m, i } = P;
@@ -104,6 +107,7 @@ function preparer(debut) {
   else bulle(`Vague ${P.k + 1} : prépare-toi.`);
   actions();
   P.dernier = performance.now();
+  if (!neufs.length && !debut) coachSur("prep");
 }
 function annonce() {
   const g = P.cj.vagues[P.k] || [], n = {};
@@ -120,33 +124,37 @@ function onSait() {
   const { C, cj } = P, f = [];
   for (const id of cj.givens) {
     const s = C.sectors[id];
-    if (s) f.push(`^${s.name}^ = ${fmt(s.tv)}°`);
+    if (s) f.push([`^${s.name}^ = ${fmt(s.tv)}°`, id]);
     else { const b = C.bis.find(b => b.whole.id === id); if (b) f.push(`^${b.whole.name}^ = ${fmt(b.whole.tv)}°`); }
   }
   for (const q of C.right) f.push(`^${q.name}^ = 90° (petit carré)`);
   for (const [a, b] of C.par) f.push(`${lineName(C, a)} // ${lineName(C, b)}`);
   for (const b of C.bis) f.push(`${lineName(C, b.road)} coupe ^${b.whole.name}^ en 2 moitiés égales`);
   const el = $("#onsait");
-  el.innerHTML = `<b>On sait</b>` + f.map(x => `<span class="f">${angHTML(x)}</span>`).join("");
-  el.onclick = () => el.classList.toggle("plie");
+  el.innerHTML = `<b id="os-t">On sait</b>` + f.map(x => Array.isArray(x) ? `<button class="f" data-os="${x[1]}">${angHTML(x[0])}</button>` : `<span class="f">${angHTML(x)}</span>`).join("");
+  $("#os-t").onclick = () => el.classList.toggle("plie");
+  for (const b of el.querySelectorAll("[data-os]")) b.onclick = () => { const s = C.sectors[b.dataset.os]; P.flash = { id: b.dataset.os, t: performance.now() }; S.toucher(); parle(`^${s.name}^ = ${fmt(s.tv)}°`); };
 }
 function bulle(t, bolt) { $("#b-t").innerHTML = angHTML(t); $("#bulle").classList.toggle("bolt", !!bolt); P && (P.bulleTxt = t); }
 $("#b-say").innerHTML = IC.voix;
 $("#b-say").onclick = () => {
   if (!P || !("speechSynthesis" in window)) return;
-  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(angVoix(P.bulleTxt || "")); u.lang = "fr-FR"; u.rate = 0.95; speechSynthesis.speak(u);
+  parle(P.bulleTxt || "");
 };
+function parle(t) { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(angVoix(t)); u.lang = "fr-FR"; u.rate = 0.95; speechSynthesis.speak(u); }
 
 // ---------- le panneau d'actions (une seule chose à faire à la fois) ----------
-function actions() { actions0(); ajuster(); }
+function actions() {
+  actions0();
+  const c = coachActif() ? coachEtape() : null;
+  for (const b of document.querySelectorAll("#act button")) { const off = !!c && !(c.el && b.closest(c.el)); b.disabled = off; b.classList.toggle("eteint", off); }
+  $("#onsait").classList.toggle("cache", !!(P && P.coach && P.coach.i < COACH.findIndex(c => c.onsait)));
+  ajuster(); if (P && P.coach) requestAnimationFrame(coachUI);
+}
 function actions0() {
   const a = $("#act");
   if (!P) return;
-  if (P.phase === "vague") {
-    a.innerHTML = `<div class="ligne"><button class="btn" id="a-vite">${IC.vitesse} ${P.vitesse === 1 ? "Plus vite" : "Normal"}</button></div>`;
-    $("#a-vite").onclick = () => { P.vitesse = P.vitesse === 1 ? 2.5 : 1; actions(); };
-    return;
-  }
+  if (P.phase === "vague") { a.innerHTML = ""; return; } // pendant la vague : on regarde, rien à toucher
   if (P.geste) { // pendant un geste : rien d'autre à toucher que la carte (et Annuler)
     a.innerHTML = `<div class="ligne"><button class="btn" id="a-ann">Annuler</button></div>`;
     $("#a-ann").onclick = annulerSel; return;
@@ -192,8 +200,9 @@ cv.addEventListener("pointerdown", e => {
   const r = cv.getBoundingClientRect(), mp = V.toMap([e.clientX - r.left, e.clientY - r.top]);
   P.dernier = performance.now(); doigt(null);
   if (P.geste) { cv.setPointerCapture(e.pointerId); geste = { id: e.pointerId, a: angTo(P.geste.o, mp) }; return; }
-  if (P.phase !== "prep" || P.piece || P.calc) { if (P.calc) bulle("Écris ton calcul, puis Poser."); return; }
+  if (P.phase !== "prep" || P.piece || P.calc) { if (P.calc) bulle(coachActif() ? coachEtape().txt : "Écris ton calcul, puis Poser."); return; }
   const id = terrainSous(mp);
+  if (coachActif()) { const c = coachEtape(); if (!c.terrain || id !== c.terrain) { bulle(c.txt); coachRappel(); return; } }
   if (id) toucherTerrain(id);
 });
 cv.addEventListener("pointermove", e => {
@@ -215,6 +224,7 @@ function toucherTerrain(id) {
       if (k >= 0) P.sel.src.splice(k, 1); else P.sel.src.push(id);
       S.toucher();
       bulle(P.sel.src.length ? "Choisis le lien." : "Touche un angle connu.");
+      if (P.sel.src.length) coachSur("source");
       return;
     }
     choisirCible(id); return;
@@ -238,7 +248,7 @@ function choisirCible(id) {
   P.sel = { T: id, src: [], err: 0, ind: 0, aide: false };
   P.tourChoisie = null; S.toucher();
   bulle("Touche un angle connu.");
-  actions();
+  actions(); coachSur("cible");
 }
 function annulerSel() { P.sel = null; P.calc = null; P.piece = null; P.geste = null; bulle("D'accord."); actions(); }
 
@@ -250,7 +260,7 @@ function choisirLien(link) {
   const res = verifier(C, st, sel.T, link, sel.src);
   if (res.ok && P.E < 2) { annulerSel(); bulle("Plus assez d'énergie. Lance la vague !"); S.rate(); return; }
   if (res.ok) {
-    S.clac();
+    S.clac(); coachSur("lien");
     // les 3 premières fois, le joueur fait le geste lui-même (dashboard 4.3, point 7)
     const premiere = (SV.usage[link] || 0) < 3;
     if (premiere && link === "opp") return gesteDemiTour(res);
@@ -276,10 +286,13 @@ function apresJuste(res) {
   if (res.kind === "same") return poser(P.sel.T, res.link, res, null, true);
   P.calc = { res, txt: "", err: 0 };
   const tot = res.div ? "" : res.tot;
-  bulle(res.div ? "La moitié : divise par 2." : res.link === "corner" ? "Le coin droit : 90° en tout." : res.link === "tri" ? "Le triangle : 180° en tout." : "La ligne droite : 180° en tout.");
+  const debut = (SV.usage[res.link] || 0) < 3, connus = res.src.map(id => fmt(P.st.val[id]) + "°").join(" et ");
+  bulle(res.div ? (debut ? `L'angle entier fait ${connus}. Le « ? » en est la moitié : divise par 2.` : "La moitié : divise par 2.")
+    : debut ? `${res.link === "corner" ? "Le coin droit fait 90°" : res.link === "tri" ? "Le triangle fait 180°" : "La ligne droite fait 180°"} en tout. Le « ? », c'est ce qui reste sans ${connus}.`
+    : res.link === "corner" ? "Le coin droit : 90° en tout." : res.link === "tri" ? "Le triangle : 180° en tout." : "La ligne droite : 180° en tout.");
   piecePlan(res);
   actions();
-  void tot;
+  void tot; coachSur("calc");
 }
 function touche(k) {
   const c = P.calc; P.dernier = performance.now(); doigt(null); S.toucher();
@@ -335,6 +348,7 @@ function poser(T, link, coup, red, prouve) {
   S.tour(); eclats(V, placeTerrain(C, T).tour, TOUR_COUL[link], 18, performance.now());
   bulle(link === "borne" ? "Tour posée !" : `${TOURS[link].nom} ! ${LIENS[link].court}.`);
   hud(); actions(); P.dernier = performance.now();
+  coachSur("tour");
 }
 
 // ---------- la pièce en forme d'angle ----------
@@ -363,7 +377,8 @@ function animerFaux(link, srcId, Tid) {
 function piecePlan(res) {
   const { C } = P, T = C.sectors[P.sel.T], R = rayonTerrain(C, T.v);
   const parts = res.src.filter(id => C.sectors[id] && C.sectors[id].v === T.v).map(id => ({ a: C.sectors[id].a.d, w: C.sectors[id].dv, col: COLS(id), txt: null }));
-  P.piece = { t0: performance.now(), dur: 400, cache: P.sel.T, frame: () => ({ o: C.verts[T.v].p, a: T.a.d, w: T.dv, R: R * 1.02, col: COUL.p, txt: "?", extra: parts }) };
+  const rg = res.link === "line" || res.link === "corner" ? regionCalc(res) : null;
+  P.piece = { t0: performance.now(), dur: 400, cache: P.sel.T, frame: () => ({ o: C.verts[T.v].p, a: T.a.d, w: T.dv, R: R * 1.02, col: COUL.p, txt: "?", extra: parts, cadre: rg ? { a: rg.a0, w: rg.W, txt: res.tot + "°" } : null }) };
 }
 function gesteDemiTour(res) {
   const { C } = P, s = C.sectors[res.src[0]], T = C.sectors[P.sel.T], R = rayonTerrain(C, T.v), txt = fmt(P.st.val[s.id]) + "°", col = COLS(s.id);
@@ -422,6 +437,7 @@ function lancerVague() {
   P.phase = "vague"; P.acc = 0;
   P.sim = new Vague(P.C, P.cj, P.tours.map(t => ({ T: t.T, link: t.link, coup: t.coup, cert: !!t.cert })), P.cj.vagues[P.k], P.cj.hpk * (1 + 0.12 * P.k));
   P.annonce = null; S.vague(); bulle("Regarde tes tours travailler !"); actions(); doigt(null);
+  coachSur("vague");
 }
 function pasVague(now, dt) {
   P.acc += Math.min(0.1, dt) * P.vitesse;
@@ -477,10 +493,91 @@ function copie() {
 function carteNouveau(neufs) {
   P.neufs = neufs; S.nouveau();
   boite(neufs.map(l => `<div class="nouv"><span style="color:${TOUR_COUL[l]}">${LIEN_IC[l].replace('class="i"', 'class="i" style="width:72px;height:72px"')}</span><div><h2 style="color:${TOUR_COUL[l]}">Nouvelle tour : ${TOURS[l].nom}</h2><p style="margin:4px 0 0">${LIENS[l].nom}. ${DIT_LIEN[l]}</p></div></div>`).join("") + `<button class="btn prim" id="n-ok">J'y vais</button>`);
-  $("#n-ok").onclick = () => { boite(null); bulle(`Vague ${P.k + 1} : prépare-toi.`); P.dernier = performance.now(); };
+  $("#n-ok").onclick = () => { boite(null); bulle(`Vague ${P.k + 1} : prépare-toi.`); P.dernier = performance.now(); coachSur("prep"); };
 }
 function boite(html) { const v = $("#voile"); if (!html) { v.classList.remove("on"); $("#boite").innerHTML = ""; return; } $("#boite").innerHTML = html; v.classList.add("on"); doigt(null); }
 function pulse(sel) { const e = $(sel); e.classList.remove("moins"); void e.offsetWidth; e.classList.add("moins"); }
+
+// ---------- le guide du tout début (carte 1-1, 1re fois) : une seule chose possible, le reste assombri ----------
+// Retour de l'adulte (11 décembre) : « dès le tout premier écran, je ne savais absolument pas quoi faire ».
+// Chaque étape : ce qu'on éclaire (un angle, le Noyau, un bouton), une phrase courte à côté, ce qui la termine.
+const COACH = [
+  { spot: "noyau", txt: "Voici ton cristal. Des fantômes veulent le casser.", fin: "suivant", demo: true },
+  { spot: "chemin", txt: "Ils arrivent par le chemin violet.", fin: "suivant", demo: true },
+  { spot: "O2", txt: "Pour les arrêter, tu construis des tours sur les angles. Ça, c'est un angle : l'ouverture entre 2 routes.", fin: "suivant" },
+  { spot: "O2", trace: "O2", txt: "Son nom : ^AOB^. On part de A, on passe par le coin O, on finit à B.", fin: "suivant" },
+  { spot: "O2", txt: "Il mesure 60 degrés. On écrit : 60°. Plus l'angle est ouvert, plus le nombre est grand.", fin: "suivant" },
+  { spot: "O2", terrain: "O2", txt: "On connaît sa mesure : on peut y construire. Touche le 60°.", fin: "tour" },
+  { spot: "O2", txt: "Ta tour tire dans son angle. Le fantôme passe dedans : paf !", fin: "suivant" },
+  { el: "#onsait", txt: "Ici, ce qu'on sait. « ^AOB^ = 60° » veut dire : l'angle AOB mesure 60°.", fin: "suivant", onsait: true },
+  { el: "#j-e", txt: "Une tour coûte 2 éclairs. Il en revient à chaque vague.", fin: "suivant" },
+  { el: "#a-go", txt: "Prêt ? Lance la vague.", fin: "vague" },
+  { attend: "prep", spot: "O0", terrain: "O0", txt: "Ici, « ? » : on ne connaît pas la mesure de l'angle. Pas de mesure, pas de tour. Touche le « ? ».", fin: "cible" },
+  { spot: "O2", terrain: "O2", txt: "Quel angle connu peut t'aider ? Le 60°, juste en face. Touche-le.", fin: "source" },
+  { el: '[data-l="opp"]', txt: "En face, ce sont des angles opposés : même mesure. Touche « Opposés ».", fin: "lien" },
+  { attend: "tour", el: "#a-go", txt: "Prouvé : 60° aussi ! Lance la vague.", fin: "vague" },
+  { attend: "prep", spot: "O3", terrain: "O3", txt: "Encore un « ? ». Touche-le.", fin: "cible" },
+  { spot: "O2", terrain: "O2", txt: "Il est collé au 60°, sur la même ligne droite. Touche le 60°.", fin: "source" },
+  { el: '[data-l="line"]', txt: "Une ligne droite fait 180° en tout. Touche « Ligne droite ».", fin: "lien" },
+  { attend: "calc", spot: "demi:O3", txt: "La ligne droite fait 180° en tout. Le 60° en prend une partie. Le « ? », c'est ce qui reste.", fin: "suivant" },
+  { el: ".calc", txt: "Ce qui reste : 180 − 60. Tape 180, puis −, puis 60. Ensuite : Poser.", fin: "tour" },
+  { el: "#a-go", txt: "Bravo ! Tu as compris : pas de tour sans preuve. Lance la vague, puis à toi de jouer.", fin: "vague" },
+];
+const coachEtape = () => P && P.coach && P.coach.i < COACH.length ? COACH[P.coach.i] : null;
+const coachActif = () => { const c = coachEtape(); return !!(c && !P.coach.attend && !$("#voile").classList.contains("on")); };
+function coachRappel() { const b = $("#coach"); b.classList.remove("rappel"); void b.offsetWidth; b.classList.add("rappel"); doigt(null); P.dernier = performance.now() - 5000; }
+function coachMontre() {
+  const c = coachEtape();
+  if (!c) { if (P.coach) { P.coach = null; SV.coachFait = 1; sauver(); } coachUI(); return; }
+  if (P.coach.attend) { coachUI(); return; }
+  bulle(c.txt); actions(); coachUI(); P.dernier = performance.now();
+}
+function coachSur(ev) {
+  if (P.coach) P.coach.t0 = 0;
+  const c = coachEtape(); if (!c) return;
+  if (P.coach.attend) { if (P.coach.attend === ev) { P.coach.attend = null; coachMontre(); } return; }
+  if (c.fin === ev) { P.coach.i++; const n = coachEtape(); P.coach.attend = n && n.attend ? n.attend : null; coachMontre(); }
+}
+// la phrase à côté de ce qu'elle fait toucher, et le bouton Suivant dedans quand il n'y a rien d'autre à faire
+function coachUI() {
+  const b = $("#coach"); for (const e of document.querySelectorAll(".c-spot")) e.classList.remove("c-spot");
+  const c = coachActif() ? coachEtape() : null;
+  document.body.classList.toggle("coach-on", !!c);
+  if (!c) { b.classList.remove("on"); return; }
+  b.innerHTML = `<div class="cl"><p>${angHTML(c.txt)}</p><button class="say" id="c-say" aria-label="Lire à voix haute">${IC.voix}</button></div>${c.fin === "suivant" ? `<button class="btn prim" id="c-ok">Suivant</button>` : ""}`;
+  $("#c-say").onclick = () => parle(c.txt);
+  if (c.fin === "suivant") $("#c-ok").onclick = () => { S.toucher(); coachSur("suivant"); };
+  b.classList.add("on");
+  if (c.el) { const e = $(c.el); if (e) e.classList.add("c-spot"); }
+  coachPlace();
+}
+function coachCible() { // centre écran (dans #jeu) et rayon de ce qui est éclairé
+  const c = coachEtape(); if (!c) return null;
+  if (c.el) { const e = $(c.el); if (!e) return null; const r = e.getBoundingClientRect(), j = $("#jeu").getBoundingClientRect(); return { x: r.left + r.width / 2 - j.left, y: r.top + r.height / 2 - j.top, h: r.height / 2 + 6, el: true }; }
+  const m = coachSpot(); if (!m) return null; const p = ecranDe(m.p); return { x: p[0], y: p[1], h: m.r * V.s };
+}
+function coachSpot() { // en coordonnées de la carte
+  const c = coachEtape(); if (!c || c.el) return null;
+  const { C, cj } = P;
+  if (c.spot === "noyau") return { p: cj.noyau, r: 90 };
+  if (c.spot === "chemin") { const ch = chemin(cj.paths[0]); return { p: pointA(ch, ch.len * 0.45), r: 120 }; }
+  if (c.spot.startsWith("demi:")) { const v = C.sectors[c.spot.slice(5)].v; return { p: C.verts[v].p, r: rayonTerrain(C, v) * 1.45 }; }
+  const s = C.sectors[c.spot]; if (!s) return null; return { p: placeTerrain(C, c.spot).lab, r: 70 };
+}
+function coachPlace() {
+  const b = $("#coach"), t = coachCible(); if (!t || !b.classList.contains("on")) return;
+  const J = $("#jeu").getBoundingClientRect();
+  if (!t.el) { // un endroit de la carte : la phrase en haut du panneau, toujours au même endroit, jamais sur la figure
+    const pr = $("#pan").getBoundingClientRect(); b.style.width = (pr.width - 20) + "px";
+    b.style.left = (pr.left - J.left + 10) + "px"; b.style.top = (pr.top - J.top + 8) + "px"; return;
+  }
+  const w = Math.min(340, J.width - 20); b.style.width = w + "px";
+  const h = b.offsetHeight, haut = t.y - t.h - 14 - h, bas = t.y + t.h + 14;
+  // un bouton : la phrase au-dessus, sinon en dessous, sinon (téléphone couché) sur la carte à côté ; jamais dessus
+  if (haut >= 56) y0(haut); else if (bas + h <= J.height - 8) y0(bas);
+  else { const z = $("#zone"), zw = Math.min(340, z.offsetWidth - 20); b.style.width = zw + "px"; b.style.left = (z.offsetLeft + 10) + "px"; b.style.top = Math.max(56, Math.min(J.height - b.offsetHeight - 8, t.y - b.offsetHeight / 2)) + "px"; }
+  function y0(y) { b.style.left = Math.max(10, Math.min(J.width - w - 10, t.x - w / 2)) + "px"; b.style.top = Math.max(56, Math.min(J.height - h - 8, y)) + "px"; }
+}
 
 // ---------- le doigt dessiné : jamais 4 s sans savoir quoi toucher ----------
 function ecranDe(mp) { const z = $("#zone"), p = V.toScreen(mp); return [z.offsetLeft + p[0], z.offsetTop + p[1]]; }
@@ -488,13 +585,22 @@ function centreDe(el) { const r = el.getBoundingClientRect(), j = $("#jeu").getB
 function doigt(p) { const d = $("#doigt"); if (!p) { d.classList.remove("on"); return; } d.style.left = p[0] + "px"; d.style.top = p[1] + "px"; d.classList.add("on"); }
 function conseil() {
   if (!P || P.phase !== "prep" || $("#voile").classList.contains("on")) return null;
+  if (coachActif()) {
+    const c = coachEtape();
+    if (c.el === ".calc" && P.calc) { // le doigt montre la touche d'après : 1, 8, 0, −, 6, 0, puis Poser
+      const but = "180−60", tx = P.calc.txt, k = !but.startsWith(tx) ? "⌫" : tx === but ? "OK" : but[tx.length];
+      const e = document.querySelector(`[data-k="${k}"]`); return e ? [centreDe(e), null] : null;
+    }
+    const t = coachCible(); return c.fin === "suivant" || !t ? null : [[t.x, t.y], null];
+  }
   const { C, st } = P;
   if (P.geste) { const a = P.geste.o, t = performance.now() / 600, r = 120; return [ecranDe([a[0] + r * Math.cos(t), a[1] + r * Math.sin(t)]), P.geste.need ? "Glisse ton doigt autour du carrefour." : "Tourne ton doigt : un demi-tour."]; }
   if (P.piece && !P.calc) return null;
-  if (P.calc) return [centreDe($("#c-ecr")), "Écris le calcul, puis Poser."];
+  if (P.calc) return [centreDe($("#a-ind")), "Bloqué ? Touche « Indice »."];
   if (P.sel) {
     if (!P.sel.src.length) { const k = C.terrains.filter(id => st.val[id] != null); if (!k.length) return null; const id = k[Math.floor(performance.now() / 1500) % k.length]; return [ecranDe(placeTerrain(C, id).lab), "Touche un angle dont tu connais la mesure."]; }
-    return [centreDe(document.querySelector(".liens")), "Quel lien entre les 2 angles ?"];
+    const ls = [...document.querySelectorAll(".liens .lb")]; if (!ls.length) return null;
+    return [centreDe(ls[Math.floor(performance.now() / 1500) % ls.length]), ls.length > 1 ? "Quel lien entre les 2 angles ? Touche-le." : "Touche le lien."];
   }
   if (P.E >= 2) {
     const id = meilleurTerrain(); if (id) return [ecranDe(placeTerrain(C, id).lab), st.val[id] != null ? `Touche le ${fmt(st.val[id])}° : pose une tour.` : "Touche le « ? » : prouve-le."];
@@ -564,9 +670,17 @@ function boucle(now) {
     const M = { C: P.C, cj: P.cj, chemins: P.chemins || (P.chemins = P.cj.paths.map(chemin)), pointA, st: P.st, sel: P.sel, piece: P.piece, annonce: P.annonce, sim: P.sim, coupNoyau: P.coupNoyau, tourChoisie: P.tourChoisie, donnesCode: P.donnesCode,
       parsDessin: [...P.st.par].map(k => k.split("|")), rumeurs: P.cj.spec.rumeur || [],
       toursDessin: P.sim ? P.sim.tours : P.tours.map(t => Object.assign(fabriquerTour(P.C, t), { nait: t.nait })) };
+    // un fait de « On sait » touché : son angle s'allume sur la carte, avec son nom tracé
+    if (!coachActif() && P.flash && now - P.flash.t < 2600) { const s = P.C.sectors[P.flash.id]; if (s) { M.spot = { p: placeTerrain(P.C, s.id).lab, r: 70 }; M.trace = { pts: s.name.split("").map(n => P.C.pts[n]), t0: P.flash.t }; } }
+    if (coachActif()) {
+      const c = coachEtape(); M.spot = c.el ? { tout: true } : coachSpot();
+      if (c.trace) M.trace = { pts: P.C.sectors[c.trace].name.split("").map(n => P.C.pts[n]), t0: P.coach.t0 || (P.coach.t0 = now) };
+      if (c.demo && !P.sim) { const ch = M.chemins[0], d = (now / 1000 * 90) % (ch.len + 120); if (d < ch.len) M.sim = { en: [{ type: "brume", I: ILLUSIONS.brume, p: pointA(ch, d), id: 1, hp: 1, hp0: 1 }] }; }
+      coachPlace();
+    }
     dessiner(V, M, now);
     // le doigt : après 4 s sans geste (tout de suite au début du tutoriel)
-    const attente = P.cj.tuto && P.k < 3 ? 1500 : 4000;
+    const attente = coachActif() ? 700 : P.cj.tuto && P.k < 3 ? 1500 : 4000;
     // puis, si rien ne bouge, la bulle le dit aussi en mots (le message d'avant a eu le temps d'être lu)
     if (now - P.dernier > attente) { const c = conseil(); if (c) { doigt(c[0]); if (now - P.dernier > Math.max(attente, 3500) && c[1] && P.bulleTxt !== c[1]) bulle(c[1]); } }
   }
@@ -575,4 +689,5 @@ function boucle(now) {
 requestAnimationFrame(boucle);
 
 // pour les tests (aucune donnée d'élève) : l'état de la partie
+window.__coach = () => coachActif() ? coachEtape() : null;
 window.__mirage = { get P() { return P; }, cran, listeMondes, V, lancer, terrainSous, ecranDe, SV, sauver, calculer, meilleur: () => { const m = meilleurCoup(); return m && { T: m.T, link: m.link, src: m.coup ? m.coup.src : [], value: m.coup ? m.coup.value : null }; }, coups: T => coups(P.C, P.st, T, [...P.appris]) };

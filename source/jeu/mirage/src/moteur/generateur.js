@@ -239,6 +239,8 @@ export function genererCarte(monde, modele, graine, opts = {}) {
   for (let essai = 0; essai < 3000; essai++) {
     const spec = MODELES[nomModele](r);
     if (!spec) continue;
+    // au début, des mesures rondes (calcul de tête possible) : de 10 en 10 au monde 1, de 5 en 5 au monde 2
+    if (monde <= 1) { const pas = monde === 0 ? 10 : 5; for (const rd of spec.roads) rd.t = n360(Math.round(rd.t / pas) * pas); }
     const C = carte(spec);
     if (C.err) continue;
     if (spec.nv && Object.keys(C.verts).length !== spec.nv) continue;

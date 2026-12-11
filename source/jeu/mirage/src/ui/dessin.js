@@ -151,6 +151,25 @@ export function dessiner(V, M, now) {
     const col = et === "donne" ? COUL.o : et === "prouve" ? COUL.b : COUL.p;
     pastille(g, txt, pl.lab[0], pl.lab[1], val != null ? 30 : 34, col);
   }
+  // le guide du début : tout s'assombrit sauf ce qu'on éclaire (un cercle de la carte), avec un anneau qui bat
+  if (M.spot) {
+    const [x0, y0, x1, y1] = V.visible();
+    g.save(); g.fillStyle = "rgba(5,4,15,.72)"; g.beginPath(); g.rect(x0 - 10, y0 - 10, x1 - x0 + 20, y1 - y0 + 20);
+    if (M.spot.p) g.arc(M.spot.p[0], M.spot.p[1], M.spot.r, 0, Math.PI * 2, true);
+    g.fill("evenodd");
+    if (M.spot.p) { g.strokeStyle = COUL.y; g.lineWidth = 5; g.globalAlpha = 0.6 + 0.4 * Math.sin(t * 5); g.beginPath(); g.arc(M.spot.p[0], M.spot.p[1], M.spot.r + 4 * Math.sin(t * 5), 0, 7); g.stroke(); }
+    g.restore();
+  }
+  // le nom d'un angle qu'on lit : on part de la 1re lettre, on passe par le sommet, on finit à la 3e
+  if (M.trace) {
+    const [A, O, B] = M.trace.pts, k = Math.min(1, ((now - M.trace.t0) / 1800) % 1.6), L1 = dist(A, O), L2 = dist(O, B), d = k * (L1 + L2);
+    g.save(); g.strokeStyle = COUL.y; g.lineWidth = 9; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); g.moveTo(A[0], A[1]);
+    if (d <= L1) g.lineTo(A[0] + (O[0] - A[0]) * d / L1, A[1] + (O[1] - A[1]) * d / L1);
+    else { g.lineTo(O[0], O[1]); const e = Math.min(1, (d - L1) / L2); g.lineTo(O[0] + (B[0] - O[0]) * e, O[1] + (B[1] - O[1]) * e); }
+    g.stroke();
+    for (const [i, q] of [A, O, B].entries()) { const lu = d >= [0, L1, L1 + L2][i] - 1; g.strokeStyle = lu ? COUL.y : "rgba(255,210,63,.35)"; g.lineWidth = 5; g.beginPath(); g.arc(q[0], q[1], 22, 0, 7); g.stroke(); }
+    g.restore();
+  }
   // les lettres des points
   for (const [n, p] of Object.entries(C.pts)) {
     const isV = !!C.verts[n];
@@ -211,6 +230,7 @@ function dessinerPiece(g, C, P, now) {
   if (f.cadre) { g.save(); g.setLineDash([10, 8]); g.strokeStyle = "rgba(255,210,63,.9)"; g.lineWidth = 3; wedge(g, f.o, f.cadre.a, f.cadre.w, f.R); g.stroke(); g.restore(); }
   wedge(g, f.o, f.a, f.w, f.R); g.fill(); g.stroke();
   if (f.txt) { const k = f.txtR || 0.65; pastille(g, f.txt, f.o[0] + f.R * k * Math.cos((f.a + f.w / 2) * Math.PI / 180), f.o[1] + f.R * k * Math.sin((f.a + f.w / 2) * Math.PI / 180), 30, f.col); }
+  if (f.cadre && f.cadre.txt) { const m = (f.cadre.a + f.cadre.w / 2) * Math.PI / 180; pastille(g, f.cadre.txt, f.o[0] + f.R * 1.3 * Math.cos(m), f.o[1] + f.R * 1.3 * Math.sin(m), 30, COUL.y); }
   if (f.extra) for (const x of f.extra) { g.fillStyle = hexA(x.col, 0.6); wedge(g, f.o, x.a, x.w, f.R); g.fill(); g.stroke(); if (x.txt) pastille(g, x.txt, f.o[0] + f.R * 0.65 * Math.cos((x.a + x.w / 2) * Math.PI / 180), f.o[1] + f.R * 0.65 * Math.sin((x.a + x.w / 2) * Math.PI / 180), 30, x.col); }
   g.restore();
 }

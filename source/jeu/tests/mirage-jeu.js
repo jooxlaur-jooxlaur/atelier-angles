@@ -35,55 +35,78 @@ async function partie(b, w, h) {
   // 1. arrivée : un seul gros bouton, pas de texte à lire
   const mots = await p.evaluate(() => document.querySelector("#accueil").innerText.split(/\s+/).filter(Boolean).length);
   ok(mots <= 20, `accueil : ${mots} mots`);
-  await clic("#jouer"); await p.waitForTimeout(400);
-  // 2. on attend sans rien faire : le doigt dessiné vient (1,5 s au tutoriel), puis la bulle le dit en mots
-  await p.waitForTimeout(1900);
-  ok(await p.evaluate(() => document.querySelector("#doigt").classList.contains("on")), "pas de doigt dessiné après 1,9 s");
-  await p.waitForTimeout(2000);
-  const b0 = (await st()).bulle; ok(/Touche/.test(b0), "la bulle ne dit pas quoi toucher : " + b0);
-  if (CAP) await p.screenshot({ path: `${CAP}/mj-${w}-1-attente.png` });
-  // 3. première tour : la Borne sur l'angle donné
-  await tap("O2"); await panneauEntier("préparer");
-  await clic("#a-go"); await finVague();
-  ok((await st()).tours.length === 1, "la Borne n'est pas posée");
-  if (await p.$("#n-ok")) await clic("#n-ok");
-  // 4. le Miroir : cible, source, lien, demi-tour au doigt
-  await tap("O0"); await tap("O2"); await panneauEntier("liens"); await clic('[data-l="opp"]'); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => !!window.__mirage.P.geste), "le demi-tour n'est pas demandé");
-  await demiTour();
-  let s = await st(); ok(s.tours.includes("O0:opp"), "pas de Miroir après le demi-tour : " + JSON.stringify(s));
-  await clic("#a-go"); await finVague();
-  if (await p.$("#n-ok")) await clic("#n-ok");
-  // 5. une erreur : demi-tour sur un angle collé → pourquoi, et 1 d'énergie
+  await clic("#jouer"); await p.waitForTimeout(700);
+  // 2. le guide du début (retour de l'adulte : « dès le 1er écran, je ne savais pas quoi faire ») :
+  // à chaque étape une seule chose à toucher, la phrase visible et pas sur la cible, l'angle expliqué depuis zéro
+  const vus = [];
+  let faux = false;
+  for (let n = 0; n < 60; n++) {
+    const e = await p.evaluate(() => { const P = window.__mirage.P; return { i: P.coach ? P.coach.i : -1, phase: P.phase, geste: !!P.geste, voile: document.querySelector("#voile").classList.contains("on") }; });
+    if (e.i < 0) break;
+    if (e.voile) { await clic("#n-ok"); await p.waitForTimeout(400); continue; }
+    if (e.phase === "vague") { await finVague(); continue; }
+    if (e.geste) { await demiTour(); continue; }
+    await p.waitForTimeout(900);
+    const c = await p.evaluate(() => window.__coach && window.__coach());
+    if (!c) { await p.waitForTimeout(400); continue; }
+    const g = await p.evaluate(() => {
+      const b = document.querySelector("#coach"), r = b.getBoundingClientRect(), c = window.__coach(), M = window.__mirage;
+      let t = null;
+      if (c.el) { const q = document.querySelector(c.el).getBoundingClientRect(); t = [q.left, q.top, q.right, q.bottom]; }
+      else if (c.terrain || c.spot) { const id = c.terrain || c.spot; const C = M.P.C; const pt = C.sectors[id] ? M.ecranDe(C.sectors[id] && (() => { const s = C.sectors[id], v = C.verts[s.v].p, u = [Math.cos(s.mid * Math.PI / 180), Math.sin(s.mid * Math.PI / 180)]; return [v[0] + 80 * u[0], v[1] + 80 * u[1]]; })()) : null; if (pt) t = [pt[0] - 20, pt[1] - 20, pt[0] + 20, pt[1] + 20]; }
+      const inter = t && !(r.right <= t[0] || r.left >= t[2] || r.bottom <= t[1] || r.top >= t[3]);
+      const actifs = [...document.querySelectorAll("#pan button:not(:disabled), #coach button")].filter(x => x.offsetParent && x.id !== "b-say" && x.id !== "c-say" && !x.dataset.os).length;
+      return { vis: b.classList.contains("on") && r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1, inter, mots: b.querySelector("p").textContent.split(/\s+/).length, actifs, txt: b.querySelector("p").textContent };
+    });
+    vus.push(g.txt);
+    ok(g.vis, `guide, étape ${e.i} : phrase pas entièrement visible`);
+    ok(!g.inter, `guide, étape ${e.i} : la phrase cache ce qu'il faut toucher`);
+    ok(g.mots <= 24, `guide, étape ${e.i} : ${g.mots} mots`);
+    ok(c.el === ".calc" || g.actifs <= 1, `guide, étape ${e.i} : ${g.actifs} boutons actifs (un seul attendu)`);
+    if (CAP && [0, 3, 5].includes(e.i)) await p.screenshot({ path: `${CAP}/mj-${w}-g${e.i}.png` });
+    if (c.fin === "suivant") await clic("#c-ok");
+    else if (c.terrain) {
+      if (!faux) { // un toucher ailleurs ne fait rien : la phrase revient
+        faux = true; const avant = await st(); const autre = c.terrain === "O2" ? "O0" : "O2"; await tap(autre);
+        const apres = await st(); ok(apres.tours.length === avant.tours.length && apres.E === avant.E, "guide : un toucher ailleurs a fait quelque chose");
+      }
+      await tap(c.terrain);
+    } else if (c.el === ".calc") { for (const k of ["1", "8", "0", "−", "6", "0"]) await clic(`[data-k="${k}"]`); await clic('[data-k="OK"]'); }
+    else if (c.el) await clic(c.el);
+    await p.waitForTimeout(500);
+  }
+  const tout = vus.join(" ");
+  for (const m of ["cristal", "fantômes", "angle", "On part de A", "60 degrés", "ce qu'on sait", "éclairs", "opposés", "ligne droite", "180"]) ok(tout.includes(m), `guide : « ${m} » n'est jamais expliqué`);
+  let s = await st();
+  ok(s.tours.join() === "O2:borne,O0:opp,O3:line", "guide : tours " + s.tours.join());
+  await finVague(); if (await p.$("#n-ok")) await clic("#n-ok");
+  // 3. « On sait » : toucher un fait allume son angle
+  await p.click('[data-os="O2"]'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => !!window.__mirage.P.flash), "toucher « On sait » n'allume rien");
+  // 4. après le guide, seul : une erreur (demi-tour sur un angle collé) → pourquoi, et 1 d'énergie
   const E0 = (await st()).E;
-  await tap("O3"); await tap("O2"); await clic('[data-l="opp"]'); await p.waitForTimeout(500);
+  await tap("O1"); await tap("O2"); await clic('[data-l="opp"]'); await p.waitForTimeout(500);
   s = await st(); ok(s.E === E0 - 1, `erreur : énergie ${E0} → ${s.E}`); ok(/pas face à face/.test(s.bulle), "erreur sans pourquoi : " + s.bulle);
   if (CAP) await p.screenshot({ path: `${CAP}/mj-${w}-2-faux.png` });
-  await p.waitForTimeout(900);
-  // 6. ligne droite + calculette
+  await p.waitForTimeout(1500);
+  // 5. le dernier angle : ligne droite (balayée, 2e fois), calculette
+  if (!(await p.evaluate(() => window.__mirage.P.sel))) await tap("O1");
   await tap("O2"); await clic('[data-l="line"]'); await p.waitForTimeout(400);
-  // les 3 premières fois, il balaye lui-même la ligne droite (180°)
   ok(await p.evaluate(() => !!(window.__mirage.P.geste && window.__mirage.P.geste.need)), "le balayage de la ligne droite n'est pas demandé");
-  ok(/Balaye/.test((await st()).bulle), "la bulle ne dit pas de balayer");
-  if (CAP) await p.screenshot({ path: `${CAP}/mj-${w}-3a-balaye.png` });
   await demiTour(); await p.waitForTimeout(300);
   ok(await p.$("#c-ecr"), "pas de calculette"); await panneauEntier("calculette");
-  for (const k of ["1", "8", "0", "−", "6", "2"]) await clic(`[data-k="${k}"]`);
-  ok(/118/.test(await p.textContent("#c-ecr")), "la calculette ne montre pas 118");
+  for (const k of ["1", "8", "0", "−", "6", "0"]) await clic(`[data-k="${k}"]`);
+  ok(/120/.test(await p.textContent("#c-ecr")), "la calculette ne montre pas 120");
   if (CAP) await p.screenshot({ path: `${CAP}/mj-${w}-3-calc.png` });
   await clic('[data-k="OK"]'); await p.waitForTimeout(600);
-  ok((await st()).tours.includes("O3:line"), "pas de Rempart");
-  await clic("#a-go"); await finVague();
-  if (await p.$("#n-ok")) await clic("#n-ok");
-  // 7. le dernier angle, puis la vague 4
-  if ((await st()).E >= 2) { await tap("O1"); await tap("O0"); await clic('[data-l="line"]'); await p.waitForTimeout(500); if (await p.evaluate(() => !!window.__mirage.P.geste)) await demiTour(); for (const k of ["1", "8", "0", "−", "6", "2"]) await clic(`[data-k="${k}"]`); await clic('[data-k="OK"]'); await p.waitForTimeout(500); }
+  ok((await st()).tours.includes("O1:line"), "pas de 2e Rempart");
   await clic("#a-go"); await finVague(); await p.waitForTimeout(1500);
   s = await st(); ok(s.phase === "fin" && s.vies >= 7, "pas de victoire : " + JSON.stringify(s));
   if (CAP) await p.screenshot({ path: `${CAP}/mj-${w}-4-fin.png` });
   // 8. la copie, comme au contrôle
   await clic("#v-copie");
   const copie = await p.textContent(".copie");
-  ok(/On sait que/.test(copie) && /Donc/.test(copie) && /180° − 62° = 118°/.test(copie), "copie incomplète");
+  ok(/On sait que/.test(copie) && /Donc/.test(copie) && /180° − 60° = 120°/.test(copie), "copie incomplète");
   const red = await p.evaluate(() => [...document.querySelectorAll(".copie .r")].map(e => e.textContent).join(" "));
   ok(!/\bOr\b|face à face/.test(red), "copie : « Or » ou « face à face » dans la rédaction");
   ok(await p.evaluate(() => window.__minE) >= 0, "énergie négative");
@@ -189,6 +212,7 @@ async function progression(b) {
 (async () => {
   const b = await chromium.launch();
   if (!process.env.MONDE_SEUL) for (const [w, h] of [[414, 896], [320, 568], [896, 414]]) await partie(b, w, h);
+  if (process.env.PARTIE_SEULE) { await b.close(); console.log(fails ? `${fails} ÉCHEC(S)` : "MIRAGE 1-1 : TOUT VA BIEN"); process.exit(fails ? 1 : 0); }
   console.log("== monde 1, cartes 2 à 4"); await monde(b, 0, 1, 4);
   console.log("== monde 2, sauvegarde, indice"); await progression(b);
   await b.close();
