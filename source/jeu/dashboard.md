@@ -1,5 +1,7 @@
 # MIRAGE TD — le plan du jeu (final, après 3 passes Octalysis)
 
+> **11 décembre** : le Strategy Dashboard qui commande maintenant est `fiches/porte-2.md` (méthode `methode.md`). Celui-ci reste comme trace de MIRAGE.
+
 > **En pause (11 décembre)** : `joueur-au-centre.md` passe avant ce fichier pour tout ce qui touche au joueur. Le départ guidé (21 bulles) est à refaire ; le reste attend les réponses de l'adulte.
 
 11 décembre 2026. Ce fichier est **le plan à suivre** par la boucle autonome.

@@ -26,9 +26,9 @@ Contexte de jeu donné le même jour : en classe avec l'adulte, chez lui seul, e
 |---|---|---|---|
 | 0 | Comprendre | validée | 11 déc., « commence » (réponse à « tu valides la méthode ? ») |
 | 1 | Les joueurs | validée | délégué, 11 déc., fiches/porte-1.md |
-| 2 | Le Strategy Dashboard | en cours | — |
-| 3 | L'expérience visée | à faire | — |
-| 4 | Les stratégies | à faire | — |
+| 2 | Le Strategy Dashboard | validée | délégué, 11 déc., fiches/porte-2.md |
+| 3 | L'expérience visée | validée | délégué, 11 déc., fiches/porte-3.md |
+| 4 | Les stratégies | en cours | — |
 | 5 | Le brainstorm | à faire | — |
 | 6 | Les éléments et le plan de bataille | à faire | — |
 | 7 | Le brouillon jouable | à faire | — |
@@ -40,6 +40,11 @@ Contexte de jeu donné le même jour : en classe avec l'adulte, chez lui seul, e
 
 | ID | Métrique | Rang | Validé adulte |
 |---|---|---|---|
+| M1 | Réussit sans aide un défi dans une disposition jamais vue, en combinant ce qu'il sait | 1 | délégué, 11 déc., fiches/porte-2.md |
+| M2 | Après un échec, réessaie au lieu de partir | 2 | délégué, 11 déc., fiches/porte-2.md |
+| M3 | Revient jouer sans qu'on le lui demande | 3 | délégué, 11 déc., fiches/porte-2.md |
+| M4 | En classe, reconnaît la situation d'un exercice du livre et dit pourquoi | 4 | délégué, 11 déc., fiches/porte-2.md |
+| M5 | Montre un angle de la vraie vie et dit ce qu'il en sait | 5 | délégué, 11 déc., fiches/porte-2.md |
 
 ## Avatars
 
