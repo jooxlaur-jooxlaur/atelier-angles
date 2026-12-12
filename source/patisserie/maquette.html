@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La pâtisserie des angles — maquette</title>
+<style>
+body{margin:0;background:#F4EFE4;font-family:Lexend,system-ui,sans-serif;color:#222;line-height:1.45}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:18px;margin:26px 0 8px}
+.card{background:#FFFCF5;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0001}
+svg{width:100%;height:auto;display:block}
+.leg span{display:inline-block;margin-right:14px;font-size:14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+ol.c{padding-left:0;list-style:none;margin:0}
+ol.c li{background:#FFFCF5;border-radius:12px;padding:10px 12px;margin:8px 0;border-left:6px solid #2B6CB0}
+ol.c b.n{display:inline-block;width:24px;height:24px;border-radius:50%;background:#2B6CB0;color:#fff;text-align:center;line-height:24px;font-size:14px;margin-right:6px}
+.calc{font-weight:700;color:#2B6CB0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.step{background:#FFFCF5;border-radius:12px;padding:12px}
+.step b{display:block;font-size:15px;margin-bottom:4px}
+.ticket{font-family:ui-monospace,monospace;font-size:13px;background:#fff;border:1px dashed #999;padding:8px;border-radius:6px;margin-top:6px}
+.road{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.road span{background:#FFFCF5;border-radius:20px;padding:6px 12px;font-size:14px}
+.road i{font-style:normal;color:#999}
+small{color:#555}
+</style></head><body><main>
+<h1>La pâtisserie des angles</h1>
+<small>Maquette pour visualiser l'idée. Rien n'est cliquable.</small>
+
+<h2>1. Un seul plateau = tout le chapitre</h2>
+<div class="card">
+<p style="margin-top:0">Un gâteau en plaque, coupé en losanges (comme le baklava). Le pâtissier coupe dans un sens, puis dans l'autre, en faisant glisser sa règle : les coups sont <b>parallèles</b>.</p>
+<svg id="fig" viewBox="0 0 400 262"></svg>
+<div class="leg"><span><i class="dot" style="background:#D9731A"></i>donné (le pâtissier le dit)</span><span><i class="dot" style="background:#2B6CB0"></i>trouvé par le calcul</span></div>
+</div>
+
+<p><b>Ce qu'on sait :</b> le plateau est rectangulaire (coins à 90°). Les coups font <b>70°</b> avec le bord, dans un sens et dans l'autre. Tout le reste se calcule :</p>
+<ol class="c">
+<li><b class="n">1</b><b>Complémentaires</b> (somme 90°). Le coin du plateau fait 90°. <span class="calc">90 − 70 = 20°</span></li>
+<li><b class="n">2</b><b>Parallèles → correspondants</b> (même place, même mesure). Les coups sont parallèles. <span class="calc">Ce coup fait aussi 70°</span></li>
+<li><b class="n">3</b><b>Triangle</b> (somme 180°). La part du bord est un triangle. <span class="calc">180 − 70 − 70 = 40°</span><br><small>Ses 2 angles du bas sont égaux : il est <b>isocèle</b>.</small></li>
+<li><b class="n">4</b><b>Opposés par le sommet</b> (face à face, même mesure). Là où 2 coups se croisent. <span class="calc">40° en bas → 40° en haut</span></li>
+<li><b class="n">5</b><b>Supplémentaires</b> (somme 180°). Collés sur un coup de couteau droit. <span class="calc">180 − 40 = 140°</span></li>
+<li><b class="n">6</b><b>Bissectrice</b> (coupe un angle en 2 parts égales). Une pointe de 40° pour 2 enfants. <span class="calc">40 ÷ 2 = 20° chacun</span></li>
+</ol>
+
+<h2>2. Une partie, en 4 temps</h2>
+<div class="steps">
+<div class="step"><b>1. La commande</b>Un client arrive.<div class="ticket">Plateau pour la fête.<br>Coupes à 70°.<br>Combien fait la pointe ?</div></div>
+<div class="step"><b>2. Calculer avant de couper</b>Sous le glaçage, on ne voit rien : impossible de mesurer. On calcule.</div>
+<div class="step"><b>3. Couper</b>On règle le couteau, on glisse le doigt. Les parts tombent justes… ou la dernière est trop petite et un enfant fait la tête. On recommence en 10 secondes.</div>
+<div class="step"><b>4. Le ticket rempli</b>Comme au contrôle :<div class="ticket"><b>On sait que</b> les coups sont parallèles et font 70°.<br><i>Les angles sont correspondants.</i><br><b>Donc</b> ce coup fait aussi 70°.</div></div>
+</div>
+
+<h2>3. La progression (une notion à la fois, puis tout mélangé)</h2>
+<div class="road">
+<span>Tarte ronde<br><small>360°, plat 180°</small></span><i>→</i>
+<span>Coin de brownie<br><small>90°, complémentaires</small></span><i>→</i>
+<span>Coups croisés<br><small>opposés, supplémentaires</small></span><i>→</i>
+<span>Mille-feuille<br><small>parallèles</small></span><i>→</i>
+<span>Part de tarte<br><small>triangle, isocèle</small></span><i>→</i>
+<span><b>Plateau complet</b><br><small>tout ensemble</small></span>
+</div>
+<p><small>À chaque étape, la vitrine se remplit et une nouvelle recette s'ouvre : c'est ce qui donne envie de continuer.</small></p>
+</main>
+<script>
+const S=document.getElementById('fig'),NS='http://www.w3.org/2000/svg',k=Math.tan(20*Math.PI/180);
+const el=(t,a,p=S)=>{const e=document.createElementNS(NS,t);for(const x in a)e.setAttribute(x,a[x]);p.appendChild(e);return e};
+const d=el('defs',{});const cp=el('clipPath',{id:'c'},d);el('rect',{x:20,y:20,width:360,height:220},cp);
+el('rect',{x:20,y:20,width:360,height:220,rx:6,fill:'#F7D9A8',stroke:'#8A5A2B','stroke-width':3});
+el('polygon',{points:'180,240 260,240 220,130',fill:'#2B6CB0','fill-opacity':.12});
+const g=el('g',{'clip-path':'url(#c)',stroke:'#8A5A2B','stroke-width':2});
+for(const b of[-60,20,100,180,260,340])el('line',{x1:b,y1:240,x2:b+220*k,y2:20},g);
+for(const c of[100,180,260,340,420])el('line',{x1:c,y1:240,x2:c-220*k,y2:20},g);
+el('line',{x1:140,y1:130,x2:140,y2:240,stroke:'#2B6CB0','stroke-width':2,'stroke-dasharray':'5 4'});
+const R=Math.PI/180;
+function arc(x,y,a1,a2,col,txt,r=26,lr=r+15,n,bo=16){
+ const p=a=>[x+r*Math.cos(a*R),y-r*Math.sin(a*R)],[x1,y1]=p(a1),[x2,y2]=p(a2);
+ el('path',{d:`M${x},${y}L${x1},${y1}A${r},${r} 0 ${a2-a1>180?1:0} 0 ${x2},${y2}Z`,fill:col,'fill-opacity':.35,stroke:col,'stroke-width':2});
+ const m=(a1+a2)/2*R,tx=x+lr*Math.cos(m),ty=y-lr*Math.sin(m);
+ const t=el('text',{x:tx,y:ty,'text-anchor':'middle','dominant-baseline':'central','font-size':12,'font-weight':700,fill:col,stroke:'#FFFCF5','stroke-width':3,'paint-order':'stroke'});t.textContent=txt;
+ if(n){const cx=x+(lr+bo)*Math.cos(m),cy=y-(lr+bo)*Math.sin(m);el('circle',{cx,cy,r:8,fill:col});const u=el('text',{x:cx,y:cy,'text-anchor':'middle','dominant-baseline':'central','font-size':11,'font-weight':700,fill:'#fff'});u.textContent=n}
+}
+const O='#D9731A',B='#2B6CB0';
+arc(20,240,0,70,O,'70°',22,34);
+arc(20,240,70,90,B,'20°',48,60,'1');
+arc(340,240,0,70,B,'70°',22,36,'2');
+arc(260,240,110,180,O,'70°',22,36);
+arc(220,130,250,290,B,'40°',30,44,'3');
+arc(300,130,70,110,B,'40°',22,34,'4');
+arc(300,130,250,290,B,'40°',22,34);
+arc(300,130,110,250,B,'140°',18,40,'5',28);
+arc(140,130,250,270,B,'20°',44,62);
+arc(140,130,270,290,B,'20°',44,62,'6',22);
+</script></body></html>
