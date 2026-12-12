@@ -6,7 +6,7 @@
 import { C, T, esc } from "./draw.js";
 import { f, pt, ang, sector, seg, poly } from "./figkit.js";
 import { KINDS, KN, kindOf, CHUTES, squareSays, SQ_SAYS, triWhy, NOM_PIECES, NOM_ASKS, vertexOf, askName, nomWhy, RAP_PIECES, snapPose, rapWhy, rapCheck, rapAid, norm360 } from "./engine/atelier.js";
-import { protSVG, place, numAt, toFig } from "./rapp.js";
+import { protSVG, place, numAt, toFig, loupe } from "./rapp.js";
 import { record } from "./skills.js";
 import { today } from "./save.js";
 
@@ -53,13 +53,13 @@ export function createAtelier(k) {
           + sector(V, 22 * st.s, ch.r, ch.r + ch.a, "#DCE9F6", C.found, { w: 2.5 }) + `<circle cx="${f(V[0])}" cy="${f(V[1])}" r="3.5" fill="${C.ink}"/></g>`;
         if (st.sq && st.s === 1) {
           s += sqSVG(V, ch.r);
-          if (ch.a > 90 && ch.a < 180) s += sector(V, 50, ch.r + 90, ch.r + ch.a, "#FFF2B3", "#C9A227", { w: 2 });
+          if (ch.a !== 90 && ch.a < 180) s += sector(V, 50, ch.r + Math.min(90, ch.a), ch.r + Math.max(90, ch.a), "#FFF2B3", "#C9A227", { w: 2 }); // l'écart entre l'équerre et le 2e côté
           if (ch.a === 90) { const q = pt(V, 46, ch.r + 45); s += `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="13" fill="#fff" stroke="${C.ok}" stroke-width="1.5"/><path d="M${f(q[0] - 6)} ${f(q[1])}l4 4 8-9" fill="none" stroke="${C.ok}" stroke-width="3" stroke-linecap="round"/>`; }
         }
         if (ch.trap && !st.sq) s += T(TV[0], 18, "Bolt : « Droit ! Ça se voit ! »", { fs: 13, fw: 700, c: "#5f584b" });
-        return s + `<circle data-drag="chute" class="drag" cx="${f(TV[0] + st.dx)}" cy="${f(TV[1] + st.dy)}" r="66" fill="#fff" fill-opacity=".01" tabindex="0" role="button" aria-label="La chute à ranger"/>`;
+        return s + `<circle data-drag="chute" class="drag" cx="${f(TV[0] + st.dx)}" cy="${f(TV[1] + st.dy)}" r="66" fill="#fff" fill-opacity=".01" tabindex="0" role="button" aria-label="Le morceau à ranger"/>`;
       };
-      const sub = () => (st.i < CHUTES.length ? `Chute ${st.i + 1} sur ${CHUTES.length}` : "Rangé");
+      const sub = () => (st.i < CHUTES.length ? `Morceau ${st.i + 1} sur ${CHUTES.length}` : "Rangé");
       const back = () => { const dx = st.dx, dy = st.dy; if (fast()) { st.dx = st.dy = 0; P.draw(); return; } const t0 = performance.now(), an = n => { const q = Math.min(1, (n - t0) / 260); st.dx = dx * (1 - q); st.dy = dy * (1 - q); P.draw(); if (q < 1) requestAnimationFrame(an); }; requestAnimationFrame(an); };
       async function put(bac) {
         if (st.busy || st.i >= CHUTES.length) return;
@@ -73,8 +73,8 @@ export function createAtelier(k) {
           if (!fast()) { const x0 = st.dx, y0 = st.dy, t0 = performance.now(); await new Promise(r => { const an = n => { const q = Math.min(1, (n - t0) / 420); st.dx = x0 + (tx - x0) * q; st.dy = y0 + (ty - y0) * q; st.s = 1 - .85 * q; P.draw(); if (q < 1) requestAnimationFrame(an); else r(); }; requestAnimationFrame(an); }); }
           (st.bins[bac] = st.bins[bac] || []).push(ch.id);
           st.i++; st.err = 0; st.sq = 0; st.sqFirst = 0; st.hl = null; st.dx = st.dy = 0; st.s = 1; st.busy = 0; k.keep({ tri: st.i, bins: st.bins });
-          if (st.i >= CHUTES.length) { P.set({ sub: sub(), hint: "" }); P.msg("✓ Tout est rangé : 7 chutes, 4 bacs.", "ok"); P.btn("eq", { hidden: true }); P.btn("fin", { hidden: false }); return; }
-          P.set({ sub: sub(), hint: CHUTES[st.i].trap ? "Bolt l'avait rangée à l'œil. Vérifie." : "Glisse la chute dans son bac." }); P.btn("eq", { t: "Poser l'équerre", hidden: false });
+          if (st.i >= CHUTES.length) { P.set({ sub: sub(), hint: "" }); P.msg("✓ Tout est rangé : 7 morceaux, 4 bacs.", "ok"); P.btn("eq", { hidden: true }); P.btn("fin", { hidden: false }); return; }
+          P.set({ sub: sub(), hint: CHUTES[st.i].trap ? "Bolt l'avait rangé à l'œil. Vérifie." : "Glisse le morceau dans son bac." }); P.btn("eq", { t: "Poser l'équerre", hidden: false });
           return;
         }
         st.err++; sound.sfx("soft"); back();
@@ -88,13 +88,13 @@ export function createAtelier(k) {
         if (b === "fin") { k.closePanel(); res("fin"); return; }
         if (b === "eq") { st.sq = st.sq ? 0 : 1; if (st.sq && !st.err && c().trap) st.sqFirst = 1; sound.sfx("pop"); P.btn("eq", { t: st.sq ? "Enlever l'équerre" : "Poser l'équerre" }); P.msg(st.sq ? SQ_SAYS[squareSays(c().a)] : ""); P.draw(); }
       };
-      const P = k.openPanel({ title: "Les chutes de Bolt", sub: sub(), vb: [0, 4, 320, 248], fig,
-        hint: st.i >= CHUTES.length ? "" : CHUTES[st.i].trap ? "Bolt l'avait rangée à l'œil. Vérifie." : "Glisse la chute dans son bac.",
+      const P = k.openPanel({ title: "Les morceaux de Bolt", sub: sub(), vb: [0, 4, 320, 248], fig,
+        hint: st.i >= CHUTES.length ? "" : CHUTES[st.i].trap ? "Bolt l'avait rangé à l'œil. Vérifie." : "Glisse le morceau dans son bac.",
         text: ["Aigu, droit, obtus ou plat ? Compare le coin avec un coin droit."],
         hand: {
           chute: { move(_, p) { if (st.busy) return; st.dx = p.x - TV[0]; st.dy = p.y - TV[1]; P.draw(); },
             drop(_, p) { if (st.busy) return; if (p && p.y > 182) { const b = BINS.find(x => Math.abs(p.x - x.x) <= 39); if (b) { put(b.k); return; } } back(); },
-            tap() { P.msg("Glisse la chute dans un bac. Ou touche le bac."); } },
+            tap() { P.msg("Glisse le morceau dans un bac. Ou touche le bac."); } },
           bac: { tap: kk => put(kk) }
         },
         buttons: [{ id: "page", t: "Revoir la page" }, { id: "eq", t: "Poser l'équerre", hidden: st.i >= CHUTES.length }, { id: "fin", t: "Fini", main: true, hidden: st.i < CHUTES.length }], on }, "tri");
@@ -121,7 +121,7 @@ export function createAtelier(k) {
 
   /* ---------- 3. Nommer en 3 lettres (ou 1 lettre : réglage de l'adulte) ---------- */
   /* Chaque pièce : un coin de 60°, les lettres au coin et au bout des côtés ; posée dans sa case, tournée à la 3e demande. */
-  const NX = [56, 160, 264], NROT = [[200, 330, 90], [0, 120, 230]];
+  const NX = [56, 160, 264], NROT = [[120, 180, 120], [0, 300, 240]]; // tournées de 120° à la 3e demande ; lettres à 54 au moins les unes des autres (calculé)
   function nomGeo(p, i, turned) {
     const rot = NROT[turned ? 1 : 0][i], R = 62, V0 = [0, 0], A0 = pt(V0, R, rot), B0 = pt(V0, R, rot + 60);
     const g = [(V0[0] + A0[0] + B0[0]) / 3, (V0[1] + A0[1] + B0[1]) / 3], off = [NX[i] - g[0], 112 - g[1]], tr = q => [q[0] + off[0], q[1] + off[1]];
@@ -188,10 +188,10 @@ export function createAtelier(k) {
 
   /* ---------- 4. Bolt montre le rapporteur… et se trompe 2 fois (en se trompant, il montre les 2 pièges) ---------- */
   const DV = [176, 147], DS = .36;
-  const dPiece = sector(DV, 50, 0, 120, C.woodL, C.woodD, { w: 2 }) + seg(DV, pt(DV, 50, 0), C.ink, 2.5) + seg(DV, pt(DV, 50, 120), C.ink, 2.5) + `<circle cx="${DV[0]}" cy="${DV[1]}" r="2.5" fill="${C.ink}"/>`;
+  const dPiece = sector(DV, 72, 0, 120, C.woodL, C.woodD, { w: 2 }) + seg(DV, pt(DV, 72, 0), C.ink, 2.5) + seg(DV, pt(DV, 72, 120), C.ink, 2.5) + `<circle cx="${DV[0]}" cy="${DV[1]}" r="2.5" fill="${C.ink}"/>`;
   async function demo() {
     room({ bolt: 262 }); await k.go("demo", 0);
-    const zone = { x: DV[0] - 62, y: DV[1] - 60, w: 124, h: 70 };
+    const zone = { x: DV[0] - 64, y: DV[1] - 70, w: 140, h: 80 };
     sc.put("piece", { html: dPiece, o: 0 }); await sc.to("piece", { o: 1 }, 250);
     sc.put("prot", { html: protSVG({ r: 140 }), x: DV[0] + 26, y: DV[1] - 10, s: DS, r: 0, o: 0 });
     await D.play([k.say("at.rapporteur", 0, { avoid: [zone] }), { do: async () => { sound.sfx("pop"); await sc.to("prot", { o: 1 }, 300); } }, { wait: 500 },
@@ -204,7 +204,7 @@ export function createAtelier(k) {
   }
 
   /* ---------- 5. Mesurer 2 pièces : la croix sur le coin, le 0 sur un côté, suivre la rangée, lire ---------- */
-  const MR = 108, MV = { r1: [120, 178], r2: [200, 178] }, MSTART = { r1: [214, 140, 15], r2: [108, 140, 345] };
+  const MR = 140, MV = { r1: [160, 178], r2: [160, 178] }, MSTART = { r1: [222, 132, 15], r2: [98, 132, 345] }; // le rapporteur en grand : ses nombres lisibles
   function mesPanel(st) {
     return new Promise(res => {
       const pc = () => RAP_PIECES[st.p], V = () => MV[pc().id];
@@ -223,16 +223,19 @@ export function createAtelier(k) {
         s += `<circle cx="${Vv[0]}" cy="${Vv[1]}" r="4" fill="${C.ink}"/>`;
         const row = st.pose ? st.pose.row : null, A = aid();
         s += place(st.x, st.y, st.th, protSVG({ r: MR, row: st.ph === "pose" ? null : row, aid: st.ph === "pose" ? 2 : A, lit: st.ph === "suit" ? Math.floor(st.n / 10) * 10 : st.ph === "lire" || st.ph === "fin" ? (A === 0 ? st.pose.read : -1) : -1, hi: st.err >= 3 ? st.pose.read : null, glowCross: st.ph === "pose" && !onV(), glowFoi: !!st.pose }));
+        /* la loupe : la croix sous le doigt, pendant qu'on glisse (le doigt la cache), dans le coin le plus loin d'elle. Pour lire : la loupe à côté de « Je lis » (pad). */
+        if (st.ph === "pose" && st.mv) s += loupe(s, st.x, st.y, st.x < 160 ? 278 : 42, 54, 40, 2.4);
+        if (st.ph === "suit") { const q = toFig(st.x, st.y, st.th, numAt(st.n, st.pose.row, MR)); s += `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="11" fill="none" stroke="${C.found}" stroke-width="3"/>`; }
         if (st.ph === "pose") {
           const body = []; for (let t = 0; t <= 180; t += 15) body.push(toFig(st.x, st.y, st.th, [MR * Math.cos(t * Math.PI / 180), -MR * Math.sin(t * Math.PI / 180)]));
           body.push(toFig(st.x, st.y, st.th, [-MR, 16]), toFig(st.x, st.y, st.th, [MR, 16]));
           s += `<polygon data-drag="rap" class="drag" points="${body.map(q => f(q[0]) + "," + f(q[1])).join(" ")}" fill="#fff" fill-opacity=".01" tabindex="0" role="button" aria-label="Le rapporteur : le glisser"/>`;
           const kn = toFig(st.x, st.y, st.th, [0, -MR - 16]);
-          s += `<g data-drag="tourne" class="drag" tabindex="0" role="button" aria-label="Le rond pour tourner le rapporteur"><circle cx="${f(kn[0])}" cy="${f(kn[1])}" r="24" fill="#fff" fill-opacity=".01"/>${onV() ? `<circle class="halo" cx="${f(kn[0])}" cy="${f(kn[1])}" r="20" fill="#F7E9CF"/>` : ""}<circle cx="${f(kn[0])}" cy="${f(kn[1])}" r="12" fill="#3b4250"/><path d="M${f(kn[0] - 6)} ${f(kn[1] + 2)}a6 6 0 1 1 3 5" fill="none" stroke="#fff" stroke-width="2"/></g>`;
+          s += `<g data-drag="tourne" class="drag" tabindex="0" role="button" aria-label="Le rond pour tourner le rapporteur"><circle cx="${f(kn[0])}" cy="${f(kn[1])}" r="26" fill="#fff" fill-opacity=".01"/>${onV() ? `<circle class="halo" cx="${f(kn[0])}" cy="${f(kn[1])}" r="20" fill="#F7E9CF"/>` : ""}<circle cx="${f(kn[0])}" cy="${f(kn[1])}" r="12" fill="#3b4250"/><path d="M${f(kn[0] - 6)} ${f(kn[1] + 2)}a6 6 0 1 1 3 5" fill="none" stroke="#fff" stroke-width="2"/></g>`;
         }
         if (st.ph === "suit") {
           const q = toFig(st.x, st.y, st.th, numAt(st.n, st.pose.row, MR));
-          s += `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="11" fill="none" stroke="${C.found}" stroke-width="3"/><circle data-drag="suit" class="drag" cx="${f(q[0])}" cy="${f(q[1])}" r="24" fill="#fff" fill-opacity=".01" tabindex="0" role="button" aria-label="Le rond bleu : suivre la rangée"/>`;
+          s += `<circle data-drag="suit" class="drag" cx="${f(q[0])}" cy="${f(q[1])}" r="26" fill="#fff" fill-opacity=".01" tabindex="0" role="button" aria-label="Le rond bleu : suivre la rangée"/>`;
           if (!st.used) s += `<circle class="gh-pulse" pointer-events="none" cx="${f(q[0])}" cy="${f(q[1])}" r="14" fill="${C.found}" opacity=".25"/>`;
         }
         return s;
@@ -241,12 +244,15 @@ export function createAtelier(k) {
         : st.ph === "lire" ? [{ id: "page", t: "Revoir la page" }, { id: "ok", t: "Vérifier", main: true }]
         : st.ph === "fin" ? [{ id: "next", t: st.p + 1 < RAP_PIECES.length ? "Pièce suivante" : "Fini", main: true }]
         : [{ id: "page", t: "Revoir la page" }];
-      const spec = () => ({ title: "Mesurer au rapporteur", sub: `Pièce ${st.p + 1} sur ${RAP_PIECES.length}`, vb: [0, 26, 320, 194], fig, hint: hint(), text: [], buttons: btns(), on, hand: HAND });
+      const spec = () => ({ title: "Mesurer au rapporteur", sub: `Pièce ${st.p + 1} sur ${RAP_PIECES.length}`, vb: [0, 10, 320, 210], fig, hint: hint(), text: [], buttons: btns(), on, hand: HAND });
       function pad() {
         if (st.ph !== "lire") { P.extra(""); return; }
-        const ex = P.extra(`<div class="kp"><div class="kp-l" aria-live="polite">Je lis : <output class="kp-v">${esc(st.v || "?")}</output>°</div><div class="kp-k" aria-label="Écrire le nombre">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="tb" data-d="${d}">${d}</button>`).join("")}<button class="tb" data-d="x" aria-label="Effacer un chiffre">⌫</button><button class="tb" data-d="0">0</button></div></div>`);
+        const ex = P.extra(`<div class="kp"><div class="kp-l lpw" aria-live="polite"><svg class="kp-lp" aria-hidden="true" viewBox="${lpBox().join(" ")}">${fig()}</svg>Je lis : <output class="kp-v">${esc(st.v || "?")}</output>°</div><div class="kp-k" aria-label="Écrire le nombre">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="tb" data-d="${d}">${d}</button>`).join("")}<button class="tb" data-d="x" aria-label="Effacer un chiffre">⌫</button><button class="tb" data-d="0">0</button></div></div>`);
         ex.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const d = b.dataset.d; st.v = d === "x" ? st.v.slice(0, -1) : (st.v + d).replace(/^0+(?=\d)/, "").slice(0, 3); ex.querySelector(".kp-v").textContent = st.v || "?"; sound.sfx("tick"); });
       }
+      /* la loupe de lecture : le bout du 2e côté, la rangée et ses graduations, 3 fois plus grands (sur un téléphone, les nombres du rapporteur sont petits) */
+      const lpBox = () => { const rr = st.pose.row === "out" ? 118 : 104, a = st.pose.row === "out" ? 180 - st.pose.read : st.pose.read, q = toFig(st.x, st.y, st.th, [Math.cos(a * Math.PI / 180) * rr, -Math.sin(a * Math.PI / 180) * rr]); return [q[0] - 17, q[1] - 17, 34, 34].map(v => +v.toFixed(1)); };
+      const redraw = () => { P.draw(); const l = document.querySelector("#pnl .kp-lp"); if (l) l.innerHTML = fig(); };
       const go = ph => { st.ph = ph; P.set(spec()); pad(); };
       function aligned() {
         if (!onV()) return;
@@ -296,8 +302,8 @@ export function createAtelier(k) {
           if (!Number.isFinite(x)) { P.msg(why, "warn"); return; }
           st.err++; sound.sfx("soft");
           if (st.err >= 3) { st.v = ""; pad(); }
-          P.msg(st.err >= 3 ? `Ce n'est pas grave : on lit ${st.pose.read}, entouré. Écris ${st.pose.read}.` : st.err === 2 ? `${why} Coup de pouce : la bonne rangée est en couleur.` : why, "warn");
-          P.draw(); const kk = document.querySelector("#pnl .kp"); if (kk) kk.scrollIntoView({ block: "nearest" });
+          P.msg(st.err >= 3 ? `Ce n'est pas grave : on lit ${st.pose.read}, en rose. Écris ${st.pose.read}.` : st.err === 2 ? `${why} Coup de pouce : la bonne rangée est en couleur.` : why, "warn");
+          redraw(); const kk = document.querySelector("#pnl .kp"); if (kk) kk.scrollIntoView({ block: "nearest" });
           return;
         }
         if (b === "next") {
@@ -321,10 +327,12 @@ export function createAtelier(k) {
   }
 
   /* ---------- 6. L'enseigne se rallume ; le grand cahier des plans ---------- */
+  /* L'enseigne allumée se pose sur celle du décor : le texte du décor s'efface dessous (sinon 2 « L'atelier d'Odette » l'un sur l'autre). */
+  const neon = o => { sc.put("neon", { html: NEON, o }); for (const t of document.querySelectorAll('[data-k="enseigne"] text')) t.style.visibility = "hidden"; };
   const NEON = `<g><rect x="126" y="8" width="158" height="34" rx="17" fill="none" stroke="#FFE48A" stroke-width="7" opacity=".35"/><rect x="130" y="12" width="150" height="26" rx="13" fill="#2B2622" stroke="#FFE48A" stroke-width="2.5"/><text x="205" y="25" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#FFE48A">L'atelier d'Odette</text><rect x="165" y="44" width="80" height="16" rx="8" fill="#2B2622"/><text x="205" y="52" font-size="9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#FFE48A">depuis 45 ans</text></g>`;
   async function enseigne() {
     room({ face: "joie" }); await k.go("room", 0);
-    sc.put("neon", { html: NEON, o: 0 }); sound.sfx("whoosh");
+    neon(0); sound.sfx("whoosh");
     for (const o of [.6, .1, .8, .3, 1]) await sc.to("neon", { o }, 120, "lin");
     sound.sfx("win"); sound.buzz(30); k.face("danse");
     await D.play([k.say("at.enseigne", 0), { wait: 500 }]);
@@ -343,6 +351,6 @@ export function createAtelier(k) {
     });
   }
 
-  const STEP = { tri, ginette, nommer, demo, mesure, enseigne, quartier: () => k.carte("skatepark", async () => { room({ face: "joie" }); sc.put("neon", { html: NEON, o: 1 }); await k.go("room", 0); }) };
+  const STEP = { tri, ginette, nommer, demo, mesure, enseigne, quartier: () => k.carte("skatepark", async () => { room({ face: "joie" }); neon(1); await k.go("room", 0); }) };
   return { STEP };
 }

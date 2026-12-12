@@ -12,7 +12,7 @@ const label = (V, t, word) => { const m = t < 34 ? t + 22 : t / 2; return T(...p
 
 /* ---------- Estimer ---------- */
 export const ESTIMER = [
-  { hint: "Tourne le côté bleu.", vb: [0, 0, 320, 200], init: () => ({ t: 40, seen: new Set() }), done: st => st.seen.size >= 2,
+  { hint: "Tourne le côté bleu.", vb: [0, 0, 320, 200], init: () => ({ t: 40, k: "aigu", seen: new Set(["aigu"]) }), done: st => st.seen.size >= 2,
     fig(st) {
       const V = [118, 168], t = Math.round(st.t), k = kindOf(t), end = pt(V, 150, t);
       let s = square(V) + (t < 180 ? sector(V, 40, 0, t, "#DCE9F6", C.found) : sector(V, 40, 0, 180, "#DCE9F6", C.found));
@@ -21,9 +21,9 @@ export const ESTIMER = [
       return s + grab("cote", end[0], end[1], 28) + ghost(st, end[0], end[1]);
     },
     hand: (st, A) => ({ cote: {
-      move(_, p) { const a = ang([118, 168], [p.x, p.y]); st.t = Math.max(10, Math.min(180, a > 270 ? 10 : a > 180 ? 180 : a)); st.t = Math.abs(st.t - 90) < 4 ? 90 : Math.abs(st.t - 180) < 5 ? 180 : st.t; st.used = 1; const k = kindOf(Math.round(st.t)); if (st.k !== k) { st.k = k; st.seen.add(k); A.msg(`${KN[k].n} : ${KN[k].s}.`); } A.redraw(); },
+      move(_, p) { st.goal = null; const a = ang([118, 168], [p.x, p.y]); st.t = Math.max(10, Math.min(180, a > 270 ? 10 : a > 180 ? 180 : a)); st.t = Math.abs(st.t - 90) < 4 ? 90 : Math.abs(st.t - 180) < 5 ? 180 : st.t; st.used = 1; const k = kindOf(Math.round(st.t)); if (st.k !== k) { st.k = k; st.seen.add(k); A.msg(`${KN[k].n} : ${KN[k].s}.`); } A.redraw(); },
       drop() { A.done(); },
-      tap() { st.used = 1; const to = st.t < 90 ? 90 : st.t < 135 ? 135 : 40; tween(st, "t", to, 600, A.redraw, A.fast); const k = kindOf(to); st.k = k; st.seen.add(k); A.msg(`${KN[k].n} : ${KN[k].s}.`); A.done(); } } }) },
+      tap() { st.used = 1; const cur = st.goal ?? st.t, to = cur < 90 ? 90 : cur < 135 ? 135 : 40; st.goal = to; tween(st, "t", to, 600, A.redraw, A.fast); const k = kindOf(to); st.k = k; st.seen.add(k); A.msg(`${KN[k].n} : ${KN[k].s}.`); A.done(); } } }) },
   { hint: "Pose un gabarit sur la pièce.", vb: [0, 0, 320, 200], init: () => ({ g: 0, tried: new Set() }), done: st => st.tried.size >= 2,
     fig(st) {
       const V = [70, 120], a = 110;
@@ -70,7 +70,7 @@ export const NOMMER = [
       for (let i = 1; i < st.path.length; i++) ex += seg(P[st.path[i - 1]], P[st.path[i]], C.found, 6);
       let s = nomFig(0, ex) + T(270, 60, st.path.join("") || "…", { fs: 26, fw: 700, c: C.found });
       if (st.path.length === 3) s += T(270, 96, "son nom", { fs: 14, c: "#5f584b" });
-      for (const [k, p] of Object.entries(P)) s += `<circle data-tap="p:${k}" cx="${f(p[0])}" cy="${f(p[1])}" r="24" fill="#fff" fill-opacity=".01" tabindex="0" role="button" aria-label="le point ${k}"/>`;
+      for (const [k, p] of Object.entries(P)) s += `<circle data-tap="p:${k}" cx="${f(p[0])}" cy="${f(p[1])}" r="26" fill="#fff" fill-opacity=".01" tabindex="0" role="button" aria-label="le point ${k}"/>`;
       return s;
     },
     hand: (st, A) => ({ p: { tap(k) {
@@ -81,13 +81,13 @@ export const NOMMER = [
       if (n === 2 && (k === "B" || k === st.path[0])) { A.sound("soft"); A.msg("Finis par le bout de l'autre côté."); return; }
       st.path.push(k); A.sound("tick"); A.msg(st.path.length === 3 ? (st.path[0] === "C" ? "CBA : ça marche aussi. Le coin B est au milieu." : "ABC : le coin B est au milieu.") : ""); A.redraw(); A.done();
     } } }) },
-  { hint: "Tourne la pièce.", vb: [0, 0, 320, 180], init: () => ({ r: 0 }), done: st => Math.abs(st.r) > 30,
+  { hint: "Tourne la pièce.", vb: [0, 0, 320, 190], init: () => ({ r: 0 }), done: st => Math.abs(st.r) > 30,
     fig(st) {
       const g = pt(NV, 130, NA + st.r);
-      return nomFig(st.r) + T(56, 40, "ABC", { fs: 26, fw: 700, c: C.found }) + T(56, 72, "toujours", { fs: 14, c: "#5f584b" }) + grab("tour", g[0], g[1], 28) + ghost(st, g[0], g[1]);
+      return nomFig(st.r) + T(52, 146, "ABC", { fs: 26, fw: 700, c: C.found }) + T(52, 176, "toujours", { fs: 14, c: "#5f584b" }) + grab("tour", g[0], g[1], 28) + ghost(st, g[0], g[1]);
     },
     hand: (st, A) => ({ tour: {
-      move(_, p) { let a = ang(NV, [p.x, p.y]); if (a > 180) a -= 360; st.r = Math.max(-80, Math.min(100, a)); st.used = 1; A.redraw(); },
+      move(_, p) { let a = ang(NV, [p.x, p.y]); if (a > 180) a -= 360; st.r = Math.max(-10, Math.min(60, a)); st.used = 1; A.redraw(); },
       drop() { A.done(); if (Math.abs(st.r) > 30) A.msg("La pièce a tourné. Le coin est toujours B : elle s'appelle toujours ABC."); },
       tap() { st.used = 1; tween(st, "r", st.r > 30 ? 0 : 60, 600, A.redraw, A.fast); A.msg("La pièce a tourné. Le coin est toujours B : elle s'appelle toujours ABC."); A.done(); } } }) }
 ];
@@ -122,7 +122,7 @@ export const RAPPORTEUR = [
       s += sides(C.found);
       s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="11" fill="none" stroke="${C.found}" stroke-width="3"/>`;
       if (st.v >= 120) s += say4("On lit 120°.", C.found);
-      return s + grab("suit", p[0], p[1], 26) + ghost(st, p[0], p[1]);
+      return s + grab("suit", p[0], p[1], 28) + ghost(st, p[0], p[1]);
     },
     hand: (st, A) => ({ suit: {
       move(_, p) { const a = ang(RV, [p.x, p.y]), v = Math.max(0, Math.min(120, a > 270 ? 0 : a)); if (Math.floor(v / 10) !== Math.floor(st.v / 10)) A.sound("tick"); st.v = v; st.used = 1; A.redraw(); },

@@ -87,7 +87,7 @@ export const SCENES = [
     { who: "odette", k: "carnet", t: "Une coupe dans une planche droite : les 2 angles font 180° ensemble. Un demi-tour." },
     { do: "Tu touches les 2 angles : ils s'allument ensemble et remplissent le demi-tour." },
     { who: "odette", k: "carnet", page: 2, t: "Fais un demi-tour, et coupe-le en 2 morceaux. Les 2 morceaux font toujours 180°." },
-    { who: "odette", k: "carnet", page: 3, t: "Recolle la chute à la planche : le bord redevient droit. Les 2 angles font 180°." }
+    { who: "odette", k: "carnet", page: 3, t: "Recolle le morceau à la planche : le bord redevient droit. Les 2 angles font 180°." }
   ] },
   { id: "ca.soustraction", m: "rampe", place: "atelier", with: ["toi"], beats: [
     { do: "Le calcul du coin, montré de 3 façons." },
@@ -159,7 +159,7 @@ export const SCENES = [
     { do: "L'atelier est rangé. L'enseigne « L'atelier d'Odette, depuis 45 ans » se rallume au néon.", f: ["atelier.ouvert"] },
     { do: "Bolt danse." },
     { who: "bolt", t: "Bip bip bip !" },
-    { do: "Sur la carte du quartier : le skatepark à moitié allumé, 4 autres lieux éteints." },
+    { do: "Sur la carte du quartier : le skatepark (1 projecteur rallumé sur 4), 4 autres lieux éteints." },
     { do: "Le grand cahier des plans : des pages grises. La dernière montre un « ? » et la silhouette d'un toit." }
   ] },
 

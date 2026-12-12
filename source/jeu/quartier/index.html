@@ -56,7 +56,7 @@ html.calme *{animation:none!important;transition:none!important}
 #bub.rt::after{left:-6px;top:calc(var(--ay,50%) - 6px)}
 #bub.lt::after{right:-6px;top:calc(var(--ay,50%) - 6px)}
 .ang{position:relative;display:inline-block;padding-top:.15em}
-.ang::before{content:"";position:absolute;left:50%;top:-.05em;width:.7em;height:.3em;transform:translateX(-50%);background:linear-gradient(to top right,transparent 46%,currentColor 47%,currentColor 60%,transparent 61%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 46%,currentColor 47%,currentColor 60%,transparent 61%) right/50% 100% no-repeat}
+.ang::before{content:"";position:absolute;left:6%;top:-.08em;width:88%;min-width:.7em;height:.32em;background:linear-gradient(to top left,transparent 44%,currentColor 45%,currentColor 60%,transparent 61%) left/50% 100% no-repeat,linear-gradient(to top right,transparent 44%,currentColor 45%,currentColor 60%,transparent 61%) right/50% 100% no-repeat}
 /* le panneau : une page posée sur la scène (carnet, lettre, look, plan, calcul, fiche, carte) */
 .pnl{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,calc(100% - 14px));max-height:calc(100% - 14px);overflow:auto;background:var(--sheet);border-radius:18px;box-shadow:0 0 0 2px var(--line),0 8px 0 rgba(0,0,0,.16);padding:10px 14px 12px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .pnl[hidden]{display:none}
@@ -100,6 +100,9 @@ html.calme *{animation:none!important;transition:none!important}
 .swatch[aria-pressed="true"]{box-shadow:0 0 0 4px var(--ink)}
 .kp{display:flex;flex-direction:column;gap:8px}
 .kp-l{font-size:22px;font-weight:700}
+.kp-l.lpw{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kp-lp{flex:none;width:96px;height:96px;border-radius:50%;border:3px solid #3b4250;background:#fff;box-shadow:4px 4px 0 rgba(59,66,80,.25)}
+.kp-lp *{pointer-events:none}
 .kp-v{display:inline-block;min-width:2.4em;border-bottom:3px solid var(--found);text-align:center;color:var(--found)}
 .kp-v.ok{color:var(--ok);border-color:var(--ok)}
 .kp-k{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:6px}

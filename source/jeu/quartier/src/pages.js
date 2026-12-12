@@ -103,7 +103,7 @@ const DEMI = [
       return s + btn("demi", "Faire un 180", 160, 34, 150, st.used);
     },
     hand: (st, A) => ({ b: { tap() { st.used = 1; st.cur = 0; tween(st, "cur", 180, 1300, A.redraw, A.fast); A.done(); } } }) },
-  { hint: "Recolle la chute à la planche.", vb: [0, 0, 320, 200], init: () => ({ dx: 46, dy: 28, on: 0 }), done: st => st.on,
+  { hint: "Recolle le morceau à la planche.", vb: [0, 0, 320, 200], init: () => ({ dx: 46, dy: 28, on: 0 }), done: st => st.on,
     fig(st) {
       const a = RAMPE.coin, w = 36, x0 = 150, y0 = 80, xb = x0 - w / Math.tan(rad(a));
       const keep = [[30, y0], [x0, y0], [xb, y0 + w], [30, y0 + w]], ch = [[x0, y0], [290, y0], [290, y0 + w], [xb, y0 + w]].map(([x, y]) => [x + (st.on ? 0 : st.dx), y + (st.on ? 0 : st.dy)]);

@@ -146,7 +146,7 @@ La recherche sur les élèves en difficulté en maths le confirme : aller du con
 Le rapporteur du jeu ressemble au vrai (demi-disque transparent, la figure se voit dessous), avec tous ses repères dessinés nettement :
 - **l'origine** : la petite croix au milieu du bord droit, avec son petit trou. On la pose sur le sommet ;
 - **la ligne de foi** : le trait qui passe par l'origine et par les 2 zéros. On la pose sur un côté de l'angle. Sur beaucoup de vrais rapporteurs, elle est **au-dessus du bord du plastique** : c'est un piège (Bolt pose le bord, et ça décale tout) ;
-- **2 rangées de nombres** : l'extérieure va de 180 à 0, l'intérieure de 0 à 180 (de gauche à droite). On lit la rangée **qui part du 0 posé sur le côté** ;
+- **2 rangées de nombres** : l'extérieure va de 0 à 180, l'intérieure de 180 à 0 (de gauche à droite), comme le rapporteur dessiné dans le guide de style (`art/tools.js`). *Corrigé le 12 décembre (étape 4a)* : j'avais écrit l'inverse ; les 2 modèles existent dans les trousses, le jeu garde celui du guide. On lit la rangée **qui part du 0 posé sur le côté** ;
 - **les graduations** : un petit trait par degré, un trait moyen tous les 5, un grand trait et un nombre tous les 10.
 
 L'aide au placement, qui s'efface quand le joueur maîtrise :
@@ -154,6 +154,8 @@ L'aide au placement, qui s'efface quand le joueur maîtrise :
 2. **La ligne de foi sur un côté** : la ligne et le côté s'allument ensemble quand ils se touchent.
 3. **La bonne rangée** : la rangée qui part de 0 de ce côté prend une couleur, et le doigt la suit (0, 10, 20…). L'autre rangée pâlit.
 4. **Lire, puis comparer avec l'estimation** : « 145 ? C'est plus grand qu'un coin droit : ça colle. »
+
+*Ajouté le 12 décembre (étape 4a)* : sur un téléphone, les nombres du rapporteur sont petits (10° = 18 px à 320). Pour lire, une **loupe** est posée à côté de « Je lis : » : le bout du 2e côté, la rangée et ses graduations, 3 fois plus grands. Elle reste visible pendant qu'on tape. Une mesure qui ne tombe pas sur un nombre écrit (55°) est montrée en rose au 3e palier : un trait sur la graduation et une étiquette « 55 » au bord.
 
 L'aide s'efface en 3 temps : rangées en couleur, puis une seule couleur au 0, puis le **vrai rapporteur**, tout d'une couleur, comme celui de la trousse. Bolt fait chacune des erreurs une fois, pour rire : le bord au lieu de la ligne de foi, la croix à côté du coin, la mauvaise rangée.
 

@@ -17,7 +17,7 @@ const D = {
     const chest = `<g data-k="coffre">${grain(318, 178, 66, 40, { rx: 4, fill: "#B07A45" })}<rect x="332" y="190" width="38" height="14" rx="3" ${st("#C9CED6", { w: 1.6 })}/>${[0, 1, 2, 3, 4].map(i => `<circle cx="${337 + i * 7}" cy="197" r="2.6" fill="#6B7480"/>`).join("")}</g>`;
     const sign = `<g data-k="enseigne"><rect x="130" y="12" width="150" height="26" rx="13" fill="#2B2622"/><text x="205" y="25" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${p.accent}">L'atelier d'Odette</text></g>`;
     const lamp = `<path d="M240 0v30" stroke="${INK}" stroke-width="2"/><path d="M228 42q12 -14 24 0z" ${st("#3b4250", { w: 2 })}/><circle cx="240" cy="44" r="4" fill="${p.accent}"/>`;
-    return sky(p) + rect(0, 218, W, 22, p.ground, { w: 0, noStroke: true }) + `<path d="M0 218h400M60 218v22M150 218v22M240 218v22M330 218v22" stroke="#8B5A2B" stroke-width="1.6"/>` + vitrine + sign + shelf + cap + lamp + bench + chest;
+    return sky(p) + rect(0, 218, W, 22, p.ground, { w: 0, noStroke: true }) + `<path d="M0 218h400M60 218v22M150 218v22M240 218v22M330 218v22" stroke="#8B5A2B" stroke-width="1.6"/>` + vitrine + lamp + sign + shelf + cap + bench + chest;
   },
   skatepark(p) {
     const light = x => `<g data-k="projecteur"><path d="M${x} 214v-150" stroke="#555D6B" stroke-width="5"/><rect x="${x - 12}" y="56" width="24" height="12" rx="3" ${st("#C9CED6", { w: 2 })}/><path d="M${x - 10} 68l-30 146h80l-30 -146z" fill="${p.accent}" opacity=".16"/></g>`;
