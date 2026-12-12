@@ -1,5 +1,5 @@
 # Jeu des angles « pour tous » (nom provisoire)
-Mis à jour le : 12 décembre 2026 · Étape en cours : 1 (réponses reçues, accord demandé) → ensuite 2
+Mis à jour le : 12 décembre 2026 · Étape en cours : 2 (étape 1 validée le 12 décembre)
 Fiche faite avec la Boîte à jeux (https://github.com/jooxlaur-jooxlaur/boite-a-jeux, `SKILL.md`, `modele-jeu.md`).
 
 Le jeu en une phrase (brouillon) : un jeu pour enfants et adultes qui partent de zéro, où l'on apprend à **repérer** les angles, à les **calculer** et à **dire pourquoi** (« On sait que / le lien / Donc »), sans jamais se sentir nul.
@@ -42,12 +42,30 @@ Questions encore ouvertes : aucune pour l'étape 1. Reste : l'accord de l'adulte
 - **Hors ligne** : oui (demandé le 12 décembre).
 - **Vie privée** : rien ne quitte l'appareil (demandé le 12 décembre). Progression en local seulement.
 - **Budget** : gratuit (demandé le 12 décembre).
-- **Accord de la personne** : réponses données le 12 décembre ; accord sur l'ensemble de la partie 1 demandé.
+- **Accord de la personne** : **oui, le 12 décembre** (« je valide joueur et erreurs fréquentes ») : joueur prioritaire = le débutant le plus fragile (10-13 ans, n'aime pas les maths, lit avec peine), erreurs fréquentes validées.
+- **Consigne de l'adulte pour la suite** (12 décembre) : « tu consulteras également, quand le moment sera venu, les md concernant l'apprentissage sur le GitHub ». → À l'étape 3 (puis relus à l'étape 7) : `apprendre.md` **en entier**, et les fiches de lecture sur l'apprentissage : `livres/dehaene-apprendre.md`, `livres/dehaene-apprendre-2.md`, `livres/brown-make-it-stick.md`, `livres/hodent-apprendre-ia.md`, `livres/cymes-olicard-memoire.md`, `livres/cymes-olicard-memoire-2.md` (et `livres/hodent-utilisabilite.md` pour le plan d'apprentissage).
 
 ### Lectures faites pour l'étape 1
 - Boîte à jeux : `SKILL.md`, `modele-jeu.md`, `joueur.md` (en entier), `apprendre.md` section 1, `livres/yukai-chou-moteurs.md` sections 1 à 5 et 8 (renvoyées par `joueur.md` section 1), `livres/hodent-what-ux.md` section 1 (renvoyée par `joueur.md` section 1), `lecons.md` familles 8 et 9 (erreurs de conception et d'échange déjà faites dans ces projets).
 - **Pas encore lus, exprès** : la boîte dit « ne lis pas tout d'avance » ; chaque fichier se lit à son étape (étape 3 : `conception.md`, tout `apprendre.md`, `mecaniques.md`, `economie.md`, `histoire-monde.md` ; étape 4 : `technique.md` ; étape 5 : `style.md` ; étape 6 : `verifier.md`, toutes les familles utiles de `lecons.md`).
 - Recherche en ligne pour la notion (`apprendre.md` section 1) : repères annuels de 5e (Éduscol / académie de Bordeaux), recherche sur l'erreur « côtés plus longs = angle plus grand » (IREM de Grenoble, *Revue des sciences de l'éducation* 1996).
 
-## 2. Ça existe déjà ?
-(étape suivante, pas commencée)
+## 2. Ça existe déjà ?            (recherche du 12 décembre ; je n'ai joué à aucun : ce qui suit vient des magasins, des éditeurs et des critiques, ⚪ sauf mention)
+| Jeu | Où, prix | Ce qu'il fait bien | Ce qui ne va pas ici |
+|---|---|---|---|
+| **DragonBox Elements** (devenu « Kahoot! Geometry by DragonBox ») | iPad / Android, Kahoot ; abonnement Kahoot+ selon les versions (à revérifier) | La preuve **est** le geste du jeu (Euclide) ; pas de notation au début, elle arrive ensuite. Common Sense Media : 9 ans et plus, « amusant, innovant ». | Pas de transfert vers la copie (Common Sense : il faut un adulte pour faire le lien ; Screenwise : n'aide pas forcément au contrôle) ; énigmes très dures sans indices ; pas nos notions (correspondants, alternes-internes, calcul) ; marque Kahoot rejetée par l'adulte ; payant et compte. |
+| **Angle Jungle** (Carnegie Mellon) | iPad, gratuit, sans pub | Fondé sur la recherche (lien nombre ↔ espace, aides qui s'effacent) ; on estime l'ouverture ; le rapporteur apprend en jouant ; les élèves des essais l'ont préféré aux fiches. | 30 énigmes, niveau 9-12 ans, angles de base seulement (rien sur les couples, les parallèles, la justification) ; iPad seulement ; en anglais. |
+| **Pythagorea**, **Euclidea** (HORIS) | iPhone / iPad / Android ; Pythagorea gratuit, Euclidea gratuit avec achats | Beaucoup de petites énigmes (350+), une tâche courte par niveau, presque sans texte, des indices ; on **construit** la réponse. | Constructions, pas de calcul d'angle ni de justification ; trop dur pour un débutant complet ; achats dans l'appli. |
+| **Activités GeoGebra** (« Explorer les angles alternes-internes et correspondants », « Parallel Game 2 ») | Navigateur, gratuit, en ligne | On bouge la figure et on voit les angles égaux rester égaux (parallèles) ou non. | Des manipulations, pas un jeu (pas de but, pas de progression) ; en ligne ; rien pour un débutant seul. |
+| **Topmarks**, **onlinemathlearning** (« Corresponding & Alternate Angles Game »), **Angle Game** (itch.io) | Navigateur, gratuit | Rapides, reconnaissance des couples ou estimation. | Questionnaires : choisir parmi des réponses (réussite au hasard possible, refusée par la boîte : `lecons.md` famille 8) ; en anglais ; pas de justification. |
+| Exercices en ligne (**Pass Education**, **Kartable**, **Sésamath**, fiches de **Maths et tiques**) | Navigateur, gratuit ou payant | Les notions et les mots de la classe de 5e ; l'astuce du Z (alternes-internes). | Ce sont des exercices, pas des jeux. |
+| **Nos propres essais** (8 versions d'avant + « L'atelier du quartier », `source/jeu/`) | Ce dépôt | Le **moteur** : figures, calcul exact, vérification de la rédaction ; les règles « jamais nul », les tests, les captures ; le carnet des leçons. | Signaux de l'adulte : « ennuyant à souhait », trop de lecture, passif ; même boucle courte répétée, pas de boucle longue (`source/jeu/CLAUDE.md`). Le quartier : gros univers, long avant le 1er vrai calcul. |
+
+- **Décision (proposée)** : **créer, en s'inspirant**, parce qu'aucun jeu trouvé ne fait les 3 à la fois (repérer, calculer, justifier) sur les notions de 5e, en français, pour un débutant complet qui joue **seul**, hors ligne et gratuit. Ce qu'on prend à chacun :
+  - **DragonBox** : la justification est un **geste** (on assemble la preuve comme des pièces), les mots du cours arrivent **après** l'avoir fait. Et sa faiblesse à éviter : le joueur doit faire lui-même le lien avec la copie (fin de chaque morceau : la preuve écrite à côté de ce qu'il a fait).
+  - **Angle Jungle** : estimer l'ouverture **avant** de mesurer ou calculer ; des aides qui s'effacent quand il réussit.
+  - **Pythagorea** : des niveaux très courts, presque sans texte, une tâche à la fois, un indice quand on bloque.
+  - **GeoGebra** : bouger la figure pour **voir** ce qui reste vrai (parallèles → angles égaux) et ce qui ne l'est pas.
+  - **Nos essais** : le moteur (figures, calcul, rédaction) et les règles ; ne pas refaire la boucle « question → réponse → suivante » ni un long univers avant le 1er geste utile.
+- Sources : App Store, Common Sense Media, Screenwise, Carnegie Mellon (Angle Jungle), GeoGebra, itch.io, Topmarks, onlinemathlearning, Pass Education, Kartable, Maths et tiques (liens dans le message du 12 décembre).
+- **Accord** : demandé.
