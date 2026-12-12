@@ -168,7 +168,7 @@ Réussir 1 ou 2 fois, ce n'est pas maîtriser (retour de l'adulte). Pour chaque 
 - **sans aide** : réussi sans palier d'aide ;
 - **dans 3 situations différentes** (un autre objet, une autre orientation, ou dans l'autre sens : retrouver la donnée à partir du résultat) ;
 - **sur 2 jours au moins** (espacer aide à retenir : méta-analyse 2025 en maths, effet petit à moyen) ;
-- **et expliqué au moins une fois** (une fiche de chantier sans aide).
+- **et expliqué au moins une fois** (une fiche de chantier sans aide). *Précisé le 12 décembre (étape 1, `skills.js`, `fiche`)* : seulement pour la rédaction et les relations (supplémentaires, complémentaires, tour, opposés, parallèles, Z et F, triangle, bissectrice). Un geste ou un calcul (rapporteur, tracer, équerre, estimer, nommer, soustraction, addition, moitié) se prouve en le faisant : il n'a pas de fiche à écrire, sinon il ne serait jamais « maîtrisé ».
 
 Ce que le joueur voit :
 - le gabarit de la compétence passe du **carton** au **bois**, puis au **métal** quand il maîtrise. C'est une jolie récompense qui ne juge jamais : on ne perd rien, ça grandit seulement ;

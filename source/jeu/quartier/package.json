@@ -1,0 +1,9 @@
+{
+  "name": "atelier-du-quartier",
+  "private": true,
+  "description": "Le jeu des angles (5e) « L'atelier du quartier » : petits modules (src/), assemblés en un seul fichier hors ligne par build.mjs (esbuild) → jeu/quartier.html.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "test": "node tests/briques.mjs" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
