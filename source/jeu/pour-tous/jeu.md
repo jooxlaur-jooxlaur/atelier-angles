@@ -1,8 +1,8 @@
 # Jeu des angles « pour tous » (nom provisoire)
-Mis à jour le : 12 décembre 2026 · Étape en cours : 2 (étape 1 validée le 12 décembre)
+Mis à jour le : 12 décembre 2026 · Étape en cours : 3 (étapes 1 et 2 validées le 12 décembre)
 Fiche faite avec la Boîte à jeux (https://github.com/jooxlaur-jooxlaur/boite-a-jeux, `SKILL.md`, `modele-jeu.md`).
 
-Le jeu en une phrase (brouillon) : un jeu pour enfants et adultes qui partent de zéro, où l'on apprend à **repérer** les angles, à les **calculer** et à **dire pourquoi** (« On sait que / le lien / Donc »), sans jamais se sentir nul.
+Le jeu en une phrase (brouillon, sera réécrit avec la direction choisie) : un jeu pour enfants et adultes qui partent de zéro, où l'on apprend à **repérer** les angles, à les **calculer** et à **comprendre pourquoi** (ce qu'on sait, la relation, le calcul), sans jamais se sentir nul.
 
 Décisions de l'adulte (12 décembre, réponses aux 3 questions) :
 1. **Ce jeu remplace « L'atelier du quartier »** : le quartier est mis en pause (code et documents gardés, pas effacés ; son moteur et ses tests pourront être repris si l'étape 3 le justifie).
@@ -68,4 +68,110 @@ Questions encore ouvertes : aucune pour l'étape 1. Reste : l'accord de l'adulte
   - **GeoGebra** : bouger la figure pour **voir** ce qui reste vrai (parallèles → angles égaux) et ce qui ne l'est pas.
   - **Nos essais** : le moteur (figures, calcul, rédaction) et les règles ; ne pas refaire la boucle « question → réponse → suivante » ni un long univers avant le 1er geste utile.
 - Sources : App Store, Common Sense Media, Screenwise, Carnegie Mellon (Angle Jungle), GeoGebra, itch.io, Topmarks, onlinemathlearning, Pass Education, Kartable, Maths et tiques (liens dans le message du 12 décembre).
-- **Accord** : demandé.
+- **Accord** : **oui, le 12 décembre** : « Les consignes des md dans boîte à jeu font foi. Si tu crées et t'inspires, crée le jeu en prenant en compte les recommandations des fichiers md. » → Chaque choix de l'étape 3 cite le fichier de la boîte qui le demande.
+
+## 3. La conception — partie A : les fondations et 3 directions   (lu le 12 décembre : conception.md, apprendre.md en entier, mecaniques.md, economie.md, histoire-monde.md, joueur.md « Vérifier une idée » ; fiches livres/ : dehaene-apprendre (1 et 2), brown-make-it-stick, hodent-apprendre-ia, cymes-olicard-memoire (1 et 2), hodent-utilisabilite section 4, yukai-chou-octalysis, yukai-chou-moteurs, hodent-engagement ; les 22 pièges de source/jeu/methode.md. Pas lu : ensemble.md, car le joueur joue seul.)
+
+L'étape 3 est coupée en 2 (« inutile de tout vouloir faire d'un coup ») :
+- **Partie A (ici)** : ce qui ne change pas, quel que soit le jeu (le tableau de bord, le plan d'apprentissage, les erreurs, la mémoire), puis **3 directions de jeu différentes**. La règle d'or 6 de `SKILL.md` le demande : d'abord des directions différentes, pour ne pas s'ancrer sur la 1re idée.
+- **Partie B (après le choix de l'adulte)** : les règles de la direction choisie (verbes, 12 équilibres, économie, courbe d'intérêt, personnages), une partie de 2 minutes, et un prototype moche qui répond à une seule question.
+
+### A1. Le tableau de bord (`conception.md` section 0, Yu-kai Chou ⚪ / 🟡)
+1. **Ce que le jeu doit changer, classé** :
+   1. **N° 1 (un seul apprentissage)** : seul, devant une figure jamais vue (comme celles du cours), le joueur trouve l'angle cherché en enchaînant **jusqu'à 2 relations**, et dit **pourquoi** avec ses mots (la mesure qu'il connaît, la relation qui les relie, le calcul). Vérifié **sur papier, quelques jours après** (`apprendre.md` section 6).
+   2. Il sait dire **quand une règle ne marche pas** : pas de parallèles, donc pas d'égalité ; points pas alignés ; 2 angles sans lien (« on ne peut pas savoir »).
+   3. Il revient de lui-même. Rythme visé : **plusieurs courtes séances espacées** (2 ou 3 par semaine), durée libre (décision de l'adulte).
+   4. Il ne se sent jamais nul : aucun abandon juste après un échec.
+   - Test : si le n° 1 va très bien et le reste moyennement, c'est réussi.
+2. **Les joueurs** :
+   - **Prioritaire** : un débutant fragile de 10-13 ans, qui n'aime pas les maths et lit avec peine. Ce qui le fait bouger (hypothèse) : **créer et voir tout de suite le résultat** (moteur 3), **se voir progresser** (moteur 2). Ce qui le retient : lire, la peur de rater, « les maths, c'est pas pour moi », 4 secondes sans savoir quoi faire.
+   - **Secondaire** : un adulte débutant. Mêmes moteurs, plus la beauté et le « je comprends enfin ». Ce qui le retient : tout ce qui fait « bébé » ou « école », la honte de ne pas savoir.
+3. **Les actions désirées par phase** :
+   - **Découverte** : ouvrir le jeu et toucher quelque chose dans les 4 premières secondes.
+   - **Prise en main** : faire une fois l'action principale (trouver un angle grâce à un autre, et voir que ça « tombe juste ») ; 1re grande victoire en moins de 3 minutes.
+   - **Parcours régulier** : à chaque séance, revoir une notion déjà vue (rappel espacé) et en ouvrir une nouvelle ; enchaîner 2 relations ; dire pourquoi.
+   - **Fin de jeu** : créer ses propres figures et défis (le jeu les vérifie), rejouer les plus durs, aller jusqu'aux exercices du livre.
+4. **Les retours** : chacun déclenche une action désirée. Exemples : la pièce qui tombe juste (on continue), le jour ou le chevauchement qu'on voit (on corrige), la case grisée de la suite (on y va).
+5. **Les récompenses** (statut, accès, pouvoir, objets) : l'**accès** (un lieu ou une sorte de figure qui s'ouvre), le **pouvoir** qui rend le geste plus efficace (un outil gagné), des **objets à soi** (ce qu'il a fabriqué, gardé et montré). Pas de points comme salaire (piège P6).
+
+### A2. Le plan d'apprentissage (Hodent 🟡, `livres/hodent-utilisabilite.md` section 4)
+Une ligne par chose à apprendre. Priorité : 0 = sans elle on ne joue pas. Toutes les lignes difficiles s'apprennent **en faisant**. Jamais 2 lignes difficiles à la suite. La serrure avant la clé.
+
+| N° | Quoi | Priorité | Difficulté | Pourquoi le joueur voudrait l'apprendre | Comment (le geste) |
+|---|---|---|---|---|---|
+| 1 | Un angle = une **ouverture** (les côtés peuvent être longs ou courts) | 0 | facile | Pour que sa pièce rentre dans le coin | Ouvrir, fermer un angle avec le doigt ; 2 angles aux côtés de longueurs différentes rentrent dans le même coin (l'erreur prouvée « côtés longs = plus grand » se voit, sans mot) |
+| 2 | Comparer, estimer : aigu, droit, obtus, plat | 0 | facile | Pour choisir vite la bonne pièce | Deviner avant de mesurer ; le coin d'une feuille (90°) comme gabarit |
+| 3 | Les 3 nombres : **90** (coin carré), **180** (demi-tour, une ligne droite), **360** (tour complet) | 0 | facile | Ce sont ses outils pour tout calculer | Remplir un coin carré, une ligne, un tour avec des morceaux : ils tombent juste |
+| 4 | Nommer un angle avec 3 lettres, le sommet au milieu | 1 | moyenne | Pour dire **quel** angle, quand il y en a plusieurs au même point | Toucher les 3 points dans l'ordre : côté, sommet, côté |
+| 5 | Supplémentaires (180) et complémentaires (90) : calculer le morceau qui manque | 0 | moyenne | Pour fabriquer le morceau qui manque | Le morceau manquant **se fabrique** (le joueur règle sa mesure) et doit tomber juste |
+| 6 | Adjacents (collés, un côté en commun, pas l'un sur l'autre) et angles qui s'additionnent | 1 | moyenne | Pour additionner des morceaux collés | Coller des morceaux ; 2 morceaux qui se chevauchent ne sont pas adjacents : ça se voit |
+| 7 | Opposés par le sommet : même mesure | 0 | moyenne | Pour connaître un angle sans le calculer | 2 droites qui se croisent : faire un demi-tour à la pièce autour du point, elle va dans le coin d'en face |
+| 8 | Bissectrice : la moitié | 2 | facile | Pour couper un angle en 2 parts égales | Plier, partager en 2 |
+| 9 | Sécante, correspondants, alternes-internes (reconnaître) | 0 | difficile | Pour transporter une mesure d'un croisement à l'autre | Faire **glisser** un croisement le long de la sécante (correspondants) ; lui faire faire un demi-tour (alternes-internes) |
+| 10 | Parallèles → mêmes mesures ; mesures différentes → pas parallèles | 0 | difficile | Pour savoir si le transport marche | Le croisement glissé tombe juste seulement si les droites sont parallèles ; sinon, il ne tombe pas juste, et on voit de combien |
+| 11 | Justifier : ce que je sais, la relation, le calcul | 0 | difficile | Pour que sa preuve soit acceptée (et pour le contrôle) | Assembler sa preuve avec les morceaux qu'il a utilisés ; la phrase du prof s'écrit à côté (le pont vers la copie, P18) |
+| 12 | Enchaîner 2 relations (exercices 40, 52, 67, 71) | 1 | difficile | Pour trouver un angle loin de ce qu'on sait | Un angle qu'on ne peut pas atteindre d'un coup : il faut d'abord en trouver un autre |
+| 13 | « On ne peut pas savoir » / « aucun lien » | 1 | moyenne | Pour ne pas se faire piéger par le dessin | Des figures où le dessin a l'air juste et ne l'est pas ; le joueur le prouve |
+
+- Ordre : 1 → 2 → 3 → 5 → 4 → 6 → 7 → 8 → 9 → 10 → 11 (dès 5, en petit, puis de plus en plus) → 12 → 13. Le 4 (nommer) vient après le 5, quand il y a plusieurs angles au même point : la serrure (« lequel ? ») avant la clé (le nom).
+- Difficiles : 9, 10, 11, 12. Jamais 2 à la suite sans une respiration (une figure facile qui fait se sentir fort : la courbe en dents de scie de Hodent).
+
+### A3. Les erreurs : chacune se voit dans le jeu (`apprendre.md` section 2 : elle mène à un résultat visible, pas à « faux »)
+| Erreur (validée par l'adulte, 12 décembre) | Ce qui se passe dans le jeu | Le retour (aide en 3 temps, `apprendre.md` section 4) |
+|---|---|---|
+| Côtés plus longs = angle plus grand (recherche, 🟡) | La pièce aux côtés longs rentre dans le même coin que la courte | « Regarde l'ouverture, pas la longueur. » |
+| Complémentaires (90) / supplémentaires (180) confondus | Le morceau fabriqué avec 90 laisse un grand vide sur une ligne droite (ou dépasse d'un coin carré) | Ce qui va (le calcul est juste), ce qui manque (« ici, c'est une ligne droite : un demi-tour ») |
+| Croire le dessin (« elles ont l'air parallèles ») | Le croisement glissé ne tombe pas tout à fait juste : il manque 3° | « Le dessin trompe : 47° et 44°, ce n'est pas pareil. » |
+| « Alternes-internes donc égaux » sans parallèles | Même chose : le demi-tour ne tombe pas juste | « Ça ne marche que si les droites sont parallèles. Le sont-elles ? » |
+| Mauvaise lettre au milieu | L'angle désigné n'est pas celui qu'il voulait : le jeu colorie celui qu'il a nommé | « Le sommet est au milieu. Tu as nommé l'angle en C. » |
+| « Adjacents » pour 2 angles qui se chevauchent | Les 2 morceaux se superposent : on voit la partie en double | « Ils ont une partie en commun : ils ne sont pas collés côte à côte. » |
+
+### A4. Ce qui fait apprendre, dans toutes les directions (`apprendre.md` sections 3 à 5)
+- **La notion est le geste** (🟢, Habgood et Ainsworth, 2011) : on ne peut pas réussir sans regarder l'ouverture et la relation. Aucune réussite au hasard : le joueur **fabrique** la réponse (règle une mesure, assemble une preuve), jamais Oui / Non (P16, `lecons.md` famille 8).
+- **Essayer d'abord, ou exemple d'abord** : une règle nouvelle (5, 7, 9, 10) arrive comme un **exemple fait sous ses yeux** (2 secondes, sans texte), puis « à toi », puis l'aide s'efface (🟢, Barbieri et al., 2023). Une question proche de ce qu'il sait : il essaie d'abord.
+- **Deviner avant de voir** (🟡 / 🟢) : « plus ou moins que 90 ? » avant de fabriquer ; la surprise quand ça ne tombe pas juste fait apprendre (Dehaene ch. 9).
+- **Ce qui revient** : chaque relation a sa boîte de Leitner (🟢 pour se rappeler + espacer). Ratée → elle revient tout de suite, puis à la séance d'après ; réussie → de moins en moins souvent, jamais disparue. Chaque séance commence par 1 ou 2 relations déjà vues (rappel au retour, Hodent), puis mélange (🟢, Rohrer et al., 2020 : on commence par quelques questions d'un seul type, puis on mélange).
+- **Dans les 2 sens** : de l'angle à la mesure, et de la mesure à l'angle ; de la relation au couple d'angles, et du couple d'angles à la relation (Cymes et Olicard, p22-23).
+- **Par cœur** : 90, 180, 360 et les noms des couples. D'abord compris (en faisant), ensuite une **aide de mémoire que le joueur fabrique** (🟢, effet de génération) : son carnet, où il choisit ou dessine son image pour chaque couple (le Z, le F, le X du cours sont proposés, jamais imposés).
+- **La phrase dite avant l'effort** (🟢, Autin et Croizet, 2012) : avant la 1re figure difficile, « C'est normal que ce soit dur : c'est comme ça que ton cerveau apprend. »
+- **Le pont vers la copie** (P18 ; 🟡 transfert, Perkins et Salomon) : à la fin de chaque figure, la preuve que le joueur a assemblée s'écrit **à côté** comme sur la copie (« On sait que… / … sont supplémentaires / Donc… »). Ses mots à lui sont acceptés ; la phrase du prof est un modèle. Les figures ressemblent de plus en plus à celles du livre.
+- **Joué seul** : ⚠️ les jeux pour apprendre marchent mieux avec un adulte à côté (GraphoGame, 🟢). Donc l'aide est **dans** le jeu (indices, exemples, explications, 🟢 Wouters et van Oostendorp, 2013), et une fiche « ce que j'ai appris » peut être montrée à un adulte s'il y en a un (rien n'est envoyé).
+- **Erreurs revues plus tard** : en début de séance suivante, une figure « revanche » sur ce qui a coincé (espacement + finir sur une réussite).
+- **Bilan** : « du premier coup » et « avec de l'aide » (« c'est comme ça qu'on apprend »), jamais « raté », pas d'étoiles vides.
+- **Adaptations** (`apprendre.md` section 5) : chaque consigne a sa **voix** ; peu de texte (6 mots par bulle) ; pas de chrono ; peu de nombres à la fois, chacun de la couleur de son angle ; la police Lexend ; un réglage d'espacement des lettres ; rien qui bouge autour de la notion ; le but toujours à l'écran.
+- **Comment on saura qu'il a appris** : à l'étape 7, la même sorte d'exercice sur papier, quelques jours après, réussie seul (`verifier.md` section 3 bis).
+
+### A5. Trois directions de jeu (à choisir par l'adulte)
+Les 3 gardent A1 à A4. Ce qui change : le monde, le geste répété (boucle courte), ce qui grandit (boucle longue), la sensation.
+
+**Direction 1 : « Le vitrail » (créer, calme, beau)** — recommandée
+- **Le rêve** : redonner sa lumière à une cathédrale (ou une gare, une maison) en restaurant ses vitraux, puis créer les siens.
+- **Boucle courte** : un vitrail est fait de baguettes de plomb **droites** qui se croisent. Il manque un morceau de verre. Le joueur trouve sa mesure grâce aux morceaux voisins, **règle** son morceau, le pose : il tombe juste (« clac », la lumière passe), ou il laisse un jour, ou il déborde (on voit de combien). Puis il assemble la preuve avec les morceaux qui l'ont aidé.
+- **Pourquoi la notion y est naturelle** : un coin du cadre = 90° ; une baguette droite = 180° (demi-tour) ; une **rosace** = 360° autour du centre ; 2 baguettes qui se croisent = opposés par le sommet ; les barres parallèles d'une fenêtre et une baguette en biais = correspondants et alternes-internes (le croisement se répète sur chaque barre seulement si elles sont parallèles) ; couper un verre en 2 parts égales = bissectrice. Les morceaux de toutes les tailles avec le même angle vont dans le même coin : l'erreur « côtés longs » se voit.
+- **Boucle longue** : les fenêtres restaurées s'allument une à une ; la lumière colorée envahit le lieu. De nouveaux lieux s'ouvrent (rosace, gare, serre). Fin de jeu : **son atelier de création** : il trace ses propres baguettes, le jeu en fait un défi (vérifié par le calcul) ; ses vitraux restent à lui.
+- **Moteurs** : 3 (créer, voir tout de suite la lumière) et 2 (les fenêtres qui s'allument) très forts ; 1 léger (rendre sa lumière à un lieu) ; 7 léger (le motif caché qui apparaît quand la fenêtre est finie). Rien du bas.
+- **Proche de** : l'atelier de bois de nos essais (fabriquer et ajuster), en plus calme et plus beau, et qui ne fait pas « bébé » à un adulte. Inspiré de DragonBox (preuve = geste) et d'Angle Jungle (estimer d'abord).
+- **Risque** : le calme peut ennuyer un joueur qui aime l'action. Parade : des défis à choisir (un vitrail « tempête » à réparer, avec des contraintes).
+
+**Direction 2 : « Le faussaire » (enquête, logique)**
+- **Le rêve** : être le détective qui démasque un faussaire de plans (architecte, carte au trésor).
+- **Boucle courte** : un plan avec des mesures ; une des mesures est fausse, ou une affirmation (« ces rues sont parallèles ») est un mensonge. Le joueur fait parler les angles de proche en proche (chaque angle trouvé se révèle) jusqu'à trouver la contradiction, et la prouve.
+- **Pourquoi la notion y est naturelle** : « ne pas croire le dessin », « mais 47° ≠ 44° donc pas parallèles », « 179° donc pas alignés » (exercice 26 du cours), « on ne peut pas savoir ». La justification **est** le gameplay.
+- **Boucle longue** : le tableau de l'enquête se remplit, le faussaire se rapproche ; des dossiers de plus en plus malins.
+- **Moteurs** : 7 (curiosité, le mystère) et 2 (l'enquête avance) ; 1 (protéger la ville).
+- **Risque** : plus de lecture, et l'énigme « à déclic » (on voit ou on ne voit pas) ; moins de « jouet » à manipuler pour un débutant total. Très bien **en fin de parcours**, moins pour démarrer.
+
+**Direction 3 : « Le circuit » (construire, action)**
+- **Le rêve** : construire le plus fou des circuits (billes, train ou skate) et le voir rouler.
+- **Boucle courte** : des rails droits et des jonctions ; pour raccorder un rail, il faut le bon angle (calculé avec les rails déjà posés). On lance : la bille passe, ou elle sort de la piste à l'endroit faux (on voit où). Les voies parallèles et le rail en biais qui les traverse donnent correspondants et alternes-internes.
+- **Boucle longue** : le circuit grandit, de nouvelles pièces s'ouvrent ; fin de jeu : circuits libres, défis à partager sur le même appareil.
+- **Moteurs** : 3 (construire) et 2 ; 7 (le lancer, le suspense).
+- **Risque** : nos essais de bille et de tir ont été jugés « grave répétitif » (Angleshot) ; la physique peut faire réussir « à peu près » (réussite à l'œil, P16) si on n'impose pas la mesure exacte.
+
+**Ma recommandation : la direction 1, « Le vitrail »**, et des dossiers du « Faussaire » en fin de parcours (pour la notion 13 et les preuves de « pas parallèles »).
+- La notion y est **le geste lui-même** (A4), et chaque erreur y a une conséquence qu'on voit (A3).
+- Le moteur le plus durable, créer avec un retour immédiat (moteur 3), y est en fondation (`yukai-chou-moteurs.md` section 8).
+- Il convient à un enfant comme à un adulte : beau, calme, pas scolaire, pas « bébé » (P15).
+- Il évite les 2 signaux de nos essais : pas de lecture avant de toucher, et une boucle longue visible (les fenêtres qui s'allument, puis ses propres vitraux).
+
+- **Accord** : demandé (choix de la direction).
