@@ -70,3 +70,41 @@
 **Je contredis `quartier.md` (section 6), en le disant** : « expliqué une fois » ne vaut que pour la rédaction et les relations. Un geste ou un calcul (rapporteur, soustraction…) se prouve en le faisant, sinon il ne serait jamais « maîtrisé ». Écrit dans `quartier.md` et dans « Pour l'adulte ».
 
 **Suite** : **1 bis. L'histoire** (répliques et scènes en données avec leur moment, `histoire.md` section 5 ; test de cohérence : aucun indice avant son heure, chaque indice du coffre a une seule réponse).
+
+---
+
+## 12 décembre 2026, 02:37 (heure de Paris) — étape 1 bis : l'histoire (faite)
+
+**Fait**
+- `quartier/src/story.js` : les 19 moments de l'histoire (rangés par ligne du tableau « Qui sait quoi » de la bible), qui parle à partir de quand (Odette : seulement ses mots écrits avant la fête), les faits (âges, durées) et leurs 9 vérifications de dates, les 5 histoires (coffre, bruits, photo, page pliée, plan 64) avec la phrase qui les pose et celle qui les ferme, 20 révélations et leurs mots clés, l'évolution de Bolt, le moment où chaque relation est apprise, les 5 indices du coffre avec leur dessin en données.
+- `quartier/src/scenes.js` : 54 scènes, ~130 répliques, chacune avec son moment, son lieu, qui est là. Du teaser à la maquette de l'atelier.
+- `quartier/tests/histoire.mjs` : le test de cohérence, **5163 vérifications**, lancé par `publier.sh` (refuse de publier s'il échoue). `--scenario f.md` écrit le scénario dans l'ordre pour le relire à froid.
+
+**Vérifié**
+- `node tests/histoire.mjs` : TOUT VA BIEN (5163). `node tests/briques.mjs` : 1274. Test au doigt : 259 (414, 320, 896 couché, 1024 souris). Captures regardées : identiques au tour 1 (les scènes ne sont pas encore jouées, rien n'a bougé à l'écran).
+- Le test attrape vraiment les erreurs : 9 erreurs plantées dans une copie, 9 attrapées (la photo dite au lieu 3 ; la molette 2 dite au lieu 1 ; l'indice de Malik à 60 au lieu de 65 ; Odette qui parle au lieu 2 ; 3 histoires ouvertes ; le « ? » des opposés posé à côté (140°) au lieu d'en face ; « 34 ans » sans fait ; « Faux » dans une bulle ; un 70° montré au stade avant l'indice de Mme Ferreira).
+- Maths refaites : rampe 180 − 35 = 145 ; molettes 180 − 130 = 50, 90 − 25 = 65, opposé 40 (et 40 + 140 = 180 : le « ? » est bien en face), F 75 (sécante recalculée : elle passe par les 2 croisements), 180 − 60 − 50 = 70 (triangle reconstruit, 3e angle mesuré : 70,0°) ; Bolt au parc 180 + 40 = 220 (sa mauvaise opération) ; stade 180 − 80 = 100 ; marché 180 − 80 − 50 = 50. Dates : 38 − 25 = 13 (Malik) ; 56 − 40 = 16 (Mme Niveau) ; Odette avait 32 ans quand Mme Niveau était apprentie, 27 ans à l'ouverture de l'atelier ; M. Diallo gardien à 35 ans ; les yeux d'Odette fatiguent depuis 3 ans, Bolt a 2 ans : elle n'a pas pu finir ses yeux.
+- Mots : bulles de 6 mots au plus (9 pour les 2 marquées « longues », vérifiées utiles) ; pages écrites de 32 mots au plus, phrases de 20 ; aucun mot qui juge, ni « la règle », « le lien », « contrôle », « score » ; tampons toujours « Sur le plan », « Toujours vrai », « Donc » ; aucun adulte ne fait la leçon ; « chef-d'œuvre » expliqué la 1re fois (« prouve tout ton savoir ») ; « compagnon » jamais seul.
+
+**La partie jouée (ici : le scénario lu à froid, comme un joueur, du teaser à la maquette)**
+- Ce qui accroche : un crochet à la fin de chaque lieu (l'ami donne son dessin, la molette fait « clic ») ; les morceaux de l'étagère qui s'améliorent chaque matin ; les lunettes rondes au stade puis sur la photo ; Ginette, Mme Ferreira et son « mon chou », Nora qui vexe Bolt (vapeur).
+- **4 incohérences trouvées et corrigées** :
+  - Bolt découvrait 2 fois le départ d'Odette (dans le teaser il lit son mot, au prologue il « voit la lettre » et s'attriste encore) → au prologue il sort du tas de planches tombées (la fin du teaser) et dit « Elle m'a laissé un mot aussi. »
+  - « Les gradins ne sont plus droits » : « droit » a 2 sens dans un jeu d'angles (angle droit) → « tout tordus » ; les morceaux de l'étagère vont de « presque juste » à « tout juste » (plus « presque droit »).
+  - Le cube d'excuse était « presque droit » et « enfin réussi » → « aux coins bien droits ».
+  - Bolt annonçait « 110 ! » au stade sans dessin : impossible à refaire → le plan des gradins est montré (80° → 100°), avec un nombre qui n'est pas un nombre du coffre.
+- Et Bolt, qui vient de dire « Je veux passer mon diplôme ! », répondait « Mon… diplôme ? » à Mme Niveau (comme s'il ne savait pas) → « Mon diplôme ? Pour de vrai ? »
+- Un défaut que le test m'a montré dans mes propres mots clés : « plis » (le secret de l'enveloppe) se trouvait dans « remplissent » (carnet du prologue) → mot entier seulement.
+
+**Grille « Envie »** (sur le scénario ; la vraie grille viendra quand les scènes se joueront)
+1. Ennui : risque dans les scènes où un adulte enchaîne 4 ou 5 bulles (M. Diallo, Mme Niveau, la photo du diplôme). À l'étape 3 : couper par un geste du joueur ou une réaction de Bolt toutes les 2 bulles.
+2. Décisions : dans les scènes, seulement 4 boutons (Entrer, le pseudo, « Je m'en occupe », lâcher la voiture). Normal : les décisions sont dans les commandes (étapes 3 à 8). À surveiller : aucune scène ne doit durer plus de 30 s sans que le joueur touche quelque chose.
+3. Envie de voir la suite : oui, à chaque fin de lieu (molette) et à chaque matin (étagère).
+4. Peur de rater : le tournoi (Inès tombe), l'orage, la rampe qui bascule ; jamais une perte pour le joueur.
+5. À moi : le cube, le trophée gravé à mon pseudo, les projecteurs rallumés, la casquette de Bolt, la maquette dans la vitrine.
+
+**Grille des 4 secondes** : rien de nouveau à l'écran à ce tour (données seulement).
+
+**Je complète la bible, en le disant** : `histoire.md` section 6 bis, « Les petits faits des scènes » (le mot d'Odette pour Bolt dans le teaser, Ginette, l'enseigne, les erreurs de Bolt dans l'ordre, le cube d'excuse, les morceaux de l'étagère, le pari de Nora, les mots de Mme Niveau, les nombres du coffre jamais montrés avant leur indice). Section 7 : ce que le test vérifie.
+
+**Suite** : **2. Le style** (la page du guide de style : les personnages en pied, Bolt et ses expressions animées, les outils, un décor par lieu ; terminé quand, regardée à froid, chacun se reconnaît en silhouette et les outils ressemblent aux vrais).

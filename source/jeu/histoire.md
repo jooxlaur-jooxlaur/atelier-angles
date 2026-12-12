@@ -97,9 +97,23 @@ Règle : **aucun personnage ne parle d'une chose qu'il ne sait pas encore** à c
 - Les adultes ne font jamais la leçon au joueur. C'est lui l'expert : on lui demande de l'aide.
 - Personne ne se moque du joueur. Bolt peut être moqué, gentiment, par Nora (et il se vexe, ce qui est drôle).
 
+## 6 bis. Les petits faits des scènes (ajoutés le 12 décembre, étape 1 bis)
+Ils viennent de `quartier.md` (gags, défauts) ; ici, ils sont fixés une fois pour toutes.
+- **L'écran d'accueil** : Bolt trouve un mot d'Odette pour lui sur l'établi (on ne le lit jamais). Au prologue, il sait déjà qu'elle est partie : « Elle m'a laissé un mot aussi. »
+- La scie à onglet de Bolt s'appelle **Ginette** (« Elle est timide. »).
+- L'enseigne : « L'atelier d'Odette, depuis 45 ans ».
+- Les erreurs de Bolt, dans l'ordre : la rampe coupée à l'œil (elle bascule) ; « Grande équerre, grand angle ! » (prologue) ; le rapporteur mal posé (« 200 ? »), puis l'autre rangée (« 130 ! Ou 50 ? ») ; au parc, 180 + 40 = 220 (mauvaise opération) ; au stade, il calcule juste (gradins : 80° → 100°) sans savoir dire pourquoi ; au marché, il explique à un client (toit : 80° et 50° → 50°).
+- **L'excuse** (fin du lieu 1, après la vantardise « C'est moi ! ») : un petit cube de bois aux coins bien droits, sa 1re pièce réussie (à l'œil, par chance). Le trophée du lieu 4 reste son 1er objet fait **en calculant**.
+- Les morceaux de l'étagère (les bruits la nuit) : lieu 2 coupé presque juste, lieu 3 plus juste, lieu 4 tout juste.
+- Nora parie que les barres « ont l'air parallèles » ; le joueur sait qu'un dessin ne prouve rien.
+- Mme Niveau, au stade : « Hm. Pas mal. » (son seul mot avant le lieu 5 ; on ne dit pas son nom).
+- Mme Niveau, au lieu 5 : « Je juge les chefs-d'œuvre. Un chef-d'œuvre prouve tout ton savoir. » Bolt avait dit, devant le coffre ouvert : « Je veux passer mon diplôme ! » ; il répond : « Mon diplôme ? Pour de vrai ? »
+- Les nombres du coffre (50, 65, 40, 75, 70) n'apparaissent jamais comme angle avant leur indice.
+
 ## 7. Vérifier la cohérence
 - Chaque réplique ou scène du jeu porte, dans les données, l'id du moment (section 5). Un test vérifie qu'aucune ne parle d'un indice ou d'un fait révélé plus tard (liste des mots clés par révélation : « photo », « M. N. », « trophée », « plan de Bolt », « casquette sur la tête »…).
 - Un test refait chaque indice du coffre : une seule réponse, celle de la molette.
+- **Fait (12 décembre, étape 1 bis)** : les moments, faits, mystères et indices en données (`quartier/src/story.js`), les scènes et leurs répliques (`quartier/src/scenes.js`), le test `node quartier/tests/histoire.mjs` (lancé par `publier.sh`, qui refuse de publier s'il échoue). Il vérifie : personne ne parle avant d'être dans l'histoire (Odette : seulement ses mots écrits avant la fête) ; aucun mot qui révèle avant son moment ; jamais plus de 2 histoires ouvertes, chacune posée et fermée par une scène ; chaque âge ou durée dite cite son fait, et les faits vont ensemble ; Bolt progresse dans l'ordre (à l'œil → « Je mesure ? » → mauvaise opération → calcule juste → explique) ; chaque indice du coffre refait (calcul, dessin, « ? » qui est un vrai angle du dessin, angle d'en face et non à côté, sécante par les 2 croisements), donné une seule fois, à son moment, et son nombre jamais montré avant ; les mots (bulles de 6, pas de mot qui juge, pas de mot à 2 sens, tampons bien nommés, adultes qui ne font pas la leçon, une relation jamais nommée avant d'être apprise). `--scenario fichier.md` écrit le scénario dans l'ordre, pour le relire à froid.
 - Avant d'ajouter un fait : le chercher ici d'abord (âge, date, lieu, qui le sait).
 - Les faits réels utilisés sont vérifiés :
   - le chef-d'œuvre des compagnons est un travail de réception, examiné par les autres compagnons, souvent une maquette (escalier pour les menuisiers) : Musée du compagnonnage ;

@@ -12,6 +12,7 @@ export const VOICES = {
   jumeaux: { f: 620, w: "triangle", d: 55, j: .4, v: .07 },
   ferreira: { f: 390, w: "sine", d: 110, j: .22, v: .09 },
   niveau: { f: 300, w: "triangle", d: 120, j: .06, v: .08 },
+  foule: { f: 0 }, toi: { f: 0 }, // la foule : le bruit de la foule (pas de bips) ; toi : les boutons du joueur
   narr: { f: 0 }
 };
 /* Le nombre de syllabes chantées pour un texte : à peu près une par voyelle groupée, entre 2 et 10. */

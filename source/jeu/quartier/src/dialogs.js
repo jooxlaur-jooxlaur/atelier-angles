@@ -1,8 +1,9 @@
-/* Les répliques, en données. Chacune porte son moment de l'histoire (histoire.md, section 5) :
+/* Les répliques, en données. Chacune porte son moment de l'histoire (story.js ; histoire.md, section 5). Les scènes de l'histoire : scenes.js.
    aucun personnage ne parle d'une chose qu'il ne sait pas encore (vérifié par le test de cohérence, étape 1 bis).
    who = qui parle (sa voix en bips) ; t = le texte (6 mots au plus, long: 1 = 9 au plus) ; {pseudo} = le pseudo du joueur. */
-export const MOMENTS = ["prologue", "lieu1", "lieu2", "lieu3", "lieu4", "lieu5", "diplome", "fete"];
-export const WHO = ["bolt", "odette", "ines", "tom", "malik", "diallo", "nora", "jumeaux", "ferreira", "niveau", "narr"];
+import { MOMENTS as STORY } from "./story.js";
+export const MOMENTS = STORY.map(m => m.id);
+export const WHO = ["bolt", "odette", "ines", "tom", "malik", "diallo", "nora", "jumeaux", "ferreira", "niveau", "foule", "toi", "narr"];
 
 /* La scène d'essai des briques (pas dans l'histoire : moment « essai »). */
 export const LINES = [

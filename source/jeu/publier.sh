@@ -14,5 +14,5 @@ src = open('planche.html', encoding='utf-8').read()
 open('../../jeu/planche.html', 'w', encoding='utf-8').write(src.replace('<!--LEXEND-->', lex, 1))
 PYX
 # « L'atelier du quartier » : modules de quartier/src/ assemblés en un seul fichier hors ligne (esbuild), briques testées d'abord
-( cd quartier && { [ -d node_modules ] || npm install --no-audit --no-fund; } && node tests/briques.mjs > /tmp/quartier-briques.txt && node build.mjs ) || { echo "Publication refusée : briques du quartier (voir /tmp/quartier-briques.txt)."; exit 1; }
+( cd quartier && { [ -d node_modules ] || npm install --no-audit --no-fund; } && node tests/briques.mjs > /tmp/quartier-briques.txt && node tests/histoire.mjs >> /tmp/quartier-briques.txt && node build.mjs ) || { echo "Publication refusée : briques ou histoire du quartier (voir /tmp/quartier-briques.txt)."; exit 1; }
 echo "Prêt : jeu/ à jour. Il reste à faire git add, commit et push sur main."
