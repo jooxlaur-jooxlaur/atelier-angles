@@ -14,6 +14,9 @@
 - Avant de donner une version à l'adulte, **je la joue moi-même en entier**, comme un joueur, et je remplis la grille « Envie » (plus bas).
 
 ## Le jeu en cours : un seul
+- **« L'atelier du quartier » (12 décembre), conception : `quartier.md` (à lire avant tout tour de boucle ; il passe avant `planche.html`, `recul.md`, `plan-decoupe.md`).** Construit en autonomie, **sans rendez-vous** (décision de l'adulte : « je te fais confiance pour traiter entièrement le jeu »), en suivant la section 12 ; chaque tour noté dans `journal-quartier.md`. Code : `quartier/src/` (modules) + `quartier/build.mjs` → `jeu/quartier.html` (un seul fichier hors ligne). Je m'arrête pour écrire à l'adulte seulement sur une décision qu'il est seul à pouvoir prendre, sur le signal, ou à la fin d'une grande partie (message court, je continue).
+- Mots décidés le 12 décembre : tampons « **Sur le plan** » / « **Toujours vrai** » / « **Donc** » (plus « la règle » : c'est un outil d'atelier ; plus « le lien »). « Faire un 180 » = demi-tour. Angles en 3 lettres par défaut (réglage : 1 lettre). Avant d'afficher un mot : a-t-il un autre sens dans un atelier ou dans un jeu ?
+- Ce qui suit (atelier.html) : l'essai d'avant, dont le moteur (scie, tampons, assemblage) est repris.
 - **`atelier.html`, « L'atelier » (essai n° 5 bis, 12 décembre)** : la direction choisie avec l'adulte après le signal de l'essai n° 4 (`plan-decoupe.md`, section 8). Un morceau (le cadre photo, l'étagère), **tout à la main, de A à Z** depuis son retour sur la version 1 (sections 10 et 11 du plan). **L'adulte le joue et décide si on continue** ; rien d'autre n'est codé avant.
 - Boucle courte : **prouver** (tampons glissés dans des ronds reliés au coin ; l'équerre et le rapporteur prouvent aussi) → **régler** (bouton de scie sur une graduation, − / +) → **couper** (tirer la poignée ; pousser jusqu'à la butée) → **essayer et assembler** (le coin ferme, bâille ou se chevauche, et le calcul le dit). Une ligne de rédaction par preuve posée.
 - Gestes : tout objet `[data-drag]` se glisse ou se touche (il va à sa place) ; boutons de la suite dessinés dans la scène (`sbtn`, `[data-tap="go:…"]`). Une seule bulle (`bubble`, 6 mots au plus) à côté de ce qu'elle fait toucher ; doigt dessiné (`ghost`) la 1re fois. Clic fantôme : le mur ignore les touchers 450 ms après son retour (`wallT`).
@@ -73,11 +76,11 @@ Et la grille des 4 secondes, pour chaque écran : le but se voit ? ce qui se pre
 ## Forme
 - Police Lexend **dans le fichier** (base64). Pas d'emoji : icônes dessinées en SVG.
 - Erreur = orange ou pointillés, jamais rouge. La réponse juste : forme + mot, jamais la couleur seule.
-- Boutons de 44 px au moins. Bulle de 6 mots au plus. Une étape : 4 phrases et 32 mots au plus.
+- Boutons de 44 px au moins. Bulle de 6 mots, un peu plus si c'est indispensable (adulte, 12 décembre), jamais un pavé. Une étape : 4 phrases et 32 mots au plus.
 - Les symboles s'expliquent en vraies phrases la 1re fois (// = « parallèle à », ≠, â).
 
 ## Comment je travaille
-- Un plan court (une page) avant un gros changement ; l'adulte le valide ; puis je code.
+- Un plan court (une page) avant un gros changement. Pour « L'atelier du quartier », le plan est `quartier.md`, déjà accepté : pas de validation à chaque étape, mais je le tiens à jour (et je dis pourquoi quand je le contredis).
 - Chaque retour de l'adulte : ses mots dans `fiches/porte-7.md`, tableau « Retour | Ce qui change ». Chercher **la cause**, pas seulement le symptôme.
 - Les tests vérifient que ça marche ; la grille « Envie », que ça donne envie. Les deux.
 - Parler à l'adulte : tutoiement, phrases courtes, listes, un exemple concret de ce que le joueur voit.
@@ -91,7 +94,8 @@ Et la grille des 4 secondes, pour chaque écran : le but se voit ? ce qui se pre
 
 ## Où est quoi
 - **`recul.md` (12 décembre au soir) : la prise de recul demandée par l'adulte (concepteur de jeu + codeur d'app). Passe avant la section 12 de `plan-decoupe.md`.** Fondations d'abord (scène qui garde ses objets, metteur en scène, caméra, recettes, grammaire visuelle testée), puis le labo de la scie (A / B / C), puis le cadre v3 avec la rédaction à la fin de l'objet. En attente de la décision de l'adulte.
-- **`planche.html` (12 décembre, nuit) : la planche du jeu entier, proposée à l'adulte** (web choisi par l'adulte : « la version web est bien »). « L'atelier du quartier » : Odette part, Bolt (robot apprenti qui coupe à l'œil), 6 clients et 6 lieux (atelier, skatepark 180°, basket 90°, parc opposés / 360°, stade parallèles, marché triangle / bissectrice) + la fête (inspection « Prouve-le »). Boucle d'une commande, film de « la rampe d'Inès », émotions et garde-fous, fiche de chantier en 4 niveaux, ce qui fait revenir, programme couvert, ordre de construction avec rendez-vous, 5 questions. Copiée par `publier.sh` (Lexend posée à la copie) → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/planche.html. En attente des réponses de l'adulte avant toute boucle (`/loop`).
+- **`quartier.md` : la conception v2 qui commande la construction.** `journal-quartier.md` : le journal de la boucle.
+- **`planche.html` (12 décembre, nuit) : la planche du jeu entier, proposée à l'adulte** (web choisi par l'adulte : « la version web est bien »). « L'atelier du quartier » : Odette part, Bolt (robot apprenti qui coupe à l'œil), 6 clients et 6 lieux (atelier, skatepark 180°, basket 90°, parc opposés / 360°, stade parallèles, marché triangle / bissectrice) + la fête (inspection « Prouve-le »). Boucle d'une commande, film de « la rampe d'Inès », émotions et garde-fous, fiche de chantier en 4 niveaux, ce qui fait revenir, programme couvert, ordre de construction avec rendez-vous, 5 questions. Copiée par `publier.sh` (Lexend posée à la copie) → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/planche.html. Réponses de l'adulte et changements : `fiches/porte-7.md` et `quartier.md`.
 - **`essais/` (12 décembre au soir) : web ou Godot (et Unity) ?** La scie et la bille, faites 2 fois à l'identique (web SVG / Godot 4.7.2 par Docker) ; Unity bloqué à la licence (compte à connecter). Résultats : `essais/README.md` (web 0,1 Mo et 0,2 s, Godot 10 Mo et 11 s sur une vieille tablette, texte illisible pour le navigateur). Fabriquer : `bash essais/build.sh` ; tester : `node tests/serveur-gz.js ../../jeu/essais 8767` puis `node tests/essais.js http://localhost:8767 /tmp/captures`. Adresse : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/essais/
 - `chantier2.html` : l'archive de l'essai n° 4 (un seul fichier, sans bibliothèque). Plan du code : `REPRISE.md`, section 6.
 - `atelier.html` : le jeu en cours. `plan-decoupe.md` : pourquoi, et les décisions (section 8), ce qui est codé (section 9).

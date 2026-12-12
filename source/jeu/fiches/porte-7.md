@@ -349,3 +349,35 @@ La cause : en version 1, on choisissait au lieu de manipuler, et l'appli faisait
 | Soigne les visuels | Bois veiné, ombres, outils plus grands, dessin plus haut en portrait. |
 
 Cause : une seule nouveauté par écran n'était pas tenue ; des mots du prof (« le lien ») au lieu de mots de joueur ; pointillés à double sens.
+
+## Retour sur la planche du jeu (12 décembre) : « L'atelier du quartier »
+
+L'adulte valide l'univers et Bolt, choisit le web, enlève les rendez-vous (« je te fais confiance pour traiter entièrement le jeu ») et demande une prise de recul avant la boucle. Conception v2 : `quartier.md`.
+
+| Retour de l'adulte | Ce qui change (`quartier.md`) |
+|---|---|
+| L'enveloppe est pleine d'angles | 1er geste du jeu : ouvrir le rabat (l'angle = une ouverture) ; à la fin, la lettre dépliée cache tous les angles du chapitre (section 8). |
+| Nommer son apprenti (un début de CD4) | Pseudo choisi (proposé, jamais le vrai prénom exigé), gardé sur l'appareil (section 1). |
+| Les mêmes angles dans différentes parties | Chaque notion revient dans 3 lieux au moins ; une commande sur 3 mélange une ancienne notion (sections 1 et 6). |
+| Le carnet, une règle par page : très bonne idée | Gardé ; chaque page a un dessin à manipuler et « Explique autrement » (section 5). |
+| Réutiliser les compétences acquises | Problèmes mélangés, clients qui reviennent, nouveautés qui rouvrent les anciens lieux (sections 6 et 8). |
+| 3 lettres (son cours) ou 1 lettre | 3 lettres par défaut (« la lettre du coin au milieu, comme le jambon dans le sandwich ») ; réglage de l'adulte : 1 lettre (section 5). |
+| S'attacher à Bolt et à tous les personnages, sans pavés | Bolt utile, avec son envie, sa peur, ses gags, son évolution, sa mémoire ; scènes sans mots ; chaque personnage a sa forme, sa voix en bips, son caractère (sections 3 et 4). |
+| Reconnaître chaque outil, le soigner | Outils dessinés comme les vrais ; chacun sa leçon d'atelier (section 5) ; guide de style avant le jeu (section 11). |
+| Réussir 1 ou 2 fois ≠ maîtriser | Maîtrise = sans aide, 3 situations, 2 jours, expliqué ; gabarits carton → bois → métal ; révision espacée (section 6). |
+| Soigner chaque visuel | Guide de style, personnages animés, captures regardées à chaque étape (section 11). |
+| « Angle » peut être flou | La 1re page : ouvrir (porte, rabat, ciseaux), tourner (faire un 180), le coin ; le piège des côtés longs (section 5). |
+| La soustraction est abstraite +++ | La planche elle-même comme barre, compter ce qui manque, vérifier en recollant ; au rythme des touchers ; « Explique autrement » ; calculette réglable (section 5). |
+| « Ça veut dire quoi la règle ? » | Le mot disparaît : tampons « Sur le plan / Toujours vrai / Donc » ; chaque mot du prof a son image (section 7). |
+| Pédagogue sur chaque compétence technique | Un moule pour chaque compétence (6 temps) et 3 façons de la montrer (section 5). |
+| S'amuser librement après chaque niveau ; débloquer dans les niveaux d'avant ; préparer les 2 dernières phases | Bac à sable par lieu, 64 plans, nouveautés qui rouvrent les lieux ; les 4 phases d'Octalysis préparées dès le début (sections 2 et 8). |
+| Bulle : un peu plus si indispensable | Règle changée : 6 mots, un peu plus si indispensable, jamais de pavé. |
+| Justifier : aucun terme confus | Section 7. |
+| L'atelier libre : plus de 50 éléments, beau à voir | 64 plans en 8 familles, pages grises visibles dès le début, objets posés dans le quartier (section 8). |
+| Du feu dans chaque lieu | Un grand moment par lieu, le « jus » du jeu, et un réglage « Moins d'effets » (section 9). |
+| Bolt drôle ou enfantin : à toi de le rendre drôle (qu'on l'aime, ou qu'on le déteste un peu) | Comique de geste, gags qui reviennent ; une vantardise qui agace, puis une excuse (section 3). |
+| Séance : le jeu peut durer longtemps | Leviers d'Octalysis par phase et par lieu (section 2). |
+| Voix seulement si agréable, avec réglage | Bips pour les personnages ; lecture à voix haute seulement si une bonne voix existe, coupée par défaut (section 10). |
+| Pas de rendez-vous | La boucle continue seule ; message court à la fin de chaque grande partie (section 12). |
+
+Ce que j'ai changé de moi-même, en prenant du recul : l'examen de l'inspectrice devient le diplôme de Bolt (préparer quelqu'un d'autre fait mieux apprendre, et aucun examen ne juge le joueur) ; Bolt ne rate plus à chaque commande (gag usé) ; 4 à 6 commandes courtes par lieu au lieu de 3.
