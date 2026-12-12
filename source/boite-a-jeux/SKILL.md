@@ -173,7 +173,7 @@ Ajouter une grille = l'ajouter ici, avec son niveau, ses critiques, sa source et
 
 ## 5. Les fichiers qui accompagnent ce mode d'emploi
 
-- **`lecons.md`** (dans ce dossier, à venir) : le carnet des leçons. Seulement les erreurs **déjà rencontrées** qui (1) ne sont pas dans les listes d'experts, (2) peuvent revenir dans un autre jeu. Rangées par familles (toucher, textes, stockage, hors ligne, Safari, tests, conception, échanges avec la personne). Chaque leçon : la situation, le piège, la parade, comment le tester. Court : une IA utilise moins bien ce qui est au milieu d'un long texte (Liu et al., 2023) ; elle ne lit que les familles qui touchent le jeu.
+- **`lecons.md`** (dans ce dossier) : le carnet des leçons. Seulement les erreurs **déjà rencontrées** qui (1) ne sont pas dans les listes d'experts, (2) peuvent revenir dans un autre jeu. Rangées en 9 familles (toucher ; textes et consignes ; stockage et reprise ; hors ligne et mises à jour ; photo et appareil, dont l'iPhone ; affichage et moteur ; tests ; conception ; échanges avec la personne). Chaque leçon : la situation, le piège, la parade, comment le tester. Court : une IA utilise moins bien ce qui est au milieu d'un long texte (Liu et al., 2023) ; elle ne lit que les familles qui touchent le jeu.
 - **`jeu.md`** (un par jeu, dans le dossier du jeu) : la fiche du jeu. Réponses de l'étape 1, choix des étapes 2 à 5 (avec la raison), où on en est, ce qui reste. Toute IA qui reprend le jeu la lit d'abord et la tient à jour.
 
 ## 6. Sources
