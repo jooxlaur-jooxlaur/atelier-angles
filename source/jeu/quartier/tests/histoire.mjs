@@ -163,6 +163,8 @@ for (const c of CLUES) {
   for (const x of TX) {
     const t = norm(x.t);
     if (x.i < MI[c.m]) ok(!new RegExp(`\\b${c.v} ?°`).test(t), `molette ${c.n} : l'angle de ${c.v}° se montre avant son indice (${x.s.id}) : « ${x.t} »`);
+    // même sans « ° » : un nombre lu sur un rapporteur ou dans un calcul est un angle (« 130 ! Ou 50 ? » donnait la molette 1) ; un âge (« 40 ans ») n'en est pas un
+    if (x.i < MI[c.m]) ok(!new RegExp(`\\b${c.v}\\b(?! ?ans)`).test(t), `molette ${c.n} : le nombre ${c.v} se montre avant son indice (${x.s.id}) : « ${x.t} »`);
     if (!/molette|coffre|cadenas/.test(t)) continue;
     if (x.i < MI[c.m]) ok(!new RegExp(`molette ${c.n}\\b`).test(t) && !new RegExp(`\\b${c.v}\\b`).test(t), `molette ${c.n} : son nombre ou sa molette trop tôt (${x.s.id}) : « ${x.t} »`);
   }

@@ -87,7 +87,7 @@ export const SCENES = [
     { who: "odette", k: "carnet", t: "Une coupe dans une planche droite : les 2 angles font 180° ensemble. Un demi-tour." },
     { do: "Tu touches les 2 angles : ils s'allument ensemble et remplissent le demi-tour." },
     { who: "odette", k: "carnet", page: 2, t: "Fais un demi-tour, et coupe-le en 2 morceaux. Les 2 morceaux font toujours 180°." },
-    { who: "odette", k: "carnet", page: 3, t: "Recolle la chute à la planche : le bord redevient droit. Les 2 angles font 180°." }
+    { who: "odette", k: "carnet", page: 3, t: "Recolle le morceau à la planche : le bord redevient droit. Les 2 angles font 180°." }
   ] },
   { id: "ca.soustraction", m: "rampe", place: "atelier", with: ["toi"], beats: [
     { do: "Le calcul du coin, montré de 3 façons." },
@@ -118,6 +118,12 @@ export const SCENES = [
     { do: "Le tas de chutes : des coins pointus, des coins droits, des coins très ouverts, des planches plates. Tout est mélangé." },
     { who: "bolt", t: "Euh… presque trié." }
   ] },
+  { id: "ca.estimer", m: "atelier", place: "atelier", with: ["toi"], beats: [
+    { do: "Pour trier sans se tromper : la page « estimer »." },
+    { who: "odette", k: "carnet", page: 1, t: "Compare avec un coin droit. Plus fermé : l'angle est aigu, pointu comme une aiguille. Plus ouvert : il est obtus." },
+    { who: "odette", k: "carnet", page: 2, t: "Pose mes gabarits dessus : 45°, 90°, 135°. On voit entre lesquels est ton angle." },
+    { who: "odette", k: "carnet", page: 3, t: "Regarde une horloge. À 3 heures, les aiguilles font un coin droit. À 6 heures, un demi-tour." }
+  ] },
   { id: "at.ginette", m: "atelier", place: "atelier", with: ["bolt", "toi"], beats: [
     { do: "Bolt caresse la scie à onglet." },
     { who: "bolt", t: "Je te présente Ginette." },
@@ -128,20 +134,32 @@ export const SCENES = [
     { do: "Chaque pièce porte des lettres. La lettre du coin est au milieu du nom, comme le jambon dans le sandwich." },
     { who: "bolt", t: "B au milieu ! Je note." }
   ] },
+  { id: "ca.nommer", m: "atelier", place: "atelier", with: ["toi"], beats: [
+    { do: "La page « nommer un angle »." },
+    { who: "odette", k: "carnet", page: 1, t: "Un angle a 3 lettres. La lettre du coin est au milieu, comme le jambon dans le sandwich." },
+    { who: "odette", k: "carnet", page: 2, t: "Suis l'angle avec le doigt : un côté, le coin, l'autre côté. Tu lis son nom." },
+    { who: "odette", k: "carnet", page: 3, t: "Tourne la pièce : son nom ne change pas. Le coin reste la lettre du milieu." }
+  ] },
   { id: "at.rapporteur", m: "atelier", place: "atelier", with: ["bolt", "toi"], beats: [
     { do: "Le rapporteur d'Odette, dans son étui." },
     { who: "bolt", t: "Je te montre. Facile !", tag: "bolt-oeil" },
     { do: "Il pose le centre à côté du coin." },
-    { who: "bolt", t: "Hmm. Ça fait 200 ?" },
+    { who: "bolt", t: "Hmm. Ça fait 105 ?" },
     { do: "Il recommence : le centre sur le coin, mais il lit l'autre rangée." },
-    { who: "bolt", t: "130 ! Ou 50 ?" },
+    { who: "bolt", t: "120 ! Ou 60 ?" },
     { do: "Les 4 étapes : le centre sur le coin, le 0 sur un bord, la rangée qui part de 0, lire." }
+  ] },
+  { id: "ca.rapporteur", m: "atelier", place: "atelier", with: ["toi"], beats: [
+    { do: "La page du rapporteur." },
+    { who: "odette", k: "carnet", page: 1, t: "4 étapes. La croix sur le coin, le 0 sur un côté. Suis la rangée qui part de ce 0, puis lis." },
+    { who: "odette", k: "carnet", page: 2, t: "Il y a 2 rangées de nombres. Suis celle qui part de 0 sur ton côté, de 10 en 10." },
+    { who: "odette", k: "carnet", page: 3, t: "Compare avec ce que tu vois. Plus ouvert qu'un coin droit ? Alors c'est plus que 90." }
   ] },
   { id: "at.enseigne", m: "atelier", place: "atelier", with: ["bolt", "toi"], beats: [
     { do: "L'atelier est rangé. L'enseigne « L'atelier d'Odette, depuis 45 ans » se rallume au néon.", f: ["atelier.ouvert"] },
     { do: "Bolt danse." },
     { who: "bolt", t: "Bip bip bip !" },
-    { do: "Sur la carte du quartier : le skatepark à moitié allumé, 5 autres lieux éteints." },
+    { do: "Sur la carte du quartier : le skatepark (1 projecteur rallumé sur 4), 4 autres lieux éteints." },
     { do: "Le grand cahier des plans : des pages grises. La dernière montre un « ? » et la silhouette d'un toit." }
   ] },
 
@@ -223,8 +241,8 @@ export const SCENES = [
     { who: "diallo", t: "L'orage revient. Tout ira bien." }
   ] },
   { id: "l3.calcul", m: "lieu3", place: "parc", with: ["bolt", "toi", "diallo"], beats: [
-    { who: "bolt", t: "Je calcule ! 180 + 40 !", tag: "bolt-calcul-faux" },
-    { who: "bolt", t: "220 ? Plus qu'un demi-tour…", tag: "bolt-calcul-faux" },
+    { who: "bolt", t: "Je calcule ! 180 + 30 !", tag: "bolt-calcul-faux" },
+    { who: "bolt", t: "210 ? Plus qu'un demi-tour…", tag: "bolt-calcul-faux" },
     { do: "Bolt se gratte la tête : il s'est trompé d'opération. Tu lui montres la bonne." }
   ] },
   { id: "l3.orage", m: "lieu3-fin", place: "parc", with: ["bolt", "toi", "diallo"], mute: 1, beats: [

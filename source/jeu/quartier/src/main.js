@@ -79,7 +79,7 @@ function dust(x, y) {
   const step = n => { const t = Math.min(1, (n - t0) / 480); g.innerHTML = P.map(p => `<circle cx="${(x + Math.cos(p.a) * p.v * t).toFixed(1)}" cy="${(y + Math.sin(p.a) * p.v * t + 14 * t * t).toFixed(1)}" r="${(2.6 * (1 - t) + .5).toFixed(1)}" fill="#C9A06A"/>`).join(""); if (t < 1) requestAnimationFrame(step); else g.remove(); };
   requestAnimationFrame(step);
 }
-const ctx = { scene, cam, D, sound, store, ghost, stopGhost, dust, fast, bubble, gest, onCarnet: carnetUI, openCarnet, onStep: k => { $("gt").textContent = k === "carte" ? "Le quartier" : RAMPE_STEPS.includes(k) ? "La rampe d'Inès" : "L'atelier"; } };
+const ctx = { scene, cam, D, sound, store, ghost, stopGhost, dust, fast, bubble, gest, onCarnet: carnetUI, openCarnet, onStep: k => { $("gt").textContent = k === "carte" || k === "quartier" ? "Le quartier" : RAMPE_STEPS.includes(k) ? "La rampe d'Inès" : "L'atelier"; } };
 
 /* ---------- les écrans ---------- */
 let essai = null, pro = null, mode = null;

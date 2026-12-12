@@ -188,3 +188,59 @@
 - En portrait, la scène laisse beaucoup de sol en bas (l'écran est haut, le monde est large). C'est un détail, pas corrigé à ce tour : je le reprends à l'étape 4 avec le cadrage de l'atelier.
 
 **Suite** : **4. L'atelier et le skatepark** (le tri des chutes, le rapporteur en 4 étapes, nommer en 3 lettres, les commandes du skatepark dont une qui mélange, le tournoi de nuit, le bac à sable du skatepark, l'indice d'Inès pour le coffre. Terminé quand : toutes les commandes jouées au doigt par le test ; chaque compétence montre ses 3 façons).
+
+---
+
+## 12 décembre 2026, 08:53 (heure de Paris) — étape 4a : le lieu 0, l'atelier (fait)
+
+L'étape 4 est grosse : je la coupe en 3 tours. **4a** = l'atelier (ce tour). **4b** = le skatepark (3 commandes dont une qui mélange, le banc, le vantard, le tournoi de nuit, l'excuse, l'indice d'Inès, la roue du coffre). **4c** = le bac à sable du skatepark.
+
+**Fait** (après la carte du prologue : `jeu/quartier.html`, 258 Ko hors ligne)
+- **La carte devient le centre** : l'atelier brille (le lieu qui attend) ; le toucher ouvre le lieu 0. Après, l'atelier est « rangé, son enseigne brille » et le skatepark dit « La suite arrive bientôt ».
+- **Le tri des morceaux** (estimer) : 7 morceaux de bois à glisser (ou toucher le bac) dans Aigu / Droit / Obtus / Plat. Une erreur dit pourquoi d'après le bac choisi (`triWhy`), en 3 paliers (le bon bac brille, puis « Ce n'est pas grave… touche ce bac »). **Le piège** : le morceau de 84°, que Bolt a rangé à l'œil dans « Droit » (« Droit ! Ça se voit ! ») : l'équerre d'abord, elle montre l'écart (« Le 2e côté passe sous l'équerre : plus fermé »).
+- **Ginette** : Bolt présente sa scie (il en est amoureux).
+- **Nommer en 3 lettres** : « Passe-moi la pièce ABC ! », 3 pièces, la 3e fois les pièces ont tourné (le nom ne change pas). Erreur = « Ici, le coin est A. Dans ABC, le coin est la lettre du milieu : B. », puis les coins entourés, puis la bonne pièce brille.
+- **La démo du rapporteur** : Bolt pose la croix à côté du coin (« Ça fait 105 ? »), puis lit l'autre rangée (« 120 ! Ou 60 ? »). Puis la page du carnet.
+- **Mesurer 2 pièces** (120° puis 55°) en 4 étapes : plus fermé ou plus ouvert qu'un coin droit ? → glisser la croix sur le coin (aimant, loupe sous le doigt) → tourner avec le rond (le 0 sur un côté) → suivre la rangée au doigt → lire, avec **la loupe de lecture** à côté de « Je lis : ». L'aide s'efface avec la maîtrise (`rapAid`).
+- **L'enseigne se rallume** (néon, Bolt danse) → **le grand cahier des plans** (5 silhouettes grises, la dernière page : un toit en pointillés et un « ? ») → la carte.
+- **3 pages du carnet**, chacune en 3 façons : estimer (comparer au coin droit, les gabarits 45/90/135, l'horloge), nommer (le sandwich, suivre au doigt, la pièce qui tourne), le rapporteur (les 4 étapes, la bonne rangée, comparer).
+
+**Vérifié**
+- `tests/quartier-atelier.js` (nouveau, **315 vérifications** à chaque taille) : 414 (doigt, toutes les bulles lues, 0,9 s de réflexion avant chaque geste : **3 min 13** de jeu), 320, 896 couché, 1024 à la souris. Chaque chemin : bon bac au doigt et en glissant, 3 paliers, le piège et l'équerre, « Revoir la page » en plein tri, rechargement au morceau 6, mauvaise pièce et ses 3 paliers, la démo, les 3 façons de chaque page, l'autre rangée (60 au lieu de 120), le 3e palier (55 en rose), l'enseigne, le cahier, la carte. Compétences notées : estimer 7 (dont 4 sans aide), nommer 3, rapporteur 2, équerre 1.
+- `quartier-prologue.js` repassé (373 / 345 / 342 / 373, victoire à 3,9 min) ; il touche maintenant l'atelier sur la carte. `briques.mjs` 5440 (section 13 : le tri, nommer et le rapporteur refaits sans le jeu), `histoire.mjs` 6733, `quartier.js` 259, `quartier-style.js` 121.
+- **Maths refaites** : 7 morceaux = 30, 150, 90, 120, 84, 180, 60 → Aigu 3 (30, 84, 60), Droit 1, Obtus 2, Plat 1 ; pièce 1 : côtés à 0° et 120° → 120° ; pièce 2 : côtés à 180° et 125° → 180 − 125 = 55° ; « l'autre rangée » : 180 − 120 = 60 et 180 − 55 = 125 ; la démo : 180 − 60 = 120.
+
+**Captures regardées** (les 4 tailles) — **défauts vus, corrigés** :
+- Le chapeau de ^ABC^ était dessiné comme un « v » (dégradés inversés) et ne couvrait que le milieu du nom.
+- Le fil de la lampe passait sur « Odette » de l'enseigne (bug du décor depuis l'étape 2).
+- La pièce de la démo cachée sous le rapporteur ; les lettres des pièces tournées l'une sur l'autre (rotations recalculées) ; « ABC » sur « toujours » (façon 3).
+- **Les nombres du rapporteur se touchaient** (« 100110120 » en continu, mesuré : 1 d'écart sur 20) → police plus petite (3 d'écart), et la **loupe de lecture** pour les téléphones : à 320, 10° = 18 px.
+- Au 3e palier, « on lit 55, entouré » : il n'y a pas de « 55 » écrit sur un rapporteur → un trait rose sur la graduation et une étiquette « 55 » au bord, « en rose ».
+- Le néon posé sur l'enseigne du décor : 2 « L'atelier d'Odette » l'un sur l'autre (le texte du décor s'efface dessous).
+- Zones à toucher de 42 et 43 px à 320 (points de la façon 2, rond pour tourner, rond bleu) → 44 et plus.
+- Le test lui-même : `page.$eval` cherchait un bouton puis le mesurait en 2 allers-retours ; entre les deux, une animation redessinait le panneau (« invisible » au hasard). Mesuré en une fois maintenant ; et le contrôle des chevauchements ne compte plus les textes cachés.
+
+**Mots relus**
+- « **chute** » (le mot du métier pour un morceau qui reste) a un autre sens dans un jeu : tomber. « Les chutes de Bolt », pour un élève qui ne connaît pas le mot, ce sont les fois où Bolt tombe. → « **morceau** » partout où le joueur le lit (le tri, la page de la soustraction).
+- La scène disait « le skatepark à moitié allumé » ; la carte montre 1 projecteur sur 4 → corrigé.
+- Bulles : 6 mots au plus (la plus longue : « J'ai tout trié. À l'œil ! »). Aucun mot qui juge (vérifié à chaque écran par le test).
+
+**Grille « Envie »** (la partie jouée par le test à 414 en lisant tout, puis les captures à froid)
+1. **Ennui** : le plus long moment sans toucher = la démo de Bolt (3 bulles, environ 10 s). Ça passe parce qu'il se trompe (on attend la bêtise). Le risque : la page « estimer » arrive tout de suite après 2 bulles ; c'est de la lecture avant le 1er geste du lieu. Elle a un geste dans chaque façon, mais je la surveille.
+2. **Décisions** : quel bac (et glisser ou toucher), croire Bolt ou poser l'équerre, quelle pièce, plus fermé ou plus ouvert, où poser la croix et comment tourner, quel nombre lire. 6 ou 7 en 2 minutes.
+3. **Envie d'y retourner** : le cahier des plans gris avec son « ? » et le skatepark qui attend sur la carte. C'est l'appel de la suite. Pas encore de « refaire » dans l'atelier lui-même (le bac à sable viendra en 4c).
+4. **Un peu peur de rater** : le morceau de 84° (Bolt a l'air sûr de lui) et le 1er rapporteur (2 rangées). Rien n'est perdu : un morceau mal rangé revient au milieu.
+5. **À moi** : l'atelier rangé (les morceaux restent dans les bacs), l'enseigne rallumée, 3 pages de plus dans le carnet.
+
+**Grille des 4 secondes** : chaque panneau a sa phrase en gras (« Glisse le morceau dans son bac. », « Touche la pièce que Bolt demande. », « 1. Glisse le rapporteur : la croix sur le coin. »), ce qui se prend respire (la croix, le rond pour tourner, le rond bleu) ; le juste = ✓ + mot ; le pas encore juste = cadre orange en pointillés. Une seule nouveauté par écran, sauf le rapporteur : 4 étapes, mais numérotées et une à la fois.
+
+**Mes décisions (et pourquoi)**
+- Le rapporteur du jeu garde le 0 de la rangée du dehors à gauche (comme le guide de style). `quartier.md` disait l'inverse : corrigé là-bas, avec la raison.
+- La loupe de lecture est à côté de la case, pas sur la figure : sur un téléphone, le panneau défile et la figure sort de l'écran quand on tape ; la loupe, elle, reste à côté du nombre qu'on écrit.
+- La démo de Bolt (dans la scène) n'a pas de loupe : on y lit seulement 2 nombres, entourés en rose.
+
+**Pas encore fait (noté pour la suite)**
+- **Le cadrage en portrait** : sur un téléphone tenu droit, le bas de la scène est du sol (l'écran est haut, l'atelier est large). Noté à l'étape 3. Je le reprends en 4b, avec les cadres du skatepark, et je mesure la part de sol dans le test.
+- La démo à 320 : les nombres non entourés sont très petits (ils ne servent pas à lire).
+
+**Suite** : **4b. Le skatepark** (3 commandes dont une qui mélange, le banc, le vantard, le tournoi de nuit, l'excuse, l'indice d'Inès, la roue 1 du coffre = 50 ; le cadrage portrait).
