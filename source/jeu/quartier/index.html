@@ -39,14 +39,6 @@ svg [tabindex]:focus-visible>*:first-child{stroke:var(--ink);stroke-width:3}
 /* la grammaire visuelle : « pose ici » respire (jamais de pointillés) */
 .pose,.halo{animation:respire 1.6s ease-in-out infinite}
 @keyframes respire{0%,100%{opacity:.45}50%{opacity:1}}
-.bolt .b-body{animation:souffle 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-@keyframes souffle{50%{transform:translateY(-1.6px)}}
-.bolt .b-eyes{animation:cligne 4.5s infinite;transform-box:fill-box;transform-origin:50% 50%}
-@keyframes cligne{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-.bolt.danse{animation:danse .45s ease-in-out 5;transform-box:fill-box;transform-origin:50% 100%}
-@keyframes danse{25%{transform:rotate(-7deg) translateY(-4px)}75%{transform:rotate(7deg) translateY(-4px)}}
-.bolt.reflechit .b-light{animation:pense .35s steps(2) infinite}
-@keyframes pense{50%{opacity:.2}}
 html.calme *{animation:none!important;transition:none!important}
 /* la bulle : une seule, à côté de ce qu'elle fait toucher */
 #bub{position:absolute;z-index:5;max-width:min(250px,76%);background:var(--ink);color:#fff;font-size:17px;font-weight:600;line-height:1.3;padding:9px 12px;border-radius:13px;pointer-events:none;display:none}

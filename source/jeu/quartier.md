@@ -138,8 +138,8 @@ La recherche sur les élèves en difficulté en maths le confirme : aller du con
 | **La soustraction** (180 − 35) | **La planche elle-même** : 180, c'est toute la planche. Le morceau de 35 se colorie et s'en va. Ce qui reste, c'est ce qu'on cherche. Chaque nombre est un morceau qu'on voit. | **Compter ce qui manque**, comme rendre la monnaie : de 35, sauter à 40 (+5), à 100 (+60), à 180 (+80). 5 + 60 + 80 = 145. | **Vérifier en recollant** : 145 + 35 = 180, les 2 morceaux refont la planche. | Inverser les nombres (35 − 180). La barre montre que le morceau enlevé est le plus petit (piège connu des modèles en barres : Oak National Academy). |
 | **Additionner des angles** | Coller les morceaux bout à bout | Le gabarit 90 ou 180 : ça le remplit ou pas | — | — |
 | **Diviser par 2** (bissectrice, isocèle) | Plier la pièce en 2 : les 2 moitiés se superposent | 2 parts égales de bonbons | Vérifier : moitié + moitié = le tout | — |
-| **Les parallèles** | Les rails, les lignes du terrain : elles ne se rencontrent jamais | Le niveau à bulle et la fausse équerre (le vrai outil pour recopier un angle) | — | « Elles ont l'air parallèles » : le dessin ne prouve rien. |
-| **Le Z et le F** | Glisser la fausse équerre le long d'une droite (F, correspondants) | La retourner (Z, alternes-internes) | Colorier les 2 angles égaux d'une même couleur | — |
+| **Les parallèles** | Les rails, les lignes du terrain : elles ne se rencontrent jamais | Le niveau à bulle et la sauterelle (le vrai outil pour recopier un angle ; on dit aussi « fausse équerre », mot évité : « fausse » juge) | — | « Elles ont l'air parallèles » : le dessin ne prouve rien. |
+| **Le Z et le F** | Glisser la sauterelle le long d'une droite (F, correspondants) | La retourner (Z, alternes-internes) | Colorier les 2 angles égaux d'une même couleur | — |
 | **Justifier** | Les 3 tampons « Sur le plan / Toujours vrai / Donc », qui écrivent les lignes du prof | Bolt demande « pourquoi ? » : on répond avec un tampon | La fiche en 4 niveaux (section 7) | Un mot du prof qu'on ne comprend pas : chaque mot nouveau a son image (supplémentaires = « ensemble, ils font un demi-tour »). |
 
 ### Le rapporteur : tous les détails pour se repérer (demande de l'adulte, 12 décembre)
@@ -218,7 +218,7 @@ L'adulte peut voir où en est chaque compétence, dans « Pour l'adulte » : des
 - **Les nouveautés qui rouvrent les anciens lieux** (une par lieu au moins) :
   - l'équerre ouvre le coin caché du skatepark (le tremplin à coin droit) ;
   - la croix du parc ouvre le portail du basket ;
-  - la fausse équerre du stade ouvre la grande rampe en Z du skatepark ;
+  - la sauterelle du stade ouvre la grande rampe en Z du skatepark ;
   - les 3 coins du marché ouvrent le kiosque du parc ;
   - et ainsi de suite.
 - **Le musée des ratés de Bolt** : ses pièces ratées, avec une étiquette drôle. Seulement les siennes, jamais celles du joueur.
@@ -253,7 +253,7 @@ Garde-fou : un réglage « Moins d'effets » (et la préférence « réduire les
 - **Sons de l'atelier** : scie, « clac », bois qui tombe, foule, orage, pluie, faits par le navigateur (comme dans les essais).
 
 ## 11. Le visuel : soigné à chaque étape
-- **Un guide de style d'abord** (étape 2 de la construction) : la palette de chaque lieu, le trait, les ombres, le bois veiné, les personnages en pied et de face, les expressions de Bolt, les outils dessinés comme les vrais (rapporteur à 2 rangées et sa croix au centre, équerre graduée, scie à onglet avec son cadran d'angles, fausse équerre, niveau à bulle). Une page à regarder, faite avant le jeu.
+- **Un guide de style d'abord** (étape 2 de la construction) : la palette de chaque lieu, le trait, les ombres, le bois veiné, les personnages en pied et de face, les expressions de Bolt, les outils dessinés comme les vrais (rapporteur à 2 rangées et sa croix au centre, équerre graduée, scie à onglet avec son cadran d'angles, sauterelle, niveau à bulle). Une page à regarder, faite avant le jeu.
 - **Les personnages ont un squelette** (tête, yeux, bras, buste qui bougent) : ils respirent, clignent des yeux, réagissent. Les scènes sont jouées par le même metteur en scène que le jeu.
 - **Chaque écran, à chaque étape** : captures à 414 (iPhone XR), 320, couché et 1024, **regardées**. Une liste de contrôle : rien ne se chevauche, chaque chose est reconnaissable en 2 secondes, une seule chose nouvelle, la bulle à côté de ce qu'elle fait toucher.
 

@@ -11,8 +11,10 @@ import { SKILLS, level, detail, WORDS } from "./skills.js";
 import { pseudoIdea, cleanPseudo, pickVoice, CHOICES, sayText } from "./settings.js";
 import { hand, esc } from "./draw.js";
 import { createEssai, WORLD, ESSAI } from "./essai.js";
+import { injectArtCSS } from "./art/css.js";
 
 const $ = id => document.getElementById(id);
+injectArtCSS();
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
 const store = createStore();
 store.load(); store.markDay(today()); store.save();

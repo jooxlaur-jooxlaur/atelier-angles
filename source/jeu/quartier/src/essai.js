@@ -4,7 +4,7 @@
    Rien n'est compté dans les compétences : c'est un essai. L'étape en cours est gardée (S.essai) : un rechargement reprend au même endroit. */
 import { bench, cross, sawSplit, polyAngles, corner, at, arcD, AMIN, R, DEG, clamp, P2 } from "./engine/geo.js";
 import { wood, sbtn, T, pose, pasjuste, check, measure, C } from "./draw.js";
-import { boltSVG, boltFace } from "./bolt.js";
+import { boltSVG, boltFace, boltFx } from "./bolt.js";
 import { line } from "./dialogs.js";
 import { RECIPES } from "./recipes.js";
 
@@ -37,7 +37,7 @@ export function createEssai(ctx) {
     sc.put("bgC", { layer: "bg", html: `<rect x="830" y="-400" width="900" height="1200" fill="#E4D2AE"/><rect x="${CX + 20}" y="30" width="330" height="190" rx="6" fill="#d7bf93" stroke="#a88a5c" stroke-width="2"/>` });
     sc.put("bolt", { html: boltSVG("dort"), x: 70, y: 250 });
   }
-  const face = x => { const el = sc.el("bolt"); const f = el && el.querySelector(".b-face"); if (f) f.innerHTML = boltFace(x); const b = el && el.querySelector(".bolt"); if (b) b.setAttribute("class", "bolt " + x); };
+  const face = x => { const el = sc.el("bolt"); const f = el && el.querySelector(".b-face"); if (f) f.innerHTML = boltFace(x); const fx = el && el.querySelector(".b-fx"); if (fx) fx.innerHTML = boltFx(x); const b = el && el.querySelector(".bolt"); if (b) b.setAttribute("class", "bolt " + x); };
 
   /* ---------- la scie (zone B) ---------- */
   const knobPos = a => { const d = [-Math.cos(R(a)), Math.sin(R(a))]; return [BX + B.PV[0] + d[0] * 46, B.PV[1] + d[1] * 46]; };

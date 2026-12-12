@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EFE3CC">
+<title>L'atelier du quartier : le guide de style</title>
+<!--LEXEND-->
+<style>
+:root{--paper:#F4EFE4;--sheet:#FFFCF5;--ink:#262626;--mut:#5f584b;--line:#d8c9ab}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.4}
+header,section{max-width:1120px;margin:0 auto;padding:12px 16px}
+header{padding-top:max(18px,env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
+header div{flex:1 1 260px}
+h1{font-size:26px;line-height:1.15;margin:0 0 4px}
+h2{font-size:21px;margin:14px 0 4px}
+.lead,.sub{margin:0;color:var(--mut)}
+.sub{margin-bottom:10px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:48px;border:2px solid var(--line);background:var(--sheet);border-radius:14px;padding:0 16px;font-size:16px;box-shadow:0 3px 0 #cdbd9c}
+button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.grid.people{grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}
+.grid.sil{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.grid.bolts{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.card{background:var(--sheet);border:2px solid var(--line);border-radius:16px;padding:10px 12px 12px;min-width:0}
+.card svg{width:100%;height:auto;display:block;overflow:visible}
+.card h3{font-size:17px;margin:6px 0 2px;line-height:1.2}
+.card p{margin:3px 0 0;font-size:15px;color:var(--mut)}
+.card p.q{color:var(--ink);font-weight:600}
+.sil .card{padding:8px 6px;text-align:center}
+.sil .card h3,.bolts .card h3{font-size:15px;text-align:center}
+.sw{display:inline-block;width:18px;height:18px;border-radius:6px;border:2px solid var(--ink);vertical-align:-4px;margin-right:4px}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pal span{font-size:13px;color:var(--mut);display:inline-flex;align-items:center}
+.gram{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.gram .card{text-align:center}
+svg text{font-family:Lexend,system-ui,sans-serif}
+.pose,.halo{animation:respire 1.6s ease-in-out infinite}
+@keyframes respire{0%,100%{opacity:.45}50%{opacity:1}}
+html.calme *{animation:none!important}
+footer{max-width:1120px;margin:0 auto;padding:12px 16px 40px;color:var(--mut);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>L'atelier du quartier : le guide de style</h1>
+    <p class="lead">Tout ce que le jeu dessine, avant le jeu : le trait, les personnages, Bolt, les outils, les lieux.</p>
+  </div>
+  <button id="calme" aria-pressed="false">Moins d'effets</button>
+</header>
+<main id="app"></main>
+<footer>Cette page n'est pas dans le jeu. Les dessins sont les mêmes que dans le jeu (un seul code).</footer>
+<script>/*APP*/</script>
+</body>
+</html>

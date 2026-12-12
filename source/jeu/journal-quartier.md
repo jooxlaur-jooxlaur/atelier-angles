@@ -108,3 +108,43 @@
 **Je complète la bible, en le disant** : `histoire.md` section 6 bis, « Les petits faits des scènes » (le mot d'Odette pour Bolt dans le teaser, Ginette, l'enseigne, les erreurs de Bolt dans l'ordre, le cube d'excuse, les morceaux de l'étagère, le pari de Nora, les mots de Mme Niveau, les nombres du coffre jamais montrés avant leur indice). Section 7 : ce que le test vérifie.
 
 **Suite** : **2. Le style** (la page du guide de style : les personnages en pied, Bolt et ses expressions animées, les outils, un décor par lieu ; terminé quand, regardée à froid, chacun se reconnaît en silhouette et les outils ressemblent aux vrais).
+
+---
+
+## 12 décembre 2026, 03:20 (heure de Paris) — étape 2 : le style (faite)
+
+**Fait**
+- Les dessins du jeu en modules, un seul code pour le jeu et le guide : `src/art/kit.js` (le trait : encre chaude, 2,4 px, ombre pâle au sol, bois veiné, 5 teintes de peau, la palette de chaque lieu), `src/art/people.js` (les 10 personnages en pied + le chat, avec leur squelette pour l'animation : jambes, buste qui respire, bras qui tourne à l'épaule, yeux qui clignent), `src/art/tools.js` (7 outils), `src/art/decor.js` (7 décors), `src/art/css.js` (toutes les animations, coupées par « Moins d'effets » et par le réglage du téléphone « réduire les animations »).
+- `src/bolt.js` refait (même façon de s'en servir) : **13 expressions**, chacune avec son visage, son corps et son effet (vapeur, cœurs, Zzz, goutte, frissons, notes, traits de danse).
+- La page du guide : `jeu/quartier-style.html` (`quartier/style.html` + `src/style.js`, fait par le même `build.mjs`, 105 Ko hors ligne, sans lien depuis le jeu). 6 planches : le trait et les signes (8), les personnages (11), les silhouettes (11), Bolt (13), les outils (7), les décors (7).
+- `tests/quartier-style.js` : **121 vérifications** à 414, 320, 896 couché et 1024.
+- `tests/histoire.mjs` section 9 : le guide dit la même chose que l'histoire (chaque personnage est dans la bible, même âge, sa phrase est une vraie réplique de lui dans les scènes, 5 mots au plus, aucun mot qui juge dans les noms et les textes des outils).
+
+**Vérifié**
+- `tests/quartier-style.js` : TOUT VA BIEN (121). `tests/histoire.mjs` : 5271. `tests/briques.mjs` : 1274. Test au doigt du jeu : 259 (Bolt refait et animations déplacées : rien n'a cassé dans la scène d'essai).
+- Le test attrape vraiment les erreurs, 5 plantées, 5 attrapées : Toi dessiné comme Nora (silhouettes à 100 %) ; la rangée intérieure du rapporteur à l'envers ; un décor sans cadre ; « Moins d'effets » cassé ; les pastilles 35° / 145° collées et la coche posée sur « Ça ferme » (voir plus bas).
+- Maths refaites par le test : rapporteur = 181 graduations, 19 nombres par rangée, l'extérieure part de 0 à gauche, l'intérieure de 0 à droite, chaque nombre posé dans sa vraie direction ; la croix du centre est à 0,0 (le sommet). Équerre : 16 cm de 0 à 15, le 0 au coin de l'angle droit. Cadran de la scie : −45 à 45 de 15 en 15, symétrique autour de 0. Sauterelle : l'écrou est au pivot. Niveau : la bulle entre ses 2 traits.
+
+**Regard à froid** (captures regardées : chaque planche à 320, 414 et 1024)
+- **Silhouettes** (tout en noir, même hauteur, recouvrement mesuré) : les plus proches sont Nora / Toi 76 %, M. Diallo / Toi 76 %, Tom / Toi 74 % ; toutes les autres en dessous. Chacun se reconnaît à une forme : la tresse et le skate d'Inès, la casquette de Tom, le sifflet et le ballon de Malik, le dos voûté et la canne de M. Diallo, la queue de cheval et le ballon de Nora, les 2 jumeaux, le chignon et le croissant de Mme Ferreira, le niveau sous le bras de Mme Niveau, le chapeau de paille et la valise d'Odette, le sac à dos haut de Toi.
+- **Outils** : ils ressemblent aux vrais (rapporteur à 2 rangées et sa croix, équerre graduée, scie à onglet avec son plateau tournant et son cadran, sauterelle et son écrou, niveau à bulle, mètre pliant, crayon plat de menuisier).
+- **Bolt** : les 13 visages se distinguent à 414 ; la danse ne ressemble plus à la joie (traits de mouvement), le saut de « Surpris » n'est plus coupé.
+
+**Grille « Envie »** : pas de jeu à ce tour (une page à regarder). Ce qui donnera envie plus tard, vu ici : Ginette (l'autocollant sur la scie), Bolt et ses 13 têtes, la vitrine avec la maquette d'escalier d'Odette.
+
+**Grille des 4 secondes** (la page) : le but se voit (titre + une phrase par planche) ; rien à prendre sauf « Moins d'effets » (48 px, il dit s'il est allumé) ; une seule chose par carte.
+
+**Mes erreurs, trouvées et corrigées**
+- Les décors débordaient de leur carte (filet du panier, plots, arches du marché) : chaque décor a son cadre (le test l'exige).
+- Le croissant de Mme Ferreira ressemblait à une feuille : redessiné en croissant. La tresse d'Inès passait sur son visage. Toi avait une silhouette trop banale : sac à dos plus haut que les épaules.
+- « » » seul en début de ligne et des espaces avant « : » : espaces insécables partout dans la page.
+- Le cadran de la scie : « 45 » sur un fond trop sombre et le bas coupé : socle plus clair et plus haut.
+- À 414, une carte par ligne (page de 7541 px) : 2 personnages par ligne.
+- Danse et Joie avaient le même visage : traits de mouvement pour la danse.
+- À 320 (vu sur la capture, aucun test ne le voyait) : les pastilles 35° et 145° se touchaient, la coche était posée sur le « Ç » de « Ça ferme ». Pastilles écartées, coche au-dessus du mot (comme dans le jeu) ; **le test vérifie maintenant que, dans un dessin, un morceau qui porte un texte ne touche aucun autre morceau** (vérifié en remettant le défaut).
+- La sauterelle disait d'abord son nom (« Le nom que lui donnent les menuisiers ») : elle dit d'abord à quoi elle sert.
+- 3 faux défauts du test (pas du dessin), corrigés dans le test : la boîte d'un groupe tourné, −180° et 180° (la même direction), le centre de la croix.
+
+**Je contredis `quartier.md` (section 11), en le disant** : « la fausse équerre » s'appelle **la sauterelle** (son nom chez les menuisiers). « Fausse » juge, et mon propre test des mots l'a refusé. Corrigé dans `quartier.md` (sections 5, 8 et 11).
+
+**Suite** : **3. Découverte et prise en main** (le teaser, le pseudo et le look, la lettre, le réveil de Bolt, les 1res pages du carnet : l'angle, le degré, le demi-tour ; la rampe d'Inès avec la soustraction en 3 façons, la 1re grande victoire, puis les 3 tampons ; le coffre et son mot ; une carte simple. Terminé quand : 1re grande victoire avant la 5e minute quand je joue, « Explique autrement » marche partout, grille « Envie » écrite).

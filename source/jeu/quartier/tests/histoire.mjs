@@ -11,6 +11,8 @@ import { LINES } from "../src/dialogs.js";
 import { solve, REL } from "../src/engine/angles.js";
 import { wordCount, judges, badStyle, BUB_MAX, BUB_LONG } from "../src/words.js";
 import { VOICES } from "../src/sound.js";
+import { CHARS } from "../src/art/people.js";
+import { TOOLS } from "../src/art/tools.js";
 
 let fails = 0, n = 0;
 const ok = (c, msg) => { n++; if (!c) { fails++; console.log("  ÉCHEC :", msg); } };
@@ -213,6 +215,19 @@ for (const s of SCENES.filter(s => s.mute)) {
 }
 // la scène d'essai garde ses répliques à part
 ok(LINES.every(l => l.m === "essai"), "les répliques de l'essai sont hors de l'histoire");
+
+sec("9. Le guide de style dit la même chose que l'histoire");
+for (const c of CHARS) {
+  ok(!!CAST[c.id], `guide de style : ${c.n} est dans l'histoire`);
+  if (!CAST[c.id]) continue;
+  ok((CAST[c.id].age || null) === (c.age || null), `guide de style : l'âge de ${c.n} (${c.age}) est celui de l'histoire (${CAST[c.id].age})`);
+  ok(SCENES.some(sc => sc.beats.some(b => b.who === c.id && b.t === c.catch)), `guide de style : « ${c.catch} » est une vraie réplique de ${c.n}`);
+  ok(wordCount(c.catch) <= 5, `guide de style : la phrase fétiche de ${c.n} fait 5 mots au plus`);
+}
+for (const t of [...CHARS.flatMap(c => [c.forme, c.trait]), ...TOOLS.flatMap(t => [t.n, t.real])]) {
+  ok(!judges(t), `guide de style : mot qui juge « ${judges(t)} » dans « ${t} »`);
+  ok(!/\bla regle\b|\ble lien\b|fausse/.test(norm(t)), `guide de style : mot à 2 sens dans « ${t} »`);
+}
 
 if (process.argv.includes("--scenario")) {
   const f = process.argv[process.argv.indexOf("--scenario") + 1];
