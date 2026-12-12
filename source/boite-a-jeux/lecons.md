@@ -1,16 +1,16 @@
 # Carnet des leçons
 
-Va avec `SKILL.md` (même dossier). Commencé le 12 décembre 2026.
+Va avec `SKILL.md` (même dossier). Lu à l'étape 6. Commencé le 12 décembre 2026.
 
 ## Comment s'en servir
 - **Ne lis que les familles qui touchent ton jeu** (un jeu sans photo saute « Photo et appareil »).
 - Ici, **seulement des erreurs déjà faites** dans ces projets (appli des angles, jeux des angles), qui :
-  1. ne sont pas déjà dans les listes d'experts de `SKILL.md` (étape 7, couche 1) ;
+  1. ne sont pas déjà dans les listes d'experts (`verifier.md`, couche 1) ;
   2. peuvent revenir dans un autre jeu.
 - Chaque leçon : **la situation** (en gras), **le piège**, **la parade**, **le test** qui l'attrape.
 - « Vu » = constaté sur un vrai appareil ou dans un vrai test de ces projets, pas une règle générale prouvée. Une leçon peut vieillir (navigateurs, polices) : la retester si elle date de plus de 12 mois.
-- **Ajouter une leçon** : seulement après une vraie erreur ; dans sa famille ; 4 lignes ; la date. Jamais une donnée de joueur (prénom, photo, copie).
-- Plus de détails : `source/jeu/methode.md` (22 pièges de conception, avec leurs sources) et `CLAUDE.md` à la racine du dépôt (le cas réel de chaque leçon).
+- **Ajouter une leçon** : `ajouter.md`.
+- Le cas réel de chaque leçon : https://raw.githubusercontent.com/jooxlaur-jooxlaur/atelier-angles/main/CLAUDE.md (appli) et https://raw.githubusercontent.com/jooxlaur-jooxlaur/atelier-angles/main/source/jeu/CLAUDE.md (jeux).
 
 ---
 
@@ -150,7 +150,7 @@ Va avec `SKILL.md` (même dossier). Commencé le 12 décembre 2026.
 
 **Les tests passent, le jeu est mauvais.** (8 décembre 2026)
 - Piège : « tout va bien » alors que c'est illisible ou ennuyeux.
-- Parade : regarder les captures (320, 414, couché, 1024) avec la grille du joueur ; puis un humain joue (couches 4 et 5 de `SKILL.md`).
+- Parade : regarder les captures (320, 414, couché, 1024) avec la grille du joueur ; puis un humain joue (couches 4 et 5 de `verifier.md`).
 - Test : une capture par écran, regardée et décrite par écrit.
 
 **Les tests cliquent à la souris.**
@@ -165,7 +165,7 @@ Va avec `SKILL.md` (même dossier). Commencé le 12 décembre 2026.
 
 ## 8. Conception (ennui, apprentissage)
 
-Liste complète : `source/jeu/methode.md`, section 2 (22 pièges, avec la question qui les attrape). Les plus fréquents ici :
+Liste complète : les 22 pièges de https://raw.githubusercontent.com/jooxlaur-jooxlaur/atelier-angles/main/source/jeu/methode.md (section 2, avec la question qui attrape chacun). Les plus fréquents ici :
 
 **La même scène et les mêmes actions, tout le jeu.** (Angleshot, 10 et 11 décembre 2026 : « grave répétitif »)
 - Piège : le « waw » des 2 premières fois s'use ; ensuite, plus de raison de jouer ni de revenir.
