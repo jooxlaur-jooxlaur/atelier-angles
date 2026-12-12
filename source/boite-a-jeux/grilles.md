@@ -27,7 +27,7 @@ Niveaux : 🟢 prouvé par des études sérieuses · 🟡 adopté par les pros, 
 | « Règle des 30 premières secondes » | ❓ | Introuvable comme règle reconnue. Simplification. | 12/12/2026 |
 | Flow (Csikszentmihalyi) | ⏳ | À vérifier avant usage. | — |
 | Mélanger les sortes d'exercices (Rohrer et al., 2014) | ⏳ | À vérifier avant usage. | — |
-| Récompenses et envie de jouer (Deci, Koestner et Ryan, 1999) | 🟢 | Méta-analyse de 128 études : une récompense donnée pour avoir participé, fini ou réussi baisse l'envie de faire pour le plaisir. Débattue (Cameron et Pierce, 1994). | 12/12/2026 |
+| Récompenses et envie de faire (Deci, Koestner et Ryan, 1999) | 🟢 | Méta-analyse de 128 études : une récompense matérielle attendue, donnée pour avoir participé, fini ou réussi, baisse l'envie de faire pour le plaisir ; les compliments peuvent l'augmenter (mêmes auteurs, 2001). Débattue (Cameron et Pierce, 1994). L'appliquer aux points d'un jeu = extrapolation (⚪). | 12/12/2026 |
 | Tutoriels et complexité (Andersen et al., 2012) | 🟢 | Plus de 45 000 joueurs, 3 jeux : tutoriel utile seulement dans le jeu complexe. Une seule grande étude. | 12/12/2026 |
 | *The Gamer's Brain* (Hodent, 2017) | 🟡 | Livre de praticienne (psychologie et UX du jeu vidéo) ; fiche de lecture à faire. | 12/12/2026 |
 | Long texte et IA, « perdu au milieu » (Liu et al., 2023) | 🟢 | Les modèles de langage utilisent moins bien ce qui est au milieu d'un long texte. Mesuré sur les modèles de 2023 : à revérifier sur les plus récents. Raison des fichiers courts de cette boîte. | 12/12/2026 |
@@ -61,6 +61,6 @@ Niveaux : 🟢 prouvé par des études sérieuses · 🟡 adopté par les pros, 
 - Kenney, licence : https://kenney.nl/support
 - Quaternius, licence (exemple de pack) : https://quaternius.com/packs/scifiessentialskit.html
 - jsfxr : https://sfxr.me
-- Récompenses (Deci, Koestner et Ryan, 1999) : https://pubmed.ncbi.nlm.nih.gov/10589297/
+- Récompenses (Deci, Koestner et Ryan, 1999) : https://pubmed.ncbi.nlm.nih.gov/10589297/ ; résumé de 2001 : https://www.selfdeterminationtheory.org/SDT/documents/2001_DeciKoestnerRyan.pdf
 - Tutoriels (Andersen et al., 2012) : https://grail.cs.washington.edu/projects/game-abtesting/chi2012/
 - *The Gamer's Brain* : https://www.routledge.com/The-Gamers-Brain-How-Neuroscience-and-UX-Can-Impact-Video-Game-Design/Hodent/p/book/9780367638184

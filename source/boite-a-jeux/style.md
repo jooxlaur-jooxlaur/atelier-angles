@@ -12,7 +12,7 @@ Lu à l'étape 5. Vérifié le 12 décembre 2026. Niveaux de preuve : `grilles.m
 
 ## 2. Les ressources (images, sons, mouvements)
 
-Ordre : packs existants d'abord, fabrication par IA si rien ne convient (règle d'or 1).
+Demander d'abord à la personne : packs existants, images fabriquées par IA, ou les deux ? Puis, dans cet ordre : packs existants, fabrication par IA si rien ne convient (règle d'or 1).
 - **Objets 3D, décors, personnages** : Kenney, KayKit, Quaternius (libres de droits, CC0 : relire la licence de chaque pack) ; Poly Pizza (licence différente selon l'objet).
 - **Images 2D, sons, musiques** : Kenney (CC0) ; itch.io (filtre CC0) ; OpenGameArt et Freesound (licence différente selon la ressource).
 - **Sons fabriqués sur mesure** : jsfxr (on choisit « explosion », « saut »… et on écoute).

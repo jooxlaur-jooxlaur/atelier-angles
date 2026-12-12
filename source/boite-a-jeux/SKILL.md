@@ -17,7 +17,7 @@ description: Mode d'emploi pour toute IA qui aide à créer un jeu (navigateur, 
 | Fichier | De quoi il parle | Lu à l'étape |
 |---|---|---|
 | `modele-jeu.md` | le modèle de la fiche du jeu (`jeu.md`) | au début |
-| `joueur.md` | l'humain : motivation, attention, émotions, apprendre, joueur fragile, mythes | 1, puis relu en 3 et 7 |
+| `joueur.md` | l'humain : motivation, apprendre, joueur fragile, idées reçues (attention, mémoire, émotions : à venir avec les fiches de lecture) | 1, puis relu en 3 et 7 |
 | `conception.md` | le jeu lui-même : boucles, phases, choix, difficulté, ennui | 3 |
 | `technique.md` | moteurs, outils, hors ligne | 4 |
 | `style.md` | style visuel, images, sons, mouvements | 5 |

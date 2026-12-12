@@ -45,7 +45,7 @@ Mis à jour le : <date> · Étape en cours : <1 à 7>
 - Ressources : voir CREDITS.md
 - Accord :
 
-## 6. Construction                       (lu : lecons.md, familles : …)
+## 6. Construction                       (lu : verifier.md section 1, lecons.md familles : …)
 - Fait :
 - Reste :
 
