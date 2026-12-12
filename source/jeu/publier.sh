@@ -6,12 +6,14 @@ cd "$(dirname "$0")"
 node tests/strategie.js || { echo "Publication refusée : registre fonctions.md pas tenu (voir methode.md)."; exit 1; }
 mkdir -p ../../jeu
 cp index.html atelier.html chantier2.html tir.html brouillon.html panier.html chantier.html arene.html mirage.html ../../jeu/
-# La planche du jeu : Lexend reprise de atelier.html, posée à la copie
+# La planche du jeu et les maquettes de la suite du chantier : Lexend reprise de atelier.html, posée à la copie
 python3 - <<'PYX'
 import re
 lex = re.search(r'<style id="lexend">.*?</style>', open('atelier.html', encoding='utf-8').read(), re.S).group(0)
-src = open('planche.html', encoding='utf-8').read()
-open('../../jeu/planche.html', 'w', encoding='utf-8').write(src.replace('<!--LEXEND-->', lex, 1))
+for f in ('planche.html', 'chantier-suite.html'):
+    src = open(f, encoding='utf-8').read()
+    assert '<!--LEXEND-->' in src, f
+    open('../../jeu/' + f, 'w', encoding='utf-8').write(src.replace('<!--LEXEND-->', lex, 1))
 PYX
 # « L'atelier du quartier » : modules de quartier/src/ assemblés en un seul fichier hors ligne (esbuild), briques testées d'abord
 ( cd quartier && { [ -d node_modules ] || npm install --no-audit --no-fund; } && node tests/briques.mjs > /tmp/quartier-briques.txt && node tests/histoire.mjs >> /tmp/quartier-briques.txt && node build.mjs ) || { echo "Publication refusée : briques ou histoire du quartier (voir /tmp/quartier-briques.txt)."; exit 1; }
