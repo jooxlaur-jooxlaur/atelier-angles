@@ -50,7 +50,8 @@
 - **Les 2 points** de `CLAUDE.md` (racine) : il ne manque aucune étape ; jamais se sentir nul.
 - **Échec dans le jeu ≠ échec de la personne** (proposé le 11 décembre, à valider avec le plan) :
   - permis : la cabane penche, la bille roule, une planche est gâchée, on rejoue en 10 secondes ;
-  - interdit : un mot qui juge (« faux », « raté », « nul »), un compteur d'échecs, perdre ce qu'on a gagné.
+  - interdit : tout ce qui fait penser au joueur qu'il est nul, lent ou pas capable : un mot qui juge, un compteur d'échecs, perdre ce qu'on a gagné.
+  - **Ce n'est pas le mot qui est interdit, c'est ce qu'il y a derrière** (l'adulte, 12 décembre). Chaque message se relit avec la question : « en lisant ça, qu'est-ce que le joueur pense de lui ? ». Jugent aussi, sans mot de la liste : « C'est facile ! », « Encore ? », « Essai 3 sur 3 », Bolt qui se moque du joueur, une croix rouge, la réponse sans le pourquoi. Ne jugent pas : « angle nul » (nom de maths), « le musée des ratés de Bolt » (ses pièces à lui). La liste de `quartier/src/words.js` n'est qu'un filet de sécurité ; elle retire « angle nul » avant de chercher.
 - **Aucune réussite au hasard** : pas de choix Oui / Non comme preuve. La réponse se fabrique.
 - **Jamais en ligne.** Défier quelqu'un : seulement sur le même appareil.
 - **Rien ne quitte l'appareil** (`localStorage`). Aucune donnée d'élève, aucun document du prof dans le dépôt (il est public).

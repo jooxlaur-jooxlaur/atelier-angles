@@ -107,6 +107,8 @@ eq(Object.values(MATERIAL).filter(Boolean), ["carton", "carton", "bois", "metal"
 record(P, "droit", { aid: 1, sit: "a", day: "2026-12-10" });
 ok(due(P, "droit", "2026-12-14") && !due(P, "droit", "2026-12-11") && !due(P, "plat", "2026-12-30"), "à revoir après 3 jours (jamais une compétence maîtrisée)");
 ok(SKILLS.length === new Set(SKILLS.map(s => s.id)).size && Object.values(WORDS).every(w => !judges(w)), "compétences uniques, mots sans jugement");
+ok(judges("L'angle nul fait 0°.") === null && judges("Les angles nuls et plats.") === null, "« angle nul » est un nom de maths : il ne juge personne");
+ok(judges("C'est nul.") === "nul" && judges("Un coin nul, ce coin.") === "nul", "« nul » qui ne nomme pas un angle reste attrapé");
 let threw = false; try { record(P, "inconnue", {}); } catch (e) { threw = true; } ok(threw, "une compétence inconnue est refusée");
 
 sec("6. Réglages : pseudo, voix");
