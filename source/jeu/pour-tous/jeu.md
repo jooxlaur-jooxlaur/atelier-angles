@@ -1,21 +1,23 @@
 # Jeu des angles « pour tous » (nom provisoire)
-Mis à jour le : 12 décembre 2026 · Étape en cours : 1 (en attente de l'accord de l'adulte)
+Mis à jour le : 12 décembre 2026 · Étape en cours : 1 (réponses reçues, accord demandé) → ensuite 2
 Fiche faite avec la Boîte à jeux (https://github.com/jooxlaur-jooxlaur/boite-a-jeux, `SKILL.md`, `modele-jeu.md`).
 
 Le jeu en une phrase (brouillon) : un jeu pour enfants et adultes qui partent de zéro, où l'on apprend à **repérer** les angles, à les **calculer** et à **dire pourquoi** (« On sait que / le lien / Donc »), sans jamais se sentir nul.
 
-Questions encore ouvertes (posées à l'adulte le 12 décembre) :
-1. Ce jeu et « L'atelier du quartier » (`source/jeu/quartier.md`, en cours, même chapitre) : un 2e jeu à part, ou le même ?
-2. Qui joue, où, combien de minutes, seul ou avec un adulte à côté ?
-3. Hors ligne ? Données qui quittent l'appareil ? Budget ?
+Décisions de l'adulte (12 décembre, réponses aux 3 questions) :
+1. **Ce jeu remplace « L'atelier du quartier »** : le quartier est mis en pause (code et documents gardés, pas effacés ; son moteur et ses tests pourront être repris si l'étape 3 le justifie).
+2. **Le joueur joue seul, 10 à 15 minutes par partie.**
+3. **Hors ligne, rien ne quitte l'appareil, gratuit** (comme tout le dépôt).
+
+Questions encore ouvertes : aucune pour l'étape 1. Reste : l'accord de l'adulte sur cette partie.
 
 ## 1. Le joueur et le besoin            (lu : joueur.md, apprendre.md section 1)
-- **Qui joue, qui choisit** : l'adulte (AESH) choisit ; jouent des enfants **et** des adultes, sans aucune connaissance des angles (demande du 12 décembre). Détail à confirmer (question 2).
+- **Qui joue, qui choisit** : l'adulte (AESH) choisit ; jouent des enfants **et** des adultes, sans aucune connaissance des angles (demande du 12 décembre). **Seul**, sans adulte à côté (décision 2) : le jeu doit tout expliquer lui-même, sans personne pour débloquer. L'élève de 5e peu motivé du quartier (jeux vidéo, sport) reste un des joueurs possibles (hypothèse).
 - **Pour qui** : débutants complets. Hypothèse : beaucoup de joueurs **fragiles** (élèves en difficulté, dys, TDAH ; adultes qui « n'ont jamais été bons en maths »). → Les 2 règles de `joueur.md` s'appliquent partout : aucune étape ne manque ; rien ne fait penser qu'on est nul. Ce sont aussi les 2 points de `CLAUDE.md`.
   - Ce qui fait décrocher (à confirmer) : lire beaucoup, un mot inconnu pas expliqué, un échec qui juge, la même question en boucle.
   - Un public large (de 10 ans à adulte) : l'univers ne doit pas faire « bébé » pour un adulte ni « scolaire » pour un enfant. À trancher à l'étape 3.
 - **Joueur fragile** : oui (hypothèse, à confirmer).
-- **Où et comment** : à confirmer (question 2). Par défaut, comme les autres outils du dépôt : téléphone, tablette, PC ; doigt, souris, clavier ; hors ligne.
+- **Où et comment** : seul, parties de **10 à 15 minutes** (une partie a une fin ; on reprend où on en était). Téléphone, tablette, PC ; doigt, souris, clavier ; chez soi ou au collège.
 - **Le but** : apprendre. Savoir faire **seul**, à la fin : sur une figure, **repérer** un couple d'angles, **calculer** l'angle cherché et **justifier** en 3 lignes, comme au contrôle.
 - **La notion** (tirée des 3 PDF de l'adulte, 12 décembre ; les PDF restent hors du dépôt, il est public) :
   - **Étage 0, les bases** : un angle = une **ouverture** (un sommet, 2 côtés qui sont des demi-droites) ; le nommer avec 3 lettres, le sommet au milieu (^FAT^ ou ^TAF^) ; les familles : nul (0°), aigu (moins de 90°), droit (90°, petit carré), obtus (plus de 90°), plat (180° : les 3 points sont alignés).
@@ -30,10 +32,10 @@ Questions encore ouvertes (posées à l'adulte le 12 décembre) :
   - Où en sont les joueurs : nulle part (départ à zéro).
 - **Ce qu'il doit ressentir** (proposition, à affiner à l'étape 3) : **capable** (« je vois ce que les autres ne voient pas sur la figure »), un peu détective (repérer, prouver) ; moteurs de Yu-kai Chou pressentis : accomplissement (je sais faire de plus en plus), créativité (plusieurs chemins justes). Refusés d'avance pour un joueur fragile : la peur de perdre, la rareté, le hasard payant.
 - **Ce qu'il rêve d'être ou de faire** : à confirmer (public large, pas un joueur précis).
-- **Hors ligne** : à demander (question 3 ; par défaut oui, comme tout le dépôt).
-- **Vie privée** : à demander (question 3 ; par défaut rien ne quitte l'appareil).
-- **Budget** : à demander (question 3 ; par défaut gratuit).
-- **Accord de la personne** : pas encore.
+- **Hors ligne** : oui (demandé le 12 décembre).
+- **Vie privée** : rien ne quitte l'appareil (demandé le 12 décembre). Progression en local seulement.
+- **Budget** : gratuit (demandé le 12 décembre).
+- **Accord de la personne** : réponses données le 12 décembre ; accord sur l'ensemble de la partie 1 demandé.
 
 ## 2. Ça existe déjà ?
 (étape suivante, pas commencée)
