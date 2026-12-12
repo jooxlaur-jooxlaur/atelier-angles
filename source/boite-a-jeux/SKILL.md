@@ -25,7 +25,7 @@ description: Mode d'emploi pour toute IA qui aide à créer un jeu (navigateur, 
 1. **Vérifier avant de fabriquer, toujours dans cet ordre** :
    1. Ça existe déjà ?
    2. Si oui : est-ce reconnu (niveau de preuve, section 4) ?
-   3. Est-ce adapté à **ce** jeu (ce joueur, ces appareils, ce but) ?
+   3. Est-ce adapté à **ce** jeu : son genre (puzzle, action, histoire, jeu de cartes…), ce joueur, ces appareils, ce but ? Un outil excellent pour un genre peut être mauvais pour un autre.
    4. Si oui : faut-il **l'utiliser ici** ? Peser ce qu'il coûte : prix, licence, poids (temps d'ouverture), hors ligne, données qui partent, compte à créer, dépendance à un service qui peut fermer, temps pour apprendre à s'en servir.
       Décision, montrée à la personne avec la raison : **l'utiliser tel quel**, **l'adapter**, **s'en inspirer**, ou **le fabriquer**.
    5. Seulement si rien ne convient : le fabriquer, en disant pourquoi l'existant ne convenait pas.
@@ -58,6 +58,15 @@ Grille : MDA complétée par DDE et l'autodétermination (section 4). Questions,
 - **Ce que le joueur doit ressentir** : défi, création, découverte, être avec les autres…
 - **Hors ligne ? Vie privée ? Budget ?** (règles d'or 8 et 9).
 - **Ressources** : images et sons pris dans des packs existants, fabriqués par IA, ou les deux (toujours vérifier les packs d'abord).
+
+### Ce qui rend un jeu ennuyeux (ou prenant) : à chercher à chaque jeu
+- **Aucune liste n'est complète**, celle-ci non plus. À l'étape 1 (pour concevoir) et à l'étape 7 (pour vérifier), l'IA passe le jeu dans ces grilles reconnues (section 4) :
+  - **GameFlow** (8 éléments : concentration, défi, compétences, contrôle, buts clairs, retour, immersion, les autres) ;
+  - **PLAY** (jouabilité : jeu, histoire, mécanique, utilisation) ;
+  - les **« lentilles » de Jesse Schell** (plus de 100 questions à se poser sur un jeu) ;
+  - l'**autodétermination** : un jeu qui empêche de se sentir capable, libre ou relié aux autres fait décrocher.
+- **Chercher plus loin en ligne est permis**, à 2 conditions : chaque idée trouvée reçoit son niveau de preuve (règle d'or 3) ; un article « 10 raisons pour lesquelles ton jeu ennuie » sans étude ni pratique reconnue derrière = ⚪.
+- **Le seul vrai détecteur d'ennui, c'est de jouer** : l'étape 7, couches 4 et 5. Une cause d'ennui trouvée en jouant va dans `lecons.md`.
 
 ### Étape 2. Ça existe déjà ?
 - Chercher des jeux du même genre : itch.io, magasins d'applications, Steam, sites de jeux éducatifs, Game UI Database (captures et vidéos d'écrans de vrais jeux).
@@ -108,7 +117,7 @@ Aucune couche ne voit tout ; empilées, elles laissent passer très peu. L'IA fa
 
 | Couche | Ce qu'elle attrape | Comment |
 |---|---|---|
-| 1. Listes d'experts | erreurs connues sur des milliers de jeux | Game Accessibility Guidelines ; guides d'accessibilité Xbox ; 10 règles d'ergonomie de Nielsen |
+| 1. Listes d'experts | erreurs connues sur des milliers de jeux | accessibilité : Game Accessibility Guidelines, guides Xbox ; ergonomie : 10 règles de Nielsen ; plaisir et ennui : GameFlow, PLAY (encadré « Ce qui rend un jeu ennuyeux ») |
 | 2. Tests automatiques | textes coupés ou qui se chevauchent, boutons trop petits, écran qui déborde, hors ligne | l'IA écrit et lance les tests : captures à plusieurs tailles d'écran (petit téléphone, tablette debout et couchée, PC), gestes simulés |
 | 3. Regard à froid | ce que le créateur ne voit plus | une 2e IA relit sans connaître le projet |
 | 4. Vrais appareils | ce que les tests sur ordinateur ne voient pas (Safari sur iPhone et iPad, vieille tablette, doigt réel) | la personne ouvre le jeu sur les appareils du joueur |
@@ -151,6 +160,9 @@ Niveaux : 🟢 prouvé par des études sérieuses · 🟡 adopté par les pros, 
 | Style Tiles (Warren, 2012) | 🟡 | Pratique courante du web design. | 12/12/2026 |
 | Design tokens, format 2025.10 | 🟡 | Format stable d'un groupe du W3C ; pas une norme W3C officielle. | 12/12/2026 |
 | AGENTS.md, Agent Skills (SKILL.md) | 🟡 | Formats ouverts de consignes pour IA, confiés à l'Agentic AI Foundation (Linux Foundation). | 12/12/2026 |
+| GameFlow (Sweetser et Wyeth, 2005) | 🟡 | Modèle du plaisir de jouer tiré du Flow ; très utilisé en recherche ; validé d'abord sur 2 jeux de stratégie par des experts ; complété en 2012 (165 critères). Sert à relire un jeu, ne remplace pas un test avec des joueurs. | 12/12/2026 |
+| PLAY (Desurvire et Wiberg, 2009) | 🟡 | Critères de jouabilité, tirés de 54 joueurs notant des jeux bien et mal notés ; à adapter au jeu (sauter ce qui ne le concerne pas). | 12/12/2026 |
+| Lentilles de Jesse Schell (*The Art of Game Design*, 3e éd., 2019) | 🟡 | Livre de référence des concepteurs (payant) ; plus de 100 questions ; pas une étude. | 12/12/2026 |
 | Grille « Envie » (étape 7) | ⚪ | Grille maison, née des essais de ces projets ; jamais confrontée à une étude. | 12/12/2026 |
 | Styles d'apprentissage, VAK / VAKOG (« apprendre selon son profil visuel, auditif, kinesthésique ») | ❌ | Mythe selon les grandes revues (Pashler et al., 2008) ; une méta-analyse de 2025 relance le débat. Donner un retour visuel + sonore + vibration reste utile, pour d'autres raisons (un signal raté, l'autre passe ; accessibilité). | 12/12/2026 |
 | « Règle des 30 premières secondes » | ❓ | Introuvable comme règle reconnue. Simplification. | 12/12/2026 |
@@ -172,6 +184,9 @@ Ajouter une grille = l'ajouter ici, avec son niveau, ses critiques, sa source et
 - PENS : https://selfdeterminationtheory.org/player-experience-of-needs-satisfaction-pens/
 - Octalysis, étude 2023 : https://link.springer.com/article/10.1057/s41599-023-02243-3
 - Octalysis, les 4 phases : https://yukaichou.com/gamification-examples/experience-phases-game/
+- GameFlow : https://api.crossref.org/works/10.1145%2F1077246.1077253 et (2012) https://ojs.aut.ac.nz/journal-of-creative-technologies/article/view/16
+- PLAY : https://link.springer.com/doi/10.1007/978-3-642-02774-1_60
+- Schell, 3e édition : https://www.routledge.com/The-Art-of-Game-Design-A-Book-of-Lenses-Third-Edition/Schell/p/book/9781138632059
 - Juice, Hicks et al. 2019 : https://unpaywall.org/10.1145%2F3311350.3347171
 - Juice, 1re étude et suite : https://arxiv.org/pdf/2506.17011
 - Game Accessibility Guidelines (présentées par Microsoft) : https://learn.microsoft.com/gaming/accessibility/developer-resources
