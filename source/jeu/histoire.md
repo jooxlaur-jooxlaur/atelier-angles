@@ -44,8 +44,8 @@ L'année du jeu = « maintenant » (jamais de date écrite). Âges fixés une fo
   1. **Inès** (skatepark) : 2 angles collés sur une ligne droite, l'un fait 130° → la molette 1 = **50**.
   2. **Malik** (basket) : un coin droit coupé en 2, l'un fait 25° → la molette 2 = **65**.
   3. **M. Diallo** (parc) : une croix, l'angle d'en face fait 40° → la molette 3 = **40**.
-  4. **Nora** (stade) : 2 parallèles et une sécante, l'angle en F fait 75° → la molette 4 = **75**.
-  5. **Mme Ferreira** (marché) : un triangle, 2 angles font 60° et 50° → la molette 5 = **70**.
+  4. **Nora** (stade) : 2 droites codées parallèles et une sécante, l'angle en F fait 75° → la molette 4 = **75**.
+  5. **Mme Ferreira** (marché) : un triangle, 2 angles font 60° et 50° → la molette 5 = **70**. Elle avait perdu le papier (son défaut) : il est dans un sac à croissants, et Bolt le retrouve.
   - (Les nombres sont tous différents et entre 10 et 170 : on vérifie que chaque dessin n'a qu'une réponse.)
 - **Ce qui s'ouvre** (après le marché, juste avant le diplôme) :
   - le **plan de Bolt**, dessiné par Odette : Bolt découvre qu'il est fait d'angles, et qu'il a été fait avec soin ;
@@ -66,7 +66,7 @@ L'année du jeu = « maintenant » (jamais de date écrite). Âges fixés une fo
 - **La question** (lieu 2) : chaque matin, l'atelier a changé un peu (des copeaux neufs, un outil déplacé, une lumière restée allumée). Bolt fait l'innocent (antenne qui clignote très vite).
 - **Les indices** : des petits morceaux de bois coupés de plus en plus juste, posés sur l'étagère, un par matin.
 - **La révélation** (fin du lieu 4) : Bolt t'offre ce qu'il fabriquait en cachette, la nuit : un trophée en bois avec ton pseudo. C'est son 1er objet fait **en calculant**, avec tes fiches.
-- **Ce que ça change** : le trophée se pose dans l'atelier. Bolt commence à calculer avant de couper.
+- **Ce que ça change** : le trophée se pose dans l'atelier. Bolt calcule maintenant avant chaque coupe (il essayait déjà au lieu 3, en se trompant d'opération).
 
 ### Petit mystère 3 : le plan 64
 - **La question** (dès que le cahier des plans s'ouvre) : la dernière page du cahier montre un « ? » et la silhouette d'un toit.
