@@ -272,6 +272,12 @@ Une étape par tour de boucle, ou plusieurs tours pour une grosse étape. À cha
 4. Je me relis (erreurs, oublis, incohérences) et je l'écris dans le journal.
 5. Je publie et je pousse.
 
+**Le filet de sécurité (demande de l'adulte, 12 décembre)** : au 1er tour, je crée une tâche planifiée qui réveille cette même session toutes les 3 heures. À chaque réveil :
+- je lis la date du dernier tour dans `journal-quartier.md` ;
+- s'il a moins de 2 heures, la boucle tourne : je ne fais rien ;
+- sinon (limite d'utilisation atteinte puis revenue, boucle arrêtée), je reprends la boucle à l'étape notée.
+- Chaque tour écrit sa date et son heure dans le journal. À la fin du jeu (étape 12 faite), je supprime la tâche planifiée.
+
 Je m'arrête et j'écris à l'adulte seulement pour :
 - **une décision que lui seul peut prendre** (son élève, son manuel) ;
 - **le signal** : la même cause bute 2 fois de suite après une correction ;
