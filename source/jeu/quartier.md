@@ -3,6 +3,7 @@
 > 12 décembre. Écrit après les retours de l'adulte sur `planche.html`.
 > **Ce fichier commande la construction du jeu.** Il passe avant `planche.html`, `recul.md` et `plan-decoupe.md` (gardés pour l'histoire).
 > La boucle de construction (`/loop`) suit la section 12, et note chaque tour dans `journal-quartier.md`.
+> **L'histoire** (faits, âges, mystères, indices, qui sait quoi et quand) : `histoire.md`, la seule source vraie. Elle passe avant les sections 3 et 4 en cas de différence.
 
 ## 0. Ce que l'adulte a décidé (12 décembre)
 - **Le web** (un seul fichier hors ligne, comme les essais) : « pour ce genre d'action, la version web est bien ».
@@ -141,6 +142,21 @@ La recherche sur les élèves en difficulté en maths le confirme : aller du con
 | **Le Z et le F** | Glisser la fausse équerre le long d'une droite (F, correspondants) | La retourner (Z, alternes-internes) | Colorier les 2 angles égaux d'une même couleur | — |
 | **Justifier** | Les 3 tampons « Sur le plan / Toujours vrai / Donc », qui écrivent les lignes du prof | Bolt demande « pourquoi ? » : on répond avec un tampon | La fiche en 4 niveaux (section 7) | Un mot du prof qu'on ne comprend pas : chaque mot nouveau a son image (supplémentaires = « ensemble, ils font un demi-tour »). |
 
+### Le rapporteur : tous les détails pour se repérer (demande de l'adulte, 12 décembre)
+Le rapporteur du jeu ressemble au vrai (demi-disque transparent, la figure se voit dessous), avec tous ses repères dessinés nettement :
+- **l'origine** : la petite croix au milieu du bord droit, avec son petit trou. On la pose sur le sommet ;
+- **la ligne de foi** : le trait qui passe par l'origine et par les 2 zéros. On la pose sur un côté de l'angle. Sur beaucoup de vrais rapporteurs, elle est **au-dessus du bord du plastique** : c'est un piège (Bolt pose le bord, et ça décale tout) ;
+- **2 rangées de nombres** : l'extérieure va de 180 à 0, l'intérieure de 0 à 180 (de gauche à droite). On lit la rangée **qui part du 0 posé sur le côté** ;
+- **les graduations** : un petit trait par degré, un trait moyen tous les 5, un grand trait et un nombre tous les 10.
+
+L'aide au placement, qui s'efface quand le joueur maîtrise :
+1. **La croix sur le coin** : la croix et le sommet brillent. Une loupe montre la croix sous le doigt (le doigt la cache), et un aimant léger la colle au sommet quand elle est tout près.
+2. **La ligne de foi sur un côté** : la ligne et le côté s'allument ensemble quand ils se touchent.
+3. **La bonne rangée** : la rangée qui part de 0 de ce côté prend une couleur, et le doigt la suit (0, 10, 20…). L'autre rangée pâlit.
+4. **Lire, puis comparer avec l'estimation** : « 145 ? C'est plus grand qu'un coin droit : ça colle. »
+
+L'aide s'efface en 3 temps : rangées en couleur, puis une seule couleur au 0, puis le **vrai rapporteur**, tout d'une couleur, comme celui de la trousse. Bolt fait chacune des erreurs une fois, pour rire : le bord au lieu de la ligne de foi, la croix à côté du coin, la mauvaise rangée.
+
 ### La calculette de l'atelier
 Le chapitre des angles apprend surtout **quelle opération faire et pourquoi**. Chez un élève dyscalculique, la calculette est souvent un aménagement prévu.
 - Le joueur choisit d'abord l'opération avec les morceaux de bois. C'est ça, la compétence des angles.
@@ -264,6 +280,7 @@ Je m'arrête et j'écris à l'adulte seulement pour :
 | Étape | Ce qui est fait | Terminé quand |
 |---|---|---|
 | 1. Les bases | Le dossier `source/jeu/quartier/src/` (modules), `build.mjs` (esbuild, comme le Tableau) → `jeu/quartier.html`, un seul fichier hors ligne avec Lexend. Les briques : la scène qui garde ses objets, le metteur en scène, la caméra, les sons et les bips, les recettes (objets, plans), les dialogues en données, la sauvegarde (`quartier-v1`), le suivi des compétences, les réglages (pseudo, voix, effets, noms d'angles, calculette). Le moteur de l'atelier actuel (scie, tampons, assemblage) est repris. | Les tests des briques passent ; une scène de test se joue au doigt à 414, 320, couché, 1024. |
+| 1 bis. L'histoire | Les répliques et les scènes en données, chacune avec son moment (`histoire.md`, section 5) ; le test de cohérence (aucun indice avant son heure, chaque indice du coffre a une seule réponse). | Le test de cohérence passe. |
 | 2. Le style | La page du guide de style : les personnages en pied, Bolt et ses expressions animées, les outils, un décor par lieu. | Je l'ai regardée à froid : chacun se reconnaît en silhouette, les outils ressemblent aux vrais. |
 | 3. Découverte et prise en main | Le teaser, le pseudo et le look, la lettre, le réveil de Bolt, les 1res pages du carnet (l'angle, le degré, le demi-tour), la rampe d'Inès avec la soustraction expliquée en 3 façons, les 3 tampons, la 1re grande victoire. | 1re grande victoire avant la 5e minute quand je joue ; « Explique autrement » marche partout ; grille « Envie » écrite. |
 | 4. L'atelier et le skatepark | Le tri des chutes, le rapporteur (4 étapes), nommer en 3 lettres, les commandes du skatepark (dont une qui mélange), le tournoi de nuit, le bac à sable du skatepark. | Toutes les commandes jouées au doigt par le test ; chaque compétence montre ses 3 façons. |

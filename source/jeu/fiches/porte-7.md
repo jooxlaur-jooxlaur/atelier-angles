@@ -381,3 +381,8 @@ L'adulte valide l'univers et Bolt, choisit le web, enlève les rendez-vous (« j
 | Pas de rendez-vous | La boucle continue seule ; message court à la fin de chaque grande partie (section 12). |
 
 Ce que j'ai changé de moi-même, en prenant du recul : l'examen de l'inspectrice devient le diplôme de Bolt (préparer quelqu'un d'autre fait mieux apprendre, et aucun examen ne juge le joueur) ; Bolt ne rate plus à chaque commande (gag usé) ; 4 à 6 commandes courtes par lieu au lieu de 3.
+
+| Retour de l'adulte (12 décembre, suite) | Ce qui change |
+|---|---|
+| Le rapporteur : tous les détails pour se repérer et bien le placer | Origine (croix), ligne de foi (souvent au-dessus du bord du plastique : piège), 2 rangées, graduations de 1, 5 et 10 ; aide au placement en 4 temps (loupe sous le doigt, aimant léger, rangée qui part de 0 en couleur) qui s'efface jusqu'au vrai rapporteur (`quartier.md`, section 5). |
+| Du mystère (« tu sauras ce secret une fois que… »), des histoires sans incohérence | `histoire.md` : la bible (faits, âges, chronologie), 1 grand mystère (le coffre à 5 molettes en degrés : chaque ami d'Odette donne un angle à trouver) et 3 petits (les bruits la nuit, la photo coupée, le plan 64) ; jamais plus de 2 histoires ouvertes ; qui sait quoi et quand ; test de cohérence. Critique écrite (section 1) : un secret s'ouvre en avançant, jamais par un test réussi ; rien de sombre. |
