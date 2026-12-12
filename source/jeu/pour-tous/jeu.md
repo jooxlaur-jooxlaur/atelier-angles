@@ -2,7 +2,7 @@
 Mis à jour le : 12 décembre 2026 · Étape en cours : 3, partie B (étapes 1 et 2 validées, direction « vitrail » choisie le 12 décembre)
 Fiche faite avec la Boîte à jeux (https://github.com/jooxlaur-jooxlaur/boite-a-jeux, `SKILL.md`, `modele-jeu.md`).
 
-Le jeu en une phrase (brouillon, sera réécrit avec la direction choisie) : un jeu pour enfants et adultes qui partent de zéro, où l'on apprend à **repérer** les angles, à les **calculer** et à **comprendre pourquoi** (ce qu'on sait, la relation, le calcul), sans jamais se sentir nul.
+**Le jeu en une phrase** (12 décembre) : un jeu calme et beau, pour enfants et adultes qui partent de zéro, où l'on rend la lumière à une vieille serre en réparant, puis en créant, ses vitraux : chaque verre se calcule avant d'être coupé, et chaque angle trouvé se prouve.
 
 Décisions de l'adulte (12 décembre, réponses aux 3 questions) :
 1. **Ce jeu remplace « L'atelier du quartier »** : le quartier est mis en pause (code et documents gardés, pas effacés ; son moteur et ses tests pourront être repris si l'étape 3 le justifie).
@@ -27,9 +27,10 @@ Questions encore ouvertes : aucune pour l'étape 1. Reste : l'accord de l'adulte
   - **Étage 2, deux droites et une sécante** : correspondants (même côté de la sécante, l'un entre les droites, l'autre non), alternes-internes (de part et d'autre de la sécante, tous les deux entre les droites).
   - **Étage 3, angles et parallèles** : droites parallèles → correspondants et alternes-internes de même mesure ; dans l'autre sens, même mesure → droites parallèles ; mesures différentes → pas parallèles (« … mais ^RAO^ ≠ ^ARI^ »).
   - **Étage 4, calculer et justifier** : la rédaction du prof (« On sait que … / … sont supplémentaires / Donc ^DBF^ = 180° − 60° = 120° ») ; des angles collés qui s'additionnent (^CBI^ = ^IBG^ + ^GBR^ + ^CBR^) ; prouver que 3 points sont alignés (somme = 180°) ou ne le sont pas (179°) ; enchaîner 2 relations (exercices 40, 52, 67, 71 : supplémentaires puis alternes-internes ou correspondants).
+  - **Étage 5, le triangle** (ajouté le 12 décembre, accord de l'adulte : « oui ajoute le triangle » ; absent des 3 PDF, présent dans le programme de 5e, dans l'appli et dans l'idée « pâtisserie ») : la somme des 3 angles fait 180° (un demi-tour), quelle que soit la taille du triangle ; triangle isocèle (2 angles à la base de même mesure) ; équilatéral (3 angles de 60°) ; triangle rectangle (les 2 angles aigus sont complémentaires).
   - **Le PDF « couples, mémorisation »** : 16 figures, 2 angles coloriés, on dit leur couple. Il y a des pièges : 2 angles au même carrefour de 3 droites qui ne sont **ni** adjacents **ni** opposés ; 2 angles à 2 carrefours qui ne sont ni correspondants ni alternes-internes.
   - Mots et notations de la classe : (d), (d'), (∆), sécante, ^ABC^ (chapeau sur 3 lettres), « On sait que », « Donc », ∈, //, ≠.
-  - **Déjà su / pas encore vu** : rien (départ à zéro). Le calcul (180 − 51, 90 − 49) n'est pas le sujet : le jeu doit l'aider sans en faire un 2e effort (`apprendre.md` section 3 : « une seule chose difficile à la fois »).
+  - **Déjà su / pas encore vu** : rien (départ à zéro). ~~Le calcul n'est pas le sujet~~ **Corrigé le 12 décembre** (l'adulte : « le jeu apprend à faire ; bien sûr, des aides peuvent être mises si nécessaire ») : le jeu apprend aussi le calcul (180 − 51, 90 − 49, 360 ÷ 6), ligne 3 bis du plan d'apprentissage (A8). Pour garder « une seule chose difficile à la fois » (`apprendre.md` section 3), le calcul s'apprend d'abord sur des angles déjà compris, puis l'aide au calcul s'efface.
   - Programme (Éduscol, repères annuels de 5e, BOEN n° 22 du 29 mai 2019, vu à travers un document de l'académie de Bordeaux, « Espace et géométrie en 5e ») : la caractérisation angulaire du parallélisme (alternes-internes, correspondants) est **énoncée**, pas démontrée. Le jeu la fait **voir et vérifier**, il ne la démontre pas.
   - **Erreur prouvée par la recherche** (🟡, didactique française : Balacheff, 1988, repris par un article de la *Revue des sciences de l'éducation*, 1996, et une thèse sur les conceptions de l'angle) : comparer des angles aux côtés de longueurs différentes ; beaucoup d'élèves disent que l'angle aux côtés les plus longs est le plus grand. L'élève voit l'angle comme 2 segments, pas comme une ouverture. → Le jeu fait **sentir l'ouverture** avant tout mot, et les côtés changent de longueur sans que l'angle change.
   - **Erreurs fréquentes** (à confirmer par l'adulte ; tirées de l'audit de l'appli, `source/audit-angles.md`) : confondre complémentaires (90) et supplémentaires (180) ; croire le dessin (« elles ont l'air parallèles », mesurer au lieu de calculer) ; dire « alternes-internes donc égaux » sans parallèles ; croire qu'un angle aux côtés plus longs est plus grand ; mettre une autre lettre que le sommet au milieu ; appeler « adjacents » 2 angles qui se chevauchent.
@@ -112,8 +113,10 @@ Une ligne par chose à apprendre. Priorité : 0 = sans elle on ne joue pas. Tout
 | 11 | Justifier : ce que je sais, la relation, le calcul | 0 | difficile | Pour que sa preuve soit acceptée (et pour le contrôle) | Assembler sa preuve avec les morceaux qu'il a utilisés ; la phrase du prof s'écrit à côté (le pont vers la copie, P18) |
 | 12 | Enchaîner 2 relations (exercices 40, 52, 67, 71) | 1 | difficile | Pour trouver un angle loin de ce qu'on sait | Un angle qu'on ne peut pas atteindre d'un coup : il faut d'abord en trouver un autre |
 | 13 | « On ne peut pas savoir » / « aucun lien » | 1 | moyenne | Pour ne pas se faire piéger par le dessin | Des figures où le dessin a l'air juste et ne l'est pas ; le joueur le prouve |
+| 14 | Triangle : les 3 angles font 180°, quelle que soit sa taille (ajouté le 12 décembre) | 0 | moyenne | Pour trouver le 3e coin d'un verre triangulaire | Détacher les 3 coins du verre et les mettre bout à bout : ils font une ligne droite, sur un petit comme sur un grand triangle |
+| 15 | Triangles particuliers : isocèle (2 angles égaux), équilatéral (60°), rectangle (2 aigus complémentaires) | 1 | moyenne | Pour couper des verres réguliers (losanges, étoiles) | Plier le verre isocèle sur son axe : les 2 coins se recouvrent |
 
-- Ordre : 1 → 2 → 3 → 5 → 4 → 6 → 7 → 8 → 9 → 10 → 11 (dès 5, en petit, puis de plus en plus) → 12 → 13. Le 4 (nommer) vient après le 5, quand il y a plusieurs angles au même point : la serrure (« lequel ? ») avant la clé (le nom).
+- Ordre : 1 → 2 → 3 → 5 (et 3 bis) → 4 → 6 → 7 → 8 → 9 → 10 → 11 (dès 5, en petit, puis de plus en plus) → 14 → 15 → 12 → 13. Le triangle (14) vient après les parallèles : sa preuve du collège passe par une parallèle, et 14 est une « respiration » facile entre 10 et 12. Le 4 (nommer) vient après le 5, quand il y a plusieurs angles au même point : la serrure (« lequel ? ») avant la clé (le nom).
 - Difficiles : 9, 10, 11, 12. Jamais 2 à la suite sans une respiration (une figure facile qui fait se sentir fort : la courbe en dents de scie de Hodent).
 
 ### A3. Les erreurs : chacune se voit dans le jeu (`apprendre.md` section 2 : elle mène à un résultat visible, pas à « faux »)
@@ -125,6 +128,7 @@ Une ligne par chose à apprendre. Priorité : 0 = sans elle on ne joue pas. Tout
 | « Alternes-internes donc égaux » sans parallèles | Même chose : le demi-tour ne tombe pas juste | « Ça ne marche que si les droites sont parallèles. Le sont-elles ? » |
 | Mauvaise lettre au milieu | L'angle désigné n'est pas celui qu'il voulait : le jeu colorie celui qu'il a nommé | « Le sommet est au milieu. Tu as nommé l'angle en C. » |
 | « Adjacents » pour 2 angles qui se chevauchent | Les 2 morceaux se superposent : on voit la partie en double | « Ils ont une partie en commun : ils ne sont pas collés côte à côte. » |
+| Croire qu'un grand triangle a une plus grande somme (hypothèse, même famille que « côtés longs », à vérifier) | Les 3 coins d'un grand verre et ceux d'un petit font la même ligne droite | « Grand ou petit, les 3 coins font un demi-tour. » |
 
 ### A4. Ce qui fait apprendre, dans toutes les directions (`apprendre.md` sections 3 à 5)
 - **La notion est le geste** (🟢, Habgood et Ainsworth, 2011) : on ne peut pas réussir sans regarder l'ouverture et la relation. Aucune réussite au hasard : le joueur **fabrique** la réponse (règle une mesure, assemble une preuve), jamais Oui / Non (P16, `lecons.md` famille 8).
@@ -218,8 +222,125 @@ Relue : `source/patisserie/REPRISE.md` et `maquette.html` (stade idée, rien de 
 - « Couper en x parts » avec des parts qui ne tombent pas juste (7 parts = 51,4°) : trop tôt pour un débutant. Seulement des partages justes (3, 4, 5, 6, 8, 9, 10, 12 parts), plus tard.
 - Le thème lui-même : le vitrail est choisi. Un 2e monde (la pâtisserie) doublerait le travail (« inutile de tout vouloir faire d'un coup ») ; il pourra venir après, comme un lieu de plus, si le vitrail marche.
 
-**Un trou trouvé grâce à elle** : le triangle (somme 180°, triangle isocèle) est dans la pâtisserie et dans l'appli des angles, mais **pas** dans la notion de l'étape 1 (tirée des 3 PDF). Question posée à l'adulte : l'ajouter ?
+**Un trou trouvé grâce à elle** : le triangle (somme 180°, triangle isocèle) est dans la pâtisserie et dans l'appli des angles, mais **pas** dans la notion de l'étape 1 (tirée des 3 PDF). L'adulte : « oui ajoute le triangle » (12 décembre) → étage 5 de la notion, lignes 14 et 15 du plan d'apprentissage.
+
+## 3. La conception — partie B : le vitrail   (relu le 12 décembre : conception.md en entier, mecaniques.md, economie.md, histoire-monde.md, livres/yukai-chou-techniques.md, livres/schell-lentilles.md (lentilles 16, 17, 25, 69, 92), verifier.md section 1, joueur.md section 4 « Vérifier une idée », les 23 pièges de source/jeu/methode.md)
+
+Chaque nombre marqué **À RÉGLER** est une hypothèse, avec sa raison ; il ira dans le tableau de réglages du code (`mecaniques.md` section 4).
+
+### B1. Le jeu en une phrase (`conception.md` section 5)
+**Un jeu calme et beau, pour enfants et adultes qui partent de zéro, où l'on rend la lumière à une vieille serre en réparant, puis en créant, ses vitraux : chaque verre se calcule avant d'être coupé, et chaque angle trouvé se prouve.** (Titre de travail : « Le verrier ». Le vrai nom se choisira au style, étape 5.)
+
+### B2. Les 5 piliers (A7 ; ce que le joueur doit vivre, quoi qu'il arrive)
+1. **La notion est le geste** : on ne pose aucun verre sans avoir compris (ni au hasard, ni à l'œil, ni en recopiant ; P1, P16).
+2. **Je fabrique, je vois tout de suite** : le verre tombe juste et la lumière passe (moteur 3).
+3. **L'erreur se voit dans l'objet, jamais sur moi** : un jour, un débord, mesurés en degrés ; aucun personnage déçu, rien de perdu (P22, `mecaniques.md` section 5).
+4. **Ce que je réussis reste et grandit** : la serre revit, mes vitraux restent à moi (P23).
+5. **Ça marche sans lire** : voix sur chaque consigne, une bulle de 6 mots, peu de nombres à la fois (P3, P20).
+
+### B3. La boucle courte : une fenêtre, morceau par morceau (`conception.md` section 1)
+1. **Regarder le croquis** : la fenêtre est tracée en plomb ; des verres sont là, d'autres manquent (un trou sombre). Les mesures données sont écrites en orange ; le trou porte un « ? ». **Le croquis est à main levée : le dessin est faux, les nombres sont justes** (A9). Mesurer ne sert à rien : on calcule.
+2. **Trouver avec le calque** (le geste-notion) : le joueur prend le calque d'un verre connu (une feuille transparente qui porte son angle et sa mesure) et le déplace par **un seul geste** :
+   - le **poser à côté**, sur une baguette droite → le ruban du demi-tour (180) se remplit, le reste est le trou (supplémentaires) ; dans un coin carré → ruban de 90 (complémentaires) ; autour d'un point → ruban de 360 ;
+   - lui faire faire un **demi-tour** autour du croisement → il tombe dans l'angle d'en face (opposés par le sommet) ;
+   - le **glisser** le long d'une baguette en biais, jusqu'à la barre suivante → correspondants ; glisser + demi-tour → alternes-internes. **Il ne tombe juste que si les barres sont parallèles** : sinon il manque des degrés, et on voit combien ;
+   - le **plier** en 2 → bissectrice ; **détacher les 3 coins** d'un verre triangulaire et les mettre bout à bout → une ligne droite (180).
+   - Le joueur **choisit** le geste ; un geste qui ne va pas le montre (le calque ne colle pas, on voit pourquoi) et ne coûte rien.
+3. **Calculer** : le ruban gradué se remplit par bonds ronds (47 → 50 → 100 → 180 : 3 + 50 + 80 = 133) ; le joueur tape ou règle le nombre. L'aide du ruban s'efface quand il réussit seul (3 bis).
+4. **Couper** : sur l'établi, le joueur règle la coupe à la mesure calculée (− / +, ou pavé de chiffres) et tire la roulette. **Le trou n'est pas visible pendant la coupe** : on coupe d'après le nombre, pas d'après l'œil.
+5. **Poser** : le verre descend dans son trou. Il tombe juste (« clac », la lumière passe, couleur choisie) ; ou il laisse un **jour** (le vent passe, « il manque 4° ») ; ou il **déborde** (« 4° de trop »). Le verre raté se refond ; on recoupe en 10 secondes.
+6. **Sertir = prouver** : le plomb se pose autour du verre en 3 morceaux, que le joueur assemble avec ce qu'il a utilisé : **ce que je savais** (le calque de départ), **la relation** (le geste fait), **le calcul**. À côté, la même preuve s'écrit comme sur la copie (« On sait que ^ABC^ = 47°. ^ABC^ et ^CBD^ sont supplémentaires. Donc ^CBD^ = 180° − 47° = 133°. »). Ses mots sont acceptés ; la phrase du prof est un modèle (partie 1, « Le but »).
+- **Agréable même sans but (lentille 17, Jouet)** : faire tourner un calque, couper du verre (son, craquement), voir une couleur s'allumer. À vérifier au prototype.
+- Ordre des 6 temps : 2 et 3 peuvent s'inverser pour qui sait déjà (« essayer d'abord » pour une question proche, `apprendre.md` section 3).
+
+### B4. La boucle longue (`conception.md` section 1 ; P23)
+- **La serre revit** : chaque fenêtre finie s'allume ; derrière elle, une plante pousse, puis des oiseaux reviennent (ce qui grandit se voit sans un chiffre).
+- **De nouveaux lieux** : la serre (étages 0-1 : 90, 180, 360, opposés, bissectrice), la gare et sa grande verrière à barres parallèles (étages 2-3), le phare et ses verres en triangle et en losange (étages 4-5 : triangle, enchaîner 2 relations). Chaque lieu finit par **sa rosace**, une grande fenêtre qui reprend tout (le « boss », GT 14 ✅ : choisi, juste, retentable, rien de perdu).
+- **Boucle de jeu, pas boucle d'activité** : la fin d'une fenêtre donne **un moyen de rejouer mieux** : un outil (l'équerre, le calque qui se plie, la règle qui glisse pour les parallèles) et, quand une relation est bien sue (boîte de Leitner 3 ou plus, À RÉGLER), **le gabarit** de cette relation : sur les fenêtres d'après, le joueur peut l'appliquer d'un toucher pour aller plus vite à ce qui est nouveau (GT 108, « automatisation gagnée » ✅). Le gabarit n'enlève pas les rappels espacés.
+- **À moi** : mes vitraux (motif, couleurs) restent dans la serre ; mon carnet (aide de mémoire que je fabrique, A4).
+
+### B5. Les 4 phases (`conception.md` section 2)
+- **Découverte** : la serre dans l'ombre ; une fenêtre déjà allumée fait un rayon de couleur ; à côté, un trou sombre qui appelle le doigt (Glowing Choice, GT 28 ✅). Aucun texte avant le 1er toucher (P2).
+- **Prise en main** (moins de 3 minutes, À RÉGLER) : 1re fenêtre de 3 verres : un coin carré presque plein (le reste se voit), une baguette droite (180), un croisement (opposés). Le carnet montre le 1er geste en 2 secondes, puis « à toi ». 1re grande victoire : la fenêtre s'allume, la 1re plante pousse. Finie quand le joueur a fait une fois tout le cycle (trouver, couper, poser, sertir). Une case grisée montre la fenêtre suivante.
+- **Parcours régulier** : à chaque retour, 1 ou 2 verres « de rappel » dans une **lucarne neuve** (une petite fenêtre en plus, sur une notion déjà vue). Jamais un verre abîmé : rien ne se dégrade quand le joueur n'est pas là (« œuf maléfique », GT 115 ⛔, punit l'absence), puis une fenêtre nouvelle (une notion nouvelle ou un mélange). Plusieurs fenêtres ouvertes à la fois : le joueur choisit l'ordre.
+- **Fin de jeu** : **l'atelier libre** : le joueur trace son propre vitrail ; le jeu calcule s'il « tombe juste » et en fait un défi qu'il peut rejouer ; les plans du livre (figures avec lettres, comme les exercices 40, 52, 67, 71) deviennent « les plans de l'architecte » : le pont vers la copie (P18).
+
+### B6. Les vrais choix (`conception.md` section 1 ; P8)
+- **Par quel verre commencer** : souvent 2 chemins justes (supplémentaires puis opposés, ou l'inverse) ; « ✓ ça marche aussi ».
+- **Quelle fenêtre ouvrir** parmi celles qui sont prêtes.
+- **Le motif** d'une nouvelle fenêtre (rosace, losanges, éventail, carrés en diagonale : chacun porte une notion, idée de l'adulte reprise de la pâtisserie).
+- **Les couleurs** (à soi, sans rapport avec la notion).
+- Pas de stratégie dominante : aucun geste ne marche partout (`mecaniques.md` section 4, équilibre 3).
+
+### B7. Difficulté et échec (`conception.md` section 1 ; P21, P22)
+- L'échec est possible pour de vrai : un verre mal calculé ne tombe pas juste.
+- Après un échec : l'écart se voit et se dit en degrés ; l'aide en 3 temps (piste, coup de pouce, puis la réponse et le pourquoi ; `apprendre.md` section 4) ; on recoupe en 10 secondes ; rien de perdu.
+- Bouton « Je ne sais pas encore » : ouvre la page du carnet sur ce geste ; ne compte pas comme un échec (`mecaniques.md` section 7).
+- Difficulté en vagues (dents de scie de Hodent) : fenêtre nouvelle → fenêtre de mélange → respiration facile.
+
+### B8. Les règles (`mecaniques.md` section 9)
+- **Verbes** : toucher, glisser, tourner (demi-tour), plier, régler (− / +), couper (tirer), poser, assembler. Le même verbe sert partout (glisser un calque, glisser la règle, glisser un morceau de preuve).
+- **Le but en une ligne** (toujours à l'écran) : « Il manque un verre : trouve sa mesure. » ; but moyen : la fenêtre ; but lointain : la serre allumée.
+- **Compétences demandées** (même cachées, `mecaniques.md` section 1) : voir une ouverture, calculer (appris), lire des nombres (voix), viser au doigt (jamais exigé : tout se cale, et − / + partout), retenir (le croquis et la preuve restent à l'écran).
+- **Espace** : une fenêtre = une figure (des baguettes droites, des croisements) ; la serre = une ligne de fenêtres au début, puis une toile (on choisit l'ordre).
+- **Temps** : tour par tour ; **pas de chrono**.
+- **Ce qui est caché** : la vraie mesure du trou (le croquis est faux) ; ce qui pousse derrière chaque fenêtre (un secret qui se révèle : moment fort).
+- **Comment il apprend les règles** : en faisant ; le carnet montre un geste en 2 secondes quand il arrive (exemple résolu, puis à toi, puis seul).
+- **Hasard** : aucun dans la réussite ; les figures sont tirées dans des familles (variété, P9) ; une surprise rare **en plus** (un verre ancien d'une couleur rare, gratuit), jamais la base (`mecaniques.md` section 5).
+- **Les 12 équilibres** :
+  1. Équité : sans objet (joueur seul).
+  2. Défi : « tout le monde doit pouvoir finir la serre » ; couches de défi : poser suffit, la rosace et l'atelier libre sont pour qui veut plus ; quelques réussites tôt.
+  3. Choix qui comptent : B6, aucun geste dominant.
+  4. Adresse et hasard : 100 % adresse (la notion) ; le hasard ne fait que varier les figures.
+  5. Tête et mains : penser (trouver, calculer) puis faire (couper, poser) à chaque verre.
+  6. Contre ou ensemble : seul ; on se mesure à soi (« du premier coup / avec de l'aide »).
+  7. Durée : une fenêtre = 3 à 6 verres, environ 3 à 5 minutes (À RÉGLER) : un morceau qui a une fin ; aucune limite de séance (décision de l'adulte).
+  8. Récompenses : lumière, plante, outil, gabarit, nouveau lieu (B9).
+  9. Punitions : aucune ; seulement l'échec dans l'objet (B7).
+  10. Liberté et guidage : guidé au début (une seule fenêtre), libre ensuite (toile, atelier libre).
+  11. Simple et complexe : une seule règle simple, « un verre se calcule à partir de ses voisins », crée toute la difficulté ; chaque élément sert à plusieurs choses (le calque = la donnée, le geste et le 1er morceau de la preuve : élégance, lentille 49).
+  12. Détail et imagination : le verre et la lumière en détail ; la serre en grandes formes simples.
+- **Énigmes** (une fenêtre = une énigme, 10 points de `mecaniques.md` section 7) : but vu d'un coup d'œil (le trou) ; un jouet d'abord (le calque) ; progrès visible (chaque verre posé) ; faisable ; difficulté douce et ordre choisi ; plusieurs fenêtres en parallèle ; des petites qui mènent à la rosace (pyramide, lentille 57) ; indices de plus en plus clairs ; la réponse si bloqué ; jamais « à déclic » seule (le calque guide pas à pas).
+
+### B9. Points, niveaux, monnaie, objets (`economie.md`)
+- **Pas de monnaie**, parce que la récompense est l'accès (lieux, motifs) et le pouvoir (outils, gabarits) ; une monnaie paierait le fait de jouer (P6, `economie.md` section 1).
+- **Statut** (ne baisse jamais) : les fenêtres allumées et ce qui pousse derrière. Pas de points chiffrés.
+- **Niveaux** = les fenêtres et les lieux : 3 lieux × environ 8 fenêtres + 1 rosace (À RÉGLER). Test des 2 joueurs (`economie.md` section 3) : celui qui joue 2 ou 3 fois par semaine allume des fenêtres à chaque séance et finit les 3 lieux sans date imposée ; celui qui joue beaucoup finit plus tôt et trouve l'atelier libre. Les 2 premières fenêtres tombent en quelques minutes, chacune fêtée.
+- **Objets** : outils et gabarits (utiles : boosters) ; verres de couleur (décoratifs, à soi) ; le carnet (aide de mémoire). Pas de doublons (pas de coffre).
+- **La boucle dessinée** : trouver → couper → poser → (lumière, plante) → fenêtre finie → outil ou gabarit → trouver plus vite sur la fenêtre suivante → nouveau lieu. Une flèche qui renforce sur l'action principale (le gabarit) ; aucune fin morte ; rien qui pousse à répéter sans réfléchir (les gabarits ne viennent que d'une relation bien sue).
+
+### B10. Le parcours (`histoire-monde.md`)
+- **Courbe d'intérêt d'une séance** : accroche par un rappel réussi (une lucarne) → nouveauté (un geste du carnet) → montée → creux (une fenêtre facile, choisir ses couleurs) → sommet (la fenêtre s'allume, ce qui pousse se révèle) → fin en en voulant encore (la case grisée de la suite). Même forme pour un lieu (sommet : la rosace).
+- **Amener sans forcer** (ce qu'on veut : qu'il aille au verre suivant et qu'il prouve) : la lumière (l'œil va au trou sombre), 2 ou 3 choix proposés, le but toujours à l'écran. Ce que le jeu ne doit pas donner envie de faire : tourner le calque à l'œil jusqu'à ce que « ça ait l'air bien » (d'où la coupe sans voir le trou, B3).
+- **Histoire** : non. Un monde qui réagit plutôt qu'un texte à lire. La pile quand même : rêve (« réparer et créer quelque chose de beau qui reste ») → actions (calculer, couper, poser, prouver) → économie (lumière, outils, lieux) → monde (une serre abandonnée, puis une gare, un phare) → pas d'histoire écrite.
+- **Le souhait que réalise le monde** : rendre la vie à un lieu, de ses mains, et y laisser sa marque.
+- **Personnages** : aucun qui parle ou qui juge. Fonction de tuteur = **le carnet de l'ancien verrier** (il montre un geste en 2 secondes, puis devient le carnet du joueur). La plante sert de « visage-jauge » : elle pousse, jamais elle ne fane.
+- **Forme de l'espace et repères** : une ligne de fenêtres, puis une toile ; chaque fenêtre a sa plante (repère), chaque lieu sa rosace.
+
+### B11. Ce qui reste de la ligne « Si éducatif » (le reste est en A2 à A4, A8)
+- **Ce qu'il regarde à chaque étape** : le trou et ses voisins (croquis) ; le calque et où il tombe (trouver) ; le ruban (calculer) ; le nombre sur l'établi (couper) ; le jour ou le débord (poser).
+- **Ce qu'il devine avant de voir** : avant de couper, « plus petit ou plus grand que son voisin ? aigu ou obtus ? » (un toucher, pas une note).
+- **Ce qui reste à découvrir après la prise en main** : chaque lieu apporte un geste nouveau ; la rosace surprend (tout à la fois).
+- **Réfléchir après** (joueur seul, pas d'adulte) : à la fin d'une fenêtre, le carnet propose sa page : le joueur choisit ou dessine l'image qui l'aide (effet de génération, A4).
+- **Comment on saura qu'il a appris** : l'adulte (le testeur) donne, quelques jours après, la même sorte d'exercice sur papier, avec lettres et sans vitrail (`verifier.md` section 3 bis) ; but : le réussir seul.
+
+### B12. Les grilles passées sur cette conception
+- **Vérifier une idée** (`joueur.md` section 4) : 1. capable (le trou se voit, un geste à la fois), libre (B6) ; relié : faible (joueur seul) : assumé. 2. Le retour dit ce qu'il sait faire (la preuve sertie), il ne le paie pas. 3. Sans lire : à prouver au prototype. 4. Après un échec : l'écart en degrés et l'aide en 3 temps. 5. Les 2 règles du joueur fragile : pilier 3. 6. Le croquis, le but et la preuve restent à l'écran. 7. Partie « cognitif » des Game Accessibility Guidelines : à l'étape 7. 8. Nuire ? Pas de série, pas de notification, pas de partie sans fin (chaque fenêtre finit) ; le soir : rien qui pousse à continuer. 9. Moteurs : 3 et 2 très forts, 1 (rendre vie au lieu), 7 léger (ce qui pousse) ; rien ne tient par la peur.
+- **Les 23 pièges** (`source/jeu/methode.md`) : P1 (le geste = l'angle) ✓ ; P2 (toucher d'abord) ✓ ; P3 (sans lire) : au prototype ; P4 (4 secondes) : au prototype ; P5 (Black Hat dosé) : léger suspense au moment de poser (GT 15) et la rosace ; P6 ✓ (pas de monnaie) ; P7 (chaque retour déclenche une action) ✓ ; P8 ✓ (B6) ; P9 (ce qui reste, ce qui change) : la relation reste, les lieux, motifs et figures changent ; P10 : chaque élément de B3 sert un pilier ; P11, P12 : rêve et goûts en hypothèse, à confirmer ; P13 : je joue le prototype, puis l'adulte ; P14 : la ligne « calcul » de la partie 1 corrigée (A8) ; P15 : ni « bébé » ni scolaire (le verre, la lumière) ; P16 ✓ (coupe sans voir le trou, calque qui ne trompe pas) ; P17 ✓ (hors ligne, rien ne part) ; P18 ✓ (preuve écrite à côté, plans de l'architecte) ; P19 : plan A2, aucune ligne sans la précédente ; P20 : voix, bulles, ruban ; P21 ✓ ; P22 ✓ ; P23 ✓ (B4).
+- **GameFlow** : buts clairs ✓, retour immédiat ✓, contrôle ✓, défi qui monte ✓, concentration (rien qui bouge autour de la notion) ✓, immersion (la serre), compétences (carnet), les autres : faible (assumé).
+- **Lentilles de Schell** (3 à 5, sur ce qui coince) : 16 « Réduire les risques » → le plus grand risque est l'ennui (A6), d'où la question du prototype ; 17 « Jouet » → à vérifier : le calque est-il agréable à manipuler ? ; 25 « Jugement » → le jeu juge le verre, jamais la personne ; 69 « Courbe d'intérêt » → B10 ; 92 « Contradiction » → réussir à l'œil serait la contradiction d'un jeu pour apprendre : bloquée par la coupe sans voir le trou.
+
+### B13. Une partie de 2 minutes, vue par le joueur (`conception.md` section 5)
+Il ouvre le jeu. Une serre dans l'ombre. Un rayon rouge passe par une petite fenêtre ; à côté, une fenêtre grise, et dans son coin un trou noir qui brille un peu. Il le touche. Une voix : « Il manque un verre. » Le coin de la fenêtre est carré ; il y a déjà un verre bleu marqué 60°. Le carnet s'ouvre une seconde : une main pose le calque du bleu dans le coin, un ruban se remplit jusqu'à 90, il reste un vide. « À toi. » Il fait pareil. Le ruban : 60… 70, 80, 90. « Il reste 30. » Il tape 30 sur l'établi, tire la roulette : crac. Le verre descend dans le trou : clac, la lumière passe, verte (il a choisi le vert). Le plomb se pose : 3 morceaux à mettre (le bleu 60°, « coin carré », 90 − 60 = 30) ; à côté s'écrit « On sait que… Donc… ». Verre suivant : une baguette droite, un verre de 130°. Il pose le calque à côté, le ruban va jusqu'à 180 : il tape 40. Clac… non : un jour, le vent siffle. « Il manque 10°. » Il recompte : 130… 140, 150, 160, 170, 180 : 50. Il recoupe, ça tombe juste. Dernier verre : 2 baguettes qui se croisent ; il fait faire un demi-tour au calque, il tombe juste en face : même mesure. La fenêtre s'allume ; derrière elle, une tige verte sort de terre. À côté, une fenêtre grise attend.
+
+### B14. Le prototype moche (`conception.md` section 5 : un prototype = une question écrite avant)
+- **La question** : « Un débutant qui ne sait rien trouve-t-il la mesure d'un trou **par le geste du calque**, sans lire de règle, et a-t-il envie de poser le verre suivant ? »
+- **Ce qui voudra dire « ça ne marche pas »** (écrit avant, A7) : il reste plus de 4 secondes sans savoir quoi toucher ; il tape des nombres au hasard ; il ne comprend pas pourquoi le verre ne tombe pas juste ; il s'arrête après 3 verres sans envie de voir la suite ; je dois lire une règle pour réussir.
+- **Ce qu'il contient** : un écran gris, sans décor : une fenêtre de 3 trous (coin carré, baguette droite, croisement), le calque, le ruban, l'établi (− / + et pavé), poser (jour / débord / juste), sertir en 3 morceaux. Pas de serre, pas de plante, pas de son travaillé.
+- **Qui le joue** : moi d'abord, en entier, avec la grille « Envie » (`source/jeu/CLAUDE.md`) ; puis l'adulte, le testeur (l'élève ne teste pas).
+- **Accord** : demandé.
 
 ## Journal des changements
 - 12 décembre : étape 1 (joueur, notion, erreurs) validée ; étape 2 (ça existe déjà ?) validée : créer en s'inspirant ; étape 3 partie A (tableau de bord, plan d'apprentissage, erreurs, mémoire, 3 directions) ; A6 et A7 ajoutées après la question de l'adulte.
+- 12 décembre : triangle ajouté (étage 5, lignes 14 et 15) ; partie B écrite (piliers, boucles, phases, règles, économie, parcours, grilles, partie de 2 minutes, prototype).
 - 12 décembre : direction « vitrail » choisie ; le jeu apprend aussi le calcul (ligne 3 bis) ; pas de profils ; la pâtisserie analysée (A9) : 5 idées reprises dans le vitrail.
