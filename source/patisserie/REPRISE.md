@@ -1,6 +1,8 @@
 # Jeu « La pâtisserie des angles » : où on en est (12 décembre 2026)
 
 > À lire en premier pour reprendre cette idée avec un autre compte Claude.
+> **12 décembre : ses meilleures idées sont reprises dans le « jeu des angles pour tous » (direction « vitrail ») : `source/jeu/pour-tous/jeu.md`, section A9.** Le thème pâtisserie n'est pas construit ; il pourra devenir un lieu de plus.
+>
 > Stade : **idée et maquette fixe seulement**. Rien n'est codé. Projet à part du jeu « L'atelier du quartier » (`source/jeu/`) et de l'appli.
 
 ## La demande de l'utilisateur

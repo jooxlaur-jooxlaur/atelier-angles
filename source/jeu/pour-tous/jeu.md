@@ -1,5 +1,5 @@
 # Jeu des angles « pour tous » (nom provisoire)
-Mis à jour le : 12 décembre 2026 · Étape en cours : 3 (étapes 1 et 2 validées le 12 décembre)
+Mis à jour le : 12 décembre 2026 · Étape en cours : 3, partie B (étapes 1 et 2 validées, direction « vitrail » choisie le 12 décembre)
 Fiche faite avec la Boîte à jeux (https://github.com/jooxlaur-jooxlaur/boite-a-jeux, `SKILL.md`, `modele-jeu.md`).
 
 Le jeu en une phrase (brouillon, sera réécrit avec la direction choisie) : un jeu pour enfants et adultes qui partent de zéro, où l'on apprend à **repérer** les angles, à les **calculer** et à **comprendre pourquoi** (ce qu'on sait, la relation, le calcul), sans jamais se sentir nul.
@@ -174,7 +174,7 @@ Les 3 gardent A1 à A4. Ce qui change : le monde, le geste répété (boucle cou
 - Il convient à un enfant comme à un adulte : beau, calme, pas scolaire, pas « bébé » (P15).
 - Il évite les 2 signaux de nos essais : pas de lecture avant de toucher, et une boucle longue visible (les fenêtres qui s'allument, puis ses propres vitraux).
 
-- **Accord** : demandé (choix de la direction).
+- **Accord** : oui, le 12 décembre : « ok pour le vitrail ».
 
 ### A6. Ce qui manque encore à la partie A (relu à froid le 12 décembre, à la demande de l'adulte : « autres choses à prendre en compte ? »)
 1. **L'ennui, le risque n° 1 de nos essais** (essai n° 4 : « ennuyant à souhait » ; `fiches/porte-7.md`). Le vitrail est calme : la question du prototype moche sera « après 3 morceaux posés, le joueur veut-il poser le 4e ? » (`conception.md` : un prototype = une question écrite avant).
@@ -197,5 +197,29 @@ Les 3 gardent A1 à A4. Ce qui change : le monde, le geste répété (boucle cou
   - un **journal des changements** en bas de cette fiche.
 - **Refusé** (contraire à la boîte et au joueur fragile) : sa partie « économie comportementale ». Elle se sert de la peur de perdre, de ce qu'on a déjà investi (« sunk cost ») et des séries de jours, joue sur la récompense au hasard, classe les joueurs en « baleines / dauphins / menés » (vocabulaire des jeux payants) et fixe un taux de prise en main de 90 %. Voir `livres/hodent-methodes-ethique.md` section 4 (punir l'absence, peur de rater : refusés) et `livres/yukai-chou-techniques.md` (piège de l'investissement : ⛔ ; série : ⚠️).
 
+### A8. Réponses de l'adulte aux questions de A6 (12 décembre)
+- **Direction** : le vitrail. Il demande aussi d'analyser « La pâtisserie des angles », une idée faite avec lui dans une autre conversation (`source/patisserie/REPRISE.md`, `maquette.html`) : voir A9.
+- **Le calcul** : « le jeu apprend à faire. Bien sûr, des aides peuvent être mises si nécessaire. » D'où une ligne en plus dans le plan d'apprentissage (A2) :
+  - **3 bis. Calculer le morceau qui manque** (priorité 0, moyenne) : compléter jusqu'à 90, 180 ou 360 en avançant par bonds ronds (47 → 50 → 100 → 180 : 3 + 50 + 80 = 133), puis le calcul posé ; partager 360 en parts égales (rosace : 360 ÷ 6 = 60). Le geste : le ruban gradué du morceau se remplit bond par bond. L'aide (le ruban et ses bonds) s'efface quand il réussit seul (`apprendre.md` section 3).
+- **Profils** : non, un seul joueur par appareil.
+
+### A9. L'idée « La pâtisserie des angles » analysée (12 décembre)
+Relue : `source/patisserie/REPRISE.md` et `maquette.html` (stade idée, rien de codé).
+
+**Ce qu'elle fait mieux que le vitrail (à reprendre)** :
+1. **Calculer avant de couper** : sous le glaçage, on ne peut pas mesurer. C'est la parade à « réussir à l'œil » (A6, point 3) et l'erreur « croire le dessin » rendue utile. **Dans le vitrail, c'est le vrai métier** : le verrier dessine un plan grandeur nature (le « carton »), coupe le verre d'après lui, puis le sertit de plomb. Transposé : le client donne un **croquis à main levée**, ses mesures sont écrites et le dessin est faux. On ne peut pas mesurer : on calcule, puis on coupe le verre sur l'établi, avant de le poser.
+2. **Une seule figure qui porte tout le chapitre** : le plateau coupé en losanges (cadre à 90°, coups à 70° dans les 2 sens). C'est aussi **le vitrail à losanges de plomb**, très courant. Mêmes calculs (vérifiés) : 90 − 70 = 20 ; correspondants 70 ; triangle du bord 180 − 70 − 70 = 40 ; opposés 40 ; supplémentaires 180 − 40 = 140 ; bissectrice 40 ÷ 2 = 20. Il faut les 2 données (70° dans un sens **et** dans l'autre) : leçon déjà notée dans `REPRISE.md`.
+3. **Choisir un style de découpe** (idée de l'adulte, la plus forte) = choisir le **motif de sa fenêtre** : rosace (360°, plat), losanges (parallèles), éventail (supplémentaires), carrés en diagonale (90°, bissectrice, 45°). C'est le vrai choix qui manquait (A6, point 2), et chaque motif porte une notion.
+4. **Faire glisser la règle** pour couper des parallèles : la méthode du collège, devenue un geste.
+5. **La progression** : rond (360, plat) → coin (90) → coups croisés (opposés, supplémentaires) → bandes parallèles → triangle → la figure complète.
+
+**Ce qui ne se reprend pas** :
+- « La dernière part est trop petite et un **enfant fait la tête** » : un personnage triste à cause du joueur = culpabiliser (`livres/hodent-methodes-ethique.md` section 4 : le personnage qui pleure). Dans le vitrail, la conséquence reste dans l'objet : un jour qui laisse passer le vent, un verre qui déborde.
+- « Couper en x parts » avec des parts qui ne tombent pas juste (7 parts = 51,4°) : trop tôt pour un débutant. Seulement des partages justes (3, 4, 5, 6, 8, 9, 10, 12 parts), plus tard.
+- Le thème lui-même : le vitrail est choisi. Un 2e monde (la pâtisserie) doublerait le travail (« inutile de tout vouloir faire d'un coup ») ; il pourra venir après, comme un lieu de plus, si le vitrail marche.
+
+**Un trou trouvé grâce à elle** : le triangle (somme 180°, triangle isocèle) est dans la pâtisserie et dans l'appli des angles, mais **pas** dans la notion de l'étape 1 (tirée des 3 PDF). Question posée à l'adulte : l'ajouter ?
+
 ## Journal des changements
 - 12 décembre : étape 1 (joueur, notion, erreurs) validée ; étape 2 (ça existe déjà ?) validée : créer en s'inspirant ; étape 3 partie A (tableau de bord, plan d'apprentissage, erreurs, mémoire, 3 directions) ; A6 et A7 ajoutées après la question de l'adulte.
+- 12 décembre : direction « vitrail » choisie ; le jeu apprend aussi le calcul (ligne 3 bis) ; pas de profils ; la pâtisserie analysée (A9) : 5 idées reprises dans le vitrail.
