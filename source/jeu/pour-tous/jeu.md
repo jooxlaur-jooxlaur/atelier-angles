@@ -175,3 +175,27 @@ Les 3 gardent A1 à A4. Ce qui change : le monde, le geste répété (boucle cou
 - Il évite les 2 signaux de nos essais : pas de lecture avant de toucher, et une boucle longue visible (les fenêtres qui s'allument, puis ses propres vitraux).
 
 - **Accord** : demandé (choix de la direction).
+
+### A6. Ce qui manque encore à la partie A (relu à froid le 12 décembre, à la demande de l'adulte : « autres choses à prendre en compte ? »)
+1. **L'ennui, le risque n° 1 de nos essais** (essai n° 4 : « ennuyant à souhait » ; `fiches/porte-7.md`). Le vitrail est calme : la question du prototype moche sera « après 3 morceaux posés, le joueur veut-il poser le 4e ? » (`conception.md` : un prototype = une question écrite avant).
+2. **Les vrais choix ne sont pas encore écrits** (`conception.md`, « vrais choix »). Pistes : par quel morceau voisin commencer (plusieurs chemins justes), quelle fenêtre restaurer, la couleur de son verre (à soi, sans rapport avec la notion).
+3. **Réussir à l'œil** (piège P16) : si on règle le morceau au doigt en regardant le trou, on peut le caler sans calculer. Parade à choisir en partie B : le morceau se règle par sa mesure (pas en le tournant à l'œil), ou on le coupe sur l'établi avant de voir le trou (le moteur de `atelier.html`).
+4. **Du vitrail à la figure du livre** (transfert, P18). Piste : passer du concret au schéma puis au symbole, peu à peu (« concreteness fading ») : le vitrail, puis son plan (traits et lettres), puis la figure du livre. 🟡 : revue systématique (Fyfe, McNeil, Son et Goldstone, 2014), sans effet chiffré ; une critique dit que ce n'est pas valable partout (*Educational Psychology Review*, 2020). Pas encore dans la boîte.
+5. **Le calcul (180 − 47)** : un adulte ou un enfant qui part de zéro peut buter sur la soustraction, pas sur l'angle (dyscalculie). À décider : le jeu apprend-il aussi le calcul, ou donne-t-il une aide au calcul qui montre l'opération (le joueur choisit l'opération, l'aide fait le calcul) ? Question pour l'adulte.
+6. **Plusieurs joueurs sur la même tablette** (au collège) : des profils sur l'appareil (prénom ou initiale, rien d'envoyé) ? Question pour l'adulte.
+7. **Dyspraxie** : régler un angle au doigt, au degré près, est dur. Boutons − / + et mesure qui se cale au degré (`apprendre.md` section 5).
+8. **Lectures à faire en partie B** : `livres/yukai-chou-techniques.md` (techniques avec la colonne « Fragile », pour la boucle longue), `livres/schell-lentilles.md` (3 à 5 lentilles si un choix coince), `verifier.md` section 1 (dire avant de tester ce qui veut dire « ça ne marche pas »).
+
+### A7. Ressource proposée par l'adulte : le « GameDesigner Agent » (consignes pour IA, dépôt `ai-boost/awesome-prompts`, 12 décembre)
+- **Niveau** : ⚪. C'est une consigne pour IA, sans étude ni source. `technique.md` le dit pour ces paquets de consignes : « les passer par la règle d'or 1, ne pas les installer à l'aveugle ». Les consignes de la boîte font foi (décision de l'adulte).
+- **Déjà dans la boîte** : les 3 niveaux de boucle, la prise en main, le prototype qui répond à une question, l'économie, les tests avec de vrais joueurs.
+- **Repris ici, car ça ne contredit rien et ça rend le travail plus précis** :
+  - 3 à 5 **piliers** : ce que le joueur doit vivre, quoi qu'il arrive ; chaque choix se mesure à eux (partie B) ;
+  - pour chaque **mécanique** : à quoi elle sert, ce que ressent le joueur, ce qu'il fait, ce qui change, ce qui se passe s'il se trompe, les cas limites (= « écrire les chemins », `CLAUDE.md` à la racine) ;
+  - chaque **nombre** (marge pour « tombe juste », erreurs avant une aide, délais de rappel) est une hypothèse marquée « À RÉGLER », avec sa raison ;
+  - **avant chaque test** : écrire ce qui voudra dire « ça ne marche pas » ; dans le compte rendu, séparer **ce qui s'est passé** de **ce que j'en pense** (c'est l'erreur des « 15 minutes » : une interprétation écrite comme si l'adulte l'avait dit) ;
+  - un **journal des changements** en bas de cette fiche.
+- **Refusé** (contraire à la boîte et au joueur fragile) : sa partie « économie comportementale ». Elle se sert de la peur de perdre, de ce qu'on a déjà investi (« sunk cost ») et des séries de jours, joue sur la récompense au hasard, classe les joueurs en « baleines / dauphins / menés » (vocabulaire des jeux payants) et fixe un taux de prise en main de 90 %. Voir `livres/hodent-methodes-ethique.md` section 4 (punir l'absence, peur de rater : refusés) et `livres/yukai-chou-techniques.md` (piège de l'investissement : ⛔ ; série : ⚠️).
+
+## Journal des changements
+- 12 décembre : étape 1 (joueur, notion, erreurs) validée ; étape 2 (ça existe déjà ?) validée : créer en s'inspirant ; étape 3 partie A (tableau de bord, plan d'apprentissage, erreurs, mémoire, 3 directions) ; A6 et A7 ajoutées après la question de l'adulte.
