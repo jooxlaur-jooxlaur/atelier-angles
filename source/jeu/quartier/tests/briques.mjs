@@ -1,6 +1,6 @@
 /* Les tests des briques, sans navigateur : node tests/briques.mjs (depuis source/jeu/quartier). Doit finir par « BRIQUES : TOUT VA BIEN ».
    Chaque calcul est refait par le test (les maths refaites), chaque texte passe la liste des mots qui jugent. */
-import { bench, cross, sawSplit, polyAngles, corner, angleAt, AMIN } from "../src/engine/geo.js";
+import { bench, cross, sawSplit, polyAngles, corner, angleAt, AMIN, R } from "../src/engine/geo.js";
 import { REL, solve, redac, angName, sharedVertices } from "../src/engine/angles.js";
 import { calcParse } from "../src/engine/calc.js";
 import { createStore, defaults, KEY } from "../src/save.js";
@@ -14,6 +14,7 @@ import { fitView } from "../src/camera.js";
 import { wordCount, judges, badStyle, BUB_MAX, BUB_LONG } from "../src/words.js";
 import { pose, pasjuste, sbtn, GRAMMAR } from "../src/draw.js";
 import { VOICES, syllables } from "../src/sound.js";
+import { RAMPE, SAW, cutAt, keptPiece, chutePiece, rampePlan, flapAngle, jumps, calc, whySub, palier, FICHE_RAMPE } from "../src/engine/rampe.js";
 
 let fails = 0, n = 0;
 const ok = (c, msg) => { n++; if (!c) { fails++; console.log("  ÉCHEC :", msg); } };
@@ -188,6 +189,46 @@ ok(!/dasharray/.test(pose([[0, 0], [1, 0], [1, 1]])), "« pose ici » n'a jamais
 ok(/dasharray/.test(pasjuste([[0, 0], [1, 0], [1, 1]])) && /#D9661A/i.test(pasjuste([[0, 0], [1, 0], [1, 1]])), "« pas encore juste » = pointillés orange");
 ok(!/#D9661A|#E07A1F/i.test(sbtn("x", "Suivant", 0, 0)), "un bouton de la suite n'est pas orange (l'orange dit « donné »)");
 ok(GRAMMAR.length >= 8, "le dictionnaire des signes");
+
+sec("12. L'étape 3 : la scie de l'atelier, la rampe, la soustraction (maths refaites)");
+for (let a = SAW.min; a <= SAW.max; a++) {
+  const k = polyAngles(keptPiece(0, 120, 0, 30, a)), c = polyAngles(chutePiece(260, 120, 0, 30, a));
+  ok(Math.abs(k[1] - a) < 1e-6 && Math.abs(k[2] - (180 - a)) < 1e-6, `scie à ${a} : la pièce gardée a un coin de ${a}° en haut et ${180 - a}° en bas (${k.map(v => v.toFixed(1))})`);
+  ok(Math.abs(k[1] + c[0] - 180) < 1e-6, `scie à ${a} : sur le bord du haut, la pièce et la chute font un demi-tour`);
+}
+ok(Math.abs(cutAt(0, 0, 30, 90).bot[0]) < 1e-9, "scie à 90 : la coupe est droite");
+{ const P = rampePlan(), ang = (u, v, w) => angleAt(v, u, w);
+  ok(Math.abs(ang(P.A, P.B, P.C) - 35) < 1e-6, `le plan : la pente fait 35° (${ang(P.A, P.B, P.C)})`);
+  ok(Math.abs(ang(P.C, P.B, P.D) - 145) < 1e-6, `le plan : le coin fait 145° (${ang(P.C, P.B, P.D)})`);
+  ok(RAMPE.tout - RAMPE.pente === RAMPE.coin && ang(P.A, P.B, P.D) > 179.99, "A, B, D sur le sol : un demi-tour, 35 + 145 = 180"); }
+{ const H = [0, 0], e1 = [.8, .35], e2 = [0, -1];
+  ok(flapAngle([80, 35], H, e1, e2) < 1, "le rabat fermé : 0");
+  ok(Math.abs(flapAngle([0, -50], H, e1, e2) - 90) < 1, "le rabat debout : 90");
+  ok(flapAngle([-80, -35], H, e1, e2) > 179, "le rabat ouvert à plat : 180");
+  let last = -1, mono = true; for (let t = 0; t <= 180; t += 5) { const v = flapAngle([Math.cos(R(t)) * e1[0] * 60 + Math.sin(R(t)) * e2[0] * 60, Math.cos(R(t)) * e1[1] * 60 + Math.sin(R(t)) * e2[1] * 60], H, e1, e2); if (v < last - 1e-6) mono = false; last = v; }
+  ok(mono, "le rabat : plus on l'ouvre, plus l'ouverture grandit"); }
+eq(jumps(35, 180), [[35, 40, 5], [40, 100, 60], [100, 180, 80]], "compter ce qui manque : 35 → 40 → 100 → 180");
+ok(jumps(35, 180).reduce((s, j) => s + j[2], 0) === 145, "5 + 60 + 80 = 145");
+for (let a = 1; a < 180; a++) ok(jumps(a, 180).reduce((s, j) => s + j[2], 0) === 180 - a, `les sauts de ${a} à 180 font ${180 - a}`);
+ok(calc(180, "-", 35) === 145 && calc(180, "+", 35) === 215, "la calculette : 180 − 35 = 145 ; 180 + 35 = 215");
+ok(whySub(145).k === "ok", "145 : juste");
+for (let v = 0; v <= 400; v++) {
+  if (v === 145) continue;
+  const w = whySub(v);
+  ok(w.k !== "ok", `${v} n'est pas pris pour juste`);
+  for (const n of [1, 2, 3]) {
+    const t = palier(n, v);
+    ok(!judges(t) && !badStyle(t), `palier ${n} pour ${v} : mot qui juge (${t})`);
+    ok(wordCount(t) <= 40, `palier ${n} pour ${v} : ${wordCount(t)} mots (40 au plus)`);
+    // chaque nombre écrit après « Recolle : » est refait
+    const m = /Recolle : (\d+) \+ (\d+) = (\d+)/.exec(t); if (m) ok(+m[1] + +m[2] === +m[3], `palier ${n} pour ${v} : ${m[0]}`);
+  }
+  ok(/145/.test(palier(3, v)), `palier 3 pour ${v} : la réponse à recopier`);
+}
+ok(/ajouté/.test(whySub(215).t) && /morceau/.test(whySub(35).t) && /toute la planche/.test(whySub(180).t) && whySub(155).k === "presque", "les pièges reconnus : 215 (ajouté), 35, 180, 155 (presque)");
+eq(FICHE_RAMPE.map(f => f.n), ["Sur le plan", "Toujours vrai", "Donc"], "la fiche : les 3 tampons, dans l'ordre");
+ok(/180° − 35° = 145°/.test(FICHE_RAMPE[2].l) && 180 - 35 === 145, "la fiche : le calcul refait");
+ok(FICHE_RAMPE.every(f => !/\^/.test(f.l)), "la fiche de la rampe : pas de nom en 3 lettres (appris juste après, dans l'atelier)");
 
 console.log(fails ? `BRIQUES : ${fails} échec(s) sur ${n}` : `BRIQUES : TOUT VA BIEN (${n} vérifications)`);
 process.exit(fails ? 1 : 0);

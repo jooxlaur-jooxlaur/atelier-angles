@@ -103,7 +103,8 @@ async function run(size) {
   await page.goto(URL);
   await shot(page, `${n}-0-accueil`);
   await screen(page, `${n} accueil`);
-  await tapSel(page, cdp, touch, "#h-essai");
+  await page.evaluate(() => { location.hash = "essai"; }); // l'essai des briques n'a plus de bouton à l'accueil (étape 3) : seulement son adresse
+  await sleep(200);
   const g = await G(page);
   // 1. la planche
   check(await waitBub(page, "Pose la planche"), `${n} : la consigne de la planche`);
@@ -139,7 +140,7 @@ async function run(size) {
   await screen(page, `${n} fin`);
   // rechargement : on reprend au même endroit
   await page.reload(); await sleep(600);
-  if (!(await page.evaluate(() => document.getElementById("game").classList.contains("on")))) await tapSel(page, cdp, touch, "#h-essai");
+  if (!(await page.evaluate(() => document.getElementById("game").classList.contains("on")))) await page.evaluate(() => { location.hash = "essai"; });
   check(await waitStep(page, "fin"), `${n} : rechargé, on reprend à la fin`);
   check(/Ça ferme/.test(await page.$$eval("#sv text", t => t.map(e => e.textContent).join("|"))), `${n} : rechargé, le coin est toujours fermé`);
   // rejouer : le doigt dessiné ne revient pas

@@ -16,6 +16,8 @@ export function defaults() {
     made: [],
     gh: {},
     essai: null,
+    pro: null,
+    carnet: [],
     days: []
   };
 }

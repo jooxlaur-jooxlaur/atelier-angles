@@ -29,7 +29,7 @@ export function placeBubble(a, bw, bh, sw, sh, avoid, pref = "up") {
     for (const r of AV) { const w = Math.min(cx + bw, r.x + r.w) - Math.max(cx, r.x), h = Math.min(cy + bh, r.y + r.h) - Math.max(cy, r.y); if (w > 0 && h > 0) cover += w * h; }
     const far = Math.hypot(cx + bw / 2 - a.x, cy + bh / 2 - a.y); // la plus proche de ce qu'elle fait toucher
     const score = out * 50 + cover * 10 + far * .5 + order.indexOf(k) * 12;
-    if (!best || score < best.score) best = { k, x: cx, y: cy, score };
+    if (!best || score < best.score) best = { k, x: cx, y: cy, score, cover };
   }
   return best;
 }
@@ -45,12 +45,18 @@ export function createBubble(el, stage, cam) {
     place() {
       if (!cur) return;
       el.innerHTML = cur.html || cur.say; el.classList.add("on");
-      el.style.left = "0px"; el.style.top = "0px"; // mesurer avec toute la place : collée à droite, la bulle se serrait et changeait de taille une fois posée
+      el.style.left = "0px"; el.style.top = "0px"; el.style.maxWidth = ""; // mesurer avec toute la place : collée à droite, la bulle se serrait et changeait de taille une fois posée
       const st = stage.getBoundingClientRect(), p = cam.toScreen(cur.at[0], cur.at[1]);
       const toS = r => { const a = cam.toScreen(r.x, r.y), b = cam.toScreen(r.x + r.w, r.y + r.h); return { x: a.x - st.left, y: a.y - st.top, w: b.x - a.x, h: b.y - a.y }; };
       const av = !cur.avoid ? null : Array.isArray(cur.avoid) ? cur.avoid.map(toS) : toS(cur.avoid);
-      const bw = el.offsetWidth, bh = el.offsetHeight, ax = p.x - st.left, ay = p.y - st.top;
-      const r = placeBubble({ x: ax, y: ay }, bw, bh, st.width, st.height, av, cur.pref);
+      let bw = el.offsetWidth, bh = el.offsetHeight;
+      const ax = p.x - st.left, ay = p.y - st.top;
+      let r = placeBubble({ x: ax, y: ay }, bw, bh, st.width, st.height, av, cur.pref);
+      if (r.cover > 0 && bw > 170) { // pas de place sans couvrir quelque chose : la même bulle, plus étroite (une ligne de plus)
+        el.style.maxWidth = "170px";
+        const bw2 = el.offsetWidth, bh2 = el.offsetHeight, r2 = placeBubble({ x: ax, y: ay }, bw2, bh2, st.width, st.height, av, cur.pref);
+        if (r2.cover < r.cover) { r = r2; bw = bw2; bh = bh2; } else el.style.maxWidth = "";
+      }
       el.style.left = r.x + "px"; el.style.top = r.y + "px"; el.dataset.k = r.k;
       el.className = "on " + r.k;
       if (r.k === "up" || r.k === "dn") el.style.setProperty("--ax", Math.max(14, Math.min(bw - 14, ax - r.x)) + "px");

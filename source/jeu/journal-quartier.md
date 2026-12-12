@@ -148,3 +148,43 @@
 **Je contredis `quartier.md` (section 11), en le disant** : « la fausse équerre » s'appelle **la sauterelle** (son nom chez les menuisiers). « Fausse » juge, et mon propre test des mots l'a refusé. Corrigé dans `quartier.md` (sections 5, 8 et 11).
 
 **Suite** : **3. Découverte et prise en main** (le teaser, le pseudo et le look, la lettre, le réveil de Bolt, les 1res pages du carnet : l'angle, le degré, le demi-tour ; la rampe d'Inès avec la soustraction en 3 façons, la 1re grande victoire, puis les 3 tampons ; le coffre et son mot ; une carte simple. Terminé quand : 1re grande victoire avant la 5e minute quand je joue, « Explique autrement » marche partout, grille « Envie » écrite).
+
+---
+
+## 12 décembre 2026, 04:41 (heure de Paris) — étape 3 : découverte et prise en main (faite)
+
+**Fait** (le jeu se joue du début à la carte : `jeu/quartier.html`, 220 Ko hors ligne)
+- **L'accueil = le teaser** (`src/teaser.js`) : l'atelier vide, l'enseigne, Bolt éteint sous l'établi, le mot d'Odette ; « Entrer » et « Réglages ». La scène d'essai des briques ne s'ouvre plus que par l'adresse (`#essai`, pour les tests).
+- **Le prologue en 17 temps** (`src/prologue.js`, `STEPS`), gardé à chaque temps (`S.pro.at`) : le pseudo et le look (peau, sweat, casquette ; « Un autre » tire un pseudo) → la lettre (on ouvre l'enveloppe au doigt) → le réveil de Bolt (il sort du tas de planches) → le coffre et son mot → les 2 équerres (« Même coin ») → la page « L'angle » → Inès et Tom arrivent → le plan de la rampe (toucher l'angle à fabriquer, le « ? » rose) → Bolt coupe à l'œil (ça ne va pas) → les pages « Le degré » et « Le demi-tour » → **le calcul 180° − 35°** → la scie (régler, tirer la poignée) → l'essai de la rampe → **la voiture de Tom saute** (1re grande victoire, un projecteur se rallume, « Encore ») → la fiche avec les 3 tampons → la carte du quartier (le skatepark allumé, les autres lieux éteints, ils le disent).
+- **Le carnet d'Odette** (`src/pages.js`) : 4 pages (l'angle, le degré, le demi-tour, la soustraction), chacune **3 façons** (« Explique autrement ») et un dessin qu'on manipule ; « J'ai compris » arrive après un geste. Bouton du carnet en haut : on revoit chaque page déjà ouverte, sous son nom.
+- **La soustraction en 3 façons** (`src/engine/rampe.js`) : la planche coupée (le morceau de 35°, ce qui reste), les sauts de 35 à 180 (+5, +60, +80), recoller (150 : « ça dépasse », 145 : « toute la planche »). Une réponse pas encore juste dit pourquoi, d'après le nombre tapé (`whySub`), en 3 paliers (`palier`) ; la calculette (réglage « après », par défaut) montre « = 145 » au 3e palier.
+- **La scie** : cadran de 30° à 150°, nombres tous les 30°, traits tous les 5° ; − / + ; tirer la poignée coupe à l'angle réglé. Coupée à 150° : la rampe bascule, « 150 + 35 = 185 », « Recouper » (10 s, rien de perdu).
+- La caméra garde le monde (`cam.world`) : jamais de vide au bord ; le saut de la voiture zoome jusqu'à 1,6 sur grand écran.
+
+**Vérifié**
+- `tests/quartier-prologue.js` (nouveau) : tout le prologue joué au doigt depuis une sauvegarde vide. 414 : **368 vérifications**, toutes les bulles lues et 1,2 s de réflexion avant chaque geste ; 320 : 339 (avec un rechargement en plein jeu, reprise à la scie) ; 896 couché : 338 ; 1024 à la souris : 367. À chaque écran : bulle dans la scène, jamais sur ce qu'il faut toucher ni sur le panneau ; rien de coupé ; cibles de 44 px ; aucun texte du dessin sur un autre ; aucun mot qui juge.
+- **1re grande victoire à 3,9 minutes** à 414 en lisant tout (le plan demandait avant la 5e minute) ; 1 minute en passant les bulles.
+- « Explique autrement » : chaque page, façons 1, 2 et 3, un geste dans chacune, le dessin change à chaque fois (vérifié par le test).
+- `briques.mjs` : 5309. `histoire.mjs` : 5630 (répliques dites dans l'ordre de l'histoire, 6 mots par bulle, 9 au plus pour une longue). `quartier.js` (scène d'essai) : 259. `quartier-style.js` : 121 (le visage triste de Bolt a changé : toujours 13 visages différents).
+- **Maths refaites** : 180 − 35 = 145 ; 35 + 145 = 180 ; 150 + 35 = 185 (la bascule) ; 35 + 5 = 40, 40 + 60 = 100, 100 + 80 = 180, et 5 + 60 + 80 = 145 (les sauts) ; chaque palier comparé au calcul du test (215, 35, 100, 150).
+
+**Captures regardées** (toutes à 320, couché, 1024 ; à froid à 414) — **défauts vus sur les images, corrigés** :
+- La bulle couvrait « Je m'en occupe » (`clearOf`) ; « Encore » / « Suite » coupés à 320 ; un fond beige au bord de la vue du saut (monde élargi) ; l'accueil couché coupé (grille à 2 colonnes) ; la liste du carnet restait visible au-dessus d'une page ouverte ; « Le carnet d'Odette » écrit 2 fois sur une page revue ; le visage « triste » de Bolt avait l'air fâché ; « Pour toi » caché par le rabat de l'enveloppe ; un point seul en début de ligne après « supplémentaires » ; les tampons sous le pli ; le pavé numérique qui débordait à 320 et « Vérifier » sous le bas de l'écran (pied du panneau collant) ; les nombres du cadran serrés à 15° ; morceau / titre et 35 / 40 qui se touchaient ; zones de toucher de 34 à 42 px à 320 (agrandies, transparentes).
+- Un mot à 2 sens, trouvé en relisant : la carte disait « encore éteint », et le bouton d'avant s'appelait « Encore » (refaire le saut) → « éteint pour l'instant ».
+
+**Grille « Envie »** (partie jouée à 414 en lisant tout, puis les captures à froid)
+1. **Ennui** : pas avant la victoire (3,9 min). Le risque : le réveil de Bolt et l'arrivée d'Inès enchaînent 5 bulles courtes chacun. À mesurer à l'étape 4 : le plus long moment sans toucher.
+2. **Décisions** : le look et le pseudo ; quel angle fabriquer (sur le plan) ; quand tirer la poignée (on peut couper trop tôt, et la rampe bascule) ; « Explique autrement » ou pas ; « Encore » ou « Suite ». 4 ou 5 en 2 minutes. Le calcul se cherche ; ce n'est pas une décision.
+3. **Envie d'y retourner** : oui, « Encore » (la voiture refait son saut). Et la carte : 4 lieux éteints « pour l'instant ».
+4. **Un peu peur de rater** : à la scie (si je coupe trop tôt, la rampe bascule). On recoupe en 10 secondes, rien n'est perdu.
+5. **À moi** : mon pseudo et mon look, la rampe posée au skatepark, le projecteur rallumé, 4 pages du carnet, ma 1re fiche tamponnée.
+
+**Grille des 4 secondes** : chaque écran a une seule chose nouvelle et ce qui se prend respire en pâle (enveloppe, mot, équerre, angle du plan, poignée, voiture, tampons). Le but se lit dans la phrase du panneau (« Touche l'angle à fabriquer. »). Le juste = coche + mot (« ✓ Juste », « ✓ Même coin »).
+
+**Mes décisions (et pourquoi)**
+- Toucher la poignée sans la tirer coupe seulement si la mesure est bonne ; la tirer coupe à n'importe quel angle. Un toucher par erreur ne gâche rien, mais une vraie coupe a sa conséquence (la bascule).
+- Les nombres du cadran tous les 30° (à 15°, illisibles à 320) ; les traits gardent les 5°.
+- Le guide de style dessine une vraie scie à onglet (cadran de 0 à 45 de chaque côté), Ginette dans le jeu règle l'angle du coin (30 à 150). Je garde les deux. La page « vraie vie » de la scie dira le lien : sur la vraie, on lit 35°, soit 180 − 145.
+- En portrait, la scène laisse beaucoup de sol en bas (l'écran est haut, le monde est large). C'est un détail, pas corrigé à ce tour : je le reprends à l'étape 4 avec le cadrage de l'atelier.
+
+**Suite** : **4. L'atelier et le skatepark** (le tri des chutes, le rapporteur en 4 étapes, nommer en 3 lettres, les commandes du skatepark dont une qui mélange, le tournoi de nuit, le bac à sable du skatepark, l'indice d'Inès pour le coffre. Terminé quand : toutes les commandes jouées au doigt par le test ; chaque compétence montre ses 3 façons).

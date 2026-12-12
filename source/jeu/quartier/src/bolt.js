@@ -13,7 +13,7 @@ export function boltFace(x) {
     case "joie": case "danse": return sk("M-12 0q4-5 8 0") + sk("M4 0q4-5 8 0") + sk("M-8 6q8 7 16 0");
     case "oups": return `<circle cx="-8" cy="-1" r="3.6" fill="none" stroke="${E}" stroke-width="2.4"/><circle cx="8" cy="-1" r="3.6" fill="none" stroke="${E}" stroke-width="2.4"/><circle cx="0" cy="8" r="2.2" fill="none" stroke="${E}" stroke-width="2"/>`;
     case "fier": return sk("M-12 -1h8") + sk("M4 -1h8") + sk("M-9 5q9 8 18 0");
-    case "triste": return sk("M-12 -3l8 3") + sk("M12 -3l-8 3") + sk("M-6 9q6-5 12 0");
+    case "triste": return sk("M-12 1l8 -4") + sk("M4 -3l8 4") + sk("M-6 9q6-5 12 0") + `<path d="M-10 4q-1.8 2.8 0 3.8q1.8-1 0-3.8z" fill="${E}"/>`; // sourcils en « / \ » (et une larme) : pas fâché comme « vapeur »
     case "peur": return `<circle cx="-8" cy="-1" r="1.8" fill="${E}"/><circle cx="8" cy="-1" r="1.8" fill="${E}"/>` + sk("M-8 8l3-2 3 2 3-2 3 2 3-2", 2);
     case "reflechit": return `<circle cx="-8" cy="-1" r="2.6" fill="${E}"/>` + sk("M5 -1h6") + sk("M-3 7h8");
     case "dort": return sk("M-12 0h8") + sk("M4 0h8") + sk("M-3 7h6", 2);

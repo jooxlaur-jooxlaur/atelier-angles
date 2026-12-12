@@ -51,6 +51,12 @@ export const SCENES = [
     { do: "Tu poses la petite sur la grande : les 2 coins sont pareils." },
     { who: "bolt", t: "Oh ! Tu sais des trucs, toi !" }
   ] },
+  { id: "ca.angle", m: "prologue", place: "atelier", with: ["toi"], beats: [
+    { do: "La 1re page du carnet d'Odette : l'angle. 3 façons de le montrer (« Explique autrement »)." },
+    { who: "odette", k: "carnet", page: 1, t: "Un angle, c'est une ouverture. Plus c'est ouvert, plus l'angle est grand." },
+    { who: "odette", k: "carnet", page: 2, t: "Tourner, c'est aussi faire un angle. Plus on tourne, plus l'angle est grand." },
+    { who: "odette", k: "carnet", page: 3, t: "Des bords plus longs ne font pas un angle plus grand. Pose un coin sur l'autre." }
+  ] },
 
   /* ---------- La rampe d'Inès : la 1re commande ---------- */
   { id: "ra.ines", m: "rampe", place: "atelier", with: ["bolt", "toi", "ines", "tom"], beats: [
@@ -70,13 +76,27 @@ export const SCENES = [
     { who: "tom", t: "Elle penche, ta rampe, Bolt !" },
     { do: "Inès grimace. Bolt rit de lui-même." }
   ] },
+  { id: "ca.degre", m: "rampe", place: "atelier", with: ["toi"], beats: [
+    { do: "Pour couper juste, il faut un nombre : la page du degré." },
+    { who: "odette", k: "carnet", page: 1, t: "Un tour complet, c'est 360 petits pas. Un petit pas, c'est un degré : 1°." },
+    { who: "odette", k: "carnet", page: 2, t: "Un coin droit : 90°. Un demi-tour : 180°, comme « faire un 180 ». Un tour complet : 360°." },
+    { who: "odette", k: "carnet", page: 3, t: "Mes gabarits en carton : 45°, 90°, 135° et 180°. Pose-les pour comparer." }
+  ] },
   { id: "ra.carnet", m: "rampe", place: "atelier", with: ["bolt", "toi"], beats: [
     { do: "Le carnet d'Odette s'ouvre sur une page : une planche droite, coupée de travers." },
     { who: "odette", k: "carnet", t: "Une coupe dans une planche droite : les 2 angles font 180° ensemble. Un demi-tour." },
-    { do: "Tu touches les 2 angles : ils s'allument ensemble et remplissent le demi-tour." }
+    { do: "Tu touches les 2 angles : ils s'allument ensemble et remplissent le demi-tour." },
+    { who: "odette", k: "carnet", page: 2, t: "Fais un demi-tour, et coupe-le en 2 morceaux. Les 2 morceaux font toujours 180°." },
+    { who: "odette", k: "carnet", page: 3, t: "Recolle la chute à la planche : le bord redevient droit. Les 2 angles font 180°." }
+  ] },
+  { id: "ca.soustraction", m: "rampe", place: "atelier", with: ["toi"], beats: [
+    { do: "Le calcul du coin, montré de 3 façons." },
+    { who: "odette", k: "carnet", page: 1, t: "180°, c'est toute la planche. On enlève le morceau de 35°. Ce qui reste, c'est le coin." },
+    { who: "odette", k: "carnet", page: 2, t: "Compte ce qui manque, comme on rend la monnaie : de 35 jusqu'à 180." },
+    { who: "odette", k: "carnet", page: 3, t: "Vérifie en recollant : ton coin et le morceau de 35° refont toute la planche." }
   ] },
   { id: "ra.voiture", m: "rampe", place: "skatepark", with: ["bolt", "toi", "ines", "tom"], beats: [
-    { do: "La rampe neuve pose à plat. Tom pose sa voiture en haut." },
+    { do: "La rampe neuve pose à plat. Tom pose sa voiture devant." },
     { who: "tom", t: "Je peux ? Je peux ?" },
     { who: "toi", k: "choix", t: "Lâcher la voiture" },
     { do: "Ralenti : la voiture prend la rampe, saute, vrille, atterrit." },

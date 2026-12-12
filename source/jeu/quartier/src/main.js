@@ -1,5 +1,6 @@
-/* L'atelier du quartier — l'entrée du jeu (étape 1 : les briques).
-   Elle branche les briques : sauvegarde, réglages, sons, scène, caméra, metteur en scène, bulle, gestes ; et « Pour l'adulte » (appui long). */
+/* L'atelier du quartier — l'entrée du jeu.
+   Elle branche les briques : sauvegarde, réglages, sons, scène, caméra, metteur en scène, bulle, gestes ; « Pour l'adulte » (appui long) ;
+   l'accueil (le teaser), le jeu (#jeu : le prologue et la rampe d'Inès, étape 3), le carnet d'Odette ; la scène d'essai des briques (#essai, pour les tests). */
 import { createStore, today } from "./save.js";
 import { createScene } from "./scene.js";
 import { createCamera } from "./camera.js";
@@ -11,6 +12,9 @@ import { SKILLS, level, detail, WORDS } from "./skills.js";
 import { pseudoIdea, cleanPseudo, pickVoice, CHOICES, sayText } from "./settings.js";
 import { hand, esc } from "./draw.js";
 import { createEssai, WORLD, ESSAI } from "./essai.js";
+import { createPrologue, PWORLD, RAMPE_STEPS } from "./prologue.js";
+import { createTeaser } from "./teaser.js";
+import { PAGES, openPage } from "./pages.js";
 import { injectArtCSS } from "./art/css.js";
 
 const $ = id => document.getElementById(id);
@@ -33,10 +37,13 @@ const sound = createSound(() => S().set);
 const bubble = createBubble($("bub"), $("stage"), cam);
 /* Le texte d'une bulle : les angles ^ABC^ reçoivent leur chapeau dessiné. */
 const bubHTML = t => esc(t).replace(/ ([!?:;»])/g, "\u00A0$1").replace(/« /g, "«\u00A0").replace(/\^([^^]+)\^/g, '<span class="ang" translate="no">$1</span>');
+/* Le temps de lire une bulle : un toucher sur la scène (pas sur une chose à faire) passe à la suivante. */
+const naps = new Set();
+function wake() { for (const n of naps) { clearTimeout(n.t); n.r(); } naps.clear(); }
 const D = createDirector({
   say(b) { if (!bubbleOK(b.say, b.long)) console.warn("bulle trop longue :", b.say); bubble.show({ ...b, html: bubHTML(b.say) }); sound.bips(b.who, b.say); },
   clear() { bubble.hide(); },
-  sleep: ms => new Promise(r => setTimeout(r, ms))
+  sleep: ms => new Promise(r => { const n = { r }; n.t = setTimeout(() => { naps.delete(n); r(); }, ms); naps.add(n); })
 });
 const gest = createGestures(sv, cam, () => { sound.unlock(); });
 
@@ -72,26 +79,59 @@ function dust(x, y) {
   const step = n => { const t = Math.min(1, (n - t0) / 480); g.innerHTML = P.map(p => `<circle cx="${(x + Math.cos(p.a) * p.v * t).toFixed(1)}" cy="${(y + Math.sin(p.a) * p.v * t + 14 * t * t).toFixed(1)}" r="${(2.6 * (1 - t) + .5).toFixed(1)}" fill="#C9A06A"/>`).join(""); if (t < 1) requestAnimationFrame(step); else g.remove(); };
   requestAnimationFrame(step);
 }
-const ctx = { scene, cam, D, sound, store, ghost, stopGhost, dust, fast, bubble, gest };
+const ctx = { scene, cam, D, sound, store, ghost, stopGhost, dust, fast, bubble, gest, onCarnet: carnetUI, openCarnet, onStep: k => { $("gt").textContent = k === "carte" ? "Le quartier" : RAMPE_STEPS.includes(k) ? "La rampe d'Inès" : "L'atelier"; } };
 
 /* ---------- les écrans ---------- */
-let essai = null;
+let essai = null, pro = null, mode = null;
+const teaser = createTeaser($("tz"), { fast });
 function show(id) {
   ["home", "game"].forEach(s => $(s).classList.toggle("on", s === id));
   gest.ignore(450);
   if (id !== "game") { D.cut(); stopGhost(); }
+  if (id === "home") teaser.start(); else teaser.stop();
+}
+/* Changer de mode (le jeu ou l'essai des briques) : la scène repart de zéro. */
+function useMode(m) {
+  if (mode === m) return false;
+  if (mode === "jeu" && pro) pro.stop();
+  scene.clear(); D.cut(); stopGhost(); mode = m;
+  if (m === "essai") { essai = createEssai(ctx); cam.world = WORLD; gest.use(essai.handlers()); }
+  else { pro = createPrologue(ctx); cam.world = PWORLD; gest.use(pro.handlers()); }
+  return true;
 }
 function route() {
-  if (location.hash === "#essai") {
+  const h = location.hash;
+  if (h === "#essai" || h === "#jeu") {
     show("game");
-    if (!essai) { essai = createEssai(ctx); gest.use(essai.handlers()); requestAnimationFrame(() => { cam.refit(); essai.start(); }); }
-    else { essai.refocus(); bubble.place(); }
+    const m = h === "#essai" ? "essai" : "jeu", fresh = useMode(m);
+    if (m === "essai") $("gt").textContent = "Essai des briques";
+    carnetUI();
+    if (fresh) requestAnimationFrame(() => { cam.refit(); (m === "essai" ? essai : pro).start(); });
+    else { (m === "essai" ? essai : pro).refocus(); bubble.place(); }
   } else show("home");
 }
-$("h-essai").onclick = () => { location.hash = "essai"; };
-$("back").onclick = () => { if (history.length > 1 && location.hash === "#essai") history.back(); else location.hash = ""; };
+$("h-go").onclick = () => { sound.unlock(); location.hash = "jeu"; };
+$("back").onclick = () => { if (history.length > 1 && /^#(essai|jeu)$/.test(location.hash)) history.back(); else location.hash = ""; };
 addEventListener("hashchange", route);
-addEventListener("resize", () => { if (essai) { essai.refocus(); } bubble.place(); });
+addEventListener("resize", () => { if (mode === "essai" && essai) essai.refocus(); if (mode === "jeu" && pro) pro.refocus(); bubble.place(); });
+/* Un toucher sur la scène, à côté de ce qu'il y a à faire : la bulle suivante tout de suite. */
+$("stage").addEventListener("pointerdown", e => { if (mode !== "jeu" || !naps.size) return; if (e.target.closest("[data-drag],[data-tap],#pnl,button")) return; wake(); });
+
+/* ---------- le carnet d'Odette : revoir les pages déjà ouvertes ---------- */
+function carnetUI() { $("carnet").hidden = !(mode === "jeu" && S().carnet.length); }
+function openCarnet() {
+  const list = () => {
+    $("car-page").hidden = true; $("car-page").innerHTML = ""; $("car-list").hidden = false;
+    $("car-list").innerHTML = S().carnet.filter(id => PAGES[id]).map(id => `<button class="tb car-b" data-p="${id}">${esc(PAGES[id].title)}</button>`).join("");
+    $("car-list").querySelectorAll("[data-p]").forEach(b => b.onclick = () => {
+      $("car-list").hidden = true; $("car-page").hidden = false;
+      openPage($("car-page"), b.dataset.p, { review: true, okLabel: "Les autres pages", sound: k => sound.sfx(k), fast, onAny: () => sound.unlock(), onOk: list });
+    });
+  };
+  list(); D.cut(); $("ov-car").classList.add("on"); gest.lock(true);
+}
+function closeCarnet() { $("ov-car").classList.remove("on"); $("car-page").innerHTML = ""; gest.lock(!!(pro && pro.panel())); gest.ignore(400); }
+$("carnet").onclick = openCarnet; $("car-x").onclick = closeCarnet;
 
 /* ---------- la voix : seulement une bonne voix française, au toucher du haut-parleur ---------- */
 let VOICE = null;
@@ -109,7 +149,7 @@ function setUI() {
   document.querySelectorAll("#ov-set .sw").forEach(b => { const k = b.dataset.set; b.setAttribute("aria-pressed", k === "calme" ? String(!S().set.effets) : String(!!S().set[k])); });
 }
 function openSet() { setUI(); $("ov-set").classList.add("on"); gest.lock(true); }
-function closeSet() { savePseudo(); $("ov-set").classList.remove("on"); gest.lock(false); gest.ignore(400); }
+function closeSet() { savePseudo(); $("ov-set").classList.remove("on"); gest.lock(!!(pro && pro.panel() && mode === "jeu")); gest.ignore(400); }
 function savePseudo() { const p = cleanPseudo($("pseudo").value); if (p) S().pseudo = p; $("pseudo").value = S().pseudo; store.save(); }
 $("h-set").onclick = openSet; $("g-set").onclick = openSet; $("set-x").onclick = closeSet;
 $("pseudo").addEventListener("change", savePseudo);
@@ -147,10 +187,10 @@ function adUI() {
   };
 }
 function openAd() { $("ov-set").classList.remove("on"); adUI(); $("ov-ad").classList.add("on"); gest.lock(true); }
-$("ad-x").onclick = () => { $("ov-ad").classList.remove("on"); gest.lock(false); gest.ignore(400); };
-addEventListener("keydown", e => { if (e.key === "Escape") { if ($("ov-ad").classList.contains("on")) $("ad-x").click(); else if ($("ov-set").classList.contains("on")) closeSet(); } });
+$("ad-x").onclick = () => { $("ov-ad").classList.remove("on"); gest.lock(!!(pro && pro.panel() && mode === "jeu")); gest.ignore(400); };
+addEventListener("keydown", e => { if (e.key === "Escape") { if ($("ov-ad").classList.contains("on")) $("ad-x").click(); else if ($("ov-set").classList.contains("on")) closeSet(); else if ($("ov-car").classList.contains("on")) closeCarnet(); } });
 
 applySet();
 route();
 /* Pour les tests (rien d'autre ne s'en sert). */
-window.__q = { store, scene, cam, D, bubble, essai: () => essai, S, geo: ESSAI };
+window.__q = { store, scene, cam, D, bubble, essai: () => essai, pro: () => pro, S, geo: ESSAI, teaser, wake };

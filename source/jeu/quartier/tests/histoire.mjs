@@ -214,7 +214,14 @@ for (const s of SCENES.filter(s => s.mute)) {
   ok(bl.length <= 1 && bl.every(b => wordCount(fill(b.t)) <= 3), `${s.id} : scène sans mots, mais ${bl.length} bulle(s)`);
 }
 // la scène d'essai garde ses répliques à part
-ok(LINES.every(l => l.m === "essai"), "les répliques de l'essai sont hors de l'histoire");
+ok(LINES.every(l => l.m === "essai" || l.m in MI), "chaque réplique a son moment (essai, ou un moment de l'histoire)");
+for (const l of LINES.filter(l => l.m !== "essai")) {
+  const t = fill(l.t).replace(/\{(\w+)\}/g, "145°"), C = CAST[l.who];
+  ok(!!C && MI[l.m] >= at(C.from), `réplique ${l.id} : ${l.who} parle avant d'être dans l'histoire`);
+  ok(wordCount(t) <= (l.long ? BUB_LONG : BUB_MAX), `réplique ${l.id} : bulle de ${wordCount(t)} mots`);
+  ok(!judges(t) && !badStyle(t), `réplique ${l.id} : mot qui juge dans « ${t} »`);
+  for (const [re, rel] of RELWORDS) if (re.test(norm(t))) ok(MI[l.m] >= MI[LEARNED[rel]], `réplique ${l.id} : « ${t} » parle de ${rel} trop tôt`);
+}
 
 sec("9. Le guide de style dit la même chose que l'histoire");
 for (const c of CHARS) {

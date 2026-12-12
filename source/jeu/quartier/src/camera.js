@@ -20,12 +20,12 @@ export function createCamera(svg, world, opts = {}) {
   const apply = vb => { cam.vb = vb; svg.setAttribute("viewBox", `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`); drawDim(); };
   cam.aspect = aspect;
   /* combien de pixels de l'écran pour une unité de la scène, une fois la caméra posée sur f */
-  cam.unitPx = f => { const r = svg.getBoundingClientRect(); return r.width > 0 ? r.width / fitView(f, aspect(), world).w : 1; };
+  cam.unitPx = f => { const r = svg.getBoundingClientRect(); return r.width > 0 ? r.width / fitView(f, aspect(), cam.world).w : 1; };
   let anim = 0;
   /* Viser un cadre : animé (0,6 s), ou tout de suite (moins d'effets, ou ms = 0). */
   cam.to = (f, ms = 600) => {
     cam.focus = { ...f };
-    const target = fitView(f, aspect(), world), from = { ...cam.vb }, id = ++anim;
+    const target = fitView(f, aspect(), cam.world), from = { ...cam.vb }, id = ++anim;
     if (ms <= 0 || fast()) { apply(target); return Promise.resolve(); }
     return new Promise(res => {
       const t0 = performance.now();
@@ -39,7 +39,7 @@ export function createCamera(svg, world, opts = {}) {
     });
   };
   /* L'écran change de forme (tourner la tablette) : on garde le même cadre visé. */
-  cam.refit = () => { anim++; apply(fitView(cam.focus, aspect(), world)); };
+  cam.refit = () => { anim++; apply(fitView(cam.focus, aspect(), cam.world)); };
   /* Le reste plus pâle : un voile avec un trou sur la zone active (null = pas de voile). */
   const veil = opts.veil;
   function drawDim() {

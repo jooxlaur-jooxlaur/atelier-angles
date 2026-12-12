@@ -16,7 +16,15 @@ export const LINES = [
   { id: "e.ferme", m: "essai", who: "bolt", t: "Clac ! 45 + 45 = 90." },
   { id: "e.baille", m: "essai", who: "bolt", t: "Ça bâille : {a} + {a} = {s}.", long: 1 },
   { id: "e.chevauche", m: "essai", who: "bolt", t: "Ça dépasse : {a} + {a} = {s}.", long: 1 },
-  { id: "e.encore", m: "essai", who: "bolt", t: "On recommence ? Il faut 90." }
+  { id: "e.encore", m: "essai", who: "bolt", t: "On recommence ? Il faut 90." },
+  /* Le prologue et la rampe d'Inès (étape 3) : les consignes de Bolt, à côté de ce qu'elles font toucher. */
+  { id: "p.coffre", m: "prologue", who: "bolt", t: "Touche le coffre." },
+  { id: "p.equerre", m: "prologue", who: "bolt", t: "Pose la petite sur la grande." },
+  { id: "r.tourne", m: "rampe", who: "bolt", t: "Tourne la scie à {a}." },
+  { id: "r.tire", m: "rampe", who: "bolt", t: "Tire la poignée vers le bas." },
+  { id: "r.pose", m: "rampe", who: "bolt", t: "Clac ! Elle pose à plat !" },
+  { id: "r.bascule", m: "rampe", who: "bolt", t: "Ça bascule : {a} + 35 = {s}.", long: 1 },
+  { id: "r.recoupe", m: "rampe", who: "bolt", t: "Il faut 180. On recoupe ?" }
 ];
 export const L = Object.fromEntries(LINES.map(l => [l.id, l]));
 export function line(id, vars = {}) {

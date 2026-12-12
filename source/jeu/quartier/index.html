@@ -14,11 +14,13 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 .scr{position:fixed;inset:0;display:none;flex-direction:column}
 .scr.on{display:flex}
-/* l'accueil (étape 1 : en construction) */
-.home{margin:auto;max-width:440px;width:100%;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-.home h1{font-size:30px;margin:4px 0 0;line-height:1.15}
-.home p{margin:0;font-size:17px;color:var(--mut)}
-.home svg.logo{width:150px;height:auto}
+/* l'accueil : le teaser (sans mots), le titre, « Entrer » */
+.home{margin:auto;max-width:640px;width:100%;padding:14px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-height:100%;overflow:auto}
+.home h1{font-size:28px;margin:2px 0 0;line-height:1.15}
+#tz{width:100%;height:auto;max-height:52vh;border-radius:16px;box-shadow:0 0 0 3px var(--line);background:#2a3352;display:block}
+.home .hb{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%}
+/* téléphone couché : le teaser à gauche, le titre et « Entrer » à droite (tout se voit sans défiler) */
+@media (orientation:landscape) and (max-height:520px){.home{display:grid;grid-template-columns:58% 1fr;align-items:center;column-gap:20px;max-width:900px}#tz{width:100%;max-height:calc(100vh - 40px)}.home h1{font-size:24px}}
 .big{min-height:56px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-size:19px;font-weight:700;padding:0 26px;box-shadow:0 4px 0 #000;width:100%;max-width:320px}
 .tb{min-height:48px;border:2px solid var(--line);background:var(--sheet);border-radius:14px;padding:0 18px;font-size:17px;box-shadow:0 3px 0 #cdbd9c}
 /* la barre du haut */
@@ -36,6 +38,11 @@ svg text{font-family:Lexend,system-ui,sans-serif;pointer-events:none}
 .drag{cursor:grab}.dragging{cursor:grabbing}[data-tap]{cursor:pointer}
 svg [tabindex]:focus{outline:none}
 svg [tabindex]:focus-visible>*:first-child{stroke:var(--ink);stroke-width:3}
+.gh-pulse{animation:respire 1.2s ease-in-out infinite}
+/* les projecteurs du skatepark : éteints, puis rallumés un par un */
+[data-k=projecteur]>path:last-child{opacity:0;transition:opacity .8s}
+[data-k=projecteur].lit>path:last-child{opacity:.55}
+[data-k=projecteur].lit>rect{fill:#FFE48A}
 /* la grammaire visuelle : « pose ici » respire (jamais de pointillés) */
 .pose,.halo{animation:respire 1.6s ease-in-out infinite}
 @keyframes respire{0%,100%{opacity:.45}50%{opacity:1}}
@@ -50,6 +57,68 @@ html.calme *{animation:none!important;transition:none!important}
 #bub.lt::after{right:-6px;top:calc(var(--ay,50%) - 6px)}
 .ang{position:relative;display:inline-block;padding-top:.15em}
 .ang::before{content:"";position:absolute;left:50%;top:-.05em;width:.7em;height:.3em;transform:translateX(-50%);background:linear-gradient(to top right,transparent 46%,currentColor 47%,currentColor 60%,transparent 61%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 46%,currentColor 47%,currentColor 60%,transparent 61%) right/50% 100% no-repeat}
+/* le panneau : une page posée sur la scène (carnet, lettre, look, plan, calcul, fiche, carte) */
+.pnl{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,calc(100% - 14px));max-height:calc(100% - 14px);overflow:auto;background:var(--sheet);border-radius:18px;box-shadow:0 0 0 2px var(--line),0 8px 0 rgba(0,0,0,.16);padding:10px 14px 12px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pnl[hidden]{display:none}
+.pnl.in{position:static;transform:none;width:auto;max-height:none;box-shadow:none;padding:0}
+.p-head{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.p-t{font-size:19px}
+.p-sub{font-size:15px;color:var(--mut);font-weight:600}
+.p-body{display:flex;flex-direction:column;gap:8px;min-height:0}
+.p-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.p-fig svg{display:block;width:100%;height:auto;max-height:40vh;background:#fff;border-radius:12px;border:2px solid #eadfca;touch-action:none}
+.nofig .p-fig{display:none}
+.p-txt p{margin:0 0 4px;font-size:17px;line-height:1.42}
+.p-txt:empty{display:none}
+.p-hint{margin:0;font-size:16.5px;font-weight:700}
+.p-hint[hidden]{display:none}
+.p-msg{margin:0;font-size:16px;line-height:1.38}
+.p-msg:empty{display:none}
+.p-msg.ok{color:var(--ok);font-weight:700}
+.p-msg.warn{border:2px dashed var(--given);background:#FFF4E8;border-radius:10px;padding:6px 10px}
+.p-extra:empty{display:none}
+.p-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.p-row .big{width:auto;flex:1 1 190px;max-width:none}
+.p-row .tb{flex:0 1 auto}
+@media (min-width:700px) and (min-aspect-ratio:5/4){.p-body{flex-direction:row;align-items:flex-start}.p-fig{flex:1.15;min-width:0}.p-side{flex:1}.p-fig svg{max-height:calc(100vh - 160px)}}
+@media (orientation:landscape) and (max-height:520px){.p-row .big{flex-basis:120px}.pnl{padding:8px 12px;gap:4px}.p-body{flex-direction:row;align-items:flex-start}.p-fig{flex:1.1;min-width:0}.p-side{flex:1}.p-fig svg{max-height:calc(100vh - 130px)}.p-t{font-size:17px}.p-txt p{font-size:16px}}
+@media (max-width:360px){.pnl{padding:8px 10px 10px;width:calc(100% - 10px)}.kp-k{gap:4px}.p-t{font-size:18px}}
+@media (orientation:portrait) and (max-height:640px){.p-fig svg{max-height:34vh}.p-txt p{font-size:16px;line-height:1.36}.p-msg{font-size:15.5px}}
+.pnl.carte .p-fig svg{max-height:56vh}
+/* le bouton principal reste en bas du panneau quand il défile (petit écran) : on voit toujours quoi toucher */
+.pnl{scroll-padding-bottom:132px}
+.pnl .p-row{position:sticky;bottom:-12px;background:var(--sheet);padding:6px 0 4px;margin-bottom:-4px;z-index:1}
+@media (orientation:portrait){.pnl.look .p-fig svg{max-height:30vh}}
+.tray-box{position:sticky;bottom:-12px;background:var(--sheet);padding:2px 0 6px;z-index:1}
+.nw{white-space:nowrap}
+@media (max-width:360px){.stamp{flex-basis:92px}.fl .ln{font-size:15px}}
+@media (orientation:portrait) and (max-height:640px){.pnl.look .p-fig svg{max-height:22vh}.pnl.look .lab{margin:2px 0 1px}}
+.lettre .p-txt p{font-family:Lexend,system-ui,sans-serif;font-size:18px;font-style:italic}
+.lab{margin:6px 0 2px;font-size:15px;color:var(--mut);font-weight:600;display:block}
+.sw-row{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);padding:0}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 4px var(--ink)}
+.kp{display:flex;flex-direction:column;gap:8px}
+.kp-l{font-size:22px;font-weight:700}
+.kp-v{display:inline-block;min-width:2.4em;border-bottom:3px solid var(--found);text-align:center;color:var(--found)}
+.kp-v.ok{color:var(--ok);border-color:var(--ok)}
+.kp-k{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:6px}
+.kp-k .tb,.kp-c .tb{padding:0;min-width:44px;font-weight:700;font-size:19px}
+.kp-c{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:17px}
+.kp-c .tb[aria-pressed="true"]{border-color:var(--ink)}
+.fiche .fl{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eadfca}
+.stamp{flex:0 0 108px;min-height:42px;border:2px dashed #c9b893;border-radius:10px;display:grid;place-items:center;font-size:13.5px;font-weight:800;text-align:center;line-height:1.1;padding:2px 4px}
+.fl.now .stamp{border-style:solid;border-color:#6B4FA3;animation:respire 1.6s ease-in-out infinite}
+.stamp.on{border:3px solid #6B4FA3;color:#4a3478;transform:rotate(-4deg);background:#F6F1FD;animation:none}
+.fl .ln{font-size:16px;line-height:1.35}
+.fl:not(.now):not(.done) .ln{color:#a89d86}
+.tray{display:flex;gap:8px;flex-wrap:wrap}
+.tampon{min-height:48px;padding:0 14px;border-radius:12px;border:3px solid #6B4FA3;background:#fff;color:#4a3478;font-weight:800;font-size:16px;box-shadow:0 3px 0 #cdbd9c}
+.tampon.hint{animation:respire 1.2s ease-in-out infinite;background:#F1EAFB}
+.mot{border:0;background:none;padding:0 2px;font:inherit;color:var(--found);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;min-height:40px;display:inline-block}
+.car-list{display:flex;flex-direction:column;gap:8px}
+.car-list[hidden],#car-page[hidden]{display:none}
+.car-b{text-align:left;min-height:52px}
 /* les panneaux */
 .ov{position:fixed;inset:0;background:rgba(38,38,38,.45);display:none;align-items:center;justify-content:center;padding:12px;z-index:10}
 .ov.on{display:flex}
@@ -81,11 +150,12 @@ table.sk small{display:block;font-weight:400;color:var(--mut)}
 <body>
 <section id="home" class="scr on" aria-label="Accueil">
   <div class="home">
-    <svg class="logo" viewBox="0 0 160 110" aria-hidden="true"><path d="M20 100V48L80 14l60 34v52Z" fill="#D9A066" stroke="#7A4E22" stroke-width="4" stroke-linejoin="round"/><rect x="62" y="60" width="36" height="40" fill="#7A4E22"/><path d="M80 14V0" stroke="#7A4E22" stroke-width="3"/><path d="M20 48L80 14l60 34" fill="none" stroke="#262626" stroke-width="3"/><path d="M36 100V80h16v20M108 100V80h16v20" fill="#cfe4ef" stroke="#7A4E22" stroke-width="3"/></svg>
-    <h1>L'atelier du quartier</h1>
-    <p>En construction : les briques du jeu.</p>
-    <button id="h-essai" class="big">Essai des briques</button>
-    <button id="h-set" class="tb">Réglages</button>
+    <svg id="tz" viewBox="0 0 400 240" role="img" aria-label="La nuit, dans l'atelier : Bolt se réveille, lit un mot, et fait tomber les planches."></svg>
+    <div class="hb">
+      <h1>L'atelier du quartier</h1>
+      <button id="h-go" class="big">Entrer</button>
+      <button id="h-set" class="tb">Réglages</button>
+    </div>
   </div>
 </section>
 
@@ -93,12 +163,14 @@ table.sk small{display:block;font-weight:400;color:var(--mut)}
   <div class="top">
     <button id="back" class="ib" aria-label="Retour à l'accueil"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" fill="none" stroke="#262626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1 id="gt">Essai des briques</h1>
+    <button id="carnet" class="ib" hidden aria-label="Le carnet d'Odette"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2" fill="#D9A066" stroke="#262626" stroke-width="2"/><path d="M8 3v18" stroke="#262626" stroke-width="2"/><path d="M11 8h6M11 12h6" stroke="#262626" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button id="listen" class="ib" hidden aria-label="Lire la bulle à voix haute"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#262626"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#262626" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button id="g-set" class="ib" aria-label="Réglages"><svg viewBox="0 0 24 24"><g fill="#262626"><circle cx="12" cy="12" r="7"/><rect x="10.2" y="1.6" width="3.6" height="5" rx="1" transform="rotate(0 12 12)"/><rect x="10.2" y="1.6" width="3.6" height="5" rx="1" transform="rotate(45 12 12)"/><rect x="10.2" y="1.6" width="3.6" height="5" rx="1" transform="rotate(90 12 12)"/><rect x="10.2" y="1.6" width="3.6" height="5" rx="1" transform="rotate(135 12 12)"/><rect x="10.2" y="1.6" width="3.6" height="5" rx="1" transform="rotate(180 12 12)"/><rect x="10.2" y="1.6" width="3.6" height="5" rx="1" transform="rotate(225 12 12)"/><rect x="10.2" y="1.6" width="3.6" height="5" rx="1" transform="rotate(270 12 12)"/><rect x="10.2" y="1.6" width="3.6" height="5" rx="1" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="2.9" fill="#FFFCF5"/></svg></button>
   </div>
   <div id="stage">
     <svg id="sv" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet"><g id="L-bg"></g><g id="L-world"></g><path id="veil" fill-rule="evenodd"></path><g id="L-fx" pointer-events="none"></g></svg>
     <div id="bub" role="status" aria-live="polite"></div>
+    <div id="pnl" class="pnl" hidden></div>
   </div>
 </section>
 
@@ -113,6 +185,13 @@ table.sk small{display:block;font-weight:400;color:var(--mut)}
   <div class="row"><button id="set-x" class="big">Fermer</button></div>
   <div class="row"><button id="adulte" class="tb lp" aria-describedby="adulte-n"><span>Pour l'adulte</span></button><span id="adulte-n" class="note">Garder le doigt appuyé.</span></div>
   <p class="note">Rien ne quitte cet appareil.</p>
+</div></div>
+
+<div id="ov-car" class="ov" role="dialog" aria-modal="true" aria-labelledby="car-h"><div class="box">
+  <h2 id="car-h">Le carnet d'Odette</h2>
+  <div id="car-list" class="car-list"></div>
+  <div id="car-page" class="pnl in" hidden></div>
+  <div class="row"><button id="car-x" class="big">Fermer</button></div>
 </div></div>
 
 <div id="ov-ad" class="ov" role="dialog" aria-modal="true" aria-labelledby="ad-h"><div class="box">
