@@ -18,6 +18,7 @@ import { PAGES, SOUS, openPage, sector } from "./pages.js";
 import { discover, record } from "./skills.js";
 import { today } from "./save.js";
 import { cleanPseudo, pseudoIdea } from "./settings.js";
+import { ATELIER_STEPS, createAtelier } from "./atelier.js";
 
 export const PWORLD = { x: -400, y: -400, w: 2800, h: 1100 };
 const SK = 700, SZ = 1600;                   // le skatepark, la scie de près (l'atelier est à 0) ; assez loin pour qu'un écran large ne voie jamais l'un depuis l'autre
@@ -31,10 +32,12 @@ const FR = {
   ines: [{ x: -5, y: 30, w: 340, h: 205 }, { x: 0, y: 60, w: 300, h: 175 }],
   saw: [{ x: SZ + 10, y: 18, w: 380, h: 262 }, { x: SZ + 50, y: 18, w: 290, h: 270 }],
   skate: [{ x: SK, y: 30, w: 400, h: 205 }, { x: SK, y: 40, w: 400, h: 190 }],
-  jump: [{ x: SK + 100, y: 10, w: 320, h: 220 }, { x: SK + 112, y: 20, w: 268, h: 220 }] // la caméra s'approche du saut (1re grande victoire)
+  jump: [{ x: SK + 100, y: 10, w: 320, h: 220 }, { x: SK + 112, y: 20, w: 268, h: 220 }], // la caméra s'approche du saut (1re grande victoire)
+  demo: [{ x: 96, y: 62, w: 208, h: 116 }, { x: 106, y: 58, w: 176, h: 132 }] // l'établi de près : Bolt montre le rapporteur (lieu 0)
 };
-export const STEPS = ["look", "lettre", "reveil", "coffre", "equerres", "angle", "ines", "plan", "oeil", "degre", "demitour", "calcul", "scie", "essai", "voiture", "fiche", "carte"];
-export const RAMPE_STEPS = STEPS.slice(STEPS.indexOf("ines"));
+export const STEPS = ["look", "lettre", "reveil", "coffre", "equerres", "angle", "ines", "plan", "oeil", "degre", "demitour", "calcul", "scie", "essai", "voiture", "fiche", "carte", ...ATELIER_STEPS];
+export const RAMPE_STEPS = STEPS.slice(STEPS.indexOf("ines"), STEPS.indexOf("carte"));
+export { ATELIER_STEPS };
 const H = { bolt: 98, toi: 152, ines: 156, tom: 118 }; // hauteur des dessins (avant l'échelle)
 const SCALE = { bolt: .6, toi: .62, ines: .62, tom: .62 };
 const SWEAT = ["#4A5F8A", "#2E7D55", "#B5452F", "#6B4FA3", "#E0A030"], CAPS = ["#2B2622", "#C8336E", "#2F74B5", "#F2F2F2", "#2FA38F"];
@@ -112,7 +115,7 @@ export function createPrologue(ctx) {
   const plankH = (w, light) => wood([[-w / 2, -4], [w / 2, -4], [w / 2, 4], [-w / 2, 4]], { light });
   function pile() { sc.put("pile", { html: [[-34, -6, -8], [-6, -12, 6], [18, -5, -14], [-20, -18, 12], [8, -22, -4]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})">${plankH(60)}</g>`).join(""), x: 182, y: FLOOR, o: 1 }); }
   function scatter() { sc.put("pile", { html: [[-60, -4], [-4, -4], [52, -4], [-30, -12], [24, -12]].map(([x, y]) => `<g transform="translate(${x} ${y})">${plankH(48)}</g>`).join(""), x: 150, y: FLOOR, o: .95 }); }
-  function only(keepIds) { for (const id of ["toi", "bolt", "ines", "tom", "pile", "rampeK", "car", "saw", "choix", "suite", "recoupe", "eqBig", "eqSmall", "eqSlot", "eqOk", "mot", "coffreTap", "coins", "chute"]) if (!keepIds.includes(id)) sc.del(id); }
+  function only(keepIds) { for (const id of sc.ids()) if (!/^bg/.test(id) && !keepIds.includes(id)) sc.del(id); } // tout sauf les décors
   function atelier(o = {}) {
     decor(); only([]);
     person("toi", o.toi ?? 74, FLOOR); person("bolt", o.bolt ?? 182, FLOOR, { face: o.face || "neutre" });
@@ -126,11 +129,11 @@ export function createPrologue(ctx) {
     panel = mountPanel(host, spec, { onAny: () => sound.unlock() }); return panel;
   }
   function closePanel() { if (panel) { panel.destroy(); panel = null; } host.hidden = true; host.className = "pnl"; ctx.gest.lock(false); ctx.gest.ignore(400); }
-  function page(id) {
+  function page(id, po = {}) {
     return new Promise(res => {
       closePanel(); host.hidden = false; host.className = "pnl carnet"; ctx.gest.lock(true); D.cut(); stopGhost();
       discover(S(), PAGES[id].skill); unlock(id);
-      const pg = openPage(host, id, { sound: k => sound.sfx(k), fast, onAny: () => sound.unlock(), onOk: () => { closePanel(); res(); } });
+      const pg = openPage(host, id, { review: !!po.review, sound: k => sound.sfx(k), fast, onAny: () => sound.unlock(), onOk: () => { closePanel(); res(); } });
       panel = pg.panel;
     });
   }
@@ -468,21 +471,26 @@ export function createPrologue(ctx) {
 
   /* ---------- 14. La carte du quartier (simple : l'étape 5 la complète) ---------- */
   const PLACES = [["atelier", "L'atelier", 160, 118], ["skatepark", "Le skatepark", 66, 50], ["basket", "Le basket", 254, 50], ["parc", "Le parc", 66, 186], ["stade", "Le stade", 254, 186], ["marche", "Le marché", 160, 252]];
-  async function carte() {
-    skate(); sc.put("rampeK", { html: rampeSVG(RAMPE.coin), x: RB[0], y: RB[1], o: 1 }); await go("skate", 0);
-    if (S().story.moment !== "atelier") { S().story.moment = "atelier"; store.save(); }
-    await new Promise(() => {
-      const n = pro().proj || 0;
+  /* La carte est un passage : on touche le lieu qui attend (il brille). next = ce lieu ; bg = la scène derrière. */
+  async function carte(next = "atelier", bg = null) {
+    if (bg) await bg(); else { skate(); sc.put("rampeK", { html: rampeSVG(RAMPE.coin), x: RB[0], y: RB[1], o: 1 }); await go("skate", 0); }
+    if (["prologue", "rampe"].includes(S().story.moment)) { S().story.moment = "atelier"; store.save(); }
+    await new Promise(res => {
+      const n = pro().proj || 0, done = !!pro().atelier;
       const fig = () => `<path d="M16 118H304M160 30V252M66 50V186M254 50V186M66 50H254M66 186H254" stroke="#d8c9ab" stroke-width="10" stroke-linecap="round" fill="none"/>` + PLACES.map(([k, nm, x, y]) => {
-        const on = k === "atelier" || k === "skatepark", sk = k === "skatepark";
-        return `<g data-tap="p:${k}" tabindex="0" role="button" aria-label="${nm}"><rect x="${x - 52}" y="${y - 27}" width="104" height="54" rx="12" fill="${k === "atelier" ? "#F4C542" : on ? "#FFE48A" : "#D6D0C4"}" stroke="${C.ink}" stroke-width="${k === "atelier" ? 3 : 1.6}"/>${T(x, sk ? y - 7 : y, nm, { fs: 13, fw: 700, c: on ? C.ink : "#5f584b" })}${sk ? [0, 1, 2, 3].map(i => `<circle cx="${x - 15 + i * 10}" cy="${y + 12}" r="3.6" fill="${i < n ? "#F4C542" : "#7b8290"}" stroke="${C.ink}" stroke-width="1"/>`).join("") : ""}</g>`;
+        const on = k === "atelier" || k === "skatepark", sk = k === "skatepark", nx = k === next;
+        return `<g data-tap="p:${k}" tabindex="0" role="button" aria-label="${nm}">${nx ? `<rect class="halo" x="${x - 60}" y="${y - 35}" width="120" height="70" rx="16" fill="#F7E9CF"/>` : ""}<rect x="${x - 52}" y="${y - 27}" width="104" height="54" rx="12" fill="${k === "atelier" ? "#F4C542" : on ? "#FFE48A" : "#D6D0C4"}" stroke="${C.ink}" stroke-width="${nx ? 3 : 1.6}"/>${T(x, sk ? y - 7 : y, nm, { fs: 13, fw: 700, c: on ? C.ink : "#5f584b" })}${sk ? [0, 1, 2, 3].map(i => `<circle cx="${x - 15 + i * 10}" cy="${y + 12}" r="3.6" fill="${i < n ? "#F4C542" : "#7b8290"}" stroke="${C.ink}" stroke-width="1"/>`).join("") : ""}</g>`;
       }).join("");
-      const MSG = { atelier: "L'atelier : la suite commence ici, avec Bolt. Elle arrive bientôt.", skatepark: `Le skatepark : ${n} projecteur allumé sur 4. Chaque commande en rallume un.`, basket: "Le basket : éteint pour l'instant.", parc: "Le parc : éteint pour l'instant.", stade: "Le stade : éteint pour l'instant.", marche: "Le marché : éteint pour l'instant." };
-      const P = openPanel({ title: "Le quartier", vb: [6, 16, 308, 268], fig, hint: "Touche un lieu.", text: ["La rampe d'Inès est finie. Le quartier t'attend."],
-        hand: { p: { tap(k) { sound.sfx("pop"); P.msg(MSG[k]); } } },
+      const MSG = { atelier: done ? "L'atelier : rangé. Son enseigne brille." : "L'atelier : Bolt t'y attend.", skatepark: `Le skatepark : ${n} projecteur allumé sur 4. Chaque commande en rallume un.` + (next === "skatepark" ? " La suite arrive bientôt." : ""), basket: "Le basket : éteint pour l'instant.", parc: "Le parc : éteint pour l'instant.", stade: "Le stade : éteint pour l'instant.", marche: "Le marché : éteint pour l'instant." };
+      const GOES = { atelier: !done };
+      const P = openPanel({ title: "Le quartier", vb: [6, 8, 308, 280], fig, hint: next === "atelier" ? "Touche l'atelier : il brille." : "Touche un lieu.", text: [done ? "L'atelier est rangé. Le skatepark t'attend." : "La rampe d'Inès est finie. Le quartier t'attend."],
+        hand: { p: { tap(k) { sound.sfx("pop"); if (k === next && GOES[k]) { closePanel(); res(); return; } P.msg(MSG[k]); } } },
         buttons: [{ id: "carnet", t: "Revoir le carnet" }], on: b => { if (b === "carnet") ctx.openCarnet && ctx.openCarnet(); } }, "carte");
     });
   }
+
+  /* ---------- le lieu 0 : l'atelier (atelier.js) ---------- */
+  const AT = createAtelier({ S, store, sound, fast, sleep, keep, pro, go, person, face, say, sayId, clearOf, openPanel, closePanel, page, wait, fire, D, sc, ghost, stopGhost, bz, atelier, carte, unlock });
 
   /* ---------- le déroulé ---------- */
   class Restart { constructor(at) { this.at = at; } }
@@ -492,7 +500,8 @@ export function createPrologue(ctx) {
     ines, plan, oeil,
     degre: async () => { await inesScene(); await page("degre"); },
     demitour: async () => { await inesScene(); await page("demitour"); },
-    calcul, scie, essai, voiture, fiche, carte
+    calcul, scie, essai, voiture, fiche, carte: () => carte("atelier"),
+    ...AT.STEP
   };
   async function play(from) {
     const id = ++run;
@@ -500,6 +509,7 @@ export function createPrologue(ctx) {
     while (i < STEPS.length && id === run) {
       const k = STEPS[i]; cur = k; keep({ at: k }); W = {};
       if (RAMPE_STEPS.includes(k) && S().story.moment === "prologue") { S().story.moment = "rampe"; store.save(); }
+      if (ATELIER_STEPS.includes(k) && ["prologue", "rampe"].includes(S().story.moment)) { S().story.moment = "atelier"; store.save(); }
       ctx.onStep && ctx.onStep(k);
       try { await STEP[k](); }
       catch (e) { if (e instanceof Restart) { if (id !== run) return; i = STEPS.indexOf(e.at); continue; } throw e; }

@@ -14,6 +14,7 @@ import { fitView } from "../src/camera.js";
 import { wordCount, judges, badStyle, BUB_MAX, BUB_LONG } from "../src/words.js";
 import { pose, pasjuste, sbtn, GRAMMAR } from "../src/draw.js";
 import { VOICES, syllables } from "../src/sound.js";
+import { KINDS, kindOf, CHUTES, squareSays, triWhy, NOM_PIECES, NOM_ASKS, vertexOf, namesOf, askName, nomWhy, rows, poses, snapPose, RAP_PIECES, rapWhy, rapCheck, rapAid, norm360 } from "../src/engine/atelier.js";
 import { RAMPE, SAW, cutAt, keptPiece, chutePiece, rampePlan, flapAngle, jumps, calc, whySub, palier, FICHE_RAMPE } from "../src/engine/rampe.js";
 
 let fails = 0, n = 0;
@@ -143,7 +144,7 @@ for (const l of LINES) {
   ok(!ids.has(l.id), "réplique en double " + l.id); ids.add(l.id);
   ok(MOMENTS.includes(l.m) || l.m === "essai", `${l.id} : moment ${l.m}`);
   ok(WHO.includes(l.who) && VOICES[l.who], `${l.id} : qui parle ${l.who}`);
-  const t = line(l.id, { pseudo: "Copeau Turbo", a: "40°", s: "80°" });
+  const t = line(l.id, { pseudo: "Copeau Turbo", a: "40°", s: "80°", n: "ABC" });
   ok(wordCount(t) <= (l.long ? BUB_LONG : BUB_MAX), `${l.id} : ${wordCount(t)} mots « ${t} »`);
   ok(!judges(t) && !badStyle(t), `${l.id} : mot qui juge « ${t} »`);
   ok(!/\{\w+\}/.test(t), `${l.id} : un trou pas rempli`);
@@ -229,6 +230,43 @@ ok(/ajouté/.test(whySub(215).t) && /morceau/.test(whySub(35).t) && /toute la pl
 eq(FICHE_RAMPE.map(f => f.n), ["Sur le plan", "Toujours vrai", "Donc"], "la fiche : les 3 tampons, dans l'ordre");
 ok(/180° − 35° = 145°/.test(FICHE_RAMPE[2].l) && 180 - 35 === 145, "la fiche : le calcul refait");
 ok(FICHE_RAMPE.every(f => !/\^/.test(f.l)), "la fiche de la rampe : pas de nom en 3 lettres (appris juste après, dans l'atelier)");
+
+sec("13. Le lieu 0 : l'atelier (tri, noms, rapporteur)");
+// le tri : chaque chute a son bac, refait à la main ; les 4 bacs servent ; le piège de 84° a l'air droit
+eq([30, 89, 90, 91, 179, 180].map(kindOf), ["aigu", "aigu", "droit", "obtus", "obtus", "plat"], "aigu < 90 = droit < obtus < 180 = plat");
+ok(new Set(CHUTES.map(c => kindOf(c.a))).size === 4, "le tas de chutes a des pièces pour les 4 bacs");
+ok(CHUTES.filter(c => c.trap).length === 1 && CHUTES.find(c => c.trap).a === 84 && kindOf(84) === "aigu", "le piège : 84°, aigu, il a l'air droit");
+eq([84, 90, 120].map(squareSays), ["dedans", "colle", "jour"], "l'équerre : le bois passe dessous, colle, ou laisse du jour");
+for (const c of CHUTES) for (const b of KINDS.map(k => k.k)) {
+  const w = triWhy(c.a, b);
+  if (b === kindOf(c.a)) ok(w === null, `tri ${c.a}° dans ${b} : juste`);
+  else { ok(typeof w === "string" && w.length > 10 && !judges(w), `tri ${c.a}° dans ${b} : un pourquoi sans mot qui juge (« ${w} »)`); ok(wordCount(w) <= 20, `tri : message court (${w})`); }
+}
+ok(/équerre/.test(triWhy(84, "droit")) && /aigu/i.test(triWhy(84, "droit", true)), "84° rangé « droit » : poser l'équerre, puis elle dit aigu");
+// nommer : une seule pièce a la bonne lettre au coin, pour chaque demande ; tourner ne change pas le nom
+for (const q of NOM_ASKS) {
+  const good = NOM_PIECES.filter(p => p.corner === vertexOf(q));
+  ok(good.length === 1, `nommer ${q} : une seule pièce a ${vertexOf(q)} au coin`);
+  ok(namesOf(good[0]).includes(q), `nommer ${q} : c'est bien un de ses 2 noms (${namesOf(good[0])})`);
+  NOM_PIECES.filter(p => p !== good[0]).forEach(p => { const w = nomWhy(q, p); ok(w && w.includes(vertexOf(q)) && !judges(w), `nommer ${q} sur ${p.corner} : « ${w} »`); });
+}
+eq([askName("ABC", "3"), askName("ABC", "1"), askName("BCA", "1")], ["ABC", "B", "C"], "le réglage 3 lettres / 1 lettre");
+// le rapporteur : chaque pose refaite à la main (la rangée qui part de 0 lit l'écart des 2 côtés, l'autre lit 180 moins)
+for (const P of RAP_PIECES) {
+  const ps = poses(P.s1, P.s2), diff = Math.min(Math.abs(P.s2 - P.s1), 360 - Math.abs(P.s2 - P.s1));
+  ok(diff === P.a, `pièce ${P.id} : ${P.a}° = l'écart des 2 côtés (${P.s1}° et ${P.s2}°)`);
+  ok(ps.length === 2, `pièce ${P.id} : 2 poses justes (la ligne de foi sur l'un ou l'autre côté)`);
+  ps.forEach(q => { ok(q.read === P.a && q.other === 180 - P.a, `pièce ${P.id}, pose ${q.th}° : on lit ${q.read} sur la rangée ${q.row}, l'autre dit ${q.other}`); const r = rows(q.th, q.on); ok(r && Math.round(q.row === "in" ? r.in : r.out) === 0, `pièce ${P.id} : la rangée ${q.row} part de 0 sur le côté posé`); });
+  ok(![50, 65, 40, 75, 70].includes(P.a) && ![50, 65, 40, 75, 70].includes(180 - P.a), `pièce ${P.id} : ni ${P.a} ni ${180 - P.a} ne sont des nombres du coffre`);
+  const sn = snapPose(norm360(ps[0].th + 9), P.s1, P.s2); ok(sn && sn.th === ps[0].th, `pièce ${P.id} : l'aimant ramène à 9° près`);
+  ok(snapPose(norm360(ps[0].th + 30), P.s1, P.s2, 12) === null || Math.abs(((snapPose(norm360(ps[0].th + 30), P.s1, P.s2, 12).th - ps[0].th + 540) % 360) - 180) > 12, `pièce ${P.id} : pas d'aimant à 30°`);
+  ok(rapWhy(P.a, P.a, 180 - P.a) === null, `pièce ${P.id} : ${P.a} est juste`);
+  ok(/autre rangée/.test(rapWhy(180 - P.a, P.a, 180 - P.a)), `pièce ${P.id} : ${180 - P.a}, c'est l'autre rangée`);
+  [P.a + 2, 200, P.a < 90 ? 100 : 80, P.a + 20].forEach(v => { const w = rapWhy(v, P.a, 180 - P.a); ok(w && !judges(w) && wordCount(w) <= 20, `pièce ${P.id}, lu ${v} : « ${w} »`); });
+  ok(new RegExp(String(P.a)).test(rapCheck(P.a)) && (P.a > 90 ? /plus que 90/ : /moins que 90/).test(rapCheck(P.a)), `pièce ${P.id} : comparer avec ce qu'on voit`);
+}
+ok(new Set(poses(RAP_PIECES[0].s1, RAP_PIECES[0].s2).map(q => q.row)).size === 2 && poses(RAP_PIECES[1].s1, RAP_PIECES[1].s2).some(q => q.row === "out"), "les 2 rangées servent (une pièce vers la droite, une vers la gauche)");
+eq([0, 1, 2, 3, 4, 9].map(rapAid), [0, 0, 1, 1, 2, 2], "l'aide du rapporteur s'efface en 3 temps");
 
 console.log(fails ? `BRIQUES : ${fails} échec(s) sur ${n}` : `BRIQUES : TOUT VA BIEN (${n} vérifications)`);
 process.exit(fails ? 1 : 0);

@@ -24,7 +24,13 @@ export const LINES = [
   { id: "r.tire", m: "rampe", who: "bolt", t: "Tire la poignée vers le bas." },
   { id: "r.pose", m: "rampe", who: "bolt", t: "Clac ! Elle pose à plat !" },
   { id: "r.bascule", m: "rampe", who: "bolt", t: "Ça bascule : {a} + 35 = {s}.", long: 1 },
-  { id: "r.recoupe", m: "rampe", who: "bolt", t: "Il faut 180. On recoupe ?" }
+  { id: "r.recoupe", m: "rampe", who: "bolt", t: "Il faut 180. On recoupe ?" },
+  /* Le lieu 0, l'atelier (étape 4a). */
+  { id: "a.oeil", m: "atelier", who: "bolt", t: "Droit ! Ça se voit !" },
+  { id: "a.trie", m: "atelier", who: "bolt", t: "Tout est rangé ! Merci {pseudo} !" },
+  { id: "a.nom1", m: "atelier", who: "bolt", t: "Passe-moi la pièce {n} !" },
+  { id: "a.atoi", m: "atelier", who: "bolt", t: "À toi. La croix d'abord !" },
+  { id: "a.mesure", m: "atelier", who: "bolt", t: "120 et 55 ! Je note tout !" }
 ];
 export const L = Object.fromEntries(LINES.map(l => [l.id, l]));
 export function line(id, vars = {}) {
