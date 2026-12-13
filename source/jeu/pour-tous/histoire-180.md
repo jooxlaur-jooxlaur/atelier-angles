@@ -89,6 +89,7 @@ D'accord, avec une limite. La règle qui ne se discute pas reste : **jamais se s
 - Pas de compteur de chutes, de score total ni de classement.
 
 ## 9. Les défis suivants : plusieurs angles par niveau, et justifier (13 décembre, nuit ; mes recommandations, carte blanche)
+> **Dépassé la même nuit** par `plan-aiguillages.md` (le prototype des aiguillages : la chaîne et le sticker y deviennent possibles, et l'Étoile y est bien devenue la Part).
 
 **Les questions de l'adulte** : « as-tu prévu des niveaux où il faut déduire les mesures d'un ou plusieurs angles à partir de règles ? Vraiment plusieurs à deviner sur le même niveau » ; « as-tu prévu que le joueur doive justifier ses choix (pourquoi ce nombre, quelle règle) ? » ; avec ses fiches de cours, « ne transforme pas ce jeu en cours ».
 

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>180 · Les aiguillages (prototype)</title>
+<!--LEXEND-->
+<style>
+/* Prototype « Les aiguillages » (13 décembre 2026, nuit). Un fichier, hors ligne, rien ne quitte l'appareil.
+   L'idée : chaque aiguillage de la ville est un cadenas ; son code, c'est la mesure de son angle.
+   On règle tous les aiguillages (avec la raison : un sticker, puis le nombre), puis on roule. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0d1a;color:#f4f1ff;font-family:Lexend,system-ui,sans-serif;font-size:16px;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font-family:inherit;font-size:17px;font-weight:800;border:0;border-radius:14px;cursor:pointer;color:#10132a;background:#f4f1ff;min-height:48px;min-width:48px;padding:0 14px}
+button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+#app{height:100%}
+.screen{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;text-align:center;overflow:auto}
+.big{font-weight:900;color:#ff4fa3;font-size:min(30vw,22vh,150px);line-height:1;transform:rotate(-4deg);text-shadow:0 0 24px rgba(255,79,163,.5)}
+.tag{color:#ffd23f;font-weight:800;font-size:20px}
+.btns{display:flex;flex-direction:column;gap:10px;width:min(320px,90%)}
+.btns button{min-height:54px;font-size:18px}
+.pink{background:#ff4fa3;color:#fff}
+.yel{background:#ffd23f}
+.ghost{background:transparent;color:#f4f1ff;border:2px solid #5b6290}
+.small{color:#8a90b8;font-size:16px}
+/* la carte */
+.map{justify-content:flex-start;gap:10px;padding-top:12px}
+.map h1{margin:6px 0 2px;font-size:22px}
+.stop{display:flex;align-items:center;gap:12px;width:min(460px,100%);text-align:left;background:#161a36;border-radius:16px;padding:10px 12px;border:2px solid #2a2f5a;color:#f4f1ff;min-height:64px}
+.stop .ic{flex:0 0 48px;height:48px;border-radius:12px;background:#0b0d1a;display:flex;align-items:center;justify-content:center;color:#ffd23f}
+.stop b{display:block;font-size:17px}
+.stop span{font-size:16px;color:#aab0d8}
+.stop.done{border-color:#7dff9a}
+.stop.lock{opacity:.5}
+.stop .st{margin-left:auto;font-size:16px;color:#7dff9a;white-space:nowrap}
+/* un niveau */
+.lv{height:100%;display:flex;flex-direction:column}
+.hd{flex:0 0 48px;display:flex;align-items:center;gap:8px;padding:0 8px;background:#0b0d1a}
+.hd .nm{flex:1;text-align:center;font-weight:900;font-size:17px;letter-spacing:.04em}
+.hd button{min-width:48px;min-height:44px;padding:0 8px;background:#161a36;color:#f4f1ff;font-size:16px;display:flex;align-items:center;justify-content:center}
+.hat{position:relative;display:inline-block;padding-top:.28em;line-height:1}.hat svg{position:absolute;left:0;top:0;width:100%;height:.36em}
+.lv.paper .panel{background:#e9dfc4;color:#1d2238;border-color:#c9bfa3}.lv.paper .ptitle{color:#5a5136}.lv.paper .calc{color:#1d2238}.lv.paper .stk{background:#f6f1e3;color:#7a5a00;border-color:#c9bfa3}
+.fig{flex:1 1 auto;min-height:0;position:relative}
+.fig svg{width:100%;height:100%;display:block}
+.say{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:92%;background:rgba(16,19,42,.92);border:2px solid #ffd23f;color:#ffd23f;border-radius:14px;padding:6px 12px;font-weight:800;font-size:17px;text-align:center;pointer-events:none;transition:opacity .3s}
+.say.ora{border-color:#ff9a3c;color:#ff9a3c}
+.say.vio{border-color:#b98cff;color:#d9c2ff}
+.say.grn{border-color:#7dff9a;color:#7dff9a}
+.say.hide{opacity:0}
+.panel{flex:0 0 auto;background:#161a36;border-top:2px solid #2a2f5a;padding:8px 10px 10px;min-height:64px}
+.prow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.ptitle{font-weight:900;font-size:16px;color:#aab0d8;text-align:center;margin:0 0 6px;letter-spacing:.05em}
+.stks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:#0b0d1a;color:#ffd23f;border:2px solid #3a4078;border-radius:12px;min-height:64px;padding:4px 2px;font-size:16px;font-weight:700}
+.stk svg{width:34px;height:34px}
+.stk.no{border:2px dashed #ff9a3c;color:#ff9a3c;animation:shake .35s}
+.stk.hint{border-color:#7dff9a;box-shadow:0 0 0 3px rgba(125,255,154,.35)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.calc{text-align:center;font-weight:900;font-size:22px;margin:2px 0 6px;color:#f4f1ff}
+.calc .q{color:#ffd23f}
+.calc .v{display:inline-block;min-width:64px;border-bottom:3px solid #ffd23f;color:#ffd23f}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.keys button{min-height:48px;min-width:0;padding:0;font-size:20px;background:#f4f1ff}
+.keys .ok{background:#7dff9a}
+.go{width:100%;min-height:56px;font-size:20px;background:#ff4fa3;color:#fff}
+.help{color:#ff9a3c;font-weight:800;text-align:center;margin:2px 0 6px;font-size:17px}
+/* fin de niveau, code, stickers */
+.over{position:fixed;inset:0;background:rgba(11,13,26,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;z-index:5;overflow:auto}
+.code{font-size:44px;font-weight:900;letter-spacing:.18em;color:#ffd23f;background:#161a36;border:3px dashed #ffd23f;border-radius:16px;padding:6px 18px}
+.codein{font-family:inherit;font-size:36px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;width:min(260px,80vw);text-align:center;border-radius:14px;border:3px solid #ffd23f;background:#0b0d1a;color:#ffd23f;padding:6px}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:min(640px,100%)}
+.card{background:#161a36;border:2px solid #2a2f5a;border-radius:16px;padding:8px;color:#f4f1ff;text-align:center}
+.card svg.mini{width:100%;height:110px}
+.card b{display:block;font-size:17px;color:#ffd23f}
+.card span{display:block;font-size:16px;color:#aab0d8}
+.card.locked{opacity:.45}
+.cards{display:flex;flex-direction:column;gap:8px;width:min(520px,100%)}
+.cards button{background:#f6f1e3;color:#1d2238;text-align:left;font-weight:700;font-size:17px;padding:10px 14px;min-height:56px;border:2px solid #c9bfa3}
+.cards button.on{background:#7dff9a;border-color:#2c7a43}
+.cards button.no{animation:shake .35s;border:2px dashed #ff9a3c}
+/* le cahier (Spots du livre) */
+.lv.paper,.lv.paper .hd{background:#f3ecd9;color:#1d2238}
+.lv.paper .hd button{background:#e2d8bd;color:#1d2238}
+@media (orientation:landscape) and (max-height:600px){
+  .lv{display:grid;grid-template-columns:1fr minmax(300px,42%);grid-template-rows:48px 1fr}
+  .hd{grid-column:1/3}
+  .fig{grid-column:1;grid-row:2}
+  .panel{grid-column:2;grid-row:2;border-top:0;border-left:2px solid #2a2f5a;overflow:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+const VERSION = "proto 1";
+const VITE = /[?&]vite/.test(location.search), SPD = VITE ? 1400 : 150, TS = VITE ? 0.12 : 1;
+const KEY = "angles-180-aiguillages";
+let SAVE = { max: 0, uses: {}, seen: [] };
+try { Object.assign(SAVE, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { } };
+const $ = (s, r = document) => r.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, at = {}, par) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; }
+const C = { rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", vio: "#b98cff" };
+
+/* ================= LES STICKERS : « ce que je vois » =================
+   Chacun dit sa règle en 6 mots, avec un petit dessin. Son nom du collège se gagne : 3 réussites, et le sticker se retourne. */
+const STK = {
+  ligne: { n: "ligne", say: "Ligne plate : les 2 font 180.", prof: "supplémentaires", f: a => 180 - a[0], e: a => `180 − ${a[0]}`,
+    ico: '<path d="M3 30H37"/><path d="M20 30L31 8"/><path d="M11 30a9 9 0 0 1 13-8" stroke-width="2"/>' },
+  coin: { n: "coin", say: "Coin carré : les 2 font 90.", prof: "complémentaires", f: a => 90 - a[0], e: a => `90 − ${a[0]}`,
+    ico: '<path d="M8 5V33H37"/><path d="M8 25h8v8" stroke-width="2"/><path d="M8 33L31 12"/>' },
+  croix: { n: "croix", say: "Face à face : pareils.", prof: "opposés par le sommet", f: a => a[0], e: a => `pareil que ${a[0]}`,
+    ico: '<path d="M5 8L35 32M5 32L35 8"/>' },
+  part: { n: "parts", say: "Parts collées : on additionne.", prof: "adjacents", f: a => a[0] + a[1], e: a => `${a[0]} + ${a[1]}`,
+    ico: '<path d="M4 33H37M4 33L31 13M4 33L16 5"/>' },
+  moitie: { n: "moitié", say: "Coupé en 2 parts égales.", prof: "bissectrice", f: a => a[0] / 2, e: a => `${a[0]} ÷ 2`,
+    ico: '<path d="M4 33H37M4 33L20 5"/><path d="M4 33L34 17" stroke-dasharray="3 3"/>' },
+  f: { n: "F", say: "Le F : même place, pareils.", prof: "correspondants", f: a => a[0], e: a => `pareil que ${a[0]}`,
+    ico: '<path d="M13 37L22 3"/><path d="M19 14H37M15 30H33"/>' },
+  z: { n: "Z", say: "Le Z : ses 2 coins, pareils.", prof: "alternes-internes", f: a => a[0], e: a => `pareil que ${a[0]}`,
+    ico: '<path d="M7 9H31L11 31H35"/>' },
+  tri: { n: "triangle", say: "Triangle : les 3 font 180.", prof: "somme des angles du triangle", f: a => 180 - a[0] - a[1], e: a => `180 − ${a[0]} − ${a[1]}`,
+    ico: '<path d="M5 34H35L17 6Z"/>' },
+};
+const NOPE = { ligne: "Ici, pas de ligne plate utile.", coin: "Pas de coin carré ici.", croix: "Pas de croix utile ici.", part: "Pas de parts à additionner.",
+  moitie: "Rien n'est coupé en 2 ici.", f: "Pas de F entre rails //.", z: "Pas de Z entre rails //.", tri: "Pas de triangle utile ici." };
+const ICO = {
+  map: '<svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M5 9l10-4 10 4 10-4v26l-10 4-10-4-10 4z"/><path d="M15 5v26M25 9v26"/></svg>',
+  book: '<svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="3"/><rect x="22" y="6" width="12" height="12" rx="3"/><rect x="6" y="22" width="12" height="12" rx="3"/><path d="M22 34l6-12 6 12z"/></svg>' };
+/* le chapeau des angles (comme au cahier : l'accent sur les 3 lettres) */
+const hat = nm => `<span class="hat"><svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11L50 2L97 11" fill="none" stroke="currentColor" stroke-width="7" vector-effect="non-scaling-stroke" style="stroke-width:2px"/></svg>${nm}</span>`;
+const icon = (k, sz = 34) => `<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${STK[k].ico}</svg>`;
+
+/* ================= LES VILLES (une par compétence ; la vue ment : les angles ne sont pas dessinés en vraie grandeur) =================
+   s : les angles. Un tag (val) est une vraie mesure. Un « ? » (ans) se calcule ; why : les stickers qui marchent, avec ce qu'ils relient (via)
+   et la forme qu'ils dessinent (path). sw : son rang d'aiguillage sur la route (null : un coin utile, pas un aiguillage).
+   aide : 2 = le calcul écrit avec ses nombres, 1 = le calcul à trous, 0 = rien (l'aide s'efface dans le niveau même). */
+const MID = [130, 260], NJ = [230, 110];
+const JUM = { lines: [[10, 110, 350, 110], [10, 260, 350, 260], [70, 350, 290, 20]], par: [[300, 110], [300, 260]] };
+const LV = [
+  { q: "LA LIGNE", what: "la ligne plate : 180", say: "Règle les aiguillages. Puis roule.", stk: ["ligne"], demo: "ligne",
+    lines: [[10, 260, 350, 260], [110, 260, 200, 60], [60, 100, 340, 20]],
+    route: [[328, 260], [110, 260], [200, 60], [340, 20]], fz: { at: 2, p: [282, 92] },
+    s: [
+      { id: "t1", v: [110, 260], p: [10, 260], q: [200, 60], val: 130 },
+      { id: "a", v: [110, 260], p: [350, 260], q: [200, 60], ans: 50, sw: 0, aide: 2, why: { ligne: { via: ["t1"], path: [[[10, 260], [350, 260]]] } } },
+      { id: "t2", v: [200, 60], p: [60, 100], q: [110, 260], val: 70 },
+      { id: "b", v: [200, 60], p: [110, 260], q: [340, 20], ans: 110, sw: 1, aide: 1, why: { ligne: { via: ["t2"], path: [[[60, 100], [340, 20]]] } } },
+    ] },
+  { q: "LE COIN", what: "le coin carré : 90", say: "Un coin carré. Le même jeu.", stk: ["ligne", "coin"], demo: "coin",
+    lines: [[90, 270, 345, 270], [90, 270, 90, 20], [90, 270, 300, 90], [230, 20, 345, 135]], sq: [[[90, 270], [345, 270], [90, 20]]],
+    route: [[90, 20], [90, 270], [300, 90], [345, 135]], fz: { at: 2, p: [318, 30] },
+    s: [
+      { id: "t1", v: [90, 270], p: [345, 270], q: [300, 90], val: 35, lr: 70 },
+      { id: "a", v: [90, 270], p: [90, 20], q: [300, 90], ans: 55, sw: 0, aide: 2, why: { coin: { via: ["t1"], path: [[[90, 20], [90, 270], [345, 270]]] } } },
+      { id: "t2", v: [300, 90], p: [90, 270], q: [230, 20], val: 100 },
+      { id: "b", v: [300, 90], p: [90, 270], q: [345, 135], ans: 80, sw: 1, aide: 1, why: { ligne: { via: ["t2"], path: [[[230, 20], [345, 135]]] } } },
+    ] },
+  { q: "LA CROIX", what: "face à face : pareils", say: "Une croix : regarde en face.", stk: ["ligne", "coin", "croix"], demo: "croix",
+    lines: [[20, 100, 340, 280], [60, 340, 300, 40], [150, 102.5, 350, 102.5]],
+    route: [[20, 100], [180, 190], [250, 102.5], [350, 102.5]], fz: { at: 2, p: [300, 160] },
+    s: [
+      { id: "t1", v: [180, 190], p: [340, 280], q: [60, 340], val: 75 },
+      { id: "a", v: [180, 190], p: [20, 100], q: [250, 102.5], ans: 75, sw: 0, aide: 2, why: { croix: { via: ["t1"], path: [[[20, 100], [340, 280]], [[60, 340], [300, 40]]] } } },
+      { id: "t2", v: [250, 102.5], p: [150, 102.5], q: [180, 190], val: 130, lr: 56 },
+      { id: "b", v: [250, 102.5], p: [180, 190], q: [350, 102.5], ans: 50, sw: 1, aide: 1, why: { ligne: { via: ["t2"], path: [[[150, 102.5], [350, 102.5]]] } } },
+    ] },
+  { q: "LA PART", what: "on additionne ; la moitié", say: "Des parts collées. Puis une moitié.", stk: ["ligne", "croix", "part", "moitie"], demo: "part", demo2: "moitie",
+    lines: [[50, 300, 345, 300], [50, 300, 300, 160], [50, 300, 170, 80], [170, 80, 345, 70], [170, 80, 261, 224]],
+    ticks: [[[170, 80], [50, 300], [261, 224]], [[170, 80], [261, 224], [345, 70]]],
+    route: [[345, 300], [50, 300], [170, 80], [261, 224]], fz: { at: 2, p: [100, 40] },
+    s: [
+      { id: "t1", v: [50, 300], p: [345, 300], q: [300, 160], val: 25, r: 60, lr: 100 },
+      { id: "t2", v: [50, 300], p: [300, 160], q: [170, 80], val: 40, r: 60, lr: 100 },
+      { id: "a", v: [50, 300], p: [345, 300], q: [170, 80], ans: 65, sw: 0, aide: 2, r: 30, lr: 48, why: { part: { via: ["t1", "t2"], path: [[[345, 300], [50, 300], [170, 80]]] } } },
+      { id: "t3", v: [170, 80], p: [50, 300], q: [345, 70], val: 110, r: 48, lr: 76 },
+      { id: "b", v: [170, 80], p: [50, 300], q: [261, 224], ans: 55, sw: 1, aide: 1, r: 26, lr: 46, why: { moitie: { via: ["t3"], path: [[[50, 300], [170, 80], [345, 70]], [[170, 80], [261, 224]]] } } },
+    ] },
+  { q: "LES JUMEAUX : LE F", what: "rails // : le F", say: "Les Jumeaux : 2 rails //.", stk: ["ligne", "croix", "f"], demo: "f", ...JUM,
+    route: [[350, 110], NJ, MID, [10, 260]], fz: { at: 2, p: [60, 320] },
+    s: [
+      { id: "t1", v: MID, p: [350, 260], q: NJ, val: 65 },
+      { id: "c", v: NJ, p: [350, 110], q: [290, 20], ans: 65, sw: null, aide: 2, why: { f: { via: ["t1"], path: [[[70, 350], [290, 20]], [[130, 260], [350, 260]], [[230, 110], [350, 110]]] } } },
+      { id: "a", v: NJ, p: [350, 110], q: MID, ans: 115, sw: 0, aide: 1, why: { ligne: { via: ["c"], path: [[[70, 350], [290, 20]]] }, z: { via: ["b"], path: [[[350, 110], [230, 110], [130, 260], [10, 260]]] } } },
+      { id: "b", v: MID, p: NJ, q: [10, 260], ans: 115, sw: 1, aide: 0, why: { ligne: { via: ["t1"], path: [[[10, 260], [350, 260]]] }, z: { via: ["a"], path: [[[350, 110], [230, 110], [130, 260], [10, 260]]] } } },
+    ] },
+  { q: "LES JUMEAUX : LE Z", what: "rails // : le Z", say: "Un Z se cache entre les rails.", stk: ["ligne", "croix", "f", "z"], demo: "z", ...JUM,
+    route: [[10, 260], MID, NJ, [350, 110]], fz: { at: 2, p: [300, 60] },
+    s: [
+      { id: "t1", v: NJ, p: [10, 110], q: MID, val: 65 },
+      { id: "c", v: MID, p: [350, 260], q: NJ, ans: 65, sw: null, aide: 2, why: { z: { via: ["t1"], path: [[[10, 110], [230, 110], [130, 260], [350, 260]]] } } },
+      { id: "a", v: MID, p: [10, 260], q: NJ, ans: 115, sw: 0, aide: 1, why: { ligne: { via: ["c"], path: [[[10, 260], [350, 260]]] } } },
+      { id: "b", v: NJ, p: MID, q: [350, 110], ans: 115, sw: 1, aide: 0, why: { ligne: { via: ["t1"], path: [[[10, 110], [350, 110]]] }, z: { via: ["a"], path: [[[10, 260], [130, 260], [230, 110], [350, 110]]] } } },
+    ] },
+  { q: "LES FAUSSAIRES", what: "un faux tag à démasquer", say: "Les Faussaires ont peint un faux tag.", stk: ["ligne", "croix", "f", "z"], noPar: true,
+    lines: [[10, 100, 350, 100], [10, 245, 350, 275], [60, 350, 300, 20]],
+    route: [[10, 245], [128.7, 255.5], [241.8, 100], [350, 100]], fz: { at: 2, p: [310, 150] },
+    s: [
+      { id: "t1", v: [128.7, 255.5], p: [350, 275], q: [241.8, 100], val: 68 },
+      { id: "t2", v: [241.8, 100], p: [10, 100], q: [128.7, 255.5], val: 72 },
+      { id: "a", v: [128.7, 255.5], p: [10, 245], q: [241.8, 100], ans: 112, sw: 0, aide: 1, fake: 72, why: { ligne: { via: ["t1"], path: [[[10, 245], [350, 275]]] } } },
+      { id: "b", v: [241.8, 100], p: [128.7, 255.5], q: [350, 100], ans: 108, sw: 1, aide: 0, why: { ligne: { via: ["t2"], path: [[[10, 100], [350, 100]]] } } },
+    ] },
+  { q: "LA BOUCLE", what: "le triangle : 180", say: "Un triangle. 3 coins, 180.", stk: ["ligne", "croix", "z", "tri"], demo: "tri",
+    lines: [[40, 330, 340, 300], [340, 300, 130, 80], [40, 330, 150, 25]],
+    route: [[40, 330], [340, 300], [130, 80], [150, 25]], fz: { at: 2, p: [230, 60] },
+    s: [
+      { id: "t1", v: [40, 330], p: [340, 300], q: [130, 80], val: 50 },
+      { id: "t2", v: [130, 80], p: [40, 330], q: [340, 300], val: 60 },
+      { id: "a", v: [340, 300], p: [40, 330], q: [130, 80], ans: 70, sw: 0, aide: 2, why: { tri: { via: ["t1", "t2"], path: [[[40, 330], [340, 300], [130, 80], [40, 330]]] } } },
+      { id: "b", v: [130, 80], p: [340, 300], q: [150, 25], ans: 120, sw: 1, aide: 0, why: { ligne: { via: ["t2"], path: [[[40, 330], [150, 25]]] } } },
+    ] },
+  { q: "LES SPOTS DU LIVRE", what: "la figure du livre", say: "La ville… c'était ton cahier.", stk: ["ligne", "coin", "croix", "part", "moitie", "f", "z", "tri"], paper: true, ...JUM,
+    letters: [["A", 22, 96], ["B", 322, 134], ["C", 22, 282], ["D", 338, 282], ["E", 300, 30], ["F", 58, 342], ["N", 258, 92], ["M", 112, 286]],
+    route: [[10, 260], MID, NJ, [350, 110]], fz: { at: 2, p: [300, 62] },
+    s: [
+      { id: "t1", v: NJ, p: [10, 110], q: [290, 20], val: 115, nm: "ANE" },
+      { id: "b", v: NJ, p: MID, q: [350, 110], ans: 115, sw: 1, aide: 0, nm: "MNB", why: { croix: { via: ["t1"], path: [[[10, 110], [350, 110]], [[70, 350], [290, 20]]] } } },
+      { id: "a", v: MID, p: [10, 260], q: NJ, ans: 115, sw: 0, aide: 0, nm: "CMN", why: { f: { via: ["t1"], path: [[[70, 350], [290, 20]], [[130, 260], [10, 260]], [[230, 110], [10, 110]]] }, z: { via: ["b"], path: [[[10, 260], [130, 260], [230, 110], [350, 110]]] } } },
+    ] },
+];
+for (const L of LV) { L.S = {}; L.s.forEach(s => L.S[s.id] = s); L.sws = L.s.filter(s => s.sw !== null && s.sw !== undefined).sort((a, b) => a.sw - b.sw); }
+
+/* ================= LE CODE DE SAUVEGARDE (sans inscription, sans internet) =================
+   Comme un ticket de vestiaire qui porte lui-même le numéro de ta place : 4 signes qui contiennent le niveau atteint,
+   un tirage au hasard (le code change à chaque fois) et une petite vérification (un code tapé au hasard ne marche presque jamais). */
+const ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";            // 31 signes : ni 0/O, ni 1/I/L
+const chk = (l, s) => ((((l * 131 + s * 197 + 89) ^ 0x5b) * 73 + 41) & 255);
+const scr = x => { x ^= 0x2D5A3; return ((x << 7) | (x >>> 12)) & 0x7FFFF; };
+const uns = x => { x = ((x >>> 7) | (x << 12)) & 0x7FFFF; return x ^ 0x2D5A3; };
+function encode(l) { const s = Math.floor(Math.random() * 32); let x = scr((l & 63) | (s << 6) | (chk(l, s) << 11)), o = ""; for (let i = 0; i < 4; i++) { o = ALPH[x % 31] + o; x = Math.floor(x / 31); } return o; }
+function decode(c) {
+  c = String(c).toUpperCase().replace(/[^A-Z0-9]/g, ""); if (c.length !== 4) return null;
+  let x = 0; for (const ch of c) { const i = ALPH.indexOf(ch); if (i < 0) return null; x = x * 31 + i; }
+  if (x > 0x7FFFF) return null; x = uns(x); const l = x & 63, s = (x >> 6) & 31;
+  return (x >>> 11) === chk(l, s) && l <= LV.length ? l : null;
+}
+
+/* ================= OUTILS DE DESSIN ================= */
+const ang = (v, p) => Math.atan2(p[1] - v[1], p[0] - v[0]);
+const nrm = a => { while (a <= -Math.PI) a += 2 * Math.PI; while (a > Math.PI) a -= 2 * Math.PI; return a; };
+const at = (v, a, r) => [v[0] + Math.cos(a) * r, v[1] + Math.sin(a) * r];
+const f1 = n => Math.round(n * 10) / 10;
+function sector(s, r) { const a1 = ang(s.v, s.p), d = nrm(ang(s.v, s.q) - a1), p1 = at(s.v, a1, r), p2 = at(s.v, a1 + d, r); return { d: `M${f1(s.v[0])} ${f1(s.v[1])}L${f1(p1[0])} ${f1(p1[1])}A${r} ${r} 0 0 ${d > 0 ? 1 : 0} ${f1(p2[0])} ${f1(p2[1])}Z`, mid: a1 + d / 2, a1, dd: d }; }
+function arc(s, r) { const o = sector(s, r); return o.d.replace(/^M[^L]*L/, "M").replace(/Z$/, ""); }
+const sleep = ms => new Promise(r => setTimeout(r, ms * TS));
+
+/* ================= L'ÉTAT ================= */
+let G = { ph: "title", lv: 0 };
+function show(html) { $("#app").innerHTML = html; }
+
+/* ----- l'écran titre ----- */
+function title() {
+  G.ph = "title";
+  show(`<div class="screen">
+    <div class="big">180</div>
+    <div class="tag">LES RIDERS TOMBENT. PAS TOI.</div>
+    <div class="small" style="max-width:420px">Prototype : chaque aiguillage est un cadenas. Son code, c'est la mesure de son angle.</div>
+    <div class="btns"><button class="pink" id="go">JOUER</button><button class="yel" id="code">J'AI UN CODE</button><button class="ghost" id="bk">MES STICKERS</button></div>
+    <div class="small">Le jeu des angles · ${VERSION}</div></div>`);
+  $("#go").onclick = map; $("#code").onclick = codeIn; $("#bk").onclick = () => book(title);
+}
+/* ----- la carte des quartiers ----- */
+function map() {
+  G.ph = "map";
+  const rows = LV.map((L, i) => {
+    const done = i < SAVE.max, open = i <= SAVE.max;
+    const ic = L.demo ? icon(L.demo, 30) : L.paper ? '<svg viewBox="0 0 40 40" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 5h20l5 5v25H8z"/><path d="M13 16h15M13 23h15M13 30h9"/></svg>' : '<svg viewBox="0 0 40 40" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 30L20 8 32 30"/><circle cx="20" cy="20" r="4"/></svg>';
+    return `<button class="stop ${done ? "done" : ""} ${open ? "" : "lock"}" data-i="${i}" ${open ? "" : "aria-disabled=\"true\""}><div class="ic">${ic}</div><div><b>${L.q}</b><span>${L.what}</span></div><div class="st">${done ? "FAIT" : open ? "À TOI" : "PLUS TARD"}</div></button>`;
+  }).join("");
+  show(`<div class="screen map"><h1>LA VILLE</h1><div class="small">Le jeu entier : 47 niveaux. Ici, un niveau par quartier.</div>${rows}
+    <div class="btns" style="margin-top:6px"><button class="yel" id="code">J'AI UN CODE</button><button class="ghost" id="bk">MES STICKERS</button><button class="ghost" id="ti">L'ÉCRAN TITRE</button></div></div>`);
+  document.querySelectorAll(".stop").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i <= SAVE.max) play(i); else say0(b); });
+  $("#code").onclick = codeIn; $("#bk").onclick = () => book(map); $("#ti").onclick = title;
+}
+function say0(b) { b.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], 300); }
+/* ----- taper son code ----- */
+function codeIn() {
+  G.ph = "code";
+  show(`<div class="screen"><div class="tag">TON CODE</div><div class="small">Celui qu'on t'a donné à la fin d'un quartier.</div>
+    <input class="codein" id="ci" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Ton code de 4 signes">
+    <div id="cm" class="small" style="min-height:24px"></div>
+    <div class="btns"><button class="pink" id="ok">C'EST PARTI</button><button class="ghost" id="back">RETOUR</button></div></div>`);
+  const ci = $("#ci"); ci.focus();
+  const go = () => { const l = decode(ci.value); if (l === null) { $("#cm").textContent = "Ce code ne marche pas. Vérifie les 4 signes."; $("#cm").style.color = C.ora; return; } SAVE.max = l; save(); $("#cm").textContent = ""; map(); };
+  $("#ok").onclick = go; ci.onkeydown = e => { if (e.key === "Enter") go(); }; $("#back").onclick = title;
+}
+/* ----- le carnet de stickers ----- */
+function miniFig(k, T) {    // une petite figure qui montre la règle, avec des nombres d'exemple
+  const F = {
+    ligne: `<path d="M10 80H190" class="r"/><path d="M90 80L140 15" class="r"/><path d="M90 80L60 80A30 30 0 0 1 108 56Z" class="pk"/><path d="M90 80L120 80A30 30 0 0 0 108 56Z" class="yl"/>${tx(T,0,"130",'x="62" y="62"')}${tx(T,1,"50",'x="128" y="70"')}`,
+    coin: `<path d="M40 90V10M40 90H190" class="r"/><path d="M40 90L170 25" class="r"/><path d="M40 72h18v18" class="r2"/><path d="M40 90L95 90A55 55 0 0 0 89 65Z" class="pk"/><path d="M40 90L89 65A55 55 0 0 0 40 35Z" class="yl"/>${tx(T,0,"30",'x="100" y="84"')}${tx(T,1,"60",'x="56" y="52"')}`,
+    croix: `<path d="M20 15L180 95M20 95L180 15" class="r"/><path d="M100 55L68 39A36 36 0 0 0 68 71Z" class="pk"/><path d="M100 55L132 71A36 36 0 0 0 132 39Z" class="yl"/>${tx(T,0,"50",'x="48" y="62"')}${tx(T,1,"50",'x="140" y="62"')}`,
+    part: `<path d="M20 95H190M20 95L180 40M20 95L110 10" class="r"/><path d="M20 95L80 95A60 60 0 0 0 77 76Z" class="pk"/><path d="M20 95L77 76A60 60 0 0 0 64 54Z" class="pk2"/>${tx(T,0,"20",'x="92" y="92"')}${tx(T,1,"30",'x="86" y="70"')}${tx(T,2,"50",'x="124" y="30"')}`,
+    moitie: `<path d="M20 95H190M20 95L100 10" class="r"/><path d="M20 95L190 52" class="r2" stroke-dasharray="6 5"/><path d="M20 95L80 95A60 60 0 0 0 61 51Z" class="pk"/>${tx(T,0,"80",'x="70" y="48"')}${tx(T,1,"40 + 40",'x="150" y="40"')}`,
+    f: `<path d="M10 35H190M10 85H190" class="r"/><path d="M60 105L150 5" class="r"/><path d="M132 35L160 35A28 28 0 0 0 150 15Z" class="pk"/><path d="M87 85L115 85A28 28 0 0 0 105 65Z" class="yl"/>${tx(T,0,"60",'x="166" y="26"')}${tx(T,1,"60",'x="120" y="78"')}`,
+    z: `<path d="M10 35H190M10 85H190" class="r"/><path d="M60 105L150 5" class="r"/><path d="M132 35L104 35A28 28 0 0 0 114 55Z" class="pk"/><path d="M87 85L115 85A28 28 0 0 0 105 65Z" class="yl"/>${tx(T,0,"60",'x="86" y="52"')}${tx(T,1,"60",'x="120" y="78"')}`,
+    tri: `<path d="M20 95H180L70 12Z" class="r"/>${tx(T,0,"60",'x="36" y="86"')}${tx(T,1,"50",'x="140" y="86"')}${tx(T,2,"70",'x="64" y="44"')}`,
+  };
+  return `<svg class="mini" viewBox="0 0 200 110"><style>.r{stroke:#3ee8ff;stroke-width:3;fill:none}.r2{stroke:#3ee8ff;stroke-width:2;fill:none}.pk{fill:rgba(255,79,163,.45)}.pk2{fill:rgba(255,79,163,.25)}.yl{fill:rgba(255,210,63,.5)}text{fill:#f4f1ff;font:800 18px Lexend,sans-serif}.y{fill:#ffd23f}</style>${F[k]}</svg>`;
+}
+function tx(T, i, d, attrs) { const v = T ? String(T[i]) : d, q = /\?/.test(v) || (!T && i > 0 && /class/.test(attrs)); return `<text ${attrs}${/\?/.test(v) ? ' class="y"' : ""}>${v}</text>`; }
+function book(back) {
+  G.ph = "book";
+  const cards = Object.keys(STK).map(k => {
+    const seen = SAVE.seen.includes(k), u = SAVE.uses[k] || 0, master = u >= 3;
+    return `<div class="card ${seen ? "" : "locked"}">${miniFig(k)}<b>${seen ? STK[k].say : "Pas encore vu"}</b><span>${master ? "Au collège : « " + STK[k].prof + " »" : seen ? `Son nom du collège : encore ${3 - u} réussite${3 - u > 1 ? "s" : ""}` : "Il t'attend en ville"}</span></div>`;
+  }).join("");
+  show(`<div class="screen map"><h1>MES STICKERS</h1><div class="small">Chaque sticker, c'est une chose que tu sais voir.</div><div class="book">${cards}</div><div class="btns"><button class="ghost" id="back">RETOUR</button></div></div>`);
+  $("#back").onclick = back;
+}
+
+/* ================= UN NIVEAU ================= */
+function play(i) {
+  const L = LV[i];
+  G = { ph: "plan", lv: i, L, given: null, vals: {}, stk: {}, ok: {}, falls: {}, wrongStk: {}, taunt: false, freed: false, rider: null, open: null };
+  show(`<div class="lv ${L.paper ? "paper" : ""}"><div class="hd"><button id="mp" aria-label="La carte">${ICO.map}</button><div class="nm">${L.q}</div><button id="bk" aria-label="Mes stickers">${ICO.book}</button></div>
+    <div class="fig"><svg id="sv" viewBox="0 0 360 360" preserveAspectRatio="xMidYMid meet"></svg><div class="say hide" id="say"></div></div>
+    <div class="panel" id="pn"></div></div>`);
+  $("#mp").onclick = () => { stopRide(); map(); };
+  $("#bk").onclick = () => { stopRide(); book(() => play(i)); };
+  drawFig(); idle();
+  if (L.paper) { $(".lv").animate([{ background: "#0b0d1a" }, { background: "#f3ecd9" }], 1600 * TS); }
+  const intro = async () => {
+    say(L.say, "", 2600);
+    const nw = [L.demo, L.demo2].filter(k => k && !SAVE.seen.includes(k));
+    for (const k of nw) { await sleep(900); await demo(k); }
+    [L.demo, L.demo2].forEach(k => { if (k && !SAVE.seen.includes(k)) SAVE.seen.push(k); }); save();
+  };
+  intro();
+}
+let sayT = null;
+function say(t, cls = "", ms = 2400) { const s = $("#say"); if (!s) return; s.className = "say " + cls; s.textContent = t; clearTimeout(sayT); if (ms) sayT = setTimeout(() => { s.classList.add("hide"); }, ms * TS); }
+/* le sticker nouveau se montre : sa carte, sa règle en 6 mots (on fait d'abord, le mot vient après) */
+function demo(k) {
+  return new Promise(res => {
+    const o = document.createElement("div"); o.className = "over"; o.id = "demo";
+    o.innerHTML = `<div class="ptitle">UN NOUVEAU STICKER</div><div class="card" style="width:min(340px,90vw)">${miniFig(k)}<b>${STK[k].say}</b><span>Le sticker « ${STK[k].n} » est à toi.</span></div><button class="pink" id="dk" style="min-width:200px">JE VOIS</button>`;
+    document.body.appendChild(o); $("#dk").onclick = () => { o.remove(); res(); };
+  });
+}
+
+function known(id) { const s = G.L.S[id]; return s.val !== undefined ? s.val : G.vals[id]; }
+function drawFig() {
+  const L = G.L, sv = $("#sv"); sv.innerHTML = "";
+  const paper = !!L.paper, railC = paper ? "#1d2238" : C.rail, txtC = paper ? "#1d2238" : C.wht;
+  const g0 = el("g", {}, sv);
+  // les rails (la ville ment : un double trait rose et vert)
+  L.lines.forEach(l => {
+    if (!paper) { el("line", { x1: l[0] - 1.5, y1: l[1], x2: l[2] - 1.5, y2: l[3], stroke: "#ff2fd0", "stroke-width": 3, opacity: .35, "stroke-linecap": "round" }, g0); el("line", { x1: l[0] + 1.5, y1: l[1], x2: l[2] + 1.5, y2: l[3], stroke: "#2fffe0", "stroke-width": 3, opacity: .35, "stroke-linecap": "round" }, g0); el("line", { x1: l[0], y1: l[1], x2: l[2], y2: l[3], stroke: "rgba(62,232,255,.14)", "stroke-width": 12, "stroke-linecap": "round" }, g0); }
+    el("line", { x1: l[0], y1: l[1], x2: l[2], y2: l[3], stroke: railC, "stroke-width": paper ? 2.2 : 4, "stroke-linecap": "round" }, g0);
+  });
+  // les marques du cours : // (rails parallèles), coin carré, les 2 moitiés égales
+  (L.par || []).forEach(([x, y]) => { const p = el("path", { d: `M${x - 9} ${y - 7}l7 7-7 7M${x - 1} ${y - 7}l7 7-7 7`, stroke: paper ? "#1d2238" : C.yel, "stroke-width": 2.6, fill: "none", "stroke-linecap": "round" }, g0); });
+  (L.sq || []).forEach(([v, p, q]) => { const a = ang(v, p), b = ang(v, q), u = at(v, a, 16), w = at(v, b, 16), c = [u[0] + w[0] - v[0], u[1] + w[1] - v[1]]; el("path", { d: `M${u}L${c}L${w}`, stroke: C.yel, "stroke-width": 2.5, fill: "none" }, g0); });
+  (L.ticks || []).forEach(([v, p, q]) => { const s = { v, p, q }, o = sector(s, 38), m = at(v, o.mid, 38), t1 = at(v, o.mid, 32), t2 = at(v, o.mid, 44); el("path", { d: arc(s, 38), stroke: C.yel, "stroke-width": 2, fill: "none" }, g0); el("line", { x1: t1[0], y1: t1[1], x2: t2[0], y2: t2[1], stroke: C.yel, "stroke-width": 2.5 }, g0); });
+  (L.letters || []).forEach(([t, x, y]) => { const e = el("text", { x, y, fill: "#1d2238", "font-size": 20, "font-weight": 800, "font-style": "italic", "text-anchor": "middle", "dominant-baseline": "central" }, g0); e.textContent = t; });
+  // le spot d'arrivée
+  const ex = L.route[L.route.length - 1];
+  el("circle", { cx: ex[0], cy: ex[1], r: 13, fill: "none", stroke: C.grn, "stroke-width": 5, opacity: .9 }, g0);
+  // les angles
+  G.gs = el("g", {}, sv);
+  L.s.forEach(s => drawSector(s));
+  G.gov = el("g", {}, sv);          // les formes des stickers
+  G.gfz = el("g", {}, sv);          // le rider figé
+  G.grd = el("g", {}, sv);          // les riders
+  drawFrozen();
+  placeRider(L.route[0], ang(L.route[0], L.route[1]));
+}
+function drawSector(s) {
+  const L = G.L, old = $("#s-" + s.id); if (old) old.remove();
+  const g = el("g", { id: "s-" + s.id }, G.gs), r = s.r || 30, o = sector(s, r), lr = s.lr || 54, lp = at(s.v, o.mid, lr);
+  const isTag = s.val !== undefined, v = G.vals[s.id], ok = G.ok[s.id];
+  if (isTag) {
+    el("path", { d: o.d, fill: "rgba(255,79,163,.30)", stroke: C.pink, "stroke-width": 2 }, g);
+    lab(g, lp, String(s.val), C.pink, "#fff", false);
+  } else {
+    el("path", { d: o.d, fill: v !== undefined ? "rgba(255,210,63,.22)" : "rgba(255,210,63,.10)", stroke: C.yel, "stroke-width": 2.2, "stroke-dasharray": ok ? "" : "5 4" }, g);
+    if (s.fake !== undefined && !ok && v === undefined) {   // le faux tag des Faussaires (violet, un masque)
+      const f = el("g", {}, g); lab(f, lp, String(s.fake), C.vio, "#1d0b33", false);
+      const m = el("path", { d: `M${lp[0] + 16} ${lp[1] - 30}q6 -6 12 0q6 -6 12 0v5q-6 6 -12 0q-6 6 -12 0z`, fill: "#1d0b33", stroke: C.vio, "stroke-width": 1.5 }, f);
+      const q = el("g", { transform: `translate(${lp[0] - 34} ${lp[1] - 30})` }, g); el("circle", { r: 13, fill: C.yel }, q); const t = el("text", { "text-anchor": "middle", "dominant-baseline": "central", "font-size": 19, "font-weight": 900, fill: C.ink }, q); t.textContent = "?";
+    } else if (v === undefined) {
+      const q = el("g", { transform: `translate(${lp[0]} ${lp[1]})` }, g); el("circle", { r: 16, fill: C.yel }, q); const t = el("text", { "text-anchor": "middle", "dominant-baseline": "central", "font-size": 20, "font-weight": 900, fill: C.ink }, q); t.textContent = "?";
+    } else {
+      lab(g, lp, (ok ? "✓ " : "") + v, C.yel, C.ink, !ok);
+    }
+    const hit = el("circle", { cx: lp[0], cy: lp[1], r: 27, fill: "transparent", id: "q-" + s.id, style: "cursor:pointer" }, g);
+    hit.addEventListener("click", () => { if (G.ph === "plan") ask(s.id); });
+  }
+}
+function lab(g, p, t, bg, fg, dash) {
+  const w = 14 + t.length * 12.5, x = p[0] - w / 2, y = p[1] - 15;
+  el("rect", { x, y, width: w, height: 30, rx: 10, fill: bg, stroke: dash ? C.ink : "none", "stroke-width": dash ? 2 : 0, "stroke-dasharray": dash ? "4 3" : "" }, g);
+  const e = el("text", { x: p[0], y: p[1] + 1, "text-anchor": "middle", "dominant-baseline": "central", "font-size": 20, "font-weight": 900, fill: fg }, g); e.textContent = t;
+}
+/* ----- les riders, vus de dessus ----- */
+const LOOK = { you: { cap: C.pink, body: "#6a4cff", board: C.wht }, him: { cap: C.grn, body: "#2f8f6a", board: C.yel } };
+function riderG(par, look, lying) {
+  const g = el("g", {}, par);
+  if (lying) {
+    el("ellipse", { cx: -2, cy: 4, rx: 22, ry: 8, fill: "rgba(0,0,0,.35)" }, g);
+    el("path", { d: "M-6 -3L-21 -9M-6 3L-20 8", stroke: "#4a4f6e", "stroke-width": 5, "stroke-linecap": "round" }, g);
+    el("ellipse", { cx: 2, cy: 0, rx: 11, ry: 7.5, fill: "#5a6080" }, g); el("circle", { cx: 15, cy: 0, r: 5.5, fill: "#8a8fa8" }, g);
+    for (let i = 0; i < 6; i++) el("rect", { x: -18 + i * 7, y: (i % 3) * 6 - 8, width: 4, height: 4, fill: i % 2 ? "#ff2fd0" : "#2fffe0", class: "px" }, g);
+    el("rect", { x: 22, y: 8, width: 30, height: 11, rx: 5, fill: "#7a7f98", transform: "rotate(30 37 13)" }, g);
+    return g;
+  }
+  el("ellipse", { cx: 3, cy: 4, rx: 20, ry: 8, fill: "rgba(0,0,0,.35)" }, g);
+  if (look === LOOK.you) el("path", { d: "M20 -4L70 -18V18L20 4Z", fill: "rgba(255,240,180,.35)" }, g);
+  el("rect", { x: -19, y: -7, width: 36, height: 14, rx: 7, fill: look.board }, g); el("path", { d: "M11 -7L25 0L11 7Z", fill: look.board }, g);
+  el("ellipse", { cx: 0, cy: 0, rx: 6.5, ry: 11.5, fill: look.body }, g); el("circle", { cx: 0, cy: 0, r: 5.4, fill: "#f2c49b" }, g);
+  el("path", { d: "M0 -5.4A5.4 5.4 0 0 0 0 5.4Z", fill: look.cap }, g); el("rect", { x: 2, y: -3, width: 5, height: 6, fill: look.cap }, g);
+  return g;
+}
+function placeRider(p, a) { if (!G.rider) G.rider = riderG(G.grd, LOOK.you); G.rider.setAttribute("transform", `translate(${f1(p[0])} ${f1(p[1])}) rotate(${f1(a * 180 / Math.PI)}) scale(.85)`); }
+function drawFrozen() {
+  G.gfz.innerHTML = ""; const fz = G.L.fz; if (!fz || G.freed) return;
+  const g = riderG(G.gfz, LOOK.him, true); g.setAttribute("transform", `translate(${fz.p[0]} ${fz.p[1]}) rotate(25) scale(.85)`);
+}
+
+/* ================= LE PANNEAU : régler un aiguillage ================= */
+function idle() {
+  const L = G.L, set = L.sws.every(s => G.vals[s.id] !== undefined);
+  const pn = $("#pn"); if (!pn) return;
+  if (set) { pn.innerHTML = `<button class="go" id="gb">C'EST PARTI</button>`; $("#gb").onclick = ride; }
+  else pn.innerHTML = `<div class="ptitle" style="margin:12px 0">TOUCHE UN <span style="color:${C.yel}">?</span> DE LA VILLE</div>`;
+}
+function ask(id, msg) {
+  const L = G.L, s = L.S[id]; G.open = id; G.pick = null; G.num = "";
+  hiliteClear(); pulse([id]); ring(id);
+  const titleT = (s.sw !== null && s.sw !== undefined ? `AIGUILLAGE ${s.sw + 1}` : "UN COIN UTILE") + (s.nm && L.paper ? " · " + hat(s.nm) : "");
+  const right = Object.keys(s.why);
+  const btns = L.stk.map(k => `<button class="stk ${(G.wrongStk[id] || 0) >= 2 && k === right[0] ? "hint" : ""}" data-k="${k}">${icon(k)}${STK[k].n}</button>`).join("");
+  $("#pn").innerHTML = `${msg ? `<div class="help">${msg}</div>` : ""}<div class="ptitle">${titleT} · JE VOIS…</div><div class="stks">${btns}</div>`;
+  document.querySelectorAll(".stk").forEach(b => b.onclick = () => pickStk(id, b.dataset.k, b));
+}
+async function pickStk(id, k, btn) {
+  const L = G.L, s = L.S[id], w = s.why[k];
+  if (!w) {
+    G.wrongStk[id] = (G.wrongStk[id] || 0) + 1;
+    btn.classList.add("no");
+    if ((k === "z" || k === "f") && L.noPar) { say("Pas de //, pas de " + (k === "z" ? "Z" : "F") + " !", "vio", 2600); flashRails(); setTimeout(() => say("68 et 72 : pas pareils. Pas //.", "vio", 3200), 2400 * TS); }
+    else say(NOPE[k], "ora", 2400);
+    if (G.wrongStk[id] >= 2) setTimeout(() => { const h = document.querySelector(`.stk[data-k="${Object.keys(s.why)[0]}"]`); if (h) h.classList.add("hint"); }, 500);
+    setTimeout(() => btn.classList.remove("no"), 600);
+    return;
+  }
+  const miss = w.via.filter(v => known(v) === undefined);
+  if (miss.length) { say("D'abord celui-là.", "ora", 2400); pulse(miss); return; }
+  G.pick = k;
+  $("#pn").innerHTML = `<div class="ptitle">${STK[k].n.toUpperCase()} …</div>`;
+  await shape(w, [...w.via, id]);
+  say(STK[k].say, "", 2600);
+  keypad(id);
+}
+function keypad(id) {
+  const L = G.L, s = L.S[id], k = G.pick, w = s.why[k], nums = w.via.map(known), aide = Math.max(s.aide, G.falls[id] ? 2 : 0);
+  const ex = STK[k].e(nums), exB = ex.replace(/\d+/g, "…");
+  const expr = aide >= 2 ? ex : aide === 1 ? exB : "";
+  $("#pn").innerHTML = `<div class="calc">${expr ? `<span>${expr}</span> = ` : `<span class="q">?</span> = `}<span class="v" id="nv">&nbsp;</span></div>
+    <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button data-n="${n}">${n}</button>`).join("")}<button data-n="del" aria-label="Effacer">⌫</button><button class="ok" data-n="ok">OK</button></div>`;
+  document.querySelectorAll(".keys button").forEach(b => b.onclick = () => {
+    const n = b.dataset.n;
+    if (n === "del") G.num = G.num.slice(0, -1);
+    else if (n === "ok") { if (!G.num) return; G.vals[id] = +G.num; G.stk[id] = k; G.ok[id] = false; drawSector(s); hiliteClear(); ringOff(); G.open = null; idle(); return; }
+    else if (G.num.length < 3) G.num += n;
+    $("#nv").innerHTML = G.num || "&nbsp;";
+  });
+}
+/* les formes : le sticker se dessine sur la ville, et ses angles battent */
+function shape(w, ids) {
+  hiliteClear();
+  w.path.forEach(pl => { el("polyline", { points: pl.map(p => p.join(",")).join(" "), fill: "none", stroke: C.yel, "stroke-width": 9, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: .55, pathLength: 1, class: "draw" }, G.gov); });
+  pulse(ids);
+  return sleep(1100);
+}
+function ring(id) { const s = G.L.S[id], o = sector(s, s.r || 30), lp = at(s.v, o.mid, s.lr || 54); if (G.gring) G.gring.remove(); G.gring = el("circle", { cx: lp[0], cy: lp[1], r: 24, fill: "none", stroke: G.L.paper ? "#1d2238" : "#fff", "stroke-width": 3, class: "ring" }, $("#sv")); }
+function ringOff() { if (G.gring) { G.gring.remove(); G.gring = null; } }
+function hiliteClear() { if (G.gov) G.gov.innerHTML = ""; document.querySelectorAll(".pulse").forEach(e => e.classList.remove("pulse")); }
+function pulse(ids) { ids.forEach(i => { const e = $("#s-" + i); if (e) e.classList.add("pulse"); }); }
+function flashRails() { if (!G.gov) return; G.L.lines.slice(0, 2).forEach(l => el("line", { x1: l[0], y1: l[1], x2: l[2], y2: l[3], stroke: C.ora, "stroke-width": 8, "stroke-dasharray": "10 8", opacity: .8 }, G.gov)); setTimeout(() => G.gov && (G.gov.innerHTML = ""), 2600 * TS); }
+
+/* ================= ROULER : la route vérifie tout ================= */
+let RAF = null;
+function stopRide() { if (RAF) cancelAnimationFrame(RAF); RAF = null; }
+function firstWrong(id, seen = new Set()) {    // la vraie cause d'une chute : en remontant les calculs du joueur
+  if (seen.has(id)) return null; seen.add(id);
+  const s = G.L.S[id]; if (s.val !== undefined) return null;
+  const k = G.stk[id], w = k && s.why[k];
+  if (w) for (const v of w.via) { const r = firstWrong(v, seen); if (r) return r; }
+  return G.vals[id] !== s.ans ? id : null;
+}
+function ride() {
+  const L = G.L; G.ph = "ride"; hiliteClear(); ringOff(); say("", "", 1);
+  $("#pn").innerHTML = `<div class="ptitle" style="margin:14px 0">ÇA ROULE…</div>`;
+  const pts = L.route; let seg = 0, d = 0, last = performance.now(); const trail = [pts[0]];
+  const step = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; d += SPD * dt;
+    let a = pts[seg], b = pts[seg + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    while (d >= len) {
+      d -= len; seg++;
+      if (seg >= pts.length - 1) { placeRider(b, ang(a, b)); return finish(); }
+      // un aiguillage : sa mesure est-elle la vraie ?
+      const sw = L.sws.find(s => s.v[0] === pts[seg][0] && s.v[1] === pts[seg][1]);
+      if (sw) {
+        if (G.vals[sw.id] !== sw.ans) return fall(sw, pts[seg], ang(pts[seg], pts[seg + 1]));
+        if (!G.ok[sw.id]) { G.ok[sw.id] = true; drawSector(sw); const k = G.stk[sw.id]; if (k) { SAVE.uses[k] = (SAVE.uses[k] || 0) + 1; save(); } }
+        if (L.fz && L.fz.at === seg && !G.freed && !G.given) { G.freed = true; drawFrozen(); G.fol = riderG(G.grd, LOOK.him); say("Il se relève. Il te suit !", "grn", 2000); }
+      }
+      a = pts[seg]; b = pts[seg + 1]; len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    }
+    const u = d / len, p = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+    trail.push(p); placeRider(p, ang(a, b));
+    if (G.fol) { const j = Math.max(0, trail.length - 1 - Math.round(36 / Math.max(1, SPD * dt))); const q = trail[j], r = trail[Math.max(0, j - 1)]; G.fol.setAttribute("transform", `translate(${f1(q[0])} ${f1(q[1])}) rotate(${f1(ang(r, q) * 180 / Math.PI)}) scale(.8)`); }
+    RAF = requestAnimationFrame(step);
+  };
+  RAF = requestAnimationFrame(step);
+}
+function fall(sw, p, aOut) {
+  const L = G.L; G.ph = "fall";
+  const off = Math.max(-60, Math.min(60, (G.vals[sw.id] - sw.ans))) * Math.PI / 180, a = aOut + (off || 0.5);
+  const t0 = performance.now(), D = 1000 * TS;
+  const st = now => {
+    const u = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - u, 3), q = at(p, a, 60 * e), lift = Math.sin(Math.PI * Math.min(1, u * 1.3));
+    G.rider.setAttribute("transform", `translate(${f1(q[0])} ${f1(q[1] - 18 * lift)}) rotate(${f1((a + u * 9) * 180 / Math.PI)}) scale(${f1(.85 + .35 * lift)})`);
+    if (u < 1) { RAF = requestAnimationFrame(st); return; }
+    for (let i = 0; i < 10; i++) { const b = at(q, i * 0.63, 10 + (i % 3) * 8); el("circle", { cx: b[0], cy: b[1], r: 3.5, fill: C.ora, class: "spark" }, G.gov); }
+    afterFall(sw);
+  };
+  RAF = requestAnimationFrame(st);
+}
+async function afterFall(sw) {
+  const L = G.L, root = firstWrong(sw.id) || sw.id, s = L.S[root];
+  G.falls[root] = (G.falls[root] || 0) + 1;
+  // le chambrage des Faussaires : une fois, la gamelle (jamais la tête), et l'aide arrive juste après
+  if (s.fake !== undefined && G.vals[root] === s.fake && !G.taunt) { G.taunt = true; say("Belle gamelle ! T'as cru notre tag ?", "vio", 2600); await sleep(2600); }
+  await sleep(500);
+  G.gov.innerHTML = ""; G.ph = "plan"; G.rider.remove(); G.rider = null; if (G.fol) { G.fol.remove(); G.fol = null; } G.freed = false; drawFrozen();
+  placeRider(L.route[0], ang(L.route[0], L.route[1]));
+  const k = G.stk[root], w = k && s.why[k];
+  if (G.falls[root] >= 2) {   // « Ce n'est pas grave » + la réponse et son pourquoi : jamais bloqué
+    const k2 = Object.keys(s.why).find(x => s.why[x].via.every(v => known(v) !== undefined)) || Object.keys(s.why)[0], w2 = s.why[k2];
+    G.vals[root] = s.ans; G.stk[root] = k2; G.given = k2; drawSector(s);
+    await shape(w2, [...w2.via, root]);
+    const nums = w2.via.map(known), ex = STK[k2].e(nums);
+    say(`Pas grave : ${ex} = ${s.ans}.`, "ora", 4000);
+    $("#pn").innerHTML = `<div class="help">${STK[k2].say}</div><button class="go" id="gb">C'EST PARTI</button>`; $("#gb").onclick = ride;
+    idleLater();
+  } else {
+    say(root !== sw.id ? "Presque ! L'erreur vient de plus tôt." : "Presque ! Regarde la forme.", "ora", 3000);
+    delete G.vals[root]; drawSector(s);
+    ask(root, root !== sw.id ? "Celui-ci faisait tomber la suite." : "Le bon sticker, puis compte bien.");
+  }
+}
+function idleLater() { }
+function finish() {
+  const L = G.L, i = G.lv; G.ph = "end";
+  if (SAVE.max < i + 1) SAVE.max = Math.min(LV.length, i + 1); save();
+  const code = encode(Math.min(LV.length, Math.max(SAVE.max, i + 1)));
+  setTimeout(() => {
+    if (L.paper) return redaction(code);
+    endCard(code);
+  }, 500 * TS);
+}
+function endCard(code, extra = "") {
+  const L = G.L, i = G.lv, o = document.createElement("div"); o.className = "over"; o.id = "end";
+  o.innerHTML = `<div class="tag">SPOT ATTEINT</div>${extra}<div class="small">${G.freed ? "Un rider de plus roule avec toi." : G.given ? "Le rider figé attend ta revanche : la même règle, d'autres nombres." : ""}</div>${!G.freed && G.given ? `<button class="yel" id="rv" style="min-width:220px">LA REVANCHE</button>` : ""}
+    <div class="ptitle">TON CODE</div><div class="code" id="cd">${code}</div><div class="small" style="max-width:340px">Note-le : il te ramène ici, sur n'importe quel appareil.</div>
+    <div class="btns">${i + 1 < LV.length ? `<button class="pink" id="nx">LA SUITE</button>` : ""}<button class="ghost" id="mp2">LA CARTE</button></div>`;
+  document.body.appendChild(o);
+  if ($("#nx")) $("#nx").onclick = () => { o.remove(); play(i + 1); };
+  if ($("#rv")) $("#rv").onclick = () => { o.remove(); revanche(code); };
+  $("#mp2").onclick = () => { o.remove(); map(); };
+}
+/* ----- la revanche : la règle de la réponse donnée, avec d'autres nombres, sans aide écrite ----- */
+function revanche(code) {
+  const k = G.given, R = (a, b, st = 5) => a + st * Math.floor(Math.random() * ((b - a) / st + 1));
+  let T, ans;
+  if (k === "ligne") { const x = R(105, 165); T = [x, "?"]; ans = 180 - x; } else if (k === "coin") { const x = R(20, 70); T = [x, "?"]; ans = 90 - x; }
+  else if (k === "part") { const a = R(15, 45), b = R(20, 50); T = [a, b, "?"]; ans = a + b; } else if (k === "moitie") { const a = R(60, 130, 10); T = [a, "? + ?"]; ans = a / 2; }
+  else if (k === "tri") { const a = R(40, 70), b = R(40, 70); T = [a, b, "?"]; ans = 180 - a - b; } else { const x = R(40, 80); T = [x, "?"]; ans = x; }
+  G.rv = { k, ans }; let num = "";
+  const o = document.createElement("div"); o.className = "over"; o.id = "rvo";
+  o.innerHTML = `<div class="tag">LA REVANCHE</div><div class="card" style="width:min(340px,90vw)">${miniFig(k, T)}<b>${STK[k].n.toUpperCase()}</b></div>
+    <div class="calc"><span class="q">?</span> = <span class="v" id="rn">&nbsp;</span></div>
+    <div class="keys" style="width:min(340px,92vw)">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button data-n="${n}">${n}</button>`).join("")}<button data-n="del" aria-label="Effacer">⌫</button><button class="ok" data-n="ok">OK</button></div><div id="rm" class="help" style="min-height:24px"></div>`;
+  document.body.appendChild(o);
+  o.querySelectorAll(".keys button").forEach(b => b.onclick = () => {
+    const n = b.dataset.n;
+    if (n === "del") num = num.slice(0, -1);
+    else if (n === "ok") { if (!num) return; o.remove();
+      if (+num === ans) { G.freed = true; G.given = null; drawFrozen(); return endCard(code, `<div class="tag" style="color:#7dff9a">Revanche gagnée ! Il te suit.</div>`); }
+      return endCard(code, `<div class="help">Pas grave : c'était ${ans}. ${STK[k].say}</div>`); }
+    else if (num.length < 3) num += n;
+    $("#rn").innerHTML = num || "&nbsp;";
+  });
+}
+/* ----- au cahier : la rédaction, c'est ta signature dans la langue du prof ----- */
+function redaction(code) {
+  const s = G.L.S.a, k = G.stk.a || "f", nm = k === "z" ? `${hat("CMN")} et ${hat("MNB")} sont alternes-internes` : `${hat("CMN")} et ${hat("ANE")} sont correspondants`;
+  const parts = [["Je sais que", "(AB) // (CD)."], ["Or", `${nm} : ils ont la même mesure.`], ["Donc", `${hat("CMN")} = ${s.ans}°.`]];
+  const order = [2, 0, 1];
+  const o = document.createElement("div"); o.className = "over"; o.id = "red";
+  o.innerHTML = `<div class="tag">TA SIGNATURE, EN LANGUE DU PROF</div><div class="small">Touche les 3 morceaux dans l'ordre.</div><div class="cards">${order.map(j => `<button data-j="${j}"><b>${parts[j][0]}</b> ${parts[j][1]}</button>`).join("")}</div><div id="rm" class="small" style="min-height:24px"></div>`;
+  document.body.appendChild(o);
+  let next = 0;
+  o.querySelectorAll(".cards button").forEach(b => b.onclick = () => {
+    if (+b.dataset.j === next) { b.classList.add("on"); next++; if (next === 3) { $("#rm").textContent = ""; setTimeout(() => { o.remove(); endCard(code, `<div class="tag" style="color:#7dff9a">Tu viens d'écrire une rédaction de 5e.</div>`); }, 900 * TS); } }
+    else { b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 500); $("#rm").textContent = next === 0 ? "On commence par ce qu'on sait." : next === 1 ? "Puis la règle qui relie." : "Et à la fin, la réponse."; $("#rm").style.color = C.ora; }
+  });
+}
+
+/* ================= POUR LES TESTS (et l'adulte) ================= */
+window.__p = { G: () => G, LV, encode, decode, SAVE: () => SAVE, play, map };
+const st = document.createElement("style");
+st.textContent = `.pulse path{animation:pl 0.9s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dr ${0.9 * TS}s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}.px{animation:px .5s steps(2) infinite}@keyframes px{50%{opacity:.2}}`;
+document.head.appendChild(st);
+title();
+</script>
+</body>
+</html>

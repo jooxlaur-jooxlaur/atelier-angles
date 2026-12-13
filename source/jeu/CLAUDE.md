@@ -32,7 +32,8 @@
 - L'histoire : `pour-tous/histoire-180.md` (2e version, **validée** : « Les riders tombent », plusieurs personnages, le chambrage encadré ; section 9 : la chaîne et le sticker pour les défis suivants). En jeu depuis la v6.3 : l'écran titre, les riders qui tombent et te suivent.
 - **Journal de partie** pour l'adulte : ajouter `?journal` à l'adresse ; bouton carnet ou touche J, « Copier », coller dans la conversation. Reste sur l'appareil.
 - Retours de l'adulte : `fiches/porte-7.md` (tableau « Retour | Ce qui change »), ses mots exacts.
-- Prochaine étape (`squelette.md` section 0) : finir le lot B, puis le lot C (le Coin et le sticker, la Croix et la 1re chaîne). Lots A et A bis (proto 4, 5, 6, v6.1, v6.2) faits ; lot B commencé (v6.3).
+- **Le prototype des aiguillages** (13 décembre, fin de nuit) : `pour-tous/proto-aiguillages.html` → `jeu/angles-180-aiguillages.html` ; le plan entier et la critique : `pour-tous/plan-aiguillages.md`. Test : `NODE_PATH=$(npm root -g) node pour-tous/tests/aiguillages.js /tmp/aig [414|320|896couche|1024]` → « AIGUILLAGES : TOUT VA BIEN ».
+- Prochaine étape (`squelette.md` section 0) : l'avis de l'adulte sur le prototype ; s'il valide, les aiguillages remplacent la roue. Lots A et A bis faits ; lot B commencé (v6.3).
 
 ## Qui teste
 - **L'adulte est le testeur.** L'élève ne teste pas les prototypes : l'adulte n'a pas de temps avec lui pour ça. Ne jamais le proposer.
@@ -84,6 +85,6 @@ Et la grille des 4 secondes, pour chaque écran : le but se voit ? ce qui se pre
 - Publier : commit, push sur la branche de la session puis sur `main` (accord de l'adulte). `jeu/` à la racine = fichiers générés.
 
 ## Où est quoi
-- **Actif** : `pour-tous/squelette.md`, `pour-tous/histoire-180.md`, `pour-tous/jeu180.html`, `pour-tous/tests/jeu180.js`, `pour-tous/tests/debutant.js`, `fiches/porte-7.md`, `publier.sh`, `index.html` (page des jeux).
+- **Actif** : `pour-tous/squelette.md`, `pour-tous/plan-aiguillages.md`, `pour-tous/proto-aiguillages.html`, `pour-tous/tests/aiguillages.js`, `pour-tous/histoire-180.md`, `pour-tous/jeu180.html`, `pour-tous/tests/jeu180.js`, `pour-tous/tests/debutant.js`, `fiches/porte-7.md`, `publier.sh`, `index.html` (page des jeux).
 - **Utile à relire** : `methode.md` (les 22 pièges ; la Boîte à jeux y renvoie), `fiches/porte-2.md` (exemple de tableau de bord ; la Boîte y renvoie), `pour-tous/jeu.md` (le joueur, ses erreurs fréquentes), `REPRISE.md` (l'histoire des essais n° 1 à 3).
 - **Archive** (gardée, ne commande plus, ne pas lire sans raison) : le vitrail (`pour-tous/proto1.html`, `proto2.html`), le quartier (`quartier.md`, `histoire.md`, `journal-quartier.md`, `quartier/`), l'atelier et le chantier (`atelier.html`, `chantier2.html`, `chantier-suite.*`, `plan-decoupe.md`, `plan-boucle-longue.md`, `recul.md`, `planche.html`), les essais web / Godot (`essais/`), et les documents de conception d'avant (`joueur-au-centre.md`, `fonctions.md`, `conception.md`, `cahier-des-charges.md`, `dashboard.md`, `passes-octalysis.md`, `journal-boucle.md`, `fiches/porte-1.md` à `porte-6.md`). Leurs consignes et commandes : `archives/consignes-avant-180.md`.
