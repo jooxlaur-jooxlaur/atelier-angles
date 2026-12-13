@@ -5,10 +5,17 @@
 > Ce fichier commande le jeu. Il est court exprès : tout ce qui suit en découle.
 
 
-## 0. REPRENDRE ICI (mis à jour le 13 décembre, nuit : version 6.2, l'histoire en 2e version)
+## 0. REPRENDRE ICI (mis à jour le 13 décembre, nuit : version 6.3, l'histoire entre dans le jeu)
 > Pour un autre compte Claude : lis cette section, puis les sections 1 à 11. Ce fichier commande le jeu ; `jeu.md` (vitrail) ne sert plus que pour l'étape 1 (le joueur, les erreurs fréquentes).
 
-**Où on en est (13 décembre, nuit : v6.2 publiée ; l'histoire en 2e version, en attente de l'accord de l'adulte)**
+**Où on en est (13 décembre, nuit : v6.3 publiée ; l'histoire validée ; mes recommandations sur les défis écrites)**
+- **Retour de l'adulte sur la v6.2**, ses mots : « c'est beaucoup mieux pour les instructions » ; « un rider tombe (on veut savoir) : fais en sorte qu'on le voit bien tomber » ; « ok pour l'histoire, à moins que tu voies des améliorations » ; puis 2 questions : des niveaux où l'on **déduit plusieurs angles** avec des règles, et **justifier** ses choix (avec ses fiches de cours, « ne transforme pas ce jeu en cours »).
+- **Ce que la v6.3 change (le début du lot B)** : l'écran titre raconte l'histoire en 5 s sans un mot de plus (le Glitch tord le rail, un rider tombe, toi tu sautes juste, il se relève et te suit ; « LES RIDERS TOMBENT. PAS TOI. »). À chaque croisement de la Ligne, **un rider tombe sous tes yeux avant que tu partes** (il tourne du mauvais côté, sort du rail, sa planche lui échappe ; 1,5 s), puis reste couché et figé (gris, des pixels de bug). Quand tu passes son croisement, il se relève et roule derrière toi ; les riders ramenés avant (3 au plus) te suivent aussi. Gardé sur l'appareil (`SAVE.riders`) ; le journal écrit « rider ramené ».
+- **Ce que mes captures ont trouvé (et corrigé avant de te le donner)** : le rider couché tombait sous le tag (le côté du tag est celui où l'on doit regarder), puis sur une bombe à 320 px, puis sur un rail, puis sous la main. Maintenant il cherche une place libre : jamais du côté du tag, ni sur une bombe, la sortie, un rail ou la main ; le robot vérifie qu'aucun texte n'est posé sur lui.
+- **Mes recommandations** (`histoire-180.md` section 9) : **la chaîne** (un seul tag par niveau ; chaque virage trouvé se peint et devient le tag du suivant ; 3 à 5 angles déduits d'un nombre) ; **le sticker** pour justifier (ce que je vois : ligne plate, coin, croix, Z, F, part de gâteau, triangle), à partir du Coin seulement ; les **Faussaires** pour justifier pour de vrai (démasquer un faux Z sur des rails pas parallèles) ; l'Étoile (360, absente du cours) devient **la Part** (additionner, la bissectrice).
+- **Prochaine étape** : finir le lot B (spot du crew, pot de couleur, 2 routes justes, Néon, les aides qui s'effacent), puis le lot C (le Coin avec le sticker, la Croix avec la 1re chaîne).
+
+**Avant (13 décembre, nuit : v6.2)**
 - **1er journal de l'adulte (v6.1)** : Toit sans chute (environ 15 s par niveau) ; au Glitch, une chute « la vue disait 90° » (voulue) ; Ligne 1 : essai 130° (il a recopié le tag : le raccourci du Toit), puis juste ; Ligne 2 et 3 : justes du 1er coup, **mais 7 à 8 s avant de toucher le tag** (la main revenait 3 fois). Ses mots : « c'est le temps moyen pris pour essayer de traiter et comprendre toutes les indications apparaissant sur l'écran ».
 - **La cause** : à l'arrivée, puis une fois le tag lu, **8 choses à lire en même temps** (la peinture et son nombre, le même nombre sur le tag, le demi-tour « 180 », la place vide « ? », le calcul, « VIRAGE 0° », le bord qui clignote, la poignée), plus la bande « TES YEUX MENTENT » à chaque niveau tordu.
 - **Ce que la v6.2 change : une chose à la fois, dans le temps.** À l'arrivée : seulement le tag qui bat et la main (plus de « 180 » avant le tag ; la bande seulement au Glitch). Tag touché : la peinture coule (0,4 s), puis le demi-tour « 180 », puis à 1 s la place vide « ? » et le calcul. Le bord qui clignote attend 4 s (ou une chute). Plus de doublons : le nombre du tag n'est écrit qu'une fois (dans la peinture), et la bulle « VIRAGE » s'efface quand le calcul l'écrit déjà. Tests « 180 : TOUT VA BIEN » aux 4 tailles ; robot « JAMAIS PERDU » à 320 et 414 ; planches regardées.
@@ -242,8 +249,9 @@ Défis (jamais en ligne ; contre soi-même ou sur le même appareil ; rien qui j
 | 2 Ligne | tag derrière toi : compléter jusqu'à 180 | **2 routes justes** (la courte, celle de la bombe de peinture) |
 | 3 Coin | compléter jusqu'à 90 | le petit carré peint |
 | 4 Croix | la croix tournée d'un demi-tour : le tag d'en face donne la même mesure | les spots ont un nom (spot O) : 1re lettre |
-| 5 Étoile | rond-point à plusieurs branches : un tour complet, 360 | crans de 5 |
-| 6 Jumeaux | rails parallèles : le virage d'avant se recopie | enchaîner 2 croisements |
+| 5 La Part (était l'Étoile : le 360 n'est pas dans le cours de l'adulte) | des angles collés qui s'additionnent ; la bissectrice coupe en 2 parts égales | crans de 5 |
+| 6 Jumeaux | rails parallèles : le Z et le F, le virage d'avant se recopie | enchaîner 2 croisements |
+| 6 bis Faussaires | prouver que 2 rails sont parallèles (la réciproque) | démasquer un faux tag |
 | 7 Boucle | faire le tour d'un triangle | molette à 1° |
 | 8 Spots du livre | la ville devient la figure du livre | lettres partout, la rédaction |
 Bissectrice et triangles particuliers : à placer (relire la section 4 et la notion de `jeu.md`, étape 1) avant le lot E.
@@ -263,7 +271,8 @@ Bissectrice et triangles particuliers : à placer (relire la section 4 et la not
 - **Lot A (prototype 4) — FAIT le 13 décembre (nuit), détail section 0 et 9 bis** : le tag appris au Toit ; le glitch montré (la ville se tord, puis se redresse) ; bande de 3 s ; sortie toujours entière dans l'écran ; règles 1 et 2 (anti-triche) et leur test. Plus **« Moins d'effets »** (laissé à mon choix le 13 décembre) : un interrupteur sur l'écran d'accueil, qui coupe le tremblement du glitch (remplacé par un fondu), les lignes de balayage, les secousses, les étincelles ; allumé tout seul si l'appareil demande moins de mouvement (`prefers-reduced-motion`). Le son ne change pas (« rien à redire, il est bien »).
 - **Lot A bis (prototype 5) — FAIT le 13 décembre (journée), détail section 0** : lire le tag d'abord, la trace, la Ligne 1 ville droite, 2 anneaux, l'aide en 3 temps, le trou des 3 ratés bouché, les bombes sur des routes apprises.
 - **L'histoire** (avant le lot B : à quoi sert ce qu'on gagne) — écrite le 13 décembre : `histoire-180.md`, en attente de l'accord de l'adulte.
-- **Lot B** : la Ligne à 2 routes ; le fantôme ; les marques peintes.
+- **Lot B** (commencé en v6.3 : l'écran titre, les riders qui tombent et te suivent) : la Ligne à 2 routes ; le spot, le pot de couleur, Néon ; les aides qui s'effacent ; le fantôme ; les marques peintes.
+- **La chaîne et le sticker** (recommandés le 13 décembre, nuit, `histoire-180.md` section 9) : à partir du lot C.
 - **Lot C** : Coin et Croix ; le graffiti en 3 morceaux.
 - **Lot D** : crans de 5, l'Étoile, les Jumeaux ; les mots du prof.
 - **Lot E** : la molette à 1°, la Boucle, les Spots du livre.

@@ -28,11 +28,11 @@
 ## Le jeu en cours : « 180 » (13 décembre 2026)
 - Un rider sur les rails d'une ville la nuit ; on attrape la flèche du cadran et on règle le virage ; le calcul de l'angle décide de la sortie.
 - Conception : `pour-tous/squelette.md` (il commande ; `pour-tous/jeu.md` ne sert plus que pour le joueur et ses erreurs fréquentes).
-- **Une seule version vivante** (plus de « prototype N » depuis le 13 décembre) : `pour-tous/jeu180.html` → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie). Son numéro : `VERSION` dans le fichier (v6.2), visible à l'écran. Chaque changement = le numéro monte.
-- L'histoire : `pour-tous/histoire-180.md` (2e version : « Les riders tombent », plusieurs personnages, le chambrage encadré ; en attente de l'accord de l'adulte).
+- **Une seule version vivante** (plus de « prototype N » depuis le 13 décembre) : `pour-tous/jeu180.html` → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie). Son numéro : `VERSION` dans le fichier (v6.3), visible à l'écran. Chaque changement = le numéro monte.
+- L'histoire : `pour-tous/histoire-180.md` (2e version, **validée** : « Les riders tombent », plusieurs personnages, le chambrage encadré ; section 9 : la chaîne et le sticker pour les défis suivants). En jeu depuis la v6.3 : l'écran titre, les riders qui tombent et te suivent.
 - **Journal de partie** pour l'adulte : ajouter `?journal` à l'adresse ; bouton carnet ou touche J, « Copier », coller dans la conversation. Reste sur l'appareil.
 - Retours de l'adulte : `fiches/porte-7.md` (tableau « Retour | Ce qui change »), ses mots exacts.
-- Prochaine étape (`squelette.md` section 0) : l'accord de l'adulte sur l'histoire, puis le lot B. Lots A et A bis (proto 4, 5, 6, v6.1, v6.2) faits.
+- Prochaine étape (`squelette.md` section 0) : finir le lot B, puis le lot C (le Coin et le sticker, la Croix et la 1re chaîne). Lots A et A bis (proto 4, 5, 6, v6.1, v6.2) faits ; lot B commencé (v6.3).
 
 ## Qui teste
 - **L'adulte est le testeur.** L'élève ne teste pas les prototypes : l'adulte n'a pas de temps avec lui pour ça. Ne jamais le proposer.

@@ -21,7 +21,7 @@ const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TS = VITE ? 0.12 : 1;            // durée des animations
 const SPEED = VITE ? 2400 : 330;       // vitesse du rider (unités de la ville par seconde)
 const KEY = "angles-180-v1";
-const VERSION = "6.2";                 // une seule version vivante : le numéro se voit sur l'écran (les captures disent laquelle)
+const VERSION = "6.3";                 // une seule version vivante : le numéro se voit sur l'écran (les captures disent laquelle)
 /* le journal de partie (adresse avec ?journal, pour l'adulte qui teste) : ce que le joueur fait, gardé sur l'appareil seulement.
    Rien ne part : l'adulte le copie lui-même (bouton « J ») et le colle dans la conversation. */
 const JOURNAL = /[?&]journal/.test(location.search), JKEY = "angles-180-journal";
@@ -66,17 +66,20 @@ const LV = [
   // La bombe est sur la route de la sortie : plus de bombe sur une route qui demande une règle pas encore vue.
   { q: 2, name: "LA LIGNE", k: 0, start: [100, 300], h: 0, hintTag: true, needPaint: true, teach: true,
     rails: [{ p: [380, 300], d: 0, a: -300, b: 300 }, { p: [360, 300], d: 50, a: -150, b: 280 }],
-    exit: [1, "b"], cans: [[360 + 150 * Math.cos(rad(50)), 300 + 150 * Math.sin(rad(50))]], tags: [{ n: [360, 300], d1: 50, d2: 180 }], sq: [], route: { "360,300": 50 } },
+    exit: [1, "b"], cans: [[360 + 150 * Math.cos(rad(50)), 300 + 150 * Math.sin(rad(50))]], tags: [{ n: [360, 300], d1: 50, d2: 180 }], sq: [], route: { "360,300": 50 },
+    fall: [{ n: [360, 300], h: 0, d: 300 }] },   // v6.3 : il tourne du mauvais côté et tombe (jamais du côté du tag : sa place est prise)
   // la même règle, la ville tordue : la vue dit 90, la peinture dit 60
   { q: 2, name: "LA LIGNE", k: -0.577, glitchIn: true, start: [100, 300], h: 0, hintTag: true, needPaint: true,
     rails: [{ p: [380, 300], d: 0, a: -300, b: 300 }, { p: [300, 300], d: 60, a: -200, b: 280 }],
-    exit: [1, "b"], cans: [[300 + 150 * Math.cos(rad(60)), 300 + 150 * Math.sin(rad(60))]], tags: [{ n: [300, 300], d1: 60, d2: 180 }], sq: [], route: { "300,300": 60 } },
+    exit: [1, "b"], cans: [[300 + 150 * Math.cos(rad(60)), 300 + 150 * Math.sin(rad(60))]], tags: [{ n: [300, 300], d1: 60, d2: 180 }], sq: [], route: { "300,300": 60 },
+    fall: [{ n: [300, 300], h: 0, d: 300 }] },
   // prototype 6 (retour de l'adulte : « flou, fouillis ») : 2 croisements, la seule nouveauté (lire reste obligatoire à toute la Ligne).
   // Le long trajet entre les 2 suit le grand côté de l'écran : le 2e croisement est hors de la roue. L'œil s'y trompe de 30° à chaque fois.
   { q: 2, name: "LA LIGNE", k: 0.6, start: [420, 60], h: 90, hintTag: true, needPaint: true,
     rails: [{ p: [420, 200], d: 90, a: -150, b: 120 }, { p: [420, 200], d: 190, a: -110, b: 440 }, { p: n6, d: 80, a: -120, b: 240 }],
     exit: [2, "b"], cans: [[n6[0] + 150 * Math.cos(rad(80)), n6[1] + 150 * Math.sin(rad(80))]],
-    tags: [{ n: [420, 200], d1: 190, d2: 270 }, { n: n6, d1: 10, d2: 80 }], sq: [], route: { "420,200": 100, [key(n6)]: -110 } },
+    tags: [{ n: [420, 200], d1: 190, d2: 270 }, { n: n6, d1: 10, d2: 80 }], sq: [], route: { "420,200": 100, [key(n6)]: -110 },
+    fall: [{ n: [420, 200], h: 90, d: 170 }, { n: n6, h: 190, d: 225 }] },   // jamais vers la bombe ni la sortie (vu à 320 px)
 ];
 const QUART = [
   { n: "LE TOIT", ico: "180", prof: "aigu · droit · obtus · plat" },
@@ -123,7 +126,7 @@ function planMove(L, P, h) {     // où le rider s'arrête s'il roule tout droit
 }
 
 /* ================= SAUVEGARDE (rien ne quitte l'appareil) ================= */
-let SAVE = { lv: 0, cans: [], board: 0, mute: false, done: false, v: 5 };
+let SAVE = { lv: 0, cans: [], riders: [], board: 0, mute: false, done: false, v: 5 };
 try { const o = JSON.parse(localStorage.getItem(KEY) || "{}");
   // une sauvegarde d'avant : un niveau ajouté décale les suivants d'un cran
   const shift = (lvAt, canAt) => { if (o.lv >= lvAt && !o.done) o.lv++; o.cans = (o.cans || []).map(c => { const [i, j] = c.split(":").map(Number); return (i >= canAt ? i + 1 : i) + ":" + j; }); };
@@ -244,6 +247,7 @@ function jText() {   // le journal en phrases, pour la conversation
     else if (e.ev === "tag") line += ` tag lu ${e.src === "aide" ? "par l'aide" : `au bout de ${sec(e.t - tStop)}`} ·`;
     else if (e.ev === "essai") line += ` essai ${e.th}° (${e.ok ? "juste" : `chute ; il fallait ${e.want}°${e.eye !== null && e.eye !== e.want ? `, la vue disait ${e.eye}°` : ""}`}${e.lu ? "" : ", tag pas lu"}) ·`;
     else if (e.ev === "reponse") line += " réponse donnée ·";
+    else if (e.ev === "ramene" && line) line += " rider ramené ·";
     else if (e.ev === "sortie") { flush(); L.push(`  sortie ${e.propre ? "propre" : "avec la réponse donnée"} · ${sec(e.t - t0)} dans le niveau`); }
     else if (e.ev === "recommencer") { flush(); L.push(""); L.push("(tout recommencé)"); }
   }
@@ -276,6 +280,7 @@ function loadLevel(i) {
   G.pos = L.start.slice(); G.h = L.h; G.vis = 0; G.th = 0; G.node = null; G.move = null; G.knob = null;
   G.errs = {}; G.errsP = {}; G.miss = null; G.paint = []; G.sprays = []; G.parts = []; G.hand = null; G.handN = 0; G.idle = 0;
   G.cans = L.cans.map((p, j) => ({ p, id: i + ":" + j, got: SAVE.cans.includes(i + ":" + j) }));
+  G.falls = (L.fall || []).map((f, j) => ({ ...f, id: i + ":" + j, t0: null, free: null })); G.trail = [];
   G.helped = false; G.pan = [0, 0]; G.panT = [0, 0]; G.banS = null; G.banA = 0; G.truth = null; G.fade = 0;
   SAVE.lv = i; save();
   G.ph = "drop"; G.t = 0; SND.drop();
@@ -361,6 +366,80 @@ function commit() {
     G.anim = { h0: G.h, th, t: 0 }; G.ph = "bail"; G.t = 0; SND.bail();
   }
 }
+/* ================= LES RIDERS QUI TOMBENT (v6.3, l'histoire) =================
+   Ils visent à l'œil ou recopient le tag : on les voit tomber, puis rester figés (gris, des pixels de bug).
+   Quand tu passes leur croisement, ils se relèvent et roulent derrière toi. */
+const FALL = 1.5;                       // durée de la chute (× TS)
+const LOOKS = [{ cap: C.grn, body: "#2f8f6a", board: C.yel }, { cap: C.yel, body: "#c06a2b", board: C.rail }, { cap: C.rail, body: "#3a5fd0", board: C.grn }, { cap: C.ora, body: "#7a3fb0", board: C.wht }];
+function startFalls(delay = 0) { G.falls.forEach((f, j) => { if (f.t0 === null) f.t0 = G.clock + (delay + j * 0.45) * TS; }); }
+function fallEnd() { return (FALL + Math.max(0, G.falls.length - 1) * 0.45) * TS; }
+function fallPos(f) {                   // où il finit, couché : hors de la roue, toujours dans l'écran
+  const b = S(f.n), m = 34, u0 = unitScr(f.d);
+  // jamais sur une bombe, la sortie ou un autre croisement (vu à 320 px) : sinon un peu plus loin, ou un peu à côté
+  const busy = G.cans.filter(c => !c.got).map(c => S(c.p)).concat([S(G.L.exitP)], G.L.nodes.filter(n => dist(n, f.n) > 1).map(S));
+  let u = u0, p = null;
+  for (const [da, D] of [[0, R + 46], [0, R + 90], [-28, R + 46], [28, R + 46], [-50, R + 60], [50, R + 60], [0, R + 46]]) {
+    const ca = Math.cos(rad(da)), sa = Math.sin(rad(da)), v = [u0[0] * ca - u0[1] * sa, u0[0] * sa + u0[1] * ca];
+    const q = [clamp(b[0] + v[0] * D, m, W - m), clamp(b[1] + v[1] * D, topY() + m, H - m)];
+    u = v; p = q; if (!busy.some(z => Math.hypot(z[0] - q[0], z[1] - q[1]) < 60) && !G.L.rails.some(r => segDist(q, S(r.A), S(r.B)) < 26) && !G.L.tags.some(t => inTagZone(t, q))) break;
+  }
+  const q = [clamp(p[0] + u[0] * 30 - u[1] * 14, m, W - m), clamp(p[1] + u[1] * 30 + u[0] * 14, topY() + m, H - m)];
+  return { b, u, p, q, a: Math.atan2(u[1], u[0]) };
+}
+function inTagZone(t, q) {             // le côté du tag (son arc, son nombre, la main qui le montre) reste libre
+  const P = tagPos(t), d = Math.hypot(q[0] - P.p[0], q[1] - P.p[1]), ang = Math.atan2(q[1] - P.p[1], q[0] - P.p[0]);
+  let k = (P.a1 - ang) % 6.283; if (k < 0) k += 6.283;
+  const L = [P.p[0] + Math.cos(P.mid) * (R + 36), P.p[1] + Math.sin(P.mid) * (R + 36)];
+  return (k < P.sw && d < R + 110) || Math.hypot(q[0] - L[0] - 16, q[1] - L[1] - 55) < 60;
+}
+function segDist(q, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, t = clamp(((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l, 0, 1); return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); }
+function lookOf(f) { return LOOKS[(G.lv * 2 + G.falls.indexOf(f)) % LOOKS.length]; }
+function drawFalls(now) {
+  G.falls.forEach(f => {
+    if (f.free) return;
+    const P = fallPos(f), L = lookOf(f), FD = FALL * TS;
+    const u = f.t0 === null ? -1 : clamp((G.clock - f.t0) / FD, 0, 1);
+    if (u < 0) { rider(P.b[0], P.b[1], scrAng(f.h), 1, L); return; }        // il arrive au croisement…
+    const a0 = scrAng(f.h), spin = calm() ? 0 : 9;
+    if (u < 0.2) { const v = ease(u / 0.2); rider(P.b[0], P.b[1], a0 + (P.a - a0) * v, 1, L); return; }   // … tourne à l'œil…
+    if (u < 0.6) {                                                             // … sort du rail, la planche lui échappe
+      const v = (u - 0.2) / 0.4, e = easeOut(v), lift = Math.sin(Math.PI * v);
+      const x = lerp(P.b[0], P.p[0], e), y = lerp(P.b[1], P.p[1], e) - (calm() ? 0 : 26 * lift);
+      board(lerp(P.b[0], P.q[0], e), lerp(P.b[1], P.q[1], e), P.a + spin * 1.3 * v, L.board, 1);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(P.a + spin * v); ctx.scale(1 + 0.35 * lift, 1 + 0.35 * lift); body(L, 0); ctx.restore();
+      return;
+    }
+    if (!f.hit) { f.hit = 1; SND.bail(); burst(P.p, C.ora, 22); if (!calm()) G.shake = Math.max(G.shake, 0.35); }
+    const g = clamp((u - 0.6) / 0.4, 0, 1);                                   // couché, puis figé par le Glitch
+    board(P.q[0], P.q[1], P.a + 0.7, L.board, 1 - 0.45 * g, true);
+    lying(P.p[0], P.p[1], P.a + 0.35, L, g, now);
+  });
+}
+function followers() {                  // qui roule derrière toi : ceux d'ici, puis (3 au plus) ceux des niveaux d'avant
+  const here = G.falls.filter(f => f.free), mine = here.map(f => f.id);
+  const old = SAVE.riders.filter(id => !mine.includes(id) && !G.falls.some(f => f.id === id)).slice(-3);
+  return here.map(f => ({ f, L: lookOf(f) })).concat(old.map((id, j) => ({ L: LOOKS[(j + 1) % LOOKS.length] })));
+}
+function trailAt(d) {                   // le point de la trace à la distance d derrière toi (et sa direction)
+  let acc = 0, prev = G.pos;
+  for (let i = G.trail.length - 1; i >= 0; i--) { const q = G.trail[i], l = dist(prev, q); if (l > 0 && acc + l >= d) { const v = (d - acc) / l, p = [lerp(prev[0], q[0], v), lerp(prev[1], q[1], v)]; return { p, a: Math.atan2(prev[1] - q[1], prev[0] - q[0]) }; } acc += l; prev = q; }
+  return null;
+}
+function drawFollowers(now) {
+  if (!G.cam) return;
+  const gap = 36 / G.cam.s, dialUp = G.ph === "stop" || G.ph === "bail";
+  followers().forEach((o, j) => {
+    const t = trailAt(gap * (j + 1)); let p, a, al = 1;
+    if (t) { p = S(t.p); const s2 = S([t.p[0] + Math.cos(t.a), t.p[1] + Math.sin(t.a)]); a = Math.atan2(s2[1] - p[1], s2[0] - p[0]); }
+    if (o.f) {                                                                 // il se relève, puis rejoint la file
+      const v = clamp((G.clock - o.f.free) / (0.8 * TS), 0, 1), from = o.f.from;
+      if (v < 1 || !t) { const to = p || S(G.node || G.pos); p = [lerp(from[0], to[0], ease(v)), lerp(from[1], to[1], ease(v)) - (calm() ? 0 : 30 * Math.sin(Math.PI * v))]; a = a ?? scrAng(G.h); }
+    }
+    if (!p) return;
+    if (dialUp && G.node && dist(p, S(G.node)) < R + 10) al = 0.35;           // à l'arrêt, ils s'effacent sous la roue
+    ctx.save(); ctx.globalAlpha = al; rider(p[0], p[1], a, 0.85, o.L); ctx.restore();
+  });
+}
 function bail() { G.ph = "bail"; G.t = 0; G.anim = { h0: G.h, th: 0, t: 0 }; SND.bail(); }
 function addSpray(p, s, col, big) {
   const k = key(p); G.sprays = G.sprays.filter(x => key(x.p) !== k);
@@ -410,12 +489,15 @@ function update(dt, now) {
 
   switch (G.ph) {
     case "drop":
-      if (G.t > 0.7 * TS) { SND.land(); burst(S(G.pos), C.rail, 12); if (G.L.glitchIn && !G.L.done) { G.ph = "glitch"; G.t = 0; G.glitchT = 0; } else depart(); }
+      if (G.t > 0.7 * TS) { SND.land(); burst(S(G.pos), C.rail, 12); if (G.L.glitchIn && !G.L.done) { G.ph = "glitch"; G.t = 0; G.glitchT = 0; } else if (G.falls.length) { G.ph = "fallsee"; G.t = 0; startFalls(); } else depart(); }
+      break;
+    case "fallsee":
+      if (G.t > fallEnd()) depart();
       break;
     case "glitch": {
       // d'abord la ville droite (l'œil et le tag disent pareil), puis elle se tord devant toi
       G.glitchT += dt; const T = 3 * TS, t0 = 0.8 * TS;
-      if (G.glitchT > t0 && !G.gl1) { G.gl1 = 1; SND.glitch(); G.shake = calm() ? 0 : 1; }
+      if (G.glitchT > t0 && !G.gl1) { G.gl1 = 1; SND.glitch(); G.shake = calm() ? 0 : 1; startFalls(0.3); }   // le Glitch tord la ville : le rider tombe
       if (calm()) {            // moins d'effets : un fondu au noir, la ville revient tordue
         const v = clamp((G.glitchT - t0) / (0.9 * TS), 0, 1); G.fade = v < 0.5 ? v * 2 : 2 - v * 2; G.k = v >= 0.5 ? G.kT : 0;
       } else {
@@ -423,13 +505,14 @@ function update(dt, now) {
         G.k = G.kT * ease(u) + (u > 0 && u < 1 ? (Math.random() - 0.5) * 0.25 : 0);
       }
       if (G.glitchT > 1.9 * TS && !G.gl2) { G.gl2 = 1; SND.spray(); if (G.L.q === 1) G.banS = G.clock; }   // v6.2 : la bande, seulement au Glitch
-      if (G.glitchT > T) { G.k = G.kT; G.fade = 0; G.L.done = true; G.gl1 = G.gl2 = 0; depart(); }
+      if (G.glitchT > Math.max(T, t0 + 0.3 * TS + fallEnd())) { G.k = G.kT; G.fade = 0; G.L.done = true; G.gl1 = G.gl2 = 0; depart(); }
       break;
     }
     case "ride": {
       const m = G.move; m.d += SPEED * dt;
       const u = Math.min(1, m.d / m.len);
       G.pos = [lerp(m.from[0], m.to[0], u), lerp(m.from[1], m.to[1], u)];
+      { const l = G.trail[G.trail.length - 1]; if (!l || dist(l, G.pos) > 3) G.trail.push(G.pos.slice()); if (G.trail.length > 600) G.trail.shift(); }
       G.cans.forEach(c => { if (!c.got && dist(c.p, G.pos) < 6) { c.got = true; if (!SAVE.cans.includes(c.id)) SAVE.cans.push(c.id); save(); SND.can(); burst(S(c.p), C.yel, 16); } });
       if (u >= 1) arrive();
       break;
@@ -463,6 +546,7 @@ function update(dt, now) {
       if (u >= 1) {
         G.h = n360(G.anim.h0 + G.anim.th); SND.land(); burst(S(G.node), C.rail, 14);
         if (G.spray0) { addSpray(G.spray0.p, G.spray0.s, G.spray0.col); G.spray0 = null; }
+        G.falls.forEach(f => { if (!f.free && dist(f.n, G.node) < 1) { f.free = G.clock; f.from = fallPos(f).p; SND.can(); burst(f.from, C.grn, 20); if (!SAVE.riders.includes(f.id)) { SAVE.riders.push(f.id); save(); } jlog("ramene"); } });
         G.preset = false; depart();
       }
       break;
@@ -526,10 +610,10 @@ function drawTitle(now) {
   text("180", 0, 0, { size: big, wt: 900, col: C.pink, glow: C.pink });
   ctx.restore();
   // un rail et un rider qui tourne
-  const ry = ry0; ctx.strokeStyle = C.rail; ctx.lineWidth = 4; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.moveTo(W * 0.15, ry); ctx.lineTo(W * 0.85, ry); ctx.stroke(); ctx.globalAlpha = 1;
-  const sp = calm() ? 0 : (now / 1400) % 2, a = sp < 1 ? Math.PI * ease(sp) : Math.PI + Math.PI * ease(sp - 1);
-  rider(W / 2, ry, a, 1);
-  text("GLISSE. TOURNE. CALCULE.", W / 2, ry + 58, { size: clamp(W * 0.05, 17, 26), wt: 800, col: C.yel });
+  const ry = ry0;
+  titleScene(now, ry);
+  { const s = "LES RIDERS TOMBENT. PAS TOI."; let z = clamp(W * 0.05, 17, 26); ctx.font = `800 ${z}px ${FONT}`; const w = ctx.measureText(s).width; if (w > W - 28) z = Math.max(16, z * (W - 28) / w);
+    text(s, W / 2, ry + 58, { size: z, wt: 800, col: C.yel }); }
   const go = SAVE.lv > 0 && SAVE.lv < LV.length ? "TOUCHE POUR CONTINUER" : "TOUCHE POUR ROULER";
   const gy = Math.min(gy0, ry + 110);
   text(go, W / 2, gy, { size: 18, wt: 700, col: C.wht, a: calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 600)) });
@@ -540,6 +624,33 @@ function drawTitle(now) {
   text(lab, bx + 34, by, { size: 16, wt: 700, col: C.wht, al: "left" });
   hit("calm", bx - 12, by - 24, lw + 58, 48);
   text("Le jeu des angles · v" + VERSION + (JOURNAL ? " · journal" : ""), W / 2, H - 22, { size: 16, wt: 400, col: C.dim });
+}
+function titleScene(now, ry) {
+  // 5,5 s en boucle : le Glitch tord le rail ; lui vise à l'œil et tombe ; toi tu sautes juste ; il se relève et te suit
+  const x0 = W * 0.12, x1 = W * 0.88, xk = W * 0.58, P = 5.5, t = calm() ? 2.6 : (now / 1000) % P;   // moins d'effets : une seule image (lui couché, toi qui arrives)
+  const tw = t > 1.0 && t < 3.4 ? (t < 1.3 ? (t - 1.0) / 0.3 : t > 3.1 ? (3.4 - t) / 0.3 : 1) : 0;   // la torsion du rail
+  const kx = xk - 26, ky = 15 * tw;
+  ctx.lineCap = "round";
+  if (tw > 0 && !calm()) { ctx.globalAlpha = 0.5 * tw; ctx.lineWidth = 4; ctx.strokeStyle = "#ff2fd0"; ctx.beginPath(); ctx.moveTo(kx - 3, ry); ctx.lineTo(kx + 26 - 3, ry + ky); ctx.lineTo(kx + 52 - 3, ry); ctx.stroke(); ctx.strokeStyle = "#2fffe0"; ctx.beginPath(); ctx.moveTo(kx + 3, ry); ctx.lineTo(kx + 29, ry - ky); ctx.lineTo(kx + 55, ry); ctx.stroke(); }
+  ctx.globalAlpha = 0.9; ctx.strokeStyle = C.rail; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0, ry); ctx.lineTo(kx, ry); ctx.lineTo(kx + 26, ry + ky); ctx.lineTo(kx + 52, ry); ctx.lineTo(x1, ry); ctx.stroke(); ctx.globalAlpha = 1;
+  const him = LOOKS[0], lieP = [xk + 34, ry + 26], boardP = [xk + 74, ry + 22];
+  const youX = t < 1.6 ? -99 : t < 2.7 ? lerp(x0, xk, (t - 1.6) / 1.1) : t < 3.0 ? xk : lerp(xk, x1, Math.min(1, (t - 3.0) / 1.6));
+  // lui
+  if (t < 1.3) rider(lerp(x0, kx, t / 1.3), ry, 0, 1, him);
+  else if (t < 2.3) {                                       // la chute : 1 seconde, assez lente pour la voir
+    const v = (t - 1.3) / 1.0, e = easeOut(v), lift = Math.sin(Math.PI * v);
+    board(lerp(kx, boardP[0], e), lerp(ry, boardP[1], e) - 20 * lift, 11 * v, him.board, 1);
+    ctx.save(); ctx.translate(lerp(kx, lieP[0], e), lerp(ry, lieP[1], e) - 34 * lift); ctx.rotate(9 * v); ctx.scale(1 + 0.4 * lift, 1 + 0.4 * lift); body(him, 0); ctx.restore();
+  } else if (t < 3.1) {
+    const g = clamp((t - 2.4) / 0.4, 0, 1);
+    board(boardP[0], boardP[1], 0.7, him.board, 1 - 0.45 * g, true); lying(lieP[0], lieP[1], 0.35, him, g, now);
+  } else {                                                    // tu es passé : il se relève et roule derrière toi
+    const v = clamp((t - 3.1) / 0.5, 0, 1), fx = youX - 44;
+    rider(lerp(lieP[0], fx, ease(v)), lerp(lieP[1], ry, ease(v)) - 22 * Math.sin(Math.PI * v), 0, 1, him);
+  }
+  // toi
+  if (youX > -99) { const j = t >= 2.7 && t < 3.0 ? Math.sin(Math.PI * (t - 2.7) / 0.3) : 0; const al = t > 4.9 ? clamp((5.4 - t) / 0.5, 0, 1) : 1;
+    ctx.save(); ctx.globalAlpha = al; rider(youX, ry - 18 * j, 0, 1 + 0.35 * j); ctx.restore(); }
 }
 function drawLevel(now) {
   const L = G.L; if (!G.cam) camFit();
@@ -577,6 +688,7 @@ function drawLevel(now) {
   // un seul tag vif : celui du croisement où l'on est ; les autres pâlissent (prototype 6 : « fouillis », 2 tags du même rose)
   const fadeOf = (t) => dialUp && !atTag(t) ? (ahead(t) ? 0.5 : 0.3) : 1;
   L.tags.forEach((t, i) => { if (!atTag(t)) drawTag(t, i, now, ahead(t) ? "arc" : null, fadeOf(t)); });
+  drawFalls(now);
   if (G.ph === "stop" || G.ph === "bail") {
     drawDial(now); drawExit(now);    // la sortie reste entière, même sous le bord de la roue
     // retour de l'adulte (13 déc.) : la roue cachait le tag du croisement suivant et les bombes : redessinés par-dessus
@@ -585,7 +697,8 @@ function drawLevel(now) {
   }
   L.tags.forEach((t, i) => { if (atTag(t)) drawTag(t, i, now); });
   G.sprays.forEach(sp => drawSpray(sp, now));
-  // rider
+  // rider (et ceux qui le suivent)
+  drawFollowers(now);
   drawRider(now);
   // étincelles
   G.parts.forEach(p => { ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.col; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }); ctx.globalAlpha = 1;
@@ -595,7 +708,7 @@ function drawLevel(now) {
 }
 /* le tag du croisement est dessiné après la roue : les textes de la roue lui laissent sa place */
 function fingerAvoid() { const f = G.finger; return f ? [[f[0], f[1], 54], [f[0], f[1] + 75, 66]] : []; }   // retour de l'adulte (13 déc.) : le doigt cachait les mesures
-function canAvoid() { return G.cans.filter(c => !c.got).map(c => { const p = S(c.p); return [p[0], p[1] - 6, 18]; }); }
+function canAvoid() { return G.cans.filter(c => !c.got).map(c => { const p = S(c.p); return [p[0], p[1] - 6, 18]; }).concat((G.falls || []).filter(f => !f.free && f.t0 !== null).map(f => { const P = fallPos(f); return [P.p[0], P.p[1], 22]; })); }
 function tagArcAvoid() { const tg = nodeTag(); if (!tg || G.paint.includes(tg)) return []; const P = tagPos(tg), out = []; for (let u = 0; u <= 1.001; u += 0.1) { const a = P.a1 - P.sw * u; out.push([P.p[0] + Math.cos(a) * (R + 9), P.p[1] + Math.sin(a) * (R + 9), 4]); } return out; }
 function tagAvoid() { const tg = nodeTag(); if (!tg) return []; const P = tagPos(tg); return [[P.x, P.y, 34]]; }
 function drawExit(now) {
@@ -808,8 +921,9 @@ function drawRider(now) {
   }
   ctx.save(); ctx.globalAlpha = al; rider(p[0], p[1], a, sc); ctx.restore();
 }
-function rider(x, y, a, sc) {     // vu de dessus : la planche, les épaules, la tête et sa casquette
+function rider(x, y, a, sc, look) {     // vu de dessus : la planche, les épaules, la tête et sa casquette
   ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
+  if (look) { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(3, 4, 21, 9, 0, 0, 6.283); ctx.fill(); board(0, 0, 0, look.board, 1, false, true); body(look, 0); ctx.restore(); return; }
   // l'avant se voit toujours (retour de l'adulte : « discerner l'avant de l'arrière, sinon on se perd pour savoir où tourner ») :
   // un faisceau de phare devant, un nez pointu, 2 feux arrière
   const fx = ctx.createLinearGradient(20, 0, 78, 0); fx.addColorStop(0, "rgba(255,240,180,.55)"); fx.addColorStop(1, "rgba(255,240,180,0)");
@@ -822,6 +936,38 @@ function rider(x, y, a, sc) {     // vu de dessus : la planche, les épaules, la
   ctx.fillStyle = "#6a4cff"; ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 12, 0, 0, 6.283); ctx.fill();
   ctx.fillStyle = "#f2c49b"; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, 6.283); ctx.fill();
   ctx.fillStyle = C.pink; ctx.beginPath(); ctx.arc(0, 0, 5.6, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.fillRect(2, -3, 5, 6);
+  ctx.restore();
+}
+function board(x, y, a, col, al = 1, flip, here) {   // la planche seule (flip : roues en l'air)
+  ctx.save(); if (!here) { ctx.translate(x, y); ctx.rotate(a); } ctx.globalAlpha *= al;
+  ctx.fillStyle = col; rr(-20, -7, 38, 14, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(12, -7); ctx.lineTo(27, 0); ctx.lineTo(12, 7); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.ink; [-13, 13].forEach(bx => { if (flip) { ctx.beginPath(); ctx.arc(bx, -4, 3.2, 0, 6.283); ctx.arc(bx, 4, 3.2, 0, 6.283); ctx.fill(); } else { ctx.fillRect(bx - 2, -9, 4, 3); ctx.fillRect(bx - 2, 6, 4, 3); } });
+  ctx.restore();
+}
+function greyMix(c, g) {               // vers le gris du Glitch (calculé ici : color-mix manque sur les vieilles tablettes)
+  if (!(g > 0)) return c; const n = parseInt(c.slice(1), 16), t = 0.8 * g, m = [0x4a, 0x4f, 0x6e];
+  return "rgb(" + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v + (m[i] - v) * t)).join(",") + ")";
+}
+function body(L, g) {               // épaules, tête, casquette (g : gris du Glitch, de 0 à 1)
+  const mix = (c) => greyMix(c, g);
+  ctx.fillStyle = mix(L.body); ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 12, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = mix("#e0b088"); ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, 6.283); ctx.fill();
+  ctx.fillStyle = mix(L.cap); ctx.beginPath(); ctx.arc(0, 0, 5.6, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.fillRect(2, -3, 5, 6);
+}
+function lying(x, y, a, L, g, now) {    // couché, vu de dessus : jambes, buste, tête ; figé = gris et pixels de bug
+  const mix = (c) => greyMix(c, g);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(-2, 4, 24, 9, 0, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = mix("#2b2f55"); ctx.lineWidth = 5; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-6, -3); ctx.lineTo(-22, -9); ctx.moveTo(-6, 3); ctx.lineTo(-21, 8); ctx.stroke();     // les jambes
+  ctx.strokeStyle = mix(L.body); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(6, -6); ctx.lineTo(4, -17); ctx.moveTo(6, 6); ctx.lineTo(13, 15); ctx.stroke();   // les bras
+  ctx.fillStyle = mix(L.body); ctx.beginPath(); ctx.ellipse(2, 0, 11, 7.5, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = mix("#e0b088"); ctx.beginPath(); ctx.arc(16, 0, 5.5, 0, 6.283); ctx.fill();
+  ctx.fillStyle = mix(L.cap); ctx.beginPath(); ctx.arc(16, 0, 5.6, Math.PI * 0.5, Math.PI * 1.5); ctx.fill();
+  if (g > 0.5) {                        // les pixels du Glitch (immobiles si « Moins d'effets »)
+    const k = calm() ? 0 : Math.floor(now / 180);
+    for (let i = 0; i < 7; i++) { const h = ((i * 37 + k * 13) % 97) / 97, h2 = ((i * 53 + k * 29) % 89) / 89; ctx.fillStyle = i % 2 ? "rgba(255,47,208,.75)" : "rgba(47,255,224,.7)"; ctx.fillRect(-20 + h * 40, -10 + h2 * 20, 4, 4); }
+  }
   ctx.restore();
 }
 function drawHand(now) {
@@ -969,7 +1115,7 @@ function press(id) {
   if (id === "calm") { SAVE.calm = !calm(); save(); return; }
   if (id === "restart") {
     const now = performance.now();
-    if (G.rst && now - G.rst < 3000) { G.rst = 0; jlog("recommencer"); SAVE = { lv: 0, cans: [], board: SAVE.board, mute: SAVE.mute, done: false }; save(); LV.forEach(l => l.done = false); G.ph = "title"; G.L = null; G.first = true; return; }
+    if (G.rst && now - G.rst < 3000) { G.rst = 0; jlog("recommencer"); SAVE = { lv: 0, cans: [], riders: [], board: SAVE.board, mute: SAVE.mute, done: false }; save(); LV.forEach(l => l.done = false); G.ph = "title"; G.L = null; G.first = true; return; }
     G.rst = now; return;
   }
   if (id.startsWith("tag:")) { applyTag(G.L.tags[+id.slice(4)]); return; }

@@ -35,7 +35,7 @@ const bad = m => { fails++; console.log(`  ✗ [débutant ${VP.n}] ${m}`); };
     const T = await pg.evaluate(() => __g.api.texts().map(t => ({...t}))), K = await pg.evaluate(() => __g.L && __g.ph !== "map" ? canAvoid().map(c => [c[0], c[1]]) : []);
     for (let i = 0; i < T.length; i++) {
       const a = T[i]; if (a.size < 15.9) bad(`${f} : « ${a.s} » en ${a.size.toFixed(1)} px`);
-      for (const [x, y] of K) if (x > a.x - 8 && x < a.x + a.w + 8 && y > a.y - 10 && y < a.y + a.h + 10) bad(`${f} : « ${a.s} » sur une bombe`);
+      for (const [x, y] of K) if (x > a.x - 8 && x < a.x + a.w + 8 && y > a.y - 10 && y < a.y + a.h + 10) bad(`${f} : « ${a.s} » sur une bombe ou un rider tombé`);
       for (let j = i + 1; j < T.length; j++) { const b = T[j], ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); if (ox > 2 && oy > 2) bad(`${f} : « ${a.s} » sur « ${b.s} »`); }
     }
   };
