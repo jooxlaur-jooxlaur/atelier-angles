@@ -1,57 +1,88 @@
-# « 180 » : l'histoire du jeu (proposition du 13 décembre 2026, à valider par l'adulte avant d'entrer dans le jeu)
+# « 180 » : l'histoire du jeu (13 décembre 2026, 2e version, à valider par l'adulte avant d'entrer dans le jeu)
 
-Écrite dans l'ordre de la Boîte à jeux (`histoire-monde.md` section 3) : le rêve → les gestes → ce qu'on gagne → le monde → l'histoire. Jamais un texte à lire : tout ce qui suit se **voit** dans le jeu, en une phrase de 6 mots au plus quand il faut des mots.
+Méthode : la Boîte à jeux (`histoire-monde.md` section 3), dans l'ordre le rêve → les gestes → ce qu'on gagne → le monde → l'histoire. Rien à lire entre 2 niveaux : tout se **voit** en jouant, avec au plus une phrase peinte de 6 mots.
 
-## Le problème qu'elle règle
-Retour de l'adulte : personne ne sait pourquoi le rider roule, ni à quoi servent les bombes (« je croyais que c'était des gourdes d'eau »). « SORTIE » et « PROPRE » ne veulent rien dire. Sans raison, chaque niveau est un exercice.
+**Les retours de l'adulte qui ont fait cette version** :
+- sur la 1re version : « je n'ai pas tout compris le principe » ;
+- « creuse aussi les mauvaises pistes : plusieurs mauvaises, mais quelques bonnes peuvent en ressortir » ;
+- « plusieurs personnages : de nouveaux défis, de nouvelles associations, des alliés ou des ennemis » ;
+- « l'utilisateur n'est pas si susceptible ; se faire moquer pourrait le booster ».
 
-## 1. Le rêve du joueur
-Être le rider qui passe là où les autres tombent, et **laisser sa marque** dans la ville.
+## 1. Les pistes creusées, même les mauvaises (et la pépite de chacune)
 
-## 2. Le monde, en 4 règles (jamais trahies)
-1. **La ville s'éteint.** Un bug, **le Glitch**, a coupé le courant des rails. Quartier après quartier, les lumières tombent.
-2. **Les rails rallument la ville.** Un rider qui va au bout d'une ligne branche le **relais** (le rond vert d'aujourd'hui). Le quartier se rallume : les fenêtres des immeubles s'allument une à une derrière lui.
-3. **Le Glitch fait mentir les yeux.** Là où il passe, la ville se tord : ce qu'on voit est faux. Ce qu'il ne peut pas toucher : **la peinture**. Les tags du crew, peints avant le bug, disent la vraie mesure.
-4. **La peinture se ramasse.** Les **bombes de peinture** traînent sur les rails. Avec, on peint ses propres tags (sa trace « 130 + 50 = 180 ») et sa couleur.
+| # | La piste | Pourquoi elle semble mauvaise | La pépite qu'on garde |
+|---|---|---|---|
+| 1 | **Rallumer la ville** (1re version : le courant, le relais, les fenêtres) | 3 idées à relier avant de comprendre ; « réparer », ce n'est pas rider | Le monde **réagit à ce qu'on fait**, et la carte montre où on en est d'un coup d'œil |
+| 2 | **Les riders tombent** | — | Le rêve du joueur (« passer là où les autres tombent ») **devient** l'histoire, mot pour mot |
+| 3 | **Le livreur** (livrer des colis à travers la ville) | Le rider devient un employé | **Les commandes** : des défis peints sur un mur du spot (« au spot O sans peinture », « en 3 virages max »). Le même quartier se rejoue avec un autre but |
+| 4 | **La course contre un rival** | Perdre contre quelqu'un peut faire mal | **Le rival qu'on peut battre** et **la revanche** : chez un ado (Rocket League), c'est le meilleur carburant |
+| 5 | **La ville est un jeu vidéo buggé** | Si tout est faux, plus rien ne compte | Le Glitch parle **la langue des bugs de jeu vidéo** que l'ado connaît déjà (texture qui s'étire, lag, damier violet) : on comprend qu'il ment sans explication |
+| 6 | **La ville est dessinée dans la marge d'un cahier** | L'école fait fuir celui qui n'aime pas les maths | **La révélation de la fin** : au dernier quartier (les Spots du livre), on découvre que la ville était dessinée dans un cahier depuis le début. Les rails deviennent les lignes de la figure, les lettres apparaissent. C'est le pont vers le cours, sans dire « école » avant la fin |
+| 7 | **Le tagueur** (des battles pour les murs) | Ça peut éclipser la glisse | **Tes calculs sont tes graffitis** : « 130 + 50 = 180 » reste sur le mur, signé. Justifier devient signer, une fierté et plus une corvée |
+| 8 | **La ville s'effondre** (fuir) | Le temps qui presse empêche de réfléchir | **Un peu de peur, dosée** (la question 4 de la grille « Envie » était faible) : plus tard, un défi où la vague du Glitch arrive derrière toi, jamais pendant qu'on apprend |
+| 9 | **Un compagnon** (un petit drone) | Un personnage de plus qui parle | **La roue a enfin une raison d'être** : c'est le gyroscope de ta planche. Quand un tag s'y peint, la planche « sait » la vraie mesure |
+| 10 | **Le casse** (reprendre les couleurs volées) | Voler, ce n'est pas le ton | **Les bombes, ce sont les couleurs que le Glitch a éparpillées** : voilà pourquoi elles traînent sur les rails |
+| 11 | **L'enquête** (démasquer un faussaire) | Ça tourne au jeu de détective | **Les faux tags** : prouver qu'un tag ment grâce aux autres tags, c'est **justifier pour de vrai**, le 3e but du cours |
+| 12 | **Le DJ** (rouler en rythme) | Ça ne colle pas aux angles | **La musique grandit** : chaque rider ramené ajoute un instrument. Le progrès s'entend (il y a déjà une musique par quartier) |
 
-La chose la plus bizarre (la ville qui ment) est **annoncée dès l'écran titre** : le « 180 » clignote, la ville se tord une demi-seconde, puis se redresse.
+## 2. L'histoire retenue : « Les riders tombent », nourrie des pépites
 
-## 3. Pourquoi le rider roule (le but du héros = le but du joueur)
-Rallumer la ville, un quartier à la fois. Chaque quartier rallumé reste allumé pour toujours sur la carte. Le dernier quartier (les Spots du livre) est le cœur du Glitch : la ville devient une feuille de papier, et le rider la rallume avec la rédaction du prof.
+**En une phrase (l'écran titre)** : « Le Glitch tord la ville. Les riders tombent. Pas toi. »
 
-## 4. Ce qu'on gagne (2 sortes, séparées)
-- **Les quartiers rallumés** (le statut) : ne s'éteignent jamais. Pas de note, pas d'étoiles.
-- **La peinture** (ce qu'on dépense) : une bombe = une dose. On en dépense pour :
-  - **sa couleur** (le rider, sa traînée, ses tags) : c'est à soi ;
-  - **ses propres lignes** (l'atelier, plus tard) : dessiner une ligne, y poser ses tags, la faire jouer à quelqu'un **sur le même appareil**.
-- **Les bombes sont sur la 2e route** (dès le lot B) : une route courte, et une route plus longue qui passe par la bombe. Les 2 sont justes. C'est une vraie décision : vite, ou de la peinture.
-- Rien ne se perd : une chute ne coûte rien.
+**Le monde, en 5 règles (jamais trahies)**
+1. **Le Glitch** tord la ville : là où il passe, ce qu'on voit est faux (pépite 5 : il ressemble aux bugs de jeu vidéo).
+2. **Les riders tombent** : ils visent à l'œil. On les voit, en silhouettes, figés ou qui chutent aux croisements tordus.
+3. **La peinture ne ment pas** : les tags, peints avant le Glitch, disent la vraie mesure. Ta planche la lit quand tu touches le tag (pépite 9).
+4. **Quand tu passes, ils te suivent** : les riders d'un quartier roulent derrière toi jusqu'au **spot du crew** (le rond vert d'aujourd'hui). La ville se remplit de riders et la musique grandit (pépite 12).
+5. **Les bombes sont les couleurs éparpillées par le Glitch** (pépite 10) : tu les ramasses pour ta couleur et pour signer tes graffitis (pépite 7).
 
-## 5. Un seul personnage : Néon
-- **Ce qu'elle fait** : c'est elle qui a peint les tags. Elle laisse **une phrase par quartier**, peinte sur un mur au départ (« Le Glitch ment. Mes tags, non. »). C'est le tuteur : la règle au moment où elle sert.
-- **3 traits** : calme, drôle, croit en toi. Elle ne juge jamais, ne dit jamais « facile ».
-- On ne la voit qu'en silhouette sur un toit, au loin, avec sa bombe. Elle change : au dernier quartier, elle roule avec toi (le fantôme).
+**Le but du héros = le but du joueur** : passer là où les autres tombent, ramener les riders, quartier par quartier, jusqu'au cœur du Glitch.
 
-## 6. Les mots du jeu (ce qui change à l'écran)
-| Aujourd'hui | Avec l'histoire |
-|---|---|
-| SORTIE (rond vert) | **RELAIS** ; on le branche, le quartier s'allume |
-| « sortie propre » | les fenêtres s'allument **toutes** d'un coup (avec chute : une à une, mais toutes) ; jamais un mot qui note |
-| bombes sans but | **peinture** : un pot en haut de l'écran qui se remplit |
-| écran titre | « La ville s'éteint. Rallume-la. » + le Glitch qui passe |
-| fin de niveau | le pâté de maisons se rallume derrière le rider |
+**La fin** (pépite 6) : le cœur du Glitch, c'est la page d'un cahier. La ville était dessinée dans la marge depuis le début. Les rails deviennent les lignes de la figure du livre, et ta signature devient la rédaction (On sait que / le lien / Donc).
 
-## 7. La courbe d'une séance (les moments forts, dans l'ordre)
-1. Le titre : la ville clignote, le Glitch passe (on veut savoir).
-2. Le Toit : rouler, sentir 90 et 180 ; le premier relais rallume un toit (1re récompense en 1 minute).
-3. Le Glitch : la ville se tord, on tombe, le tag sauve (le choc).
-4. La Ligne : le tag est derrière ; le « 180 » se voit (le déclic).
-5. Le quartier entier se rallume (le sommet), puis la carte montre le suivant, **encore éteint** (envie de la suite).
+## 3. Les personnages (oui, plusieurs, comme l'adulte le propose)
+
+Chacun a un rôle **dans le jeu** (une règle, un défi, une couleur), jamais un dialogue. On les voit en dessin, avec une phrase peinte au plus. Un seul nouveau personnage par quartier.
+
+| Qui | Rôle dans le jeu | 3 traits | Arrive |
+|---|---|---|---|
+| **Néon** | la guide : c'est elle qui a peint les tags ; elle dit la règle au moment utile | calme, drôle, croit en toi | Toit |
+| **Les crews** (un par quartier) | **leur truc, c'est la règle du quartier** : le crew du Coin a le quart de tour, celui de la Croix le demi-tour de la croix, celui de l'Étoile le tour complet. Les **Jumeaux** sont 2 riders qui tournent toujours pareil : les parallèles. Gagner leur respect, c'est apprendre leur truc ; on reçoit leur couleur et leur défi | chaque crew a son style (sa couleur, sa musique, sa figure) | un par quartier, du Coin à la Boucle |
+| **Les riders ramenés** | les **alliés** : ils roulent derrière toi, la musique grandit ; plus tard, l'un d'eux devient ton **fantôme** pour la course | contents, bruyants, fiers de toi | dès la Ligne |
+| **Les Faussaires** | les **ennemis** : un crew qui peint de **faux tags** (pépite 11) et te défie à la course (pépite 4). Ils **chambrent** (section 4) | frimeurs, chambreurs, mauvais perdants drôles | à la Croix (un faux tag facile), puis de plus en plus |
+| **Le Glitch** | le **boss** : pas une personne, un bug qui grandit. Il n'a pas d'avis sur toi | il tord, il efface, il copie | partout ; son cœur à la fin |
+
+**Les associations** : à partir de la Croix, un croisement peut demander le truc de 2 crews à la fois (« enchaîner 2 relations », que le cours demande). Pour ça, on fait rouler 2 crews ensemble.
+
+## 4. Le chambrage (l'adulte : « pas si susceptible, ça pourrait le booster »)
+
+D'accord, avec une limite. La règle qui ne se discute pas reste : **jamais se sentir nul**. L'adulte l'a dit le 12 décembre, ce n'est pas le mot qui compte mais ce qu'il y a derrière. Chambrer une gamelle, c'est du jeu. Dire « t'es nul en calcul », c'est le joueur qu'on vise. Les règles :
+- **On chambre la gamelle, jamais la tête.** « Belle gamelle ! », « T'as cru notre tag ? » : oui. Rien sur le calcul, la lenteur ou l'intelligence.
+- **Seulement les Faussaires** (les rivaux), jamais Néon ni les alliés.
+- **Une fois.** À la 2e chute au même croisement, les Faussaires se taisent et l'aide arrive : quelqu'un qui galère reçoit de l'aide, pas des blagues.
+- **Toujours avec la revanche** : « T'oses refaire ? ». Quand tu passes là où ils t'ont chambré, **tu repeins leur tag** avec ta signature. C'est ça qui booste.
+
+## 5. Ce qu'on gagne (2 sortes, séparées)
+- **Les riders ramenés et les quartiers** (le statut) : ils ne partent jamais, ni étoiles ni note.
+- **La couleur** (les bombes) : à dépenser pour son style (rider, traînée, signature) et, plus tard, pour **ses propres lignes** à faire jouer à quelqu'un sur le même appareil.
+- **Les commandes** (pépite 3) : peintes sur le mur du spot, elles servent les défis déjà choisis (fantôme, ligne courte, sans peinture, ligne aveugle, à l'œil).
+
+## 6. La courbe d'une séance
+1. Le titre : la ville se tord une demi-seconde, un rider tombe (on veut savoir).
+2. Le Toit : rouler, sentir 90 et 180 ; Néon sur un toit au loin.
+3. Le Glitch : la ville ment, on tombe comme les autres, le tag sauve (le choc).
+4. La Ligne : le 1er rider figé ; on passe, il nous suit (la 1re récompense qui a une âme).
+5. La fin du quartier : tous ses riders derrière toi, la musique au complet (le sommet). Puis la carte montre le quartier suivant, ses riders encore figés (l'envie de la suite).
+
+## 7. Ce qui entrerait dans le jeu en premier (lot B, la Ligne), si l'adulte valide
+- L'écran titre en une phrase, avec le Glitch qui passe.
+- Le rond vert devient **le spot** ; « PROPRE » et « SORTIE » disparaissent : les riders qui te suivent disent tout.
+- 1 à 3 riders figés par niveau de la Ligne, qui te suivent quand tu passes leur croisement.
+- Les bombes deviennent **la couleur** (un pot qui se remplit en haut de l'écran) ; 2 routes justes, la bombe sur la longue.
+- Néon : une silhouette et une phrase peinte au départ de la Ligne.
+- Les Faussaires et le chambrage attendent la Croix (lot C) : une nouveauté à la fois.
 
 ## 8. Ce que l'histoire ne fait pas
 - Pas de cinématique, pas de texte entre 2 niveaux, pas de dialogue.
-- Pas de méchant qui gronde : le Glitch est un bug, pas une personne.
-- Rien en ligne ; l'atelier de lignes se partage seulement sur le même appareil.
-
-## 9. Ce que je ferais ensuite, si l'adulte valide
-Le lot B : le 1er quartier libre de la Ligne, avec ses 2 routes justes, les bombes qui remplissent le pot, le relais qui rallume le quartier, et des aides qui s'effacent d'un niveau à l'autre (le tuto parle beaucoup : au 3e niveau d'une même règle, plus de « SUIS LA PEINTURE » avant la 1re chute).
+- Rien en ligne ; les défis et ses propres lignes se jouent sur le même appareil.
+- Pas de compteur de chutes, de score total ni de classement.

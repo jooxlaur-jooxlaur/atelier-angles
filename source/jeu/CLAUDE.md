@@ -11,6 +11,7 @@
 - **Un outil ne doit jamais apprendre un raccourci qui ment plus tard** (retour du 13 décembre, journée : « tu pars du principe que le joueur sait quel calcul faire ») : au Toit, « le nombre du tag = mon virage » ; à la Ligne, c'est faux. Chaque règle nouvelle se **montre** d'abord là où l'œil peut vérifier, une seule nouveauté ; rien à ramasser sur une route qui demande une règle pas encore vue ; après une chute, l'aide dit **la méthode**, pas seulement l'écart.
 - **Le « pourquoi » se voit avant le calcul** (retour du 13 décembre, soir : « il manque des étapes pour comprendre le pourquoi du 180 ») : une relation (ici, la ligne droite = 180) se montre **pendant** qu'on cherche, pas seulement en récompense après. Et un réflexe imposé n'est pas appris : on ne retire pas la contrainte au niveau qui ajoute une nouveauté.
 - **On fait d'abord, le mot vient après.** Montrer, pas écrire. Une seule nouveauté à la fois.
+- **Une chose à lire à la fois, aussi dans le temps** (journal de l'adulte, 13 décembre, nuit : 7 à 8 s avant d'agir, « le temps de traiter toutes les indications ») : chaque aide juste ne suffit pas, c'est leur somme qui bloque. Les aides arrivent l'une après l'autre, et aucune ne répète ce qu'une autre dit déjà.
 - **Un retour = chercher si le squelette est faux** avant de redécorer (le prototype 2 corrigeait les symptômes du 1 sur le même squelette).
 - **« Les tests passent » et « c'est conforme » ne veulent pas dire « c'est bien »** : le test voit la lisibilité, pas la clarté ni le fun. Ma grille « Envie » doit chercher où je serais perdu.
 - **Un seul vrai joueur en tête** (l'ado qui aime Rocket League), pas « tout le monde » : un public trop large donne un jeu fade.
@@ -27,11 +28,11 @@
 ## Le jeu en cours : « 180 » (13 décembre 2026)
 - Un rider sur les rails d'une ville la nuit ; on attrape la flèche du cadran et on règle le virage ; le calcul de l'angle décide de la sortie.
 - Conception : `pour-tous/squelette.md` (il commande ; `pour-tous/jeu.md` ne sert plus que pour le joueur et ses erreurs fréquentes).
-- **Une seule version vivante** (plus de « prototype N » depuis le 13 décembre) : `pour-tous/jeu180.html` → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie). Son numéro : `VERSION` dans le fichier (v6.1), visible à l'écran. Chaque changement = le numéro monte.
-- L'histoire : `pour-tous/histoire-180.md` (proposée, en attente de l'accord de l'adulte).
+- **Une seule version vivante** (plus de « prototype N » depuis le 13 décembre) : `pour-tous/jeu180.html` → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie). Son numéro : `VERSION` dans le fichier (v6.2), visible à l'écran. Chaque changement = le numéro monte.
+- L'histoire : `pour-tous/histoire-180.md` (2e version : « Les riders tombent », plusieurs personnages, le chambrage encadré ; en attente de l'accord de l'adulte).
 - **Journal de partie** pour l'adulte : ajouter `?journal` à l'adresse ; bouton carnet ou touche J, « Copier », coller dans la conversation. Reste sur l'appareil.
 - Retours de l'adulte : `fiches/porte-7.md` (tableau « Retour | Ce qui change »), ses mots exacts.
-- Prochaine étape (`squelette.md` section 0) : l'accord de l'adulte sur l'histoire, puis le lot B. Lots A et A bis (proto 4, 5, 6, v6.1) faits.
+- Prochaine étape (`squelette.md` section 0) : l'accord de l'adulte sur l'histoire, puis le lot B. Lots A et A bis (proto 4, 5, 6, v6.1, v6.2) faits.
 
 ## Qui teste
 - **L'adulte est le testeur.** L'élève ne teste pas les prototypes : l'adulte n'a pas de temps avec lui pour ça. Ne jamais le proposer.

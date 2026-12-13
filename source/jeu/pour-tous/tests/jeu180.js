@@ -100,9 +100,10 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
       await pg.waitForTimeout(450);   // la caméra a fini de glisser
       const T = await pg.evaluate(() => __g.api.texts().map(t => ({...t})));
       const H = await pg.evaluate(() => __g.api.hits().map(t => ({...t})));
+      const DBG = await pg.evaluate(() => [__g.ph, __g.th, ...__g.sprays.map(p => p.s + "@" + JSON.stringify(p.at && p.at.map(Math.round)))].join(" "));
       for (const t of T) {
         if (t.size < 15.9) bad(vp.n, `${where} : « ${t.s} » en ${t.size.toFixed(1)} px`);
-        if (t.x < -1 || t.y < -1 || t.x + t.w > vp.w + 1 || t.y + t.h > vp.h + 1) bad(vp.n, `${where} : « ${t.s} » sort de l'écran`);
+        if (t.x < -1 || t.y < -1 || t.x + t.w > vp.w + 1 || t.y + t.h > vp.h + 1) bad(vp.n, `${where} : « ${t.s} » sort de l'écran (${Math.round(t.x)},${Math.round(t.y)} ${Math.round(t.w)}×${Math.round(t.h)}) ${DBG}`);
         if (JUGE.test(t.s)) bad(vp.n, `${where} : mot qui juge dans « ${t.s} »`);
       }
       for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
@@ -202,6 +203,7 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
           await pg.waitForTimeout(500);
           await check(`niveau ${s.lv}, tag peint`, true);
           await snap(`L${s.lv}-tag`);
+          if (s.lv === 5) await pg.waitForFunction(() => __g.api.texts().some(t => t.s === "?"), null, {timeout: 2500}).catch(() => {});   // v6.2 : le « ? » arrive après la peinture et le 180
           if (s.lv === 5 && !(await txts()).includes("?")) bad(vp.n, "Ligne 1 : le tag derrière toi est peint, mais la place vide n'a pas son « ? »");
           if (s.q === 2) {   // prototype 6 : le pourquoi du 180 se voit (le demi-tour « 180 ») et le calcul est écrit
             await pg.waitForFunction(() => __g.helpTxt && __g.api.texts().some(t => t.s === __g.helpTxt), null, {timeout: 3000}).catch(() => {});   // (après une chute, l'écart s'écrit d'abord)

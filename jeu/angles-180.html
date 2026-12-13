@@ -21,7 +21,7 @@ const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TS = VITE ? 0.12 : 1;            // durée des animations
 const SPEED = VITE ? 2400 : 330;       // vitesse du rider (unités de la ville par seconde)
 const KEY = "angles-180-v1";
-const VERSION = "6.1";                 // une seule version vivante : le numéro se voit sur l'écran (les captures disent laquelle)
+const VERSION = "6.2";                 // une seule version vivante : le numéro se voit sur l'écran (les captures disent laquelle)
 /* le journal de partie (adresse avec ?journal, pour l'adulte qui teste) : ce que le joueur fait, gardé sur l'appareil seulement.
    Rien ne part : l'adulte le copie lui-même (bouton « J ») et le colle dans la conversation. */
 const JOURNAL = /[?&]journal/.test(location.search), JKEY = "angles-180-journal";
@@ -422,7 +422,7 @@ function update(dt, now) {
         const u = clamp((G.glitchT - t0) / (1.2 * TS), 0, 1);
         G.k = G.kT * ease(u) + (u > 0 && u < 1 ? (Math.random() - 0.5) * 0.25 : 0);
       }
-      if (G.glitchT > 1.9 * TS && !G.gl2) { G.gl2 = 1; SND.spray(); G.banS = G.clock; }
+      if (G.glitchT > 1.9 * TS && !G.gl2) { G.gl2 = 1; SND.spray(); if (G.L.q === 1) G.banS = G.clock; }   // v6.2 : la bande, seulement au Glitch
       if (G.glitchT > T) { G.k = G.kT; G.fade = 0; G.L.done = true; G.gl1 = G.gl2 = 0; depart(); }
       break;
     }
@@ -640,6 +640,7 @@ function drawTag(t, i, now, part, fade = 1) {   // part : "arc" (sous la roue), 
   if (!(P.here && used) && part !== "label") { ctx.beginPath(); ctx.arc(P.p[0], P.p[1], ar, P.a1, P.a1 - P.sw, true); ctx.stroke(); }
   ctx.globalAlpha = 1;
   if (part === "arc") return;
+  if (here && used) return;   // v6.2 (« le temps de traiter toutes les indications ») : le nombre est déjà peint dans la roue
   const pulse = here && !used && !calm() ? 1 + 0.08 * Math.sin(now / 120) : 1;   // un tag pas encore lu bat toujours : « lis-moi d'abord »
   ctx.save(); ctx.translate(P.x, P.y); ctx.scale(pulse, pulse);
   // le tag d'un croisement suivant, sans place hors de la main pendant le glissé : estompé (il ne sert pas pour ce virage-ci)
@@ -697,13 +698,15 @@ function drawDial(now) {
   const errsHere = G.errsP[key(G.node)] || 0, edgeOf = t => { const s = [norm(t.d1 - G.h), norm(t.d2 - G.h)].filter(v => v !== 0 && Math.abs(v) !== 180); return s.length === 1 ? s[0] : null; };
   const bp = backPaint(), edge = bp ? edgeOf(bp) : (G.paint[0] ? edgeOf(G.paint[0]) : null);
   const fitNow = edge !== null && th === edge, settled = clamp((now - (G.paintT || 0)) / 420, 0, 1) >= 1;
+  // v6.2 : une chose à la fois (retour de l'adulte : le temps avant le tag, « c'est le temps pris pour traiter toutes les indications »)
+  const since = (now - (G.paintT || 0)) / 1000 / Math.max(TS, 0.3), step2 = since >= 1.0 || G.th !== 0, step3 = since >= 4 || G.th !== 0;
   G.helpTxt = null; G.helpOk = false;
   // prototype 6 (« il manque le pourquoi du 180 ») : le rail d'où tu viens et le rail devant toi = une ligne droite = un demi-tour = 180.
   // Le demi-tour s'allume en blanc sur le bord de la roue, du côté du tag, avec « 180 » : la peinture en prend une part, ton virage est le reste.
   // À la Ligne 1, il est là avant même le tag lu (on voit le 180 d'abord).
   const bh = n360(G.h + 180), tg0 = nodeTag(), isBack = t => t && (n360(t.d1) === bh || n360(t.d2) === bh);
-  const bt = bp || (G.L.teach && G.L.q === 2 && isBack(tg0) ? tg0 : null), side = bt ? Math.sign(edgeOf(bt) || 0) : 0;
-  if (bt && side && G.ph === "stop" && (settled || !bp)) {
+  const bt = bp, side = bt ? Math.sign(edgeOf(bt) || 0) : 0;   // v6.2 : avant le tag, seul le tag (le 180 vient juste après la peinture)
+  if (bt && side && G.ph === "stop" && settled) {
     const fitB = bp && fitNow;
     ctx.strokeStyle = C.wht; ctx.lineCap = "round"; ctx.globalAlpha = fitB ? 0.95 : 0.7; ctx.lineWidth = fitB ? 5 : 4;
     ctx.beginPath(); ctx.arc(cx, cy, R, base, base - Math.PI * side, side > 0); ctx.stroke(); ctx.globalAlpha = 1;
@@ -712,9 +715,9 @@ function drawDial(now) {
     const q = missUp ? null : freeSpot("180", 16, cands, [[...S(G.L.exitP), 34], ...tagAvoid(), ...tagArcAvoid(), ...fingerAvoid(), ...canAvoid(), [cx + Math.cos(ag) * R, cy + Math.sin(ag) * R, 22]], true);
     if (q) text("180", q[0], q[1], { size: 16, wt: 900, col: C.ink, bg: C.wht, pad: 5, r: 8 });
     // le calcul, en direct : 130 + ? = 180, puis 130 + 40 = 170… jusqu'à 130 + 50 = 180
-    if (bp) { const t = Math.abs(th), same = th !== 0 && Math.sign(th) === side; G.helpTxt = same ? `${bp.v} + ${t} = ${bp.v + t}` : `${bp.v} + ? = 180`; G.helpOk = same && bp.v + t === 180; }
+    if (bp && step2) { const t = Math.abs(th), same = th !== 0 && Math.sign(th) === side; G.helpTxt = same ? `${bp.v} + ${t} = ${bp.v + t}` : `${bp.v} + ? = 180`; G.helpOk = same && bp.v + t === 180; }
   }
-  if (bp && edge !== null && settled && G.ph === "stop") {
+  if (bp && edge !== null && step2 && G.ph === "stop") {
     const ae = base - rad(edge), inGap = th !== 0 && Math.sign(th) === Math.sign(edge) && Math.abs(th) < Math.abs(edge);
     if (!fitNow) {   // la place vide, du devant jusqu'à la peinture
       ctx.setLineDash([5, 5]); ctx.strokeStyle = C.yel; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, R * 0.875, base, ae, edge > 0); ctx.arc(cx, cy, R * 0.72, ae, base, edge < 0); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
@@ -726,7 +729,7 @@ function drawDial(now) {
     }
   }
   // l'aide après une chute (le tag est lu) : 1re fois, le bord de la peinture clignote ; 2e fois, on compte les crans de la place vide
-  if (edge !== null && settled && G.ph === "stop" && (errsHere >= 1 || G.L.teach) && !fitNow && !G.dragging) {   // les niveaux qui apprennent (Glitch, Ligne 1) : la piste tout de suite
+  if (edge !== null && step2 && G.ph === "stop" && (errsHere >= 1 || (G.L.teach && (step3 || !bp))) && !fitNow && !G.dragging) {   // les niveaux qui apprennent (Glitch, Ligne 1) : la piste tout de suite
     const ae = base - rad(edge), bl = calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 220));
     ctx.strokeStyle = C.wht; ctx.globalAlpha = bl; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(cx + Math.cos(ae) * R * 0.72, cy + Math.sin(ae) * R * 0.72); ctx.lineTo(cx + Math.cos(ae) * (R + 14), cy + Math.sin(ae) * (R + 14)); ctx.stroke(); ctx.globalAlpha = 1;
     if (errsHere >= 2) {   // les crans de la place vide s'allument un par un : 10, 20, 30… (compter ce qui manque)
@@ -775,7 +778,7 @@ function drawDial(now) {
   const vcand = [R + 30, R + 62, R + 94, R + 130].flatMap(r => [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1].map(da => [cx + Math.cos(ag + da) * r, cy + Math.sin(ag + da) * r])), vav = [[tx, ty, 20], [...S(G.L.exitP), 34], ...tagAvoid(), ...fingerAvoid(), ...canAvoid()];
   let vtx = vir, vq = freeSpot(vir, 20, vcand, vav, true); if (!vq) { vtx = Math.abs(th) + "°"; vq = freeSpot(vtx, 20, vcand, vav); }   // pas de place : le nombre seul
   const [lx, ly] = vq;
-  if (!lk && !(G.miss && G.ph === "stop" && (G.miss.s || 0) < 3)) text(vtx, lx, ly, { size: 20, wt: 900, col: C.ink, bg: fit ? C.grn : C.yel, pad: 7, r: 10 });
+  if (!lk && !bp && !(G.miss && G.ph === "stop" && (G.miss.s || 0) < 3)) text(vtx, lx, ly, { size: 20, wt: 900, col: C.ink, bg: fit ? C.grn : C.yel, pad: 7, r: 10 });
   // la phrase d'aide (après une chute), près de la roue, jamais sur la poignée, le tag, la sortie ni le doigt
   if (G.helpTxt && !(G.miss && (G.miss.s || 0) < 1.6)) {
     const cands = [];
