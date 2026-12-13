@@ -14,7 +14,7 @@
 - **Un seul vrai joueur en tête** (l'ado qui aime Rocket League), pas « tout le monde » : un public trop large donne un jeu fade.
 - **Valider sur du jouable, pas sur des documents** : un plan validé ne dit rien du fun.
 - **Peu de règles, celles qui servent le joueur** : trop de consignes empilées et je satisfais les consignes au lieu du joueur. La carte blanche du 13 décembre a débloqué le jeu.
-- **L'adulte n'a pas à demander « vérifie erreurs, oublis, incohérences »** : je le fais après chaque morceau et je le dis en une ligne (« Vérifié · Trouvé · Reste »).
+- **L'adulte n'a pas à demander « vérifie erreurs, oublis, incohérences »** : il le demandait parce que **chaque fois je trouvais encore des erreurs** (ses mots, 13 décembre). Donc avant de dire « fini », je fais moi-même la 2e passe (relire, regarder, jouer) ; si elle trouve quelque chose, une 3e. Je le dis en une ligne (« Vérifié · Trouvé · Reste »), avec ce que la 2e passe a trouvé.
 
 ## Le but
 - Un jeu sur **tout le chapitre des angles de 5e**, pour un élève peu motivé qui aime les jeux vidéo (Rocket League, Minecraft, Roblox, Fortnite) et le sport.
@@ -25,9 +25,9 @@
 ## Le jeu en cours : « 180 » (13 décembre 2026)
 - Un rider sur les rails d'une ville la nuit ; on attrape la flèche du cadran et on règle le virage ; le calcul de l'angle décide de la sortie.
 - Conception : `pour-tous/squelette.md` (il commande ; `pour-tous/jeu.md` ne sert plus que pour le joueur et ses erreurs fréquentes).
-- Prototype 3 : `pour-tous/proto3.html` → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie).
+- Prototype 4 : `pour-tous/proto4.html` → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie).
 - Retours de l'adulte : `fiches/porte-7.md` (tableau « Retour | Ce qui change »), ses mots exacts.
-- Prochaine étape : le lot A de `squelette.md` section 11 (proto 4 : le tag appris au Toit, le glitch montré, la sortie toujours entière, l'anti-triche et son test, « Moins d'effets »).
+- Prochaine étape : le lot B de `squelette.md` section 11 (la Ligne à 2 routes justes, le fantôme, les marques peintes). Le lot A (proto 4) est fait.
 
 ## Qui teste
 - **L'adulte est le testeur.** L'élève ne teste pas les prototypes : l'adulte n'a pas de temps avec lui pour ça. Ne jamais le proposer.
@@ -65,18 +65,18 @@ Et la grille des 4 secondes, pour chaque écran : le but se voit ? ce qui se pre
 - Erreur = orange ou pointillés, jamais rouge. La réponse juste : forme + mot, jamais la couleur seule.
 - Boutons de 44 px au moins, textes de 16 px au moins. Bulle de 6 mots, un peu plus si c'est indispensable, jamais un pavé.
 - Les symboles s'expliquent en vraies phrases la 1re fois (// = « parallèle à », ≠, â).
-- **« Moins d'effets »** (réglage, laissé à mon choix par l'adulte le 13 décembre) : coupe tremblements, lignes de balayage, secousses, particules ; suit `prefers-reduced-motion`. Le son : validé tel quel par l'adulte (« rien à redire »).
+- **« Moins d'effets »** (réglage, laissé à mon choix par l'adulte le 13 décembre) : coupe tremblements, lignes de balayage, secousses, particules ; suit `prefers-reduced-motion`. Le son : validé par l'adulte (« rien à redire ») ; il permet de changer la musique selon les quartiers, comme en arcade (fait : une musique par quartier). Touche M = « Moins d'effets » au clavier.
 
 ## Si ça part dans la mauvaise direction
 - Le signal : la grille « Envie » bute sur la même cause 2 fois de suite après une correction faite pour elle, ou l'adulte dit « mauvaise direction ».
 - Alors : j'arrête de coder ; j'écris la cause en 3 lignes (quelle boucle, quelle règle, quel moment) ; corrigeable dans le jeu ? Sinon une page : ce qu'on garde, ce qui change, un morceau jouable de 2 minutes. Avec la carte blanche du 13 décembre, je tranche et je le dis.
 
 ## Commandes (depuis `source/jeu/`)
-- Publier puis tester : `bash publier.sh`, puis `NODE_PATH=$(npm root -g) node pour-tous/tests/proto3.js /tmp/captures [414|320|896couche|1024]` → « PROTO 3 : TOUT VA BIEN ». **Regarder** les captures.
+- Publier puis tester : `bash publier.sh`, puis `NODE_PATH=$(npm root -g) node pour-tous/tests/proto4.js /tmp/captures [414|320|896couche|1024]` → « PROTO 4 : TOUT VA BIEN ». **Regarder** les captures.
 - `publier.sh` lance aussi `node tests/strategie.js` (il lit `fonctions.md` : ne pas le déplacer).
 - Publier : commit, push sur la branche de la session puis sur `main` (accord de l'adulte). `jeu/` à la racine = fichiers générés.
 
 ## Où est quoi
-- **Actif** : `pour-tous/squelette.md`, `pour-tous/proto3.html`, `pour-tous/tests/proto3.js`, `fiches/porte-7.md`, `publier.sh`, `index.html` (page des jeux).
+- **Actif** : `pour-tous/squelette.md`, `pour-tous/proto4.html`, `pour-tous/tests/proto4.js`, `fiches/porte-7.md`, `publier.sh`, `index.html` (page des jeux).
 - **Utile à relire** : `methode.md` (les 22 pièges ; la Boîte à jeux y renvoie), `fiches/porte-2.md` (exemple de tableau de bord ; la Boîte y renvoie), `pour-tous/jeu.md` (le joueur, ses erreurs fréquentes), `REPRISE.md` (l'histoire des essais n° 1 à 3).
 - **Archive** (gardée, ne commande plus, ne pas lire sans raison) : le vitrail (`pour-tous/proto1.html`, `proto2.html`), le quartier (`quartier.md`, `histoire.md`, `journal-quartier.md`, `quartier/`), l'atelier et le chantier (`atelier.html`, `chantier2.html`, `chantier-suite.*`, `plan-decoupe.md`, `plan-boucle-longue.md`, `recul.md`, `planche.html`), les essais web / Godot (`essais/`), et les documents de conception d'avant (`joueur-au-centre.md`, `fonctions.md`, `conception.md`, `cahier-des-charges.md`, `dashboard.md`, `passes-octalysis.md`, `journal-boucle.md`, `fiches/porte-1.md` à `porte-6.md`). Leurs consignes et commandes : `archives/consignes-avant-180.md`.

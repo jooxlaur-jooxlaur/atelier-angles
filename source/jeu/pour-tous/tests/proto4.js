@@ -1,14 +1,17 @@
-/* Test du prototype 3, « 180 » (squelette.md).
-   NODE_PATH=$(npm root -g) node tests/proto3.js [dossier des captures] [414|320|896couche|1024]
-   Joué au doigt (414, 320, 896 couché) et à la souris (1024), avec des erreurs exprès.
+/* Test du prototype 4, « 180 » (squelette.md, section 11, lot A).
+   NODE_PATH=$(npm root -g) node pour-tous/tests/proto4.js [dossier des captures] [414|320|896couche|1024]
+   Joué au doigt (414, 320, 896 couché : vrais glissés) et à la souris (1024), avec des erreurs exprès.
    Contrôlé à chaque arrêt : textes de 16 px au moins, dans l'écran, jamais l'un sur l'autre ;
-   la roue entière dans l'écran ; zones à toucher de 44 px ; aucun mot qui juge ; pas de rouge.
-   Puis : chute et retour au même croisement, aide après 3 essais, rechargement, « Recommencer » en 2 touchers,
-   le chemin au clavier. */
+   la roue et la sortie entières dans l'écran ; zones à toucher de 44 px ; aucun mot qui juge ; pas de rouge.
+   LE TRICHEUR (règles 1 et 2) : toucher la sortie ne règle rien ; dans tout niveau où la vue ment,
+   poser la flèche sur le rail qu'on voit fait tomber.
+   Puis : le tag appris au Toit, la ville qui se redresse après un bon saut, la bande partie après 3 s,
+   « Moins d'effets » (à 320), chute et retour au même croisement, aide après 3 essais, rechargement,
+   « Recommencer » en 2 touchers, le clavier, une sauvegarde du prototype 3 reprise. */
 const {chromium} = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const FILE = process.env.FILE || path.join(__dirname, "..", "..", "..", "..", "jeu", "angles-180.html");   // la version publiée (avec Lexend) : lancer publier.sh avant
-const OUT = process.argv[2] || "/tmp/captures-proto3";
+const OUT = process.argv[2] || "/tmp/captures-proto4";
 const ONLY = process.argv[3] || "";
 fs.mkdirSync(OUT, {recursive: true});
 const VPS = [
@@ -42,13 +45,34 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
     console.log(`— ${vp.n}`);
     const ctx = await browser.newContext({viewport: {width: vp.w, height: vp.h}, hasTouch: vp.touch, isMobile: vp.touch, deviceScaleFactor: 1});
     const pg = await ctx.newPage();
+    const cdp = vp.touch ? await ctx.newCDPSession(pg) : null;
     const errs = []; pg.on("pageerror", e => errs.push(e.message)); pg.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
     let shot = 0;
     const snap = async name => { await pg.screenshot({path: path.join(OUT, `${vp.n}-${String(++shot).padStart(2, "0")}-${name}.png`)}); };
-    const st = () => pg.evaluate(() => ({ph: __g.ph, lv: __g.lv, node: __g.api.node(), want: __g.node ? __g.api.want() : null, th: __g.th}));
+    const st = () => pg.evaluate(() => ({ph: __g.ph, lv: __g.lv, q: __g.L && __g.L.q, k: __g.L && __g.L.k, node: __g.api.node(), want: __g.node ? __g.api.want() : null, th: __g.th}));
     const waitPh = async (phs, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const s = await st(); if (phs.includes(s.ph)) return s; await pg.waitForTimeout(40); } const s = await st(); bad(vp.n, `attendu ${phs.join("/")}, on est à « ${s.ph} » (niveau ${s.lv})`); throw new Error("bloqué"); };
     const at = async (x, y) => { if (vp.touch) await pg.touchscreen.tap(x, y); else await pg.mouse.click(x, y); await pg.waitForTimeout(60); };
-    const turn = async th => { const p = await pg.evaluate(t => __g.api.dialPoint(t), th); await at(p[0], p[1]); };
+    /* un vrai glissé : poser le doigt sur la poignée de la flèche, glisser le long de la roue, lâcher */
+    const turn = async th => {
+      await pg.waitForTimeout(80);
+      const k = await pg.evaluate(() => __g.api.knob());
+      if (!k) { bad(vp.n, "pas de poignée sur la flèche"); return; }
+      // un cercle autour du centre : on passe par l'arc, comme un doigt (jamais par le centre de la roue)
+      // même virage qu'avant (après une chute) : le doigt part un peu et revient, comme un vrai joueur
+      const steps = await pg.evaluate(t => { const out = [], a = __g.th; if (a === t) { for (const v of [t + 15, t + 30, t + 15, t]) out.push(__g.api.dialPoint(v)); return out; } for (let i = 1; i <= 6; i++) out.push(__g.api.dialPoint(a + (t - a) * i / 6)); return out; }, th);
+      let from = k; for (const q of steps) { await dragPart(from, q, from === k, q === steps[steps.length - 1]); from = q; }
+    };
+    const dragPart = async (a, b, first, lastOne) => {
+      if (vp.touch) {
+        if (first) await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x: a[0], y: a[1]}]});
+        await cdp.send("Input.dispatchTouchEvent", {type: "touchMove", touchPoints: [{x: b[0], y: b[1]}]});
+        if (lastOne) await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+      } else {
+        if (first) { await pg.mouse.move(a[0], a[1]); await pg.mouse.down(); }
+        await pg.mouse.move(b[0], b[1], {steps: 2});
+        if (lastOne) await pg.mouse.up();
+      }
+    };
     const hitBox = id => pg.evaluate(id => __g.api.hits().find(h => h.id === id), id);
     const tapHit = async id => { const h = await hitBox(id); if (!h) { bad(vp.n, `rien à toucher : ${id}`); return; } await at(h.x + h.w / 2, h.y + h.h / 2); };
 
@@ -70,35 +94,57 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
       if (dial) {
         const d = await pg.evaluate(() => ({c: __g.dialC, R: __g.api.R()}));
         if (!d.c || d.c[0] - d.R < -2 || d.c[0] + d.R > vp.w + 2 || d.c[1] - d.R < 56 || d.c[1] + d.R > vp.h + 2) bad(vp.n, `${where} : la roue sort de l'écran`);
+        // la poignée de la flèche : rien d'écrit dessus (c'est elle qu'on attrape)
+        const k = await pg.evaluate(() => __g.api.knob());
+        if (k) for (const t of T) { const nx = Math.max(t.x, Math.min(k[0], t.x + t.w)), ny = Math.max(t.y, Math.min(k[1], t.y + t.h)); if (Math.hypot(nx - k[0], ny - k[1]) < 13) bad(vp.n, `${where} : « ${t.s} » est sur la poignée de la flèche`); }
+        const e = await pg.evaluate(() => __g.api.exitPt());
+        if (e[0] < 28 || e[0] > vp.w - 28 || e[1] < 58 + 28 || e[1] > vp.h - 28) bad(vp.n, `${where} : la sortie n'est pas entière dans l'écran (${e.map(Math.round)})`);
       }
     };
 
     try {
       await pg.goto(URL);
       await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(500);
+      if (vp.n === "320") {      // « Moins d'effets » : coché sur l'écran titre
+        await tapHit("calm");
+        const c = await pg.evaluate(() => JSON.parse(localStorage.getItem("angles-180-v1") || "{}").calm);
+        if (c !== true) bad(vp.n, "« Moins d'effets » ne se coche pas");
+      }
       await check("titre"); await snap("titre");
-      await at(vp.w / 2, vp.h / 2);
-      // [virage] ; ["err", virage] ; ["tag", i] ; ["aide"] = 3 erreurs puis l'aide
-      const plan = [[180], [-60], [90], [150], ["aide", 90], [60], ["err", 130], ["tag", 0], ["tag", 0], ["tag", 1]];
+      await at(vp.w / 2, vp.h / 3);
+      const calm = vp.n === "320";
+      // [virage] ; ["tag", i] ; ["triche", n] = n fois la flèche posée sur le rail qu'on voit (n = 3 : puis l'aide)
+      const plan = [[180], [-60], [90], [150], ["tag", 0], ["triche", 3], [60], ["triche", 1], ["tag", 0], ["tag", 0], ["tag", 1]];
+      let eyeSeen = 0;
       for (const step of plan) {
         let s = await waitPh(["stop", "map"]);
         if (s.ph === "map") { bad(vp.n, "la carte arrive trop tôt"); break; }
         await check(`niveau ${s.lv}, croisement ${s.node}`, true);
         await snap(`L${s.lv}-${s.node}`);
-        if (step[0] === "err" || step[0] === "aide") {
-          const n = step[0] === "aide" ? 3 : 1, node = s.node;
-          for (let i = 0; i < n; i++) {
-            await turn(step[1]);
-            await waitPh(["bail"], 4000);
-            if (i === 0) await snap(`L${s.lv}-chute`);
+        // règle 2 : toucher la sortie ne règle rien
+        const e = await pg.evaluate(() => __g.api.exitPt()), onBtn = await pg.evaluate(p => __g.api.hits().some(h => p[0] >= h.x && p[0] <= h.x + h.w && p[1] >= h.y && p[1] <= h.y + h.h), e);
+        if (!onBtn) { await at(e[0], e[1]); const s1 = await st(); if (s1.ph !== "stop" || s1.th !== s.th) bad(vp.n, `niveau ${s.lv} : toucher la sortie a réglé la roue (${s1.th}°, ${s1.ph})`); }
+        // règle 1 : dans tout niveau de calcul (après le Toit), l'œil ne donne jamais le bon virage
+        if (s.q >= 1) { const eye = await pg.evaluate(() => __g.api.eye()); eyeSeen++; const raw = await pg.evaluate(() => __g.api.eye(true)); if (Math.abs(((raw - s.want) % 360 + 540) % 360 - 180) < 15) bad(vp.n, `niveau ${s.lv}, ${s.node} : la flèche posée sur le rail qu'on voit (${raw.toFixed(0)}°) tombe à moins de 15° du vrai virage (${s.want}°)`); }
+        if (step[0] === "triche") {
+          const node = s.node;
+          for (let i = 0; i < step[1]; i++) {
+            const eye = await pg.evaluate(() => __g.api.eye());
+            await turn(eye);
+            const r = await waitPh(["bail", "jump", "ride"], 4000);
+            if (r.ph !== "bail") { bad(vp.n, `niveau ${s.lv} : LE TRICHEUR GAGNE (la flèche sur le rail qu'on voit, ${eye}°)`); break; }
+            if (i === 0) await snap(`L${s.lv}-tricheur`);
             s = await waitPh(["stop"]);
             if (s.node !== node) bad(vp.n, `après la chute, on n'est pas revenu au même croisement (${s.node} au lieu de ${node})`);
           }
-          await check(`niveau ${s.lv}, après ${n} chute(s)`, true);
+          await check(`niveau ${s.lv}, après ${step[1]} chute(s)`, true);
           s = await st();
-          if (step[0] === "aide") {
+          if (step[1] >= 3) {
             if (s.th !== s.want) bad(vp.n, `après 3 essais, la roue n'est pas posée sur ${s.want} (elle est sur ${s.th})`);
             await snap(`L${s.lv}-aide`);
+            // la bande « TES YEUX MENTENT » est partie (3 s)
+            await pg.waitForFunction(() => __g.banA === 0, null, {timeout: 6000}).catch(() => bad(vp.n, "la bande du Glitch reste à l'écran"));
+            await check(`niveau ${s.lv}, bande partie`, true);
           }
           continue;
         }
@@ -115,7 +161,12 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
         }
         if (s.want !== step[0]) bad(vp.n, `niveau ${s.lv} : le virage attendu est ${s.want}, le test pensait ${step[0]}`);
         await turn(step[0]);
+        if (s.k) {     // la ville se redresse un instant après un bon saut
+          await pg.waitForFunction(() => __g.truth && __g.truth.b > 0.95 && Math.abs(__g.k) < 0.03, null, {timeout: 4000}).then(() => snap(`L${s.lv}-redressee`)).catch(() => bad(vp.n, `niveau ${s.lv} : la ville ne se redresse pas après le bon saut`));
+        }
       }
+      if (eyeSeen < 6) bad(vp.n, `le tricheur n'a été essayé que sur ${eyeSeen} arrêts des niveaux de calcul`);
+      if (calm) { const fx = await pg.evaluate(() => ({sh: __g.shake, parts: __g.parts.length})); if (fx.sh || fx.parts) bad(vp.n, "« Moins d'effets » laisse des secousses ou des étincelles"); }
       await waitPh(["map"], 20000);
       await check("carte"); await snap("carte");
       const save = await pg.evaluate(() => JSON.parse(localStorage.getItem("angles-180-v1") || "{}"));
@@ -136,6 +187,11 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
       // le clavier : Entrée, flèches, Entrée
       if (!vp.touch) {
         await pg.focus("canvas");
+        const m0 = await pg.evaluate(() => JSON.parse(localStorage.getItem("angles-180-v1") || "{}").calm);
+        await pg.keyboard.press("m"); await pg.waitForTimeout(100);
+        const m1 = await pg.evaluate(() => JSON.parse(localStorage.getItem("angles-180-v1") || "{}").calm);
+        if (m1 === m0 || typeof m1 !== "boolean") bad(vp.n, "clavier : M ne change pas « Moins d'effets »");
+        await pg.keyboard.press("m");
         await pg.keyboard.press("Enter");
         let s = await waitPh(["stop"]);
         for (let i = 0; i < 18; i++) await pg.keyboard.press("ArrowLeft");
@@ -145,12 +201,17 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
         for (let i = 0; i < 6; i++) await pg.keyboard.press("ArrowRight");
         await pg.keyboard.press("Enter");
         await pg.waitForFunction(() => __g.lv === 1, null, {timeout: 8000}).catch(() => bad(vp.n, "clavier : le 1er niveau ne se finit pas"));
+        // une sauvegarde du prototype 3 (niveau 4 = la Ligne) : reprise au même endroit, décalée d'un cran
+        await pg.evaluate(() => localStorage.setItem("angles-180-v1", JSON.stringify({lv: 4, cans: ["1:0", "4:0"], board: 1, mute: false, done: false})));
+        await pg.reload(); await pg.waitForTimeout(400);
+        const g = await pg.evaluate(() => ({lv: __g.lv}));
+        if (g.lv !== 5) bad(vp.n, `sauvegarde du prototype 3 : niveau ${g.lv} au lieu de 5 (la Ligne)`);
       }
     } catch (e) { if (e.message !== "bloqué") bad(vp.n, e.message); }
     if (errs.length) bad(vp.n, "erreurs JS : " + errs.join(" | "));
     await ctx.close();
   }
   await browser.close(); srv.close();
-  console.log(fails ? `PROTO 3 : ${fails} PROBLÈME(S)` : "PROTO 3 : TOUT VA BIEN");
+  console.log(fails ? `PROTO 4 : ${fails} PROBLÈME(S)` : "PROTO 4 : TOUT VA BIEN");
   process.exit(fails ? 1 : 0);
 })();

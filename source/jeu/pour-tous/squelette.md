@@ -8,24 +8,24 @@
 ## 0. REPRENDRE ICI (mis à jour le 13 décembre, nuit)
 > Pour un autre compte Claude : lis cette section, puis les sections 1 à 10. Ce fichier commande le jeu ; `jeu.md` (vitrail) ne sert plus que pour l'étape 1 (le joueur, les erreurs fréquentes).
 
-**Où on en est**
-- Prototype 3 « 180 » publié : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (source `pour-tous/proto3.html`, copié par `publier.sh`, test `pour-tous/tests/proto3.js`).
-- **Retour de l'adulte (13 décembre, nuit)** : « ton jeu est stylé » ; « tu sembles être dans la bonne direction » ; **« à partir de "tes yeux mentent", j'ai été un peu perdu, aussi bien visuellement que dans ce qu'il faut faire »** ; « des défis devront être ajoutés » ; question : le jeu pourra-t-il faire maîtriser les compétences du cours (trouver des angles, deviner des mesures, justifier) tout en restant agréable ?
+**Où on en est (13 décembre, nuit : lot A fait)**
+- **Prototype 4** publié : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (source `pour-tous/proto4.html`, copié par `publier.sh`, test `pour-tous/tests/proto4.js`). Le 3 est remplacé (renommé, pas copié : l'historique git le garde).
+- **Prochaine étape : le lot B** (section 11) : la Ligne à 2 routes justes, le fantôme, les marques peintes. Avant : attendre le retour de l'adulte sur le 4 (`fiches/porte-7.md`).
 
-- **3e retour (13 décembre, nuit)** : son validé (« rien à redire il est bien ») ; « Moins d'effets » : « carte blanche » → dans le lot A (section 11). Les leçons de ces 3 jours sont maintenant dans la Boîte à jeux (`lecons.md` famille 0, `SKILL.md` section 0 et étape 3a / 3b) ; consignes du jeu allégées (`source/jeu/CLAUDE.md`, l'ancien texte dans `archives/`).
-- **2e retour (13 décembre, nuit)** : « le rendu semble bien » ; **« la triche est possible : j'ai pu cliquer à la destination sans utiliser le curseur »** ; défis : « chrono contre son fantôme, même en le minimum de coups ; à toi de trancher ». → Recul fait et plan de la suite : **section 11** (c'est elle qui donne l'ordre maintenant ; la « prochaine étape » ci-dessous en est le lot A).
+**Ce que le lot A a changé (et pourquoi)**
+1. **Le tag appris au Toit** (nouveau 4e niveau, sans glitch) : tag 50, l'œil et le tag disent pareil. Une seule nouveauté au Glitch ensuite (la vue ment).
+2. **Le glitch montré** : la ville roule droite 1 seconde, puis se tord devant le joueur (son + tremblement, ou fondu en « Moins d'effets »). Après un bon saut, elle se redresse et montre le vrai angle, puis se retord à la sortie.
+3. **Bande « TES YEUX MENTENT »** 3 s à l'entrée, puis un petit œil rose à côté du nom du quartier tant que la vue est tordue.
+4. **Anti-triche** : la roue se prend par sa flèche (un bouton au bout) ; toucher ailleurs ne fait rien, une main montre le geste (pas la réponse). Ligne 2 refaite : l'œil s'y trompe de plus de 30° à chaque croisement. Le test « le tricheur » vise la sortie visible dans chaque niveau de calcul et doit tomber.
+5. **Sortie toujours entière** dans l'écran (caméra calculée pour la vue tordue et la vue droite, fixe dans le niveau).
+6. **« Moins d'effets »** : case sur l'accueil (touche M au clavier), cochée seule si l'appareil le demande. Coupe tremblement, secousses, étincelles, lignes de balayage, étoiles qui bougent, zoom.
+7. **Une musique par quartier** (retour de l'adulte : « changer des sons selon les niveaux, comme dans les jeux d'arcade ») : Toit 92 bpm, Glitch basse qui descend et bips cassés, Ligne 100 bpm en arpège. Les bruitages ne changent pas (validés).
+8. Sauvegarde du prototype 3 reprise (le niveau ajouté décale les niveaux d'après : migration testée).
 
-**Pourquoi il est perdu au Glitch (diagnostic à partir des captures, pas encore corrigé)**
-1. Deux nouveautés d'un coup : le tag rose (jamais vu avant) et le mensonge de la vue arrivent au même niveau.
-2. Le repère appris au Toit disparaît sans raison visible : la flèche sur le rail ne marche plus (« 30 DE TROP » en visant le rail qu'on voit).
-3. Le mensonge est annoncé par un texte, jamais montré : on ne voit pas la ville se tordre ni la vérité revenir.
-4. Visuel : la sortie coupée au bord (414 px), la bande « TES YEUX MENTENT » collée en permanence, le tag loin de son angle (trait pointillé), l'arc du tag caché sous la roue.
-
-**Prochaine étape (dans cet ordre, sans changer de direction)**
-1. Apprendre le tag au Toit, sans glitch : un tag « 90 » au coin carré, l'œil et le tag disent pareil ; le toucher peint la roue. Une seule nouveauté.
-2. Montrer le glitch au lieu de l'écrire : la ville se tord devant le joueur (animation + son) ; après un bon saut, elle se redresse 1 seconde et montre que c'était 60 (la surprise explique).
-3. Bande « TES YEUX MENTENT » 3 secondes à l'entrée seulement. Caméra : la sortie toujours entière dans l'écran. Arc du tag dessiné au-dessus de la roue, tag collé à son arc.
-4. Puis : les défis et le pont vers le cours (section 10). Plan écrit avant de coder, l'adulte décide.
+**Ce qui reste faible (à dire, pas à cacher)**
+- En portrait comme couché, la roue est grande devant la ville : la ville passe en partie dedans.
+- « Au moins une commande sur 3 accepte 2 chemins justes » : toujours pas tenue (lot B).
+- Bissectrice et triangles particuliers : pas encore placés (avant le lot E).
 
 **Vérification du 13 décembre (nuit) : ce que j'ai trouvé contre nos propres règles (`source/jeu/CLAUDE.md`)**
 - Règle « jamais plus de 3 niveaux de suite avec le même geste » : **pas tenue** (4 niveaux de roue seule avant le 1er tag). L'étape 1 ci-dessus (tag au Toit) la corrige.
@@ -34,7 +34,7 @@
 - Le test lisait le fichier source sans Lexend : il lit maintenant par défaut la version publiée `jeu/angles-180.html` (lancer `publier.sh` avant).
 
 **Commandes** (depuis `source/jeu/`)
-- Tester : `bash publier.sh` puis `NODE_PATH=$(npm root -g) node pour-tous/tests/proto3.js /tmp/captures [414|320|896couche|1024]` → « PROTO 3 : TOUT VA BIEN ». Regarder les captures (le test ne juge pas la clarté).
+- Tester : `bash publier.sh` puis `NODE_PATH=$(npm root -g) node pour-tous/tests/proto4.js /tmp/captures [414|320|896couche|1024]` → « PROTO 4 : TOUT VA BIEN ». Regarder les captures (le test ne juge pas la clarté).
 - Publier : `bash publier.sh`, commit, push sur la branche de la session puis sur `main`.
 - Retours de l'adulte : tableau de `fiches/porte-7.md`. Règles : `source/jeu/CLAUDE.md`.
 
@@ -104,8 +104,8 @@
 « Un ado a-t-il envie de refaire une ligne, et trouve-t-il qu'un tag de 130 "de l'autre côté" donne un virage de 50, sans un seul mot de cours ? »
 Contenu : quartiers 0, 1 et 2 (6 lignes, environ 3 minutes) ; la carte montre la suite (coin, croix, rails jumeaux) sans y entrer.
 
-## 9. Ce que le prototype 3 contient, testé et joué (13 décembre)
-- Fichier : `pour-tous/proto3.html` (un seul fichier, canvas, sons fabriqués, hors ligne) → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie).
+## 9. Ce que le prototype 3 contenait, testé et joué (13 décembre ; remplacé par le 4, voir section 0 et 9 bis)
+- Fichier : `pour-tous/proto3.html` (devenu `proto4.html`) (un seul fichier, canvas, sons fabriqués, hors ligne) → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie).
 - 6 lignes : Toit (cul-de-sac = faire un 180 ; rail perpendiculaire avec le petit carré peint ; 2 branches 30 / 150), Glitch (la vue est tordue, l'œil dit 90, le tag dit 60), Ligne (tag 130 derrière soi → tourner 50 ; puis 2 croisements à la suite).
 - Le geste : glisser n'importe où à l'arrêt règle le virage (crans de 10), lâcher = sauter. Raté : chute drôle, retour au même croisement en 1 s. 2 ratés : une main montre le tag. 3 ratés : la roue se pose sur la bonne valeur.
 - Le tag se touche : il peint son angle dans la roue ; on tourne jusqu'à toucher la peinture (on complète, on n'enlève jamais).
@@ -124,6 +124,20 @@ Contenu : quartiers 0, 1 et 2 (6 lignes, environ 3 minutes) ; la carte montre la
 - Le rider est petit, le saut n'a pas encore de « trick » : le style n'est pas encore là.
 - Écran couché : à l'arrêt, la sortie peut passer sous le titre du quartier (la caméra garde la roue d'abord).
 - Une seule musique, un seul décor.
+
+## 9 bis. Le prototype 4 (lot A), testé et joué (13 décembre, nuit)
+- 7 lignes : Toit ×4 (cul-de-sac, coin peint, 2 branches, **le tag**), Glitch, Ligne ×2.
+- Test : `node pour-tous/tests/proto4.js` aux 4 tailles → « PROTO 4 : TOUT VA BIEN ». En plus du 3 : vrais glissés au doigt depuis le bouton de la flèche ; toucher la sortie ne fait rien ; l'œil se trompe d'au moins 15° à chaque croisement de calcul (le tricheur tombe 3 fois, puis l'aide) ; la bande part en moins de 6 s ; la ville se redresse après un bon saut ; aucun texte sur le bouton ; sortie entière ; « Moins d'effets » (doigt et touche M) sans secousse ni étincelle ; sauvegarde du 3 reprise.
+- Bugs remis exprès pour vérifier que le test les attrape : toucher n'importe où, pas de redressement, bande qui reste, Ligne 2 sans glitch, texte sur le bouton → tous attrapés (le 5e seulement après avoir durci le test : une leçon, il passait d'abord).
+- Joué à vitesse réelle (414) : la ville se tord en 3,4 s, bande de 3 s, redressement en 0,3 s après le bon saut, droite pendant tout le trajet, retordue à la sortie.
+
+### Ma grille « Envie » (prototype 4, jouée en entier)
+1. Ennui : toujours pas dans les 4 minutes. Le Toit a 4 niveaux de roue ; le 4e apporte le tag, donc la règle « jamais plus de 3 du même geste » tient de justesse.
+2. Décisions : au Glitch, le doute est réel (l'œil dit 90, le tag dit 60, et viser à l'œil tombe vraiment). À la Ligne 2, 2 croisements où l'œil ment de plus de 30° : il faut lire les 2 tags.
+3. Envie de la suite : le redressement donne le « ah ! » (on voit que c'était 60). La carte montre 6 quartiers fermés.
+4. Peur de rater : oui au Glitch, et elle coûte 1 seconde.
+5. À moi : bombes, couleurs, graffitis. Encore maigre : c'est le lot B (marques peintes, fantôme).
+- Où je serais perdu : le bouton de la flèche est petit sur 320 px la 1re fois (la main le montre au bout de quelques secondes) ; la roue cache une partie de la ville.
 
 ## 10. Le pont vers le cours et les défis (proposition du 13 décembre, nuit ; rien de codé, l'adulte décide)
 Ce que le cours demande, et où le jeu le donne :
@@ -180,7 +194,7 @@ Bissectrice et triangles particuliers : à placer (relire la section 4 et la not
 - Les marques gagnées (propre, rapide, courte) sont peintes sur la ligne. Jamais de case vide. Sur la carte, une bombe de peinture dit « un défi ici ».
 
 ### L'ordre de construction (petits lots, chacun jouable, testé, joué par l'adulte)
-- **Lot A (prototype 4)** : le tag appris au Toit ; le glitch montré (la ville se tord, puis se redresse) ; bande de 3 s ; sortie toujours entière dans l'écran ; règles 1 et 2 (anti-triche) et leur test. Plus **« Moins d'effets »** (laissé à mon choix le 13 décembre) : un interrupteur sur l'écran d'accueil, qui coupe le tremblement du glitch (remplacé par un fondu), les lignes de balayage, les secousses, les étincelles ; allumé tout seul si l'appareil demande moins de mouvement (`prefers-reduced-motion`). Le son ne change pas (« rien à redire, il est bien »).
+- **Lot A (prototype 4) — FAIT le 13 décembre (nuit), détail section 0 et 9 bis** : le tag appris au Toit ; le glitch montré (la ville se tord, puis se redresse) ; bande de 3 s ; sortie toujours entière dans l'écran ; règles 1 et 2 (anti-triche) et leur test. Plus **« Moins d'effets »** (laissé à mon choix le 13 décembre) : un interrupteur sur l'écran d'accueil, qui coupe le tremblement du glitch (remplacé par un fondu), les lignes de balayage, les secousses, les étincelles ; allumé tout seul si l'appareil demande moins de mouvement (`prefers-reduced-motion`). Le son ne change pas (« rien à redire, il est bien »).
 - **Lot B** : la Ligne à 2 routes ; le fantôme ; les marques peintes.
 - **Lot C** : Coin et Croix ; le graffiti en 3 morceaux.
 - **Lot D** : crans de 5, l'Étoile, les Jumeaux ; les mots du prof.
