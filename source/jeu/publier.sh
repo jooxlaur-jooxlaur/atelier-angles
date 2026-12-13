@@ -23,6 +23,10 @@ for n in ('1', '2'):
     src = open('pour-tous/proto%s.html' % n, encoding='utf-8').read()
     assert '<!--LEXEND-->' in src
     open('../../jeu/vitrail-proto%s.html' % n, 'w', encoding='utf-8').write(src.replace('<!--LEXEND-->', lex, 1))
+# prototype 3 : « 180 », le nouveau squelette (pour-tous/squelette.md)
+src = open('pour-tous/proto3.html', encoding='utf-8').read()
+assert '<!--LEXEND-->' in src
+open('../../jeu/angles-180.html', 'w', encoding='utf-8').write(src.replace('<!--LEXEND-->', lex, 1))
 PYX
 # « L'atelier du quartier » : modules de quartier/src/ assemblés en un seul fichier hors ligne (esbuild), briques testées d'abord
 ( cd quartier && { [ -d node_modules ] || npm install --no-audit --no-fund; } && node tests/briques.mjs > /tmp/quartier-briques.txt && node tests/histoire.mjs >> /tmp/quartier-briques.txt && node build.mjs ) || { echo "Publication refusée : briques ou histoire du quartier (voir /tmp/quartier-briques.txt)."; exit 1; }

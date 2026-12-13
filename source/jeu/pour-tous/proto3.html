@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d1a">
+<title>180 · le jeu des angles (prototype 3)</title>
+<!--LEXEND-->
+<style>
+html,body{margin:0;height:100%;background:#0b0d1a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="180 : glisse sur les rails. À chaque croisement, règle ton virage sur la roue, puis lâche."></canvas>
+<script>
+"use strict";
+/* ================= RÉGLAGES ================= */
+const VITE = /[?&]vite/.test(location.search);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TS = VITE ? 0.12 : 1;            // durée des animations
+const SPEED = VITE ? 2400 : 330;       // vitesse du rider (unités de la ville par seconde)
+const KEY = "angles-180-v1";
+const FONT = "Lexend, system-ui, sans-serif";
+const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#5b6290" };
+const BOARDS = [C.wht, C.pink, C.yel, C.grn, C.rail];
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const n360 = a => ((a % 360) + 360) % 360;
+const norm = a => { a = n360(a); return a > 180 ? a - 360 : a; };           // ]-180, 180]
+const adiff = (a, b) => Math.abs(norm(a - b));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const key = p => Math.round(p[0]) + "," + Math.round(p[1]);
+
+/* ================= LA VILLE (vraies mesures, y vers le haut) =================
+   Un rail = un point p, une direction d (degrés), de a à b le long de d.
+   k = la torsion du glitch (ce qu'on voit) ; les tags disent les vraies mesures. */
+const n6 = [260 + 260 * Math.cos(rad(30)), 250 + 260 * Math.sin(rad(30))];
+const LV = [
+  { q: 0, name: "LE TOIT", k: 0, start: [380, 300], h: 0,
+    rails: [{ p: [400, 300], d: 0, a: -300, b: 300 }, { p: [250, 300], d: 120, a: 0, b: 260 }],
+    exit: [1, "b"], cans: [], tags: [], sq: [], route: { "700,300": 180, "250,300": -60 } },
+  { q: 0, name: "LE TOIT", k: 0, start: [120, 300], h: 0,
+    rails: [{ p: [400, 300], d: 0, a: -320, b: 320 }, { p: [400, 300], d: 90, a: -220, b: 260 }],
+    exit: [1, "b"], cans: [[400, 125]], tags: [], sq: [{ n: [400, 300], d1: 0, d2: 90 }], route: { "400,300": 90 } },
+  { q: 0, name: "LE TOIT", k: 0, start: [100, 300], h: 0,
+    rails: [{ p: [320, 300], d: 0, a: -240, b: 240 }, { p: [360, 300], d: 30, a: 0, b: 280 }, { p: [360, 300], d: 150, a: 0, b: 300 }],
+    exit: [2, "b"], cans: [[360 + 280 * Math.cos(rad(30)), 300 + 280 * Math.sin(rad(30))]], tags: [], sq: [], route: { "360,300": 150 } },
+  { q: 1, name: "LE GLITCH", k: -0.577, glitchIn: true, start: [100, 300], h: 0,
+    rails: [{ p: [380, 300], d: 0, a: -320, b: 320 }, { p: [300, 300], d: 60, a: 0, b: 280 }],
+    exit: [1, "b"], cans: [], tags: [{ n: [300, 300], d1: 0, d2: 60 }], sq: [], route: { "300,300": 60 } },
+  { q: 2, name: "LA LIGNE", k: -0.577, start: [100, 300], h: 0,
+    rails: [{ p: [380, 300], d: 0, a: -300, b: 300 }, { p: [360, 300], d: 50, a: -220, b: 280 }],
+    exit: [1, "b"], cans: [[360 - 220 * Math.cos(rad(50)), 300 - 220 * Math.sin(rad(50))]], tags: [{ n: [360, 300], d1: 50, d2: 180 }], sq: [], route: { "360,300": 50 } },
+  { q: 2, name: "LA LIGNE", k: 0.45, start: [90, 250], h: 0,
+    rails: [{ p: [310, 250], d: 0, a: -250, b: 250 }, { p: [260, 250], d: 30, a: -150, b: 380 }, { p: n6, d: 310, a: -200, b: 240 }],
+    exit: [2, "b"], cans: [[n6[0] - 200 * Math.cos(rad(310)), n6[1] - 200 * Math.sin(rad(310))]],
+    tags: [{ n: [260, 250], d1: 30, d2: 180 }, { n: n6, d1: 210, d2: 310 }], sq: [], route: { "260,250": 30, [key(n6)]: -80 } },
+];
+const QUART = [
+  { n: "LE TOIT", ico: "180", prof: "aigu · droit · obtus · plat" },
+  { n: "LE GLITCH", ico: "eye", prof: "on ne croit pas le dessin" },
+  { n: "LA LIGNE", ico: "line", prof: "supplémentaires" },
+  { n: "LE COIN", ico: "sq" }, { n: "LA CROIX", ico: "x" }, { n: "L'ÉTOILE", ico: "star" },
+  { n: "LES JUMEAUX", ico: "par" }, { n: "LA BOUCLE", ico: "tri" }, { n: "LES SPOTS DU LIVRE", ico: "book" },
+];
+for (const L of LV) {
+  L.rails.forEach(r => { r.A = [r.p[0] + r.a * Math.cos(rad(r.d)), r.p[1] + r.a * Math.sin(rad(r.d))]; r.B = [r.p[0] + r.b * Math.cos(rad(r.d)), r.p[1] + r.b * Math.sin(rad(r.d))]; });
+  const er = L.rails[L.exit[0]]; L.exitP = L.exit[1] === "b" ? er.B : er.A;
+  L.nodes = [];
+  for (let i = 0; i < L.rails.length; i++) for (let j = i + 1; j < L.rails.length; j++) { const x = inter(L.rails[i], L.rails[j]); if (x) L.nodes.push(x); }
+  L.tags.forEach(t => { t.v = n360(t.d2 - t.d1); });
+}
+function inter(r, s) {
+  const ax = Math.cos(rad(r.d)), ay = Math.sin(rad(r.d)), bx = Math.cos(rad(s.d)), by = Math.sin(rad(s.d));
+  const den = ax * by - ay * bx; if (Math.abs(den) < 1e-9) return null;
+  const dx = s.p[0] - r.p[0], dy = s.p[1] - r.p[1];
+  const t = (dx * by - dy * bx) / den, u = (dx * ay - dy * ax) / den;
+  if (t < r.a - 0.5 || t > r.b + 0.5 || u < s.a - 0.5 || u > s.b + 0.5) return null;
+  return [r.p[0] + t * ax, r.p[1] + t * ay];
+}
+const along = (r, P) => (P[0] - r.p[0]) * Math.cos(rad(r.d)) + (P[1] - r.p[1]) * Math.sin(rad(r.d));
+const offRail = (r, P) => Math.abs(-(P[0] - r.p[0]) * Math.sin(rad(r.d)) + (P[1] - r.p[1]) * Math.cos(rad(r.d)));
+const onRail = (r, P) => offRail(r, P) < 0.8 && along(r, P) > r.a - 0.8 && along(r, P) < r.b + 0.8;
+const dist = (P, Q) => Math.hypot(P[0] - Q[0], P[1] - Q[1]);
+function raysAt(L, P) {          // les directions qui partent de P le long d'un rail
+  const out = [];
+  L.rails.forEach((r, i) => { if (!onRail(r, P)) return; const t = along(r, P); if (t < r.b - 2) out.push({ d: n360(r.d), r: i }); if (t > r.a + 2) out.push({ d: n360(r.d + 180), r: i }); });
+  return out;
+}
+function planMove(L, P, h) {     // où le rider s'arrête s'il roule tout droit depuis P vers h
+  const rays = raysAt(L, P).filter(x => adiff(x.d, h) < 0.5); if (!rays.length) return null;
+  const r = L.rails[rays[0].r], s = Math.cos(rad(r.d - h)) > 0 ? 1 : -1, t0 = along(r, P);
+  let best = null, bt = 1e9;
+  const cand = L.nodes.map(n => [n, "stop"]).concat([[s > 0 ? r.B : r.A, "dead"]]);
+  for (const [Q, ty] of cand) { if (!onRail(r, Q)) continue; const dt = (along(r, Q) - t0) * s; if (dt > 1 && dt < bt - 0.5) { bt = dt; best = [Q, ty]; } else if (dt > 1 && Math.abs(dt - bt) < 0.5 && ty === "stop") best = [Q, ty]; }
+  if (!best) return null;
+  let ty = best[1];
+  if (dist(best[0], L.exitP) < 1) ty = "exit";
+  else if (ty === "dead" && L.nodes.some(n => dist(n, best[0]) < 1)) ty = "stop";
+  return { to: best[0].slice(), ty, len: bt };
+}
+
+/* ================= SAUVEGARDE (rien ne quitte l'appareil) ================= */
+let SAVE = { lv: 0, cans: [], board: 0, mute: false, done: false };
+try { Object.assign(SAVE, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { } };
+
+/* ================= SON (fabriqué par le jeu, aucun fichier) ================= */
+let AC = null, master = null, musicG = null, rollG = null, nextBeat = 0, step = 0;
+function audioOn() {
+  if (AC) { if (AC.state === "suspended") AC.resume(); return; }
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  AC = new A(); master = AC.createGain(); master.gain.value = SAVE.mute ? 0 : 0.8; master.connect(AC.destination);
+  musicG = AC.createGain(); musicG.gain.value = 0.22; musicG.connect(master);
+  const nb = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  SND.noise = nb;
+  const src = AC.createBufferSource(); src.buffer = nb; src.loop = true;
+  const bp = AC.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 700; bp.Q.value = 0.8;
+  rollG = AC.createGain(); rollG.gain.value = 0; src.connect(bp); bp.connect(rollG); rollG.connect(master); src.start();
+  nextBeat = AC.currentTime + 0.1;
+}
+const SND = {
+  noise: null,
+  tone(f, t, dur, type = "sine", vol = 0.3, f2) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02); },
+  hiss(t, dur, f = 3000, vol = 0.2, dest) { if (!AC || !SND.noise) return; const s = AC.createBufferSource(); s.buffer = SND.noise; const fl = AC.createBiquadFilter(); fl.type = "highpass"; fl.frequency.value = f; const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(dest || master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02); },
+  tick() { if (AC) SND.tone(1900, AC.currentTime, 0.025, "square", 0.05); },
+  land() { if (!AC) return; const t = AC.currentTime; SND.tone(2600, t, 0.03, "square", 0.08); SND.tone(110, t, 0.18, "sine", 0.4, 60); vib(15); },
+  fit() { if (AC) SND.tone(1320, AC.currentTime, 0.09, "triangle", 0.12); },
+  bail() { if (!AC) return; const t = AC.currentTime; SND.tone(620, t, 0.5, "sine", 0.25, 70); SND.tone(180, t + 0.55, 0.35, "sine", 0.3, 420); vib(40); },
+  spray() { if (AC) SND.hiss(AC.currentTime, 0.4, 2600, 0.12); },
+  can() { if (!AC) return; const t = AC.currentTime; [880, 1320].forEach((f, i) => SND.tone(f, t + i * 0.07, 0.15, "triangle", 0.15)); },
+  glitch() { if (!AC) return; const t = AC.currentTime; for (let i = 0; i < 9; i++) SND.tone(80 + Math.random() * 900, t + i * 0.07, 0.07, "square", 0.07); SND.hiss(t, 0.7, 500, 0.15); },
+  win() { if (!AC) return; const t = AC.currentTime; [440, 554, 659, 880].forEach((f, i) => SND.tone(f, t + i * 0.09, 0.3, "triangle", 0.16)); SND.hiss(t + 0.3, 0.6, 1200, 0.06); },
+  drop() { if (AC) SND.tone(300, AC.currentTime, 0.25, "sine", 0.15, 90); },
+};
+function vib(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
+function music() {                // un petit beat, en boucle
+  if (!AC || SAVE.mute) return;
+  const spb = 60 / 92 / 4;
+  while (nextBeat < AC.currentTime + 0.25) {
+    const t = nextBeat, s = step % 16, bar = Math.floor(step / 16) % 4;
+    if (s === 0 || s === 7 || s === 10) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18); g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25); o.connect(g); g.connect(musicG); o.start(t); o.stop(t + 0.3); }
+    if (s === 4 || s === 12) SND.hiss(t, 0.16, 1500, 0.35, musicG);
+    if (s % 2 === 0) SND.hiss(t, 0.04, 7000, 0.12, musicG);
+    if (s === 0 || s === 6 || s === 8 || s === 14) { const notes = [55, 55, 43.65, 49]; const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 380; o.type = "sawtooth"; o.frequency.value = notes[bar] * (s === 14 ? 1.5 : 1); g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + spb * 2.5); o.connect(f); f.connect(g); g.connect(musicG); o.start(t); o.stop(t + spb * 3); }
+    nextBeat += spb; step++;
+  }
+}
+function setMute(m) { SAVE.mute = m; save(); if (master) master.gain.value = m ? 0 : 0.8; }
+
+/* ================= ÉCRAN ================= */
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1, TOP = 58, R = 120;
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  R = clamp(Math.min(W, H - TOP) * 0.3, 96, 160);
+}
+addEventListener("resize", resize); resize();
+
+/* textes dessinés : chacun est noté (taille, place) pour le test */
+let TXT = [], HITS = [];
+function text(s, x, y, o = {}) {
+  const size = o.size || 18, wt = o.wt || 700;
+  ctx.font = `${wt} ${size}px ${FONT}`;
+  const w = ctx.measureText(s).width, al = o.al || "center";
+  const x0 = al === "center" ? x - w / 2 : al === "right" ? x - w : x;
+  if (o.bg) { const p = o.pad || 8; rr(x0 - p, y - size * 0.72 - p * 0.6, w + 2 * p, size * 1.3 + p * 1.2, o.r || 10); ctx.fillStyle = o.bg; ctx.fill(); if (o.bd) { ctx.lineWidth = 2.5; ctx.strokeStyle = o.bd; ctx.stroke(); } }
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  if (o.glow) { ctx.save(); ctx.globalAlpha = (o.a ?? 1) * 0.35; ctx.fillStyle = o.glow; ctx.lineWidth = 6; ctx.strokeStyle = o.glow; ctx.lineJoin = "round"; ctx.strokeText(s, x0, y + size * 0.36); ctx.restore(); }
+  ctx.save(); ctx.globalAlpha = o.a ?? 1; ctx.fillStyle = o.col || C.wht; ctx.fillText(s, x0, y + size * 0.36); ctx.restore();
+  const m = ctx.getTransform(), cs = [[x0, y - size * 0.62], [x0 + w, y - size * 0.62], [x0, y + size * 0.58], [x0 + w, y + size * 0.58]].map(([u, v]) => [(m.a * u + m.c * v + m.e) / DPR, (m.b * u + m.d * v + m.f) / DPR]);
+  const bx0 = Math.min(...cs.map(c => c[0])), by0 = Math.min(...cs.map(c => c[1])), bx1 = Math.max(...cs.map(c => c[0])), by1 = Math.max(...cs.map(c => c[1]));
+  const box = { s, x: bx0, y: by0, w: bx1 - bx0, h: by1 - by0, size: size * Math.hypot(m.a, m.b) / DPR, a: o.a ?? 1 };
+  if ((o.a ?? 1) > 0.5) TXT.push(box);
+  return box;
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function hit(id, x, y, w, h) { HITS.push({ id, x, y, w, h }); }
+
+/* ================= ÉTAT DU JEU ================= */
+const G = {
+  ph: "title", t: 0, lv: SAVE.lv || 0, L: null, k: 0, kT: 0,
+  pos: [0, 0], h: 0, vis: 0, move: null, node: null, th: 0, dragging: false,
+  errs: {}, miss: null, paint: [], sprays: [], parts: [], anim: null, cans: [], cam: null, pan: [0, 0], panT: [0, 0],
+  idle: 0, hand: null, handN: 0, first: !SAVE.done && !SAVE.lv, wipe: null, shake: 0, rst: 0, glitchT: 0, map: null,
+};
+window.__g = G;
+
+function loadLevel(i) {
+  G.lv = i; G.L = LV[i]; const L = G.L;
+  G.k = L.glitchIn && !L.done ? 0 : L.k; G.kT = L.k;
+  G.pos = L.start.slice(); G.h = L.h; G.vis = 0; G.th = 0; G.node = null; G.move = null;
+  G.errs = {}; G.miss = null; G.paint = []; G.sprays = []; G.parts = []; G.hand = null; G.handN = 0; G.idle = 0;
+  G.cans = L.cans.map((p, j) => ({ p, id: i + ":" + j, got: SAVE.cans.includes(i + ":" + j) }));
+  G.pan = [0, 0]; G.panT = [0, 0];
+  SAVE.lv = i; save();
+  G.ph = "drop"; G.t = 0; SND.drop();
+}
+
+/* caméra : la ville entière dans la place libre, vue tordue par le glitch */
+function warp(P) { const L = G.L; return [P[0] + G.k * (P[1] - 300), P[1]]; }
+function camFit() {
+  const L = G.L; const pts = [];
+  L.rails.forEach(r => { pts.push(warp(r.A), warp(r.B)); });
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  pts.forEach(p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+  const wall = L.q >= 1 ? 46 : 0, pad = 30, top = TOP + wall, hv = H - top - 10;
+  const rot = hv > W * 1.15;          // en portrait, la ville tourne : on roule vers le haut
+  const bw = x1 - x0, bh = y1 - y0;
+  const s = rot ? Math.min((hv - 2 * pad) / bw, (W - 2 * pad) / bh, 1.6) : Math.min((W - 2 * pad) / bw, (hv - 2 * pad) / bh, 1.6);
+  G.cam = { s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, ox: W / 2, oy: top + hv / 2, rot };
+}
+function S(P) { const w = warp(P), c = G.cam; let dx = c.s * (w[0] - c.cx), dy = -c.s * (w[1] - c.cy); if (c.rot) { const t = dx; dx = dy; dy = -t; } return [c.ox + dx + G.pan[0], c.oy + dy + G.pan[1]]; }
+function scrAng(d) { const v = [Math.cos(rad(d)) + G.k * Math.sin(rad(d)), Math.sin(rad(d))]; return Math.atan2(-v[1], v[0]) - (G.cam && G.cam.rot ? Math.PI / 2 : 0); }
+function overlaps(b, pad = 3) { return TXT.some(t => b.x < t.x + t.w + pad && b.x + b.w + pad > t.x && b.y < t.y + t.h + pad && b.y + b.h + pad > t.y); }
+function boxAt(s, x, y, size, padx = 8) { ctx.font = `900 ${size}px ${FONT}`; const w = ctx.measureText(s).width + 2 * padx; return { x: x - w / 2, y: y - size * 0.75 - 5, w, h: size * 1.5 + 10 }; }
+function nearPt(b, pts) { return pts.some(([px, py, r]) => px > b.x - r && px < b.x + b.w + r && py > b.y - r && py < b.y + b.h + r); }
+function freeSpot(s, size, cands, avoid = []) { for (const c of cands) { const hw = boxAt(s, 0, 0, size).w / 2 + 4, x = clamp(c[0], hw, W - hw), y = clamp(c[1], topY(), H - 20), b = boxAt(s, x, y, size); if (!overlaps(b) && !nearPt(b, avoid)) return [x, y]; } const hw = boxAt(s, 0, 0, size).w / 2 + 4; return [clamp(cands[0][0], hw, W - hw), clamp(cands[0][1], topY(), H - 20)]; }
+function topY() { return TOP + (G.L && G.L.q >= 1 ? 72 : 22); }
+
+/* ================= RÈGLES DU MOUVEMENT ================= */
+function depart() {
+  const m = planMove(G.L, G.pos, G.h);
+  if (!m) { bail(); return; }
+  G.move = { from: G.pos.slice(), to: m.to, ty: m.ty, len: m.len, d: 0 };
+  G.ph = "ride";
+}
+function arrive() {
+  const m = G.move; G.pos = m.to.slice(); G.move = null;
+  if (m.ty === "exit") { G.ph = "exit"; G.t = 0; addSpray(G.L.exitP, "PROPRE", C.grn, true); SND.win(); burst(S(G.pos), C.grn, 26); return; }
+  G.node = G.pos.slice(); G.th = 0; G.ph = "stop"; G.t = 0; G.idle = 0; G.hand = null; G.handN = 0; G.paint = [];
+  if (G.miss) G.miss = null;
+}
+function wantAt() {
+  const k = key(G.node); if (k in G.L.route) {
+    const w = G.L.route[k];
+    if (raysAt(G.L, G.node).some(r => adiff(r.d, G.h + w) < 0.5)) return w;
+  }
+  let best = null; raysAt(G.L, G.node).forEach(r => { const t = norm(r.d - G.h); if (best === null || Math.abs(t) < Math.abs(best)) best = t; });
+  return best;
+}
+function commit() {
+  if (G.ph !== "stop") return;
+  const th = G.th, nh = n360(G.h + th);
+  const ok = raysAt(G.L, G.node).some(r => adiff(r.d, nh) < 0.5);
+  G.hand = null; G.dragging = false;
+  if (ok) {
+    G.anim = { h0: G.h, th, t: 0 }; G.ph = "jump"; G.t = 0; G.miss = null;
+    const tg = G.L.tags.find(t => dist(t.n, G.node) < 1);
+    let s = String(Math.abs(th)), col = C.yel;
+    const bh = n360(G.h + 180), e1 = n360(tg ? tg.d1 : -1), e2 = n360(tg ? tg.d2 : -1);
+    if (tg && ((e1 === bh && e2 === nh) || (e2 === bh && e1 === nh))) { s = `${tg.v} + ${Math.abs(th)} = 180`; col = C.pink; }
+    else if (tg && ((e1 === n360(G.h) && e2 === nh) || (e2 === n360(G.h) && e1 === nh))) { s = "LE TAG DIT VRAI"; col = C.pink; }
+    else if (Math.abs(th) === 90 && G.L.sq.length) s = "90 = ANGLE DROIT";
+    if (th !== 0) G.spray0 = { p: G.node.slice(), s, col };
+  } else {
+    G.errs[key(G.node)] = (G.errs[key(G.node)] || 0) + 1;
+    G.miss = { th, want: wantAt(), t: 0 };
+    G.anim = { h0: G.h, th, t: 0 }; G.ph = "bail"; G.t = 0; SND.bail();
+  }
+}
+function bail() { G.ph = "bail"; G.t = 0; G.anim = { h0: G.h, th: 0, t: 0 }; SND.bail(); }
+function addSpray(p, s, col, big) {
+  const k = key(p); G.sprays = G.sprays.filter(x => key(x.p) !== k);
+  G.sprays.push({ p: p.slice(), s, col, t0: performance.now(), big }); SND.spray();
+}
+function burst(at, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 220; G.parts.push({ x: at[0], y: at[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.7 + Math.random() * 0.5, col }); } }
+function applyTag(tg) {
+  if (G.ph !== "stop" || G.paint.includes(tg)) return;
+  G.paint.push(tg); G.paintT = performance.now(); SND.spray(); G.idle = 0; G.hand = null;
+}
+
+/* ================= BOUCLE ================= */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  update(dt, now); draw(now);
+  requestAnimationFrame(frame);
+}
+function update(dt, now) {
+  music();
+  G.t += dt;
+  if (G.ph !== "title" && G.ph !== "map" && G.L) {
+    camFit();
+    // la caméra garde le croisement et sa roue dans l'écran
+    if (G.ph === "stop" || G.ph === "bail" || G.ph === "jump") {
+      const p = S(G.node || G.pos), m = R + 30;
+      const tx = p[0] - G.pan[0], ty = p[1] - G.pan[1];
+      const want = [clamp(tx, m, W - m) - tx, clamp(ty, topY() - 20 + m, H - m) - ty];
+      if (W < 2 * m) want[0] = W / 2 - tx; if (H - TOP < 2 * m) want[1] = TOP + (H - TOP) / 2 - ty;
+      G.panT = want;
+    } else if (G.ph === "ride" || G.ph === "drop") G.panT = [0, 0];
+    const f = RM ? 1 : 1 - Math.pow(0.0004, dt);
+    G.pan = [lerp(G.pan[0], G.panT[0], f), lerp(G.pan[1], G.panT[1], f)];
+  }
+  if (AC && rollG) rollG.gain.setTargetAtTime(G.ph === "ride" ? 0.09 : 0, AC.currentTime, 0.05);
+  G.parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; }); G.parts = G.parts.filter(p => p.life > 0);
+  if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 3);
+
+  switch (G.ph) {
+    case "drop":
+      if (G.t > 0.7 * TS) { SND.land(); burst(S(G.pos), C.rail, 12); if (G.L.glitchIn && !G.L.done) { G.ph = "glitch"; G.t = 0; G.glitchT = 0; } else depart(); }
+      break;
+    case "glitch": {
+      G.glitchT += dt; const T = 2.6 * TS;
+      if (G.glitchT > 0.35 * TS && !G.gl1) { G.gl1 = 1; SND.glitch(); G.shake = RM ? 0 : 1; }
+      const u = RM ? 1 : clamp((G.glitchT - 0.35 * TS) / (1.2 * TS), 0, 1);
+      G.k = G.kT * ease(u) + (u < 1 && !RM ? (Math.random() - 0.5) * 0.25 : 0);
+      if (G.glitchT > 1.5 * TS && !G.gl2) { G.gl2 = 1; SND.spray(); }
+      if (G.glitchT > T) { G.k = G.kT; G.L.done = true; G.gl1 = G.gl2 = 0; depart(); }
+      break;
+    }
+    case "ride": {
+      const m = G.move; m.d += SPEED * dt;
+      const u = Math.min(1, m.d / m.len);
+      G.pos = [lerp(m.from[0], m.to[0], u), lerp(m.from[1], m.to[1], u)];
+      G.cans.forEach(c => { if (!c.got && dist(c.p, G.pos) < 6) { c.got = true; if (!SAVE.cans.includes(c.id)) SAVE.cans.push(c.id); save(); SND.can(); burst(S(c.p), C.yel, 16); } });
+      if (u >= 1) arrive();
+      break;
+    }
+    case "stop": {
+      G.idle += dt;
+      let delay = 6;
+      if (G.first && G.lv === 0 && key(G.node) === "700,300") delay = 0.9;
+      else if (G.lv === 4 && nodeTag() && !G.paint.length) delay = 3.5;
+      else if (G.lv === 3) delay = 4;
+      const e = G.errs[key(G.node)] || 0;
+      if (!G.dragging && !G.hand && G.handN < 3 && (G.idle > delay * TS || (e >= 2 && G.idle > 0.8 * TS))) {
+        const tg = nodeTag();
+        if (tg && !G.paint.includes(tg) && (e >= 2 || G.lv === 4)) G.hand = { ty: "tap", t: 0 };
+        else G.hand = { ty: "drag", t: 0, to: wantAt() };
+        G.handN++;
+      }
+      if (G.hand) { G.hand.t += dt; if (G.hand.t > 2.2 * Math.max(TS, 0.3)) { G.hand = null; G.idle = G.handN >= 3 ? -1e9 : delay * TS - 1.2; } }
+      if (e >= 3 && !G.dragging && G.th !== wantAt()) { G.th = wantAt(); G.preset = true; }
+      break;
+    }
+    case "jump": {
+      const T = 0.38 * TS; const u = Math.min(1, G.t / T);
+      if (u >= 1) {
+        G.h = n360(G.anim.h0 + G.anim.th); SND.land(); burst(S(G.node), C.rail, 14);
+        if (G.spray0) { addSpray(G.spray0.p, G.spray0.s, G.spray0.col); G.spray0 = null; }
+        G.preset = false; depart();
+      }
+      break;
+    }
+    case "bail": {
+      if (G.miss) G.miss.t += dt;
+      if (G.t > 1.25 * TS) { G.ph = "stop"; G.t = 0; G.idle = 0; G.hand = null; G.handN = 0; if (!G.node) { G.node = G.pos.slice(); } SND.land(); }
+      break;
+    }
+    case "exit":
+      if (G.t > 1.5 * TS && !G.wipe) { G.wipe = { t: 0, to: G.lv + 1 }; if (G.lv === 0) G.first = false; }
+      break;
+  }
+  if (G.wipe) {
+    G.wipe.t += dt / (RM ? 0.25 : 0.42 * Math.max(TS, 0.4));
+    if (G.wipe.t >= 1 && !G.wipe.sw) { G.wipe.sw = 1; if (G.wipe.to >= LV.length) { G.ph = "map"; SAVE.done = true; SAVE.lv = LV.length; save(); G.L = null; G.node = null; } else loadLevel(G.wipe.to); }
+    if (G.wipe.t >= 2) G.wipe = null;
+  }
+}
+function nodeTag() { return G.node ? G.L.tags.find(t => dist(t.n, G.node) < 1) : null; }
+
+/* ================= DESSIN ================= */
+function draw(now) {
+  TXT = []; HITS = [];
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const sh = G.shake > 0 ? G.shake * 6 : 0;
+  ctx.save(); if (sh) ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
+  bg(now);
+  if (G.ph === "title") drawTitle(now);
+  else if (G.ph === "map") drawMap(now);
+  else drawLevel(now);
+  ctx.restore();
+  drawHud(now);
+  if (G.wipe) drawWipe();
+}
+let SKY = null;
+function bg(now) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#090b18"); g.addColorStop(1, "#1a1640");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (!SKY || SKY.w !== W || SKY.h !== H) {
+    SKY = { w: W, h: H, st: [], b: [] }; let x = 0, s = 7;
+    const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 70; i++) SKY.st.push([rnd() * W, rnd() * H * 0.7, rnd()]);
+    while (x < W) { const w = 30 + rnd() * 60, h = 60 + rnd() * H * 0.28; SKY.b.push([x, w, h, rnd()]); x += w + 4; }
+  }
+  SKY.st.forEach(s => { ctx.globalAlpha = 0.25 + 0.4 * Math.abs(Math.sin(now / 900 + s[2] * 9)); ctx.fillStyle = "#cfd6ff"; ctx.fillRect(s[0], s[1], 1.6, 1.6); });
+  ctx.globalAlpha = 1;
+  SKY.b.forEach(b => { ctx.fillStyle = "#12142c"; ctx.fillRect(b[0], H - b[2], b[1], b[2]); ctx.fillStyle = "rgba(255,210,63,.10)"; for (let y = H - b[2] + 10; y < H - 8; y += 16) for (let xx = b[0] + 6; xx < b[0] + b[1] - 8; xx += 12) if ((xx * 7 + y * 3 + b[3] * 99) % 5 < 1.3) ctx.fillRect(xx, y, 5, 7); });
+}
+function drawTitle(now) {
+  const big = clamp(Math.min(W * 0.42, H * 0.3), 90, 220), cy = H * 0.4;
+  ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-0.06);
+  text("180", 0, 0, { size: big, wt: 900, col: C.pink, glow: C.pink });
+  ctx.restore();
+  // un rail et un rider qui tourne
+  const ry = cy + big * 0.62; ctx.strokeStyle = C.rail; ctx.lineWidth = 4; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.moveTo(W * 0.15, ry); ctx.lineTo(W * 0.85, ry); ctx.stroke(); ctx.globalAlpha = 1;
+  const sp = (now / 1400) % 2, a = sp < 1 ? Math.PI * ease(sp) : Math.PI + Math.PI * ease(sp - 1);
+  rider(W / 2, ry, a, 1);
+  text("GLISSE. TOURNE. CALCULE.", W / 2, ry + 58, { size: clamp(W * 0.05, 17, 26), wt: 800, col: C.yel });
+  const go = SAVE.lv > 0 && SAVE.lv < LV.length ? "TOUCHE POUR CONTINUER" : "TOUCHE POUR ROULER";
+  text(go, W / 2, Math.min(H - 50, ry + 120), { size: 18, wt: 700, col: C.wht, a: 0.55 + 0.45 * Math.abs(Math.sin(now / 600)) });
+  text("Le jeu des angles · prototype 3", W / 2, H - 22, { size: 16, wt: 400, col: C.dim });
+}
+function drawLevel(now) {
+  const L = G.L; if (!G.cam) camFit();
+  const glitchy = G.k !== 0 || L.q >= 1;
+  // le mur tagué du quartier du glitch
+  if (L.q >= 1) {
+    const wy = TOP + 6; ctx.fillStyle = "rgba(20,22,48,.92)"; ctx.fillRect(0, wy, W, 40);
+    ctx.strokeStyle = "rgba(255,255,255,.06)"; for (let x = 0; x < W; x += 34) { ctx.beginPath(); ctx.moveTo(x, wy); ctx.lineTo(x, wy + 40); ctx.stroke(); }
+    const n = L.glitchIn && G.ph === "glitch" ? clamp((G.glitchT - 1.5 * TS) / (0.8 * TS), 0, 1) : 1;
+    const s = "TES YEUX MENTENT"; if (n > 0) text(s.slice(0, Math.ceil(s.length * n)), W / 2, wy + 20, { size: clamp(W * 0.05, 17, 24), wt: 900, col: C.pink, glow: C.pink });
+  }
+  // rails
+  const off = glitchy ? 2.2 : 0;
+  L.rails.forEach(r => {
+    const a = S(r.A), b = S(r.B);
+    ctx.lineCap = "round";
+    if (off) { ctx.globalAlpha = 0.45; ctx.lineWidth = 4; ctx.strokeStyle = "#ff2fd0"; seg(a, b, -off, 0); ctx.strokeStyle = "#2fffe0"; seg(a, b, off, 0); ctx.globalAlpha = 1; }
+    ctx.lineWidth = 14; ctx.strokeStyle = "rgba(62,232,255,.14)"; seg(a, b);
+    ctx.lineWidth = 4.5; ctx.strokeStyle = C.rail; seg(a, b);
+    // bouts sans issue
+    [[r.A, r.B], [r.B, r.A]].forEach(([e, o]) => { if (dist(e, L.exitP) < 1 || L.nodes.some(n => dist(n, e) < 1)) return; const pe = S(e), po = S(o), an = Math.atan2(pe[1] - po[1], pe[0] - po[0]); ctx.save(); ctx.translate(pe[0], pe[1]); ctx.rotate(an); ctx.strokeStyle = C.rail; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(0, 9); ctx.stroke(); ctx.restore(); });
+  });
+  L.nodes.forEach(n => { const p = S(n); ctx.fillStyle = C.ink; ctx.strokeStyle = C.rail; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], 5.5, 0, 6.283); ctx.fill(); ctx.stroke(); });
+  // petit carré peint
+  L.sq.forEach(q => { const p = S(q.n), u = unitScr(q.d1), v = unitScr(q.d2), s = 16; ctx.strokeStyle = C.yel; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p[0] + u[0] * s, p[1] + u[1] * s); ctx.lineTo(p[0] + (u[0] + v[0]) * s, p[1] + (u[1] + v[1]) * s); ctx.lineTo(p[0] + v[0] * s, p[1] + v[1] * s); ctx.stroke(); });
+  // la sortie
+  { const p = S(L.exitP), pu = 1 + 0.12 * Math.sin(now / 250); ctx.lineWidth = 5; ctx.strokeStyle = C.grn; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(p[0], p[1], 26 * pu, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(p[0], p[1], 17, 0, 6.283); ctx.stroke(); ctx.fillStyle = "rgba(125,255,154,.2)"; ctx.fill(); }
+  // bombes de peinture à ramasser
+  G.cans.forEach(c => { if (c.got) return; const p = S(c.p); can(p[0], p[1] - 4 + 3 * Math.sin(now / 300), C.yel); });
+  // tags du quartier (les vraies mesures)
+  L.tags.forEach((t, i) => drawTag(t, i, now));
+  // traces laissées par le joueur
+  G.sprays.forEach(sp => drawSpray(sp, now));
+  // la roue
+  if (G.ph === "stop" || G.ph === "bail") drawDial(now);
+  // rider
+  drawRider(now);
+  // étincelles
+  G.parts.forEach(p => { ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.col; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }); ctx.globalAlpha = 1;
+  if (G.hand) drawHand(now);
+  if (glitchy) { ctx.fillStyle = "rgba(255,255,255,.025)"; for (let y = TOP; y < H; y += 4) ctx.fillRect(0, y, W, 1); }
+}
+function seg(a, b, dx = 0, dy = 0) { ctx.beginPath(); ctx.moveTo(a[0] + dx, a[1] + dy); ctx.lineTo(b[0] + dx, b[1] + dy); ctx.stroke(); }
+function unitScr(d) { const a = scrAng(d); return [Math.cos(a), Math.sin(a)]; }
+function can(x, y, col) { ctx.fillStyle = col; rr(x - 7, y - 9, 14, 20, 4); ctx.fill(); ctx.fillStyle = C.wht; ctx.fillRect(x - 3, y - 14, 6, 5); ctx.fillStyle = C.ink; ctx.fillRect(x - 7, y - 1, 14, 3); }
+function tagPos(t) {
+  const p = S(t.n), a1 = scrAng(t.d1), a2 = scrAng(t.d2);
+  let sw = (a1 - a2) % 6.283; if (sw < 0) sw += 6.283;
+  const mid = a1 - sw / 2; const here = (G.ph === "stop" || G.ph === "bail") && G.node && dist(G.node, t.n) < 1;
+  const rr2 = here ? R + 34 : 54;   // à l'arrêt, le tag sort du cadran : rien ne le cache
+  return { p, a1, sw, mid, x: clamp(p[0] + Math.cos(mid) * rr2, 34, W - 34), y: clamp(p[1] + Math.sin(mid) * rr2, topY(), H - 24), here };
+}
+function drawTag(t, i, now) {
+  const P = tagPos(t), used = G.paint.includes(t);
+  const here = G.ph === "stop" && G.node && dist(G.node, t.n) < 1;
+  ctx.strokeStyle = C.pink; ctx.lineWidth = 4; ctx.globalAlpha = used ? 0.35 : 0.95;
+  ctx.beginPath(); ctx.arc(P.p[0], P.p[1], 28, P.a1, P.a1 - P.sw, true); ctx.stroke(); ctx.globalAlpha = 1;
+  if (P.here && !used) { ctx.save(); ctx.setLineDash([5, 6]); ctx.lineWidth = 3; ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.moveTo(P.p[0] + Math.cos(P.mid) * (R + 4), P.p[1] + Math.sin(P.mid) * (R + 4)); ctx.lineTo(P.x, P.y); ctx.stroke(); ctx.restore(); }
+  const pulse = here && !used && (G.errs[key(G.node)] || 0) >= 1 ? 1 + 0.08 * Math.sin(now / 120) : 1;
+  ctx.save(); ctx.translate(P.x, P.y); ctx.scale(pulse, pulse);
+  const b = text(String(t.v), 0, 0, { size: 20, wt: 900, col: C.ink, bg: used ? "rgba(255,79,163,.45)" : C.pink, pad: 9, r: 12 });
+  ctx.restore();
+  if (here && !used) hit("tag:" + i, P.x - Math.max(24, b.w / 2 + 12), P.y - 24, Math.max(48, b.w + 24), 48);
+}
+function drawSpray(sp, now) {
+  const u = clamp((now - sp.t0) / (520 * Math.max(TS, 0.3)), 0, 1);
+  const p = S(sp.p); let x = p[0], y = p[1];
+  const tg = G.L.tags.find(t => dist(t.n, sp.p) < 1);
+  const size = sp.big ? 26 : 19;
+  if (!sp.at || sp.atW !== W || sp.atH !== H || G.ph === "ride" || G.ph === "stop") {
+    let a0 = -Math.PI / 2; if (tg) a0 = tagPos(tg).mid + Math.PI;
+    const cands = []; const rr3 = sp.big ? 48 : 74;
+    for (const da of [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, Math.PI]) for (const r of [rr3, rr3 + 40]) cands.push([x + Math.cos(a0 + da) * r, y + Math.sin(a0 + da) * r]);
+    ctx.font = `900 ${size}px ${FONT}`; const w = ctx.measureText(sp.s).width;
+    const ex = S(G.L.exitP), rp = G.pos ? S(G.pos) : ex;
+    const f = freeSpot(sp.s, size, cands.map(c => [clamp(c[0], w / 2 + 14, W - w / 2 - 14), clamp(c[1], topY(), H - 22)]), [[ex[0], ex[1], 26], [rp[0], rp[1], 22]]);
+    sp.at = f; sp.atW = W; sp.atH = H;
+  }
+  [x, y] = sp.at;
+  const n = Math.max(1, Math.ceil(sp.s.length * u));
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.05);
+  text(sp.s.slice(0, n), 0, 0, { size, wt: 900, col: sp.col, glow: sp.col, bg: "rgba(11,13,26,.72)", pad: 6, r: 8 });
+  ctx.restore();
+}
+function drawDial(now) {
+  const c = S(G.node), base = scrAng(G.h), cx = c[0], cy = c[1];
+  G.dialC = [cx, cy];
+  ctx.save();
+  // anneau
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.arc(cx, cy, R * 0.78, 0, 6.283, true); ctx.fillStyle = "rgba(16,19,42,.82)"; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = "rgba(244,241,255,.35)"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.stroke();
+  // peinture des tags posés
+  G.paint.forEach(t => {
+    const t1 = norm(t.d1 - G.h), sw = t.v; const a0 = base - rad(t1);
+    const u = clamp((now - G.paintT) / 420, 0, 1);
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, a0, a0 - rad(sw * easeOut(u)), true); ctx.arc(cx, cy, R * 0.8, a0 - rad(sw * easeOut(u)), a0, false); ctx.closePath();
+    ctx.fillStyle = "rgba(255,79,163,.75)"; ctx.fill();
+    const am = a0 - rad(sw / 2); text(String(t.v), cx + Math.cos(am) * R * 0.885, cy + Math.sin(am) * R * 0.885, { size: 16, wt: 900, col: C.ink });
+  });
+  // le virage choisi
+  const th = G.th, ag = base - rad(th);
+  if (th !== 0) { ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, base, ag, th > 0); ctx.arc(cx, cy, R * 0.8, ag, base, th < 0); ctx.closePath(); ctx.fillStyle = "rgba(255,210,63,.55)"; ctx.fill(); }
+  // crans de 10
+  for (let d = -170; d <= 180; d += 10) { const a = base - rad(d), big = d % 90 === 0; ctx.strokeStyle = big ? C.wht : "rgba(244,241,255,.5)"; ctx.lineWidth = big ? 3 : 1.5; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R * (big ? 0.78 : 0.85), cy + Math.sin(a) * R * (big ? 0.78 : 0.85)); ctx.lineTo(cx + Math.cos(a) * R * 0.97, cy + Math.sin(a) * R * 0.97); ctx.stroke(); }
+  // erreur montrée : l'écart, en pointillés orange
+  if (G.miss && G.miss.want !== null) {
+    const a1 = base - rad(G.miss.th), a2 = base - rad(G.miss.want);
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = C.ora; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, R + 9, a1, a2, G.miss.want > G.miss.th); ctx.stroke(); ctx.setLineDash([]);
+    const gap = Math.abs(G.miss.want - G.miss.th), am = (a1 + a2) / 2;
+    const same = Math.sign(G.miss.want) === Math.sign(G.miss.th) || G.miss.th === 0 || Math.abs(G.miss.want) === 180;
+    const lab = !same ? "DE L'AUTRE CÔTÉ" : Math.abs(G.miss.th) > Math.abs(G.miss.want) ? gap + " DE TROP" : "IL MANQUE " + gap;
+    const [lx, ly] = freeSpot(lab, 17, [R + 38, R + 70, R + 104].flatMap(r => [0, 0.5, -0.5].map(da => [cx + Math.cos(am + da) * r, cy + Math.sin(am + da) * r])));
+    if (G.ph === "stop" && G.idle < 3) text(lab, lx, ly, { size: 17, wt: 900, col: C.ink, bg: C.ora, pad: 7, r: 9 });
+  }
+  // la flèche (ton virage)
+  const fit = th !== 0 && Math.abs(th) !== 180 && G.paint.some(t => th === norm(t.d1 - G.h) || th === norm(t.d2 - G.h));
+  ctx.strokeStyle = fit ? C.grn : C.yel; ctx.lineWidth = 5; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(cx + Math.cos(ag) * 22, cy + Math.sin(ag) * 22); ctx.lineTo(cx + Math.cos(ag) * R * 0.98, cy + Math.sin(ag) * R * 0.98); ctx.stroke();
+  const tx = cx + Math.cos(ag) * R, ty = cy + Math.sin(ag) * R; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx - Math.cos(ag - 0.45) * 14, ty - Math.sin(ag - 0.45) * 14); ctx.moveTo(tx, ty); ctx.lineTo(tx - Math.cos(ag + 0.45) * 14, ty - Math.sin(ag + 0.45) * 14); ctx.stroke();
+  // le nombre, au bout de la flèche
+  const [lx, ly] = freeSpot(Math.abs(th) + "°", 22, [R + 30, R + 62, R + 94].flatMap(r => [0, 0.35, -0.35].map(da => [cx + Math.cos(ag + da) * r, cy + Math.sin(ag + da) * r])));
+  if (!(G.miss && G.ph === "stop" && G.idle < 3)) text(Math.abs(th) + "°", lx, ly, { size: 22, wt: 900, col: C.ink, bg: fit ? C.grn : C.yel, pad: 7, r: 10 });
+  ctx.restore();
+  if (fit && G.lastFit !== th) { G.lastFit = th; SND.fit(); } if (!fit) G.lastFit = null;
+}
+function drawRider(now) {
+  let p = S(G.pos), a = scrAng(G.h), sc = 1, al = 1;
+  if (G.ph === "drop") { const u = clamp(G.t / (0.7 * TS), 0, 1); sc = lerp(2.4, 1, easeOut(u)); al = u; }
+  if (G.ph === "jump") { const u = clamp(G.t / (0.38 * TS), 0, 1), a0 = scrAng(G.anim.h0), a1 = scrAng(G.anim.h0 + G.anim.th); let d = a1 - a0; if (G.anim.th > 0) { d = -(((a0 - a1) % 6.283) + 6.283) % 6.283; } else { d = (((a1 - a0) % 6.283) + 6.283) % 6.283; } if (Math.abs(G.anim.th) === 180) d = G.anim.th > 0 ? -Math.PI : Math.PI; a = a0 + d * ease(u); sc = 1 + 0.35 * Math.sin(Math.PI * u); p = S(G.node); }
+  if (G.ph === "bail") {
+    const u = clamp(G.t / (1.25 * TS), 0, 1), nh = G.anim.h0 + G.anim.th, aa = scrAng(nh);
+    const from = S(G.node || G.pos);
+    if (u < 0.25) { const v = u / 0.25; p = [from[0] + Math.cos(aa) * 40 * v, from[1] + Math.sin(aa) * 40 * v]; a = aa; }
+    else if (u < 0.7) { const v = (u - 0.25) / 0.45; p = [from[0] + Math.cos(aa) * 40, from[1] + Math.sin(aa) * 40 + 20 * v]; a = aa + v * 9; sc = 1 - 0.6 * v; al = 1 - 0.5 * v; if (v > 0.6) { ctx.strokeStyle = "rgba(255,210,63,.6)"; ctx.lineWidth = 2; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(p[0] - 30, p[1] + 14 + i * 5); ctx.quadraticCurveTo(p[0], p[1] + 24 + i * 5, p[0] + 30, p[1] + 14 + i * 5); ctx.stroke(); } } }
+    else { const v = (u - 0.7) / 0.3; p = [lerp(from[0] + Math.cos(aa) * 40, from[0], v), lerp(from[1] + Math.sin(aa) * 40 + 20, from[1], v) - 40 * Math.sin(Math.PI * v)]; a = lerp(aa, scrAng(G.h), v); sc = lerp(0.4, 1, v); al = lerp(0.5, 1, v); }
+  }
+  ctx.save(); ctx.globalAlpha = al; rider(p[0], p[1], a, sc); ctx.restore();
+}
+function rider(x, y, a, sc) {     // vu de dessus : la planche, les épaules, la tête et sa casquette
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
+  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(3, 4, 21, 9, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = BOARDS[SAVE.board] || C.wht; rr(-20, -7, 40, 14, 7); ctx.fill();
+  ctx.fillStyle = C.ink; [-13, 13].forEach(bx => { ctx.fillRect(bx - 2, -9, 4, 3); ctx.fillRect(bx - 2, 6, 4, 3); });
+  ctx.fillStyle = "#6a4cff"; ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 12, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "#f2c49b"; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, 6.283); ctx.fill();
+  ctx.fillStyle = C.pink; ctx.beginPath(); ctx.arc(0, 0, 5.6, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.fillRect(2, -3, 5, 6);
+  ctx.restore();
+}
+function drawHand(now) {
+  const h = G.hand; const c = G.dialC || S(G.node); const base = scrAng(G.h);
+  let x, y, down = false;
+  const T = 2.2 * Math.max(TS, 0.3), u = clamp(h.t / T, 0, 1);
+  if (h.ty === "tap") { const tg = nodeTag(); if (!tg) return; const P = tagPos(tg); x = P.x + 10; y = P.y + 16 + (u < 0.4 ? (1 - u / 0.4) * 30 : 0); down = u > 0.4 && u < 0.6; }
+  else { const to = h.to ?? 0, v = clamp((u - 0.15) / 0.6, 0, 1), th = to * ease(v), a = base - rad(th); x = c[0] + Math.cos(a) * R * 0.88; y = c[1] + Math.sin(a) * R * 0.88; down = u > 0.12 && u < 0.8; }
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = u > 0.9 ? (1 - u) * 10 : 1;
+  if (down) { ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.arc(0, 0, 18, 0, 6.283); ctx.fill(); }
+  ctx.fillStyle = C.wht; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-4, -2); ctx.arcTo(-4, -22, 0, -22, 4); ctx.arcTo(4, -22, 4, -16, 4); ctx.lineTo(4, -6); ctx.lineTo(12, -4); ctx.arcTo(18, -3, 18, 4, 5); ctx.lineTo(16, 16); ctx.lineTo(-4, 16); ctx.lineTo(-12, 4); ctx.arcTo(-14, -2, -8, -2, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function drawHud(now) {
+  // recommencer (2 touchers) et le son
+  const rs = G.rst && now - G.rst < 3000;
+  ctx.save();
+  btnCircle(30, 30, rs ? C.ora : "rgba(244,241,255,.18)", () => { ctx.strokeStyle = rs ? C.ink : C.wht; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(30, 30, 9, -2.6, 2.2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(30 + 9 * Math.cos(-2.6) - 6, 30 + 9 * Math.sin(-2.6)); ctx.lineTo(30 + 9 * Math.cos(-2.6), 30 + 9 * Math.sin(-2.6)); ctx.lineTo(30 + 9 * Math.cos(-2.6) + 1, 30 + 9 * Math.sin(-2.6) + 7); ctx.stroke(); });
+  hit("restart", 6, 6, 48, 48);
+  if (rs) text("ENCORE", 56, 72, { size: 16, wt: 800, col: C.ink, bg: C.ora, pad: 6, r: 8 });
+  btnCircle(W - 30, 30, "rgba(244,241,255,.18)", () => { const x = W - 30, y = 30; ctx.fillStyle = C.wht; ctx.beginPath(); ctx.moveTo(x - 10, y - 4); ctx.lineTo(x - 5, y - 4); ctx.lineTo(x + 1, y - 9); ctx.lineTo(x + 1, y + 9); ctx.lineTo(x - 5, y + 4); ctx.lineTo(x - 10, y + 4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.wht; ctx.lineWidth = 2.5; if (SAVE.mute) { ctx.beginPath(); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x + 11, y + 5); ctx.moveTo(x + 11, y - 5); ctx.lineTo(x + 5, y + 5); ctx.stroke(); } else { ctx.beginPath(); ctx.arc(x + 2, y, 8, -0.8, 0.8); ctx.stroke(); } });
+  hit("mute", W - 54, 6, 48, 48);
+  if (G.L && G.ph !== "title" && G.ph !== "map") {
+    const lines = LV.filter(l => l.q === G.L.q), idx = LV.indexOf(G.L) - LV.indexOf(lines[0]);
+    text(G.L.name, W / 2, 24, { size: 16, wt: 800, col: C.wht });
+    const n = lines.length; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(W / 2 + (i - (n - 1) / 2) * 16, 44, 4.5, 0, 6.283); ctx.fillStyle = i < idx ? C.grn : i === idx ? C.yel : "rgba(244,241,255,.25)"; ctx.fill(); }
+  }
+  ctx.restore();
+}
+function btnCircle(x, y, fill, ico) { ctx.beginPath(); ctx.arc(x, y, 22, 0, 6.283); ctx.fillStyle = fill; ctx.fill(); ico(); }
+function drawWipe() {
+  const t = G.wipe.t, u = t < 1 ? ease(t) : 1 - ease(t - 1);
+  if (RM) { ctx.fillStyle = `rgba(11,13,26,${u})`; ctx.fillRect(0, 0, W, H); return; }
+  const span = W + H, x = t < 1 ? -H + span * ease(t) : -H + span * (1 + ease(t - 1));
+  ctx.save(); ctx.fillStyle = C.bg; ctx.beginPath(); ctx.moveTo(x - span, 0); ctx.lineTo(x, 0); ctx.lineTo(x + H * 0.4 - (t < 1 ? 0 : 0), H); ctx.lineTo(x - span, H); ctx.closePath();
+  if (t < 1) { ctx.beginPath(); ctx.moveTo(-50, 0); ctx.lineTo(x, 0); ctx.lineTo(x - H * 0.4, H); ctx.lineTo(-50, H); ctx.closePath(); }
+  else { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(W + 50, 0); ctx.lineTo(W + 50, H); ctx.lineTo(x - H * 0.4, H); ctx.closePath(); }
+  ctx.fill(); ctx.strokeStyle = C.pink; ctx.lineWidth = 8; ctx.stroke();
+  ctx.restore();
+}
+function drawMap(now) {
+  G.L = null;
+  text("LA VILLE", W / 2, TOP + 26, { size: clamp(W * 0.07, 22, 34), wt: 900, col: C.pink, glow: C.pink });
+  const land = W > H * 1.3;   // écran couché : la grille à gauche, le reste à droite
+  const cols = 3, gw = land ? Math.min(W * 0.56, 560) : Math.min(W - 24, 560), cw = gw / cols, top = TOP + 64;
+  const ch = land ? clamp((H - top - 10) / 3, 70, 130) : clamp((H - top - 150) / 3, 84, 130);
+  const gx = land ? 12 : (W - gw) / 2, rx = land ? gx + gw + (W - gx - gw) / 2 : W / 2;
+  QUART.forEach((q, i) => {
+    const cx = gx + cw * (i % cols) + cw / 2, cy = top + ch * Math.floor(i / cols) + ch / 2;
+    const done = i <= 2, nextQ = i === 3;
+    ctx.globalAlpha = done ? 1 : nextQ ? 0.75 : 0.35;
+    rr(cx - cw / 2 + 5, cy - ch / 2 + 4, cw - 10, ch - 8, 14); ctx.fillStyle = done ? "rgba(62,232,255,.12)" : "rgba(244,241,255,.05)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = done ? C.rail : "rgba(244,241,255,.25)"; ctx.setLineDash(done ? [] : [6, 6]); ctx.stroke(); ctx.setLineDash([]);
+    icon(q.ico, cx, cy - ch * 0.16, Math.min(cw, ch) * 0.22, done ? C.yel : C.wht);
+    ctx.globalAlpha = 1;
+    words(q.n, cx, cy + ch * 0.22, cw - 16, done ? C.wht : "rgba(244,241,255,.6)");
+  });
+  // ce qu'on a appris, nommé comme au collège
+  const by = land ? top + 10 : top + ch * 3 + 18;
+  text("130 + 50 = 180", rx, by, { size: 19, wt: 900, col: C.pink });
+  text("au collège : supplémentaires", rx, by + 28, { size: 16, wt: 600, col: C.wht });
+  // couleurs de planche (une par bombe trouvée)
+  const nC = 1 + Math.min(4, SAVE.cans.length), sx = rx - (nC - 1) * 28;
+  for (let i = 0; i < nC; i++) { const x = sx + i * 56, y = by + 76; ctx.beginPath(); ctx.arc(x, y, 18, 0, 6.283); ctx.fillStyle = BOARDS[i]; ctx.fill(); if (SAVE.board === i) { ctx.lineWidth = 4; ctx.strokeStyle = C.wht; ctx.beginPath(); ctx.arc(x, y, 24, 0, 6.283); ctx.stroke(); } hit("board:" + i, x - 24, y - 24, 48, 48); }
+  const ry = Math.min(H - 34, by + 130);
+  rider(rx, ry, -Math.PI / 2 + Math.sin(now / 700) * 0.4, 1.2);
+  G.mapReplay = { x: rx, y: ry };
+  hit("replay", rx - 40, ry - 30, 80, 60);
+}
+function words(s, x, y, maxw, col) {
+  ctx.font = `800 16px ${FONT}`;
+  if (ctx.measureText(s).width <= maxw) { text(s, x, y, { size: 16, wt: 800, col }); return; }
+  const w = s.split(" "); let a = w.slice(0, Math.ceil(w.length / 2)).join(" "), b = w.slice(Math.ceil(w.length / 2)).join(" ");
+  text(a, x, y - 9, { size: 16, wt: 800, col }); text(b, x, y + 11, { size: 16, wt: 800, col });
+}
+function icon(k, x, y, s, col) {
+  ctx.save(); ctx.translate(x, y); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const L = (a, b, c, d) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); };
+  if (k === "180") { ctx.beginPath(); ctx.arc(0, s * 0.2, s * 0.8, Math.PI, 0); ctx.stroke(); L(s * 0.8, s * 0.2, s * 0.55, -s * 0.05); L(s * 0.8, s * 0.2, s * 1.0, -s * 0.05); }
+  if (k === "eye") { ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.55, 0, 0, 6.283); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s * 0.25, 0, 6.283); ctx.fill(); L(-s, s * 0.8, s, -s * 0.8); }
+  if (k === "line") { L(-s, s * 0.4, s, s * 0.4); L(0, s * 0.4, s * 0.6, -s * 0.6); ctx.beginPath(); ctx.arc(0, s * 0.4, s * 0.4, Math.PI, -1.03); ctx.stroke(); }
+  if (k === "sq") { L(-s, s * 0.6, s, s * 0.6); L(-s * 0.4, s * 0.6, -s * 0.4, -s); ctx.strokeRect(-s * 0.4, s * 0.25, s * 0.35, s * 0.35); }
+  if (k === "x") { L(-s, -s * 0.7, s, s * 0.7); L(-s, s * 0.7, s, -s * 0.7); }
+  if (k === "star") { for (let i = 0; i < 5; i++) { const a = i * Math.PI / 5; L(-Math.cos(a) * s, -Math.sin(a) * s, Math.cos(a) * s, Math.sin(a) * s); } }
+  if (k === "par") { L(-s, -s * 0.35, s, -s * 0.35); L(-s, s * 0.35, s, s * 0.35); L(-s * 0.5, s * 0.9, s * 0.5, -s * 0.9); }
+  if (k === "tri") { ctx.beginPath(); ctx.moveTo(-s, s * 0.7); ctx.lineTo(s, s * 0.7); ctx.lineTo(-s * 0.1, -s * 0.8); ctx.closePath(); ctx.stroke(); }
+  if (k === "book") { ctx.strokeRect(-s, -s * 0.7, s * 0.95, s * 1.4); ctx.strokeRect(s * 0.05, -s * 0.7, s * 0.95, s * 1.4); }
+  ctx.restore();
+}
+
+/* ================= TOUCHER, SOURIS, CLAVIER ================= */
+let P = null;
+function pt(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function hitAt(p) { for (let i = HITS.length - 1; i >= 0; i--) { const h = HITS[i]; if (p[0] >= h.x && p[0] <= h.x + h.w && p[1] >= h.y && p[1] <= h.y + h.h) return h.id; } return null; }
+function thFrom(p) {
+  const c = G.dialC || S(G.node), dx = p[0] - c[0], dy = p[1] - c[1];
+  if (Math.hypot(dx, dy) < 22) return null;
+  const a = Math.atan2(dy, dx); let th = norm(deg(scrAng(G.h) - a));
+  th = Math.round(th / 10) * 10; if (th === -180) th = 180; return th;
+}
+cv.addEventListener("pointerdown", e => {
+  audioOn(); cv.focus({ preventScroll: true });
+  if (P) return;
+  const p = pt(e), id = hitAt(p);
+  P = { id: e.pointerId, p0: p, p, mode: id ? "btn" : (G.ph === "stop" ? "dial" : "tap"), hid: id };
+  try { cv.setPointerCapture(e.pointerId); } catch (er) { }
+  if (P.mode === "dial") { const th = thFrom(p); if (th !== null) { setTh(th); G.dragging = true; G.hand = null; G.idle = 0; G.miss = null; } else P.mode = "tap"; }
+  e.preventDefault();
+});
+cv.addEventListener("pointermove", e => {
+  if (!P || e.pointerId !== P.id) return; P.p = pt(e);
+  if (P.mode === "dial" && G.ph === "stop") { const th = thFrom(P.p); if (th !== null) setTh(th); }
+});
+function setTh(th) { if (th !== G.th) { G.th = th; SND.tick(); } }
+cv.addEventListener("pointerup", e => {
+  if (!P || e.pointerId !== P.id) return; const p = pt(e), Q = P; P = null;
+  if (Q.mode === "btn") { if (hitAt(p) === Q.hid) press(Q.hid); return; }
+  if (Q.mode === "dial") { G.dragging = false; if (G.ph === "stop") commit(); return; }
+  if (Math.hypot(p[0] - Q.p0[0], p[1] - Q.p0[1]) < 14) tapAny();
+});
+cv.addEventListener("pointercancel", () => { P = null; G.dragging = false; });
+function press(id) {
+  if (id === "mute") { audioOn(); setMute(!SAVE.mute); return; }
+  if (id === "restart") {
+    const now = performance.now();
+    if (G.rst && now - G.rst < 3000) { G.rst = 0; SAVE = { lv: 0, cans: [], board: SAVE.board, mute: SAVE.mute, done: false }; save(); LV.forEach(l => l.done = false); G.ph = "title"; G.L = null; G.first = true; return; }
+    G.rst = now; return;
+  }
+  if (id.startsWith("tag:")) { applyTag(G.L.tags[+id.slice(4)]); return; }
+  if (id.startsWith("board:")) { SAVE.board = +id.slice(6); save(); SND.can(); return; }
+  if (id === "replay") { SAVE.lv = 0; save(); LV.forEach(l => l.done = false); G.wipe = { t: 0, to: 0 }; return; }
+}
+function tapAny() {
+  if (G.ph === "title" && !G.wipe) G.wipe = { t: 0, to: SAVE.done ? LV.length : Math.min(SAVE.lv || 0, LV.length - 1) };
+}
+cv.addEventListener("keydown", e => {
+  audioOn();
+  if (G.ph === "title" && (e.key === "Enter" || e.key === " ")) { tapAny(); e.preventDefault(); return; }
+  if (G.ph === "map" && (e.key === "Enter" || e.key === " ")) { press("replay"); e.preventDefault(); return; }
+  if (G.ph !== "stop") return;
+  if (e.key === "ArrowLeft" || e.key === "ArrowUp") { setTh(norm(G.th + 10) === -180 ? 180 : norm(G.th + 10)); G.idle = 0; G.hand = null; e.preventDefault(); }
+  else if (e.key === "ArrowRight" || e.key === "ArrowDown") { let v = norm(G.th - 10); if (v === -180) v = 180; setTh(v); G.idle = 0; G.hand = null; e.preventDefault(); }
+  else if (e.key === "Enter" || e.key === " ") { commit(); e.preventDefault(); }
+  else if (e.key === "Tab" || e.key.toLowerCase() === "t") { const tg = nodeTag(); if (tg) applyTag(tg); e.preventDefault(); }
+});
+
+/* aide pour les tests : où toucher pour viser un virage, où est un tag */
+G.api = {
+  dialPoint(th) { const c = G.dialC || S(G.node), a = scrAng(G.h) - rad(th); return [c[0] + Math.cos(a) * R * 0.9, c[1] + Math.sin(a) * R * 0.9]; },
+  tagPoint(i) { const P = tagPos(G.L.tags[i]); return [P.x, P.y]; },
+  texts: () => TXT, hits: () => HITS, R: () => R,
+  want: () => wantAt(), node: () => G.node && key(G.node),
+};
+
+document.fonts && document.fonts.load ? Promise.all([document.fonts.load(`900 20px ${FONT}`), document.fonts.load(`400 16px ${FONT}`)]).finally(() => requestAnimationFrame(frame)) : requestAnimationFrame(frame);
+</script>
+</body>
+</html>
