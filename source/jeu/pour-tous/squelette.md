@@ -12,6 +12,8 @@
 - Prototype 3 « 180 » publié : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (source `pour-tous/proto3.html`, copié par `publier.sh`, test `pour-tous/tests/proto3.js`).
 - **Retour de l'adulte (13 décembre, nuit)** : « ton jeu est stylé » ; « tu sembles être dans la bonne direction » ; **« à partir de "tes yeux mentent", j'ai été un peu perdu, aussi bien visuellement que dans ce qu'il faut faire »** ; « des défis devront être ajoutés » ; question : le jeu pourra-t-il faire maîtriser les compétences du cours (trouver des angles, deviner des mesures, justifier) tout en restant agréable ?
 
+- **2e retour (13 décembre, nuit)** : « le rendu semble bien » ; **« la triche est possible : j'ai pu cliquer à la destination sans utiliser le curseur »** ; défis : « chrono contre son fantôme, même en le minimum de coups ; à toi de trancher ». → Recul fait et plan de la suite : **section 11** (c'est elle qui donne l'ordre maintenant ; la « prochaine étape » ci-dessous en est le lot A).
+
 **Pourquoi il est perdu au Glitch (diagnostic à partir des captures, pas encore corrigé)**
 1. Deux nouveautés d'un coup : le tag rose (jamais vu avant) et le mensonge de la vue arrivent au même niveau.
 2. Le repère appris au Toit disparaît sans raison visible : la flèche sur le rail ne marche plus (« 30 DE TROP » en visant le rail qu'on voit).
@@ -141,3 +143,44 @@ Défis (jamais en ligne ; contre soi-même ou sur le même appareil ; rien qui j
 - **Le tag menteur** (plus tard) : un tag faux ; le prouver avec les autres tags.
 
 À dire honnêtement : un jeu seul ne se transfère pas tout seul à la copie (Barnett et Ceci, 2002 : le transfert loin est rare sans pont explicite). Le pont doit être construit dans le jeu (stickers de raison, puis mots du prof, puis figure du livre), sinon le joueur saura tourner, pas rédiger.
+
+## 11. Le recul du 13 décembre (nuit) : la suite du jeu entier (proposé ; l'adulte a demandé que je tranche les idées de défis)
+**Pourquoi la triche marche** : dans tout niveau où le dessin dit vrai, toucher la sortie règle le virage. L'œil résout, le calcul ne sert à rien. Ce n'est pas un bug du geste : c'est une règle de conception qui manquait.
+
+### Les règles du jeu entier
+1. **L'œil ne résout jamais ce que le calcul doit résoudre.** Au Toit, l'œil est permis (on apprend le geste et on estime). Dès le Glitch, la direction de la sortie n'est pas lisible : vue tordue, brouillard, sortie cachée derrière un immeuble, ou sortie qui n'apparaît qu'après le saut. Un test vise la sortie visible : il doit échouer dans tout niveau de calcul.
+2. **La roue se prend par sa flèche** : un toucher ailleurs ne fait rien (le geste reste voulu). Seule, cette règle ne suffit pas : la règle 1 est la vraie correction.
+3. **Le nombre se fabrique** : crans de 10 (Toit à Croix), puis de 5, puis de 1. À 1°, le doigt ne peut plus viser : on compose le nombre sur une molette (comme un cadenas), puis on saute. Les mesures du cours (37°, 112°) arrivent donc dans les quartiers hauts, et viser à l'œil y devient impossible.
+4. Une nouveauté à la fois ; montrer, pas écrire ; chaque quartier change le geste ou la contrainte.
+
+### Les quartiers (le geste qui change)
+| Quartier | Ce qu'on fait | Ce qui est nouveau |
+|---|---|---|
+| 0 Toit | viser, cul-de-sac (180), coin peint (90) | le geste ; **le tag** (un tag 90 qui dit pareil que l'œil) |
+| 1 Glitch | la ville se tord devant toi, se redresse après le saut | la vue ment ; le tag dit vrai |
+| 2 Ligne | tag derrière toi : compléter jusqu'à 180 | **2 routes justes** (la courte, celle de la bombe de peinture) |
+| 3 Coin | compléter jusqu'à 90 | le petit carré peint |
+| 4 Croix | la croix tournée d'un demi-tour : le tag d'en face donne la même mesure | les spots ont un nom (spot O) : 1re lettre |
+| 5 Étoile | rond-point à plusieurs branches : un tour complet, 360 | crans de 5 |
+| 6 Jumeaux | rails parallèles : le virage d'avant se recopie | enchaîner 2 croisements |
+| 7 Boucle | faire le tour d'un triangle | molette à 1° |
+| 8 Spots du livre | la ville devient la figure du livre | lettres partout, la rédaction |
+Bissectrice et triangles particuliers : à placer (relire la section 4 et la notion de `jeu.md`, étape 1) avant le lot E.
+
+### Le pont vers le cours (3 marches, du concret vers le papier)
+1. **Le graffiti en 3 morceaux** (dès la Ligne) : ce que dit le tag (130) / le sticker de la raison (demi-tour) / le calcul (130 + 50 = 180). Ce sont déjà « On sait que / le lien / Donc », sans les mots. Un mauvais sticker dit pourquoi il ne va pas.
+2. **Les mots du prof** : une fois un sticker maîtrisé, il prend son nom du collège (le sticker « demi-tour » devient « supplémentaires »). Le mot arrive sur une chose que le joueur sait déjà faire.
+3. **La figure du livre** (quartier 8, préparée dès la Croix par les noms de spots) : la nuit pâlit en papier, les croisements prennent leurs lettres, le tag « 130 » devient ^AOC^ = 130°, le graffiti devient la rédaction à recopier. Figures redessinées par nous, jamais copiées du livre. Idée pour plus tard : la photo de son exercice devient une ligne (tout reste sur l'appareil).
+
+### Les défis (tranchés)
+- **Oui** : le fantôme (refaire une ligne contre son propre rider d'avant) ; **la ligne courte** (le moins de sauts : elle demande les 2 routes justes, donc des vraies décisions) ; sans peinture (on calcule de tête) ; ligne aveugle (tous les virages réglés avant de rouler, la sortie cachée : c'est aussi l'anti-triche) ; à l'œil (on parie la mesure : l'estimation du cours).
+- **Plus tard** : le tag menteur (le prouver avec les autres tags : justifier pour de vrai).
+- **Non** : classement, score total, compteur de chutes.
+- Les marques gagnées (propre, rapide, courte) sont peintes sur la ligne. Jamais de case vide. Sur la carte, une bombe de peinture dit « un défi ici ».
+
+### L'ordre de construction (petits lots, chacun jouable, testé, joué par l'adulte)
+- **Lot A (prototype 4)** : le tag appris au Toit ; le glitch montré (la ville se tord, puis se redresse) ; bande de 3 s ; sortie toujours entière dans l'écran ; règles 1 et 2 (anti-triche) et leur test.
+- **Lot B** : la Ligne à 2 routes ; le fantôme ; les marques peintes.
+- **Lot C** : Coin et Croix ; le graffiti en 3 morceaux.
+- **Lot D** : crans de 5, l'Étoile, les Jumeaux ; les mots du prof.
+- **Lot E** : la molette à 1°, la Boucle, les Spots du livre.

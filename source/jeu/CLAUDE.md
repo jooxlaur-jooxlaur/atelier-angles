@@ -3,6 +3,17 @@
 > Ce fichier commande le travail sur le jeu. Il passe avant les autres documents de `source/jeu/`.
 > L'historique est dans `REPRISE.md` et `fiches/porte-7.md` : à lire seulement si besoin.
 
+## Ce qui a bloqué du 11 au 13 décembre : à ne jamais refaire (vaut pour tout jeu, tout compte)
+- **Je partais du contenu, pas du joueur** : l'ordre du cours devenait l'ordre des niveaux, et la leçon s'expliquait entre 2 gestes. Résultat : un cours déguisé (8 versions, puis le vitrail).
+- **Trouver le fun d'abord** : un geste de 2 minutes qui plaît **sans les maths**, puis les maths deviennent **nécessaires pour gagner** (intégration intrinsèque : Habgood et Ainsworth, 2011). Le test : sans les maths, le jeu tient-il ? Sans le calcul, peut-on gagner ? (il faut : oui, puis non).
+- **L'œil ne doit jamais résoudre ce que le calcul doit résoudre** (retour du 13 décembre : « j'ai pu cliquer à la destination sans utiliser le curseur »). Un test vise la sortie visible : il doit échouer dans tout niveau de calcul.
+- **On fait d'abord, le mot vient après.** Montrer, pas écrire. Une seule nouveauté à la fois.
+- **Un retour = chercher si le squelette est faux** avant de redécorer (le prototype 2 corrigeait les symptômes du 1 sur le même squelette).
+- **« Les tests passent » et « c'est conforme » ne veulent pas dire « c'est bien »** : le test voit la lisibilité, pas la clarté ni le fun. Ma grille « Envie » doit chercher où je serais perdu.
+- **Un seul vrai joueur en tête** (l'ado qui aime Rocket League), pas « tout le monde » : un public trop large donne un jeu fade.
+- **Valider sur du jouable, pas sur des documents** : un plan validé ne dit rien du fun.
+- **Peu de règles, celles qui servent le joueur** : trop de consignes empilées et je satisfais les consignes au lieu du joueur. La carte blanche du 13 décembre a débloqué le jeu.
+
 ## Le but
 - Un jeu sur **tout le chapitre des angles de 5e**, pour un élève peu motivé qui aime les jeux vidéo (Rocket League, Minecraft, Roblox, Fortnite) et le sport.
 - 4 buts : **comprendre** chaque angle du cours, **le calculer**, **le justifier** (On sait que / le lien / Donc), **le relier à la vraie vie**.
