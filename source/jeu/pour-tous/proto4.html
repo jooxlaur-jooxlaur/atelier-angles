@@ -496,8 +496,15 @@ function drawLevel(now) {
   G.cans.forEach(c => { if (c.got) return; const p = S(c.p); can(p[0], p[1] - 4 + 3 * Math.sin(now / 300), C.yel); });
   // la roue, les tags du quartier (les vraies mesures) par-dessus, puis les traces du joueur, là où il reste de la place
   const atTag = (t) => (G.ph === "stop" || G.ph === "bail") && G.node && dist(G.node, t.n) < 1;
-  L.tags.forEach((t, i) => { if (!atTag(t)) drawTag(t, i, now); });
-  if (G.ph === "stop" || G.ph === "bail") { drawDial(now); drawExit(now); }    // la sortie reste entière, même sous le bord de la roue
+  const dialUp = G.ph === "stop" || G.ph === "bail";
+  const rk = Object.keys(L.route), ahead = (t) => dialUp && G.node && rk.indexOf(key(t.n)) > rk.indexOf(key(G.node));   // tag d'un croisement encore devant soi
+  L.tags.forEach((t, i) => { if (!atTag(t)) drawTag(t, i, now, ahead(t) ? "arc" : null); });
+  if (G.ph === "stop" || G.ph === "bail") {
+    drawDial(now); drawExit(now);    // la sortie reste entière, même sous le bord de la roue
+    // retour de l'adulte (13 déc.) : la roue cachait le tag du croisement suivant et les bombes : redessinés par-dessus
+    G.cans.forEach(c => { if (c.got) return; const p = S(c.p); if (G.knob && dist(p, G.knob) < 30) return; can(p[0], p[1] - 4 + 3 * Math.sin(now / 300), C.yel); });   // jamais sur la poignée
+    L.tags.forEach((t, i) => { if (!atTag(t) && ahead(t)) drawTag(t, i, now, "label"); });
+  }
   L.tags.forEach((t, i) => { if (atTag(t)) drawTag(t, i, now); });
   G.sprays.forEach(sp => drawSpray(sp, now));
   // rider
@@ -509,6 +516,7 @@ function drawLevel(now) {
   if (G.fade > 0) { ctx.fillStyle = `rgba(11,13,26,${G.fade})`; ctx.fillRect(0, 0, W, H); }
 }
 /* le tag du croisement est dessiné après la roue : les textes de la roue lui laissent sa place */
+function fingerAvoid() { const f = G.finger; return f ? [[f[0], f[1], 54], [f[0], f[1] + 75, 66]] : []; }   // retour de l'adulte (13 déc.) : le doigt cachait les mesures
 function tagAvoid() { const tg = nodeTag(); if (!tg) return []; const P = tagPos(tg); return [[P.x, P.y, 34]]; }
 function drawExit(now) {
   const p = S(G.L.exitP), pu = calm() ? 1.06 : 1 + 0.12 * Math.sin(now / 250); ctx.lineWidth = 5; ctx.strokeStyle = C.grn; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(p[0], p[1], 26 * pu, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(p[0], p[1], 17, 0, 6.283); ctx.stroke(); ctx.fillStyle = "rgba(125,255,154,.2)"; ctx.fill();
@@ -521,19 +529,30 @@ function tagPos(t) {
   let sw = (a1 - a2) % 6.283; if (sw < 0) sw += 6.283;
   const mid = a1 - sw / 2; const here = (G.ph === "stop" || G.ph === "bail") && G.node && dist(G.node, t.n) < 1;
   const rr2 = here ? R + 36 : 54;   // à l'arrêt, le tag est collé à son arc, au bord de la roue : rien ne le cache
-  return { p, a1, sw, mid, x: clamp(p[0] + Math.cos(mid) * rr2, 34, W - 34), y: clamp(p[1] + Math.sin(mid) * rr2, topY(), H - 24), here };
+  const at = (m, r = rr2) => [clamp(p[0] + Math.cos(m) * r, 34, W - 34), clamp(p[1] + Math.sin(m) * r, topY(), H - 24)];
+  let [x, y] = at(mid);
+  if (G.finger) {   // pendant le glissé au doigt : le tag glisse sur son arc (ou autour de son croisement), loin du doigt et de la main
+    const f = G.finger, cost = (q) => Math.min(dist(q, f), dist(q, [f[0], f[1] + 75]) - 14);
+    let best = [x, y], bc = cost(best);
+    const alt = here ? [0.15, 0.3, 0.7, 0.85].map(u => a1 - sw * u) : [0.8, -0.8, 1.6, -1.6, Math.PI].map(d => mid + d);
+    for (const [m, r] of [...alt.map(m => [m, rr2]), ...[mid, ...alt].map(m => [m, rr2 + 36])]) { const q = at(m, r); const c = cost(q); if (c > bc + 8 && bc < 80) { best = q; bc = c; } }
+    [x, y] = best; var under = bc < 50;
+  }
+  return { p, a1, sw, mid, x, y, here, under: !!under };
 }
-function drawTag(t, i, now) {
+function drawTag(t, i, now, part) {   // part : "arc" (sous la roue), "label" (par-dessus la roue), rien = les 2
   const P = tagPos(t), used = G.paint.includes(t);
   const here = G.ph === "stop" && G.node && dist(G.node, t.n) < 1;
   ctx.strokeStyle = C.pink; ctx.lineWidth = 4; ctx.globalAlpha = used ? 0.35 : 0.95;
   // loin de la roue : un petit arc au croisement ; à l'arrêt : l'arc fait le tour, au bord de la roue, jusqu'au tag
   const ar = P.here ? R + 9 : 28;
-  if (!(P.here && used)) { ctx.beginPath(); ctx.arc(P.p[0], P.p[1], ar, P.a1, P.a1 - P.sw, true); ctx.stroke(); }
+  if (!(P.here && used) && part !== "label") { ctx.beginPath(); ctx.arc(P.p[0], P.p[1], ar, P.a1, P.a1 - P.sw, true); ctx.stroke(); }
   ctx.globalAlpha = 1;
+  if (part === "arc") return;
   const pulse = here && !used && !calm() && ((G.errs[key(G.node)] || 0) >= 1 || G.L.hintTag) ? 1 + 0.08 * Math.sin(now / 120) : 1;
   ctx.save(); ctx.translate(P.x, P.y); ctx.scale(pulse, pulse);
-  const b = text(String(t.v), 0, 0, { size: 20, wt: 900, col: C.ink, bg: used ? "rgba(255,79,163,.45)" : C.pink, pad: 9, r: 12 });
+  // le tag d'un croisement suivant, sans place hors de la main pendant le glissé : estompé (il ne sert pas pour ce virage-ci)
+  const b = text(String(t.v), 0, 0, { size: 20, wt: 900, col: C.ink, bg: used || (P.under && !P.here) ? "rgba(255,79,163,.4)" : C.pink, pad: 9, r: 12, a: P.under && !P.here ? 0.45 : 1 });
   ctx.restore();
   if (here && !used) hit("tag:" + i, P.x - Math.max(24, b.w / 2 + 12), P.y - 24, Math.max(48, b.w + 24), 48);
 }
@@ -573,7 +592,11 @@ function drawDial(now) {
     const u = clamp((now - G.paintT) / 420, 0, 1);
     ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, a0, a0 - rad(sw * easeOut(u)), true); ctx.arc(cx, cy, R * 0.8, a0 - rad(sw * easeOut(u)), a0, false); ctx.closePath();
     ctx.fillStyle = "rgba(255,79,163,.75)"; ctx.fill();
-    const am = a0 - rad(sw / 2); text(String(t.v), cx + Math.cos(am) * R * 0.885, cy + Math.sin(am) * R * 0.885, { size: 16, wt: 900, col: C.ink });
+    let am = a0 - rad(sw / 2);
+    if (G.finger) { const f = G.finger, pos = (m) => [cx + Math.cos(m) * R * 0.885, cy + Math.sin(m) * R * 0.885], cost = (m) => Math.min(dist(pos(m), f), dist(pos(m), [f[0], f[1] + 75]) - 14); for (const u of [0.25, 0.75, 0.12, 0.88]) { const m = a0 - rad(sw * u); if (cost(m) > cost(am) + 8 && cost(am) < 80) am = m; } }   // le doigt ne cache pas le nombre peint
+    const pq = [cx + Math.cos(am) * R * 0.885, cy + Math.sin(am) * R * 0.885];
+    // sous le doigt malgré tout : on ne l'écrit pas (le tag, hors de la roue, dit le même nombre)
+    if (!G.finger || (dist(pq, G.finger) > 46 && dist(pq, [G.finger[0], G.finger[1] + 75]) > 60)) text(String(t.v), pq[0], pq[1], { size: 16, wt: 900, col: C.ink });
   });
   // le virage choisi
   const th = G.th, ag = base - rad(th);
@@ -603,7 +626,7 @@ function drawDial(now) {
   G.knob = [tx, ty];
   // le nombre, au bout de la flèche
   // jamais sur la poignée (c'est elle qu'on attrape) : on cherche autour, plus loin si besoin
-  const [lx, ly] = freeSpot(Math.abs(th) + "°", 22, [R + 30, R + 62, R + 94].flatMap(r => [0, 0.35, -0.35, 0.7, -0.7].map(da => [cx + Math.cos(ag + da) * r, cy + Math.sin(ag + da) * r])), [[tx, ty, 20], ...tagAvoid()]);
+  const [lx, ly] = freeSpot(Math.abs(th) + "°", 22, [R + 30, R + 62, R + 94, R + 130].flatMap(r => [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1].map(da => [cx + Math.cos(ag + da) * r, cy + Math.sin(ag + da) * r])), [[tx, ty, 20], [...S(G.L.exitP), 34], ...tagAvoid(), ...fingerAvoid()]);
   if (!(G.miss && G.ph === "stop" && G.idle < 3)) text(Math.abs(th) + "°", lx, ly, { size: 22, wt: 900, col: C.ink, bg: fit ? C.grn : C.yel, pad: 7, r: 10 });
   ctx.restore();
   if (fit && G.lastFit !== th) { G.lastFit = th; SND.fit(); } if (!fit) G.lastFit = null;
@@ -747,23 +770,23 @@ cv.addEventListener("pointerdown", e => {
   try { cv.setPointerCapture(e.pointerId); } catch (er) { }
   if (P.mode === "dial") {
     // la roue se prend par sa flèche : toucher la sortie, ou un rail, ne règle rien (squelette.md, section 11, règle 2)
-    if (onArrow(p)) { G.dragging = true; G.hand = null; G.idle = 0; G.miss = null; G.grab = norm(G.th - (thFrom(p, true) ?? G.th)); P.th0 = G.th; P.moved = 0; }
+    if (onArrow(p)) { G.finger = e.pointerType === "touch" ? p : null; G.dragging = true; G.hand = null; G.idle = 0; G.miss = null; G.grab = norm(G.th - (thFrom(p, true) ?? G.th)); P.th0 = G.th; P.moved = 0; }
     else { P.mode = "tap"; if (G.ph === "stop" && !G.hand) G.nudge = 1; }
   }
   e.preventDefault();
 });
 cv.addEventListener("pointermove", e => {
-  if (!P || e.pointerId !== P.id) return; P.p = pt(e); P.moved = Math.max(P.moved || 0, dist(P.p, P.p0));
+  if (!P || e.pointerId !== P.id) return; P.p = pt(e); if (G.finger) G.finger = P.p; P.moved = Math.max(P.moved || 0, dist(P.p, P.p0));
   if (P.mode === "dial" && G.ph === "stop") { const a = thFrom(P.p, true); if (a !== null) { let th = Math.round(norm(a + (G.grab || 0)) / 10) * 10; if (th === -180) th = 180; setTh(th); } }
 });
 function setTh(th) { if (th !== G.th) { G.th = th; SND.tick(); } }
 cv.addEventListener("pointerup", e => {
   if (!P || e.pointerId !== P.id) return; const p = pt(e), Q = P; P = null;
   if (Q.mode === "btn") { if (hitAt(p) === Q.hid) press(Q.hid); return; }
-  if (Q.mode === "dial") { G.dragging = false; if (G.ph === "stop" && (Q.moved > 10 || G.th !== Q.th0)) commit(); else if (G.ph === "stop") G.nudge = 1; return; }   // un toucher sans glisser ne lance rien
+  if (Q.mode === "dial") { G.dragging = false; G.finger = null; if (G.ph === "stop" && (Q.moved > 10 || G.th !== Q.th0)) commit(); else if (G.ph === "stop") G.nudge = 1; return; }   // un toucher sans glisser ne lance rien
   if (Math.hypot(p[0] - Q.p0[0], p[1] - Q.p0[1]) < 14) tapAny();
 });
-cv.addEventListener("pointercancel", () => { P = null; G.dragging = false; });
+cv.addEventListener("pointercancel", () => { P = null; G.dragging = false; G.finger = null; });
 function press(id) {
   if (id === "mute") { audioOn(); setMute(!SAVE.mute); return; }
   if (id === "calm") { SAVE.calm = !calm(); save(); return; }

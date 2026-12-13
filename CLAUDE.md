@@ -50,6 +50,7 @@ Les fichiers MD (celui-ci compris) ne sont pas des lois : je peux les contredire
 - Fichiers générés (racine : `index.html`, `sw.js`, `manifest.webmanifest`, icônes, PDF, `fractions/`, `jeu/`, `proto/`, `maquette/`) : jamais modifiés à la main.
 - Pas de nouvel artifact claude.ai sans accord. Celui des angles : https://claude.ai/artifact/BnXbfbiffG1fWMC371cFCg (republier avec 3 fichiers, détail dans `regles-angles.md`).
 - Higgsfield coûte des crédits de l'utilisateur : demander avant.
+- **Sur le PC de l'utilisateur** (Claude Code en local) : carte blanche **dans le dossier du projet** (ce dépôt, `boite-a-jeux`) ; hors de ce dossier, rien de supprimé, déplacé ni écrasé sans demander. Ce qui compte est sur GitHub : le PC n'est qu'une copie.
 
 ## Publier et pousser
 - Angles : `bash source/publier.sh` ; fractions : `bash source/fractions/publier.sh` ; jeu : `bash source/jeu/publier.sh`. Tests : voir le fichier de règles du projet. Playwright est installé globalement : `NODE_PATH=$(npm root -g) node tests/….js`.

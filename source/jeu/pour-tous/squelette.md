@@ -10,7 +10,13 @@
 
 **Où on en est (13 décembre, nuit : lot A fait)**
 - **Prototype 4** publié : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (source `pour-tous/proto4.html`, copié par `publier.sh`, test `pour-tous/tests/proto4.js`). Le 3 est remplacé (renommé, pas copié : l'historique git le garde).
-- **Prochaine étape : le lot B** (section 11) : la Ligne à 2 routes justes, le fantôme, les marques peintes. Avant : attendre le retour de l'adulte sur le 4 (`fiches/porte-7.md`).
+- **1er retour de l'adulte sur le 4 (13 décembre)** : « le curseur cache parfois les mesures, et des fois le doigt du joueur aussi » (capture : Ligne 2, le tag 60 du croisement suivant à moitié caché sous l'anneau de la roue). **Corrigé** :
+  - le tag d'un croisement **encore devant** et les bombes sont redessinés par-dessus la roue (ceux des croisements passés restent dessous, estompés) ;
+  - pendant le glissé **au doigt**, le jeu sait où est le doigt (`G.finger`) : le nombre du virage, le tag d'ici et le nombre peint évitent le doigt et la main (zone sous le doigt) ; un tag d'un croisement suivant sans place libre s'estompe ;
+  - test : au dernier pas du glissé, aucun texte sous le doigt (30 px) ni sous la main (44 px, 75 px plus bas). Bug remis exprès : attrapé (« 120° est sous la main »…).
+  - Le disque gris à droite de sa capture = AssistiveTouch de l'iPhone, pas le jeu.
+- **Trou trouvé à la 2e passe (pas encore corrigé, à faire au début du lot B)** : « sans le calcul, peut-on gagner ? » → **oui, en ratant 3 fois exprès** : l'aide du 3e raté pose la roue sur la réponse. Correction prévue : l'aide montre le chemin sans poser la réponse (elle peint le tag dans la roue et écrit « 130 + ? = 180 », la main montre le geste vers la peinture), puis seulement au 5e raté « Ce n'est pas grave » + la réponse (règle n° 1 : jamais bloqué) ; et la ligne gagnée ainsi ne reçoit pas la marque « propre » (lot B). Le test « le tricheur » devra vérifier que 3 ratés ne suffisent plus.
+- **Prochaine étape : le lot B** (section 11) : la Ligne à 2 routes justes, le fantôme, les marques peintes, en commençant par le trou ci-dessus. Avant : le retour de l'adulte sur le 4 (`fiches/porte-7.md`).
 
 **Ce que le lot A a changé (et pourquoi)**
 1. **Le tag appris au Toit** (nouveau 4e niveau, sans glitch) : tag 50, l'œil et le tag disent pareil. Une seule nouveauté au Glitch ensuite (la vue ment).

@@ -60,7 +60,19 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
       // un cercle autour du centre : on passe par l'arc, comme un doigt (jamais par le centre de la roue)
       // même virage qu'avant (après une chute) : le doigt part un peu et revient, comme un vrai joueur
       const steps = await pg.evaluate(t => { const out = [], a = __g.th; if (a === t) { for (const v of [t + 15, t + 30, t + 15, t]) out.push(__g.api.dialPoint(v)); return out; } for (let i = 1; i <= 6; i++) out.push(__g.api.dialPoint(a + (t - a) * i / 6)); return out; }, th);
-      let from = k; for (const q of steps) { await dragPart(from, q, from === k, q === steps[steps.length - 1]); from = q; }
+      let from = k; for (const q of steps) {
+        const lastOne = q === steps[steps.length - 1];
+        if (lastOne && vp.touch) {   // le doigt encore posé : aucune mesure sous le doigt ni sous la main (retour de l'adulte, 13 déc.)
+          await pg.waitForTimeout(60);
+          const r = await pg.evaluate(() => ({lv: __g.lv, f: __g.finger, T: __g.api.texts().map(t => ({s: t.s, x: t.x, y: t.y, w: t.w, h: t.h}))}));
+          if (!r.f) bad(vp.n, "glissé au doigt : le jeu ne sait pas où est le doigt");
+          else for (const t of r.T) for (const [cx, cy, rr, w] of [[r.f[0], r.f[1], 30, "le doigt"], [r.f[0], r.f[1] + 75, 44, "la main"]]) {
+            const nx = Math.max(t.x, Math.min(cx, t.x + t.w)), ny = Math.max(t.y, Math.min(cy, t.y + t.h));
+            if (Math.hypot(nx - cx, ny - cy) < rr) bad(vp.n, `glissé au doigt : « ${t.s} » est sous ${w} (texte ${Math.round(t.x)},${Math.round(t.y)} ; doigt ${r.f.map(Math.round)} ; niveau ${r.lv})`);
+          }
+        }
+        await dragPart(from, q, from === k, lastOne); from = q;
+      }
     };
     const dragPart = async (a, b, first, lastOne) => {
       if (vp.touch) {
