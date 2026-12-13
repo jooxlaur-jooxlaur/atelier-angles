@@ -1,5 +1,5 @@
 # Jeu des angles « pour tous » (nom provisoire)
-Mis à jour le : 12 décembre 2026 · Étape en cours : 3, partie B (étapes 1 et 2 validées, direction « vitrail » choisie le 12 décembre)
+Mis à jour le : 12 décembre 2026 · Étape en cours : 3, le prototype moche, construit le 13 décembre, à jouer par l'adulte (étapes 1 et 2 validées ; conception de l'étape 3 validée le 12 décembre)
 Fiche faite avec la Boîte à jeux (https://github.com/jooxlaur-jooxlaur/boite-a-jeux, `SKILL.md`, `modele-jeu.md`).
 
 **Le jeu en une phrase** (12 décembre) : un jeu calme et beau, pour enfants et adultes qui partent de zéro, où l'on rend la lumière à une vieille serre en réparant, puis en créant, ses vitraux : chaque verre se calcule avant d'être coupé, et chaque angle trouvé se prouve.
@@ -377,7 +377,49 @@ Il ouvre le jeu. Une serre dans l'ombre. Un rayon rouge passe par une petite fen
 - **Ce qui voudra dire « ça ne marche pas »** (écrit avant, A7) : il reste plus de 4 secondes sans savoir quoi toucher ; il tape des nombres au hasard, ou essaie tous les gestes jusqu'à ce que ça colle ; il ne comprend pas pourquoi le verre ne tombe pas juste ; il s'arrête après 3 verres sans envie de voir la suite ; je dois lire une règle pour réussir.
 - **Ce qu'il contient** : un écran gris, sans décor : une fenêtre de 3 trous (coin carré, baguette droite, croisement), le calque, le ruban, l'établi (− / + et pavé), poser (fente / débord / juste), sertir en 3 morceaux. Pas de serre, pas de plante, pas de son travaillé.
 - **Qui le joue** : moi d'abord, en entier, avec la grille « Envie » (`source/jeu/CLAUDE.md`) ; puis l'adulte, le testeur (l'élève ne teste pas).
-- **Accord** : demandé.
+- **Accord** : **oui, le 12 décembre** (« oui », après 3 relectures ; l'adulte : « je valide si tu es sûr qu'il n'y ait pas d'autres oublis, erreurs, incohérences » ; ma réponse : pas sûr à 100 %, le prototype est la vérification suivante).
+
+### B15. Le prototype 1 : ce qu'il contient et ses chemins (écrits avant de coder, `CLAUDE.md` à la racine, « écrire les chemins » ; `verifier.md` section 1)
+- **Fichier** : `source/jeu/pour-tous/proto1.html` (un seul fichier, sans bibliothèque, Lexend posée à la copie par `publier.sh`) → `jeu/vitrail-proto1.html`. Test : `source/jeu/pour-tous/tests/proto1.js`.
+- **Fenêtre 0 (sans nombre)** : 3 coins (35°, 90° avec son petit carré, 120°) et 3 verres en pointe aux côtés de longueurs différentes ; on glisse (ou on touche, puis on touche le coin) chaque verre dans le coin de même ouverture. Puis le ruban : un coin carré = 90 petits pas, 1 petit pas = 1 degré (1°) ; une ligne droite = 2 coins carrés = 180°.
+- **Fenêtre 1 (le croquis, dessin faux exprès, nombres justes)** : 3 trous. Coin carré (donné 60°, trou 30°) ; baguette droite (donné 130°, trou 50°) ; croisement (donné 50°, trou en face, 50° ; les 2 autres verres sans nombre).
+- **Gestes du calque** (parade (a) : choisis **avant** de bouger) : « À côté » (dans un coin carré ou le long d'une baguette droite : le ruban de 90 ou 180) et « Demi-tour » (autour d'un croisement). Un angle trouvé devient connu : au croisement, 2 « À côté » de suite marchent aussi (2 chemins justes, B6).
+- **Calcul** : le joueur touche les graduations du ruban, des bonds s'affichent (+10, +30) ; il les compte et règle le nombre sur l'établi (− / +, pavé). Puis il tire la roulette (ou touche « Couper »).
+- **Poser** : juste (le verre se remplit, « Juste » + coche dessinée), fente ou débord (pointillés orange, « il manque 10° » / « 10° de trop »), aides en 3 temps.
+- **Sertir** : 3 cases (« Je savais », « Parce que », « Le calcul ») et 5 cartes (2 pièges, chacun dit pourquoi il ne va pas) ; puis la phrase comme sur la copie, avec le mot nouveau expliqué (complémentaires, supplémentaires, opposés par le sommet).
+- **Fin** : la fenêtre s'allume ; « Du premier coup : N · Avec de l'aide : M » ; une fenêtre grisée « la suite ».
+- **Chemins** :
+  - se tromper de verre dans la fenêtre 0 : il ne rentre pas, on voit le bout qui dépasse ou le vide (pointillés), il revient sur l'établi ;
+  - se tromper de geste : on voit où le calque tombe (hors de la fenêtre, pas de croisement, ou sur un autre verre : celui-là devient connu, c'est juste aussi) ; le verre passe en « avec de l'aide » ;
+  - se tromper de nombre : fente ou débord, l'écart en degrés, puis piste, coup de pouce, la réponse ; on recoupe ;
+  - se tromper de carte : elle revient, avec la raison ;
+  - changer d'avis : « Annuler » ramène au choix du verre (avant la coupe) ;
+  - recharger la page : on reprend au même verre (clé `vitrail-proto1`, sur l'appareil seulement) ; « Recommencer » efface ;
+  - tourner l'écran, changer de taille : tout se replace ; doigt, souris, clavier (Tab, Entrée) ;
+  - mouvements réduits (réglage du système) : pas d'animation, tout arrive tout de suite ;
+  - la voix : seulement en touchant le haut-parleur, les angles lus en mots.
+
+### B16. Le prototype 1 : construit et joué (13 décembre)
+- **Adresse** : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/vitrail-proto1.html (lien depuis la page des jeux). Test : `NODE_PATH=$(npm root -g) node pour-tous/tests/proto1.js [dossier] [414|320|896couche|1024]` (« PROTO 1 : TOUT VA BIEN » : tout joué au doigt et à la souris, avec des erreurs exprès ; boutons de 44 px, bulles, mots qui jugent, pas de rouge, rechargement, Recommencer). Vérifié en remettant 2 bugs : le test les attrape.
+- **Ce que j'ai corrigé en le jouant** (captures regardées à 414, 320, 896 couché, 1024) :
+  - la bulle cachait le message quand elle montrait un bouton du bas : la consigne va maintenant en dernière ligne du message, juste au-dessus des boutons, et la cible s'entoure ;
+  - « Choisis un geste » entourait « À côté » et « Touche la bonne carte » entourait un piège : une aide qui montre un seul choix souffle la réponse (ou trompe). On entoure tous les choix ;
+  - après un glissé rapide, le 1er toucher sur un bouton était avalé par le navigateur (il « arrête l'élan ») : les boutons partent au lever du doigt, le clic fantôme qui suit est ignoré ;
+  - le trou de la baguette droite est petit et les baguettes passaient dessus : grande zone de toucher sur le « ? » ;
+  - le calque retourné écrivait « 09 » : après un demi-tour, le nombre se remet à l'endroit ;
+  - à 320 px, « Couper » tombait sous le bord : établi compacté ; le panneau écrasait le message : corrigé ;
+  - recharger une fenêtre 0 pleine bloquait (plus de « Suivant ») : corrigé.
+- **Ma grille « Envie »** (je connais les réponses : elle compte moins que celle de l'adulte) :
+  1. Ennui : vers la 1re minute et demie, aux 2 rubans de la fenêtre 0 (on tire, on lit, peu de décision).
+  2. Décisions en 2 minutes : environ 10 (3 verres à ranger, l'ordre des trous, 3 gestes, 3 coupes, les cartes). Mais le geste n'a que 2 choix : on peut le trouver par élimination (piège P16, à observer).
+  3. Envie de la suite : faible pour l'instant (tout est gris, la fenêtre qui s'allume est pâle). Normal pour un prototype moche ; à juger à l'étape 5.
+  4. Un peu peur de rater : oui, à la coupe (le trou est caché). C'est le meilleur moment.
+  5. À moi à la fin : rien encore (pas de couleur choisie, pas de serre). Prévu (B4), pas dans ce prototype.
+- **Ce que je ne peux pas juger seul (pour l'adulte)** :
+  - un seul bond du ruban jusqu'au bout montre « +50 » : le ruban donne alors le résultat. Faut-il interdire les grands bonds ?
+  - le « Demi-tour » sort de la fenêtre : est-ce compris comme « pas de croisement ici », ou comme « je ne sais pas faire » ?
+  - les cartes du plomb : trop de lecture ?
+- **Accord** : demandé (l'adulte le joue 2 minutes et remplit la grille « Envie »).
 
 ## Journal des changements
 - 12 décembre : étape 1 (joueur, notion, erreurs) validée ; étape 2 (ça existe déjà ?) validée : créer en s'inspirant ; étape 3 partie A (tableau de bord, plan d'apprentissage, erreurs, mémoire, 3 directions) ; A6 et A7 ajoutées après la question de l'adulte.
@@ -386,3 +428,5 @@ Il ouvre le jeu. Une serre dans l'ombre. Un rayon rouge passe par une petite fen
 - 12 décembre, relecture à la demande de l'adulte : voix (jamais toute seule), « jour » → « fente », le ruban ne donne plus le résultat, risque « essayer tous les gestes », angle nul, alignement (ligne 16), lettres et notations, rythme marqué comme hypothèse, 4 lectures ajoutées (Hodent, Schell, methode.md section 3, règles de variété).
 - 12 décembre, 2e relecture (« vérifie de nouveau ») : il manquait le degré et la prise en main sans nombre (lignes 1, 2, 2 bis) ; ordre du plan aligné sur la prise en main ; 2 difficiles à la suite (9, 10) séparés ; contradiction « croquis faux / calque qui colle » levée (le calque se cale, le « ? » sans flèches) ; sertir ne prouve plus « par le geste » ; petit carré et flèches sur le croquis ; « gabarit » n'a plus 2 sens ; maquettes douteuses (le Faussaire) placées au phare ; faits du métier vérifiés (maquette, carton, calque, calibres, pige) ; états périmés de la partie 1 et de A6 mis à jour ; journal remis dans l'ordre.
 - 12 décembre, 3e relecture (case par case contre `modele-jeu.md`, les 2 points absolus, les contradictions) : moteurs par phase et idées force × facilité ajoutés ; mots sommet, côtés, demi-droite ; ligne 8 bis (droites parallèles et flèches) ; données plus en orange (l'orange = « pas encore juste ») ; figures du livre refaites par nous, jamais copiées ; 1re victoire = fenêtre 0 ; « retour » défini ; progression de la pâtisserie reprise en changeant le début ; vitrail « tempête » remplacé ; « verre raté » enlevé.
+- 12 décembre : accord de l'adulte (« oui ») sur la conception ; chemins du prototype écrits avant de coder (B15).
+- 13 décembre : prototype 1 construit, testé (4 tailles, doigt et souris), joué par moi avec la grille « Envie » ; 7 défauts trouvés en le jouant et corrigés (B16). À jouer par l'adulte.

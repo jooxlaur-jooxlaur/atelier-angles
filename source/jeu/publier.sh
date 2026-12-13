@@ -15,6 +15,14 @@ for f in ('planche.html', 'chantier-suite.html'):
     assert '<!--LEXEND-->' in src, f
     open('../../jeu/' + f, 'w', encoding='utf-8').write(src.replace('<!--LEXEND-->', lex, 1))
 PYX
+# Le jeu des angles pour tous : le prototype 1 du vitrail (même Lexend, posée à la copie)
+python3 - <<'PYX'
+import re
+lex = re.search(r'<style id="lexend">.*?</style>', open('atelier.html', encoding='utf-8').read(), re.S).group(0)
+src = open('pour-tous/proto1.html', encoding='utf-8').read()
+assert '<!--LEXEND-->' in src
+open('../../jeu/vitrail-proto1.html', 'w', encoding='utf-8').write(src.replace('<!--LEXEND-->', lex, 1))
+PYX
 # « L'atelier du quartier » : modules de quartier/src/ assemblés en un seul fichier hors ligne (esbuild), briques testées d'abord
 ( cd quartier && { [ -d node_modules ] || npm install --no-audit --no-fund; } && node tests/briques.mjs > /tmp/quartier-briques.txt && node tests/histoire.mjs >> /tmp/quartier-briques.txt && node build.mjs ) || { echo "Publication refusée : briques ou histoire du quartier (voir /tmp/quartier-briques.txt)."; exit 1; }
 echo "Prêt : jeu/ à jour. Il reste à faire git add, commit et push sur main."

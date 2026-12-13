@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le verrier : prototype 1</title>
+<!--LEXEND-->
+<style>
+/* Prototype moche (jeu.md, B14 et B15) : écran gris, sans décor. Une question : le geste du calque fait-il trouver la mesure ? */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#d4d4d4;color:#222;font-family:Lexend,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior:none}
+#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "stage" "panel"}
+header{grid-area:top;display:flex;gap:8px;align-items:center;padding:6px 8px;background:#bdbdbd}
+header h1{flex:1;font-size:16px;margin:0;font-weight:500}
+#stage{grid-area:stage;position:relative;min-height:0}
+#sc{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#panel{grid-area:panel;background:#e9e9e9;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;max-height:58dvh;overflow:auto}
+#panel>*{flex-shrink:0}
+body.big #panel{max-height:74dvh}
+#msg{margin:0;font-size:17px;line-height:1.4;min-height:1.4em}
+#msg .l{display:block}
+#msg .why{color:#7a4a12}
+#msg .tip{font-weight:600}
+.hint{box-shadow:0 0 0 4px #333}
+svg.hint{box-shadow:none;outline:3px solid #333;outline-offset:2px;border-radius:6px}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:16px;min-height:48px;min-width:48px;padding:6px 14px;border-radius:12px;border:2px solid #555;background:#fff;color:#222;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #1d3b6e;outline-offset:2px}
+button.main{background:#333;color:#fff;border-color:#333}
+button.ghosty{background:transparent;border-color:#888}
+button svg{width:28px;height:28px;flex:none}
+button[disabled]{opacity:.45}
+.ico{width:48px;padding:6px}
+.ico svg{width:30px;height:30px}
+/* Ruban et établi */
+#rub{width:100%;height:auto;display:block;touch-action:none}
+.num{display:flex;gap:8px;align-items:center}
+.num output{font-size:30px;min-width:96px;text-align:center;background:#fff;border:2px solid #555;border-radius:10px;padding:2px 8px;color:#1d3b6e}
+.pave{display:grid;grid-template-columns:repeat(4,52px);gap:6px}
+.pave button{padding:0;justify-content:center;font-size:20px}
+/* Sertir */
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.slot{border:2px dashed #777;border-radius:10px;padding:6px;min-height:64px;font-size:14px;background:#f6f6f6}
+.slot b{display:block;font-size:13px;font-weight:500;color:#555}
+.slot.on{border:3px solid #1d3b6e;background:#fff}
+.slot.ok{border-style:solid;border-color:#555;background:#fff}
+.cards{display:flex;flex-wrap:wrap;gap:6px}
+.cards button{font-size:15px;text-align:left}
+.cards button.tried{border-style:dashed;border-color:#d9822b;color:#666}
+.copy,.new,.bilan,.slots,.cards{flex:1 1 100%}
+.copy{background:#fff;border-radius:10px;padding:8px 10px;font-size:16px;line-height:1.45}
+.copy span{display:block}
+.copy i{color:#555}
+.new{font-size:15px;color:#333}
+#bub{position:fixed;z-index:9;max-width:230px;background:#333;color:#fff;font-size:16px;padding:8px 12px;border-radius:12px;pointer-events:none;display:none}
+#bub.on{display:block}
+#ghost{position:fixed;z-index:10;width:36px;height:36px;border-radius:50%;background:rgba(40,40,40,.35);border:3px solid #333;pointer-events:none;display:none}
+.bilan{font-size:18px}
+@media (orientation:landscape) and (max-height:560px){
+  #app{grid-template-columns:minmax(0,1fr) min(380px,46vw);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "stage panel"}
+  #panel{max-height:none}
+}
+@media (max-width:400px){ #raz:not(.ask) span{display:none} #raz{padding:6px} header h1{font-size:15px} }
+@media (max-width:340px){ #msg{font-size:16px} .pave{grid-template-columns:repeat(4,48px)} .slot{font-size:13px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="ico" id="voix" aria-label="Écouter"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h6l7-6v20l-7-6H5z" fill="#333"/><path d="M22 11c2 2 2 8 0 10M25 8c4 4 4 12 0 16" stroke="#333" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button>
+    <h1 id="titre">Fenêtre 0</h1>
+    <button class="ghosty" id="raz" aria-label="Recommencer"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 16a8 8 0 1 0 3-6.2" stroke="#333" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M6 5v7h7" stroke="#333" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Recommencer</span></button>
+  </header>
+  <div id="stage"><svg id="sc" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet" aria-label="La fenêtre"></svg></div>
+  <section id="panel" aria-live="polite"><p id="msg"></p><div id="ctl"></div></section>
+</div>
+<div id="bub"></div><div id="ghost"></div>
+<script>
+"use strict";
+/* ================= DONNÉES ================= */
+const DATA = "#1d3b6e", ASK = "#b0175a", ERR = "#d9822b", LEAD = "#3a3a3a", HOLE = "#2a2a2a";
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEY = "vitrail-proto1";
+// Fenêtre 0 : 3 coins, 3 verres (sans nombre). Le verre aux côtés longs est le moins ouvert (erreur « côtés longs = grand angle »).
+const COINS = [
+  {id:"c120", a:120, V:[83,125], a1:30, r:55},
+  {id:"c35",  a:35,  V:[192,130], a1:62, r:58},
+  {id:"c90",  a:90,  V:[282,130], a1:0, r:55, carre:1}
+];
+const VERRES = [
+  {id:"v90",  a:90,  V:[40,285],  a1:8,  r:52, col:"#9cc7e8"},
+  {id:"v120", a:120, V:[190,282], a1:30, r:34, col:"#f2d27a"},
+  {id:"v35",  a:35,  V:[285,286], a1:6,  r:105, col:"#b9e0a5", long:1}
+];
+// Fenêtre 1 : le croquis (faux exprès : angles dessinés ≠ angles vrais ; les nombres sont justes).
+// d0, d1 = angles dessinés (degrés, sens inverse des aiguilles) ; t = mesure vraie.
+const PAN = {
+  A:{nom:"le coin carré", rect:[12,10,137,190], V:[12,190], R:85, rl:52, rr:93,
+     lines:[[50]], carre:1, tot:90,
+     reg:{g:{d0:0,d1:50,t:60,nm:"bleu",col:"#8db4e8"}, h:{d0:50,d1:90,t:30,nm:"vert",col:"#93d493"}},
+     gestes:{cote:"ok", demi:"out"}},
+  B:{nom:"la baguette droite", rect:[147,10,272,190], V:[216,190], R:58, rl:34, rr:50,
+     lines:[[140]], tot:180,
+     reg:{g:{d0:0,d1:140,t:130,nm:"jaune",col:"#f0d36e"}, h:{d0:140,d1:180,t:50,nm:"violet",col:"#c1a3e0"}},
+     gestes:{cote:"ok", demi:"out"}},
+  C:{nom:"le croisement", rect:[282,10,407,190], V:[344.5,100], R:72, rl:44, rr:54,
+     lines:[[60,240],[120,300]], tot:180,
+     reg:{g:{d0:60,d1:120,t:50,nm:"rose",col:"#f0a8c8"}, n:{d0:120,d1:240,t:130,nm:"gris",col:"#bdbdbd"},
+          h:{d0:240,d1:300,t:50,nm:"vert",col:"#93d493"}, m:{d0:300,d1:420,t:130,nm:"gris",col:"#bdbdbd"}},
+     gestes:{cote:"ok", demi:"ok"}}
+};
+/* ================= ÉTAT ================= */
+let S = load();
+let T = {};             // ce qui ne se garde pas (le verre en cours)
+function fresh(){ return {v:1, ph:"f0a", f0:{}, f0aide:0, holes:{}, gris:0, seen:{}}; }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.v===1) return s; }catch(e){} return fresh(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ================= OUTILS ================= */
+const $ = s => document.querySelector(s);
+const sc = $("#sc"), msgEl = $("#msg"), ctl = $("#ctl");
+const rad = a => a*Math.PI/180, f1 = n => Math.round(n*10)/10;
+const P = (V,r,a) => [V[0]+r*Math.cos(rad(a)), V[1]-r*Math.sin(rad(a))];
+const pts = a => a.map(p => f1(p[0])+","+f1(p[1])).join(" ");
+function sector(V,r,a1,a2){ const p=P(V,r,a1), q=P(V,r,a2); return `M${f1(V[0])},${f1(V[1])}L${f1(p[0])},${f1(p[1])}A${r},${r} 0 ${a2-a1>180?1:0} 0 ${f1(q[0])},${f1(q[1])}Z`; }
+function arcD(V,r,a1,a2){ const p=P(V,r,a1), q=P(V,r,a2); return `M${f1(p[0])},${f1(p[1])}A${r},${r} 0 ${a2-a1>180?1:0} 0 ${f1(q[0])},${f1(q[1])}`; }
+function wob(p,q,k){ const m=[(p[0]+q[0])/2,(p[1]+q[1])/2], dx=q[0]-p[0], dy=q[1]-p[1], L=Math.hypot(dx,dy)||1, o=(k||1.6); return `M${f1(p[0])},${f1(p[1])}Q${f1(m[0]-dy/L*o)},${f1(m[1]+dx/L*o)} ${f1(q[0])},${f1(q[1])}`; }
+function exitPt(rect,V,a){ const dx=Math.cos(rad(a)), dy=-Math.sin(rad(a)); let t=Infinity;
+  if(dx>1e-9) t=Math.min(t,(rect[2]-V[0])/dx); if(dx<-1e-9) t=Math.min(t,(rect[0]-V[0])/dx);
+  if(dy>1e-9) t=Math.min(t,(rect[3]-V[1])/dy); if(dy<-1e-9) t=Math.min(t,(rect[1]-V[1])/dy);
+  return [V[0]+t*dx, V[1]+t*dy]; }
+function wedgePoly(rect,V,a1,a2){ const out=[V, exitPt(rect,V,a1)];
+  const cs=[[rect[0],rect[1]],[rect[2],rect[1]],[rect[2],rect[3]],[rect[0],rect[3]]].map(c=>{ if(Math.hypot(c[0]-V[0],c[1]-V[1])<.5) return null;
+    let g=Math.atan2(-(c[1]-V[1]), c[0]-V[0])*180/Math.PI; while(g<a1) g+=360; while(g>=a1+360) g-=360; return g>a1+1e-6 && g<a2-1e-6 ? [g,c] : null; }).filter(Boolean).sort((x,y)=>x[0]-y[0]);
+  cs.forEach(c=>out.push(c[1])); out.push(exitPt(rect,V,a2)); return out; }
+const deg = n => n+"°";
+function el(tag, attrs, parent){ const e=document.createElementNS("http://www.w3.org/2000/svg",tag); for(const k in attrs) e.setAttribute(k,attrs[k]); (parent||sc).appendChild(e); return e; }
+function svgPt(ev){ const p=sc.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY; return p.matrixTransform(sc.getScreenCTM().inverse()); }
+function anim(ms, step, done){ if(RM||!ms){ step(1); done&&done(); return; } const t0=performance.now();
+  (function f(now){ const k=Math.min(1,(now-t0)/ms); step(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2); if(k<1) requestAnimationFrame(f); else done&&done(); })(t0); }
+let vb=[0,0,420,300];
+function viewTo(b, ms){ const a=vb.slice(); anim(ms==null?450:ms, k=>{ vb=a.map((v,i)=>v+(b[i]-v)*k); sc.setAttribute("viewBox", vb.map(f1).join(" ")); }); }
+function setVB(b){ vb=b.slice(); sc.setAttribute("viewBox", b.join(" ")); }
+
+/* Message (une étape : 4 phrases, 32 mots au plus) et bulle (6 mots, à côté de ce qu'elle fait toucher) */
+let sayTxt="";
+function say(lines){ const L=[].concat(lines).filter(Boolean); msgEl.innerHTML = L.map(l=>`<span class="l${l.startsWith("~")?" why":""}">${esc(l.replace(/^~/,""))}</span>`).join(""); sayTxt=L.map(l=>l.replace(/^~/,"")).join(" "); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+const bub=$("#bub"); let bubFor=null;
+/* Une cible du panneau du bas : la consigne va en dernière ligne du message, juste au-dessus d'elle, et la cible s'entoure
+   (une bulle posée là cacherait le message). Une cible de la scène : la bulle à côté d'elle. */
+function bubble(t, target){ document.querySelectorAll(".hint").forEach(e=>e.classList.remove("hint")); const old=msgEl.querySelector(".tip"); if(old) old.remove();
+  if(!t||!target){ bub.className=""; bubFor=null; return; }
+  if(target.closest && target.closest("#panel")){ bub.className=""; bubFor=null; target.classList.add("hint"); const sp=document.createElement("span"); sp.className="l tip"; sp.textContent=t; msgEl.appendChild(sp); return; }
+  bub.textContent=t; bub.className="on"; bubFor=target; placeBub(); }
+function placeBub(){ if(!bubFor||!bubFor.isConnected){ bub.className=""; return; } const r=bubFor.getBoundingClientRect(), b=bub.getBoundingClientRect(), W=innerWidth, H=innerHeight;
+  let y=r.top-b.height-10; if(y<4) y=r.bottom+10; if(y+b.height>H-4) y=Math.max(4,H-b.height-4);
+  let x=r.left+r.width/2-b.width/2; x=Math.max(6,Math.min(W-b.width-6,x)); bub.style.left=x+"px"; bub.style.top=y+"px"; }
+addEventListener("resize", ()=>{ placeBub(); });
+/* Doigt dessiné : montre le geste, jusqu'au 1er toucher */
+const gh=$("#ghost"); let ghostOn=false;
+function ghost(fromEl,toEl){ if(RM) return; ghostOn=true; gh.style.display="block";
+  (function loop(){ if(!ghostOn){ gh.style.display="none"; return; } const a=fromEl.getBoundingClientRect(), b=toEl.getBoundingClientRect();
+    const x0=a.left+a.width/2-18, y0=a.top+a.height/2-18, x1=b.left+b.width/2-18, y1=b.top+b.height/2-18;
+    anim(1300, k=>{ if(!ghostOn) return; gh.style.left=(x0+(x1-x0)*k)+"px"; gh.style.top=(y0+(y1-y0)*k)+"px"; }, ()=>setTimeout(loop,500)); })(); }
+function ghostOff(){ ghostOn=false; gh.style.display="none"; }
+addEventListener("pointerdown", ghostOff, true);
+
+/* Voix : seulement au toucher du haut-parleur ; les angles lus en mots */
+$("#voix").onclick = () => { if(!("speechSynthesis" in window)) return; speechSynthesis.cancel();
+  const t=sayTxt.replace(/(\d+)\s*°/g,"$1 degrés").replace(/−/g," moins ").replace(/\+/g," plus ").replace(/=/g," égale ");
+  const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; speechSynthesis.speak(u); };
+let razT=0;
+$("#raz").onclick = () => { const b=$("#raz span"); if(Date.now()-razT>3000){ razT=Date.now(); $("#raz").classList.add("ask"); b.textContent="Encore : tout effacer"; setTimeout(()=>{ b.textContent="Recommencer"; $("#raz").classList.remove("ask"); },3000); return; }
+  S=fresh(); save(); b.textContent="Recommencer"; $("#raz").classList.remove("ask"); razT=0; start(); };
+
+function btn(label, fn, cls, icon){ const b=document.createElement("button"); if(cls) b.className=cls; b.innerHTML=(icon||"")+`<span>${esc(label)}</span>`; b.onclick=fn; ctl.appendChild(b); return b; }
+function clearCtl(){ ctl.innerHTML=""; document.body.classList.remove("big"); }
+const IC = {
+  cote:`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26H28" stroke="#333" stroke-width="2.4"/><path d="M16 26L6 12" stroke="#333" stroke-width="2.4"/><path d="M16 26L22 8" stroke="#333" stroke-width="2.4" stroke-dasharray="3 2"/><path d="M8 26A8 8 0 0 1 11 20" stroke="#333" stroke-width="2" fill="none"/></svg>`,
+  demi:`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6L26 26M26 6L6 26" stroke="#333" stroke-width="2.2"/><path d="M10 9A9 9 0 0 1 24 18" stroke="#333" stroke-width="2.2" fill="none"/><path d="M24 18l-4-1 3 4z" fill="#333"/></svg>`,
+  cut:`<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="22" r="5" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M14 18L27 5" stroke="#fff" stroke-width="2.4"/></svg>`,
+  go:`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 16H24M18 10l6 6-6 6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+
+/* ================= GESTES (glisser ou toucher) ================= */
+let drag=null;
+sc.addEventListener("pointerdown", e => {
+  const g=e.target.closest("[data-drag]"); if(!g) return;
+  const p=svgPt(e); drag={g, id:g.dataset.drag, x0:p.x, y0:p.y, cx:e.clientX, cy:e.clientY, moved:false, pid:e.pointerId};
+  try{ sc.setPointerCapture(e.pointerId); }catch(_){}
+});
+sc.addEventListener("pointermove", e => { if(!drag||e.pointerId!==drag.pid) return; const p=svgPt(e);
+  if(!drag.moved && Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)<8) return; drag.moved=true;
+  if(H.move) H.move(drag, p.x-drag.x0, p.y-drag.y0, p); });
+sc.addEventListener("pointerup", e => { if(!drag||e.pointerId!==drag.pid) return; const d=drag; drag=null; const p=svgPt(e);
+  if(d.moved){ H.drop && H.drop(d, p); } else { H.tap && H.tap(d.id, d.g); } });
+sc.addEventListener("pointercancel", () => { if(drag){ H.cancel&&H.cancel(drag); drag=null; } });
+sc.addEventListener("click", e => { const t=e.target.closest("[data-tap]"); if(t && H.tapZone) H.tapZone(t.dataset.tap, t); });
+sc.addEventListener("keydown", e => { if(e.key!=="Enter"&&e.key!==" ") return; const t=e.target.closest("[data-drag],[data-tap]"); if(!t) return; e.preventDefault();
+  if(t.dataset.drag) H.tap&&H.tap(t.dataset.drag,t); else H.tapZone&&H.tapZone(t.dataset.tap,t); });
+let H={};
+/* Un toucher juste après un glissé rapide : le navigateur l'avale parfois (il « arrête l'élan ») et le clic ne vient pas.
+   Les boutons se déclenchent donc au lever du doigt, et le clic qui suit (s'il vient) est ignoré. */
+let pdB=null, upT=0, upB=null, upX=0, upY=0;
+document.addEventListener("pointerdown", e=>{ const b=e.target.closest("button"); pdB = b&&!b.disabled ? {b,x:e.clientX,y:e.clientY,t:Date.now()} : null; }, true);
+document.addEventListener("pointerup", e=>{ if(!pdB) return; const b=e.target.closest("button"), d=pdB; pdB=null;
+  if(b!==d.b || Date.now()-d.t>800 || Math.hypot(e.clientX-d.x,e.clientY-d.y)>12 || !b.isConnected) return;
+  upT=Date.now(); upB=b; upX=e.clientX; upY=e.clientY; e.preventDefault(); b.click(); }, true);
+// le clic qui suit ce lever ne fait rien, même si un autre bouton est apparu sous le doigt (clic fantôme)
+document.addEventListener("click", e=>{ if(e.isTrusted && upB && Date.now()-upT<450 && Math.hypot(e.clientX-upX,e.clientY-upY)<30){ e.stopPropagation(); e.preventDefault(); upB=null; } }, true);
+
+/* ================= FENÊTRE 0 : ranger par ouverture ================= */
+function f0aDraw(){
+  sc.innerHTML=""; setVB([0,0,420,300]); $("#titre").textContent="Fenêtre 0";
+  el("rect",{x:20,y:10,width:380,height:132,rx:4,fill:"#9a9a9a",stroke:LEAD,"stroke-width":5});
+  [146,248].forEach(x=>el("path",{d:wob([x,10],[x,142]),stroke:LEAD,"stroke-width":4,fill:"none"}));
+  COINS.forEach(c=>{
+    const gC=el("g",{"data-tap":"coin:"+c.id, tabindex:0, role:"button", "aria-label":"Un coin"});
+    const fill = S.f0[c.id] ? VERRES.find(v=>v.id===S.f0[c.id]).col : HOLE;
+    el("path",{d:sector(c.V,c.r,c.a1,c.a1+c.a),fill, stroke:LEAD,"stroke-width":3}, gC);
+    if(c.carre){ el("path",{d:`M${c.V[0]+11},${c.V[1]}V${c.V[1]-11}H${c.V[0]}`,fill:"none",stroke:S.f0[c.id]?LEAD:"#eee","stroke-width":2}, gC); }
+    if(S.f0[c.id]) checkMark(P(c.V,c.r*.55,c.a1+c.a/2), gC);
+    // zone de toucher large
+    el("circle",{cx:P(c.V,c.r*.5,c.a1+c.a/2)[0],cy:P(c.V,c.r*.5,c.a1+c.a/2)[1],r:34,fill:"transparent"}, gC);
+    c.g=gC;
+  });
+  el("rect",{x:6,y:156,width:408,height:140,rx:8,fill:"#c4b49a"});
+  VERRES.forEach(v=>{ if(Object.values(S.f0).includes(v.id)) return;
+    const g=el("g",{"data-drag":v.id, tabindex:0, role:"button", "aria-label":"Un verre"});
+    el("path",{d:sector(v.V,v.r,v.a1,v.a1+v.a),fill:v.col,stroke:"#555","stroke-width":2}, g);
+    const m=P(v.V,v.r*.5,v.a1+v.a/2); el("circle",{cx:m[0],cy:m[1],r:30,fill:"transparent"}, g);
+    if(T.sel===v.id) el("path",{d:sector(v.V,v.r,v.a1,v.a1+v.a),fill:"none",stroke:"#111","stroke-width":4,"stroke-dasharray":"2 0"}, g);
+    v.g=g;
+  });
+}
+function checkMark(p, parent){ el("circle",{cx:p[0],cy:p[1],r:9,fill:"#fff",stroke:"#333","stroke-width":1.5},parent); el("path",{d:`M${p[0]-4.5},${p[1]}l3,3.5l6,-7`,stroke:"#222","stroke-width":2.4,fill:"none","stroke-linecap":"round"},parent); }
+function f0a(){
+  S.ph="f0a"; save(); T={}; f0aDraw(); clearCtl();
+  if(Object.keys(S.f0).length===3){ say(["Les 3 coins sont pleins.","Le coin au petit carré s'appelle un coin carré."]); btn("Suivant", f0b, "main", IC.go); return; }
+  say("Des coins sont vides. Chaque verre a son coin.");
+  const first=VERRES.find(v=>v.g);
+  if(first){ bubble("Glisse chaque verre dans son coin.", first.g); if(!S.seen.ghost){ const c=COINS.find(c=>c.a===first.a); ghost(first.g, c.g); } }
+  H={
+    tap(id){ T.sel = T.sel===id?null:id; f0aDraw(); if(T.sel) bubble("Touche le coin qui lui va.", COINS[0].g); },
+    tapZone(z){ if(!z.startsWith("coin:")||!T.sel) return; tryCoin(T.sel, z.slice(5)); },
+    move(d,dx,dy){ d.g.setAttribute("transform",`translate(${f1(dx)},${f1(dy)})`); bubble(); },
+    drop(d,p){ let best=null, bd=1e9; COINS.forEach(c=>{ const m=P(c.V,c.r*.5,c.a1+c.a/2), dd=Math.hypot(m[0]-p.x,m[1]-p.y); if(dd<bd){bd=dd;best=c;} });
+      if(best && bd<70) tryCoin(d.id,best.id); else { d.g.removeAttribute("transform"); } },
+    cancel(d){ d.g.removeAttribute("transform"); }
+  };
+}
+function tryCoin(vid, cid){
+  S.seen.ghost=1; const v=VERRES.find(x=>x.id===vid), c=COINS.find(x=>x.id===cid); T.sel=null; bubble();
+  if(S.f0[cid]){ f0aDraw(); say("Ce coin a déjà son verre."); return; }
+  if(v.a===c.a){ S.f0[cid]=vid; save(); f0aDraw();
+    const left=VERRES.filter(x=>!Object.values(S.f0).includes(x.id));
+    if(!left.length){ say(["Les 3 coins sont pleins.","Le coin au petit carré s'appelle un coin carré."]); clearCtl(); btn("Suivant", f0b, "main", IC.go); bubble(); }
+    else { say("Juste : même ouverture que le coin."); bubble("Au suivant.", left[0].g); }
+    return; }
+  S.f0aide=1; save(); f0aDraw();
+  // Montrer pourquoi : le verre posé dans le coin, ce qui dépasse ou ce qui manque en pointillés orange
+  const a2=c.a1+v.a, g=el("g",{});
+  el("path",{d:sector(c.V,c.r,c.a1,Math.min(a2,c.a1+c.a)),fill:v.col,stroke:"#555","stroke-width":2},g);
+  if(v.a>c.a) el("path",{d:sector(c.V,c.r,c.a1+c.a,a2),fill:"rgba(217,130,43,.25)",stroke:ERR,"stroke-width":2.5,"stroke-dasharray":"5 4"},g);
+  else el("path",{d:sector(c.V,c.r,a2,c.a1+c.a),fill:"none",stroke:ERR,"stroke-width":2.5,"stroke-dasharray":"5 4"},g);
+  const lines = v.a>c.a ? ["Trop ouvert pour ce coin : il dépasse."] : ["Pas assez ouvert pour ce coin : il reste un vide."];
+  if(v.long && v.a<c.a) lines.push("~Ses côtés sont longs, mais ce n'est pas ce qui compte. On regarde l'ouverture.");
+  say(lines);
+  setTimeout(()=>{ if(S.ph==="f0a"){ f0aDraw(); const first=VERRES.find(x=>x.g); if(first) bubble("Essaie un autre coin.", first.g); } }, RM?600:1700);
+}
+
+/* ================= FENÊTRE 0 : le ruban (90 petits pas, puis 180) ================= */
+function f0b(){ S.ph="f0b"; save(); ruban0(90); }
+function f0c(){ S.ph="f0c"; save(); ruban0(180); }
+function ruban0(tot){
+  sc.innerHTML=""; clearCtl(); bubble(); setVB([0,0,420,300]); $("#titre").textContent="Fenêtre 0";
+  const V = tot===90 ? [120,250] : [210,240], r=tot===90?165:150;
+  if(tot===90){ el("path",{d:wob([V[0],V[1]],[V[0]+230,V[1]]),stroke:LEAD,"stroke-width":6,fill:"none"}); el("path",{d:wob([V[0],V[1]],[V[0],V[1]-230]),stroke:LEAD,"stroke-width":6,fill:"none"});
+    el("path",{d:`M${V[0]+16},${V[1]}V${V[1]-16}H${V[0]}`,fill:"none",stroke:LEAD,"stroke-width":2.5}); }
+  else { el("path",{d:wob([V[0]-195,V[1]],[V[0]+195,V[1]],1),stroke:LEAD,"stroke-width":6,fill:"none"}); el("circle",{cx:V[0],cy:V[1],r:4,fill:LEAD}); }
+  for(let i=0;i<=tot;i++){ const big=i%10===0, p=P(V,r,i), q=P(V,r-(big?12:5),i); el("path",{d:`M${f1(p[0])},${f1(p[1])}L${f1(q[0])},${f1(q[1])}`,stroke:"#666","stroke-width":big?1.4:.6}); }
+  const fill=el("path",{d:"",fill:"none",stroke:"#e0b43a","stroke-width":10,"stroke-linecap":"butt",opacity:.85});
+  const cnt=el("text",{x:V[0],y:V[1]+40,"text-anchor":"middle","font-size":18,fill:DATA});
+  const hd=el("g",{"data-drag":"h",tabindex:0,role:"slider","aria-label":"Le bout du ruban","aria-valuemin":0,"aria-valuemax":tot});
+  const hc=el("circle",{r:15,fill:"#e0b43a",stroke:"#333","stroke-width":2.5},hd); el("circle",{r:30,fill:"transparent"},hd);
+  let a=0, done=false;
+  function set(n){ a=Math.max(0,Math.min(tot,Math.round(n))); fill.setAttribute("d", a>0?arcD(V,r-5,0,a):""); const p=P(V,r-5,a); hd.setAttribute("transform",`translate(${f1(p[0])},${f1(p[1])})`);
+    hd.setAttribute("aria-valuenow",a); cnt.textContent = a ? a+" petit"+(a>1?"s":"")+" pas" : ""; if(a===tot && !done){ done=true; fini(); } }
+  function fini(){ bubble(); clearCtl();
+    if(tot===90){ say(["90 petits pas pour un coin carré.","Un petit pas s'appelle un degré. On écrit 90°."]); btn("Suivant", f0c, "main", IC.go); }
+    else { say(["180 petits pas : 180°.","Une baguette droite, c'est 2 coins carrés : 90° + 90°."]); lit0(); }
+  }
+  set(0);
+  say(tot===90 ? "Un coin carré. Combien de petits pas pour aller d'un côté à l'autre ?" : "Une baguette droite. Combien de petits pas d'un bout à l'autre ?");
+  bubble("Tire le ruban jusqu'au bout.", hd);
+  H={ move(d,dx,dy,p){ if(done) return; bubble(); let g=Math.atan2(-(p.y-V[1]),p.x-V[0])*180/Math.PI; if(g<-90) g+=360; if(g<0) g=0; if(g>a+40) return; set(g); },
+      drop(){}, tap(){ if(done) return; bubble(); const a0=a; anim(RM?0:Math.max(400,(tot-a0)*18), k=>set(a0+(tot-a0)*k)); }, tapZone(){} };
+  hd.addEventListener("keydown", e=>{ if(e.key==="ArrowRight"||e.key==="ArrowUp") set(a+1); else if(e.key==="ArrowLeft"||e.key==="ArrowDown") set(a-1); else if(e.key==="PageUp") set(a+10); else return; e.preventDefault(); });
+}
+function lit0(){ S.ph="f0fin"; save(); clearCtl();
+  sc.innerHTML=""; setVB([0,0,420,300]);
+  rays([[20,10],[400,10],[420,300],[0,300]]);
+  el("rect",{x:20,y:10,width:380,height:132,rx:4,fill:"#9a9a9a",stroke:LEAD,"stroke-width":5});
+  COINS.forEach(c=>{ const v=VERRES.find(x=>x.a===c.a); el("path",{d:sector(c.V,c.r,c.a1,c.a1+c.a),fill:v.col,stroke:LEAD,"stroke-width":3}); });
+  el("text",{x:210,y:200,"text-anchor":"middle","font-size":20,fill:"#333"}).textContent="La fenêtre 0 s'allume.";
+  btn("Fenêtre 1", f1Start, "main", IC.go); }
+function rays(poly){ const g=el("g",{opacity:.0}); el("polygon",{points:pts(poly),fill:"#fff3b0"},g); anim(900,k=>g.setAttribute("opacity",f1(k*.8))); }
+
+/* ================= FENÊTRE 1 : le croquis, 3 trous ================= */
+function f1Start(){ S.ph="f1"; save(); T={}; overview(); }
+function drawPanel(id, o){ o=o||{}; const pn=PAN[id], R=pn.rect, V=pn.V, g=el("g",{});
+  for(const k in pn.reg){ const rg=pn.reg[k], poly=wedgePoly(R,V,rg.d0,rg.d1);
+    const isH=k==="h", done=isH&&S.holes[id];
+    const zp=el("polygon",{points:pts(poly), fill: isH ? (done?rg.col:HOLE) : rg.col, stroke:"none"}, g);
+    if(isH && !done && o.tap){ zp.setAttribute("data-tap","trou:"+id); zp.setAttribute("tabindex","0"); zp.setAttribute("role","button"); zp.setAttribute("aria-label","Un trou : "+pn.nom); }
+    rg.poly=poly; }
+  el("rect",{x:R[0],y:R[1],width:R[2]-R[0],height:R[3]-R[1],fill:"none",stroke:LEAD,"stroke-width":5}, g);
+  pn.lines.forEach(L=>{ const p=exitPt(R,V,L[0]), q=L.length>1?exitPt(R,V,L[1]):V; el("path",{d:wob(q,p),stroke:LEAD,"stroke-width":4,fill:"none"}, g); });
+  if(pn.carre) el("path",{d:`M${V[0]+11},${V[1]}V${V[1]-11}H${V[0]}`,fill:"none",stroke:"#fff","stroke-width":1.8}, g);
+  // arcs et nombres : donnés (encre des données), « ? » au trou, gris s'il a été trouvé
+  for(const k in pn.reg){ const rg=pn.reg[k], mid=(rg.d0+rg.d1)/2, isH=k==="h";
+    const show = k==="g" || (isH) || (k==="n"&&S.gris&&id==="C");
+    if(!show) continue;
+    const ra = isH ? pn.rl-8 : pn.rl-10;
+    el("path",{d:arcD(V,ra*0.62,rg.d0,rg.d1),fill:"none",stroke:isH&&!S.holes[id]?ASK:DATA,"stroke-width":1.6}, g);
+    const lp=P(V,pn.rl,mid);
+    if(isH && !S.holes[id]){ el("circle",{cx:lp[0],cy:lp[1],r:9,fill:"#fff",stroke:ASK,"stroke-width":1.6}, g); const t=el("text",{x:lp[0],y:lp[1]+4.5,"text-anchor":"middle","font-size":13,fill:ASK,"font-weight":600}, g); t.textContent="?"; }
+    else { const t=el("text",{x:lp[0],y:lp[1]+4,"text-anchor":"middle","font-size":11.5,fill:DATA,"font-weight":600,"paint-order":"stroke",stroke:"#fff","stroke-width":3}, g); t.textContent=deg(rg.t); }
+    if(isH && S.holes[id]) checkMark(P(V,pn.rl+16,mid), g);
+  }
+  // grande zone de toucher sur le « ? » (le trou peut être petit, et les baguettes passent dessus)
+  if(o.tap && !S.holes[id]){ const h=pn.reg.h, lp=P(V,pn.rl,(h.d0+h.d1)/2); el("circle",{cx:lp[0],cy:lp[1],r:24,fill:"transparent","data-tap":"trou:"+id}, g); }
+  return g; }
+function overview(){ sc.innerHTML=""; clearCtl(); bubble(); T={}; $("#titre").textContent="Fenêtre 1";
+  viewTo([0,0,420,200]);
+  el("rect",{x:6,y:4,width:408,height:192,rx:4,fill:"#7d7d7d"});
+  const lit = ["A","B","C"].every(id=>S.holes[id]);
+  if(lit){ rays([[6,4],[414,4],[420,200],[0,200]]); }
+  ["A","B","C"].forEach(id=>drawPanel(id,{tap:!lit}));
+  if(lit){ return fin(); }
+  if(!Object.keys(S.holes).length) say(["Le croquis est faux exprès.","Ses nombres, eux, sont justes. Il manque 3 verres."]);
+  else say("Encore "+["A","B","C"].filter(id=>!S.holes[id]).length+" à remplir.");
+  const next=["A","B","C"].find(id=>!S.holes[id]); const z=sc.querySelector(`[data-tap="trou:${next}"]`);
+  setTimeout(()=>bubble("Touche un trou.", z), RM?0:470);
+  H={ tapZone(t){ if(t.startsWith("trou:")) openHole(t.slice(5)); } };
+}
+function zoomBox(id, extra){ const R=PAN[id].rect; let x0=R[0],y0=R[1],x1=R[2],y1=R[3];
+  (extra||[]).forEach(p=>{ x0=Math.min(x0,p[0]); y0=Math.min(y0,p[1]); x1=Math.max(x1,p[0]); y1=Math.max(y1,p[1]); });
+  return [x0-8,y0-8,x1-x0+16,y1-y0+16]; }
+function scene(id, extra){ sc.innerHTML=""; el("rect",{x:-200,y:-200,width:900,height:700,fill:"#d4d4d4"}); drawPanel(id); if(extra) extra(); }
+function openHole(id){ T={id, aide:0, pal:0, path:[], src:null}; $("#titre").textContent="Fenêtre 1 : "+PAN[id].nom; viewTo(zoomBox(id)); geste(); }
+/* Le calque : quel verre connu sert de départ */
+function srcFor(id, g){ if(id!=="C") return "g"; if(g==="demi") return "g"; return S.gris ? "n" : "g"; }
+function geste(){ const id=T.id, pn=PAN[id]; viewTo(zoomBox(id),300); scene(id); clearCtl(); T.step="geste";
+  const s=srcFor(id,"cote"), rg=pn.reg[s];
+  const first=!S.seen.calque;
+  say([ (first?"Le calque : une copie transparente du verre "+rg.nm+". ":"") + "Le verre "+rg.nm+" fait "+deg(rg.t)+".", "Comment bouger son calque pour trouver le trou ?"]);
+  const b1=btn("À côté", ()=>doGeste("cote"), "", IC.cote), b2=btn("Demi-tour", ()=>doGeste("demi"), "", IC.demi);
+  btn("Annuler", overview, "ghosty");
+  bubble("Choisis un geste.", ctl);   // jamais sur un seul bouton : ce serait souffler la réponse
+  H={};
+}
+function calque(rg, V, rot, cls){ const g=el("g",{}); const poly=rg.poly; el("polygon",{points:pts(poly),fill:"rgba(255,255,255,.35)",stroke:"#1d1d1d","stroke-width":2,"stroke-dasharray":cls==="bad"?"5 4":"0"},g);
+  const lp=P(V,PAN[T.id].rl,(rg.d0+rg.d1)/2); el("circle",{cx:lp[0],cy:lp[1],r:12,fill:"#fff",opacity:.9},g); const t=el("text",{x:lp[0],y:lp[1]+4,"text-anchor":"middle","font-size":11.5,fill:DATA,"font-weight":600},g); t.textContent=deg(rg.t);
+  g.setAttribute("transform",`rotate(${-rot} ${V[0]} ${V[1]})`);
+  g.upright=()=>t.setAttribute("transform",`rotate(180 ${f1(lp[0])} ${f1(lp[1])})`);   // après un demi-tour, le nombre se relit à l'endroit
+  return g; }
+function doGeste(g){ S.seen.calque=1; save(); bubble(); const id=T.id, pn=PAN[id], V=pn.V; clearCtl();
+  T.path.push(g);
+  if(pn.gestes[g]==="out"){ // le calque tourne et sort de la fenêtre
+    T.aide=1; scene(id); const c=calque(pn.reg.g,V,0);
+    viewTo(zoomBox(id, pn.reg.g.poly.map(p=>[2*V[0]-p[0],2*V[1]-p[1]])), 400);
+    anim(900, k=>c.setAttribute("transform",`rotate(${f1(-180*k)} ${V[0]} ${V[1]})`), ()=>{ c.upright(); c.querySelector("polygon").setAttribute("stroke",ERR); c.querySelector("polygon").setAttribute("stroke-dasharray","5 4"); });
+    say(["Le calque tourne et sort de la fenêtre.","~Ici, il n'y a pas de croisement de 2 baguettes."]);
+    btn("Choisir un autre geste", geste, "main"); return; }
+  if(g==="demi"){ // au croisement : le rose tombe en face, sur le trou
+    scene(id); const c=calque(pn.reg.g,V,0);
+    anim(1100, k=>c.setAttribute("transform",`rotate(${f1(-180*k)} ${V[0]} ${V[1]})`), ()=>{ c.upright();
+      say(["Demi-tour au croisement : le calque tombe juste en face.","Même ouverture que le verre rose."]);
+      btn("À l'établi", ()=>etabli("couper"), "main", IC.go); bubble("À toi de couper.", ctl.firstChild); });
+    T.how="demi"; return; }
+  // À côté : le ruban (90 dans un coin carré, 180 le long d'une baguette droite)
+  const s=srcFor(id,"cote"), rg=pn.reg[s];
+  const target = (id==="C" && s==="g") ? "n" : "h";   // au croisement, à côté du rose : on tombe sur le gris
+  T.how = s==="n" ? "cote2" : "cote"; T.target=target;
+  rubanStep(s, target);
+}
+function rubanStep(s, target){ const id=T.id, pn=PAN[id], V=pn.V, rg=pn.reg[s], tg=pn.reg[target]; T.step="ruban"; T.jumps=[]; T.pos=rg.t;
+  // dans la scène : le ruban fait le tour, du verre connu au bout ; la part du trou en pointillés
+  const tot=pn.tot, a0=Math.min(rg.d0,tg.d0), a1=Math.max(rg.d1,tg.d1);
+  scene(id, ()=>{ calque(rg,V,0); const rr=pn.rr; el("path",{d:arcD(V,rr,rg.d0,rg.d1),stroke:"#e0b43a","stroke-width":7,fill:"none"}); el("path",{d:arcD(V,rr,tg.d0,tg.d1),stroke:"#e0b43a","stroke-width":7,fill:"none","stroke-dasharray":"3 3"});
+    if(target==="n"){ const lp=P(V,pn.rl,(tg.d0+tg.d1)/2); el("circle",{cx:lp[0],cy:lp[1],r:9,fill:"#fff",stroke:ASK,"stroke-width":1.6}); el("text",{x:lp[0],y:lp[1]+4.5,"text-anchor":"middle","font-size":13,fill:ASK,"font-weight":600}).textContent="?"; } });
+  clearCtl();
+  const why = pn.carre ? "Le petit carré : le coin fait 90°." : (id==="C"&&s==="n" ? "Le gris et le trou sont sur une baguette droite : 180°." : "Les 2 verres sont sur une baguette droite : 180°.");
+  say([why, "Le "+rg.nm+" en prend "+deg(rg.t)+". Avance le ruban par bonds."]);
+  // le ruban droit, à l'échelle vraie, dans le panneau
+  const w=document.createElementNS("http://www.w3.org/2000/svg","svg"); w.id="rub"; w.setAttribute("viewBox","0 0 360 92"); w.setAttribute("role","group"); w.setAttribute("aria-label","Le ruban");
+  ctl.appendChild(w);
+  const X=v=>14+v/tot*332;
+  function drawRub(){ w.innerHTML=""; const e=(t,a)=>el(t,a,w);
+    e("rect",{x:X(0),y:46,width:X(rg.t)-X(0),height:22,fill:rg.col,stroke:"#555"}); e("text",{x:(X(0)+X(rg.t))/2,y:62,"text-anchor":"middle","font-size":13,fill:DATA,"font-weight":600}).textContent=deg(rg.t);
+    e("rect",{x:X(rg.t),y:46,width:X(tot)-X(rg.t),height:22,fill:"#fff",stroke:"#555","stroke-dasharray":"4 3"});
+    for(let v=0;v<=tot;v+=10){ e("line",{x1:X(v),x2:X(v),y1:68,y2:v%50===0||v===tot?80:74,stroke:"#555"}); }
+    const labs=new Set([0,rg.t,tot]); T.jumps.forEach(j=>labs.add(j[1]));
+    [...labs].forEach(v=>e("text",{x:X(v),y:91,"text-anchor":"middle","font-size":10.5,fill:"#333"}).textContent=v);
+    T.jumps.forEach(([a,b])=>{ const xm=(X(a)+X(b))/2, hgt=Math.min(30,8+(X(b)-X(a))*.35); e("path",{d:`M${X(a)},44Q${xm},${44-hgt*1.6} ${X(b)},44`,fill:"none",stroke:"#333","stroke-width":1.6});
+      e("rect",{x:xm-17,y:44-hgt-14,width:34,height:17,rx:8,fill:"#333"}); e("text",{x:xm,y:44-hgt-1.5,"text-anchor":"middle","font-size":11.5,fill:"#fff"}).textContent="+"+(b-a); });
+    if(T.pos<tot) e("rect",{x:X(T.pos),y:40,width:X(tot)-X(T.pos),height:52,fill:"transparent","data-r":"zone"});
+  }
+  drawRub();
+  w.addEventListener("pointerdown", e=>{ const p=w.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; const q=p.matrixTransform(w.getScreenCTM().inverse());
+    let v=(q.x-14)/332*tot; if(tot-v<5) v=tot; else v=Math.round(v/10)*10; if(v<=T.pos){ bubble("Avance vers la droite.", w); return; } v=Math.min(tot,v);
+    T.jumps.push([T.pos,v]); T.pos=v; drawRub(); bubble(); if(v===tot){ bubble("Compte tes bonds.", w); } });
+  const rowB=document.createElement("div"); rowB.style.cssText="display:flex;gap:8px;flex-wrap:wrap"; ctl.appendChild(rowB);
+  const go=document.createElement("button"); go.className="main"; go.innerHTML=IC.go+"<span>"+(target==="n"?"Écrire sa mesure":"À l'établi")+"</span>"; go.onclick=()=>etabli(target==="n"?"ecrire":"couper"); rowB.appendChild(go);
+  const ef=document.createElement("button"); ef.className="ghosty"; ef.textContent="Effacer les bonds"; ef.onclick=()=>{ T.jumps=[]; T.pos=rg.t; drawRub(); }; rowB.appendChild(ef);
+  const an=document.createElement("button"); an.className="ghosty"; an.textContent="Annuler"; an.onclick=geste; rowB.appendChild(an);
+  setTimeout(()=>bubble("Touche le ruban, par bonds.", w), RM?0:470);
+}
+
+/* ================= L'ÉTABLI : régler, couper (le trou n'est pas visible) ================= */
+function etabli(mode, preset){ T.step="etabli"; T.mode=mode; T.num = preset!=null ? String(preset) : ""; bubble();
+  const id=T.id, pn=PAN[id], tgK = mode==="ecrire" ? "n" : "h", tg=pn.reg[tgK];
+  sc.innerHTML=""; setVB([0,0,420,300]);
+  el("rect",{x:0,y:0,width:420,height:300,fill:"#c4b49a"});
+  if(mode==="couper"){ el("rect",{x:40,y:30,width:340,height:240,rx:4,fill:tg.col,opacity:.55,stroke:"#555"}); }
+  const V=[110,240], prev=el("path",{d:"",fill:mode==="couper"?tg.col:"none",stroke:"#222","stroke-width":2.5});
+  const lineB=el("path",{d:`M${V[0]},${V[1]}H${V[0]+200}`,stroke:"#222","stroke-width":2.5});
+  function upd(){ const n=+T.num||0; out.textContent = T.num===""? "…" : deg(n); prev.setAttribute("d", n>0&&n<=180 ? sector(V,170,0,n) : ""); }
+  clearCtl();
+  say(mode==="ecrire" ? ["Le verre gris : écris sa mesure."] : ["Le trou est caché : coupe d'après ton calcul."]); document.body.classList.add("big");
+  const row=document.createElement("div"); row.className="num"; ctl.appendChild(row);
+  const mi=document.createElement("button"); mi.textContent="−"; mi.setAttribute("aria-label","moins 1"); mi.onclick=()=>{ T.num=String(Math.max(0,(+T.num||0)-1)); upd(); }; row.appendChild(mi);
+  const out=document.createElement("output"); row.appendChild(out);
+  const pl=document.createElement("button"); pl.textContent="+"; pl.setAttribute("aria-label","plus 1"); pl.onclick=()=>{ T.num=String(Math.min(180,(+T.num||0)+1)); upd(); }; row.appendChild(pl);
+  const pave=document.createElement("div"); pave.className="pave"; ctl.appendChild(pave);
+  ["1","2","3","4","5","6","7","8","9","0","⌫"].forEach(k=>{ const b=document.createElement("button"); b.textContent=k; if(k==="⌫") b.setAttribute("aria-label","effacer un chiffre");
+    b.onclick=()=>{ if(k==="⌫") T.num=T.num.slice(0,-1); else if(T.num.length<3){ const nx=(T.num==="0"?"":T.num)+k; if(+nx>180){ say(["~180° au plus ici."]); return; } T.num=nx; } upd(); }; pave.appendChild(b); });
+  const go=document.createElement("button"); go.className="main"; go.style.gridColumn="span 1"; go.innerHTML=(mode==="ecrire"?"":IC.cut)+"<span>"+(mode==="ecrire"?"Écrire":"Couper")+"</span>";
+  const row2=document.createElement("div"); row2.style.cssText="display:flex;gap:8px;flex-wrap:wrap"; ctl.appendChild(row2); row2.appendChild(go);
+  const back=document.createElement("button"); back.className="ghosty"; back.textContent="Annuler"; back.onclick=geste; row2.appendChild(back);
+  go.onclick=()=>{ const n=+T.num; if(!T.num||!n){ bubble("Règle d'abord la mesure.", out); return; }
+    if(mode==="ecrire") return ecrire(n);
+    // coupe : le verre se détache
+    clearCtl(); bubble(); const piece=el("path",{d:sector(V,170,0,n),fill:tg.col,stroke:"#222","stroke-width":2.5}); prev.remove();
+    anim(600,k=>piece.setAttribute("transform",`translate(0,${f1(-25*k)})`), ()=>{ say(["Coupé à "+deg(n)+"."]); const b=btn("Poser", ()=>poser(n), "main", IC.go); bubble("Pose-le dans son trou.", b); }); };
+  upd(); out.classList.add("hint");
+}
+/* Poser : juste, fente (il manque) ou débord (de trop) */
+function poser(n){ const id=T.id, pn=PAN[id], V=pn.V, h=pn.reg.h; T.step="pose";
+  const k=(h.d1-h.d0)/h.t, a2=h.d0+n*k, over=[]; if(a2>h.d1) for(let a=h.d1;a<=a2+.01;a+=(a2-h.d1)/8||1) over.push(P(V,pn.R,a));
+  viewTo(zoomBox(id, over),0);
+  scene(id, ()=>{ const g=el("g",{}); el("path",{d:sector(V,pn.R,h.d0,Math.min(a2,h.d1)),fill:h.col,stroke:"#222","stroke-width":2},g);
+    if(n===h.t){ el("polygon",{points:pts(h.poly),fill:h.col,stroke:LEAD,"stroke-width":2}); checkMark(P(V,pn.rl+16,(h.d0+h.d1)/2)); }
+    else if(n<h.t) el("path",{d:sector(V,pn.R,a2,h.d1),fill:"none",stroke:ERR,"stroke-width":2.5,"stroke-dasharray":"5 4"},g);
+    else el("path",{d:sector(V,pn.R,h.d1,a2),fill:"rgba(217,130,43,.25)",stroke:ERR,"stroke-width":2.5,"stroke-dasharray":"5 4"},g); });
+  clearCtl();
+  if(n===h.t){ say(["Juste : le verre tombe juste.","Maintenant, le plomb : il tient le verre en 3 morceaux."]); const b=btn("Sertir", sertir, "main", IC.go); bubble("Sertis-le.", b); return; }
+  T.aide=1; T.pal++; const d=Math.abs(n-h.t);
+  const L=[ n<h.t ? "Il reste une fente : il manque "+deg(d)+"." : "Il déborde : "+deg(d)+" de trop." ];
+  const w=whyNum(n); if(w) L.push("~"+w);
+  if(T.pal===1) L.push(T.how==="demi" ? "Piste : le calque en face dit sa mesure." : "Piste : compte tes bonds sur le ruban.");
+  else if(T.pal===2) L.push((d<=3?"Presque. ":"")+"Coup de pouce : "+pouce());
+  else { L.length=0; L.push("Ce n'est pas grave. Ce verre fait "+deg(h.t)+".", "Le verre se refond. Recoupe à "+deg(h.t)+"."); }
+  say(L);
+  const b=btn("Recouper", ()=>etabli("couper", T.pal>=3?h.t:null), "main", IC.cut); bubble("Le verre se refond.", b);
+}
+function whyNum(n){ const id=T.id, pn=PAN[id], g=pn.reg.g;
+  if(id==="A"){ if(n===g.t) return "60°, c'est le verre bleu."; if(n>90) return n+"° : plus que tout le coin (90°)."; }
+  if(id==="B"){ if(n===g.t) return "130°, c'est le verre jaune."; if(n===40) return "Pas de petit carré ici : la baguette droite fait 180°."; }
+  if(id==="C"){ if(n===130) return "130°, c'est le verre d'à côté, pas celui d'en face."; }
+  return ""; }
+function pouce(){ const id=T.id; if(id==="A") return "le coin fait 90°, le bleu en prend 60°.";
+  if(id==="B") return "la baguette droite fait 180°, le jaune en prend 130°.";
+  return T.how==="demi" ? "en face, au croisement : même ouverture que le rose." : "la baguette droite fait 180°, le gris en prend 130°."; }
+/* Écrire la mesure du verre gris (2e chemin du croisement) */
+function ecrire(n){ const t=130; if(n===t){ S.gris=1; save(); scene(T.id); clearCtl(); viewTo(zoomBox(T.id),0);
+    say(["Le verre gris fait 130°.","Il est connu : son calque peut servir."]); const b=btn("Choisir un geste", geste, "main", IC.go); bubble("Et maintenant, le trou ?", b); return; }
+  T.aide=1; T.pal++; const L=[];
+  if(n===50) L.push("50°, c'est le rose. Le gris est à côté, pas en face.");
+  else L.push(n>t ? deg(n)+" : c'est trop. Le gris et le rose font 180° ensemble." : deg(n)+" : c'est trop peu. Le gris et le rose font 180° ensemble.");
+  if(T.pal===2) L.push("Coup de pouce : 180° − 50° = ?");
+  if(T.pal>=3){ L.length=0; L.push("Ce n'est pas grave. Le gris fait 130°.", "180° − 50° = 130°."); }
+  say(L); clearCtl(); btn("Écrire à nouveau", ()=>etabli("ecrire", T.pal>=3?t:null), "main"); }
+
+/* ================= SERTIR = prouver en 3 morceaux ================= */
+const SLOTS=["Je savais","Parce que","Le calcul"];
+function sertData(){ const id=T.id;
+  if(id==="A") return {cards:[["Le verre bleu fait 60°.",0],["Petit carré : le coin fait 90°.",1],["90° − 60° = 30°",2],["Sur le dessin, il a l'air de 40°.",-1,"Le croquis est faux exprès. On ne mesure pas le dessin, on calcule."],["90° + 60° = 150°",-1,"150°, c'est plus que tout le coin (90°)."]],
+    copy:["On sait que le verre bleu fait 60° et que le coin est carré.","Le bleu et le vert sont complémentaires.","Donc le vert fait 90° − 60° = 30°."], neu:"Complémentaires : ensemble, ils font 90°."};
+  if(id==="B") return {cards:[["Le verre jaune fait 130°.",0],["Baguette droite : 180°.",1],["180° − 130° = 50°",2],["130° − 90° = 40°",-1,"Pas de petit carré ici : la baguette droite fait 180°, pas 90°."],["Ils ont la même mesure.",-1,"Ils sont côte à côte, pas en face : leurs mesures font 180° ensemble."]],
+    copy:["On sait que le verre jaune fait 130°, sur une baguette droite.","Le jaune et le violet sont supplémentaires.","Donc le violet fait 180° − 130° = 50°."], neu:"Supplémentaires : ensemble, ils font 180°."};
+  if(T.how==="demi") return {cards:[["Le verre rose fait 50°.",0],["En face, au croisement de 2 baguettes droites.",1],["Même mesure : 50°.",2],["180° − 50° = 130°",-1,"130°, c'est le verre d'à côté. Le trou est en face."],["Sur le dessin, il a l'air de 60°.",-1,"Le croquis est faux exprès. On ne mesure pas le dessin."]],
+    copy:["On sait que le verre rose fait 50°.","Le rose et le vert sont opposés par le sommet.","Donc le vert fait 50° lui aussi."], neu:"Opposés par le sommet : en face, au croisement de 2 droites. Même mesure."};
+  return {cards:[["Le verre gris fait 130°.",0],["Baguette droite : 180°.",1],["180° − 130° = 50°",2],["Le verre rose fait 50°.",-1,"Juste, mais ici tu es parti du gris : c'est lui que tu savais."],["90° − 130°",-1,"Pas de petit carré ici : la baguette droite fait 180°."]],
+    copy:["On sait que le verre gris fait 130°, sur une baguette droite.","Le gris et le vert sont supplémentaires.","Donc le vert fait 180° − 130° = 50°."], neu:"Supplémentaires : ensemble, ils font 180°. (Le chemin par le demi-tour marche aussi.)"};
+}
+function sertir(){ T.step="sertir"; T.slot=0; const D=sertData(); T.D=D; T.tried={};
+  // les cartes dans un ordre mélangé, toujours le même pour un trou (rien au hasard dans le prototype)
+  T.order=[3,0,4,2,1];
+  drawSertir(); say(["Le plomb : ce que tu savais, pourquoi, le calcul."]); bubble("Touche la bonne carte.", ctl.querySelector(".cards")); }
+function plombScene(){ const id=T.id, pn=PAN[id], h=pn.reg.h; scene(id, ()=>{ el("polygon",{points:pts(h.poly),fill:h.col,stroke:"none"});
+  const pl=el("polygon",{points:pts(h.poly),fill:"none",stroke:"#111","stroke-width":5,pathLength:3,"stroke-dasharray":`${T.slot} 3`}); }); }
+function drawSertir(){ plombScene(); clearCtl(); const D=T.D;
+  const sl=document.createElement("div"); sl.className="slots"; ctl.appendChild(sl);
+  SLOTS.forEach((s,i)=>{ const d=document.createElement("div"); d.className="slot"+(i===T.slot?" on":"")+(i<T.slot?" ok":""); d.innerHTML=`<b>${s}</b>`+(i<T.slot?esc(D.cards.find(c=>c[1]===i)[0]):""); sl.appendChild(d); });
+  const cs=document.createElement("div"); cs.className="cards"; ctl.appendChild(cs);
+  T.order.forEach(ix=>{ const c=D.cards[ix]; if(c[1]>=0 && c[1]<T.slot) return; const b=document.createElement("button"); b.textContent=c[0]; if(T.tried[ix]){ b.className="tried"; b.disabled=true; }
+    b.onclick=()=>pick(ix); cs.appendChild(b); }); }
+function pick(ix){ const c=T.D.cards[ix]; bubble();
+  if(c[1]===T.slot){ T.slot++; if(T.slot===3) return copie(); drawSertir(); say(["Oui. Maintenant : "+SLOTS[T.slot].toLowerCase()+"."]); return; }
+  T.aide=1;
+  if(c[1]>=0){ drawSertir(); say(["~Bonne carte, mais pas encore.","D'abord : "+SLOTS[T.slot].toLowerCase()+"."]); return; }
+  T.tried[ix]=1; drawSertir(); say(["~"+c[2]]); }
+function copie(){ T.step="copie"; const D=T.D; plombScene(); clearCtl();
+  say(["Le verre est serti."]);
+  const d=document.createElement("div"); d.className="copy"; d.innerHTML=`<i>Sur la copie, ça s'écrit :</i>`+D.copy.map(x=>`<span>${esc(x)}</span>`).join(""); ctl.appendChild(d);
+  const n=document.createElement("p"); n.className="new"; n.textContent="Mot nouveau. "+D.neu; ctl.appendChild(n);
+  const b=btn("Retour à la fenêtre", ()=>{ S.holes[T.id]={aide:T.aide}; save(); overview(); }, "main", IC.go);
+  sayTxt=D.copy.join(" ")+" "+D.neu; }
+
+/* ================= FIN ================= */
+function fin(){ clearCtl(); const H3=["A","B","C"].map(id=>S.holes[id]); const n1=H3.filter(h=>!h.aide).length, n2=3-n1;
+  say(["La fenêtre 1 s'allume."]);
+  const p=document.createElement("p"); p.className="bilan"; p.textContent=`Du premier coup : ${n1} · Avec de l'aide : ${n2}`; ctl.appendChild(p);
+  const q=document.createElement("p"); q.className="new"; q.textContent="La fenêtre 2 attend dans l'ombre : bientôt."; ctl.appendChild(q);
+  sayTxt="La fenêtre 1 s'allume. Du premier coup : "+n1+". Avec de l'aide : "+n2+".";
+  btn("Rejouer depuis le début", ()=>{ S=fresh(); save(); start(); }, "ghosty"); }
+
+/* ================= DÉPART (on reprend où on en était) ================= */
+function start(){ bubble(); ghostOff();
+  if(S.ph==="f0a") f0a(); else if(S.ph==="f0b") f0b(); else if(S.ph==="f0c") f0c(); else if(S.ph==="f0fin") lit0(); else { S.ph="f1"; overview(); } }
+window.__proto = { get S(){ return S; }, get T(){ return T; } };
+start();
+</script>
+</body>
+</html>
