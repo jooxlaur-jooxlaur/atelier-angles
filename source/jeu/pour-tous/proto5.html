@@ -610,9 +610,9 @@ function drawDial(now) {
   const c = S(G.node), base = scrAng(G.h), cx = c[0], cy = c[1];
   G.dialC = [cx, cy];
   ctx.save();
-  // anneau
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.arc(cx, cy, R * 0.7, 0, 6.283, true); ctx.fillStyle = "rgba(16,19,42,.82)"; ctx.fill();
-  ctx.lineWidth = 2; ctx.strokeStyle = "rgba(244,241,255,.35)"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.stroke();
+  // anneau : transparent (retour de l'adulte : « le cercle cache les mesures ») ; seuls le bord et les crans se voient, avec un liseré sombre pour rester lisibles sur la ville
+  ctx.lineWidth = 5; ctx.strokeStyle = "rgba(11,13,26,.55)"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.stroke();
+  ctx.lineWidth = 2; ctx.strokeStyle = "rgba(244,241,255,.5)"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.stroke();
   // peinture des tags posés
   G.paint.forEach(t => {
     const t1 = norm(t.d1 - G.h), sw = t.v; const a0 = base - rad(t1);
@@ -659,7 +659,7 @@ function drawDial(now) {
   // le virage choisi
   if (th !== 0) { ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, base, ag, th > 0); ctx.arc(cx, cy, R * 0.885, ag, base, th < 0); ctx.closePath(); ctx.fillStyle = "rgba(255,210,63,.8)"; ctx.fill(); }   // ton virage : l'anneau du dehors
   // crans de 10
-  for (let d = -170; d <= 180; d += 10) { const a = base - rad(d), big = d % 90 === 0; ctx.strokeStyle = big ? C.wht : "rgba(244,241,255,.5)"; ctx.lineWidth = big ? 3 : 1.5; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R * (big ? 0.78 : 0.85), cy + Math.sin(a) * R * (big ? 0.78 : 0.85)); ctx.lineTo(cx + Math.cos(a) * R * 0.97, cy + Math.sin(a) * R * 0.97); ctx.stroke(); }
+  for (const halo of [true, false]) for (let d = -170; d <= 180; d += 10) { const a = base - rad(d), big = d % 90 === 0; ctx.strokeStyle = halo ? "rgba(11,13,26,.6)" : big ? C.wht : "rgba(244,241,255,.75)"; ctx.lineWidth = (big ? 3 : 1.5) + (halo ? 3 : 0); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R * (big ? 0.78 : 0.85), cy + Math.sin(a) * R * (big ? 0.78 : 0.85)); ctx.lineTo(cx + Math.cos(a) * R * 0.97, cy + Math.sin(a) * R * 0.97); ctx.stroke(); }
   // erreur montrée : l'écart, en pointillés orange
   if (G.miss && G.miss.want !== null && !G.preset) {   // la réponse donnée : plus besoin de l'écart
     const a1 = base - rad(G.miss.th), a2 = base - rad(G.miss.want);
