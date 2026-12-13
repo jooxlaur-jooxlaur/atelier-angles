@@ -5,18 +5,40 @@
 > Ce fichier commande le jeu. Il est court exprès : tout ce qui suit en découle.
 
 
-## 0. REPRENDRE ICI (mis à jour le 13 décembre, nuit)
-> Pour un autre compte Claude : lis cette section, puis les sections 1 à 10. Ce fichier commande le jeu ; `jeu.md` (vitrail) ne sert plus que pour l'étape 1 (le joueur, les erreurs fréquentes).
+## 0. REPRENDRE ICI (mis à jour le 13 décembre, journée : prototype 5)
+> Pour un autre compte Claude : lis cette section, puis les sections 1 à 11. Ce fichier commande le jeu ; `jeu.md` (vitrail) ne sert plus que pour l'étape 1 (le joueur, les erreurs fréquentes).
 
-**Où on en est (13 décembre, nuit : lot A fait)**
+**Où on en est (13 décembre, journée : prototype 5 publié, en attente de l'essai de l'adulte)**
+- **Prototype 5** : même adresse (https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html), source `pour-tous/proto5.html` (le 4 renommé, l'historique git le garde), test `pour-tous/tests/proto5.js` → « PROTO 5 : TOUT VA BIEN » aux 4 tailles. Bugs remis exprès (flèche qui n'attend plus le tag ; réponse donnée à la 3e chute) : attrapés.
+- **Retour de l'adulte sur le 4 (13 décembre, journée)**, ses mots : « tu sembles partir du principe que le joueur sait quel calcul faire (130 affiché donc pivoter de 50) : c'est à toi de lui montrer » ; « on se perd dans la façon dont les tags sont faits (l'arrière caché, pas appris le réflexe de regarder les mesures avant d'avancer) » ; après une erreur, « trop confus pour savoir quoi faire et comment m'en sortir » ; « revois les parties "tes yeux mentent" : très bonnes idées, mais que le joueur soit perdu uniquement là où il faut » ; « 130 sur la gauche : comment savoir de combien de crans tourner pour récupérer la gourde à droite ? Dans les débuts, le jeu doit m'aiguiller, au besoin après des essais ».
+- **La cause (3 lignes, règle « mauvaise direction » : 2e fois perdu après « tes yeux mentent »)** : le squelette tient (« 180 », la roue, le tag, le glitch, compléter). Ce qui manquait, ce sont **des marches** :
+  1. le Toit apprenait un **raccourci qui ment plus tard** : « le nombre du tag = le nombre à mettre sur la roue » (tag 50 → 50). À la Ligne, le tag est derrière soi et ce raccourci fait tomber : personne n'avait montré que la peinture part **de la trace** ;
+  2. la Ligne 1 empilait **3 nouveautés** : la ville tordue, le tag derrière soi, et une bombe sur une route qui demandait les **opposés par le sommet** (jamais vus) : c'est la « gourde » ;
+  3. l'aide après une chute disait **l'écart** (« 30 DE TROP »), jamais **la méthode** ; la peinture et le virage se mélangeaient en orange, la couleur des erreurs.
+  Corrigeable dans le jeu : rien n'est refait, des marches sont ajoutées.
+- **Ce que le prototype 5 change**
+  1. **Lire la mesure d'abord** (Toit 4, Glitch, Ligne 1) : la flèche est éteinte, sans poignée, tant que le tag n'est pas touché ; la main montre le tag au bout de 0,6 s. Partout ailleurs, un tag pas encore lu bat. Clavier : T ou Tab peint, les flèches attendent.
+  2. **La trace** : le rail d'où tu viens est dessiné dans la roue (l'arrière se voit).
+  3. **La Ligne 1, ville droite** (nouveau niveau, une seule nouveauté : le tag derrière toi) : la peinture part de la trace ; la place vide jusqu'à elle est en pointillés jaunes avec « ? » ; quand la flèche touche la peinture, le demi-tour entier s'allume, puis le graffiti « 130 + 50 = 180 ». L'œil y dit vrai **exprès** (on vérifie ce qu'on apprend) : c'est le seul niveau de calcul où le tricheur gagne (le test l'exempte, `s.k` = 0). Ligne 2 : la même règle dans la ville tordue (tag 120, la vue dit 90) ; Ligne 3 : 2 croisements.
+  4. **2 anneaux** : la peinture du tag dans l'anneau du dedans (rose), ton virage dans celui du dehors (jaune) ; « toucher la peinture » = les 2 anneaux s'arrêtent au même cran. Plus d'orange qui n'est pas une erreur.
+  5. **L'aide en 3 temps** (règle n° 1 : piste → presque → la réponse) : tag pas lu → la main montre le tag ; 1re chute avec le tag lu → le bord de la peinture clignote en blanc + « SUIS LA PEINTURE » ; 2e → les crans de la place vide s'allument un par un (on compte ce qui manque) + « 120 + ? = 180 » ; 4e chute en tout → « PAS GRAVE · TOUCHE LA FLÈCHE », la flèche posée, un toucher suffit, et la sortie dit « SORTIE » au lieu de « PROPRE ». **Le trou des 3 ratés est bouché** (le test le vérifie). Au Glitch et à la Ligne 1, « SUIS LA PEINTURE » vient dès le tag peint, sans attendre une chute.
+  6. **Les bombes** sont sur la route de la sortie (ou une route faite avec ce qu'on sait déjà) ; dessinées en vraie bombe (buse, nuage rose), plus en gourde. Elles redeviendront un choix (« 2 routes justes ») quand la règle de la route sera apprise (lot B, puis la Croix).
+  7. « 30 DE TROP » ne passe plus sous la sortie ; la main « glisse » ne revient plus pour qui a déjà glissé.
+  8. Sauvegardes des prototypes 3 et 4 reprises (qui était à la Ligne 1 commence par la nouvelle).
+- **Ma grille « Envie » (prototype 5, jouée en vrai à 390 px, puis par le test)** : 1. ennui : pas en 4 minutes ; risque nouveau : la Ligne 1 est très guidée (voulu, un seul niveau). 2. Décisions : au Glitch et à la Ligne 2 (croire la vue ou la peinture ?), à la Ligne 3 (2 tags à lire). 3. Envie : le demi-tour qui s'allume, puis la ville qui se redresse. 4. Peur de rater : oui à la Ligne 2, la chute coûte 1 s et l'aide arrive. 5. À moi : bombes, couleurs, graffitis (toujours maigre : lot B).
+- **Ce qui reste faible** : la roue cache encore une partie de la ville (son anneau est un peu plus large, pour les 2 anneaux) ; « Au moins une commande sur 3 accepte 2 chemins justes » : pas tenue (lot B) ; l'histoire du jeu n'existe pas encore (voir plus bas).
+- **Prochaine étape, dans cet ordre** : 1. l'essai de l'adulte sur le prototype 5 (Toit 4 → Ligne 3) ; 2. **l'histoire** (pourquoi le joueur roule, à quoi sert chaque chose, échanges, niveaux et sous-niveaux, défis et créations à soi, CD3 d'Octalysis) : avant le lot B, parce que le lot B ajoute des choses à gagner (marques, fantôme, bombes) dont il faut d'abord savoir **à quoi elles servent** ; 3. le lot B.
+- **Sur le PC de l'adulte (Windows, 13 décembre)** : `python3` est un faux raccourci du Microsoft Store (un vrai Python existe ailleurs) ; Playwright n'y est pas installé en global et son Chromium n'a pas la version attendue : le test accepte `CHROME=chemin\chrome-headless-shell.exe`. Git avec `core.autocrlf=true` change les fins de ligne : `tests/strategie.js` refuse alors la publication (mettre `core.autocrlf false` dans la copie). Le disque est presque plein (2 Go libres).
+
+**Avant (13 décembre, nuit : lot A fait)**
 - **Prototype 4** publié : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (source `pour-tous/proto4.html`, copié par `publier.sh`, test `pour-tous/tests/proto4.js`). Le 3 est remplacé (renommé, pas copié : l'historique git le garde).
 - **1er retour de l'adulte sur le 4 (13 décembre)** : « le curseur cache parfois les mesures, et des fois le doigt du joueur aussi » (capture : Ligne 2, le tag 60 du croisement suivant à moitié caché sous l'anneau de la roue). **Corrigé** :
   - le tag d'un croisement **encore devant** et les bombes sont redessinés par-dessus la roue (ceux des croisements passés restent dessous, estompés) ;
   - pendant le glissé **au doigt**, le jeu sait où est le doigt (`G.finger`) : le nombre du virage, le tag d'ici et le nombre peint évitent le doigt et la main (zone sous le doigt) ; un tag d'un croisement suivant sans place libre s'estompe ;
   - test : au dernier pas du glissé, aucun texte sous le doigt (30 px) ni sous la main (44 px, 75 px plus bas). Bug remis exprès : attrapé (« 120° est sous la main »…).
   - Le disque gris à droite de sa capture = AssistiveTouch de l'iPhone, pas le jeu.
-- **Trou trouvé à la 2e passe (pas encore corrigé, à faire au début du lot B)** : « sans le calcul, peut-on gagner ? » → **oui, en ratant 3 fois exprès** : l'aide du 3e raté pose la roue sur la réponse. Correction prévue : l'aide montre le chemin sans poser la réponse (elle peint le tag dans la roue et écrit « 130 + ? = 180 », la main montre le geste vers la peinture), puis seulement au 5e raté « Ce n'est pas grave » + la réponse (règle n° 1 : jamais bloqué) ; et la ligne gagnée ainsi ne reçoit pas la marque « propre » (lot B). Le test « le tricheur » devra vérifier que 3 ratés ne suffisent plus.
-- **Prochaine étape : le lot B** (section 11) : la Ligne à 2 routes justes, le fantôme, les marques peintes, en commençant par le trou ci-dessus. Avant : le retour de l'adulte sur le 4 (`fiches/porte-7.md`).
+- **Trou trouvé à la 2e passe (corrigé au prototype 5, voir plus haut)** : « sans le calcul, peut-on gagner ? » → **oui, en ratant 3 fois exprès** : l'aide du 3e raté pose la roue sur la réponse. Correction prévue : l'aide montre le chemin sans poser la réponse (elle peint le tag dans la roue et écrit « 130 + ? = 180 », la main montre le geste vers la peinture), puis seulement au 5e raté « Ce n'est pas grave » + la réponse (règle n° 1 : jamais bloqué) ; et la ligne gagnée ainsi ne reçoit pas la marque « propre » (lot B). Le test « le tricheur » devra vérifier que 3 ratés ne suffisent plus.
+- (Remplacé : voir « Prochaine étape » du prototype 5, plus haut.)
 
 **Ce que le lot A a changé (et pourquoi)**
 1. **Le tag appris au Toit** (nouveau 4e niveau, sans glitch) : tag 50, l'œil et le tag disent pareil. Une seule nouveauté au Glitch ensuite (la vue ment).
@@ -201,6 +223,8 @@ Bissectrice et triangles particuliers : à placer (relire la section 4 et la not
 
 ### L'ordre de construction (petits lots, chacun jouable, testé, joué par l'adulte)
 - **Lot A (prototype 4) — FAIT le 13 décembre (nuit), détail section 0 et 9 bis** : le tag appris au Toit ; le glitch montré (la ville se tord, puis se redresse) ; bande de 3 s ; sortie toujours entière dans l'écran ; règles 1 et 2 (anti-triche) et leur test. Plus **« Moins d'effets »** (laissé à mon choix le 13 décembre) : un interrupteur sur l'écran d'accueil, qui coupe le tremblement du glitch (remplacé par un fondu), les lignes de balayage, les secousses, les étincelles ; allumé tout seul si l'appareil demande moins de mouvement (`prefers-reduced-motion`). Le son ne change pas (« rien à redire, il est bien »).
+- **Lot A bis (prototype 5) — FAIT le 13 décembre (journée), détail section 0** : lire le tag d'abord, la trace, la Ligne 1 ville droite, 2 anneaux, l'aide en 3 temps, le trou des 3 ratés bouché, les bombes sur des routes apprises.
+- **L'histoire** (avant le lot B : à quoi sert ce qu'on gagne).
 - **Lot B** : la Ligne à 2 routes ; le fantôme ; les marques peintes.
 - **Lot C** : Coin et Croix ; le graffiti en 3 morceaux.
 - **Lot D** : crans de 5, l'Étoile, les Jumeaux ; les mots du prof.

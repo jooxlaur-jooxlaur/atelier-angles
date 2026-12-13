@@ -1,17 +1,21 @@
-/* Test du prototype 4, « 180 » (squelette.md, section 11, lot A).
-   NODE_PATH=$(npm root -g) node pour-tous/tests/proto4.js [dossier des captures] [414|320|896couche|1024]
+/* Test du prototype 5, « 180 » (squelette.md, section 0 : lire le tag d'abord, le tag derrière toi, l'aide en 3 temps).
+   NODE_PATH=$(npm root -g) node pour-tous/tests/proto5.js [dossier des captures] [414|320|896couche|1024]
    Joué au doigt (414, 320, 896 couché : vrais glissés) et à la souris (1024), avec des erreurs exprès.
    Contrôlé à chaque arrêt : textes de 16 px au moins, dans l'écran, jamais l'un sur l'autre ;
    la roue et la sortie entières dans l'écran ; zones à toucher de 44 px ; aucun mot qui juge ; pas de rouge.
    LE TRICHEUR (règles 1 et 2) : toucher la sortie ne règle rien ; dans tout niveau où la vue ment,
    poser la flèche sur le rail qu'on voit fait tomber.
    Puis : le tag appris au Toit, la ville qui se redresse après un bon saut, la bande partie après 3 s,
-   « Moins d'effets » (à 320), chute et retour au même croisement, aide après 3 essais, rechargement,
-   « Recommencer » en 2 touchers, le clavier, une sauvegarde du prototype 3 reprise. */
+   « Moins d'effets » (à 320), chute et retour au même croisement, rechargement,
+   « Recommencer » en 2 touchers, le clavier, les sauvegardes des prototypes 3 et 4 reprises.
+   Prototype 5 : la flèche sans poignée tant que le tag n'est pas lu (Toit 4, Glitch, Ligne 1) ; après une chute,
+   « SUIS LA PEINTURE », puis « 130 + ? = 180 » et les crans ; 3 chutes exprès ne donnent plus la réponse (4e : oui, « PAS GRAVE »,
+   un toucher sur la flèche suffit, et la sortie n'est pas « PROPRE ») ; le « ? » de la place vide au tag derrière toi.
+   CHROME=chemin/chrome.exe : un autre Chromium que celui de Playwright (PC sans la bonne version). */
 const {chromium} = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const FILE = process.env.FILE || path.join(__dirname, "..", "..", "..", "..", "jeu", "angles-180.html");   // la version publiée (avec Lexend) : lancer publier.sh avant
-const OUT = process.argv[2] || "/tmp/captures-proto4";
+const OUT = process.argv[2] || "/tmp/captures-proto5";
 const ONLY = process.argv[3] || "";
 fs.mkdirSync(OUT, {recursive: true});
 const VPS = [
@@ -40,7 +44,7 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
 (async () => {
   const srv = http.createServer((q, r) => { r.setHeader("content-type", "text/html; charset=utf-8"); r.end(fs.readFileSync(FILE)); }).listen(0);
   const URL = `http://localhost:${srv.address().port}/?vite`;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {});
   for (const vp of VPS) {
     console.log(`— ${vp.n}`);
     const ctx = await browser.newContext({viewport: {width: vp.w, height: vp.h}, hasTouch: vp.touch, isMobile: vp.touch, deviceScaleFactor: 1});
@@ -49,7 +53,8 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
     const errs = []; pg.on("pageerror", e => errs.push(e.message)); pg.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
     let shot = 0;
     const snap = async name => { await pg.screenshot({path: path.join(OUT, `${vp.n}-${String(++shot).padStart(2, "0")}-${name}.png`)}); };
-    const st = () => pg.evaluate(() => ({ph: __g.ph, lv: __g.lv, q: __g.L && __g.L.q, k: __g.L && __g.L.k, node: __g.api.node(), want: __g.node ? __g.api.want() : null, th: __g.th}));
+    const st = () => pg.evaluate(() => ({ph: __g.ph, lv: __g.lv, q: __g.L && __g.L.q, k: __g.L && __g.L.k, node: __g.api.node(), want: __g.node ? __g.api.want() : null, th: __g.th, lock: locked(), help: __g.helpTxt, preset: !!__g.preset}));
+    const txts = () => pg.evaluate(() => __g.api.texts().map(t => t.s));
     const waitPh = async (phs, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const s = await st(); if (phs.includes(s.ph)) return s; await pg.waitForTimeout(40); } const s = await st(); bad(vp.n, `attendu ${phs.join("/")}, on est à « ${s.ph} » (niveau ${s.lv})`); throw new Error("bloqué"); };
     const at = async (x, y) => { if (vp.touch) await pg.touchscreen.tap(x, y); else await pg.mouse.click(x, y); await pg.waitForTimeout(60); };
     /* un vrai glissé : poser le doigt sur la poignée de la flèche, glisser le long de la roue, lâcher */
@@ -100,7 +105,7 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
       }
       for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
         const a = T[i], b = T[j], ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-        if (ox > 2 && oy > 2) bad(vp.n, `${where} : « ${a.s} » sur « ${b.s} »`);
+        if (ox > 2 && oy > 2) bad(vp.n, `${where} : « ${a.s} » sur « ${b.s} » (${[a.x, a.y, b.x, b.y].map(Math.round)}) ${process.env.DBG ? JSON.stringify(await pg.evaluate(() => ({h: __g.h, th: __g.th, paint: __g.paint.map(t => t.v), f: __g.finger, c: __g.dialC, ph: __g.ph}))) : ""}`);
       }
       for (const h of H) if (h.w < 44 || h.h < 44) bad(vp.n, `${where} : zone « ${h.id} » de ${h.w.toFixed(0)} × ${h.h.toFixed(0)} px`);
       if (dial) {
@@ -126,7 +131,7 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
       await at(vp.w / 2, vp.h / 3);
       const calm = vp.n === "320";
       // [virage] ; ["tag", i] ; ["triche", n] = n fois la flèche posée sur le rail qu'on voit (n = 3 : puis l'aide)
-      const plan = [[180], [-60], [90], [150], ["tag", 0], ["triche", 3], [60], ["triche", 1], ["tag", 0], ["tag", 0], ["tag", 1]];
+      const plan = [[180], [-60], [90], [150], ["tag", 0], ["triche", 4], ["tag", 0], ["triche", 1], ["tag", 0], ["tag", 0], ["tag", 1]];
       let eyeSeen = 0;
       for (const step of plan) {
         let s = await waitPh(["stop", "map"]);
@@ -137,9 +142,10 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
         const e = await pg.evaluate(() => __g.api.exitPt()), onBtn = await pg.evaluate(p => __g.api.hits().some(h => p[0] >= h.x && p[0] <= h.x + h.w && p[1] >= h.y && p[1] <= h.y + h.h), e);
         if (!onBtn) { await at(e[0], e[1]); const s1 = await st(); if (s1.ph !== "stop" || s1.th !== s.th) bad(vp.n, `niveau ${s.lv} : toucher la sortie a réglé la roue (${s1.th}°, ${s1.ph})`); }
         // règle 1 : dans tout niveau de calcul (après le Toit), l'œil ne donne jamais le bon virage
-        if (s.q >= 1) { const eye = await pg.evaluate(() => __g.api.eye()); eyeSeen++; const raw = await pg.evaluate(() => __g.api.eye(true)); if (Math.abs(((raw - s.want) % 360 + 540) % 360 - 180) < 15) bad(vp.n, `niveau ${s.lv}, ${s.node} : la flèche posée sur le rail qu'on voit (${raw.toFixed(0)}°) tombe à moins de 15° du vrai virage (${s.want}°)`); }
+        if (s.k) { const eye = await pg.evaluate(() => __g.api.eye()); eyeSeen++; const raw = await pg.evaluate(() => __g.api.eye(true)); if (Math.abs(((raw - s.want) % 360 + 540) % 360 - 180) < 15) bad(vp.n, `niveau ${s.lv}, ${s.node} : la flèche posée sur le rail qu'on voit (${raw.toFixed(0)}°) tombe à moins de 15° du vrai virage (${s.want}°)`); }
         if (step[0] === "triche") {
           const node = s.node;
+          if (s.lock) { await tapHit("tag:0"); await pg.waitForTimeout(500); s = await st(); if (s.lock) bad(vp.n, `niveau ${s.lv} : le tag touché n'ouvre pas la flèche`); }
           for (let i = 0; i < step[1]; i++) {
             const eye = await pg.evaluate(() => __g.api.eye());
             await turn(eye);
@@ -148,25 +154,49 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
             if (i === 0) await snap(`L${s.lv}-tricheur`);
             s = await waitPh(["stop"]);
             if (s.node !== node) bad(vp.n, `après la chute, on n'est pas revenu au même croisement (${s.node} au lieu de ${node})`);
+            await pg.waitForTimeout(900);   // la phrase d'aide arrive après le « 30 DE TROP »
+            s = await st();
+            const painted = await pg.evaluate(() => __g.paint.length > 0);
+            const hd = i === 0 && !painted ? await pg.waitForFunction(() => __g.hand && __g.hand.ty === "tap", null, {timeout: 2000}).then(() => "tap").catch(() => null) : null;
+            // 1re aide : le tag pas encore lu → la main montre le tag ; lu → « SUIS LA PEINTURE »
+            if (i === 0 && painted && s.help !== "SUIS LA PEINTURE") bad(vp.n, `niveau ${s.lv}, 1re chute : pas de « SUIS LA PEINTURE » (${s.help})`);
+            if (i === 0 && !painted && hd !== "tap") bad(vp.n, `niveau ${s.lv}, 1re chute sans avoir lu le tag : la main ne montre pas le tag (${hd})`);
+            if (i === 0) await snap(`L${s.lv}-aide1`);
+            if (i === 1) await snap(`L${s.lv}-aide2`);
+            if (i < 3 && s.preset) bad(vp.n, `niveau ${s.lv} : la réponse est donnée après ${i + 1} chute(s) (on gagnerait sans calculer)`);
           }
           await check(`niveau ${s.lv}, après ${step[1]} chute(s)`, true);
           s = await st();
-          if (step[1] >= 3) {
-            if (s.th !== s.want) bad(vp.n, `après 3 essais, la roue n'est pas posée sur ${s.want} (elle est sur ${s.th})`);
+          if (step[1] >= 4) {
+            if (s.th !== s.want || !s.preset) bad(vp.n, `après 4 essais, la roue n'est pas posée sur ${s.want} (elle est sur ${s.th})`);
+            if (!(await txts()).some(t => /^PAS GRAVE/.test(t))) bad(vp.n, "réponse donnée sans « PAS GRAVE »");
             await snap(`L${s.lv}-aide`);
             // la bande « TES YEUX MENTENT » est partie (3 s)
             await pg.waitForFunction(() => __g.banA === 0, null, {timeout: 6000}).catch(() => bad(vp.n, "la bande du Glitch reste à l'écran"));
             await check(`niveau ${s.lv}, bande partie`, true);
+            // un toucher sur la flèche (sans glisser) suffit pour sauter
+            const k = await pg.evaluate(() => __g.api.knob()); await at(k[0], k[1]);
+            const r = await waitPh(["jump", "ride", "exit"], 3000);
+            if (!(await pg.evaluate(() => __g.helped))) bad(vp.n, "la sortie après la réponse donnée serait « PROPRE »");
           }
           continue;
         }
         if (step[0] === "tag") {
+          if (s.lock) {   // la flèche attend le tag : pas de poignée, un toucher sur la flèche ne règle rien, la main montre le tag
+            if (await pg.evaluate(() => __g.api.knob())) bad(vp.n, `niveau ${s.lv} : la flèche a une poignée avant que le tag soit lu`);
+            const p = await pg.evaluate(() => __g.api.dialPoint(0)); await at(p[0], p[1]); await pg.waitForTimeout(250);
+            const s1 = await st(); if (s1.th !== s.th || s1.ph !== "stop") bad(vp.n, `niveau ${s.lv} : la flèche bouge avant que le tag soit lu`);
+            const hd = await pg.waitForFunction(() => __g.hand && __g.hand.ty === "tap", null, {timeout: 2000}).then(() => "tap").catch(() => null); if (hd !== "tap") bad(vp.n, `niveau ${s.lv} : la main ne montre pas le tag (${hd})`);
+            await snap(`L${s.lv}-verrou`);
+          } else if (s.lv === 5) bad(vp.n, "Ligne 1 : la flèche n'attend pas le tag");
           await tapHit("tag:" + step[1]);
           await pg.waitForTimeout(300);
           const p = await pg.evaluate(() => __g.paint.length);
           if (!p) bad(vp.n, `niveau ${s.lv} : le tag touché ne peint pas la roue`);
+          await pg.waitForTimeout(500);
           await check(`niveau ${s.lv}, tag peint`, true);
           await snap(`L${s.lv}-tag`);
+          if (s.lv === 5 && !(await txts()).includes("?")) bad(vp.n, "Ligne 1 : le tag derrière toi est peint, mais la place vide n'a pas son « ? »");
           s = await st();
           await turn(s.want);
           continue;
@@ -177,7 +207,7 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
           await pg.waitForFunction(() => __g.truth && __g.truth.b > 0.95 && Math.abs(__g.k) < 0.03, null, {timeout: 4000}).then(() => snap(`L${s.lv}-redressee`)).catch(() => bad(vp.n, `niveau ${s.lv} : la ville ne se redresse pas après le bon saut`));
         }
       }
-      if (eyeSeen < 6) bad(vp.n, `le tricheur n'a été essayé que sur ${eyeSeen} arrêts des niveaux de calcul`);
+      if (eyeSeen < 5) bad(vp.n, `le tricheur n'a été essayé que sur ${eyeSeen} arrêts des niveaux de calcul`);
       if (calm) { const fx = await pg.evaluate(() => ({sh: __g.shake, parts: __g.parts.length})); if (fx.sh || fx.parts) bad(vp.n, "« Moins d'effets » laisse des secousses ou des étincelles"); }
       await waitPh(["map"], 20000);
       await check("carte"); await snap("carte");
@@ -218,12 +248,17 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
         await pg.reload(); await pg.waitForTimeout(400);
         const g = await pg.evaluate(() => ({lv: __g.lv}));
         if (g.lv !== 5) bad(vp.n, `sauvegarde du prototype 3 : niveau ${g.lv} au lieu de 5 (la Ligne)`);
+        // une sauvegarde du prototype 4 (niveau 6 = la Ligne 2) : un cran plus loin
+        await pg.evaluate(() => localStorage.setItem("angles-180-v1", JSON.stringify({lv: 6, cans: ["5:0"], board: 1, mute: false, done: false, v: 4})));
+        await pg.reload(); await pg.waitForTimeout(400);
+        const g4 = await pg.evaluate(() => ({lv: __g.lv, cans: SAVE.cans}));
+        if (g4.lv !== 7 || g4.cans[0] !== "6:0") bad(vp.n, `sauvegarde du prototype 4 : niveau ${g4.lv} au lieu de 7, bombes ${g4.cans}`);
       }
     } catch (e) { if (e.message !== "bloqué") bad(vp.n, e.message); }
     if (errs.length) bad(vp.n, "erreurs JS : " + errs.join(" | "));
     await ctx.close();
   }
   await browser.close(); srv.close();
-  console.log(fails ? `PROTO 4 : ${fails} PROBLÈME(S)` : "PROTO 4 : TOUT VA BIEN");
+  console.log(fails ? `PROTO 5 : ${fails} PROBLÈME(S)` : "PROTO 5 : TOUT VA BIEN");
   process.exit(fails ? 1 : 0);
 })();
