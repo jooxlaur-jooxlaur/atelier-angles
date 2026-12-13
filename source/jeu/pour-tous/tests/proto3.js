@@ -7,7 +7,7 @@
    le chemin au clavier. */
 const {chromium} = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
-const FILE = process.env.FILE || path.join(__dirname, "..", "proto3.html");
+const FILE = process.env.FILE || path.join(__dirname, "..", "..", "..", "..", "jeu", "angles-180.html");   // la version publiée (avec Lexend) : lancer publier.sh avant
 const OUT = process.argv[2] || "/tmp/captures-proto3";
 const ONLY = process.argv[3] || "";
 fs.mkdirSync(OUT, {recursive: true});

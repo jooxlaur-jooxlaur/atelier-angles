@@ -24,8 +24,14 @@
 3. Bande « TES YEUX MENTENT » 3 secondes à l'entrée seulement. Caméra : la sortie toujours entière dans l'écran. Arc du tag dessiné au-dessus de la roue, tag collé à son arc.
 4. Puis : les défis et le pont vers le cours (section 10). Plan écrit avant de coder, l'adulte décide.
 
+**Vérification du 13 décembre (nuit) : ce que j'ai trouvé contre nos propres règles (`source/jeu/CLAUDE.md`)**
+- Règle « jamais plus de 3 niveaux de suite avec le même geste » : **pas tenue** (4 niveaux de roue seule avant le 1er tag). L'étape 1 ci-dessus (tag au Toit) la corrige.
+- Règle « au moins une commande sur 3 accepte 2 chemins justes » : **pas tenue** (chaque croisement n'a qu'un bon virage). Idée : 2 sorties justes (une courte, une avec une bombe de peinture), ou tourner par la gauche ou par la droite quand les 2 donnent la sortie.
+- « Mesures du cours » : crans de 10 seulement (section 10).
+- Le test lisait le fichier source sans Lexend : il lit maintenant par défaut la version publiée `jeu/angles-180.html` (lancer `publier.sh` avant).
+
 **Commandes** (depuis `source/jeu/`)
-- Tester : `bash publier.sh` puis `FILE=../../jeu/angles-180.html NODE_PATH=$(npm root -g) node pour-tous/tests/proto3.js /tmp/captures [414|320|896couche|1024]` → « PROTO 3 : TOUT VA BIEN ». Regarder les captures (le test ne juge pas la clarté).
+- Tester : `bash publier.sh` puis `NODE_PATH=$(npm root -g) node pour-tous/tests/proto3.js /tmp/captures [414|320|896couche|1024]` → « PROTO 3 : TOUT VA BIEN ». Regarder les captures (le test ne juge pas la clarté).
 - Publier : `bash publier.sh`, commit, push sur la branche de la session puis sur `main`.
 - Retours de l'adulte : tableau de `fiches/porte-7.md`. Règles : `source/jeu/CLAUDE.md`.
 
