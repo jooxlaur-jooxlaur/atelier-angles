@@ -4,6 +4,31 @@
 > Carte blanche de l'adulte (13 décembre, nuit) : « Si il faut tout refaire (le récit, le jeu…), fais-le. » « Ne cherche pas à me faire plaisir. Ce n'est pas moi qui dois être au centre. »
 > Ce fichier commande le jeu. Il est court exprès : tout ce qui suit en découle.
 
+
+## 0. REPRENDRE ICI (mis à jour le 13 décembre, nuit)
+> Pour un autre compte Claude : lis cette section, puis les sections 1 à 10. Ce fichier commande le jeu ; `jeu.md` (vitrail) ne sert plus que pour l'étape 1 (le joueur, les erreurs fréquentes).
+
+**Où on en est**
+- Prototype 3 « 180 » publié : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (source `pour-tous/proto3.html`, copié par `publier.sh`, test `pour-tous/tests/proto3.js`).
+- **Retour de l'adulte (13 décembre, nuit)** : « ton jeu est stylé » ; « tu sembles être dans la bonne direction » ; **« à partir de "tes yeux mentent", j'ai été un peu perdu, aussi bien visuellement que dans ce qu'il faut faire »** ; « des défis devront être ajoutés » ; question : le jeu pourra-t-il faire maîtriser les compétences du cours (trouver des angles, deviner des mesures, justifier) tout en restant agréable ?
+
+**Pourquoi il est perdu au Glitch (diagnostic à partir des captures, pas encore corrigé)**
+1. Deux nouveautés d'un coup : le tag rose (jamais vu avant) et le mensonge de la vue arrivent au même niveau.
+2. Le repère appris au Toit disparaît sans raison visible : la flèche sur le rail ne marche plus (« 30 DE TROP » en visant le rail qu'on voit).
+3. Le mensonge est annoncé par un texte, jamais montré : on ne voit pas la ville se tordre ni la vérité revenir.
+4. Visuel : la sortie coupée au bord (414 px), la bande « TES YEUX MENTENT » collée en permanence, le tag loin de son angle (trait pointillé), l'arc du tag caché sous la roue.
+
+**Prochaine étape (dans cet ordre, sans changer de direction)**
+1. Apprendre le tag au Toit, sans glitch : un tag « 90 » au coin carré, l'œil et le tag disent pareil ; le toucher peint la roue. Une seule nouveauté.
+2. Montrer le glitch au lieu de l'écrire : la ville se tord devant le joueur (animation + son) ; après un bon saut, elle se redresse 1 seconde et montre que c'était 60 (la surprise explique).
+3. Bande « TES YEUX MENTENT » 3 secondes à l'entrée seulement. Caméra : la sortie toujours entière dans l'écran. Arc du tag dessiné au-dessus de la roue, tag collé à son arc.
+4. Puis : les défis et le pont vers le cours (section 10). Plan écrit avant de coder, l'adulte décide.
+
+**Commandes** (depuis `source/jeu/`)
+- Tester : `bash publier.sh` puis `FILE=../../jeu/angles-180.html NODE_PATH=$(npm root -g) node pour-tous/tests/proto3.js /tmp/captures [414|320|896couche|1024]` → « PROTO 3 : TOUT VA BIEN ». Regarder les captures (le test ne juge pas la clarté).
+- Publier : `bash publier.sh`, commit, push sur la branche de la session puis sur `main`.
+- Retours de l'adulte : tableau de `fiches/porte-7.md`. Règles : `source/jeu/CLAUDE.md`.
+
 ## 1. Ce que j'avais compris de travers (la vraie cause, pas la déco)
 - J'ai lu le cours et je l'ai **mis en niveaux, dans son ordre** (angle → droit → degré → 180 → opposés), avec un habit de jeu par-dessus. Le joueur a senti le cours, parce que c'en était un.
 - J'ai traité chaque notion comme **une chose à dire** (définir, nommer, noter). Un cerveau ne retient pas une liste de règles : il retient **un modèle** qui lui permet de les retrouver, et **ce qui lui a servi** à faire quelque chose qu'il voulait.
@@ -90,3 +115,23 @@ Contenu : quartiers 0, 1 et 2 (6 lignes, environ 3 minutes) ; la carte montre la
 - Le rider est petit, le saut n'a pas encore de « trick » : le style n'est pas encore là.
 - Écran couché : à l'arrêt, la sortie peut passer sous le titre du quartier (la caméra garde la roue d'abord).
 - Une seule musique, un seul décor.
+
+## 10. Le pont vers le cours et les défis (proposition du 13 décembre, nuit ; rien de codé, l'adulte décide)
+Ce que le cours demande, et où le jeu le donne :
+| Compétence du cours | Dans « 180 » aujourd'hui | Ce qu'il faut ajouter |
+|---|---|---|
+| Trouver un angle par le calcul | Oui : compléter jusqu'à 180 (tag 130 → virage 50) | Les autres totaux : 90 (Coin), 360 (Étoile), égalités (Croix, Jumeaux), 3 angles (Boucle) |
+| Deviner une mesure (estimer) | Un peu : la roue à crans | Défi « à l'œil » : roue sans graduations, on parie, puis la vraie mesure ; « tes yeux mentent » apprend aussi quand ne pas croire l'œil |
+| Mesures du cours (37°, 112°…) | Non : crans de 10 seulement | Plus tard : crans de 5, puis de 1 ; le nombre se fabrique (calcul), pas au glissé |
+| Justifier (On sait que / le lien / Donc) | Un graffiti « 130 + 50 = 180 » | Le graffiti en 3 morceaux qui se posent : ce que dit le tag / pourquoi (le sticker de la raison : demi-tour, quart de tour, croix, rails jumeaux) / le calcul. Mauvais sticker = il dit pourquoi il ne va pas (jamais Oui / Non) |
+| Les mots du prof (supplémentaires, opposés, alternes-internes…) | Sur la carte, après | Le sticker de la raison prend son nom du collège une fois maîtrisé |
+| Lire la figure du livre (lettres, ^AOB^) | Non | Quartier 8 « Spots du livre » : la ville devient une figure du livre, rails nommés par des lettres ; la rédaction se recopie du graffiti |
+
+Défis (jamais en ligne ; contre soi-même ou sur le même appareil ; rien qui juge) :
+- **Chrono contre son fantôme** : refaire une ligne, son propre rider d'avant roule à côté.
+- **Sans peinture** : les tags ne peignent plus la roue, on calcule de tête.
+- **Ligne aveugle** : tous les virages réglés avant de rouler (enchaîner 2 relations ou plus).
+- **À l'œil** : sans graduations, on parie la mesure.
+- **Le tag menteur** (plus tard) : un tag faux ; le prouver avec les autres tags.
+
+À dire honnêtement : un jeu seul ne se transfère pas tout seul à la copie (Barnett et Ceci, 2002 : le transfert loin est rare sans pont explicite). Le pont doit être construit dans le jeu (stickers de raison, puis mots du prof, puis figure du livre), sinon le joueur saura tourner, pas rédiger.
