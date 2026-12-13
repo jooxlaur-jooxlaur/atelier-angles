@@ -23,8 +23,8 @@ for n in ('1', '2'):
     src = open('pour-tous/proto%s.html' % n, encoding='utf-8').read()
     assert '<!--LEXEND-->' in src
     open('../../jeu/vitrail-proto%s.html' % n, 'w', encoding='utf-8').write(src.replace('<!--LEXEND-->', lex, 1))
-# prototype 5 : « 180 », le nouveau squelette (pour-tous/squelette.md)
-src = open('pour-tous/proto5.html', encoding='utf-8').read()
+# prototype 6 : « 180 », le nouveau squelette (pour-tous/squelette.md)
+src = open('pour-tous/proto6.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src
 open('../../jeu/angles-180.html', 'w', encoding='utf-8').write(src.replace('<!--LEXEND-->', lex, 1))
 PYX

@@ -1,5 +1,6 @@
-/* Test du prototype 5, « 180 » (squelette.md, section 0 : lire le tag d'abord, le tag derrière toi, l'aide en 3 temps).
-   NODE_PATH=$(npm root -g) node pour-tous/tests/proto5.js [dossier des captures] [414|320|896couche|1024]
+/* Test du prototype 6, « 180 » (squelette.md, section 0 : lire le tag d'abord, le tag derrière toi, l'aide en 3 temps ;
+   prototype 6 : le demi-tour « 180 » et le calcul dans la roue à toute la Ligne, lire obligatoire à toute la Ligne, le croisement suivant hors de la roue).
+   NODE_PATH=$(npm root -g) node pour-tous/tests/proto6.js [dossier des captures] [414|320|896couche|1024]
    Joué au doigt (414, 320, 896 couché : vrais glissés) et à la souris (1024), avec des erreurs exprès.
    Contrôlé à chaque arrêt : textes de 16 px au moins, dans l'écran, jamais l'un sur l'autre ;
    la roue et la sortie entières dans l'écran ; zones à toucher de 44 px ; aucun mot qui juge ; pas de rouge.
@@ -15,7 +16,7 @@
 const {chromium} = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const FILE = process.env.FILE || path.join(__dirname, "..", "..", "..", "..", "jeu", "angles-180.html");   // la version publiée (avec Lexend) : lancer publier.sh avant
-const OUT = process.argv[2] || "/tmp/captures-proto5";
+const OUT = process.argv[2] || "/tmp/captures-proto6";
 const ONLY = process.argv[3] || "";
 fs.mkdirSync(OUT, {recursive: true});
 const VPS = [
@@ -137,6 +138,9 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
         let s = await waitPh(["stop", "map"]);
         if (s.ph === "map") { bad(vp.n, "la carte arrive trop tôt"); break; }
         await check(`niveau ${s.lv}, croisement ${s.node}`, true);
+        // prototype 6 : le croisement suivant n'est jamais dans la roue (« fouillis »)
+        const inDial = await pg.evaluate(() => __g.L.nodes.filter(n => { const p = S(n), d = Math.hypot(p[0] - __g.dialC[0], p[1] - __g.dialC[1]); return d > 1 && d < R + 20; }).length);
+        if (inDial) bad(vp.n, `niveau ${s.lv}, ${s.node} : un autre croisement est dans la roue`);
         await snap(`L${s.lv}-${s.node}`);
         // règle 2 : toucher la sortie ne règle rien
         const e = await pg.evaluate(() => __g.api.exitPt()), onBtn = await pg.evaluate(p => __g.api.hits().some(h => p[0] >= h.x && p[0] <= h.x + h.w && p[1] >= h.y && p[1] <= h.y + h.h), e);
@@ -159,7 +163,8 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
             const painted = await pg.evaluate(() => __g.paint.length > 0);
             const hd = i === 0 && !painted ? await pg.waitForFunction(() => __g.hand && __g.hand.ty === "tap", null, {timeout: 2000}).then(() => "tap").catch(() => null) : null;
             // 1re aide : le tag pas encore lu → la main montre le tag ; lu → « SUIS LA PEINTURE »
-            if (i === 0 && painted && s.help !== "SUIS LA PEINTURE") bad(vp.n, `niveau ${s.lv}, 1re chute : pas de « SUIS LA PEINTURE » (${s.help})`);
+            // (tag derrière soi, à la Ligne : le calcul « 120 + ? = 180 » est déjà écrit)
+            if (i === 0 && painted && s.help !== "SUIS LA PEINTURE" && !/^\d+ \+ (\?|\d+) = \d+$/.test(s.help || "")) bad(vp.n, `niveau ${s.lv}, 1re chute : ni « SUIS LA PEINTURE » ni le calcul (${s.help})`);
             if (i === 0 && !painted && hd !== "tap") bad(vp.n, `niveau ${s.lv}, 1re chute sans avoir lu le tag : la main ne montre pas le tag (${hd})`);
             if (i === 0) await snap(`L${s.lv}-aide1`);
             if (i === 1) await snap(`L${s.lv}-aide2`);
@@ -188,8 +193,8 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
             const s1 = await st(); if (s1.th !== s.th || s1.ph !== "stop") bad(vp.n, `niveau ${s.lv} : la flèche bouge avant que le tag soit lu`);
             const hd = await pg.waitForFunction(() => __g.hand && __g.hand.ty === "tap", null, {timeout: 2000}).then(() => "tap").catch(() => null); if (hd !== "tap") bad(vp.n, `niveau ${s.lv} : la main ne montre pas le tag (${hd})`);
             await snap(`L${s.lv}-verrou`);
-          } else if (s.lv === 5) bad(vp.n, "Ligne 1 : la flèche n'attend pas le tag");
-          await tapHit("tag:" + step[1]);
+          } else if (s.q === 2 && !(await pg.evaluate(() => __g.paint.length))) bad(vp.n, `la Ligne (niveau ${s.lv}) : la flèche n'attend pas le tag`);
+          if (!(await pg.evaluate(() => __g.paint.length))) await tapHit("tag:" + step[1]);   // (déjà lu à l'étape « triche » : on ne le retouche pas)
           await pg.waitForTimeout(300);
           const p = await pg.evaluate(() => __g.paint.length);
           if (!p) bad(vp.n, `niveau ${s.lv} : le tag touché ne peint pas la roue`);
@@ -197,6 +202,12 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
           await check(`niveau ${s.lv}, tag peint`, true);
           await snap(`L${s.lv}-tag`);
           if (s.lv === 5 && !(await txts()).includes("?")) bad(vp.n, "Ligne 1 : le tag derrière toi est peint, mais la place vide n'a pas son « ? »");
+          if (s.q === 2) {   // prototype 6 : le pourquoi du 180 se voit (le demi-tour « 180 ») et le calcul est écrit
+            await pg.waitForFunction(() => __g.helpTxt && __g.api.texts().some(t => t.s === __g.helpTxt), null, {timeout: 3000}).catch(() => {});   // (après une chute, l'écart s'écrit d'abord)
+            const tx = await txts(), h = (await st()).help || "";
+            if (!tx.includes("180")) bad(vp.n, `la Ligne (niveau ${s.lv}) : le tag est peint, mais le demi-tour « 180 » ne se voit pas`);
+            if (!/^\d+ \+ (\?|\d+) = \d+$/.test(h) || !tx.includes(h)) bad(vp.n, `la Ligne (niveau ${s.lv}) : le calcul « … + ? = 180 » n'est pas écrit (${h})`);
+          }
           s = await st();
           await turn(s.want);
           continue;
@@ -259,6 +270,6 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
     await ctx.close();
   }
   await browser.close(); srv.close();
-  console.log(fails ? `PROTO 5 : ${fails} PROBLÈME(S)` : "PROTO 5 : TOUT VA BIEN");
+  console.log(fails ? `PROTO 6 : ${fails} PROBLÈME(S)` : "PROTO 6 : TOUT VA BIEN");
   process.exit(fails ? 1 : 0);
 })();

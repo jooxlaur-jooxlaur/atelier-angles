@@ -5,10 +5,31 @@
 > Ce fichier commande le jeu. Il est court exprès : tout ce qui suit en découle.
 
 
-## 0. REPRENDRE ICI (mis à jour le 13 décembre, journée : prototype 5)
+## 0. REPRENDRE ICI (mis à jour le 13 décembre, soir : prototype 6)
 > Pour un autre compte Claude : lis cette section, puis les sections 1 à 11. Ce fichier commande le jeu ; `jeu.md` (vitrail) ne sert plus que pour l'étape 1 (le joueur, les erreurs fréquentes).
 
-**Où on en est (13 décembre, journée : prototype 5 publié, en attente de l'essai de l'adulte)**
+**Où on en est (13 décembre, soir : prototype 6 publié, en attente de l'essai de l'adulte)**
+- **Prototype 6** : même adresse, source `pour-tous/proto6.html` (le 5 renommé), test `pour-tous/tests/proto6.js` → « PROTO 6 : TOUT VA BIEN » aux 4 tailles.
+- **Retour de l'adulte sur le 5 (13 décembre, soir, captures iPhone de la Ligne)**, ses mots : « est-ce qu'il manque des étapes pour comprendre le pourquoi du 180 ? » ; sur la Ligne 3 : « un peu flou, fouillis visuel, peut-être manque de repères, est-ce qu'il manque une ou des mesures, des étapes avant cela, des instructions pour aider ? » ; « fais-toi tes retours, pas uniquement sur ce que je t'envoie » ; puis « carte blanche ».
+- **Ce que ses captures montrent (la cause)** :
+  1. **le 180 ne se voyait jamais avant le calcul** : le demi-tour (rail d'où l'on vient + rail devant = une ligne droite = 180) ne s'allumait qu'après la réussite ; le joueur devait deviner d'où sort « 180 − 70 » ;
+  2. **la Ligne 3 empilait 3 nouveautés** : 2 croisements, 2 tags à l'écran, et la lecture du tag plus obligatoire. Sur ses captures, aucun tag lu (pas de peinture) : le réflexe imposé 3 niveaux n'était pas acquis ; il a visé à l'œil vers la sortie (« IL MANQUE 50 ») ;
+  3. **fouillis** : sur téléphone, le 2e croisement tombait **dans** la roue ; les 2 tags du même rose vif (le passé aussi) ; après une chute, la flèche restait sur le mauvais virage, sa bande jaune par-dessus la peinture, le « ? » et l'orange ;
+  4. (ma 2e passe) un vieux défaut : après 3 apparitions de la main, « 40 DE TROP » restait affiché pour toujours et la bulle du virage ne revenait plus (le minuteur `G.idle` est repoussé par la main ; la chute a maintenant son propre temps, `G.miss.s`) ;
+  5. (mes retours) 2 sortes de nombres jamais nommées : rose = la mesure entre 2 rails, jaune = ton virage.
+- **Ce que le prototype 6 change**
+  1. **Le 180 se voit** (toute la Ligne) : dès le tag lu, la moitié de la roue du côté du tag s'allume en blanc avec « 180 » (la ligne droite) ; la peinture en remplit une part, le « ? » est le reste. À la Ligne 1, ce demi-tour est là **avant** le tag.
+  2. **Le calcul en direct** dans la bulle jaune : « 130 + ? = 180 », puis en tournant « 130 + 20 = 150 », « 130 + 40 = 170 », jusqu'à « 130 + 50 = 180 » en vert (du mauvais côté : « 130 + ? = 180 »). L'aide après chute garde le bord qui clignote, puis les crans comptés.
+  3. **Un seul tag vif** : quand la roue est là, les tags des autres croisements sont pâles (pas comptés dans le test des chevauchements).
+  4. **La Ligne 3 redessinée** : le long trajet entre les 2 croisements suit le grand côté de l'écran (la ville est tournée en portrait : x du monde = hauteur de l'écran) ; le 2e croisement est hors de la roue (le test le vérifie à chaque arrêt, tous niveaux). Virages 100 puis −110 (tags 80 et 70), l'œil se trompe de 30° à chaque fois (le tricheur tombe).
+  5. **Lire le tag reste obligatoire à toute la Ligne** (Ligne 2 et 3 aussi). La liberté viendra au quartier suivant.
+  6. **Après une chute, la roue revient à 0** : l'écart reste montré en orange ; on repart de la méthode, pas de son erreur.
+  7. La bulle jaune s'appelle « VIRAGE 0° » (le nombre seul pendant le glissé, ou s'il n'y a pas la place) ; « IL MANQUE 50 » et le calcul évitent l'arc du tag.
+- **Ma grille « Envie » (prototype 6, captures regardées à 320, 414, 896 couché ; calcul en direct vérifié à part)** : 1. ennui : la Ligne est très guidée (lecture obligatoire + calcul écrit) : à surveiller, il faudra retirer les aides au quartier suivant. 2. Décisions : croire la vue ou la peinture (Glitch, Ligne 2 et 3). 3. Envie : voir la somme monter jusqu'à 180 et passer au vert. 4. Peur de rater : moindre (l'aide est forte) : la peur reviendra quand les aides partiront. 5. À moi : toujours maigre (lot B, l'histoire).
+- **Question à l'adulte restée sans réponse** : à la Ligne 1 du prototype 5, sa capture montre « SORTIE » (la réponse donnée au 4e essai) : erreurs exprès, ou vrai besoin ? Si vrai besoin, la Ligne 1 n'apprend pas assez (le prototype 6 l'aide déjà plus : le 180 avant le tag, le calcul en direct).
+- **Prochaine étape** : l'essai de l'adulte sur le prototype 6 (Ligne 1 → 3), puis l'histoire, puis le lot B.
+
+**Avant (13 décembre, journée : prototype 5)**
 - **Prototype 5** : même adresse (https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html), source `pour-tous/proto5.html` (le 4 renommé, l'historique git le garde), test `pour-tous/tests/proto5.js` → « PROTO 5 : TOUT VA BIEN » aux 4 tailles. Bugs remis exprès (flèche qui n'attend plus le tag ; réponse donnée à la 3e chute) : attrapés.
 - **Retour de l'adulte sur le 4 (13 décembre, journée)**, ses mots : « tu sembles partir du principe que le joueur sait quel calcul faire (130 affiché donc pivoter de 50) : c'est à toi de lui montrer » ; « on se perd dans la façon dont les tags sont faits (l'arrière caché, pas appris le réflexe de regarder les mesures avant d'avancer) » ; après une erreur, « trop confus pour savoir quoi faire et comment m'en sortir » ; « revois les parties "tes yeux mentent" : très bonnes idées, mais que le joueur soit perdu uniquement là où il faut » ; « 130 sur la gauche : comment savoir de combien de crans tourner pour récupérer la gourde à droite ? Dans les débuts, le jeu doit m'aiguiller, au besoin après des essais ».
 - **La cause (3 lignes, règle « mauvaise direction » : 2e fois perdu après « tes yeux mentent »)** : le squelette tient (« 180 », la roue, le tag, le glitch, compléter). Ce qui manquait, ce sont **des marches** :

@@ -9,6 +9,7 @@
 - **Trouver le fun d'abord** : un geste de 2 minutes qui plaît **sans les maths**, puis les maths deviennent **nécessaires pour gagner** (intégration intrinsèque : Habgood et Ainsworth, 2011). Le test : sans les maths, le jeu tient-il ? Sans le calcul, peut-on gagner ? (il faut : oui, puis non).
 - **L'œil ne doit jamais résoudre ce que le calcul doit résoudre** (retour du 13 décembre : « j'ai pu cliquer à la destination sans utiliser le curseur »). Un test vise la sortie visible : il doit échouer dans tout niveau de calcul. Seule exception, voulue : le niveau qui **montre** une règle nouvelle (Ligne 1), où l'œil vérifie ce que la peinture apprend.
 - **Un outil ne doit jamais apprendre un raccourci qui ment plus tard** (retour du 13 décembre, journée : « tu pars du principe que le joueur sait quel calcul faire ») : au Toit, « le nombre du tag = mon virage » ; à la Ligne, c'est faux. Chaque règle nouvelle se **montre** d'abord là où l'œil peut vérifier, une seule nouveauté ; rien à ramasser sur une route qui demande une règle pas encore vue ; après une chute, l'aide dit **la méthode**, pas seulement l'écart.
+- **Le « pourquoi » se voit avant le calcul** (retour du 13 décembre, soir : « il manque des étapes pour comprendre le pourquoi du 180 ») : une relation (ici, la ligne droite = 180) se montre **pendant** qu'on cherche, pas seulement en récompense après. Et un réflexe imposé n'est pas appris : on ne retire pas la contrainte au niveau qui ajoute une nouveauté.
 - **On fait d'abord, le mot vient après.** Montrer, pas écrire. Une seule nouveauté à la fois.
 - **Un retour = chercher si le squelette est faux** avant de redécorer (le prototype 2 corrigeait les symptômes du 1 sur le même squelette).
 - **« Les tests passent » et « c'est conforme » ne veulent pas dire « c'est bien »** : le test voit la lisibilité, pas la clarté ni le fun. Ma grille « Envie » doit chercher où je serais perdu.
@@ -26,9 +27,9 @@
 ## Le jeu en cours : « 180 » (13 décembre 2026)
 - Un rider sur les rails d'une ville la nuit ; on attrape la flèche du cadran et on règle le virage ; le calcul de l'angle décide de la sortie.
 - Conception : `pour-tous/squelette.md` (il commande ; `pour-tous/jeu.md` ne sert plus que pour le joueur et ses erreurs fréquentes).
-- Prototype 5 : `pour-tous/proto5.html` → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie).
+- Prototype 6 : `pour-tous/proto6.html` → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie).
 - Retours de l'adulte : `fiches/porte-7.md` (tableau « Retour | Ce qui change »), ses mots exacts.
-- Prochaine étape (`squelette.md` section 0) : l'essai de l'adulte sur le prototype 5, puis l'histoire du jeu, puis le lot B. Lots A et A bis (proto 4 et 5) faits.
+- Prochaine étape (`squelette.md` section 0) : l'essai de l'adulte sur le prototype 6, puis l'histoire du jeu, puis le lot B. Lots A et A bis (proto 4, 5 et 6) faits.
 
 ## Qui teste
 - **L'adulte est le testeur.** L'élève ne teste pas les prototypes : l'adulte n'a pas de temps avec lui pour ça. Ne jamais le proposer.
@@ -73,11 +74,11 @@ Et la grille des 4 secondes, pour chaque écran : le but se voit ? ce qui se pre
 - Alors : j'arrête de coder ; j'écris la cause en 3 lignes (quelle boucle, quelle règle, quel moment) ; corrigeable dans le jeu ? Sinon une page : ce qu'on garde, ce qui change, un morceau jouable de 2 minutes. Avec la carte blanche du 13 décembre, je tranche et je le dis.
 
 ## Commandes (depuis `source/jeu/`)
-- Publier puis tester : `bash publier.sh`, puis `NODE_PATH=$(npm root -g) node pour-tous/tests/proto5.js /tmp/captures [414|320|896couche|1024]` → « PROTO 5 : TOUT VA BIEN ». **Regarder** les captures. Sur le PC Windows de l'adulte : voir la fin de `squelette.md` section 0 (Python, Chromium, fins de ligne).
+- Publier puis tester : `bash publier.sh`, puis `NODE_PATH=$(npm root -g) node pour-tous/tests/proto6.js /tmp/captures [414|320|896couche|1024]` → « PROTO 6 : TOUT VA BIEN ». **Regarder** les captures. Sur le PC Windows de l'adulte : voir la fin de `squelette.md` section 0 (Python, Chromium, fins de ligne).
 - `publier.sh` lance aussi `node tests/strategie.js` (il lit `fonctions.md` : ne pas le déplacer).
 - Publier : commit, push sur la branche de la session puis sur `main` (accord de l'adulte). `jeu/` à la racine = fichiers générés.
 
 ## Où est quoi
-- **Actif** : `pour-tous/squelette.md`, `pour-tous/proto5.html`, `pour-tous/tests/proto5.js`, `fiches/porte-7.md`, `publier.sh`, `index.html` (page des jeux).
+- **Actif** : `pour-tous/squelette.md`, `pour-tous/proto6.html`, `pour-tous/tests/proto6.js`, `fiches/porte-7.md`, `publier.sh`, `index.html` (page des jeux).
 - **Utile à relire** : `methode.md` (les 22 pièges ; la Boîte à jeux y renvoie), `fiches/porte-2.md` (exemple de tableau de bord ; la Boîte y renvoie), `pour-tous/jeu.md` (le joueur, ses erreurs fréquentes), `REPRISE.md` (l'histoire des essais n° 1 à 3).
 - **Archive** (gardée, ne commande plus, ne pas lire sans raison) : le vitrail (`pour-tous/proto1.html`, `proto2.html`), le quartier (`quartier.md`, `histoire.md`, `journal-quartier.md`, `quartier/`), l'atelier et le chantier (`atelier.html`, `chantier2.html`, `chantier-suite.*`, `plan-decoupe.md`, `plan-boucle-longue.md`, `recul.md`, `planche.html`), les essais web / Godot (`essais/`), et les documents de conception d'avant (`joueur-au-centre.md`, `fonctions.md`, `conception.md`, `cahier-des-charges.md`, `dashboard.md`, `passes-octalysis.md`, `journal-boucle.md`, `fiches/porte-1.md` à `porte-6.md`). Leurs consignes et commandes : `archives/consignes-avant-180.md`.
