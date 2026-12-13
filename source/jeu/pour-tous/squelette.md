@@ -12,6 +12,7 @@
 - Prototype 3 « 180 » publié : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (source `pour-tous/proto3.html`, copié par `publier.sh`, test `pour-tous/tests/proto3.js`).
 - **Retour de l'adulte (13 décembre, nuit)** : « ton jeu est stylé » ; « tu sembles être dans la bonne direction » ; **« à partir de "tes yeux mentent", j'ai été un peu perdu, aussi bien visuellement que dans ce qu'il faut faire »** ; « des défis devront être ajoutés » ; question : le jeu pourra-t-il faire maîtriser les compétences du cours (trouver des angles, deviner des mesures, justifier) tout en restant agréable ?
 
+- **3e retour (13 décembre, nuit)** : son validé (« rien à redire il est bien ») ; « Moins d'effets » : « carte blanche » → dans le lot A (section 11). Les leçons de ces 3 jours sont maintenant dans la Boîte à jeux (`lecons.md` famille 0, `SKILL.md` section 0 et étape 3a / 3b) ; consignes du jeu allégées (`source/jeu/CLAUDE.md`, l'ancien texte dans `archives/`).
 - **2e retour (13 décembre, nuit)** : « le rendu semble bien » ; **« la triche est possible : j'ai pu cliquer à la destination sans utiliser le curseur »** ; défis : « chrono contre son fantôme, même en le minimum de coups ; à toi de trancher ». → Recul fait et plan de la suite : **section 11** (c'est elle qui donne l'ordre maintenant ; la « prochaine étape » ci-dessous en est le lot A).
 
 **Pourquoi il est perdu au Glitch (diagnostic à partir des captures, pas encore corrigé)**
@@ -179,7 +180,7 @@ Bissectrice et triangles particuliers : à placer (relire la section 4 et la not
 - Les marques gagnées (propre, rapide, courte) sont peintes sur la ligne. Jamais de case vide. Sur la carte, une bombe de peinture dit « un défi ici ».
 
 ### L'ordre de construction (petits lots, chacun jouable, testé, joué par l'adulte)
-- **Lot A (prototype 4)** : le tag appris au Toit ; le glitch montré (la ville se tord, puis se redresse) ; bande de 3 s ; sortie toujours entière dans l'écran ; règles 1 et 2 (anti-triche) et leur test.
+- **Lot A (prototype 4)** : le tag appris au Toit ; le glitch montré (la ville se tord, puis se redresse) ; bande de 3 s ; sortie toujours entière dans l'écran ; règles 1 et 2 (anti-triche) et leur test. Plus **« Moins d'effets »** (laissé à mon choix le 13 décembre) : un interrupteur sur l'écran d'accueil, qui coupe le tremblement du glitch (remplacé par un fondu), les lignes de balayage, les secousses, les étincelles ; allumé tout seul si l'appareil demande moins de mouvement (`prefers-reduced-motion`). Le son ne change pas (« rien à redire, il est bien »).
 - **Lot B** : la Ligne à 2 routes ; le fantôme ; les marques peintes.
 - **Lot C** : Coin et Croix ; le graffiti en 3 morceaux.
 - **Lot D** : crans de 5, l'Étoile, les Jumeaux ; les mots du prof.
