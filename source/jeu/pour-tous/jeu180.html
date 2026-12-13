@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d1a">
-<title>180 · le jeu des angles (prototype 6)</title>
+<title>180 · le jeu des angles</title>
 <!--LEXEND-->
 <style>
 html,body{margin:0;height:100%;background:#0b0d1a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -21,6 +21,11 @@ const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TS = VITE ? 0.12 : 1;            // durée des animations
 const SPEED = VITE ? 2400 : 330;       // vitesse du rider (unités de la ville par seconde)
 const KEY = "angles-180-v1";
+const VERSION = "6.1";                 // une seule version vivante : le numéro se voit sur l'écran (les captures disent laquelle)
+/* le journal de partie (adresse avec ?journal, pour l'adulte qui teste) : ce que le joueur fait, gardé sur l'appareil seulement.
+   Rien ne part : l'adulte le copie lui-même (bouton « J ») et le colle dans la conversation. */
+const JOURNAL = /[?&]journal/.test(location.search), JKEY = "angles-180-journal";
+let JL = []; try { if (JOURNAL) JL = JSON.parse(localStorage.getItem(JKEY) || "[]"); } catch (e) { JL = []; }
 const FONT = "Lexend, system-ui, sans-serif";
 const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#5b6290" };
 const BOARDS = [C.wht, C.pink, C.yel, C.grn, C.rail];
@@ -51,7 +56,7 @@ const LV = [
   // le tag, appris là où l'œil dit vrai : une seule nouveauté (le toucher peint la roue)
   // needPaint (prototype 5, retour de l'adulte : « pas appris le réflexe de regarder les mesures avant d'avancer ») :
   // la flèche n'a pas de poignée tant que le tag n'est pas peint. Lire la mesure d'abord, c'est le seul chemin.
-  { q: 0, name: "LE TOIT", k: 0, start: [100, 300], h: 0, hintTag: true, needPaint: true,
+  { q: 0, name: "LE TOIT", k: 0, start: [100, 300], h: 0, hintTag: true, needPaint: true, teach: true,
     rails: [{ p: [380, 300], d: 0, a: -320, b: 300 }, { p: [320, 300], d: 50, a: 0, b: 270 }],
     exit: [1, "b"], cans: [], tags: [{ n: [320, 300], d1: 0, d2: 50 }], sq: [], route: { "320,300": 50 } },
   { q: 1, name: "LE GLITCH", k: -0.577, glitchIn: true, start: [100, 300], h: 0, hintTag: true, needPaint: true, teach: true,
@@ -222,6 +227,49 @@ const G = {
 };
 window.__g = G;
 
+function nodeNo() { if (!G.L || !G.node) return 0; const i = Object.keys(G.L.route).indexOf(key(G.node)); return i >= 0 ? i + 1 : G.L.nodes.findIndex(n => dist(n, G.node) < 1) + 1; }
+function jlog(ev, o = {}) {
+  if (!JOURNAL) return;
+  JL.push({ t: Date.now(), lv: G.lv, nm: G.L ? G.L.name : "", no: nodeNo(), ev, ...o }); if (JL.length > 3000) JL.splice(0, JL.length - 3000);
+  try { localStorage.setItem(JKEY, JSON.stringify(JL)); } catch (e) { }
+}
+function jText() {   // le journal en phrases, pour la conversation
+  const L = [`Journal du jeu 180 · v${VERSION} · ${new Date().toLocaleString("fr-FR")}`], sec = ms => Math.round(ms / 100) / 10 + " s";
+  let line = null, t0 = 0, tStop = 0;
+  const flush = () => { if (line) L.push(line); line = null; };
+  for (const e of JL) {
+    if (e.ev === "niveau") { flush(); L.push(""); L.push(`${e.nm} (niveau ${e.lv + 1})`); t0 = e.t; }
+    else if (e.ev === "arret") { flush(); line = `  croisement ${e.no} :`; tStop = e.t; }
+    else if (e.ev === "main") line += ` main ${e.ty === "tap" ? "sur le tag" : "« glisse »"} (${sec(e.t - tStop)}) ·`;
+    else if (e.ev === "tag") line += ` tag lu ${e.src === "aide" ? "par l'aide" : `au bout de ${sec(e.t - tStop)}`} ·`;
+    else if (e.ev === "essai") line += ` essai ${e.th}° (${e.ok ? "juste" : `chute ; il fallait ${e.want}°${e.eye !== null && e.eye !== e.want ? `, la vue disait ${e.eye}°` : ""}`}${e.lu ? "" : ", tag pas lu"}) ·`;
+    else if (e.ev === "reponse") line += " réponse donnée ·";
+    else if (e.ev === "sortie") { flush(); L.push(`  sortie ${e.propre ? "propre" : "avec la réponse donnée"} · ${sec(e.t - t0)} dans le niveau`); }
+    else if (e.ev === "recommencer") { flush(); L.push(""); L.push("(tout recommencé)"); }
+  }
+  flush(); return L.join("\n").replace(/ ·$/gm, "");
+}
+function openJournal() {
+  if (document.getElementById("jr")) return;
+  const d = document.createElement("div"); d.id = "jr";
+  d.style.cssText = `position:fixed;inset:0;z-index:5;background:rgba(11,13,26,.97);color:#f4f1ff;font:16px ${FONT};display:flex;flex-direction:column;gap:12px;padding:16px;box-sizing:border-box`;
+  const bt = "min-height:48px;padding:0 18px;border:0;border-radius:12px;font:900 16px " + FONT + ";";
+  d.innerHTML = `<div style="font-weight:900;font-size:20px">Journal de partie</div><div>Il reste sur cet appareil. Copie-le, puis colle-le dans la conversation.</div>
+    <textarea readonly style="flex:1;min-height:120px;font:16px ${FONT};background:#161a36;color:#f4f1ff;border:0;border-radius:10px;padding:10px;user-select:text;-webkit-user-select:text"></textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button data-k="c" style="${bt}background:#ffd23f;color:#10132a">Copier</button><button data-k="f" style="${bt}background:#2a2f5a;color:#f4f1ff">Fermer</button><button data-k="e" style="${bt}background:transparent;color:#f4f1ff;border:2px solid #5b6290">Vider le journal</button></div>`;
+  const ta = d.querySelector("textarea"); ta.value = jText();
+  d.addEventListener("click", ev => {
+    const k = ev.target.dataset && ev.target.dataset.k; if (!k) return;
+    if (k === "f") { d.remove(); cv.focus(); }
+    if (k === "e" && confirm("Vider le journal ? Ce qui est noté sera effacé.")) { JL = []; try { localStorage.removeItem(JKEY); } catch (e) { } ta.value = jText(); }
+    if (k === "c") {
+      const done = () => { ev.target.textContent = "Copié"; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, () => { ta.select(); document.execCommand("copy"); done(); });
+      else { ta.select(); document.execCommand("copy"); done(); }
+    }
+  });
+  document.body.appendChild(d);
+}
 function loadLevel(i) {
   G.lv = i; G.L = LV[i]; const L = G.L;
   G.k = L.glitchIn && !L.done ? 0 : L.k; G.kT = L.k;
@@ -231,6 +279,7 @@ function loadLevel(i) {
   G.helped = false; G.pan = [0, 0]; G.panT = [0, 0]; G.banS = null; G.banA = 0; G.truth = null; G.fade = 0;
   SAVE.lv = i; save();
   G.ph = "drop"; G.t = 0; SND.drop();
+  jlog("niveau");
 }
 
 /* caméra : la ville entière dans la place libre, vue tordue par le glitch */
@@ -276,8 +325,9 @@ function depart() {
 function arrive() {   // à la sortie : « PROPRE » seulement sans la réponse donnée
   const m = G.move; G.pos = m.to.slice(); G.move = null;
   if (G.truth && G.truth.t < 1.4) G.truth.t = 1.4;     // la ville redevient tordue avant le croisement suivant
-  if (m.ty === "exit") { G.ph = "exit"; G.t = 0; addSpray(G.L.exitP, G.helped ? "SORTIE" : "PROPRE", C.grn, true); SND.win(); burst(S(G.pos), C.grn, 26); return; }
+  if (m.ty === "exit") { G.ph = "exit"; G.t = 0; addSpray(G.L.exitP, G.helped ? "SORTIE" : "PROPRE", C.grn, true); SND.win(); burst(S(G.pos), C.grn, 26); jlog("sortie", { propre: !G.helped }); return; }
   G.node = G.pos.slice(); G.th = 0; G.ph = "stop"; G.t = 0; G.idle = 0; G.hand = null; G.handN = 0; G.paint = []; G.knob = null;
+  jlog("arret");
   if (G.miss) G.miss = null;
 }
 function wantAt() {
@@ -292,6 +342,7 @@ function commit() {
   if (G.ph !== "stop") return;
   const th = G.th, nh = n360(G.h + th);
   const ok = raysAt(G.L, G.node).some(r => adiff(r.d, nh) < 0.5);
+  { const tg = nodeTag(); jlog("essai", { th, want: wantAt(), eye: G.L.k ? G.api.eye() : null, ok, lu: !tg || G.paint.includes(tg) }); }
   G.hand = null; G.dragging = false;
   if (ok) {
     G.anim = { h0: G.h, th, t: 0 }; G.ph = "jump"; G.t = 0; G.miss = null;
@@ -316,8 +367,9 @@ function addSpray(p, s, col, big) {
   G.sprays.push({ p: p.slice(), s, col, t0: performance.now(), big }); SND.spray();
 }
 function burst(at, col, n) { if (calm()) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 220; G.parts.push({ x: at[0], y: at[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.7 + Math.random() * 0.5, col }); } }
-function applyTag(tg) {
+function applyTag(tg, src) {
   if (G.ph !== "stop" || G.paint.includes(tg)) return;
+  jlog("tag", { src: src || "joueur" });
   G.paint.push(tg); G.paintT = performance.now(); SND.spray(); G.idle = 0; G.hand = null;
 }
 
@@ -400,9 +452,10 @@ function update(dt, now) {
         else G.handN = 3;   // sinon, plus de main : la piste écrite près de la roue suffit
         G.handN++;
       }
+      if (G.hand && !G.hand.lg) { G.hand.lg = 1; jlog("main", { ty: G.hand.ty }); }
       if (G.hand) { G.hand.t += dt; if (G.hand.t > 2.2 * Math.max(TS, 0.3)) { G.hand = null; G.idle = G.handN >= 3 ? -1e9 : delay * TS - 1.2; } }
       // la réponse donnée : au 4e essai là où il y a un tag (avant : piste, puis « presque »), au 3e ailleurs. Jamais bloqué.
-      if (e >= (tg0 ? 4 : 3) && !G.dragging && G.th !== wantAt()) { if (tg0 && !G.paint.includes(tg0)) applyTag(tg0); G.th = wantAt(); G.preset = true; G.helped = true; }
+      if (e >= (tg0 ? 4 : 3) && !G.dragging && G.th !== wantAt()) { if (tg0 && !G.paint.includes(tg0)) applyTag(tg0, "aide"); G.th = wantAt(); G.preset = true; G.helped = true; jlog("reponse"); }
       break;
     }
     case "jump": {
@@ -486,7 +539,7 @@ function drawTitle(now) {
   if (calm()) { ctx.strokeStyle = C.grn; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(bx + 5, by); ctx.lineTo(bx + 10, by + 6); ctx.lineTo(bx + 18, by - 6); ctx.stroke(); }
   text(lab, bx + 34, by, { size: 16, wt: 700, col: C.wht, al: "left" });
   hit("calm", bx - 12, by - 24, lw + 58, 48);
-  text("Le jeu des angles · prototype 6", W / 2, H - 22, { size: 16, wt: 400, col: C.dim });
+  text("Le jeu des angles · v" + VERSION + (JOURNAL ? " · journal" : ""), W / 2, H - 22, { size: 16, wt: 400, col: C.dim });
 }
 function drawLevel(now) {
   const L = G.L; if (!G.cam) camFit();
@@ -542,6 +595,7 @@ function drawLevel(now) {
 }
 /* le tag du croisement est dessiné après la roue : les textes de la roue lui laissent sa place */
 function fingerAvoid() { const f = G.finger; return f ? [[f[0], f[1], 54], [f[0], f[1] + 75, 66]] : []; }   // retour de l'adulte (13 déc.) : le doigt cachait les mesures
+function canAvoid() { return G.cans.filter(c => !c.got).map(c => { const p = S(c.p); return [p[0], p[1] - 6, 18]; }); }
 function tagArcAvoid() { const tg = nodeTag(); if (!tg || G.paint.includes(tg)) return []; const P = tagPos(tg), out = []; for (let u = 0; u <= 1.001; u += 0.1) { const a = P.a1 - P.sw * u; out.push([P.p[0] + Math.cos(a) * (R + 9), P.p[1] + Math.sin(a) * (R + 9), 4]); } return out; }
 function tagAvoid() { const tg = nodeTag(); if (!tg) return []; const P = tagPos(tg); return [[P.x, P.y, 34]]; }
 function drawExit(now) {
@@ -551,11 +605,15 @@ function seg(a, b, dx = 0, dy = 0) { ctx.beginPath(); ctx.moveTo(a[0] + dx, a[1]
 function unitScr(d) { const a = scrAng(d); return [Math.cos(a), Math.sin(a)]; }
 /* une bombe de peinture (retour de l'adulte : on la prenait pour une gourde) : corps, buse, et un nuage de peinture qui sort */
 function can(x, y, col) {
-  ctx.fillStyle = col; rr(x - 7, y - 8, 14, 19, 3); ctx.fill();
-  ctx.fillStyle = C.ink; ctx.fillRect(x - 7, y - 2, 14, 3);
-  ctx.fillStyle = "#c9cde8"; ctx.beginPath(); ctx.ellipse(x, y - 9, 7, 3, 0, 0, 6.283); ctx.fill();   // le dôme
-  ctx.fillStyle = C.wht; ctx.fillRect(x - 2, y - 15, 4, 5); ctx.fillRect(x + 2, y - 14, 3, 2);         // la buse, tournée à droite
-  ctx.fillStyle = C.pink; [[9, -15, 2.2], [13, -17, 1.8], [12, -12, 1.6], [16, -14, 1.4]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, 6.283); ctx.fill(); });
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.35);
+  ctx.fillStyle = col; rr(-7, -8, 14, 20, 4); ctx.fill();                                  // le corps
+  ctx.fillStyle = C.pink; ctx.fillRect(-7, -1, 14, 6);                                     // l'étiquette
+  ctx.fillStyle = "#c9cde8"; ctx.beginPath(); ctx.moveTo(-7, -8); ctx.quadraticCurveTo(0, -16, 7, -8); ctx.closePath(); ctx.fill();   // le dôme
+  ctx.fillStyle = C.wht; ctx.fillRect(-2.5, -18, 5, 5);                                     // la buse
+  ctx.restore();
+  // le jet de peinture qui sort de la buse (en éventail, comme une bombe de tag)
+  const nx = x + Math.sin(0.35) * -15 + 3, ny = y - 15;
+  ctx.fillStyle = C.pink; [[5, -2, 2.4], [9, -5, 2], [10, 0, 1.9], [14, -3, 1.7], [15, -8, 1.4], [15, 2, 1.4], [19, -5, 1.2]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(nx + dx, ny + dy, r, 0, 6.283); ctx.fill(); });
 }
 function tagPos(t) {
   const p = S(t.n), a1 = scrAng(t.d1), a2 = scrAng(t.d2);
@@ -650,7 +708,8 @@ function drawDial(now) {
     ctx.strokeStyle = C.wht; ctx.lineCap = "round"; ctx.globalAlpha = fitB ? 0.95 : 0.7; ctx.lineWidth = fitB ? 5 : 4;
     ctx.beginPath(); ctx.arc(cx, cy, R, base, base - Math.PI * side, side > 0); ctx.stroke(); ctx.globalAlpha = 1;
     const cands = []; for (const r of [R + 22, R + 48]) for (const u of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) { const a = base - Math.PI * side * u; cands.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
-    const q = freeSpot("180", 16, cands, [[...S(G.L.exitP), 34], ...tagAvoid(), ...tagArcAvoid(), ...fingerAvoid(), [cx + Math.cos(ag) * R, cy + Math.sin(ag) * R, 22]], true);
+    const missUp = G.miss && G.miss.want !== null && !G.preset && (G.miss.s || 0) < 1.6;   // l'écart s'écrit : un seul message à la fois
+    const q = missUp ? null : freeSpot("180", 16, cands, [[...S(G.L.exitP), 34], ...tagAvoid(), ...tagArcAvoid(), ...fingerAvoid(), ...canAvoid(), [cx + Math.cos(ag) * R, cy + Math.sin(ag) * R, 22]], true);
     if (q) text("180", q[0], q[1], { size: 16, wt: 900, col: C.ink, bg: C.wht, pad: 5, r: 8 });
     // le calcul, en direct : 130 + ? = 180, puis 130 + 40 = 170… jusqu'à 130 + 50 = 180
     if (bp) { const t = Math.abs(th), same = th !== 0 && Math.sign(th) === side; G.helpTxt = same ? `${bp.v} + ${t} = ${bp.v + t}` : `${bp.v} + ? = 180`; G.helpOk = same && bp.v + t === 180; }
@@ -688,8 +747,9 @@ function drawDial(now) {
     const same = Math.sign(G.miss.want) === Math.sign(G.miss.th) || G.miss.th === 0 || Math.abs(G.miss.want) === 180;
     const lab = !same ? "DE L'AUTRE CÔTÉ" : Math.abs(G.miss.th) > Math.abs(G.miss.want) ? gap + " DE TROP" : "IL MANQUE " + gap;
     const ka = base - rad(G.th), kk = [cx + Math.cos(ka) * R, cy + Math.sin(ka) * R, 20];   // la poignée reste visible
-    const [lx, ly] = freeSpot(lab, 17, [R + 38, R + 70, R + 104].flatMap(r => [0, 0.5, -0.5, 1, -1].map(da => [cx + Math.cos(am + da) * r, cy + Math.sin(am + da) * r])), [kk, [...S(G.L.exitP), 34], ...tagAvoid(), ...tagArcAvoid()]);   // jamais sur la sortie ni sur l'arc du tag (proto 4 : « 30 DE TROP » coupé par elle)
-    if (G.ph === "stop" && (G.miss.s || 0) < 3 && !G.preset) text(lab, lx, ly, { size: 17, wt: 900, col: C.ink, bg: C.ora, pad: 7, r: 9 });
+    const [lx, ly] = freeSpot(lab, 17, [R + 38, R + 70, R + 104].flatMap(r => [0, 0.5, -0.5, 1, -1].map(da => [cx + Math.cos(am + da) * r, cy + Math.sin(am + da) * r])), [kk, [...S(G.L.exitP), 34], ...tagAvoid(), ...tagArcAvoid(), ...canAvoid()]);   // jamais sur la sortie, l'arc du tag ni une bombe (proto 4 : « 30 DE TROP » coupé par elle)
+    // un seul message à la fois : l'écart, puis l'aide écrite le remplace dès qu'elle arrive (1,6 s)
+    if (G.ph === "stop" && (G.miss.s || 0) < (G.helpTxt ? 1.6 : 3) && !G.preset) text(lab, lx, ly, { size: 17, wt: 900, col: C.ink, bg: C.ora, pad: 7, r: 9 });
   }
   // la flèche (ton virage)
   const fit = th !== 0 && Math.abs(th) !== 180 && G.paint.some(t => th === norm(t.d1 - G.h) || th === norm(t.d2 - G.h));
@@ -712,7 +772,7 @@ function drawDial(now) {
   // le nombre, au bout de la flèche
   // jamais sur la poignée (c'est elle qu'on attrape) : on cherche autour, plus loin si besoin
   const vir = (G.dragging ? "" : "VIRAGE ") + Math.abs(th) + "°";   // prototype 6 : le nombre jaune a un nom (le rose, c'est la mesure entre 2 rails) ; court sous le doigt
-  const vcand = [R + 30, R + 62, R + 94, R + 130].flatMap(r => [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1].map(da => [cx + Math.cos(ag + da) * r, cy + Math.sin(ag + da) * r])), vav = [[tx, ty, 20], [...S(G.L.exitP), 34], ...tagAvoid(), ...fingerAvoid()];
+  const vcand = [R + 30, R + 62, R + 94, R + 130].flatMap(r => [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1].map(da => [cx + Math.cos(ag + da) * r, cy + Math.sin(ag + da) * r])), vav = [[tx, ty, 20], [...S(G.L.exitP), 34], ...tagAvoid(), ...fingerAvoid(), ...canAvoid()];
   let vtx = vir, vq = freeSpot(vir, 20, vcand, vav, true); if (!vq) { vtx = Math.abs(th) + "°"; vq = freeSpot(vtx, 20, vcand, vav); }   // pas de place : le nombre seul
   const [lx, ly] = vq;
   if (!lk && !(G.miss && G.ph === "stop" && (G.miss.s || 0) < 3)) text(vtx, lx, ly, { size: 20, wt: 900, col: C.ink, bg: fit ? C.grn : C.yel, pad: 7, r: 10 });
@@ -720,7 +780,7 @@ function drawDial(now) {
   if (G.helpTxt && !(G.miss && (G.miss.s || 0) < 1.6)) {
     const cands = [];
     for (const r of [R + 34, R + 70, R + 108]) for (const a of [Math.PI / 2, -Math.PI / 2, Math.PI / 2 + 0.5, Math.PI / 2 - 0.5, -Math.PI / 2 + 0.5, -Math.PI / 2 - 0.5, 0, Math.PI]) cands.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
-    const sp = freeSpot(G.helpTxt, 18, cands, [[tx, ty, 22], [...S(G.L.exitP), 34], ...tagAvoid(), ...tagArcAvoid(), ...fingerAvoid()], true);
+    const sp = freeSpot(G.helpTxt, 18, cands, [[tx, ty, 22], [...S(G.L.exitP), 34], ...tagAvoid(), ...tagArcAvoid(), ...fingerAvoid(), ...canAvoid()], true);
     if (sp) text(G.helpTxt, sp[0], sp[1], { size: 18, wt: 900, col: C.ink, bg: G.helpOk ? C.grn : C.yel, pad: 7, r: 9 });
   }
   // la réponse donnée (4e essai) : jamais bloqué, et on dit quoi faire
@@ -747,8 +807,14 @@ function drawRider(now) {
 }
 function rider(x, y, a, sc) {     // vu de dessus : la planche, les épaules, la tête et sa casquette
   ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
+  // l'avant se voit toujours (retour de l'adulte : « discerner l'avant de l'arrière, sinon on se perd pour savoir où tourner ») :
+  // un faisceau de phare devant, un nez pointu, 2 feux arrière
+  const fx = ctx.createLinearGradient(20, 0, 78, 0); fx.addColorStop(0, "rgba(255,240,180,.55)"); fx.addColorStop(1, "rgba(255,240,180,0)");
+  ctx.fillStyle = fx; ctx.beginPath(); ctx.moveTo(22, -5); ctx.lineTo(78, -20); ctx.lineTo(78, 20); ctx.lineTo(22, 5); ctx.closePath(); ctx.fill();
   ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(3, 4, 21, 9, 0, 0, 6.283); ctx.fill();
-  ctx.fillStyle = BOARDS[SAVE.board] || C.wht; rr(-20, -7, 40, 14, 7); ctx.fill();
+  ctx.fillStyle = BOARDS[SAVE.board] || C.wht; rr(-20, -7, 38, 14, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(12, -7); ctx.lineTo(27, 0); ctx.lineTo(12, 7); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#fff6c8"; ctx.beginPath(); ctx.arc(23, 0, 2.6, 0, 6.283); ctx.fill();          // le phare
+  ctx.fillStyle = C.pink; ctx.fillRect(-21, -6, 3, 4); ctx.fillRect(-21, 2, 3, 4);                    // les feux arrière
   ctx.fillStyle = C.ink; [-13, 13].forEach(bx => { ctx.fillRect(bx - 2, -9, 4, 3); ctx.fillRect(bx - 2, 6, 4, 3); });
   ctx.fillStyle = "#6a4cff"; ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 12, 0, 0, 6.283); ctx.fill();
   ctx.fillStyle = "#f2c49b"; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, 6.283); ctx.fill();
@@ -776,6 +842,12 @@ function drawHud(now) {
   if (rs) text("ENCORE", 56, 72, { size: 16, wt: 800, col: C.ink, bg: C.ora, pad: 6, r: 8 });
   btnCircle(W - 30, 30, "rgba(244,241,255,.18)", () => { const x = W - 30, y = 30; ctx.fillStyle = C.wht; ctx.beginPath(); ctx.moveTo(x - 10, y - 4); ctx.lineTo(x - 5, y - 4); ctx.lineTo(x + 1, y - 9); ctx.lineTo(x + 1, y + 9); ctx.lineTo(x - 5, y + 4); ctx.lineTo(x - 10, y + 4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.wht; ctx.lineWidth = 2.5; if (SAVE.mute) { ctx.beginPath(); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x + 11, y + 5); ctx.moveTo(x + 11, y - 5); ctx.lineTo(x + 5, y + 5); ctx.stroke(); } else { ctx.beginPath(); ctx.arc(x + 2, y, 8, -0.8, 0.8); ctx.stroke(); } });
   hit("mute", W - 54, 6, 48, 48);
+  if (JOURNAL) {   // le carnet du journal (mode testeur)
+    btnCircle(W - 84, 30, "rgba(255,210,63,.85)", () => { ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.strokeRect(W - 92, 20, 16, 20); [26, 31, 36].forEach(y => { ctx.beginPath(); ctx.moveTo(W - 89, y); ctx.lineTo(W - 79, y); ctx.stroke(); }); });
+    hit("journal", W - 108, 6, 48, 48);
+  }
+  // le numéro de version, discret (les captures disent quelle version)
+  if (G.ph !== "title") text("v" + VERSION, 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", a: 0.5 });
   if (G.L && G.ph !== "title" && G.ph !== "map") {
     const lines = LV.filter(l => l.q === G.L.q), idx = LV.indexOf(G.L) - LV.indexOf(lines[0]);
     const nb = text(G.L.name, W / 2, 24, { size: 16, wt: 800, col: C.wht });
@@ -890,10 +962,11 @@ cv.addEventListener("pointerup", e => {
 cv.addEventListener("pointercancel", () => { P = null; G.dragging = false; G.finger = null; });
 function press(id) {
   if (id === "mute") { audioOn(); setMute(!SAVE.mute); return; }
+  if (id === "journal") { openJournal(); return; }
   if (id === "calm") { SAVE.calm = !calm(); save(); return; }
   if (id === "restart") {
     const now = performance.now();
-    if (G.rst && now - G.rst < 3000) { G.rst = 0; SAVE = { lv: 0, cans: [], board: SAVE.board, mute: SAVE.mute, done: false }; save(); LV.forEach(l => l.done = false); G.ph = "title"; G.L = null; G.first = true; return; }
+    if (G.rst && now - G.rst < 3000) { G.rst = 0; jlog("recommencer"); SAVE = { lv: 0, cans: [], board: SAVE.board, mute: SAVE.mute, done: false }; save(); LV.forEach(l => l.done = false); G.ph = "title"; G.L = null; G.first = true; return; }
     G.rst = now; return;
   }
   if (id.startsWith("tag:")) { applyTag(G.L.tags[+id.slice(4)]); return; }
@@ -905,6 +978,7 @@ function tapAny() {
 }
 cv.addEventListener("keydown", e => {
   audioOn();
+  if (JOURNAL && e.key.toLowerCase() === "j") { openJournal(); e.preventDefault(); return; }
   if (G.ph === "title" && e.key.toLowerCase() === "m") { press("calm"); e.preventDefault(); return; }   // M = « moins d'effets » au clavier
   if (G.ph === "title" && (e.key === "Enter" || e.key === " ")) { tapAny(); e.preventDefault(); return; }
   if (G.ph === "map" && (e.key === "Enter" || e.key === " ")) { press("replay"); e.preventDefault(); return; }

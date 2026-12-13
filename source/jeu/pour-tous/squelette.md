@@ -5,10 +5,20 @@
 > Ce fichier commande le jeu. Il est court exprès : tout ce qui suit en découle.
 
 
-## 0. REPRENDRE ICI (mis à jour le 13 décembre, soir : prototype 6)
+## 0. REPRENDRE ICI (mis à jour le 13 décembre, fin de soirée : version 6.1, une seule version vivante)
 > Pour un autre compte Claude : lis cette section, puis les sections 1 à 11. Ce fichier commande le jeu ; `jeu.md` (vitrail) ne sert plus que pour l'étape 1 (le joueur, les erreurs fréquentes).
 
-**Où on en est (13 décembre, soir : prototype 6 publié, en attente de l'essai de l'adulte)**
+**Où on en est (13 décembre, fin de soirée : v6.1 publiée ; l'histoire écrite, en attente de l'accord de l'adulte)**
+- **Changement de méthode (proposé par moi, accepté : « ok vas-y »)** : plus de « prototype N ». **Une seule version vivante** : `pour-tous/jeu180.html` (le 6 renommé), son numéro dans le fichier (`VERSION`, affiché en bas à gauche du jeu et sous le titre). Test : `pour-tous/tests/jeu180.js` → « 180 : TOUT VA BIEN » aux 4 tailles.
+- **Le robot débutant** (`pour-tous/tests/debutant.js`) : il joue tout le jeu comme un débutant (il suit la main, vise d'abord à l'œil, puis recopie le tag, puis fait juste ; au bout de 5 essais il prend la réponse). Il vérifie qu'à chaque arrêt et après chaque chute **quelque chose le guide** (main, calcul écrit, « PAS GRAVE »), relit chaque écran photographié (textes de 16 px au moins, jamais l'un sur l'autre ni sur une bombe), puis fabrique **la planche** (`planche-N.png` : tous les écrans, 12 par image) et le journal. « DÉBUTANT : JAMAIS PERDU ». Bug planté (plus aucune main) : 10 problèmes attrapés. **Je regarde la planche à chaque version**, l'adulte n'a pas à le faire.
+- **Le journal de partie** (pour l'adulte) : https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html?journal → un bouton carnet (ou la touche J) ; il raconte en phrases ce qui s'est passé (« croisement 1 : tag lu au bout de 2 s · essai 90° (chute ; il fallait 60°, la vue disait 90°) · essai 60° (juste) »). Il reste sur l'appareil ; « Copier » puis le coller dans la conversation. Sans `?journal`, rien n'est noté.
+- **Retour de l'adulte (13 décembre, fin de soirée)**, ses mots : « Plutôt que de refaire à chaque fois plusieurs prototypes, faut-il changer de stratégie ? » ; sur « SORTIE » à la Ligne 1 : « il me semble que je m'étais trompé exprès, je ne suis plus sûr » ; « tes étapes pour guider sont de mieux en mieux (écriture verte quand c'est juste, 150 + ? = 180) » ; « je ne vois pas tous les défauts, et même quand je les vois, compliqué de tout décrire à l'écrit » ; « personne ne sait pourquoi le rider roule, ni à quoi servent les bombes : ah, ce sont des bombes ? Je croyais que c'était des gourdes d'eau » ; « fais en sorte qu'on puisse discerner l'avant de l'arrière de la voiture ».
+- **Ce que la v6.1 change** : l'avant du rider se voit (un phare et son faisceau, une planche en pointe ; feux roses à l'arrière) ; la bombe redessinée (penchée, bouchon blanc, étiquette rose, un nuage de peinture qui sort) ; le journal ; le numéro de version ; et ce que **la planche** a montré : (1) le Toit 4 (1er tag du jeu) n'avait pas l'aide « SUIS LA PEINTURE » tout de suite ; (2) après une chute, jusqu'à 3 messages à la fois (« 30 DE TROP », « 180 », le calcul) : maintenant **un seul** (l'écart, puis l'aide le remplace) ; (3) le « 180 » blanc se posait sur la bombe : les bulles évitent les bombes (vérifié par le robot).
+- **Ce que la planche montre encore (pas corrigé, exprès)** : le tuto parle beaucoup (calcul écrit, « VIRAGE 0° » et main à chaque arrêt) : les aides doivent s'effacer d'un niveau à l'autre (lot B) ; « sortie propre » et le rond vert ne veulent rien dire sans l'histoire.
+- **L'histoire** : `pour-tous/histoire-180.md` (la ville s'éteint à cause du Glitch, les rails la rallument, le rond vert devient le **relais**, les bombes = la **peinture** à dépenser pour sa couleur et ses propres lignes, Néon a peint les tags). **Rien n'entre dans le jeu avant l'accord de l'adulte.**
+- **Prochaine étape** : l'accord (ou les corrections) de l'adulte sur l'histoire, puis le lot B : le 1er quartier libre (2 routes justes, la bombe sur la longue, le relais qui rallume, les aides qui s'effacent).
+
+**Avant (13 décembre, soir : prototype 6)**
 - **Prototype 6** : même adresse, source `pour-tous/proto6.html` (le 5 renommé), test `pour-tous/tests/proto6.js` → « PROTO 6 : TOUT VA BIEN » aux 4 tailles.
 - **Retour de l'adulte sur le 5 (13 décembre, soir, captures iPhone de la Ligne)**, ses mots : « est-ce qu'il manque des étapes pour comprendre le pourquoi du 180 ? » ; sur la Ligne 3 : « un peu flou, fouillis visuel, peut-être manque de repères, est-ce qu'il manque une ou des mesures, des étapes avant cela, des instructions pour aider ? » ; « fais-toi tes retours, pas uniquement sur ce que je t'envoie » ; puis « carte blanche ».
 - **Ce que ses captures montrent (la cause)** :
@@ -246,7 +256,7 @@ Bissectrice et triangles particuliers : à placer (relire la section 4 et la not
 ### L'ordre de construction (petits lots, chacun jouable, testé, joué par l'adulte)
 - **Lot A (prototype 4) — FAIT le 13 décembre (nuit), détail section 0 et 9 bis** : le tag appris au Toit ; le glitch montré (la ville se tord, puis se redresse) ; bande de 3 s ; sortie toujours entière dans l'écran ; règles 1 et 2 (anti-triche) et leur test. Plus **« Moins d'effets »** (laissé à mon choix le 13 décembre) : un interrupteur sur l'écran d'accueil, qui coupe le tremblement du glitch (remplacé par un fondu), les lignes de balayage, les secousses, les étincelles ; allumé tout seul si l'appareil demande moins de mouvement (`prefers-reduced-motion`). Le son ne change pas (« rien à redire, il est bien »).
 - **Lot A bis (prototype 5) — FAIT le 13 décembre (journée), détail section 0** : lire le tag d'abord, la trace, la Ligne 1 ville droite, 2 anneaux, l'aide en 3 temps, le trou des 3 ratés bouché, les bombes sur des routes apprises.
-- **L'histoire** (avant le lot B : à quoi sert ce qu'on gagne).
+- **L'histoire** (avant le lot B : à quoi sert ce qu'on gagne) — écrite le 13 décembre : `histoire-180.md`, en attente de l'accord de l'adulte.
 - **Lot B** : la Ligne à 2 routes ; le fantôme ; les marques peintes.
 - **Lot C** : Coin et Croix ; le graffiti en 3 morceaux.
 - **Lot D** : crans de 5, l'Étoile, les Jumeaux ; les mots du prof.

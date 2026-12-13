@@ -1,6 +1,7 @@
-/* Test du prototype 6, « 180 » (squelette.md, section 0 : lire le tag d'abord, le tag derrière toi, l'aide en 3 temps ;
+/* Test du jeu « 180 » (une seule version vivante, pour-tous/jeu180.html ; v6.1 : journal, avant de la voiture ; le robot débutant et la planche : tests/debutant.js)
+   Historique : prototype 6, « 180 » (squelette.md, section 0 : lire le tag d'abord, le tag derrière toi, l'aide en 3 temps ;
    prototype 6 : le demi-tour « 180 » et le calcul dans la roue à toute la Ligne, lire obligatoire à toute la Ligne, le croisement suivant hors de la roue).
-   NODE_PATH=$(npm root -g) node pour-tous/tests/proto6.js [dossier des captures] [414|320|896couche|1024]
+   NODE_PATH=$(npm root -g) node pour-tous/tests/jeu180.js [dossier des captures] [414|320|896couche|1024]
    Joué au doigt (414, 320, 896 couché : vrais glissés) et à la souris (1024), avec des erreurs exprès.
    Contrôlé à chaque arrêt : textes de 16 px au moins, dans l'écran, jamais l'un sur l'autre ;
    la roue et la sortie entières dans l'écran ; zones à toucher de 44 px ; aucun mot qui juge ; pas de rouge.
@@ -16,7 +17,7 @@
 const {chromium} = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const FILE = process.env.FILE || path.join(__dirname, "..", "..", "..", "..", "jeu", "angles-180.html");   // la version publiée (avec Lexend) : lancer publier.sh avant
-const OUT = process.argv[2] || "/tmp/captures-proto6";
+const OUT = process.argv[2] || "/tmp/captures-180";
 const ONLY = process.argv[3] || "";
 fs.mkdirSync(OUT, {recursive: true});
 const VPS = [
@@ -270,6 +271,6 @@ const bad = (vp, m) => { fails++; console.log(`  ✗ [${vp}] ${m}`); };
     await ctx.close();
   }
   await browser.close(); srv.close();
-  console.log(fails ? `PROTO 6 : ${fails} PROBLÈME(S)` : "PROTO 6 : TOUT VA BIEN");
+  console.log(fails ? `180 : ${fails} PROBLÈME(S)` : "180 : TOUT VA BIEN");
   process.exit(fails ? 1 : 0);
 })();

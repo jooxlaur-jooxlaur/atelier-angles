@@ -27,13 +27,16 @@
 ## Le jeu en cours : « 180 » (13 décembre 2026)
 - Un rider sur les rails d'une ville la nuit ; on attrape la flèche du cadran et on règle le virage ; le calcul de l'angle décide de la sortie.
 - Conception : `pour-tous/squelette.md` (il commande ; `pour-tous/jeu.md` ne sert plus que pour le joueur et ses erreurs fréquentes).
-- Prototype 6 : `pour-tous/proto6.html` → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie).
+- **Une seule version vivante** (plus de « prototype N » depuis le 13 décembre) : `pour-tous/jeu180.html` → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie). Son numéro : `VERSION` dans le fichier (v6.1), visible à l'écran. Chaque changement = le numéro monte.
+- L'histoire : `pour-tous/histoire-180.md` (proposée, en attente de l'accord de l'adulte).
+- **Journal de partie** pour l'adulte : ajouter `?journal` à l'adresse ; bouton carnet ou touche J, « Copier », coller dans la conversation. Reste sur l'appareil.
 - Retours de l'adulte : `fiches/porte-7.md` (tableau « Retour | Ce qui change »), ses mots exacts.
-- Prochaine étape (`squelette.md` section 0) : l'essai de l'adulte sur le prototype 6, puis l'histoire du jeu, puis le lot B. Lots A et A bis (proto 4, 5 et 6) faits.
+- Prochaine étape (`squelette.md` section 0) : l'accord de l'adulte sur l'histoire, puis le lot B. Lots A et A bis (proto 4, 5, 6, v6.1) faits.
 
 ## Qui teste
 - **L'adulte est le testeur.** L'élève ne teste pas les prototypes : l'adulte n'a pas de temps avec lui pour ça. Ne jamais le proposer.
 - Avant de donner une version à l'adulte, **je la joue moi-même en entier**, comme le joueur, et je remplis la grille « Envie » (plus bas).
+- **Le robot débutant** joue chaque version et fabrique la planche de tous les écrans : **je la regarde moi-même** (l'adulte : « sur une image, j'aurai du mal à voir ce qui cloche »). Il ne remplace pas la grille « Envie ».
 
 ## Les règles qui ne se discutent pas
 - **Les 2 points** de `CLAUDE.md` (racine) : il ne manque aucune étape ; jamais se sentir nul.
@@ -74,11 +77,12 @@ Et la grille des 4 secondes, pour chaque écran : le but se voit ? ce qui se pre
 - Alors : j'arrête de coder ; j'écris la cause en 3 lignes (quelle boucle, quelle règle, quel moment) ; corrigeable dans le jeu ? Sinon une page : ce qu'on garde, ce qui change, un morceau jouable de 2 minutes. Avec la carte blanche du 13 décembre, je tranche et je le dis.
 
 ## Commandes (depuis `source/jeu/`)
-- Publier puis tester : `bash publier.sh`, puis `NODE_PATH=$(npm root -g) node pour-tous/tests/proto6.js /tmp/captures [414|320|896couche|1024]` → « PROTO 6 : TOUT VA BIEN ». **Regarder** les captures. Sur le PC Windows de l'adulte : voir la fin de `squelette.md` section 0 (Python, Chromium, fins de ligne).
+- Publier puis tester : `bash publier.sh`, puis `NODE_PATH=$(npm root -g) node pour-tous/tests/jeu180.js /tmp/captures [414|320|896couche|1024]` → « 180 : TOUT VA BIEN ». **Regarder** les captures.
+- Le robot débutant : `NODE_PATH=$(npm root -g) node pour-tous/tests/debutant.js /tmp/deb [414|320]` → « DÉBUTANT : JAMAIS PERDU », puis **regarder** `/tmp/deb/planche-*.png` et `journal.txt`. Sur le PC Windows de l'adulte : voir la fin de `squelette.md` section 0 (Python, Chromium, fins de ligne).
 - `publier.sh` lance aussi `node tests/strategie.js` (il lit `fonctions.md` : ne pas le déplacer).
 - Publier : commit, push sur la branche de la session puis sur `main` (accord de l'adulte). `jeu/` à la racine = fichiers générés.
 
 ## Où est quoi
-- **Actif** : `pour-tous/squelette.md`, `pour-tous/proto6.html`, `pour-tous/tests/proto6.js`, `fiches/porte-7.md`, `publier.sh`, `index.html` (page des jeux).
+- **Actif** : `pour-tous/squelette.md`, `pour-tous/histoire-180.md`, `pour-tous/jeu180.html`, `pour-tous/tests/jeu180.js`, `pour-tous/tests/debutant.js`, `fiches/porte-7.md`, `publier.sh`, `index.html` (page des jeux).
 - **Utile à relire** : `methode.md` (les 22 pièges ; la Boîte à jeux y renvoie), `fiches/porte-2.md` (exemple de tableau de bord ; la Boîte y renvoie), `pour-tous/jeu.md` (le joueur, ses erreurs fréquentes), `REPRISE.md` (l'histoire des essais n° 1 à 3).
 - **Archive** (gardée, ne commande plus, ne pas lire sans raison) : le vitrail (`pour-tous/proto1.html`, `proto2.html`), le quartier (`quartier.md`, `histoire.md`, `journal-quartier.md`, `quartier/`), l'atelier et le chantier (`atelier.html`, `chantier2.html`, `chantier-suite.*`, `plan-decoupe.md`, `plan-boucle-longue.md`, `recul.md`, `planche.html`), les essais web / Godot (`essais/`), et les documents de conception d'avant (`joueur-au-centre.md`, `fonctions.md`, `conception.md`, `cahier-des-charges.md`, `dashboard.md`, `passes-octalysis.md`, `journal-boucle.md`, `fiches/porte-1.md` à `porte-6.md`). Leurs consignes et commandes : `archives/consignes-avant-180.md`.
