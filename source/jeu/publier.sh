@@ -31,6 +31,10 @@ open('../../jeu/angles-180.html', 'w', encoding='utf-8', newline='\n').write(src
 src = open('pour-tous/jeu180-v10.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src
 open('../../jeu/angles-180-v10.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
+# la v11 (le jeu complet, commencé le 15 décembre : la carte de la ville, un chapitre par règle) : à côté de la 10 et de la 9.0
+src = open('pour-tous/jeu180-v11.html', encoding='utf-8').read()
+assert '<!--LEXEND-->' in src
+open('../../jeu/angles-180-v11.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
 # la 7.x (les aiguillages en 6 quartiers) reste jouable à côté, pour comparer
 src = open('pour-tous/jeu180.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src
