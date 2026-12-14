@@ -74,9 +74,38 @@ button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .lv.paper,.lv.paper .hd{background:#f3ecd9;color:#1d2238}
 .lv.paper .hd button{background:#e2d8bd;color:#1d2238}
 .lv.paper .panel{background:#e9dfc4;color:#1d2238;border-color:#c9bfa3}
+/* la coque */
+.tscreen{position:relative}.tscreen > *:not(.tbg){position:relative;z-index:1}
+.tbg{position:absolute;inset:0;width:100%;height:100%;opacity:.55;z-index:0}
+#app.wipe{animation:wp .22s steps(3)}@keyframes wp{0%{clip-path:inset(0 0 100% 0)}100%{clip-path:inset(0)}}
+.inp{font-family:inherit;font-size:24px;font-weight:900;letter-spacing:.15em;text-transform:uppercase;text-align:center;width:min(300px,86vw);min-height:54px;border-radius:14px;border:2px solid #5b6290;background:#0b0d1a;color:#ffd23f}
+.mapw{flex:1 1 auto;min-height:0;overflow:auto;position:relative;display:flex;flex-direction:column;gap:12px;padding:14px 12px 20px;align-items:stretch}
+.mapl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.isl,.stop{position:relative;display:flex;align-items:center;gap:12px;text-align:left;background:#161a36;border:3px solid var(--c);border-radius:20px;padding:10px 14px;min-height:72px;color:#f4f1ff;width:min(340px,88%);box-shadow:0 0 14px color-mix(in srgb,var(--c) 45%,transparent)}
+.isl.l{align-self:flex-start}.isl.r{align-self:flex-end}.stop{align-self:center;width:min(460px,100%)}
+.isl .in,.stop .sn{flex:0 0 44px;height:44px;border-radius:50%;background:var(--c);color:#10132a;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900}
+.isl .tx,.stop .tx{display:flex;flex-direction:column;gap:2px;font-size:16px}.isl .tx span,.stop .tx span{color:#aab0d8;font-weight:600}
+.isl.lock,.stop.lock{border-style:dashed;border-color:#3a4078;box-shadow:none;color:#aab0d8}.isl.lock .in,.stop.lock .sn{background:#2a2f5a;color:#aab0d8}
+.isl.lock .in{animation:px .8s steps(2) infinite}
+.isl.won::after{content:"";position:absolute;inset:-7px;border-radius:24px;border:2px solid var(--c);opacity:.5}
+.isl.no,.stop.no{animation:shake .35s}
+.stop.done .sn{background:#7dff9a}.stop.boss{border-width:4px}
+.qhead{margin:8px 12px 0;padding:10px 14px;border-radius:16px;border:2px solid var(--c);display:flex;flex-direction:column;gap:2px;text-align:center}.qhead b{color:var(--c);font-size:18px}.qhead span{color:#d6d9f2}
+.codeb{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:800;color:#aab0d8}.codeb b{font-size:26px;letter-spacing:.2em;color:#ffd23f}.codeb .pf{color:#7dff9a}
+.spotw{align-items:center;text-align:center}.wall{width:min(420px,100%);height:auto;flex-shrink:0}
+.cols{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.colb{width:52px;height:52px;border-radius:50%;border:3px solid #0b0d1a;color:#10132a;display:flex;align-items:center;justify-content:center}.colb.on{outline:3px solid #f4f1ff}
+.pcard{background:#f3ecd9;color:#1d2238;border-radius:12px;padding:10px 12px;text-align:left;width:min(460px,100%);font-size:16px;line-height:1.5;flex-shrink:0}
+.over.scroll{justify-content:flex-start}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;width:min(640px,100%)}
+.cst{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px}.cst .ci{color:#ffd23f}.cst.lock{border-style:dashed;opacity:.75}.cst.lock .ci{color:#5b6290}.cst .pr{color:#7dff9a;font-weight:700}
+.cst.shine{border-color:#ffd23f;box-shadow:0 0 12px rgba(255,210,63,.5)}
+.tog{background:#2a2f5a;color:#f4f1ff;border:2px solid #5b6290}.tog.on{background:#7dff9a;color:#10132a;border-color:#7dff9a}
+.crewin{border:3px solid var(--c);border-radius:16px;padding:10px 16px;display:flex;flex-direction:column;gap:4px;box-shadow:0 0 18px var(--c)}.crewin b{color:var(--c);font-size:19px}
 @media (orientation:landscape) and (max-height:600px){
   .lv{display:grid;grid-template-columns:1fr minmax(300px,42%);grid-template-rows:52px 1fr}
   .hd{grid-column:1/3}.fig{grid-column:1;grid-row:2}
+  .lv:has(.mapw){display:flex}
+  .lv .codeb{flex-direction:row;border-left:0;border-top:2px solid #2a2f5a;min-height:56px;padding:4px}
   .panel{grid-column:2;grid-row:2;border-top:0;border-left:2px solid #2a2f5a;overflow:auto;display:flex;flex-direction:column;justify-content:center}
 }
 .pulse{animation:pl .9s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}
@@ -91,10 +120,10 @@ body.calme *{animation:none!important;transition:none!important}body.calme .draw
 <div id="app"></div>
 <script>
 "use strict";
-const VERSION = "7.0 (chantier)";
+const VERSION = "7.1 (chantier)";
 const QS = location.search, VITE = /[?&]vite/.test(QS), SPD = VITE ? 1400 : 150, TS = VITE ? 0.12 : 1;
 const KEY = "angles-180-v7";
-const SAVE0 = () => ({ done: [], learned: [], m: {}, ml: {}, named: [], seen: [], paint: 0, crew: 0, prof: false, calme: false });
+const SAVE0 = () => ({ done: [], learned: [], m: {}, ml: {}, named: [], seen: [], paint: 0, crew: 0, prof: false, calme: false, pseudo: "", colI: 0, muet: false, musique: true, proofs: [] });
 let SAVE = SAVE0();
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { } };
@@ -129,6 +158,11 @@ const ICO = {
   book: '<svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"/><rect x="22" y="6" width="12" height="12" rx="3"/><rect x="6" y="22" width="12" height="12" rx="3"/><path d="M22 34l6-12 6 12z"/></svg>',
   prol: '<svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 30L20 16"/><path d="M24 12L28 8M31 5L34 2" stroke-dasharray="2 4"/></svg>',
   sol: '<svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M20 5a10 10 0 0 0-6 18v5h12v-5a10 10 0 0 0-6-18z"/><path d="M15 33h10"/></svg>',
+  back: '<svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 8L12 20l12 12"/></svg>',
+  spot: '<svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 34V14l14-8 14 8v20z"/><path d="M14 26l12-6M14 20l7-3"/></svg>',
+  ok: '<svg viewBox="0 0 40 40" width="26" height="26" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21l8 8 16-17"/></svg>',
+  crown: '<svg viewBox="0 0 40 40" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" aria-hidden="true"><path d="M6 30L4 12l10 8 6-12 6 12 10-8-2 18z"/></svg>',
+  lockb: '<svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><rect x="9" y="18" width="22" height="16" rx="3"/><path d="M14 18v-5a6 6 0 0 1 12 0v5"/></svg>',
   bar: '<svg viewBox="0 0 40 40" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><rect x="3" y="14" width="34" height="12" rx="3"/><path d="M22 14v12"/></svg>' };
 const hat = nm => `<span class="hat"><svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11L50 2L97 11" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" style="stroke-width:2px"/></svg>${nm}</span>`;
 
@@ -382,31 +416,216 @@ function routesAll(F) {
 }
 function solvableRoutes(F) { const { kn } = solveAll(F, truthStart(F), true); return routesAll(F).filter(r => r.filter(x => x.gl).every(x => kn.has(x.sec))); }
 
-/* ================= LE CODE DE SAUVEGARDE (repris en E4) ================= */
+/* ================= LES QUARTIERS : la carte du monde ================= */
+const Q = [
+  { n: "LA LIGNE", crew: "les Plats", col: "#3ee8ff", k: "ligne", lv: [0, 1, 3], mus: [0, 3, 7, 10], bpm: 112 },
+  { n: "LE COIN", crew: "les Carrés", col: "#ffd23f", k: "coin", lv: [], mus: [0, 4, 7, 11], bpm: 104 },
+  { n: "LA CROIX", crew: "les Croisés", col: "#ff4fa3", k: "croix", lv: [], mus: [0, 3, 6, 10], bpm: 120 },
+  { n: "LA PART", crew: "les Parts", col: "#7dff9a", k: "part", lv: [], mus: [0, 2, 7, 9], bpm: 108 },
+  { n: "LES JUMEAUX", crew: "les Jumeaux", col: "#b98cff", k: "f", lv: [2], mus: [0, 5, 7, 12], bpm: 116 },
+  { n: "LA BOUCLE", crew: "la Boucle", col: "#4f8cff", k: "tri", lv: [], mus: [0, 3, 5, 7], bpm: 124 },
+  { n: "LE CŒUR DU GLITCH", crew: "tous les crews", col: "#f4f1ff", k: null, lv: [], mus: [0, 1, 6, 7], bpm: 132 },
+];
+const qOf = id => Q.findIndex(q => q.lv.includes(id));
+const bossOf = q => Q[q].lv[Q[q].lv.length - 1];
+const crewDone = q => Q[q].lv.length > 0 && SAVE.done.includes(bossOf(q));
+const qOpen = q => SAVE.prof || q === 0 || (q < 6 ? crewDone(q - 1) : Q.slice(0, 6).every((x, i) => crewDone(i)));
+const lvOpen = (q, j) => { if (SAVE.prof) return true; const L = Q[q].lv, before = L.slice(0, j).filter(id => !SAVE.done.includes(id)).length; return j === L.length - 1 && L.length > 1 ? before === 0 : before <= 1; };   // on peut sauter une ville ; le mini-boss demande toutes les villes
+
+/* ================= LE CODE DE SAUVEGARDE : 6 signes, à recopier pour changer d'appareil ================= */
 const PROFH = 448630920;
 const fnv = s => { let h = 0x811c9dc5; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
 const mastered = k => (SAVE.m[k] || 0) >= 3 && ((SAVE.ml[k] || []).length >= 2 || (SAVE.m[k] || 0) >= 5);
+const AB = "23456789ABCDEFGHJKMNPQRSTUVWXYZ", M6 = 31 ** 6, SALT = 123456789;      // 31 signes, sans 0/O ni 1/I/L qui se confondent
+function encode() {
+  let n = 0; Q.forEach((q, i) => { const c = Math.min(7, q.lv.filter(id => SAVE.done.includes(id)).length); n = n * 8 + c; });
+  const ck = (n * 2654435761 >>> 0) % 251; let x = (n * 251 + ck + SALT) % M6, s = "";
+  for (let i = 0; i < 6; i++) { s = AB[x % 31] + s; x = Math.floor(x / 31); }
+  return s;
+}
+function decode(s) {
+  s = (s || "").toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+  if (s.length !== 6 || [...s].some(c => !AB.includes(c))) return null;
+  let x = 0; for (const c of s) x = x * 31 + AB.indexOf(c);
+  x = (x - SALT + M6) % M6;
+  const ck = x % 251, n = Math.floor(x / 251);
+  if ((n * 2654435761 >>> 0) % 251 !== ck || n >= 8 ** 7) return null;
+  const counts = []; let m = n; for (let i = 6; i >= 0; i--) { counts[i] = m % 8; m = Math.floor(m / 8); }
+  return counts;
+}
+function applyCode(counts) {
+  const keep = { pseudo: SAVE.pseudo, colI: SAVE.colI, muet: SAVE.muet, musique: SAVE.musique, calme: SAVE.calme };
+  SAVE = Object.assign(SAVE0(), keep);
+  counts.forEach((c, i) => Q[i].lv.slice(0, c).forEach(id => { SAVE.done.push(id); const t = LV[id].teach; if (t && !SAVE.learned.includes(t)) SAVE.learned.push(t); }));
+  SAVE.named = SAVE.learned.slice(); SAVE.seen = Object.keys(SYM).concat("jump"); save();
+}
 
-/* ================= LA COQUE (provisoire : refaite en E4) ================= */
+/* ================= LA MUSIQUE : une boucle par quartier, fabriquée par le jeu ================= */
+let MUS = null;
+function music(q) {
+  if (MUS && MUS.q === q) return; stopMusic();
+  if (VITE || SAVE.muet || !SAVE.musique || q === null || q === undefined) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const Z = Q[q], step = 60 / Z.bpm / 2, root = 110; let i = 0;
+    const note = (f, t, d, type, v) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02); };
+    const id = setInterval(() => {
+      const t = AC.currentTime + .05, s = Z.mus, bar = Math.floor(i / 8) % 4;
+      if (i % 4 === 0) note(root * Math.pow(2, s[bar] / 12) / 2, t, step * 3, "triangle", .07);
+      if (i % 2 === 1) note(root * 4 * Math.pow(2, s[(i * 3 + bar) % 4] / 12), t, step * .8, "square", .018);
+      if (i % 8 === 4) note(1800, t, .03, "square", .02);
+      i++;
+    }, step * 1000);
+    MUS = { q, id };
+  } catch (e) { }
+}
+function stopMusic() { if (MUS) clearInterval(MUS.id); MUS = null; }
+
+/* ================= LA COQUE : titre, carte, quartier, spot, carnet, réglages ================= */
 let G = { ph: "title" };
 const clearOver = () => document.querySelectorAll(".over").forEach(o => o.remove());
-function show(html) { $("#app").innerHTML = html; }
+const youCol = () => (SAVE.colI ? Q[SAVE.colI - 1].col : C.pink);
+function show(html) {          // la transition : un petit grésillement du Glitch (coupé par « Moins d'effets »)
+  const a = $("#app"); a.innerHTML = html; a.classList.remove("wipe"); void a.offsetWidth; a.classList.add("wipe");
+}
+function over(id, html) { const o = document.createElement("div"); o.className = "over"; o.id = id; o.innerHTML = html; document.body.appendChild(o); return o; }
 function title() {
-  stopRide(); clearOver(); G = { ph: "title", auto: G.auto };
-  show(`<div class="screen"><div class="big" id="logo">180</div><div class="tag">LES RIDERS TOMBENT. PAS TOI.</div>
-    <div class="btns"><button class="pink" id="go">JOUER</button></div><div class="small">${VERSION}</div></div>`);
-  $("#go").onclick = list;
+  stopRide(); stopTitle(); clearOver(); stopMusic(); G = { ph: "title", auto: G.auto };
+  const first = !SAVE.done.length;
+  show(`<div class="screen tscreen"><svg id="tsv" class="tbg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <div class="big" id="logo" role="img" aria-label="180">180</div><div class="tag">LES RIDERS TOMBENT. PAS TOI.</div>
+    <div class="btns"><button class="pink" id="go">${first ? "JOUER" : "CONTINUER"}</button><button class="ghost" id="cd">J'AI UN CODE</button><button class="ghost" id="rg">RÉGLAGES</button></div><div class="small">v${VERSION}</div></div>`);
+  $("#go").onclick = () => { if (first) play(Q[0].lv[0]); else worldMap(); };
+  $("#cd").onclick = codeIn; $("#rg").onclick = () => settings(title);
+  let taps = 0, tt = null; $("#logo").onclick = () => { taps++; clearTimeout(tt); tt = setTimeout(() => taps = 0, 1500); if (taps >= 5) { taps = 0; profIn(); } };
+  titleAnim();
 }
-function list() {
+/* l'écran titre vit : la ville, un rider qui vise à l'œil et tombe, toi qui passes */
+let TA = null;
+function stopTitle() { if (TA) cancelAnimationFrame(TA); TA = null; }
+function titleAnim() {
+  const sv = $("#tsv"); if (!sv) return;
+  const R = [[-20, 520, 380, 520], [-20, 380, 380, 380], [40, 660, 300, 140], [380, 640, 150, 200]];
+  R.forEach(r => { el("line", { x1: r[0], y1: r[1], x2: r[2], y2: r[3], stroke: "rgba(62,232,255,.14)", "stroke-width": 12, "stroke-linecap": "round" }, sv); el("line", { x1: r[0], y1: r[1], x2: r[2], y2: r[3], stroke: C.rail, "stroke-width": 3.5, opacity: .7 }, sv); });
+  [[120, 470], [250, 300], [70, 560]].forEach(([x, y], i) => { const g = el("g", { transform: `translate(${x} ${y})` }, sv); for (let k = 0; k < 4; k++) el("rect", { x: -9 + (k % 2) * 10, y: -9 + (k >> 1) * 10, width: 7, height: 7, fill: k % 2 ? "#ff2fd0" : "#2fffe0", class: "px" }, g); });
+  const fz = riderG(sv, LOOK.him, true); fz.setAttribute("transform", "translate(300 560) rotate(20)");
+  const you = riderG(sv, { cap: youCol(), body: "#6a4cff", board: C.wht }), other = riderG(sv, LOOK.him);
+  const t0 = performance.now(), calm = document.body.classList.contains("calme") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const at = (r, u) => [r[0] + (r[2] - r[0]) * u, r[1] + (r[3] - r[1]) * u];
+  const frame = now => {
+    const T = calm ? 1.2 : ((now - t0) / 1000) % 6;
+    const u = Math.min(1, T / 4), p = at(R[0], u);
+    you.setAttribute("transform", `translate(${f1(p[0])} ${f1(p[1])}) scale(.9)`);
+    if (T < 2.2) { const q = at(R[1], T / 4); other.setAttribute("transform", `translate(${f1(q[0])} ${f1(q[1])}) scale(.9)`); }
+    else { const v = Math.min(1, (T - 2.2) / .8), q = at(R[1], 2.2 / 4); other.setAttribute("transform", `translate(${f1(q[0] + 40 * v)} ${f1(q[1] + 70 * v)}) rotate(${f1(v * 400)}) scale(${f1(.9 - .3 * v)})`); }
+    if (!calm) TA = requestAnimationFrame(frame);
+  };
+  TA = requestAnimationFrame(frame);
+}
+function codeIn() {
+  const o = over("codo", `<div class="tag">TON CODE</div><div class="endl">Le code de 6 signes est sur ta carte. Il te ramène où tu en étais, sur n'importe quel appareil.</div>
+    <input id="ci" class="inp" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Ton code de 6 signes"><div id="cm" class="help" style="min-height:24px"></div>
+    <div class="btns"><button class="pink" id="cok">REPRENDRE</button><button class="ghost" id="cx">RETOUR</button></div>`);
+  $("#ci").focus();
+  $("#cx").onclick = () => o.remove();
+  $("#cok").onclick = () => { const c = decode($("#ci").value); if (!c) { $("#cm").textContent = "Ce code ne marche pas. Recopie-le signe par signe."; return; } applyCode(c); o.remove(); worldMap(); };
+}
+function profIn() {
+  const o = over("profo", `<div class="tag">MODE ADULTE</div><div class="endl">Pour l'adulte : tout s'ouvre, et une solution se montre dans chaque ville.</div>
+    <input id="pi" class="inp" type="password" autocomplete="off" aria-label="Le code de l'adulte"><div id="pm" class="help" style="min-height:24px"></div>
+    <div class="btns"><button class="pink" id="pok">ENTRER</button><button class="ghost" id="px">RETOUR</button></div>`);
+  $("#pi").focus(); $("#px").onclick = () => o.remove();
+  $("#pok").onclick = () => { if (fnv($("#pi").value.trim().toLowerCase()) === PROFH) { SAVE.prof = true; save(); o.remove(); worldMap(); } else $("#pm").textContent = "Ce n'est pas ce code."; };
+}
+function hdr(back, name, extra = "") { return `<div class="hd"><button id="hb" aria-label="Retour">${ICO.back}</button><div class="nm">${name}</div>${extra}</div>`; }
+function worldMap() {
+  stopRide(); stopTitle(); clearOver(); G = { ph: "map", auto: G.auto }; music(0);
+  const isl = Q.map((q, i) => {
+    const op = qOpen(i), n = q.lv.filter(id => SAVE.done.includes(id)).length, empty = !q.lv.length;
+    return `<button class="isl ${op && !empty ? "" : "lock"} ${crewDone(i) ? "won" : ""} ${i % 2 ? "r" : "l"}" data-q="${i}" style="--c:${q.col}">
+      <span class="in">${i + 1}</span><span class="tx"><b>${q.n}</b><span>${empty ? "en travaux" : !op ? "brouillé par le Glitch" : crewDone(i) ? q.crew + " roulent avec toi" : n ? `${n} ville${n > 1 ? "s" : ""} rallumée${n > 1 ? "s" : ""}` : q.crew + " t'attendent"}</span></span></button>`;
+  }).join("");
+  show(`<div class="lv">${hdr(title, "LA VILLE", `<button id="sp" aria-label="Ton spot">${ICO.spot}</button><button id="bk" aria-label="Ton carnet">${ICO.book}</button>`)}
+    <div class="mapw">${isl}</div>
+    <div class="panel codeb"><span>TON CODE</span><b id="code">${encode()}</b>${SAVE.prof ? '<span class="pf">MODE ADULTE</span>' : ""}</div></div>`);
+  $("#hb").onclick = title; $("#sp").onclick = spot; $("#bk").onclick = () => carnet();
+  document.querySelectorAll(".isl").forEach(b => b.onclick = () => { const i = +b.dataset.q; if (!qOpen(i)) { glitchSay(b, "Brouillé : bats d'abord le crew d'avant."); return; } if (!Q[i].lv.length) { glitchSay(b, "Ce quartier se construit encore."); return; } quartier(i); });
+}
+function glitchSay(b, t) { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); sfx("no"); const s = b.querySelector(".tx span"); if (s) { const o = s.textContent; s.textContent = t; setTimeout(() => s.textContent = o, 2200); } }
+function quartier(i) {
+  stopRide(); clearOver(); G = { ph: "map", auto: G.auto, q: i }; music(i);
+  const Z = Q[i];
+  const stops = Z.lv.map((id, j) => {
+    const L = LV[id], d = SAVE.done.includes(id), op = lvOpen(i, j), boss = j === Z.lv.length - 1 && Z.lv.length > 1;
+    return `<button class="stop ${d ? "done" : ""} ${op ? "" : "lock"} ${boss ? "boss" : ""}" data-i="${id}" data-j="${j}" style="--c:${Z.col}">
+      <span class="sn">${d ? ICO.ok : boss ? ICO.crown : j + 1}</span><span class="tx"><b>${boss ? "MINI-BOSS · " : ""}${L.q}</b><span>${d ? "rallumée · rejouer : d'autres nombres" : op ? L.what : boss ? "finis toutes les villes du quartier" : "finis la ville d'avant"}</span></span></button>`;
+  }).join("");
+  show(`<div class="lv">${hdr(worldMap, Z.n, `<button id="bk" aria-label="Ton carnet">${ICO.book}</button>`)}
+    <div class="qhead" style="--c:${Z.col}"><b>${Z.crew.toUpperCase()}</b><span>${crewDone(i) ? "Ils roulent avec toi." : Z.k ? `Leur truc : ${STK[Z.k].say}` : "Le Glitch t'attend."}</span></div>
+    <div class="mapw">${stops}</div></div>`);
+  $("#hb").onclick = worldMap; $("#bk").onclick = () => carnet();
+  document.querySelectorAll(".stop").forEach(b => b.onclick = () => { if (b.classList.contains("lock")) { glitchSay(b, b.querySelector(".tx span").textContent); return; } const id = +b.dataset.i; play(id, SAVE.done.includes(id) ? 1 + Math.floor(Math.random() * 9999) : 0); });
+}
+function spot() {
   stopRide(); clearOver(); G = { ph: "map", auto: G.auto };
-  show(`<div class="screen list"><div class="tag">LES VILLES (provisoire)</div>${LV.map(L => `<button class="stop ${SAVE.done.includes(L.id) ? "done" : ""}" data-i="${L.id}"><div><b>${L.q}</b><br><span class="small">${L.what}</span></div></button>`).join("")}</div>`);
-  document.querySelectorAll(".stop").forEach(b => b.onclick = () => play(+b.dataset.i));
+  const crews = Q.map((q, i) => crewDone(i) ? i : -1).filter(i => i >= 0);
+  const cols = [{ c: C.pink, n: "rose", i: 0 }, ...crews.map(i => ({ c: Q[i].col, n: Q[i].crew, i: i + 1 }))];
+  const style = SAVE.paint >= 30 ? 2 : SAVE.paint >= 10 ? 1 : 0;
+  show(`<div class="lv">${hdr(worldMap, "TON SPOT")}
+    <div class="mapw spotw">
+      <svg class="wall" viewBox="0 0 320 150" role="img" aria-label="Ton tag sur le mur">${wallSvg(style)}</svg>
+      <div class="row2"><input id="ps" class="inp" maxlength="8" value="${(SAVE.pseudo || "").replace(/[^A-Za-zÀ-ÿ0-9]/g, "")}" placeholder="TON TAG" aria-label="Ton tag, 8 lettres au plus" autocomplete="off" spellcheck="false"></div>
+      <div class="small">Juste un pseudo ou tes initiales : il reste sur cet appareil.</div>
+      <div class="ptitle">TA COULEUR</div><div class="cols">${cols.map(o => `<button class="colb ${SAVE.colI === o.i ? "on" : ""}" data-i="${o.i}" style="background:${o.c}" aria-label="Couleur ${o.n}">${SAVE.colI === o.i ? ICO.ok : ""}</button>`).join("")}</div>
+      <div class="small">${crews.length < 6 ? "Chaque crew battu te donne sa couleur." : "Toutes les couleurs des crews sont à toi."}</div>
+      <div class="ptitle">TON CREW</div><div class="endl">${SAVE.crew ? `${SAVE.crew} rider${SAVE.crew > 1 ? "s" : ""} relevé${SAVE.crew > 1 ? "s" : ""}` : "Personne encore : relève les riders figés."}${crews.length ? ` · ${crews.map(i => Q[i].crew).join(", ")}` : ""}</div>
+      <div class="ptitle">TA PEINTURE</div><div class="endl">${SAVE.paint} bombe${SAVE.paint > 1 ? "s" : ""}. ${style < 2 ? `À ${style ? 30 : 10}, ton tag change de style.` : "Ton tag a son plus beau style."}</div>
+      <div class="ptitle">TES PREUVES</div>${(SAVE.proofs || []).length ? SAVE.proofs.slice(-6).map(p => `<div class="pcard">${p}</div>`).join("") : '<div class="small">Elles se collent ici quand tu bats un mini-boss.</div>'}
+    </div></div>`);
+  $("#hb").onclick = () => { SAVE.pseudo = $("#ps").value.replace(/[^A-Za-zÀ-ÿ0-9]/g, "").slice(0, 8); save(); worldMap(); };
+  $("#ps").oninput = () => { const v = $("#ps").value.replace(/[^A-Za-zÀ-ÿ0-9]/g, "").slice(0, 8); if (v !== $("#ps").value) $("#ps").value = v; SAVE.pseudo = v; save(); $(".wall").innerHTML = wallSvg(style); };
+  document.querySelectorAll(".colb").forEach(b => b.onclick = () => { SAVE.colI = +b.dataset.i; save(); LOOK.you.cap = youCol(); spot(); });
 }
-const book = back => { const o = document.createElement("div"); o.className = "over"; o.innerHTML = `<div class="tag">MES STICKERS</div><div class="small">(le carnet arrive en E4)</div><button class="ghost" id="bx">RETOUR</button>`; document.body.appendChild(o); $("#bx").onclick = () => o.remove(); };
+function wallSvg(style) {
+  const t = (SAVE.pseudo || "TOI").toUpperCase(), c = youCol(), fs = Math.min(64, 300 / Math.max(3, t.length) * 1.5);
+  let s = `<rect width="320" height="150" rx="14" fill="#161a36"/>`;
+  for (let y = 0; y < 150; y += 25) s += `<path d="M0 ${y}H320" stroke="#222852" stroke-width="2"/>`;
+  for (let y = 0, k = 0; y < 150; y += 25, k++) for (let x = (k % 2) * 30; x < 320; x += 60) s += `<path d="M${x} ${y}v25" stroke="#222852" stroke-width="2"/>`;
+  if (style >= 2) for (let i = 0; i < 7; i++) s += `<path d="M${50 + i * 37} 95v${18 + (i * 13) % 22}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<text x="160" y="92" text-anchor="middle" font-size="${f1(fs)}" font-weight="900" fill="${style >= 1 ? "#0b0d1a" : c}" stroke="${c}" stroke-width="${style >= 1 ? 4 : 0}" paint-order="stroke" transform="rotate(-6 160 80) skewX(-10)">${t.replace(/[<&]/g, "")}</text>`;
+  return s;
+}
+function carnet() {
+  const o = over("carn", `<div class="tag">TON CARNET</div><div class="cgrid">${ORDER.map(k => {
+    const has = SAVE.learned.includes(k);
+    return `<div class="card cst ${has ? "" : "lock"} ${mastered(k) ? "shine" : ""}"><div class="ci">${has ? icon(k, 40) : ICO.lockb}</div><b>${has ? STK[k].n.toUpperCase() : "?"}</b><span>${has ? STK[k].say : "pas encore trouvé"}</span>${has && SAVE.named.includes(k) ? `<span class="pr">au collège : ${STK[k].prof}</span>` : ""}${mastered(k) ? '<span class="pr">il brille : maîtrisé</span>' : ""}</div>`;
+  }).join("")}</div>
+  ${SAVE.seen.filter(s => SYM[s]).length ? `<div class="ptitle">LES SIGNES DE LA VILLE</div><div class="cgrid">${SAVE.seen.filter(s => SYM[s]).map(s => `<div class="card">${symFig(s)}<b>${SYM[s].t}</b></div>`).join("")}</div>` : ""}
+  <div class="btns"><button class="ghost" id="cbx">RETOUR</button></div>`);
+  o.classList.add("scroll"); $("#cbx").onclick = () => o.remove();
+}
+const book = () => carnet();
+function settings(back) {
+  const o = over("set", `<div class="tag">RÉGLAGES</div><div class="btns">
+    <button class="tog ${SAVE.muet ? "" : "on"}" id="s1">${SAVE.muet ? "SON : COUPÉ" : "SON : OUI"}</button>
+    <button class="tog ${SAVE.musique && !SAVE.muet ? "on" : ""}" id="s2">${SAVE.musique ? "MUSIQUE : OUI" : "MUSIQUE : COUPÉE"}</button>
+    <button class="tog ${SAVE.calme ? "on" : ""}" id="s3">${SAVE.calme ? "MOINS D'EFFETS : OUI" : "MOINS D'EFFETS : NON"}</button>
+    ${SAVE.prof ? '<button class="ghost" id="s4">QUITTER LE MODE ADULTE</button>' : ""}
+    <button class="ghost" id="s5">TOUT RECOMMENCER</button><button class="pink" id="sx">RETOUR</button></div>`);
+  const re = () => { o.remove(); settings(back); };
+  $("#s1").onclick = () => { SAVE.muet = !SAVE.muet; save(); if (SAVE.muet) stopMusic(); re(); };
+  $("#s2").onclick = () => { SAVE.musique = !SAVE.musique; save(); if (!SAVE.musique) stopMusic(); re(); };
+  $("#s3").onclick = () => { SAVE.calme = !SAVE.calme; save(); document.body.classList.toggle("calme", SAVE.calme); re(); };
+  if ($("#s4")) $("#s4").onclick = () => { SAVE.prof = false; save(); re(); };
+  $("#s5").onclick = () => { o.innerHTML = `<div class="tag">TOUT RECOMMENCER ?</div><div class="endl">Ta ville, ton crew et tes stickers sur cet appareil repartent de zéro. Ton code de 6 signes, lui, marche toujours : note-le avant (${encode()}).</div><div class="btns"><button class="yel" id="sy">OUI, RECOMMENCER</button><button class="pink" id="sn">NON, GARDER</button></div>`;
+    $("#sy").onclick = () => { SAVE = SAVE0(); save(); document.body.classList.remove("calme"); o.remove(); title(); }; $("#sn").onclick = re; };
+  $("#sx").onclick = () => { o.remove(); if (back === title) title(); };
+}
+document.addEventListener("keydown", e => { if ((e.key === "m" || e.key === "M") && !/INPUT/.test((e.target || {}).tagName || "")) { SAVE.calme = !SAVE.calme; save(); document.body.classList.toggle("calme", SAVE.calme); } });
 
 /* ================= UN NIVEAU ================= */
 function play(i, seed) {
-  stopRide(); clearOver();
+  stopRide(); stopTitle(); clearOver();
   const L = LV[i], F = build(L, seed || 0);
   G = { ph: "plan", lv: i, L, F, seed: seed || 0, sol: {}, swc: {}, extra: [], ok: {}, falls: {}, wrong: {}, taunt: false, given: null, tries: 0, paint: 0, shown: false,
     open: null, pulse: [], shape: null, auto: G.auto || false, uses: {}, freed: new Set(), fol: [], cam: null, route: null };
@@ -417,7 +636,8 @@ function play(i, seed) {
   show(`<div class="lv"><div class="hd"><button id="mp" aria-label="La carte">${ICO.map}</button><div class="nm">${L.q}</div>${tools}<button id="bk" aria-label="Mes stickers">${ICO.book}</button></div>
     <div class="fig" id="fig"><svg id="sv" preserveAspectRatio="xMidYMid meet"></svg><div class="say hide" id="say"></div>${L.big ? `<div class="zoom"><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button class="v" id="zf" aria-label="Voir tout">TOUT</button></div>` : ""}</div>
     <div class="panel" id="pn"></div></div>`);
-  $("#mp").onclick = () => list();
+  const qi = qOf(i); music(qi);
+  $("#mp").onclick = () => qi >= 0 ? quartier(qi) : worldMap();
   $("#bk").onclick = () => book();
   if ($("#pr")) $("#pr").onclick = () => { if (G.ph !== "plan") return; G.F.prol = !G.F.prol; $("#pr").classList.toggle("on", G.F.prol); draw(); };
   if ($("#so")) $("#so").onclick = () => { if (G.ph === "plan") solution(); };
@@ -901,7 +1121,7 @@ function bossFail() {
   const o = document.createElement("div"); o.className = "over"; o.id = "bf";
   o.innerHTML = `<div class="tag">LE GLITCH TIENT BON… POUR CETTE FOIS</div><div class="endl">3 essais, c'est la règle du boss. Rien n'est perdu : tes villes, tes stickers, tout reste.</div><div class="btns"><button class="pink" id="re">RETENTER</button><button class="ghost" id="mp3">LA CARTE</button></div>`;
   document.body.appendChild(o);
-  $("#re").onclick = () => { o.remove(); play(G.lv); }; $("#mp3").onclick = () => { o.remove(); list(); };
+  $("#re").onclick = () => { o.remove(); play(G.lv); }; $("#mp3").onclick = () => { o.remove(); const qi = qOf(G.lv); qi >= 0 ? quartier(qi) : worldMap(); };
 }
 function finish() {
   const F = G.F, L = G.L; G.ph = "end"; sfx("win");
@@ -913,24 +1133,27 @@ function finish() {
     if (so.aide === 0 && !G.falls[key] && !so.given && !G.shown) { const was = mastered(k); SAVE.m[k] = (SAVE.m[k] || 0) + 1; SAVE.ml[k] = [...new Set([...(SAVE.ml[k] || []), L.id])]; if (!was && mastered(k)) news.push(`Ton sticker « ${STK[k].n} » brille : maîtrisé !`); }
   });
   Object.keys(F.vio).forEach(key => { if (G.sol[key] && G.sol[key].v === F.sec[key].m) news.push(F.vio[key] !== F.sec[key].m ? `Tag violet démasqué : il disait ${F.vio[key]}, la vraie mesure est ${F.sec[key].m}.` : "Le tag violet disait vrai, cette fois. Bien vérifié."); });
+  { const qi = qOf(L.id); G.crewNew = qi >= 0 && Q[qi].lv.length > 1 && bossOf(qi) === L.id && !SAVE.done.includes(L.id); }
   if (!SAVE.done.includes(L.id)) SAVE.done.push(L.id);
   SAVE.paint += G.paint; SAVE.crew += G.fol.length; save();
   setTimeout(() => { const pk = L.proof && G.path.find(x => x.sec && G.sol[x.sec] && G.sol[x.sec].r); if (pk) proof(news, pk.sec); else endCard(news); }, 500 * TS);
 }
 function endCard(news, extra = "") {
   const i = G.lv, o = document.createElement("div"); o.className = "over"; o.id = "end";
-  const nx = LV[i + 1];
+  const qi = qOf(i), Z = Q[qi], j = Z ? Z.lv.indexOf(i) : -1, isBoss = Z && Z.lv.length > 1 && j === Z.lv.length - 1;
+  const nxId = Z && !isBoss ? Z.lv.find((id, k) => k > j && !SAVE.done.includes(id) && lvOpen(qi, k)) : undefined, nx = nxId !== undefined ? LV[nxId] : null;
+  if (isBoss && G.crewNew) extra = `<div class="crewin" style="--c:${Z.col}"><b>${Z.crew.toUpperCase()} ROULENT AVEC TOI</b><span>Leur couleur est à toi (ton spot).</span>${Q[qi + 1] ? `<span>${Q[qi + 1].n} n'est plus brouillé : il t'attend sur la carte.</span>` : ""}</div>` + extra;
   o.innerHTML = `<div class="tag">SPOT ATTEINT</div>${extra}
     ${G.fol.length ? `<div class="endl">${G.fol.length > 1 ? G.fol.length + " riders roulent" : "Un rider roule"} avec toi.</div>` : ""}
     ${G.given ? `<div class="endl">Une réponse t'a été donnée : la revanche t'attend, avec d'autres nombres.</div>` : ""}
     ${G.paint ? `<div class="endl">Peinture ramassée : ${G.paint} bombe${G.paint > 1 ? "s" : ""}.</div>` : ""}
     ${news.map(t => `<div class="endl">${t}</div>`).join("")}
-    <div class="btns">${G.given ? `<button class="yel" id="rv">LA REVANCHE</button>` : ""}${nx ? `<button class="pink" id="nx">${nx.q}</button>` : ""}<button class="yel" id="ag">REJOUER : D'AUTRES NOMBRES</button><button class="ghost" id="mp2">LES VILLES</button></div>`;
+    <div class="btns">${G.given ? `<button class="yel" id="rv">LA REVANCHE</button>` : ""}${nx ? `<button class="pink" id="nx">${nx.q}</button>` : ""}<button class="yel" id="ag">REJOUER : D'AUTRES NOMBRES</button><button class="${isBoss ? "pink" : "ghost"}" id="mp2">${Z && !isBoss ? Z.n : "LA CARTE"}</button></div>`;
   document.body.appendChild(o);
   if ($("#nx")) $("#nx").onclick = () => { o.remove(); play(nx.id); };
   if ($("#rv")) $("#rv").onclick = () => { o.remove(); revanche(news); };
   $("#ag").onclick = () => { o.remove(); play(i, 1 + Math.floor(Math.random() * 9999)); };
-  $("#mp2").onclick = () => { o.remove(); list(); };
+  $("#mp2").onclick = () => { o.remove(); Z && !isBoss ? quartier(qi) : worldMap(); };
 }
 function revanche(news) {
   const k = G.given, R = (a, b, st = 5) => a + st * Math.floor(Math.random() * ((b - a) / st + 1));
@@ -995,7 +1218,7 @@ async function proof(news, key) {          // la figure reste visible : la preuv
   G.open = key; draw(); G.open = null;   // le panneau a grandi : la figure se redessine à la bonne taille
   let next = 0;
   pn.querySelectorAll(".cards button[data-j]").forEach(b => b.onclick = () => {
-    if (+b.dataset.j === next) { b.classList.add("on"); next++; if (next === 3) setTimeout(() => { pn.id = "pn"; endCard(news, `<div class="tag" style="color:#7dff9a">Tu viens d'écrire une preuve de 5e.</div>`); }, 900 * TS); }
+    if (+b.dataset.j === next) { b.classList.add("on"); next++; if (next === 3) setTimeout(() => { pn.id = "pn"; SAVE.proofs = [...(SAVE.proofs || []), parts.map(x => `<b>${x[0]}</b> ${x[1]}`).join("<br>")].slice(-12); save(); endCard(news, `<div class="tag" style="color:#7dff9a">Tu viens d'écrire une preuve de 5e.</div>`); }, 900 * TS); }
     else { b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 500); $("#rm").textContent = next === 0 ? "On commence par ce qu'on sait." : next === 1 ? "Puis la règle qui relie." : "Et à la fin, la réponse."; }
   });
 }
@@ -1017,9 +1240,10 @@ function sfx(k) {
 const tick = () => sfx("tick");
 
 /* ================= POUR LES TESTS (et l'adulte) ================= */
-window.__p = { G: () => G, LV, idle: () => idle(), ride: () => ride(), SAVE: () => SAVE, play, list, title, rulesFor, solveAll, truthStart, neededSteps, build, knownVal, routesAll, solvableRoutes, planRoute, turnSec, fnv,
+window.__p = { G: () => G, LV, Q, encode, decode, applyCode, worldMap, quartier, spot, carnet, settings, idle: () => idle(), ride: () => ride(), SAVE: () => SAVE, play, title, rulesFor, solveAll, truthStart, neededSteps, build, knownVal, routesAll, solvableRoutes, planRoute, turnSec, fnv,
   setAuto: v => { G.auto = v; }, learn: ks => { ks.forEach(k => { if (!SAVE.learned.includes(k)) SAVE.learned.push(k); }); save(); }, spawn: k => { if (!disp().includes(k)) G.extra.push(k); draw(); }, disp: () => disp(), draw: () => draw() };
 if (SAVE.calme) document.body.classList.add("calme");
+LOOK.you.cap = youCol();
 let rzT = null; window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if (G.F && $("#sv")) draw(); }, 120); });
 title();
 </script>

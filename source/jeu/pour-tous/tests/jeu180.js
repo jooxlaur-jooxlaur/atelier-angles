@@ -17,7 +17,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   p.on("pageerror", e => P("erreur de page : " + e.message + " " + (e.stack || "").split("\n").slice(1, 3).join(" ")));
   await p.goto(file);
   try {
-  let shot = 0; const cap = async n => { await p.screenshot({ path: path.join(out, `${size}-${String(++shot).padStart(2, "0")}-${n}.png`) }); };
+  let shot = 0; const cap = async n => { await wait(300); await p.screenshot({ path: path.join(out, `${size}-${String(++shot).padStart(2, "0")}-${n}.png`) }); };
   const cards = async () => { for (let i = 0; i < 12; i++) { const d = await p.$("#dk"); if (!d) { await wait(120); if (!(await p.$("#dk"))) break; continue; } await d.click(); await wait(80); } };
   // ---- ce qui se voit : chevauchements, tailles ----
   const look = async (where) => {
@@ -40,6 +40,41 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const typeN = async v => { for (const c of String(v)) await p.click(`.keys button[data-n="${c}"]`); await p.click('.keys button[data-n="ok"]'); await wait(60); };
   const solveStep = async st => { if (!(await clickLabel(st.key))) return; const s = await p.$(`.stk[data-s="${st.k}"]`); if (!s) { P(`sticker ${st.k} absent pour ${st.key}`); return; } await s.click(); await wait(60); if (!(await p.$(".keys"))) { P(`pas de clavier après ${st.k} sur ${st.key}`); return; } await typeN(st.v); };
   const rideToEnd = async () => { await p.click("#gb"); for (let i = 0; i < 200; i++) { await wait(60); const ph = await p.evaluate(() => __p.G().ph); if (ph !== "ride") break; } await wait(300); };
+
+  // ---- 0. la coque : titre, carte, quartier, spot, carnet, réglages, code ----
+  await look("titre"); await cap("titre");
+  await p.click("#go"); await wait(250);
+  if ((await p.evaluate(() => __p.G().lv)) !== 0) P("JOUER (1re fois) ne lance pas la 1re ville");
+  await cards(); await cap("premiere-ville");
+  await p.evaluate(() => __p.worldMap()); await wait(150); await look("carte"); await cap("carte");
+  const lockIsl = await p.$('.isl.lock'); if (!lockIsl) P("aucun quartier verrouillé au début"); else { await lockIsl.click(); await wait(100); const t = await lockIsl.textContent(); if (!/crew|construit/.test(t)) P("toucher un quartier verrouillé ne dit pas pourquoi"); }
+  await p.click('.isl[data-q="0"]'); await wait(150); await look("quartier"); await cap("quartier");
+  const nStops = await p.$$eval(".stop", x => x.length); if (!nStops) P("le quartier n'a pas de villes");
+  const bossLock = await p.$(".stop.boss.lock"); if (!bossLock) P("le mini-boss est ouvert avant les villes");
+  await p.click("#hb"); await wait(120); await p.click("#sp"); await wait(120);
+  await p.fill("#ps", "Zo<b>é9"); await wait(60);
+  const ps = await p.evaluate(() => __p.SAVE().pseudo + "|" + document.querySelector("#ps").value); if (ps !== "Zobé9|Zobé9") P("le tag garde des signes interdits : " + ps);
+  await look("spot"); await cap("spot");
+  await p.click("#hb"); await wait(120); await p.click("#bk"); await wait(120); await look("carnet"); await cap("carnet"); await p.click("#cbx");
+  await p.evaluate(() => __p.title()); await wait(120); await p.click("#rg"); await wait(80); await look("réglages"); await cap("reglages");
+  await p.click("#s3"); await wait(60); if (!(await p.evaluate(() => document.body.classList.contains("calme")))) P("« Moins d'effets » ne s'allume pas");
+  await p.click("#s3"); await wait(60); await p.click("#sx"); await wait(60);
+  const codes = await p.evaluate(() => {
+    const out = [], Q = __p.Q, keep = JSON.stringify(__p.SAVE());
+    for (let k = 0; k < 40; k++) { const S = __p.SAVE(); S.done = []; Q.forEach(q => { const c = Math.floor(Math.random() * (q.lv.length + 1)); S.done.push(...q.lv.slice(0, c)); }); const c = __p.encode(), d = __p.decode(c); const want = Q.map(q => q.lv.filter(id => S.done.includes(id)).length); if (!d || d.join() !== want.join()) out.push("code " + c + " ne redonne pas la partie"); }
+    if (__p.decode("AAAAAA") && __p.decode("222223")) out.push("des codes faux sont acceptés");
+    Object.assign(__p.SAVE(), JSON.parse(keep)); return out;
+  });
+  codes.forEach(P);
+  await p.click("#cd"); await wait(80); await p.fill("#ci", "ZZZZZZ"); await p.click("#cok"); await wait(60);
+  if (!(await p.$("#codo")) || !(await p.textContent("#cm"))) P("un code faux ne dit rien");
+  await look("code"); await cap("code"); await p.click("#cx");
+  for (let k = 0; k < 5; k++) await p.click("#logo"); await wait(80);
+  if (!(await p.$("#profo"))) P("5 touches sur 180 n'ouvrent pas le mode adulte");
+  else { await p.fill("#pi", "pas-le-code"); await p.click("#pok"); await wait(60); if (await p.evaluate(() => __p.SAVE().prof)) P("un mauvais code ouvre le mode adulte"); await p.click("#px"); }
+  // le code de l'adulte ne doit jamais être écrit en clair : on cherche son empreinte parmi tous les mots du fichier
+  const clair = await p.evaluate(() => { const src = document.documentElement.outerHTML.toLowerCase().match(/[a-zà-ÿ]{3,}/g) || []; return [...new Set(src)].some(w => __p.fnv(w) === 448630920); });
+  if (clair) P("le code de l'adulte est en clair dans la page");
 
   // ---- 1. chaque ville, jouée par l'écran ----
   await p.evaluate(() => { __p.setAuto(true); __p.learn(["ligne", "coin", "croix", "part", "moitie", "f", "z", "tri"]); });
