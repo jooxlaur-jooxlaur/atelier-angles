@@ -1,5 +1,7 @@
 # Chantier « 180 » : la construction du jeu entier, en boucle (depuis le 14 décembre 2026)
 
+> **ARRÊTÉ le 14 décembre au soir.** La 7.1 n'a pas convaincu l'adulte en jouant ; l'audit (`audit-180.md`) recommande de repartir du moteur de la 6.3. La suite se reprend dans `squelette.md`, section 0. Ce fichier reste comme journal de ce qui a été construit.
+
 > **Chaque reprise de la boucle commence ici.** Lire ce fichier en entier, faire l'étape « EN COURS » (ou la suivante), vérifier, cocher, écrire 2 lignes au journal (en bas), sauvegarder sur la branche.
 > Ce fichier commande le chantier. `squelette.md`, `plan-aiguillages.md`, `histoire-180.md` sont des sources, pas des ordres.
 

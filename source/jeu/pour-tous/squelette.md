@@ -5,8 +5,23 @@
 > Ce fichier commande le jeu. Il est court exprès : tout ce qui suit en découle.
 
 
-## 0. REPRENDRE ICI (mis à jour le 13 décembre, nuit : le prototype des aiguillages)
-> Pour un autre compte Claude : lis cette section, puis les sections 1 à 11. Ce fichier commande le jeu ; `jeu.md` (vitrail) ne sert plus que pour l'étape 1 (le joueur, les erreurs fréquentes).
+## 0. REPRENDRE ICI (mis à jour le 14 décembre, soir : l'audit et la refonte)
+> Pour un autre compte Claude : lis cette section, puis `audit-180.md`, puis les sections 1 à 11. Ce fichier commande le jeu ; `jeu.md` (vitrail) ne sert plus que pour l'étape 1 (le joueur, les erreurs fréquentes).
+
+**Où on en est (14 décembre, soir : l'audit, la décision de refonte) : COMMENCER ICI**
+- **Ce qui s'est passé** : la boucle du 14 décembre a construit la 7.1 (`jeu180.html` : les aiguillages, 6 quartiers, 27 villes, tout testé ; le boss final pas fait). L'adulte l'a jouée et a réagi, ses mots : « mince. où est passé le jeu qui donnait envie d'y jouer dès le début ??? » ; « il n'y a pas que la roue qui faisait que ce soit fun ». Puis il a donné une mission d'audit exigeante (le plaisir de jouer **et** la vraie compréhension, indissociables ; « le plaisir ne doit pas être une récompense après l'apprentissage, il doit être présent pendant » ; « je ne veux pas d'un cours de maths déguisé en jeu vidéo »).
+- **L'audit** : `pour-tous/audit-180.md` (à lire en entier avant de coder). En bref : la 7.1 a remplacé le geste par des menus (préparer sa route, C'EST PARTI, regarder ; un panneau de stickers puis un clavier) ; on peut finir le jeu sans comprendre (réponse donnée après 2 chutes, aucune limite d'essais) ; la « preuve » se devine par ses mots de liaison ; la carte « angle à 3 lettres » écrit « ÂMN » (chapeau sur le A seul : faux) ; on ne fabrique ni ne mesure jamais un angle.
+- **La décision** (recommandée par l'audit, en attente du « oui » final de l'adulte sur le détail) : **repartir du moteur de la 6.3** (la roue qu'on tourne autour du rider, l'arrêt à chaque croisement, le tag qui se peint sur la roue, le graffiti « 130 + 50 = 180 », les riders qui tombent sous tes yeux, la ville tordue qui se redresse) et **y faire entrer le contenu de la 7.1** (les 6 quartiers et leurs crews, leurs pièges, les Faussaires, le crew qui suit, le fantôme). **Chaque règle devient un mouvement sur la roue** (croix = demi-tour autour du sommet, F = glissement le long du rail, triangle = les 3 arcs collés font une ligne plate…) : audit, section 6.1.
+- **Ordre de travail** (audit, section 7, priorités 0) :
+  1. Corriger la carte « ÂMN » (chapeau sur les 3 lettres, nom dans l'ouverture), dans la 7.1 en ligne.
+  2. Un **morceau jouable de 2 minutes** sur le moteur 6.3 : LE TOIT et LA LIGNE avec la roue, le tag peint et sa règle en mouvement, l'étirement (la longueur ne compte pas), l'erreur qui se montre ; aucune carte à lire avant la 1re course. Le jouer soi-même (grille Envie, grille des 4 secondes), puis **le donner à l'adulte avant d'aller plus loin** (« valider sur du jouable »).
+  3. Ensuite seulement : les autres quartiers comme des données et des mouvements nouveaux ; fermer la réussite sans compréhension ; la preuve où l'on choisit la donnée et la propriété (pas l'ordre).
+- **Où sont les fichiers** :
+  - la 6.3 : `pour-tous/jeu180-v6.html` (en ligne : `jeu/angles-180-v6.html`) ;
+  - la 7.1 : `pour-tous/jeu180.html` (en ligne : `jeu/angles-180.html`), avec son test `tests/jeu180.js` et le robot `tests/joueur.js` ;
+  - le chantier de la boucle (arrêté) : `pour-tous/chantier-180.md` ;
+  - `publier.sh` copie les 2 versions.
+- **Branche** : `chantier-180` (identique à `main` pour le jeu ; l'audit et cette note y sont). Publier sur le site : seulement avec l'accord de l'adulte.
 
 **Où on en est (13 décembre, fin de nuit : le prototype des aiguillages, à faire jouer par l'adulte)**
 - **Demande de l'adulte**, ses mots : « c'est à toi d'apprendre au joueur à faire tout ça, et l'aider à comprendre ce que ça signifie » ; « avant de finir le lot B, un prototype visuel avec chaque compétence » ; comment il justifie, combien de niveaux, l'harmonie, quand il joue sans aide ; « une sauvegarde par un code, sans inscription » ; « critique vraiment » ; le but : calculer, nommer, expliquer, **même quand l'angle est loin de la voiture** ; « les maths, en fait, c'est trop facile ».

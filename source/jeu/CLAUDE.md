@@ -28,12 +28,12 @@
 ## Le jeu en cours : « 180 » (13 décembre 2026)
 - Un rider sur les rails d'une ville la nuit ; on attrape la flèche du cadran et on règle le virage ; le calcul de l'angle décide de la sortie.
 - Conception : `pour-tous/squelette.md` (il commande ; `pour-tous/jeu.md` ne sert plus que pour le joueur et ses erreurs fréquentes).
-- **Une seule version vivante** (plus de « prototype N » depuis le 13 décembre) : `pour-tous/jeu180.html` → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie). Son numéro : `VERSION` dans le fichier (v6.3), visible à l'écran. Chaque changement = le numéro monte.
+- **Une seule version vivante** (plus de « prototype N » depuis le 13 décembre) : `pour-tous/jeu180.html` → https://jooxlaur-jooxlaur.github.io/atelier-angles/jeu/angles-180.html (copié par `publier.sh`, Lexend posée à la copie). Son numéro : `VERSION` dans le fichier (7.1 en ligne depuis le 14 décembre ; la 6.3 gardée à côté), visible à l'écran. Chaque changement = le numéro monte.
 - L'histoire : `pour-tous/histoire-180.md` (2e version, **validée** : « Les riders tombent », plusieurs personnages, le chambrage encadré ; section 9 : la chaîne et le sticker pour les défis suivants). En jeu depuis la v6.3 : l'écran titre, les riders qui tombent et te suivent.
 - **Journal de partie** pour l'adulte : ajouter `?journal` à l'adresse ; bouton carnet ou touche J, « Copier », coller dans la conversation. Reste sur l'appareil.
 - Retours de l'adulte : `fiches/porte-7.md` (tableau « Retour | Ce qui change »), ses mots exacts.
 - **Le prototype des aiguillages** (13 décembre, fin de nuit) : `pour-tous/proto-aiguillages.html` → `jeu/angles-180-aiguillages.html` ; le plan entier et la critique : `pour-tous/plan-aiguillages.md`. Test : `NODE_PATH=$(npm root -g) node pour-tous/tests/aiguillages.js /tmp/aig [414|320|896couche|1024]` → « AIGUILLAGES : TOUT VA BIEN ».
-- Prochaine étape (`squelette.md` section 0) : l'avis de l'adulte sur le prototype ; s'il valide, les aiguillages remplacent la roue. Lots A et A bis faits ; lot B commencé (v6.3).
+- **14 décembre, soir** : la 7.1 (aiguillages, 6 quartiers) est en ligne à `angles-180.html`, la 6.3 (la roue) à `angles-180-v6.html`. L'audit (`pour-tous/audit-180.md`) recommande de **repartir du moteur de la 6.3** et d'y faire entrer le contenu de la 7.1, chaque règle devenant un mouvement sur la roue. Prochaine étape : `squelette.md` section 0.
 
 ## Qui teste
 - **L'adulte est le testeur.** L'élève ne teste pas les prototypes : l'adulte n'a pas de temps avec lui pour ça. Ne jamais le proposer.
