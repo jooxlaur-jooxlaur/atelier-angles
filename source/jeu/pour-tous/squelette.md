@@ -5,10 +5,35 @@
 > Ce fichier commande le jeu. Il est court exprès : tout ce qui suit en découle.
 
 
-## 0. REPRENDRE ICI (mis à jour le 14 décembre, soir : l'audit et la refonte)
+## 0. REPRENDRE ICI (mis à jour le 15 décembre : la 9.0 en ligne)
 > Pour un autre compte Claude : lis cette section, puis `audit-180.md`, puis les sections 1 à 11. Ce fichier commande le jeu ; `jeu.md` (vitrail) ne sert plus que pour l'étape 1 (le joueur, les erreurs fréquentes).
 
-**Où on en est (14 décembre, nuit : le morceau de 2 minutes sur la roue) : COMMENCER ICI**
+**Où on en est (15 décembre : la 9.0, tout le chapitre sur la roue, en ligne) : COMMENCER ICI**
+- **Demande de l'adulte** (14 décembre, nuit), ses mots : « barre en loop jusqu'à me fournir quelque chose de solide, pas juste un prototype. Soigne les visuels […] nombres et chiffres qui ne se collapsent pas » ; « part en loop et mets en ligne ensuite ».
+- **La 9.0** : `pour-tous/jeu180-roue.html` → en ligne à `jeu/angles-180.html` (la 7.2 reste à `angles-180-v7.html`, la 6.3 à `angles-180-v6.html`). 24 niveaux en 8 quartiers + 6 murs :
+  - LE TOIT (5), LE GLITCH, LA LIGNE (3) : le morceau de la 8.0 ;
+  - LE COIN (3) : le petit carré = 90, le cadre se dessine depuis son bord (« 40 + ? = 90 ») ;
+  - LA CROIX (3) : l'arc du tag est derrière, on le **retourne** (poignée ronde sur l'arc, demi-tour autour du sommet ; il ne colle que si ses 2 bords tombent sur des rails, sinon « ÇA NE COLLE PAS ») ;
+  - LA PART (3) : 2 arcs à coller bout à bout (« 30 + 40 = ? »), la moitié (« ? + ? = 100 », le petit trait de la bissectrice), le grand angle moins une part ;
+  - LES JUMEAUX (3) : rails parallèles (petites flèches) ; le tag de l'autre croisement **glisse** jusqu'à toi le long du rail (le F), ou glisse puis se retourne (le Z), puis Z + ligne ;
+  - LA BOUCLE (3) : les 2 coins du triangle glissent jusqu'à toi, la parallèle apparaît en pointillés, on en retourne un et on les colle : ton virage = leur somme.
+  - Chaque quartier : niveau 1 qui montre (la main, le bord qui clignote), 2 la ville tordue + la peinture qui sèche, 3 deux règles de suite ou sans la somme écrite.
+  - **L'erreur dit quelle règle a été prise pour une autre** : « LE 40 EST DÉJÀ DANS LE COIN », « UN COIN FAIT 90, PAS 180 », « EN FACE, C'EST PAREIL », « LE F : MÊME PLACE, PAREIL », « LE Z : FAIS LE DEMI-TOUR », « 2 PARTS : COLLE-LES », « COUPE-LE EN 2 PARTS ÉGALES », « ENLÈVE LE 40 DU 110 », « 70, C'EST LE COIN DU TRIANGLE », « CE RAIL NE VA PAS À LA SORTIE ». Le graffiti de la réussite écrit la règle avec ses nombres.
+  - **La revanche** (audit §3.1) : si la réponse a été donnée (4e essai), le même niveau revient avec d'autres nombres, marqué « REVANCHE ».
+  - **Le mur** (fin des quartiers Ligne à Boucle, audit §3.2) : la figure, puis JE SAIS QUE / OR / DONC, 3 morceaux au choix à chaque fois ; un faux se grise et dit pourquoi, sans rien coûter ; le chapeau couvre les 3 lettres (^AOC), expliqué sous la figure ; à la fin, « AU COLLÈGE, ON DIT : … supplémentaires ».
+  - **La carte** : les 8 quartiers avec les mots du prof ; on en touche un pour le rejouer.
+  - Une musique par quartier (8).
+- **Test** : `NODE_PATH=… node pour-tous/tests/roue.js <dossier> [414|320|896couche] [vite]` → « ROUE : TOUT VA BIEN ». Il joue tout (retourne les arcs, attend les glissements, joue les 6 murs avec un faux morceau d'abord), se trompe exprès à la Ligne 1, au Coin 1, à la Croix 1, à la Part 1, aux Jumeaux 1, à la Boucle 1 (le pourquoi doit être le bon), vise à l'œil au Glitch et à la Ligne 2, vérifie que l'œil ne donne jamais la réponse dans une ville tordue, fait 4 chutes à la Part 2 pour vérifier que la revanche vient.
+- **Grille « Envie »** (planches regardées écran par écran ; pas encore jouée au doigt sur un vrai téléphone) :
+  1. L'ennui : le Toit 1 à 3 reste un peu long ; ensuite chaque quartier apporte un geste à soi (encadrer, retourner, coller, glisser), ça relance.
+  2. Vraies décisions : quel arc retourner (Boucle : 2 arcs, un seul colle du bon côté), lire le bon tag quand il y en a 2, choisir le morceau de preuve. Le reste, c'est trouver la réponse.
+  3. Envie de refaire : la revanche, et la carte qui laisse rejouer un quartier.
+  4. Peur de rater : aux niveaux 3 (la peinture sèche, pas de somme écrite).
+  5. À moi à la fin : les riders ramenés, les graffitis, les couleurs de planche, la carte avec les mots du collège.
+- **Faible (dit, pas caché)** : la Boucle met la roue sur une partie du triangle (lisible, mais serré) ; pas de boss final ni de « figure du livre » ; la roue ne s'efface jamais (décision de l'adulte : elle pourra s'effacer plus tard) ; les murs ont des nombres fixes (ceux du niveau 1 du quartier) ; pas de mur pour le Toit et le Glitch (rien à prouver) ; jamais joué au doigt.
+- **Prochaine étape** : l'avis de l'adulte (journal `?journal`), puis : le boss (la figure du livre, plusieurs règles), la roue qui s'efface, des murs aux nombres du dernier niveau joué.
+
+**Avant (14 décembre, nuit : le morceau de 2 minutes sur la roue)**
 - **Plan relu avec l'adulte** (`audit-180.md`, section 9) : la roue = le rapporteur (pas de vrai rapporteur, décision de l'adulte) ; la roue pourra s'effacer plus tard ; 5 corrections du plan acceptées (« Oui, vas-y »).
 - **Carte « angle à 3 lettres » corrigée** dans `jeu180.html` (v7.2 : chapeau sur les 3 lettres, nom dans l'ouverture, le mot « sommet ») : enregistrée sur `chantier-180`, **pas encore publiée** sur le site (accord de l'adulte attendu).
 - **Le morceau** : `pour-tous/jeu180-roue.html` (v8.0, sa propre sauvegarde `angles-180-roue`), 9 niveaux : LE TOIT 1 à 3 (aigu / droit / obtus / plat écrits sur la roue, un clac à 90 et 180), LE TOIT 4 (**l'étirement** : le rail d'en face est coupé, on tourne puis on tire la flèche ; « TROP COURT · TIRE LA FLÈCHE » garde le virage ; « TOUJOURS 40° » en graffiti), LE TOIT 5 (le tag), LE GLITCH, LA LIGNE 1 (le demi-tour se dessine depuis la trace, le morceau qui reste clignote), LIGNE 2 (la peinture sèche), LIGNE 3 (la somme ne se fait plus seule, la flèche ne devient pas verte). L'erreur dit pourquoi, après l'écart : « LE 130 PART DE DERRIÈRE » (la trace clignote), « LA VUE MENT · LE TAG DIT 60 ». Pas de publication sans l'accord de l'adulte.

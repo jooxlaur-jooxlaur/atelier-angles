@@ -23,10 +23,14 @@ for n in ('1', '2'):
     src = open('pour-tous/proto%s.html' % n, encoding='utf-8').read()
     assert '<!--LEXEND-->' in src
     open('../../jeu/vitrail-proto%s.html' % n, 'w', encoding='utf-8').write(src.replace('<!--LEXEND-->', lex, 1))
-# « 180 » : une seule version vivante (son numéro est dans le fichier : VERSION), le nouveau squelette (pour-tous/squelette.md)
-src = open('pour-tous/jeu180.html', encoding='utf-8').read()
+# « 180 » : une seule version vivante (son numéro est dans le fichier : VERSION). Depuis la 9.0 (15 décembre) : la roue, tout le chapitre
+src = open('pour-tous/jeu180-roue.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src
 open('../../jeu/angles-180.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
+# la 7.x (les aiguillages en 6 quartiers) reste jouable à côté, pour comparer
+src = open('pour-tous/jeu180.html', encoding='utf-8').read()
+assert '<!--LEXEND-->' in src
+open('../../jeu/angles-180-v7.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
 # la v6.3 (« les riders tombent » : la roue) reste jouable à côté, pour comparer (14 décembre, demande de l'adulte)
 src = open('pour-tous/jeu180-v6.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src
