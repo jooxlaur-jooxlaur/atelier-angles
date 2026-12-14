@@ -27,6 +27,10 @@ for n in ('1', '2'):
 src = open('pour-tous/jeu180-roue.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src
 open('../../jeu/angles-180.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
+# la 10.0 (essai : le Coin seul, refait depuis l'avis de l'adulte sur la 9.0 ; le fabricant de figures) : à côté de la 9.0, qui ne bouge pas
+src = open('pour-tous/jeu180-v10.html', encoding='utf-8').read()
+assert '<!--LEXEND-->' in src
+open('../../jeu/angles-180-v10.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
 # la 7.x (les aiguillages en 6 quartiers) reste jouable à côté, pour comparer
 src = open('pour-tous/jeu180.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src
