@@ -24,12 +24,12 @@
 
 ## Les étapes
 - [x] **E1. Le fun, d'abord sur le papier** : lire `boite-a-jeux` (SKILL.md, lecons.md), les md du dépôt qui parlent de fun et de niveaux (`methode.md`, `joueur-au-centre.md`, `passes-octalysis.md`, `conception.md`, `jeu.md`), et des ressources en ligne (premier contact, « toy before game », level design, boss). Écrire ici, section « Ce qui rend 180 fun », 10 lignes au plus.
-- [ ] **E2. Le plan court du jeu entier** (une page, section « Le jeu ») : le monde, l'histoire (`histoire-180.md` validée), les chapitres et leur nouveauté, la 1re minute de chaque chapitre, les défis, les mini-boss et le boss, ce qui se débloque, ce qui reste au joueur à la fin.
-- [ ] **E3. Le moteur du prototype 2 vérifié** : `proto-aiguillages.html` (déjà écrit) ; adapter `tests/aiguillages.js` (les 15 villes par le solveur, chemins différents, CHANGER, presque-règles nopar/prol, chute, Faussaires, revanche, mode adulte, codes, zoom, la barre, chevauchements des étiquettes) ; tout passe aux 4 tailles.
-- [ ] **E4. Le jeu prend sa forme définitive** : un fichier `pour-tous/jeu180.html` neuf (l'ancien devient `pour-tous/archives-jeu180-v6.html`), écran titre, carte du monde, navigation, sons et musique par quartier, réglages (« Moins d'effets », son), sauvegarde, code.
-- [ ] **E5. Chapitre 1, la tranche verticale** : la 1re minute sans calcul (rouler, sauter, basculer soi-même les aiguillages, découvrir), puis l'aiguillage cassé que l'œil ne peut plus régler ; ses villes, son histoire, son défi, son mini-boss. Qualité finale.
-- [ ] **E6 et suivantes. Les autres chapitres** (à détailler en E2), un par tour de boucle si possible.
-- [ ] **Ex. Les boss, le mode adulte, la preuve « Je sais que / Or / Donc » tôt et souvent, les Faussaires partout, la fin.**
+- [x] **E2. Le plan court du jeu entier** (une page, section « Le jeu ») : le monde, l'histoire (`histoire-180.md` validée), les chapitres et leur nouveauté, la 1re minute de chaque chapitre, les défis, les mini-boss et le boss, ce qui se débloque, ce qui reste au joueur à la fin.
+- [ ] **E3. Le moteur définitif** (dans le nouveau `pour-tous/jeu180.html` ; l'ancien devient `pour-tous/archives/jeu180-v6.html`, le prototype 2 reste comme pièce détachée) : la ville en **graphe de rails** ; **la route se choisit** (les aiguillages honnêtes basculent au toucher, la route s'allume) ; les aiguillages **brouillés** ne basculent qu'avec leur code (la mesure de l'angle entre le rail d'arrivée et le rail choisi) ; un code qui vaut l'angle d'un autre rail **envoie sur cet autre rail** ; un code qui ne vaut aucun rail = la gamelle. Le moteur de règles du prototype 2 (toutes les règles, tous les ordres, le solveur, les étiquettes sans chevauchement, la caméra) repris tel quel. Le test `tests/jeu180.js` réécrit : chaque niveau joué par le solveur sur chaque route juste ; le « tricheur » (vise à l'œil, recopie un tag, au hasard) perd ; chevauchements ; 16 px, 44 px ; erreurs de page ; 4 tailles.
+- [ ] **E4. La coque** : écran titre vivant (la ville, le Glitch, un rider tombe, toi tu passes), la carte du monde (quartiers en îlots de néon, les verrouillés brouillés), le spot (ton crew, ta couleur, ton tag), le carnet (stickers et symboles), les réglages (son, « Moins d'effets »), sauvegarde et code sur la carte, mode adulte, musique par quartier, transitions.
+- [ ] **E5. Le quartier 1, LA LIGNE, en entier** (tranche verticale, qualité finale) : ses 4 temps, son crew, son mini-boss, sa 1re preuve. Le test et le robot débutant le jouent ; grille Envie remplie.
+- [ ] **E6. LE COIN** · **E7. LA CROIX** (les Faussaires arrivent) · **E8. LA PART** (la barre de la soustraction) · **E9. LES JUMEAUX** (F, Z, prolonger) · **E10. LA BOUCLE** (le triangle, le coin caché) : un quartier par tour de boucle, même gabarit que la Ligne.
+- [ ] **E11. LE CŒUR DU GLITCH** (le boss en 3 phases, la page du cahier, la fin) et **l'après-jeu** (les défis des crews, les rejouables à nombres neufs, ta ligne à faire jouer sur le même appareil).
 - [ ] **Ey. La passe finale** : le robot débutant joue tout (planche regardée) ; grille Envie complète ; documents à jour (`CLAUDE.md` du jeu, `squelette.md` section 0, `fiches/porte-7.md` avec les mots de l'adulte) ; `index.html` (carte du jeu).
 - [ ] **Ez. Fin** : dire à l'adulte que le jeu est achevé (ce qu'il contient, comment entrer en mode adulte, ce que la 2e passe a trouvé). Publier seulement à ce moment (publier.sh, push sur main), comme il l'a dit.
 
@@ -48,8 +48,33 @@
 9. **Ce qui reste à soi** : la ville rallumée quartier par quartier, les stickers qui brillent (maîtrisés), le crew, son tag sur les murs, sa preuve « Je sais que / Or / Donc » collée sur la carte.
 10. **Le test de chaque chapitre** : sans calcul, les 2 premières minutes amusent-elles ? Sans calcul, peut-on finir ? (oui, puis non ; le robot « tricheur » doit perdre.)
 
-## Le jeu
-(à écrire en E2)
+## Le jeu (E2, 14 décembre)
+**En une phrase** : un ado ride sur les rails néon d'une ville que le Glitch a tordue ; il choisit sa route, saute, ramasse la peinture, et là où le Glitch brouille un aiguillage, il le déverrouille avec son code, la mesure de l'angle, qu'il déduit de ce que la ville sait encore (les tags, les coins carrés, les rails //).
+
+**Une partie de 2 minutes, vue par le joueur** : la ville s'allume, il roule déjà ; un croisement arrive, il touche l'aiguillage, la route bascule à droite, il saute un trou, attrape une bombe ; le spot est en haut, 2 routes y mènent. Sur la courte, un aiguillage grésille : il tourne dans le vide. Le joueur le touche : un « ? » entre le rail d'arrivée et le rail voulu. Un tag rose dit 130 juste à côté, sur la même ligne plate. Il colle le sticker « ligne », la ligne s'allume, il tape 50 : le verrou claque. Il part, il passe, le rider figé à côté se relève et le suit.
+
+**Le monde et l'histoire** (`histoire-180.md`, validée ; rien n'est lu entre 2 niveaux, tout se voit) : la ville la nuit ; le Glitch tord ce qu'on voit (« la ville ment ») ; les tags de Néon disent la vérité ; les riders qui visent à l'œil tombent et restent figés ; quand tu passes, ils te suivent jusqu'au spot. Un crew par quartier, dont le truc **est** la règle ; gagner leur respect (le mini-boss) = leur couleur + le nom du collège de la règle. Les Faussaires (faux tags violets, chambrage une fois, puis la revanche) arrivent à la Croix et reviennent partout. La fin : le cœur du Glitch est la marge d'un cahier ; la ville était la figure du livre depuis le début.
+
+**Le geste** (le jouet) : choisir sa route en touchant les aiguillages (chacun bascule, la route s'allume) ; puis C'EST PARTI ; pendant la course, toucher = sauter (trous du Glitch, bombes en l'air). Le geste de maths : toucher un aiguillage brouillé → choisir le rail voulu → « je vois… » (le sticker, qui se dessine sur la ville) → le nombre → le verrou. **Plusieurs routes justes** par ville (la courte demande plus de calculs, la longue plus de sauts et de peinture) ; **toutes les règles justes acceptées**, dans n'importe quel ordre.
+
+**Les quartiers** (chacun en 4 temps de quelques minutes : présenter, développer, retourner, conclure)
+| Quartier | Crew | Présenter (la 1re minute : jouet, puis la règle là où l'œil vérifie) | Développer | Retourner (le piège) | Conclure |
+|---|---|---|---|---|---|
+| 1 LA LIGNE | les Plats | rouler, basculer, sauter (aucun nombre) ; puis 1 brouillé, tag sur la même ligne, dessin honnête | 2 villes, l'angle loin du rider, 2 routes | **la ville ment** (dessin faux, l'œil perd) | mini-boss : 4 brouillés, 1re preuve à remettre en ordre |
+| 2 LE COIN | les Carrés | le petit carré = 90 | chaînes ligne + coin | le **coin caché** (2 angles qui font 90 sans être collés, dans un triangle rectangle) | mini-boss + preuve |
+| 3 LA CROIX | les Croisés | face à face, pareils | chaînes de 3 règles | **les Faussaires** : un tag violet qui ment, à démasquer | mini-boss + preuve |
+| 4 LA PART | les Parts | additionner 2 parts ; **la barre** (la soustraction = « ce qui manque ») | retirer une part, la moitié (bissectrice) | une part cachée au milieu de 3 rails | mini-boss + preuve |
+| 5 LES JUMEAUX | les Jumeaux | les flèches // écrites ; le F, puis le Z (et leurs 4 sens) | 8 angles d'un seul tag | **pas de flèches, pas de //** ; **le rail coupé** (PROLONGER) | mini-boss + preuve |
+| 6 LA BOUCLE | la Boucle | 3 coins, 180 | triangle + // + ligne | triangle rectangle et ses 2 aigus | mini-boss + preuve |
+| 7 LE CŒUR DU GLITCH | tous | la grande ville (zoom, glisser) | les faux tags partout | la page du cahier (lettres, chapeaux) | **le boss** : 3 phases, 3 essais, rien à perdre, la preuve avec le bon mot |
+
+**Ce qui se débloque** (pas une ligne droite) : le quartier suivant s'ouvre après le mini-boss ; **les défis des crews** (sans tag intermédiaire, route aveugle, 2 routes à trouver, Faussaires) s'ouvrent quand les stickers du quartier **brillent** (3 réussites sans aide, dans 2 villes au moins) ; chaque ville finie se rejoue avec **d'autres nombres**. Le Cœur s'ouvre quand les 6 crews te suivent.
+
+**L'aide qui s'efface** : le calcul écrit en entier (1re fois), à trous, puis rien ; après une chute, la méthode revient ; 2 chutes au même aiguillage : « pas grave », la réponse **et** son pourquoi, puis la revanche (la même règle, d'autres nombres). La barre de la soustraction toujours à portée de doigt.
+
+**Ce qui reste au joueur** : la ville rallumée quartier par quartier ; le crew qui roule derrière lui (on le voit à chaque course) ; sa couleur et son tag (la peinture ramassée), peint sur les tags des Faussaires battus ; les stickers qui brillent et leurs noms du collège ; ses preuves collées au mur du spot ; son fantôme à battre sur chaque ville.
+
+**Hors du jeu** : le code de 5 signes sur la carte ; le mode adulte (5 touches sur « 180 », puis le code) ouvre tout et montre une solution.
 
 ## Les commandes (PC Windows de l'adulte, depuis `source/jeu/`)
 - Node : `export PATH="$PATH:/c/Program Files/nodejs"` (réinstallé le 14 décembre, v26).
@@ -62,3 +87,4 @@
 ## Journal du chantier
 - 14 décembre : chantier ouvert. Le prototype 2 (`proto-aiguillages.html`) est écrit : moteur qui calcule toutes les règles, 15 villes qui se résolvent (3 à 7 règles par aiguillage), 1re ville jouée en entier dans le navigateur. Pas encore de test robot. Corrigé : trop de cartes au début de la 1re ville, bombes invisibles avant de rouler.
 - 14 décembre : E1 faite (section « Ce qui rend 180 fun » : 10 lignes, sources ouvertes). Décision : chaque chapitre commence par conduire et basculer soi-même les aiguillages, sans nombre ; le calcul arrive quand le Glitch brouille un aiguillage qu'on veut passer. Prochaine : E2, le plan du jeu entier.
+- 14 décembre : E2 faite (section « Le jeu »). Décision qui change le moteur : **la route se choisit** (aiguillages honnêtes au toucher) et le code d'un aiguillage brouillé décide **où il envoie** ; c'est le jouet et le calcul dans le même geste. Les étapes E3 à E11 réécrites en conséquence ; le test du prototype 2 n'est pas adapté à part (il le sera dans le vrai jeu, E3). Prochaine : E3.
