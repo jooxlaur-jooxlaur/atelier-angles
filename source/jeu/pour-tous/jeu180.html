@@ -52,6 +52,7 @@ button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .chip{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:4px}
 .chip .who{display:flex;align-items:center;gap:6px;color:#ffd23f;font-weight:800;font-size:16px;line-height:1.15;text-align:left}
 .chip .who i{font-style:normal;color:#aab0d8;font-weight:600}
+.chip .row2 button{flex:0 0 auto}
 .chip button{min-height:44px;padding:0 10px;font-size:16px;background:#2a2f5a;color:#f4f1ff;white-space:nowrap}
 .calc{text-align:center;font-weight:900;font-size:22px;margin:0 0 6px;color:#f4f1ff}
 .calc .q{color:#ffd23f}.calc .v{display:inline-block;min-width:64px;border-bottom:3px solid #ffd23f;color:#ffd23f}
@@ -170,7 +171,7 @@ const hat = nm => `<span class="hat"><svg viewBox="0 0 100 12" preserveAspectRat
 const SYM = {
   brouille: { t: "Le Glitch a brouillé cet aiguillage.", s: "Il tourne dans le vide. Il ne se bloque que sur son code : la mesure de l'angle entre ton rail et le rail que tu veux.", fig: '<path d="M10 80H100M100 80L160 20" class="r"/><path d="M100 80L50 80A50 50 0 0 1 136 44Z" class="yl"/><circle cx="100" cy="80" r="13" fill="#05060d" stroke="#ff2fd0" stroke-width="3"/><circle cx="80" cy="48" r="15" fill="#ffd23f"/><text x="80" y="56" text-anchor="middle" fill="#10132a">?</text>' },
   tag: { t: "Un tag rose = une vraie mesure.", s: "Le Glitch n'y touche pas : sers-t'en pour calculer.", fig: '<path d="M10 80H190M100 80L50 20" class="r"/><path d="M100 80L60 80A40 40 0 0 1 75 49Z" class="pk"/><rect x="18" y="34" width="54" height="30" rx="10" fill="#ff4fa3"/><text x="45" y="57" text-anchor="middle" fill="#fff">130</text>' },
-  ment: { t: "La ville ment.", s: "Les angles ne sont pas dessinés à la vraie taille. Ne mesure pas à l'œil : calcule.", fig: '<path d="M10 85H190M100 85L150 15" class="r"/><path d="M100 85L100 15" class="r2" stroke-dasharray="6 6"/><text x="160" y="60">50</text><text x="40" y="60">pas 90 !</text>' },
+  ment: { t: "La ville ment.", s: "Les angles ne sont pas dessinés à la vraie taille. Ne mesure pas à l'œil : calcule.", fig: '<path d="M10 92H190" class="r"/><path d="M100 92V12" class="r"/><path d="M100 92L146 12" class="r2" stroke="#ffd23f" stroke-dasharray="7 6"/><text x="8" y="34" style="font-size:18px">l\'air : 90</text><text x="196" y="82" text-anchor="end" class="y" style="font-size:18px">vrai : 60</text>' },
   sq: { t: "Ce petit carré = un coin droit.", s: "Il mesure 90, même sans tag.", fig: '<path d="M60 95V10M60 95H190" class="r"/><path d="M60 75h20v20" class="r2"/><text x="110" y="60">90</text>' },
   tick: { t: "Ces petits traits = 2 parts égales.", s: "Le rail du milieu coupe le coin en 2 moitiés. Au collège : la bissectrice.", fig: '<path d="M20 95H190M20 95L110 10" class="r"/><path d="M20 95L180 40" class="r2" stroke-dasharray="6 5"/><path d="M84 84l10 -2M74 56l9 -5" class="r2"/>' },
   par: { t: "Ces flèches = rails parallèles.", s: "C'est écrit : tu peux y croire. Sans les flèches, même s'ils ont l'air //, rien n'est sûr.", fig: '<path d="M10 35H190M10 85H190" class="r"/><path d="M120 27l9 8-9 8M130 27l9 8-9 8M120 77l9 8-9 8M130 77l9 8-9 8" class="r2" stroke="#ffd23f"/>' },
@@ -187,10 +188,10 @@ const SYM = {
    holes, cans : [rail, place de 0 à 1] ; tags : [croisement, vers, vers, (faux nombre si violet)]. */
 const LV = [
   { q: "LA VILLE", what: "rouler, choisir, sauter", sym: [], say: "Touche un aiguillage. Choisis ta route.",
-    lines: [[20, 300, 340, 300], [20, 120, 340, 120], [80, 330, 240, 30], [330, 330, 190, 30]],
-    start: [20, 300], spot: [340, 120], glitch: [], fz: [[232, 120]], holes: [[0, .2], [2, .35]], cans: [[1, .82], [3, .3]] },
+    lines: [[20, 300, 340, 300], [20, 120, 340, 120], [96, 300, 240, 30], [316, 300, 190, 30]],
+    start: [20, 300], spot: [340, 120], glitch: [], fz: [[232, 120]], holes: [[0, .5], [2, .45]], cans: [[1, .82], [3, .3]] },
   { q: "LA LIGNE", teach: "ligne", what: "ligne plate : 180", sym: ["brouille", "tag"], say: "Le Glitch est passé par là.",
-    lines: [[20, 280, 340, 280], [150, 280, 250, 60, { lie: 15 }]],
+    lines: [[20, 280, 340, 280], [150, 280, 250, 60]], honest: true,
     start: [20, 280], spot: [250, 60], glitch: [[150, 280]], fz: [[150, 280]],
     tags: [[[150, 280], [340, 280], [250, 60]]], holes: [[0, .25]], cans: [[1, .6]] },
   { q: "LES JUMEAUX", teach: "f", what: "rails // : le F", sym: ["par"],  say: "2 rails //. Cherche le F.",
@@ -202,6 +203,19 @@ const LV = [
     start: [10, 520], spot: [630, 520], glitch: [[116.67, 520], [263.33, 120], [400, 120], [560, 520]], fz: [[400, 120]],
     tags: [[[190, 320], [300, 20], [630, 320]], [[480, 320], [630, 320], [600, 620]], [[400, 120], [630, 120], [600, 620], 55]],
     holes: [[3, .3], [4, .7]], cans: [[0, .5], [2, .3]] },
+  /* 4 */ { q: "DEUX ROUTES", what: "2 routes, 2 codes : choisis", sym: [], say: "2 routes. Laquelle tu prends ?",
+    lines: [[20, 300, 340, 300], [20, 90, 340, 90], [78.7, 300, 176.7, 90, { lie: 10 }], [319.3, 300, 263.3, 90, { lie: -10 }]],
+    start: [20, 300], spot: [340, 90], glitch: [[176.7, 90], [319.3, 300]], fz: [[319.3, 300]],
+    tags: [[[176.7, 90], [20, 90], [60, 340]], [[319.3, 300], [340, 300], [250, 40]]], holes: [[0, .12], [1, .8]], cans: [[0, .6], [2, .5], [3, .55]] },
+  /* 5 */ { q: "LA VILLE MENT", what: "le piège : ne vise pas à l'œil", sym: [], say: "Ce coin a l'air droit… vraiment ?", revealMent: true,
+    lines: [[20, 220, 340, 220], [20, 90, 340, 90], [180, 350, 180, 90, { th: -60 }]],
+    start: [20, 220], spot: [340, 90], glitch: [[180, 220], [180, 90]], fz: [[180, 90]],
+    tags: [[[180, 220], [340, 220], [180, 30]], [[180, 90], [20, 90], [180, 350]]], holes: [[0, .3]], cans: [[1, .75], [0, .8]] },
+  /* 6 */ { q: "LE PONT DES PLATS", what: "mini-boss : 4 aiguillages brouillés", sym: [], say: "4 aiguillages brouillés. Les Plats regardent.", proof: true,
+    lines: [[20, 320, 340, 320], [20, 200, 340, 200], [20, 80, 340, 80], [82, 320, 178, 80, { lie: 10 }], [308.4, 320, 215.5, 80, { lie: -5 }]],
+    start: [20, 320], spot: [340, 80], glitch: [[82, 320], [130, 200], [261.9, 200], [215.5, 80]], fz: [[261.9, 200], [178, 80]],
+    tags: [[[82, 320], [340, 320], [190, 50]], [[130, 200], [340, 200], [190, 50]], [[261.9, 200], [200, 40], [340, 200]], [[215.5, 80], [20, 80], [308.4, 320]]],
+    holes: [[0, .15], [1, .6]], cans: [[3, .3], [2, .85], [4, .5]] },
 ];
 LV.forEach((L, i) => L.id = i);
 
@@ -418,11 +432,11 @@ function solvableRoutes(F) { const { kn } = solveAll(F, truthStart(F), true); re
 
 /* ================= LES QUARTIERS : la carte du monde ================= */
 const Q = [
-  { n: "LA LIGNE", crew: "les Plats", col: "#3ee8ff", k: "ligne", lv: [0, 1, 3], mus: [0, 3, 7, 10], bpm: 112 },
+  { n: "LA LIGNE", crew: "les Plats", col: "#3ee8ff", k: "ligne", lv: [0, 1, 4, 5, 6], mus: [0, 3, 7, 10], bpm: 112 },
   { n: "LE COIN", crew: "les Carrés", col: "#ffd23f", k: "coin", lv: [], mus: [0, 4, 7, 11], bpm: 104 },
   { n: "LA CROIX", crew: "les Croisés", col: "#ff4fa3", k: "croix", lv: [], mus: [0, 3, 6, 10], bpm: 120 },
   { n: "LA PART", crew: "les Parts", col: "#7dff9a", k: "part", lv: [], mus: [0, 2, 7, 9], bpm: 108 },
-  { n: "LES JUMEAUX", crew: "les Jumeaux", col: "#b98cff", k: "f", lv: [2], mus: [0, 5, 7, 12], bpm: 116 },
+  { n: "LES JUMEAUX", crew: "les Jumeaux", col: "#b98cff", k: "f", lv: [2, 3], mus: [0, 5, 7, 12], bpm: 116 },
   { n: "LA BOUCLE", crew: "la Boucle", col: "#4f8cff", k: "tri", lv: [], mus: [0, 3, 5, 7], bpm: 124 },
   { n: "LE CŒUR DU GLITCH", crew: "tous les crews", col: "#f4f1ff", k: null, lv: [], mus: [0, 1, 6, 7], bpm: 132 },
 ];
@@ -819,11 +833,11 @@ function draw() {
     const v = st.v, g = el("g", { transform: `translate(${f1(v.p[0])} ${f1(v.p[1])}) scale(${f1(c)})`, "data-sw": st.k, style: "cursor:pointer" }, gsw);
     if (st.gl) {
       el("circle", { r: 13, fill: "#05060d", stroke: "#ff2fd0", "stroke-width": 3 }, g);
-      if (st.rout && st.sec && G.sol[st.sec]) { const a = st.rout.da * 180 / Math.PI; el("path", { d: "M-2 -5L9 0L-2 5Z", fill: C.yel, transform: `rotate(${f1(a)})` }, g); }
-      else { const gg = el("g", { class: "spin" }, g); el("path", { d: "M-2 -5L9 0L-2 5Z", fill: "#ff2fd0" }, gg); }
+      if (st.rout && st.sec && G.sol[st.sec]) { const a = st.rout.da * 180 / Math.PI; el("path", { d: ARW, stroke: C.yel, "stroke-width": 3.2, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", transform: `rotate(${f1(a)})` }, g); }
+      else { const gg = el("g", { class: "spin" }, g); el("path", { d: ARW, stroke: "#ff2fd0", "stroke-width": 3.2, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, gg); }
     } else if (st.outs.length > 1) {
       el("circle", { r: 13, fill: C.ink, stroke: C.wht, "stroke-width": 2.5 }, g);
-      el("path", { d: "M-3 -6L10 0L-3 6Z", fill: C.wht, transform: `rotate(${f1(st.rout.da * 180 / Math.PI)})` }, g);
+      el("path", { d: ARW, stroke: C.wht, "stroke-width": 3.2, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", transform: `rotate(${f1(st.rout.da * 180 / Math.PI)})` }, g);
     }
     el("circle", { r: 24, fill: "transparent" }, g);
     g.addEventListener("click", e => { e.stopPropagation(); if (G.ph === "plan" && !G.dragged) tapSwitch(st); });
@@ -851,11 +865,14 @@ function draw() {
   G.gov = el("g", {}, sv);
   if (G.shape) G.shape.forEach(s => el("polyline", { points: s.pts.map(p => p.map(f1).join(",")).join(" "), fill: "none", stroke: paper ? C.ora : C.yel, "stroke-width": 9, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: .5, "stroke-dasharray": s.dash ? "12 10" : null, pathLength: s.dash ? null : 1, class: s.dash ? null : "draw" }, G.gov));
   if (paper && G.letters) G.letters.forEach(t => { const e = el("text", { x: t.p[0], y: t.p[1], fill: C.paper, "font-size": f1(20 * c), "font-weight": 800, "font-style": "italic", "text-anchor": "middle", "dominant-baseline": "central" }, sv); e.textContent = t.n; });
+  if (G.showTrue) F.ln.forEach(l => { const d = l.dr / D2R, a = l.th; let df = Math.abs(((d - a) % 180 + 180) % 180); if (df > 90) df = 180 - df; if (df < 3) return; /* seul un rail qui ment a son vrai rail en pointillés */ const v = (l.vt[0] || { v: { p: atEndPt(l, l.len / 2) } }).v.p, u = [Math.cos(a * D2R), Math.sin(a * D2R)];
+    el("line", { x1: v[0] - u[0] * 400, y1: v[1] - u[1] * 400, x2: v[0] + u[0] * 400, y2: v[1] + u[1] * 400, stroke: C.yel, "stroke-width": 3, "stroke-dasharray": "10 8", opacity: .85 }, sv); });
   G.gfz = el("g", {}, sv); G.grd = el("g", {}, sv);
   F.fz.forEach(vi => { if (!G.freed.has(vi)) { const p = fzPos(vi); riderG(G.gfz, LOOK.him, true).setAttribute("transform", `translate(${f1(p[0])} ${f1(p[1])}) rotate(25) scale(.85)`); } });
   G.folG = G.fol.map(() => riderG(G.grd, LOOK.him));
   G.rider = riderG(G.grd, LOOK.you); placeRider();
 }
+const ARW = "M-7 0H7M2 -5L7 0L2 5";   // une vraie flèche (tige + pointe) : un triangle presque équilatéral se lit dans tous les sens
 function txt(g, x, y, t, size, fill) { const e = el("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", "font-size": size, "font-weight": 900, fill }, g); e.textContent = t; return e; }
 const LOOK = { you: { cap: C.pink, body: "#6a4cff", board: C.wht }, him: { cap: C.grn, body: "#2f8f6a", board: C.yel } };
 function riderG(par, look, lying) {
@@ -880,7 +897,7 @@ function placeRider() { const r = G.rp; if (G.rider && r) G.rider.setAttribute("
 function idle(msg) {
   const pn = $("#pn"); if (!pn) return;
   const R = G.route || planRoute();
-  if (R.end === "spot" || R.end === "dead") { pn.innerHTML = `${msg ? `<div class="help">${msg}</div>` : ""}<button class="go" id="gb">C'EST PARTI</button>`; $("#gb").onclick = ride; }
+  if (R.end === "spot" || R.end === "dead") { if (!msg && R.end === "dead" && G.L.glitch && G.L.glitch.length) msg = "Ta route (en jaune) s'arrête avant le spot vert."; pn.innerHTML = `${msg ? `<div class="help">${msg}</div>` : ""}<button class="go" id="gb">C'EST PARTI</button>`; $("#gb").onclick = ride; }
   else if (R.end === "glitch") pn.innerHTML = `${msg ? `<div class="help">${msg}</div>` : ""}<div class="ptitle" style="margin:12px 0">AIGUILLAGE BROUILLÉ : TOUCHE UN <span style="color:${C.yel}">?</span> POUR CHOISIR TON RAIL</div>`;
   else pn.innerHTML = `<div class="ptitle" style="margin:12px 0">LA ROUTE TOURNE EN ROND : CHANGE UN AIGUILLAGE</div>`;
 }
@@ -1043,11 +1060,14 @@ function ride() {
   draw(); sfx("go");
   $("#pn").innerHTML = `<div class="ptitle" style="margin:12px 0">ÇA ROULE… TOUCHE L'ÉCRAN : SAUTE !</div>`;
   let { l, s, t } = F.start, nx = nextStop(l, t, s), last = performance.now(), trail = [atEndPt(l, t)];
-  G.air = 0; G.trip = 0; G.path = []; G.fol = []; draw();
+  G.air = 0; G.trip = 0; G.path = []; G.fol = []; G.gt = 0; G.rec = []; draw();
+  const gh = (SAVE.ghost || {})[L.id] && SAVE.ghost[L.id].pts.length > 1 ? SAVE.ghost[L.id] : null; G.ghG = gh ? riderG(G.grd, { cap: C.wht, body: "#8a8fd8", board: C.wht }) : null; if (G.ghG) G.ghG.setAttribute("opacity", ".38");
   const ahead = list => { let best = null; list.forEach(h => { if (h.got || h.li !== l.i) return; const th = h.u * l.len, d = (th - t) * s; if (d > -1 && (!best || d < best)) best = d; }); return best; };
   const holes = (L.holes || []).map(([li, u]) => ({ li, u }));
   const step = now => {
-    let dt = Math.min(0.05, (now - last) / 1000); last = now;
+    let dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+    G.gt += dt / TS; if (G.gt >= G.rec.length * 0.1) G.rec.push(G.rp.p.map(Math.round));
+    if (G.ghG) { const P = gh.pts, k = Math.min(P.length - 1, Math.floor(G.gt / 0.1)), q = P[k], r = P[Math.min(P.length - 1, k + 1)]; G.ghG.setAttribute("transform", `translate(${q[0]} ${q[1]}) rotate(${f1(Math.atan2(r[1] - q[1], r[0] - q[0]) * 180 / Math.PI)}) scale(.85)`); }
     if (G.trip > 0) { G.trip -= dt / TS; G.rp.spin = (G.rp.spin || 0) + dt / TS * 900; placeRider(); if (G.trip <= 0) { G.rp.spin = 0; t -= s * 50; if ((t - F.start.t) * F.start.s < 0 && l === F.start.l) t = F.start.t; } RAF = requestAnimationFrame(step); return; }
     const nh = ahead(holes), nc = ahead(G.cans);
     let slow = 1;
@@ -1101,6 +1121,7 @@ async function afterFall(swKey2) {
   const F = G.F, L = G.L, root = (swKey2 && firstWrong(swKey2)) || swKey2, S = F.sec[root];
   G.falls[root] = (G.falls[root] || 0) + 1;
   const viaFake = F.vio[root] !== undefined && !G.sol[root];
+  if (G.L.revealMent && !SAVE.seen.includes("ment")) { await sleep(400); G.showTrue = true; draw(); say("Regarde le vrai rail, en pointillés.", "ora", 0); await card("sym", "ment"); say("", "", 0); }
   if (viaFake && !G.taunt) { G.taunt = true; say("Belle gamelle ! T'as cru notre tag ?", "vio", 2600); await sleep(2600); }
   await sleep(500);
   backToPlan();
@@ -1123,6 +1144,15 @@ function bossFail() {
   document.body.appendChild(o);
   $("#re").onclick = () => { o.remove(); play(G.lv); }; $("#mp3").onclick = () => { o.remove(); const qi = qOf(G.lv); qi >= 0 ? quartier(qi) : worldMap(); };
 }
+function ghostEnd(news) {        // ton fantôme : ta meilleure descente, seulement contre toi-même
+  if (G.shown) return;   // même route avec d'autres nombres : le fantôme reste valable
+  SAVE.ghost = SAVE.ghost || {}; const old = SAVE.ghost[G.L.id], t = G.gt, s = x => x.toFixed(1).replace(".", ",");
+  if (!old) news.push(`Ton fantôme est né : ta descente en ${s(t)} s. Rejoue pour le battre.`);
+  else if (t < old.t - 0.3) news.push(`Tu bats ton fantôme de ${s(old.t - t)} s !`);
+  else if (t < old.t + 0.3) news.push("À égalité avec ton fantôme. Une autre route, peut-être ?");
+  else news.push(`Ton fantôme garde ${s(t - old.t)} s d'avance. Une autre route, peut-être ?`);
+  if ((!old || t < old.t - 0.3) && G.rec.length > 1) SAVE.ghost[G.L.id] = { t, pts: G.rec.slice(0, 900) };
+}
 function finish() {
   const F = G.F, L = G.L; G.ph = "end"; sfx("win");
   const news = [];
@@ -1135,6 +1165,8 @@ function finish() {
   Object.keys(F.vio).forEach(key => { if (G.sol[key] && G.sol[key].v === F.sec[key].m) news.push(F.vio[key] !== F.sec[key].m ? `Tag violet démasqué : il disait ${F.vio[key]}, la vraie mesure est ${F.sec[key].m}.` : "Le tag violet disait vrai, cette fois. Bien vérifié."); });
   { const qi = qOf(L.id); G.crewNew = qi >= 0 && Q[qi].lv.length > 1 && bossOf(qi) === L.id && !SAVE.done.includes(L.id); }
   if (!SAVE.done.includes(L.id)) SAVE.done.push(L.id);
+  if (L.revealMent && !SAVE.seen.includes("ment")) { SAVE.seen.push("ment"); G.showTrue = true; draw(); news.unshift("Tu as vu ? <b style=\"color:#ffd23f\">La ville ment</b> : le rail dessiné tout droit penche en vrai (les pointillés). Tu as calculé au lieu de viser : pas de piège pour toi."); }
+  ghostEnd(news);
   SAVE.paint += G.paint; SAVE.crew += G.fol.length; save();
   setTimeout(() => { const pk = L.proof && G.path.find(x => x.sec && G.sol[x.sec] && G.sol[x.sec].r); if (pk) proof(news, pk.sec); else endCard(news); }, 500 * TS);
 }

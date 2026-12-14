@@ -28,6 +28,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       const rider = document.querySelector("#sv > g:last-child > g:last-child");
       const covered = !!document.querySelector(".over"); document.querySelectorAll("text").forEach(t => { if (t.closest("svg.mini") || t.closest(".orient")) return; if (covered && !t.closest(".over")) return; const b = t.getBoundingClientRect(); if (b.width === 0) return; const fs = parseFloat(getComputedStyle(t).fontSize), m = t.getScreenCTM(); const px = fs * (m ? Math.hypot(m.a, m.b) : 1); if (px < 15.5) res.small.push(t.textContent + " " + px.toFixed(1)); });
       document.querySelectorAll("svg.mini text").forEach(t => { const b = t.getBoundingClientRect(); if (b.width && b.height < 14) res.small.push("mini " + t.textContent + " " + b.height.toFixed(1)); });
+      document.querySelectorAll("button").forEach(x => { if (x.scrollWidth > x.clientWidth + 2 && x.clientWidth) res.btn.push((x.textContent || "").trim().slice(0, 20) + " : le texte déborde"); });
       document.querySelectorAll("button").forEach(x => { const b = x.getBoundingClientRect(); if (b.width && (b.width < 43.5 || b.height < 43.5)) res.btn.push((x.textContent || x.getAttribute("aria-label")).trim().slice(0, 20) + " " + b.width.toFixed(0) + "x" + b.height.toFixed(0)); });
       document.querySelectorAll(".panel *, .over *, .screen *").forEach(x => { if (x.children.length || !x.textContent.trim()) return; const fs = parseFloat(getComputedStyle(x).fontSize); if (fs < 16) res.small.push(x.textContent.trim().slice(0, 20) + " " + fs); });
       return res;
@@ -137,7 +138,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     __p.LV.forEach((L, i) => {
       const F = __p.build(L, 0), rts = __p.solvableRoutes(F); if (!rts.length || !rts[0].some(x => x.gl)) return;
       const tags = Object.keys(F.pink).map(k => F.sec[k].m);
-      const eyeWins = rts.some(rt => rt.filter(x => x.gl).every(x => { const S = F.sec[x.sec]; return 5 * Math.round(S.sweep * 180 / Math.PI / 5) === S.m; }));
+      const eyeWins = !L.honest && rts.some(rt => rt.filter(x => x.gl).every(x => { const S = F.sec[x.sec]; return 5 * Math.round(S.sweep * 180 / Math.PI / 5) === S.m; }));
       const copyWins = !["croix", "f", "z"].includes(L.teach) && rts.some(rt => rt.filter(x => x.gl).every(x => tags.includes(F.sec[x.sec].m)));
       if (eyeWins) res.push(`ville ${i} : viser à l'œil suffit`); if (copyWins) res.push(`ville ${i} : recopier un tag suffit`);
     });
