@@ -31,7 +31,8 @@
 - [x] **E6. LE COIN** (fait le 14 décembre)
 - [x] **E7. LA CROIX** (fait le 14 décembre)
 - [x] **E8. LA PART** (fait le 14 décembre)
-- [ ] **E9. LES JUMEAUX** (F, Z, prolonger) · **E10. LA BOUCLE** (le triangle, le coin caché) : un quartier par tour de boucle, même gabarit que la Ligne.
+- [x] **E9. LES JUMEAUX** (fait le 14 décembre)
+- [ ] **E10. LA BOUCLE** (le triangle, le coin caché) : un quartier par tour de boucle, même gabarit que la Ligne.
 - [ ] **E11. LE CŒUR DU GLITCH** (le boss en 3 phases, la page du cahier, la fin) et **l'après-jeu** (les défis des crews, les rejouables à nombres neufs, ta ligne à faire jouer sur le même appareil).
 - [ ] **Ey. La passe finale** : le robot débutant joue tout (planche regardée) ; grille Envie complète ; documents à jour (`CLAUDE.md` du jeu, `squelette.md` section 0, `fiches/porte-7.md` avec les mots de l'adulte) ; `index.html` (carte du jeu).
 - [ ] **Ez. Fin** : dire à l'adulte que le jeu est achevé (ce qu'il contient, comment entrer en mode adulte, ce que la 2e passe a trouvé). Publier seulement à ce moment (publier.sh, push sur main), comme il l'a dit.
@@ -115,3 +116,8 @@
   - Tests : `jeu180.js` aux 4 tailles ; robot joueur sur LA LIGNE et LA PART sans erreur (et LE COIN, LA CROIX au tour d'avant) ; captures regardées (la barre « … − … = », « 50 × 2 = », le V après la chute, mini-boss à 320 px, preuve).
   - **Grille Envie** : 1. un peu d'ennui possible à LA MOITIÉ (ville courte, 1 seul geste) ; LE V réveille (la forme du half-pipe). 2. 4 à 6 décisions. 3. envie : oui pour le V. 4. peur : au V, l'œil voit 63. 5. à moi : les Parts, leur vert.
   - Reste : le mini-boss n'a qu'une route (2 chemins de stickers quand même : la moitié se trouve par « × 2 » ou par « pareil ») ; LA MOITIÉ pourrait gagner un trou ou une 2e route au tour de finition (Ey). Prochaine : E9, LES JUMEAUX (y ranger LES JUMEAUX et LE GRAND CARREFOUR d'avant).
+- 14 décembre : E9 faite (v7.1). LES JUMEAUX en 6 villes (2 d'avant gardées, 4 nouvelles) : **présenter** LES JUMEAUX (le F, d'avant) puis LE Z (ton propre virage dessine le Z : le tag 60 est ton 1er virage, le code est au 2e ; ville juste) ; **développer** UN SEUL TAG (un tag rose pour 2 aiguillages brouillés : l'un « pareil », l'autre « 180 − » ; 53 puis 127, dessinés 61 et 119) ; **retourner** PAS DE FLÈCHES (2 rails qui ont l'air //, sans les flèches : le tag 53 d'en haut appelle le F, refusé : « Pas de flèches //, pas de F ! » ; il faut passer par le 121 d'en bas) puis LE RAIL COUPÉ (repris du prototype : le F se cache, il faut PROLONGER ; le Z marche aussi) ; **conclure** LE GRAND CARREFOUR (le mini-boss d'avant : zoom, Faussaire, preuve).
+  - Trouvé (et corrigé) : le mensonge barré d'un tag violet démasqué (ajouté en E7) devenait trop petit quand la carte est dézoomée (13,5 px au Grand Carrefour à 320) : agrandi à la taille des autres nombres. Le robot joueur ne savait pas PROLONGER : il appuie maintenant quand le jeu le demande ; au piège sans tag violet, il essaie d'abord le F, comme un joueur qui croit voir des rails //.
+  - Tests : `jeu180.js` aux 4 tailles ; robot joueur sur les 5 premiers quartiers ; captures regardées (le Z, un seul tag, le F refusé, le rail prolongé en pointillés jaunes).
+  - **Grille Envie** : 1. pas d'ennui : chaque ville a sa surprise ; 2. 5 à 8 décisions ; 3. envie : oui, le Z qui est ton propre virage fait sourire ; 4. peur : PAS DE FLÈCHES, l'œil jure que c'est //. 5. à moi : les Jumeaux, leur violet.
+  - Reste : LE RAIL COUPÉ et UN SEUL TAG n'ont qu'une route ; le bouton PROLONGER serre le titre de la ville à 320 px (lisible, à revoir en Ey). Prochaine : E10, LA BOUCLE (le triangle).

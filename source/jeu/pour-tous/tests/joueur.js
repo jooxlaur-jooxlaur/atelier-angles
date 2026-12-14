@@ -44,6 +44,7 @@ const out = process.argv[3], QI = +(process.argv[4] || 0); fs.mkdirSync(out, { r
       for (const c of st.chain) {
         if (c.key !== st.k || !(await p.$(".stks"))) await tapK(c.key);
         await p.click(`.stk[data-s="${c.k}"]`); await w(100);
+        if (!(await p.$(".keys")) && await p.$("#pr:not(.on)")) { await cap("il-manque"); await p.click("#pr"); await w(150); await cap("prolonge"); await tapK(c.key); await p.click(`.stk[data-s="${c.k}"]`); await w(100); }
         if (!(await p.$(".keys"))) { await cap("il-manque"); console.log("PROBLÈME : pas de clavier pour " + c.k); return; }
         await cap("clavier-" + c.k); const v = c.key === st.k && wrong ? wrong : c.v; if (c.key === st.k) wrong = 0;
         for (const d of String(v)) await p.click(`.keys button[data-n="${d}"]`); await p.click('.keys button[data-n="ok"]'); await w(100);
@@ -64,6 +65,9 @@ const out = process.argv[3], QI = +(process.argv[4] || 0); fs.mkdirSync(out, { r
       const fake = j === TR && await p.evaluate(() => { const F = __p.G().F, vk = Object.keys(F.vio)[0]; if (!vk) return null; const S = F.sec[vk], o = F.all.find(T => __p.rulesFor(F, T).rules.some(r => r.k === "croix" && r.src[0].key === vk)); return o ? { k: o.key, v: F.vio[vk] } : null; });
       if (fake) { await honest(); await tapK(fake.k); await cap("croit-le-violet"); await p.click('.stk[data-s="croix"]'); await w(120); await cap("clavier-violet");
         if (await p.$(".keys")) { for (const d of String(fake.v)) await p.click(`.keys button[data-n="${d}"]`); await p.click('.keys button[data-n="ok"]'); await w(100); } else console.log("PROBLÈME : pas de clavier pour croix sur le violet"); }
+      // au piège sans tag violet : s'il a le F, il l'essaie d'abord (les rails ont l'air //)
+      if (j === TR && !fake) { await honest(); const k0 = await p.evaluate(() => { const R = __p.planRoute(); return R.end === "glitch" ? __p.solvableRoutes(__p.G().F, __p.allowFor(__p.G().lv)).map(rt => rt.find(x => x.k === R.pend.k)).filter(Boolean).map(x => x.sec)[0] : null; });
+        if (k0) { await tapK(k0); if (await p.$('.stk[data-s="f"]')) { await p.click('.stk[data-s="f"]'); await w(400); await cap("essaie-le-f"); } } }
       await solveAt(j === TR && !fake ? 7 : 0); await honest(); await cap("pret-" + j); await rideEnd();
       if (j === TR) { await cap("apres-chute"); await cards(); await cap("apres-chute-2"); await solveAt(); await honest(); await cap("pret-bis"); await rideEnd(); }
       await cards();
