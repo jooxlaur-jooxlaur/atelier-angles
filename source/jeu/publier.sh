@@ -27,6 +27,10 @@ for n in ('1', '2'):
 src = open('pour-tous/jeu180.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src
 open('../../jeu/angles-180.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
+# la v6.3 (« les riders tombent » : la roue) reste jouable à côté, pour comparer (14 décembre, demande de l'adulte)
+src = open('pour-tous/jeu180-v6.html', encoding='utf-8').read()
+assert '<!--LEXEND-->' in src
+open('../../jeu/angles-180-v6.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
 # le prototype « Les aiguillages » (13 décembre, nuit) : une ville par compétence, le sticker, le code de sauvegarde
 src = open('pour-tous/proto-aiguillages.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src
