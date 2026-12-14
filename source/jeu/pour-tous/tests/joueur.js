@@ -57,14 +57,15 @@ const out = process.argv[3], QI = +(process.argv[4] || 0); fs.mkdirSync(out, { r
     await p.click(`.isl[data-q="${QI}"]`); await w(300); await cap("quartier");
     await p.click(".stop"); await w(300);
     const L = await p.evaluate(qi => __p.Q[qi].lv.length, QI);
+    const TR = await p.evaluate(qi => { const i = __p.Q[qi].lv.findIndex(id => /^le piège/.test(__p.LV[id].what)); return i < 0 ? 2 : i; }, QI);
     for (let j = 0; j < L; j++) {
       await cards(); await cap("ville-" + j);
       // au piège : s'il y a un tag violet, il le croit (croix + son nombre), comme un joueur pressé ; sinon un nombre faux
-      const fake = j === 2 && await p.evaluate(() => { const F = __p.G().F, vk = Object.keys(F.vio)[0]; if (!vk) return null; const S = F.sec[vk], o = F.all.find(T => __p.rulesFor(F, T).rules.some(r => r.k === "croix" && r.src[0].key === vk)); return o ? { k: o.key, v: F.vio[vk] } : null; });
+      const fake = j === TR && await p.evaluate(() => { const F = __p.G().F, vk = Object.keys(F.vio)[0]; if (!vk) return null; const S = F.sec[vk], o = F.all.find(T => __p.rulesFor(F, T).rules.some(r => r.k === "croix" && r.src[0].key === vk)); return o ? { k: o.key, v: F.vio[vk] } : null; });
       if (fake) { await honest(); await tapK(fake.k); await cap("croit-le-violet"); await p.click('.stk[data-s="croix"]'); await w(120); await cap("clavier-violet");
         if (await p.$(".keys")) { for (const d of String(fake.v)) await p.click(`.keys button[data-n="${d}"]`); await p.click('.keys button[data-n="ok"]'); await w(100); } else console.log("PROBLÈME : pas de clavier pour croix sur le violet"); }
-      await solveAt(j === 2 && !fake ? 7 : 0); await honest(); await cap("pret-" + j); await rideEnd();
-      if (j === 2) { await cap("apres-chute"); await cards(); await cap("apres-chute-2"); await solveAt(); await honest(); await cap("pret-bis"); await rideEnd(); }
+      await solveAt(j === TR && !fake ? 7 : 0); await honest(); await cap("pret-" + j); await rideEnd();
+      if (j === TR) { await cap("apres-chute"); await cards(); await cap("apres-chute-2"); await solveAt(); await honest(); await cap("pret-bis"); await rideEnd(); }
       await cards();
       if (await p.$("#red .cards")) { await cap("preuve"); for (const k of [0, 1, 2]) { await p.click(`#red button[data-j="${k}"]`); await w(100); } await w(1000); }
       await cap("fin-" + j);
