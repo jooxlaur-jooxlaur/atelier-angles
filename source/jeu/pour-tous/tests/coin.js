@@ -1,7 +1,7 @@
 /* Le robot du Coin (v10) : il joue tout le quartier comme un joueur, prend une capture à chaque écran et vérifie.
    NODE_PATH=… node pour-tous/tests/coin.js <dossier> [414|320|896couche|360|1280] [vite]
    Il vérifie : aucune erreur, textes ≥ 16 px, aucun texte sur un autre, boutons ≥ 44 px et dans l'écran ;
-   chaque erreur dit le bon pourquoi ; viser à l'œil sur la vue tordue tombe (« LA VUE MENT ») ;
+   la règle s'arrête après chaque phrase (SUITE, toucher, Entrée) ; chaque erreur dit le bon pourquoi (dont « PRESQUE ») ; viser à l'œil sur la vue tordue tombe (« LA VUE MENT ») ;
    3 chutes = la réponse avec son calcul, puis une revanche ; la carte vient après 3 réussites du premier coup ;
    le mur : le piège et la mesure d'ailleurs disent pourquoi, les cartes fausses aussi ; la feuille. */
 const { chromium } = require("playwright"); const path = require("path"), fs = require("fs");
@@ -62,7 +62,13 @@ const file = path.resolve(__dirname, "..", "jeu180-v10.html");
   await press("start");
   // la règle en animation
   await wait(s => s.ph === "voir");
-  for (const t of [1.5, 3.0, 4.2, 6.2, 8.0]) { await wait(s => s.voirT >= t, 20000); await shot("voir-" + t); }
+  // elle s'arrête après chaque phrase et attend : le bouton SUITE, un toucher n'importe où, la touche Entrée
+  for (let i = 0; i < 4; i++) {
+    let s = await wait(s => s.voirWait, 20000); await shot("voir-arret" + (i + 1));
+    await p.waitForTimeout(500); const s2 = await st(); if (!s2.voirWait || Math.abs(s2.voirT - s.voirT) > 0.01) pbs.push("l'animation repart sans qu'on touche (arrêt " + (i + 1) + ")");
+    if (i < 2) await press("suite"); else if (i === 2) await p.mouse.click(VP[0] / 2, VP[1] * 0.3); else await p.keyboard.press("Enter");
+    s = await wait(s => !s.voirWait, 3000);
+  }
   await wait(s => s.voirT > 9.3, 20000); await shot("voir-fin"); await press("vu");
   // aide 1 : une erreur (le coin entier), puis juste
   let s = await wait(s => s.ph === "set" && s.kind === "aide1"); await shot("aide1-pose");
@@ -108,6 +114,10 @@ const file = path.resolve(__dirname, "..", "jeu180-v10.html");
   await press("murgo");
   // la feuille
   s = await wait(s => s.ph === "set" && s.kind === "feuille"); await shot("feuille-pose");
+  // un faux pas de calcul dit « PRESQUE », la flèche pas tournée dit « TOURNE »
+  const pres = [2, -2, 1, -1].map(d => s.want + d).find(v => v > 0 && v !== 90 && !s.gs.includes(v));
+  await tryVal(pres, "PRESQUE"); await shot("feuille-presque");
+  if (s.want > 15 && !s.gs.includes(3)) { await tryVal(3, "TOURNE"); await shot("feuille-tourne"); }
   await drag(s.want); await shot("feuille-regle"); await press("go"); await wait(s => s.ph === "win"); await shot("feuille-juste");
   await wait(s => s.ph === "fin"); await shot("fin");
   // revoir la règle depuis la fin, puis la carte reste

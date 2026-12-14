@@ -29,7 +29,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TS = VITE ? 0.08 : 1;
 const KEY = "angles-180-v10";
-const VERSION = "10.1";
+const VERSION = "10.2";
 const JOURNAL = /[?&]journal/.test(location.search), JKEY = "angles-180-v10-journal";
 let JL = []; try { if (JOURNAL) JL = JSON.parse(localStorage.getItem(JKEY) || "[]"); } catch (e) { JL = []; }
 const FONT = "Lexend, system-ui, sans-serif";
@@ -510,7 +510,7 @@ function jText() {
     else if (e.ev === "case") line = (line || "") + ` case de carte ${e.n}/3 ·`;
     else if (e.ev === "carte") { flush(); L.push("CARTE GAGNÉE : angle droit"); }
     else if (e.ev === "mur") line = (line || "") + ` touche ${e.what} (${e.ok ? "oui" : "non"}) à ${sec(e.t - t0)} ·`;
-    else if (e.ev === "vu") { flush(); L.push(`animation de la règle regardée (${sec(e.dur)})`); }
+    else if (e.ev === "vu") { flush(); L.push(`animation de la règle regardée${e.n > 1 ? " " + e.n + " fois (" + sec(e.dur) + " en tout)" : " (" + sec(e.dur) + ")"}`); }
     else if (e.ev === "fin") { flush(); L.push("fin du Coin"); }
   }
   flush(); return L.join("\n").replace(/ ·$/gm, "");
@@ -675,6 +675,8 @@ function whyOf(th) {
   if (th === 180 - sum) return "UN COIN FAIT 90°, PAS 180°";
   if (th === 90 + sum) return "ENLÈVE-LE, NE L'AJOUTE PAS";
   if (gs.length > 1 && gs.some(g => th === 90 - g)) return "IL Y A 2 PARTS À ENLEVER";
+  if (Math.abs(th - lv.want) <= 3) return "PRESQUE · REFAIS LE CALCUL";       // un faux pas de calcul, la règle est là
+  if (th <= 10 && lv.want > 15) return "TOURNE JUSQU'À TA RÉPONSE";          // la flèche est presque restée au départ
   return "LE COIN FAIT 90°";
 }
 function go() {
@@ -696,7 +698,13 @@ function layDemo() {
   const b = figBox("voir"), bb = { x: b.x + b.w * 0.08, y: b.y + b.h * 0.06, w: b.w * 0.84, h: b.h * 0.88 };
   return lay(P, bb, 0, { labels: [{ key: P.target, s: "55°", kind: "target" }, { key: P.giv[0], s: "35°", kind: "giv" }], codes: P.codes, margin: 30 });
 }
-function startVoir() { G.ph = "voir"; G.t = 0; G.lv = null; G.demo = { L: layDemo(), t0: performance.now(), clac: false }; G.msg = null; }
+function startVoir(again) {          // again : REVOIR, on compte les fois
+  const D0 = again && G.demo, now = performance.now();
+  G.ph = "voir"; G.t = 0; G.lv = null; G.msg = null;
+  G.demo = { L: layDemo(), t0: D0 ? D0.t0 : now, n: D0 ? D0.n + 1 : 1, clac: false, k: 0, wait: false };
+}
+const VSTOP = [1.9, 3.5, 4.4, 7.2];   // l'animation s'arrête après chaque phrase : le joueur touche pour la suite
+function voirNext() { const D = G.demo; if (D && D.wait) { D.wait = false; D.k++; } }
 const VT = () => VITE ? 0.04 : 1;          // la durée de l'animation (le robot la passe vite)
 const VEND = 9.2;
 
@@ -783,6 +791,8 @@ function update(dt, now) {
     const u = clamp((G.t - T(1.2)) / T(1.2), 0, 1); G.th = Math.round(lerp(G.ans0, G.lv.want, ease(u)));
     if (G.t > T(3.4)) { G.th = G.lv.want; startUnwarp(); }
   } else if (G.ph === "voir") {
+    const D = G.demo, stop = VSTOP[D.k];
+    if (stop !== undefined && G.t / VT() >= stop) { G.t = stop * VT(); D.wait = true; }
     const t = G.t / VT();
     if (t > 3.6 && !G.demo.clac) { G.demo.clac = true; SND.clack(); }
   } else if (G.ph === "mur") {
@@ -1105,11 +1115,15 @@ function drawVoir(now) {
   const steps = [[1.0, "CE PETIT CARRÉ…"], [2.2, "C'EST UN COIN DE FEUILLE"], [3.6, "ANGLE DROIT = 90°"], [5.9, "35° + ? = 90°"], [7.6, "? = 90° − 35° = 55°"]];
   let s = null, col = C.wht; steps.forEach(([t0, x], i) => { if (t > t0) { s = x; col = i >= 3 ? C.yel : C.wht; } });
   if (s) text(s, W / 2, msgY(), { size: fitSize(s, W - 40, 22, 16, 900), wt: 900, col, bg: "rgba(16,19,42,.92)", pad: 10 });
-  const P = panel();
-  if (t > VEND || SAVE.seen) {
-    if (land()) { btn("vu", "J'AI VU", P.x + 8, P.y + 40, P.w - 16, 60, { size: 22 }); if (t > VEND) btn("revoir", "REVOIR", P.x + 8, P.y + 116, P.w - 16, 52, { fill: "rgba(244,241,255,.16)", col: C.wht }); }
-    else { const gw = Math.min(P.w, 300); btn("vu", "J'AI VU", P.x + P.w / 2 - gw / 2, P.y + 62, gw, 54, { size: 22 }); if (t > VEND) btn("revoir", "REVOIR", P.x + P.w / 2 - gw / 2, P.y + 2, gw, 50, { fill: "rgba(244,241,255,.16)", col: C.wht }); }
-  }
+  // en bas : le bouton principal (SUITE pendant un arrêt, J'AI VU à la fin), le second (REVOIR à la fin, J'AI VU si déjà vue)
+  const P = panel(), end = t > VEND, wait = G.demo.wait;
+  const B1 = land() ? [P.x + 8, P.y + 40, P.w - 16, 60] : [P.x + P.w / 2 - Math.min(P.w, 300) / 2, P.y + 62, Math.min(P.w, 300), 54];
+  const B2 = land() ? [P.x + 8, P.y + 116, P.w - 16, 52] : [P.x + P.w / 2 - Math.min(P.w, 300) / 2, P.y + 2, Math.min(P.w, 300), 50];
+  const ghost = { fill: "rgba(244,241,255,.16)", col: C.wht };
+  if (wait) btn("suite", "SUITE", ...B1, { size: 22 });
+  else if (end) btn("vu", "J'AI VU", ...B1, { size: 22 });
+  if (end) btn("revoir", "REVOIR", ...B2, ghost);
+  else if (SAVE.seen) btn("vu", "J'AI VU", ...B2, ghost);
 }
 /* ---------- le mur (au doigt) ---------- */
 function drawMur(now) {
@@ -1259,8 +1273,9 @@ function press(id) {
   if (id === "minus") { if (G.ph === "set") setTh(G.th - 1); return; }
   if (id === "plus") { if (G.ph === "set") setTh(G.th + 1); return; }
   if (id === "go") { go(); return; }
-  if (id === "vu") { jlog("vu", { dur: performance.now() - G.demo.t0 }); SAVE.seen = true; save(); if (G.seq === 0) nextStep(); else { G.seq = 1; enter(); } return; }
-  if (id === "revoir") { startVoir(); return; }
+  if (id === "suite") { voirNext(); return; }
+  if (id === "vu") { jlog("vu", { dur: performance.now() - G.demo.t0, n: G.demo.n }); SAVE.seen = true; save(); if (G.seq === 0) nextStep(); else { G.seq = 1; enter(); } return; }
+  if (id === "revoir") { startVoir(true); return; }
   if (id === "cardgo") { G.ph = "win"; G.t = 99; afterWin(); return; }
   if (id.startsWith("card:")) { murCard(+id.slice(5)); return; }
   if (id === "murgo") { nextStep(); return; }
@@ -1270,6 +1285,7 @@ function press(id) {
 function tapAny(p) {
   if (G.ph === "set") { PD = { drag: true }; setTh(thFrom(p)); return; }
   if (G.ph === "mur") { murTouch(p); return; }
+  if (G.ph === "voir") voirNext();          // toucher n'importe où = la suite
 }
 cv.addEventListener("pointerdown", e => {
   audioOn(); cv.focus(); const p = pt(e), id = hitAt(p);
@@ -1289,6 +1305,7 @@ addEventListener("keydown", e => {
   if (k === "Enter" || k === " ") {
     e.preventDefault();
     if (G.ph === "title") press("start"); else if (G.ph === "set") go(); else if (G.ph === "card") press("cardgo");
+    else if (G.ph === "voir" && G.demo.wait) press("suite");
     else if (G.ph === "voir" && (G.t / VT() > VEND || SAVE.seen)) press("vu");
     else if (G.ph === "mur" && G.mur.done) press("murgo");
     else if (G.ph === "fin") press("rejouer");
@@ -1298,7 +1315,7 @@ addEventListener("keydown", e => {
 
 /* ================= POUR LE ROBOT (tests/coin.js) ================= */
 window.api = {
-  st() { const lv = G.lv; return { ph: G.ph, kind: lv && lv.kind, want: lv && lv.want, eye: lv && lv.eye, k: lv && lv.k, kNow: G.kNow, th: G.th, slots: SAVE.slots, card: SAVE.card, help: G.help, tries: G.tries, rev: lv && lv.rev, msg: G.msg && G.msg.s, layOk: lv ? lv.L.ok : true, iss: lv ? lv.L.iss : [], mur: G.mur && G.ph === "mur" ? { step: G.mur.step, done: G.mur.done, found: [...G.mur.found], cards: G.mur.cards } : null, libreN: G.libreN, seq: G.seq, voirT: G.ph === "voir" ? G.t / VT() : 0, gs: lv && lv.gs, tname: lv && lv.tname }; },
+  st() { const lv = G.lv; return { ph: G.ph, kind: lv && lv.kind, want: lv && lv.want, eye: lv && lv.eye, k: lv && lv.k, kNow: G.kNow, th: G.th, slots: SAVE.slots, card: SAVE.card, help: G.help, tries: G.tries, rev: lv && lv.rev, msg: G.msg && G.msg.s, layOk: lv ? lv.L.ok : true, iss: lv ? lv.L.iss : [], mur: G.mur && G.ph === "mur" ? { step: G.mur.step, done: G.mur.done, found: [...G.mur.found], cards: G.mur.cards } : null, libreN: G.libreN, seq: G.seq, voirT: G.ph === "voir" ? G.t / VT() : 0, voirWait: G.ph === "voir" && G.demo.wait, gs: lv && lv.gs, tname: lv && lv.tname }; },
   set(th) { if (G.ph === "set") setTh(th); }, go, press,
   hits: () => HITS.map(h => ({ ...h })), txt: () => lastTXT.map(t => ({ ...t })),
   murPts: () => G.ph === "mur" ? murPts().map(p => ({ id: p.id, ok: p.ok, kind: p.kind, x: p.x, y: p.y })) : [],
