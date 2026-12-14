@@ -1,7 +1,7 @@
 /* Le robot du Coin (v10) : il joue tout le quartier comme un joueur, prend une capture à chaque écran et vérifie.
    NODE_PATH=… node pour-tous/tests/coin.js <dossier> [414|320|896couche|360|1280] [vite]
    Il vérifie : aucune erreur, textes ≥ 16 px, aucun texte sur un autre, boutons ≥ 44 px et dans l'écran ;
-   la règle s'arrête après chaque phrase (SUITE, toucher, Entrée) ; chaque erreur dit le bon pourquoi (dont « PRESQUE ») ; viser à l'œil sur la vue tordue tombe (« LA VUE MENT ») ;
+   la règle s'arrête après chaque phrase (SUITE, toucher, Entrée) ; chaque erreur dit le bon pourquoi (dont « PRESQUE ») ; la calculette (au doigt, au clavier) calcule juste ; viser à l'œil sur la vue tordue tombe (« LA VUE MENT ») ;
    3 chutes = la réponse avec son calcul, puis une revanche ; la carte vient après 3 réussites du premier coup ;
    le mur : le piège et la mesure d'ailleurs disent pourquoi, les cartes fausses aussi ; la feuille. */
 const { chromium } = require("playwright"); const path = require("path"), fs = require("fs");
@@ -90,6 +90,16 @@ const file = path.resolve(__dirname, "..", "jeu180-v10.html");
   for (let i = 0; i < 3; i++) {
     s = await wait(s => s.ph === "set" && s.kind === "libre"); await shot("libre" + i + "-pose"); if (Math.abs(s.kNow || 0) < 0.02) pbs.push("libre " + i + " : figure pas tordue, l'œil peut lire l'angle (k=" + s.k + ", kNow=" + s.kNow + ")");
     if (s.help) pbs.push("sans aide : une aide est déjà là");
+    if (i === 0) {   // la calculette : au doigt, puis au clavier ; elle calcule juste ; elle se ferme
+      await press("calc"); let c = (await st()).calc; if (!c.open || !c.on) pbs.push("la calculette ne s'ouvre pas");
+      await shot("libre0-calculette-vide");
+      for (const k of ["9", "0", "−", ...String(s.gs[0]).split(""), ...s.gs.slice(1).flatMap(g => ["−", ...String(g).split("")]), "="]) await press("k:" + k);
+      c = (await st()).calc; if (c.res !== s.want) pbs.push(`calculette : ${c.s}, attendu ${s.want}`);
+      await shot("libre0-calculette");
+      await press("k:C"); await p.keyboard.type("90-" + s.gs.join("-")); await p.keyboard.press("Enter");
+      c = (await st()).calc; if (c.res !== s.want || (await st()).ph !== "set") pbs.push(`calculette au clavier : ${c.s} (${(await st()).ph})`);
+      await press("calcx"); c = (await st()).calc; if (c.open) pbs.push("la calculette ne se ferme pas");
+    }
     if (i === 1) { await tryVal(180 - s.gs.reduce((a, b) => a + b, 0), "PAS 180"); await shot("libre-pourquoi-180"); await drag(s.want); await press("go"); await wait(s => s.ph === "win"); s = await wait(s => s.ph === "set" && s.kind === "libre"); await shot("libre" + i + "b-pose"); }
     await drag(s.want); await press("go"); await wait(s => s.ph === "win" || s.ph === "card"); await shot("libre" + i + "-gagne");
   }
@@ -116,8 +126,10 @@ const file = path.resolve(__dirname, "..", "jeu180-v10.html");
   s = await wait(s => s.ph === "set" && s.kind === "feuille"); await shot("feuille-pose");
   // un faux pas de calcul dit « PRESQUE », la flèche pas tournée dit « TOURNE »
   const pres = [2, -2, 1, -1].map(d => s.want + d).find(v => v > 0 && v !== 90 && !s.gs.includes(v));
+  await press("calc");   // calculette ouverte : le pourquoi se lit dans son écran
   await tryVal(pres, "PRESQUE"); await shot("feuille-presque");
   if (s.want > 15 && !s.gs.includes(3)) { await tryVal(3, "TOURNE"); await shot("feuille-tourne"); }
+  await press("calcx");
   await drag(s.want); await shot("feuille-regle"); await press("go"); await wait(s => s.ph === "win"); await shot("feuille-juste");
   await wait(s => s.ph === "fin"); await shot("fin");
   // revoir la règle depuis la fin, puis la carte reste

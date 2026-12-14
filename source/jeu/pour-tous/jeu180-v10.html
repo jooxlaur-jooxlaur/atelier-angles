@@ -29,7 +29,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TS = VITE ? 0.08 : 1;
 const KEY = "angles-180-v10";
-const VERSION = "10.2";
+const VERSION = "10.3";
 const JOURNAL = /[?&]journal/.test(location.search), JKEY = "angles-180-v10-journal";
 let JL = []; try { if (JOURNAL) JL = JSON.parse(localStorage.getItem(JKEY) || "[]"); } catch (e) { JL = []; }
 const FONT = "Lexend, system-ui, sans-serif";
@@ -507,6 +507,8 @@ function jText() {
     if (e.ev === "niveau") { flush(); line = `${KINDN[e.kind] || e.kind}${e.rev ? " (revanche)" : ""} : il fallait ${e.want}° ·`; t0 = e.t; }
     else if (e.ev === "essai") line = (line || "") + ` ${e.th}° ${e.ok ? "JUSTE" : "(chute" + (e.why ? " : " + e.why : "") + ")"} à ${sec(e.t - t0)} ·`;
     else if (e.ev === "reponse") line = (line || "") + " réponse donnée ·";
+    else if (e.ev === "calcouv") line = (line || "") + " calculette ouverte ·";
+    else if (e.ev === "calc") line = (line || "") + ` calculette : ${e.s} ·`;
     else if (e.ev === "case") line = (line || "") + ` case de carte ${e.n}/3 ·`;
     else if (e.ev === "carte") { flush(); L.push("CARTE GAGNÉE : angle droit"); }
     else if (e.ev === "mur") line = (line || "") + ` touche ${e.what} (${e.ok ? "oui" : "non"}) à ${sec(e.t - t0)} ·`;
@@ -549,17 +551,47 @@ const VNAMES = ["O", "E", "S", "K", "M", "T"], RNAMES = "ABCDFGHJLNPRUVX";   // 
 const BAD = ["ZOB", "BOZ", "CUL", "PD", "FDP", "NTM", "VTF", "PUT", "BIT", "CON", "NIK", "NIQ", "KKK", "SS", "WC", "PET", "PUE", "NUL", "TG", "FN", "SEX", "NEG", "NAZ", "KC", "BTE", "MRD", "VTM", "SUC", "KON", "KUL", "TEP", "TEU", "ENC"];
 function badName(s) { const r = s.split("").reverse().join(""); return BAD.some(w => s.includes(w) || r.includes(w)); }
 const land = () => W > H * 1.15 && W >= 560;
-function panel() { return land() ? { x: W - 236, y: TOP + 4, w: 228, h: H - TOP - 12 } : { x: 8, y: H - 126, w: W - 16, h: 118 }; }
+function panel(kind) {
+  if (land()) return { x: W - 236, y: TOP + 4, w: 228, h: H - TOP - 12 };
+  if (calcOn(kind) && !calc2()) return { x: 8, y: H - 148, w: W - 16, h: 140 };   // écran étroit : 3 rangées de touches, un peu plus haut ; sinon 2 rangées, à la place du panneau
+  return { x: 8, y: H - 126, w: W - 16, h: 118 };
+}
+/* ================= LA CALCULETTE (fermée au départ ; on l'ouvre si on veut ; elle calcule, elle ne sait pas QUOI calculer) ================= */
+const CALC = { open: false, tk: [], res: null, gen: false };   // gen : on fabrique une figure, toujours comme si elle était fermée (même difficulté)
+const calc2 = () => W - 16 - 6 * 4 >= 7 * 44;
+function calcOn(kind) { if (CALC.gen) return false; const k = kind || (G.ph === "voir" ? "voir" : G.lv && G.lv.kind); return CALC.open && !!k && k !== "mur" && k !== "voir"; }
+function calcOpen(on) { if (CALC.open === on) return; CALC.open = on; if (on) jlog("calcouv"); relayout(); }
+function calcText() { return CALC.tk.join(" ") + (CALC.res !== null ? " = " + String(CALC.res).replace("-", "−") : ""); }
+function calcKey(k) {
+  if (G.ph !== "set") return;
+  const isOp = s => s === "+" || s === "−";
+  if (k === "C") { CALC.tk = []; CALC.res = null; return; }
+  if (k === "=") {
+    const T = CALC.tk; if (!T.length || isOp(T[T.length - 1]) || CALC.res !== null) return;
+    let r = +T[0]; for (let i = 1; i + 1 < T.length; i += 2) r = T[i] === "+" ? r + +T[i + 1] : r - +T[i + 1];
+    CALC.res = r; jlog("calc", { s: calcText() }); return;
+  }
+  if (isOp(k)) {
+    if (CALC.res !== null) { CALC.tk = [String(CALC.res), k]; CALC.res = null; return; }      // on continue depuis le résultat
+    const T = CALC.tk, l = T[T.length - 1]; if (!T.length) return;
+    if (isOp(l)) T[T.length - 1] = k; else if (T.length < 9) T.push(k); return;
+  }
+  if (CALC.res !== null) { CALC.tk = []; CALC.res = null; }                                 // un chiffre après « = » : un nouveau calcul
+  const T = CALC.tk, l = T[T.length - 1];
+  if (!T.length || isOp(l)) { if (T.length < 9) T.push(k); }
+  else if (l.length < 3) T[T.length - 1] = l === "0" ? k : l + k;
+}
 function figBox(kind) {
   const k = kind || (G.lv && G.lv.kind), mur = k === "mur", paper = k === "feuille";
   const top = TOP + 4 + (paper ? 66 : mur ? 34 : 0);
   if (land()) return { x: 8, y: top, w: W - 252, h: H - top - 50 };
-  const bot = mur ? H - 206 : panel().y - 50;
+  const bot = mur ? H - 206 : panel(k).y - 50;
   return { x: 8, y: top, w: W - 16, h: bot - top };
 }
 function msgY() { const b = figBox(); return b.y + b.h + 25; }
 
-function genLevel(kind, d = 0) {
+function genLevel(kind, d = 0) { CALC.gen = true; try { return genLevel0(kind, d); } finally { CALC.gen = false; } }
+function genLevel0(kind, d = 0) {
   // petit écran : si la figure ne tient pas, on enlève d'abord le décor, puis le piège (l'écran s'adapte à la figure)
   const sp0 = SPEC[kind][Math.min(d, SPEC[kind].length - 1)];
   const tries = [sp0, { ...sp0, fam: { ...sp0.fam, decor: 0 } }, { ...sp0, fam: { ...sp0.fam, decor: 0, trap: false }, distract: 0 }, { ...sp0, fam: { lines: sp0.fam.lines, decor: 0, trap: false }, distract: 0 }];   // dernier repli : 2 parts au lieu de 3
@@ -624,7 +656,9 @@ function labelsOf(lv) {
   return out;
 }
 function layOf(lv, k) { return lay(lv.P, figBox(lv.kind), k, { labels: labelsOf(lv), codes: lv.P.codes, names: lv.names, room: lv.kind === "mur" ? null : { v: lv.v, zero: lv.zero, sgn: lv.sgn, r: rapR(lv.kind) + 34 } }); }
-function relayout() { if (G.lv) G.lv.L = layOf(G.lv, G.kNow ?? G.lv.k); if (G.ph === "voir") G.demo.L = layDemo(); }
+function relayout() {
+  if (G.lv) { const k = G.kNow ?? G.lv.k; let L = layOf(G.lv, k); if (!L.ok && calcOn()) { CALC.gen = true; L = layOf(G.lv, k); CALC.gen = false; G.calcOver = true; } else G.calcOver = false; G.lv.L = L; }   // calculette ouverte et figure trop serrée : la figure garde sa place
+  if (G.ph === "voir") G.demo.L = layDemo(); }
 
 /* ================= LE DÉROULÉ ================= */
 function startRun(from = 0) { G.seq = from; G.libreN = 0; G.cleanRun = 0; G.sawGlitch = false; enter(); }
@@ -637,6 +671,7 @@ function enter() {
 function nextStep() { G.seq++; enter(); }
 function startLevel(kind, o = {}) {
   const lv = genLevel(kind, kind === "libre" ? Math.min(2, G.cleanRun) : 0);
+  CALC.tk = []; CALC.res = null;
   lv.rev = !!o.rev; G.lv = lv; G.slotPop = 0; G.th = 0; G.tries = 0; G.msg = null; G.sprays = []; G.helped = false; G.hand = null; G.clean = false;
   G.help = kind === "aide1" ? 2 : kind === "aide2" ? 1 : 0;
   const glitch = kind === "aide2" && !G.sawGlitch;
@@ -783,7 +818,7 @@ function update(dt, now) {
     }
   } else if (G.ph === "miss") {
     if (G.t > T(1.5)) {
-      G.ph = "set"; G.t = 0; say(G.missWhy);
+      G.ph = "set"; G.t = 0; say(G.missWhy); CALC.tk = []; CALC.res = null;   // la calculette se vide : le pourquoi s'y lit
       G.help = Math.max(G.help, Math.min(2, G.tries));
       if (G.tries >= 3) { G.ph = "answer"; G.t = 0; G.helped = true; G.ans0 = G.th; jlog("reponse"); say("CE N'EST PAS GRAVE · REGARDE", "help"); }
     }
@@ -1047,34 +1082,69 @@ function drawGlitch(now) {
   const s = t < 0.7 ? null : t < 2.0 ? "LE GLITCH TORD LA VILLE" : "LES NOMBRES, EUX, DISENT VRAI";
   if (s) text(s, W / 2, msgY(), { size: fitSize(s, W - 40, 20, 16, 900), wt: 900, col: t < 2 ? C.pink : C.yel, bg: "rgba(16,19,42,.92)", pad: 10 });
 }
-function drawMsg(now) {
-  if (G.ph === "glitch") return;
-  const lv = G.lv, y = msgY(), maxw = figBox().w - 20;
+function msgOf() {
+  const lv = G.lv;
   let s = null, col = C.ora;
   if (G.ph === "win") { s = G.clean ? "PROPRE !" : "JUSTE"; col = C.grn; if (G.slotPop && lv.kind === "libre" && G.clean) s += " · CASE " + SAVE.slots + "/3"; }
   else if (G.ph === "answer") { s = eqText(true); col = C.yel; }
   else if (G.msg && G.ph === "set") { s = G.msg.s; col = G.msg.kind === "help" ? C.yel : C.ora; }
   else if (G.ph === "set" && G.help >= 2) { s = eqText(false); col = C.yel; }
   else if (G.ph === "set" && lv.kind === "aide1" && !lv.rev) { s = "COMBIEN MESURE L'ANGLE ?"; col = C.wht; }
-  if (!s) return;
-  const z = fitSize(s, maxw, 20, 16, 900);
+  return s ? { s, col } : null;
+}
+function drawMsg(now) {
+  if (G.ph === "glitch") return;
+  if (calcOn() && !land() && (G.ph === "set" || G.ph === "miss" || G.ph === "answer")) return;   // il s'affiche dans l'écran de la calculette
+  const lv = G.lv, y = msgY(), maxw = figBox().w - 20, m = msgOf();
+  if (!m) return;
+  const s = m.s, col = m.col, z = fitSize(s, maxw, 20, 16, 900);
   text(s, figBox().x + figBox().w / 2, y, { size: z, wt: 900, col, bg: lv && lv.paper ? "rgba(16,19,42,.92)" : "rgba(16,19,42,.92)", pad: 9 });
+}
+function btnX(id, x, y, w, h) {          // fermer : une croix dessinée
+  rr(x, y, w, h, 12); ctx.fillStyle = "rgba(244,241,255,.16)"; ctx.fill();
+  const cx = x + w / 2, cy = y + h / 2; ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(cx - 8, cy - 8); ctx.lineTo(cx + 8, cy + 8); ctx.moveTo(cx + 8, cy - 8); ctx.lineTo(cx - 8, cy + 8); ctx.stroke();
+  hit(id, x, y, w, h);
+}
+function drawCalc(P) {
+  // portrait : l'écran de la calculette prend la ligne du message (le message s'y lit tant qu'on n'a rien tapé), les touches prennent le panneau
+  // paysage : tout dans la colonne de droite, le message reste sous la figure
+  const ghost = { fill: "rgba(244,241,255,.16)", col: C.wht, size: 22 }, op = { ...ghost, col: C.yel }, L = land(), two = !L && calc2();
+  const dx = L ? P.x + 8 : P.x, dy = L ? P.y : P.y - 47, dh = 44, dw = L ? P.w - 16 : two ? P.w - 52 : P.w;
+  rr(dx, dy, dw, dh, 12); ctx.fillStyle = "rgba(11,13,26,.92)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(244,241,255,.35)"; ctx.stroke();
+  let s = G.ph === "set" ? calcText() : "", col = CALC.res !== null ? C.yel : C.wht;
+  if (!s && !L) { const m = msgOf(); if (m) { s = m.s; col = m.col; } }
+  if (!s) { if (G.ph === "set") text("TAPE TON CALCUL", dx + dw / 2, dy + dh / 2, { size: 16, wt: 700, col: C.dim }); }
+  else {
+    if (tw(s, 16, 900) > dw - 16 && G.ph === "set" && calcText()) { while (s.length > 1 && tw("…" + s, 16, 900) > dw - 16) s = s.slice(1); s = "…" + s; }
+    text(s, dx + dw / 2, dy + dh / 2, { size: fitSize(s, dw - 16, 20, 16, 900), wt: 900, col });
+  }
+  if (two) btnX("calcx", P.x + P.w - 46, dy, 46, dh);
+  // les touches : les chiffres dans l'ordre, puis + − = et C (tout effacer)
+  const rows = L ? [["1", "2", "3", "4"], ["5", "6", "7", "8"], ["9", "0", "+", "−"], ["C", "=", "=", "="]]
+    : two ? [["1", "2", "3", "4", "5", "6", "7"], ["8", "9", "0", "+", "−", "=", "C"]] : [["1", "2", "3", "4", "5"], ["6", "7", "8", "9", "0"], ["+", "−", "=", "C", "X"]];
+  const n = rows[0].length, g = n === 7 ? 4 : 5, kh = two ? 50 : 44, gy = two ? 6 : 4, x0 = L ? P.x + 8 : P.x, kw = ((L ? P.w - 16 : P.w) - (n - 1) * g) / n;
+  const y0 = L ? dy + dh + gy : P.y + (two ? 4 : 0);
+  rows.forEach((row, r) => { for (let i = 0; i < n; ) { const k = row[i]; let j = i; while (j + 1 < n && row[j + 1] === k) j++; const w = kw * (j - i + 1) + g * (j - i), x = x0 + i * (kw + g), y = y0 + r * (kh + gy);
+    if (k === "X") btnX("calcx", x, y, w, kh); else btn("k:" + k, k, x, y, w, kh, k === "=" ? { size: 22 } : k === "+" || k === "−" ? op : ghost); i = j + 1; } });
+  if (L) btn("calcx", "FERMER", P.x + 8, y0 + rows.length * (kh + gy), P.w - 16, 44, { fill: "rgba(244,241,255,.16)", col: C.wht });
 }
 function drawPanel(now) {
   const P = panel(), lv = G.lv, nm = lv.tname, val = nm + " = " + G.th + "°", busy = G.ph !== "set";
+  if (calcOn()) { drawCalc(P); return; }
   if (land()) {
     const cx = P.x + P.w / 2;
     htext(val, cx, P.y + 40, { size: fitSize(val, P.w - 16, 28, 18, 900), wt: 900, col: C.wht });
     btn("minus", "−", P.x + 8, P.y + 74, 96, 56, { fill: "rgba(244,241,255,.16)", col: C.wht, size: 28 });
     btn("plus", "+", P.x + P.w - 104, P.y + 74, 96, 56, { fill: "rgba(244,241,255,.16)", col: C.wht, size: 28 });
-    if (!busy) btn("go", "ROULE", P.x + 8, P.y + 146, P.w - 16, 60, { size: 22 });
+    if (!busy) { btn("go", "ROULE", P.x + 8, P.y + 146, P.w - 16, 60, { size: 22 }); btn("calc", "CALCULETTE", P.x + 8, P.y + 222, P.w - 16, 50, { fill: "rgba(244,241,255,.16)", col: C.wht }); }
   } else {
     const bw = 56, y1 = P.y + 2;
     btn("minus", "−", P.x, y1, bw, 52, { fill: "rgba(244,241,255,.16)", col: C.wht, size: 28 });
     btn("plus", "+", P.x + P.w - bw, y1, bw, 52, { fill: "rgba(244,241,255,.16)", col: C.wht, size: 28 });
     htext(val, P.x + P.w / 2, y1 + 26, { size: fitSize(val, P.w - 2 * bw - 20, 28, 18, 900), wt: 900, col: C.wht });
-    const gw = Math.min(P.w, 300);
-    if (!busy) btn("go", "ROULE", P.x + P.w / 2 - gw / 2, P.y + 62, gw, 54, { size: 22 });
+    const cw = 132, gw = Math.min(P.w - cw - 8, 300), x0 = P.x + (P.w - cw - 8 - gw) / 2;
+    if (!busy) { btn("calc", "CALCULETTE", x0, P.y + 62, cw, 54, { fill: "rgba(244,241,255,.16)", col: C.wht, size: 16 }); btn("go", "ROULE", x0 + cw + 8, P.y + 62, gw, 54, { size: 22 }); }
   }
 }
 /* ---------- l'animation qui montre la règle ---------- */
@@ -1273,6 +1343,9 @@ function press(id) {
   if (id === "minus") { if (G.ph === "set") setTh(G.th - 1); return; }
   if (id === "plus") { if (G.ph === "set") setTh(G.th + 1); return; }
   if (id === "go") { go(); return; }
+  if (id === "calc") { calcOpen(true); return; }
+  if (id === "calcx") { calcOpen(false); return; }
+  if (id.startsWith("k:")) { calcKey(id.slice(2)); return; }
   if (id === "suite") { voirNext(); return; }
   if (id === "vu") { jlog("vu", { dur: performance.now() - G.demo.t0, n: G.demo.n }); SAVE.seen = true; save(); if (G.seq === 0) nextStep(); else { G.seq = 1; enter(); } return; }
   if (id === "revoir") { startVoir(true); return; }
@@ -1301,6 +1374,13 @@ addEventListener("keydown", e => {
   const k = e.key;
   if (k === "m" || k === "M") { press("calm"); return; }
   if ((k === "j" || k === "J") && JOURNAL) { openJournal(); return; }
+  // la calculette au clavier : un chiffre l'ouvre ; Échap la ferme ; Entrée calcule s'il y a un calcul en cours, sinon ROULE
+  if (G.ph === "set" && G.lv && G.lv.kind !== "mur") {
+    const ck = /^[0-9]$/.test(k) ? k : k === "+" ? "+" : k === "-" ? "−" : k === "=" ? "=" : (k === "c" || k === "C" || k === "Backspace" || k === "Delete") && CALC.open ? "C" : null;
+    if (ck) { if (!CALC.open) calcOpen(true); calcKey(ck); e.preventDefault(); return; }
+    if (k === "Escape" && CALC.open) { calcOpen(false); return; }
+    if (k === "Enter" && CALC.open && CALC.tk.length && CALC.res === null) { calcKey("="); e.preventDefault(); return; }
+  }
   if (G.ph === "set" && ["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp"].includes(k)) { const s = e.shiftKey ? 10 : 1; setTh(G.th + (k === "ArrowRight" || k === "ArrowUp" ? s : -s)); e.preventDefault(); return; }
   if (k === "Enter" || k === " ") {
     e.preventDefault();
@@ -1315,7 +1395,7 @@ addEventListener("keydown", e => {
 
 /* ================= POUR LE ROBOT (tests/coin.js) ================= */
 window.api = {
-  st() { const lv = G.lv; return { ph: G.ph, kind: lv && lv.kind, want: lv && lv.want, eye: lv && lv.eye, k: lv && lv.k, kNow: G.kNow, th: G.th, slots: SAVE.slots, card: SAVE.card, help: G.help, tries: G.tries, rev: lv && lv.rev, msg: G.msg && G.msg.s, layOk: lv ? lv.L.ok : true, iss: lv ? lv.L.iss : [], mur: G.mur && G.ph === "mur" ? { step: G.mur.step, done: G.mur.done, found: [...G.mur.found], cards: G.mur.cards } : null, libreN: G.libreN, seq: G.seq, voirT: G.ph === "voir" ? G.t / VT() : 0, voirWait: G.ph === "voir" && G.demo.wait, gs: lv && lv.gs, tname: lv && lv.tname }; },
+  st() { const lv = G.lv; return { ph: G.ph, kind: lv && lv.kind, want: lv && lv.want, eye: lv && lv.eye, k: lv && lv.k, kNow: G.kNow, th: G.th, slots: SAVE.slots, card: SAVE.card, help: G.help, tries: G.tries, rev: lv && lv.rev, msg: G.msg && G.msg.s, layOk: lv ? lv.L.ok : true, iss: lv ? lv.L.iss : [], mur: G.mur && G.ph === "mur" ? { step: G.mur.step, done: G.mur.done, found: [...G.mur.found], cards: G.mur.cards } : null, libreN: G.libreN, seq: G.seq, voirT: G.ph === "voir" ? G.t / VT() : 0, voirWait: G.ph === "voir" && G.demo.wait, calc: { open: CALC.open, on: calcOn(), s: calcText(), res: CALC.res }, gs: lv && lv.gs, tname: lv && lv.tname }; },
   set(th) { if (G.ph === "set") setTh(th); }, go, press,
   hits: () => HITS.map(h => ({ ...h })), txt: () => lastTXT.map(t => ({ ...t })),
   murPts: () => G.ph === "mur" ? murPts().map(p => ({ id: p.id, ok: p.ok, kind: p.kind, x: p.x, y: p.y })) : [],
