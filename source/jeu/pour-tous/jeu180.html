@@ -3,1158 +3,1025 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0d1a">
-<title>180 · le jeu des angles</title>
+<title>180</title>
 <!--LEXEND-->
 <style>
-html,body{margin:0;height:100%;background:#0b0d1a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none}
+/* « 180 » : le jeu des angles de 5e. Un fichier, hors ligne, rien ne quitte l'appareil.
+   Tu choisis ta route sur les rails d'une ville que le Glitch a tordue. Là où il brouille un aiguillage,
+   son code est la mesure de l'angle entre le rail d'arrivée et le rail que tu veux prendre. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0d1a;color:#f4f1ff;font-family:Lexend,system-ui,sans-serif;font-size:16px;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font-family:inherit;font-size:17px;font-weight:800;border:0;border-radius:14px;cursor:pointer;color:#10132a;background:#f4f1ff;min-height:48px;min-width:48px;padding:0 14px}
+button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+#app{height:100%}
+.screen{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;text-align:center;overflow:auto}
+.big{font-weight:900;color:#ff4fa3;font-size:min(30vw,22vh,150px);line-height:1;transform:rotate(-4deg);text-shadow:0 0 24px rgba(255,79,163,.5);cursor:default}
+.tag{color:#ffd23f;font-weight:800;font-size:20px}
+.btns{display:flex;flex-direction:column;gap:10px;width:min(320px,90%)}
+.btns button{min-height:54px;font-size:18px}
+.pink{background:#ff4fa3;color:#fff}
+.yel{background:#ffd23f}
+.ghost{background:transparent;color:#f4f1ff;border:2px solid #5b6290}
+.small{color:#aab0d8;font-size:16px}
+.list{justify-content:flex-start;gap:8px}
+.stop{display:flex;align-items:center;gap:12px;width:min(460px,100%);text-align:left;background:#161a36;border-radius:16px;padding:8px 12px;border:2px solid #2a2f5a;color:#f4f1ff;min-height:60px}
+.stop.done{border-color:#7dff9a}
+/* un niveau */
+.lv{height:100%;display:flex;flex-direction:column}
+.hd{flex:0 0 52px;display:flex;align-items:center;gap:6px;padding:0 6px;background:#0b0d1a}
+.hd .nm{flex:1;text-align:center;font-weight:900;font-size:17px;letter-spacing:.03em;line-height:1.1}
+.hd button{min-width:48px;min-height:44px;padding:0 6px;background:#161a36;color:#f4f1ff;font-size:16px;display:flex;align-items:center;justify-content:center;gap:4px}
+.hd button.on{background:#ffd23f;color:#10132a}
+.hat{position:relative;display:inline-block;padding-top:.3em;line-height:1}.hat svg{position:absolute;left:0;top:0;width:100%;height:.38em}
+.fig{flex:1 1 auto;min-height:0;position:relative;touch-action:none;overflow:hidden}
+.fig svg{width:100%;height:100%;display:block}
+.say{position:absolute;left:50%;top:6px;transform:translateX(-50%);max-width:94%;background:rgba(16,19,42,.94);border:2px solid #ffd23f;color:#ffd23f;border-radius:14px;padding:6px 12px;font-weight:800;font-size:17px;text-align:center;pointer-events:none;transition:opacity .3s;z-index:2}
+.say.ora{border-color:#ff9a3c;color:#ff9a3c}.say.vio{border-color:#b98cff;color:#d9c2ff}.say.grn{border-color:#7dff9a;color:#7dff9a}.say.hide{opacity:0}
+.zoom{position:absolute;right:6px;bottom:6px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.zoom button{min-width:48px;min-height:48px;padding:0;background:rgba(22,26,54,.92);color:#f4f1ff;border:2px solid #3a4078;font-size:22px}
+.zoom button.v{font-size:16px}
+.panel{flex:0 0 auto;background:#161a36;border-top:2px solid #2a2f5a;padding:8px 10px 10px;min-height:64px}
+.ptitle{font-weight:900;font-size:16px;color:#aab0d8;text-align:center;margin:0 0 6px;letter-spacing:.04em}
+.stks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0d1a;color:#ffd23f;border:2px solid #3a4078;border-radius:12px;min-height:62px;padding:4px 2px;font-size:16px;font-weight:700;min-width:0}
+.stk svg{width:32px;height:32px}
+.stk.no{border:2px dashed #ff9a3c;color:#ff9a3c;animation:shake .35s}
+.stk.hint{border-color:#7dff9a;box-shadow:0 0 0 3px rgba(125,255,154,.35)}
+.stk.shine{box-shadow:0 0 10px rgba(255,210,63,.6)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.chip{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:4px}
+.chip .who{display:flex;align-items:center;gap:6px;color:#ffd23f;font-weight:800;font-size:16px;line-height:1.15;text-align:left}
+.chip .who i{font-style:normal;color:#aab0d8;font-weight:600}
+.chip button{min-height:44px;padding:0 10px;font-size:16px;background:#2a2f5a;color:#f4f1ff;white-space:nowrap}
+.calc{text-align:center;font-weight:900;font-size:22px;margin:0 0 6px;color:#f4f1ff}
+.calc .q{color:#ffd23f}.calc .v{display:inline-block;min-width:64px;border-bottom:3px solid #ffd23f;color:#ffd23f}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.keys button{min-height:46px;min-width:0;padding:0;font-size:20px;background:#f4f1ff}
+.keys .ok{background:#7dff9a}
+.go{width:100%;min-height:56px;font-size:20px;background:#ff4fa3;color:#fff}
+.help{color:#ff9a3c;font-weight:800;text-align:center;margin:2px 0 6px;font-size:17px}
+.row2{display:flex;gap:8px}.row2 button{flex:1}
+.over{position:fixed;inset:0;background:rgba(11,13,26,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center;z-index:5;overflow:auto}
+.over > *{flex-shrink:0}
+.card{background:#161a36;border:2px solid #2a2f5a;border-radius:16px;padding:8px;color:#f4f1ff;text-align:center}
+.card svg.mini{width:100%;height:auto;aspect-ratio:200/110;display:block}
+.card b{display:block;font-size:17px;color:#ffd23f}.card span{display:block;font-size:16px;color:#aab0d8}
+.orient{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}.orient svg{width:100%;height:auto;aspect-ratio:1}
+.cards{display:flex;flex-direction:column;gap:8px;width:min(540px,100%)}
+.cards button{background:#f6f1e3;color:#1d2238;text-align:left;font-weight:700;font-size:17px;padding:10px 14px;min-height:56px;border:2px solid #c9bfa3;line-height:1.35}
+.cards button.on{background:#7dff9a;border-color:#2c7a43}.cards button.no{animation:shake .35s;border:2px dashed #ff9a3c}
+.endl{font-size:17px;font-weight:700;max-width:420px}
+.lv.paper,.lv.paper .hd{background:#f3ecd9;color:#1d2238}
+.lv.paper .hd button{background:#e2d8bd;color:#1d2238}
+.lv.paper .panel{background:#e9dfc4;color:#1d2238;border-color:#c9bfa3}
+@media (orientation:landscape) and (max-height:600px){
+  .lv{display:grid;grid-template-columns:1fr minmax(300px,42%);grid-template-rows:52px 1fr}
+  .hd{grid-column:1/3}.fig{grid-column:1;grid-row:2}
+  .panel{grid-column:2;grid-row:2;border-top:0;border-left:2px solid #2a2f5a;overflow:auto;display:flex;flex-direction:column;justify-content:center}
+}
+.pulse{animation:pl .9s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .9s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}
+.px{animation:px .5s steps(2) infinite}@keyframes px{50%{opacity:.2}}
+.spin{animation:sp 1.1s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
+body.calme *{animation:none!important;transition:none!important}body.calme .draw{stroke-dashoffset:0}
 </style>
 </head>
 <body>
-<canvas id="c" tabindex="0" aria-label="180 : glisse sur les rails. À chaque croisement, attrape la flèche de la roue, règle ton virage, puis lâche."></canvas>
+<div id="app"></div>
 <script>
 "use strict";
-/* ================= RÉGLAGES ================= */
-const VITE = /[?&]vite/.test(location.search);
-const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const TS = VITE ? 0.12 : 1;            // durée des animations
-const SPEED = VITE ? 2400 : 330;       // vitesse du rider (unités de la ville par seconde)
-const KEY = "angles-180-v1";
-const VERSION = "6.3";                 // une seule version vivante : le numéro se voit sur l'écran (les captures disent laquelle)
-/* le journal de partie (adresse avec ?journal, pour l'adulte qui teste) : ce que le joueur fait, gardé sur l'appareil seulement.
-   Rien ne part : l'adulte le copie lui-même (bouton « J ») et le colle dans la conversation. */
-const JOURNAL = /[?&]journal/.test(location.search), JKEY = "angles-180-journal";
-let JL = []; try { if (JOURNAL) JL = JSON.parse(localStorage.getItem(JKEY) || "[]"); } catch (e) { JL = []; }
-const FONT = "Lexend, system-ui, sans-serif";
-const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#5b6290" };
-const BOARDS = [C.wht, C.pink, C.yel, C.grn, C.rail];
-const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
-const n360 = a => ((a % 360) + 360) % 360;
-const norm = a => { a = n360(a); return a > 180 ? a - 360 : a; };           // ]-180, 180]
-const adiff = (a, b) => Math.abs(norm(a - b));
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-const easeOut = t => 1 - Math.pow(1 - t, 3);
-const key = p => Math.round(p[0]) + "," + Math.round(p[1]);
+const VERSION = "7.0 (chantier)";
+const QS = location.search, VITE = /[?&]vite/.test(QS), SPD = VITE ? 1400 : 150, TS = VITE ? 0.12 : 1;
+const KEY = "angles-180-v7";
+const SAVE0 = () => ({ done: [], learned: [], m: {}, ml: {}, named: [], seen: [], paint: 0, crew: 0, prof: false, calme: false });
+let SAVE = SAVE0();
+try { Object.assign(SAVE, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { } };
+const $ = (s, r = document) => r.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, at = {}, par) { const e = document.createElementNS(NS, tag); for (const k in at) if (at[k] !== null && at[k] !== undefined) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; }
+const C = { rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", vio: "#b98cff", paper: "#1d2238", dim: "#2a3a66" };
+const sleep = ms => new Promise(r => setTimeout(r, ms * TS));
+const f1 = n => Math.round(n * 10) / 10;
+const D2R = Math.PI / 180, r5 = x => 5 * Math.round(x / 5), nd = a => ((a % 360) + 360) % 360;
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1], cross = (a, b) => a[0] * b[1] - a[1] * b[0], sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const sum = a => a.reduce((x, y) => x + y, 0);
+const near = (p, q, d = 3) => Math.hypot(p[0] - q[0], p[1] - q[1]) < d;
 
-/* ================= LA VILLE (vraies mesures, y vers le haut) =================
-   Un rail = un point p, une direction d (degrés), de a à b le long de d.
-   k = la torsion du glitch (ce qu'on voit) ; les tags disent les vraies mesures. */
-const n6 = [420 + 400 * Math.cos(rad(190)), 200 + 400 * Math.sin(rad(190))];   // le 2e croisement de la Ligne 3, loin du 1er
+/* ================= LES STICKERS : « ce que je vois », et leur nom du collège ================= */
+const STK = {
+  ligne: { n: "ligne", say: "Ligne plate : les 2 font 180.", prof: "supplémentaires", ico: '<path d="M3 30H37"/><path d="M20 30L31 8"/><path d="M11 30a9 9 0 0 1 13-8" stroke-width="2"/>' },
+  coin: { n: "coin", say: "Coin carré : les 2 font 90.", prof: "complémentaires", ico: '<path d="M8 5V33H37"/><path d="M8 25h8v8" stroke-width="2"/><path d="M8 33L31 12"/>' },
+  croix: { n: "croix", say: "Face à face : pareils.", prof: "opposés par le sommet", ico: '<path d="M5 8L35 32M5 32L35 8"/>' },
+  part: { n: "parts", say: "Parts collées : on additionne.", prof: "adjacents", ico: '<path d="M4 33H37M4 33L31 13M4 33L16 5"/>' },
+  moitie: { n: "moitié", say: "Coupé en 2 parts égales.", prof: "bissectrice", ico: '<path d="M4 33H37M4 33L20 5"/><path d="M4 33L34 17" stroke-dasharray="3 3"/>' },
+  f: { n: "F", say: "Le F : même place, pareils.", prof: "correspondants", ico: '<path d="M13 37L22 3"/><path d="M19 14H37M15 30H33"/>' },
+  z: { n: "Z", say: "Le Z : ses 2 coins, pareils.", prof: "alternes-internes", ico: '<path d="M7 9H31L11 31H35"/>' },
+  tri: { n: "triangle", say: "Triangle : les 3 font 180.", prof: "somme des angles du triangle", ico: '<path d="M5 34H35L17 6Z"/>' },
+};
+const ORDER = ["ligne", "coin", "croix", "part", "moitie", "f", "z", "tri"];
+const NOPE = { ligne: "Pas de ligne plate utile ici.", coin: "Pas de coin carré utile ici.", croix: "Pas de croix utile ici.", part: "Pas de parts à assembler ici.",
+  moitie: "Rien n'est coupé en 2 ici.", f: "Pas de F entre rails // ici.", z: "Pas de Z entre rails // ici.", tri: "Pas de triangle utile ici." };
+const icon = (k, sz = 32) => `<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STK[k].ico}</svg>`;
+const ICO = {
+  map: '<svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l10-4 10 4 10-4v26l-10 4-10-4-10 4z"/><path d="M15 5v26M25 9v26"/></svg>',
+  book: '<svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"/><rect x="22" y="6" width="12" height="12" rx="3"/><rect x="6" y="22" width="12" height="12" rx="3"/><path d="M22 34l6-12 6 12z"/></svg>',
+  prol: '<svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 30L20 16"/><path d="M24 12L28 8M31 5L34 2" stroke-dasharray="2 4"/></svg>',
+  sol: '<svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M20 5a10 10 0 0 0-6 18v5h12v-5a10 10 0 0 0-6-18z"/><path d="M15 33h10"/></svg>',
+  bar: '<svg viewBox="0 0 40 40" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><rect x="3" y="14" width="34" height="12" rx="3"/><path d="M22 14v12"/></svg>' };
+const hat = nm => `<span class="hat"><svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11L50 2L97 11" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" style="stroke-width:2px"/></svg>${nm}</span>`;
+
+/* ================= LES SYMBOLES : chacun s'explique la 1re fois qu'il apparaît ================= */
+const SYM = {
+  brouille: { t: "Le Glitch a brouillé cet aiguillage.", s: "Il tourne dans le vide. Il ne se bloque que sur son code : la mesure de l'angle entre ton rail et le rail que tu veux.", fig: '<path d="M10 80H100M100 80L160 20" class="r"/><path d="M100 80L50 80A50 50 0 0 1 136 44Z" class="yl"/><circle cx="100" cy="80" r="13" fill="#05060d" stroke="#ff2fd0" stroke-width="3"/><circle cx="80" cy="48" r="15" fill="#ffd23f"/><text x="80" y="56" text-anchor="middle" fill="#10132a">?</text>' },
+  tag: { t: "Un tag rose = une vraie mesure.", s: "Le Glitch n'y touche pas : sers-t'en pour calculer.", fig: '<path d="M10 80H190M100 80L50 20" class="r"/><path d="M100 80L60 80A40 40 0 0 1 75 49Z" class="pk"/><rect x="18" y="34" width="54" height="30" rx="10" fill="#ff4fa3"/><text x="45" y="57" text-anchor="middle" fill="#fff">130</text>' },
+  ment: { t: "La ville ment.", s: "Les angles ne sont pas dessinés à la vraie taille. Ne mesure pas à l'œil : calcule.", fig: '<path d="M10 85H190M100 85L150 15" class="r"/><path d="M100 85L100 15" class="r2" stroke-dasharray="6 6"/><text x="160" y="60">50</text><text x="40" y="60">pas 90 !</text>' },
+  sq: { t: "Ce petit carré = un coin droit.", s: "Il mesure 90, même sans tag.", fig: '<path d="M60 95V10M60 95H190" class="r"/><path d="M60 75h20v20" class="r2"/><text x="110" y="60">90</text>' },
+  tick: { t: "Ces petits traits = 2 parts égales.", s: "Le rail du milieu coupe le coin en 2 moitiés. Au collège : la bissectrice.", fig: '<path d="M20 95H190M20 95L110 10" class="r"/><path d="M20 95L180 40" class="r2" stroke-dasharray="6 5"/><path d="M84 84l10 -2M74 56l9 -5" class="r2"/>' },
+  par: { t: "Ces flèches = rails parallèles.", s: "C'est écrit : tu peux y croire. Sans les flèches, même s'ils ont l'air //, rien n'est sûr.", fig: '<path d="M10 35H190M10 85H190" class="r"/><path d="M120 27l9 8-9 8M130 27l9 8-9 8M120 77l9 8-9 8M130 77l9 8-9 8" class="r2" stroke="#ffd23f"/>' },
+  crayon: { t: "Tu peux noter n'importe quel coin.", s: "Touche un coin vide, près d'un croisement : un ? apparaît. Trouve-le : il t'aidera.", fig: '<path d="M10 80H190M60 105L150 5" class="r"/><path d="M104 56L134 56A30 30 0 0 0 124 34Z" class="yl"/><circle cx="150" cy="42" r="14" fill="#ffd23f"/><text x="150" y="50" text-anchor="middle" fill="#10132a">?</text>' },
+  vio: { t: "Un tag violet = les Faussaires.", s: "Parfois il ment, parfois non. Ne le crois pas : vérifie-le. Touche-le pour le démasquer.", fig: '<path d="M10 80H190M100 80L50 20" class="r"/><rect x="18" y="34" width="54" height="30" rx="10" fill="#b98cff"/><text x="45" y="57" text-anchor="middle" fill="#1d0b33">60</text>' },
+  prol: { t: "Prolonge les rails.", s: "Au collège, on prolonge les droites : l'F ou le Z apparaît. Ici, le bouton PROLONGER.", fig: '<path d="M10 35H190M10 85H190" class="r"/><path d="M80 85L120 35" class="r"/><path d="M120 35L150 -2M80 85L52 120" class="r2" stroke-dasharray="6 5"/>' },
+  hat: { t: "Au cahier, un angle a 3 lettres.", s: "Le chapeau dessus = un angle. La lettre du milieu = le croisement.", fig: '<path d="M20 90H190M60 90L150 15" class="r"/><text x="14" y="78">A</text><text x="48" y="110">M</text><text x="158" y="28">N</text><text x="70" y="50">ÂMN</text>' },
+  fz: { t: "Un rider figé par le Glitch.", s: "Passe par son croisement : il se relève et roule avec toi.", fig: '<path d="M10 80H190" class="r"/><ellipse cx="110" cy="58" rx="26" ry="9" fill="#5a6080"/><circle cx="134" cy="58" r="7" fill="#8a8fa8"/><rect x="84" y="66" width="34" height="10" rx="5" fill="#7a7f98"/>' },
+};
+
+/* ================= LES VILLES =================
+   lines : les rails [x1, y1, x2, y2, options] ; options : par (rails //, les flèches), th (vraie direction en degrés), lie (la ville ment de tant), short (le rail s'arrête au croisement).
+   start : le bout de rail d'où tu pars ; spot : le bout de rail où le crew t'attend ; glitch : les croisements brouillés ; fz : les riders figés (à un croisement) ;
+   holes, cans : [rail, place de 0 à 1] ; tags : [croisement, vers, vers, (faux nombre si violet)]. */
 const LV = [
-  { q: 0, name: "LE TOIT", k: 0, start: [380, 300], h: 0,
-    rails: [{ p: [400, 300], d: 0, a: -300, b: 300 }, { p: [250, 300], d: 120, a: 0, b: 260 }],
-    exit: [1, "b"], cans: [], tags: [], sq: [], route: { "700,300": 180, "250,300": -60 } },
-  { q: 0, name: "LE TOIT", k: 0, start: [120, 300], h: 0,
-    rails: [{ p: [400, 300], d: 0, a: -320, b: 320 }, { p: [400, 300], d: 90, a: -220, b: 260 }],
-    exit: [1, "b"], cans: [[400, 125]], tags: [], sq: [{ n: [400, 300], d1: 0, d2: 90 }], route: { "400,300": 90 } },
-  { q: 0, name: "LE TOIT", k: 0, start: [100, 300], h: 0,
-    rails: [{ p: [320, 300], d: 0, a: -240, b: 240 }, { p: [360, 300], d: 30, a: 0, b: 280 }, { p: [360, 300], d: 150, a: 0, b: 300 }],
-    exit: [2, "b"], cans: [[360 + 280 * Math.cos(rad(30)), 300 + 280 * Math.sin(rad(30))]], tags: [], sq: [], route: { "360,300": 150 } },
-  // le tag, appris là où l'œil dit vrai : une seule nouveauté (le toucher peint la roue)
-  // needPaint (prototype 5, retour de l'adulte : « pas appris le réflexe de regarder les mesures avant d'avancer ») :
-  // la flèche n'a pas de poignée tant que le tag n'est pas peint. Lire la mesure d'abord, c'est le seul chemin.
-  { q: 0, name: "LE TOIT", k: 0, start: [100, 300], h: 0, hintTag: true, needPaint: true, teach: true,
-    rails: [{ p: [380, 300], d: 0, a: -320, b: 300 }, { p: [320, 300], d: 50, a: 0, b: 270 }],
-    exit: [1, "b"], cans: [], tags: [{ n: [320, 300], d1: 0, d2: 50 }], sq: [], route: { "320,300": 50 } },
-  { q: 1, name: "LE GLITCH", k: -0.577, glitchIn: true, start: [100, 300], h: 0, hintTag: true, needPaint: true, teach: true,
-    rails: [{ p: [380, 300], d: 0, a: -320, b: 320 }, { p: [300, 300], d: 60, a: 0, b: 280 }],
-    exit: [1, "b"], cans: [], tags: [{ n: [300, 300], d1: 0, d2: 60 }], sq: [], route: { "300,300": 60 } },
-  // prototype 5 : le tag DERRIÈRE toi, appris dans une ville droite (une seule nouveauté ; l'œil vérifie ce que la peinture montre).
-  // La bombe est sur la route de la sortie : plus de bombe sur une route qui demande une règle pas encore vue.
-  { q: 2, name: "LA LIGNE", k: 0, start: [100, 300], h: 0, hintTag: true, needPaint: true, teach: true,
-    rails: [{ p: [380, 300], d: 0, a: -300, b: 300 }, { p: [360, 300], d: 50, a: -150, b: 280 }],
-    exit: [1, "b"], cans: [[360 + 150 * Math.cos(rad(50)), 300 + 150 * Math.sin(rad(50))]], tags: [{ n: [360, 300], d1: 50, d2: 180 }], sq: [], route: { "360,300": 50 },
-    fall: [{ n: [360, 300], h: 0, d: 300 }] },   // v6.3 : il tourne du mauvais côté et tombe (jamais du côté du tag : sa place est prise)
-  // la même règle, la ville tordue : la vue dit 90, la peinture dit 60
-  { q: 2, name: "LA LIGNE", k: -0.577, glitchIn: true, start: [100, 300], h: 0, hintTag: true, needPaint: true,
-    rails: [{ p: [380, 300], d: 0, a: -300, b: 300 }, { p: [300, 300], d: 60, a: -200, b: 280 }],
-    exit: [1, "b"], cans: [[300 + 150 * Math.cos(rad(60)), 300 + 150 * Math.sin(rad(60))]], tags: [{ n: [300, 300], d1: 60, d2: 180 }], sq: [], route: { "300,300": 60 },
-    fall: [{ n: [300, 300], h: 0, d: 300 }] },
-  // prototype 6 (retour de l'adulte : « flou, fouillis ») : 2 croisements, la seule nouveauté (lire reste obligatoire à toute la Ligne).
-  // Le long trajet entre les 2 suit le grand côté de l'écran : le 2e croisement est hors de la roue. L'œil s'y trompe de 30° à chaque fois.
-  { q: 2, name: "LA LIGNE", k: 0.6, start: [420, 60], h: 90, hintTag: true, needPaint: true,
-    rails: [{ p: [420, 200], d: 90, a: -150, b: 120 }, { p: [420, 200], d: 190, a: -110, b: 440 }, { p: n6, d: 80, a: -120, b: 240 }],
-    exit: [2, "b"], cans: [[n6[0] + 150 * Math.cos(rad(80)), n6[1] + 150 * Math.sin(rad(80))]],
-    tags: [{ n: [420, 200], d1: 190, d2: 270 }, { n: n6, d1: 10, d2: 80 }], sq: [], route: { "420,200": 100, [key(n6)]: -110 },
-    fall: [{ n: [420, 200], h: 90, d: 170 }, { n: n6, h: 190, d: 225 }] },   // jamais vers la bombe ni la sortie (vu à 320 px)
+  { q: "LA VILLE", what: "rouler, choisir, sauter", sym: [], say: "Touche un aiguillage. Choisis ta route.",
+    lines: [[20, 300, 340, 300], [20, 120, 340, 120], [80, 330, 240, 30], [330, 330, 190, 30]],
+    start: [20, 300], spot: [340, 120], glitch: [], fz: [[232, 120]], holes: [[0, .2], [2, .35]], cans: [[1, .82], [3, .3]] },
+  { q: "LA LIGNE", teach: "ligne", what: "ligne plate : 180", sym: ["brouille", "tag"], say: "Le Glitch est passé par là.",
+    lines: [[20, 280, 340, 280], [150, 280, 250, 60, { lie: 15 }]],
+    start: [20, 280], spot: [250, 60], glitch: [[150, 280]], fz: [[150, 280]],
+    tags: [[[150, 280], [340, 280], [250, 60]]], holes: [[0, .25]], cans: [[1, .6]] },
+  { q: "LES JUMEAUX", teach: "f", what: "rails // : le F", sym: ["par"],  say: "2 rails //. Cherche le F.",
+    lines: [[10, 110, 350, 110, { par: "A" }], [10, 260, 350, 260, { par: "A" }], [70, 350, 290, 20, { th: -45 }]],
+    start: [350, 110], spot: [10, 260], glitch: [[230, 110], [130, 260]], fz: [[130, 260]],
+    tags: [[[130, 260], [350, 260], [70, 350]]], holes: [[2, .5]], cans: [[1, .3]] },
+  { q: "LE GRAND CARREFOUR", what: "mini-boss : zoome, glisse, calcule", sym: ["vio"], crayon: true, big: true, box: [0, 0, 640, 640], proof: true,
+    lines: [[10, 120, 630, 120, { par: "A" }], [10, 320, 630, 320, { par: "A" }], [10, 520, 630, 520, { par: "A" }], [80, 620, 300, 20, { th: -65 }], [360, 20, 600, 620, { th: 60 }]],
+    start: [10, 520], spot: [630, 520], glitch: [[116.67, 520], [263.33, 120], [400, 120], [560, 520]], fz: [[400, 120]],
+    tags: [[[190, 320], [300, 20], [630, 320]], [[480, 320], [630, 320], [600, 620]], [[400, 120], [630, 120], [600, 620], 55]],
+    holes: [[3, .3], [4, .7]], cans: [[0, .5], [2, .3]] },
 ];
-const QUART = [
-  { n: "LE TOIT", ico: "180", prof: "aigu · droit · obtus · plat" },
-  { n: "LE GLITCH", ico: "eye", prof: "on ne croit pas le dessin" },
-  { n: "LA LIGNE", ico: "line", prof: "supplémentaires" },
-  { n: "LE COIN", ico: "sq" }, { n: "LA CROIX", ico: "x" }, { n: "L'ÉTOILE", ico: "star" },
-  { n: "LES JUMEAUX", ico: "par" }, { n: "LA BOUCLE", ico: "tri" }, { n: "LES SPOTS DU LIVRE", ico: "book" },
-];
-for (const L of LV) {
-  L.rails.forEach(r => { r.A = [r.p[0] + r.a * Math.cos(rad(r.d)), r.p[1] + r.a * Math.sin(rad(r.d))]; r.B = [r.p[0] + r.b * Math.cos(rad(r.d)), r.p[1] + r.b * Math.sin(rad(r.d))]; });
-  const er = L.rails[L.exit[0]]; L.exitP = L.exit[1] === "b" ? er.B : er.A;
-  L.nodes = [];
-  for (let i = 0; i < L.rails.length; i++) for (let j = i + 1; j < L.rails.length; j++) { const x = inter(L.rails[i], L.rails[j]); if (x) L.nodes.push(x); }
-  L.tags.forEach(t => { t.v = n360(t.d2 - t.d1); });
+LV.forEach((L, i) => L.id = i);
+
+/* ================= LE MOTEUR : la figure connaît tous ses angles, toutes ses règles, tous ses chemins ================= */
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function clipLen(l, box) {
+  let lo = -1e4, hi = 1e4; const [x0, y0, x1, y1] = box;
+  [[l.u[0], l.a[0], x0 + 4, x1 - 4], [l.u[1], l.a[1], y0 + 4, y1 - 4]].forEach(([u, a, m, M]) => { if (Math.abs(u) < 1e-9) return; let t1 = (m - a) / u, t2 = (M - a) / u; if (t1 > t2) [t1, t2] = [t2, t1]; lo = Math.max(lo, t1); hi = Math.min(hi, t2); });
+  return [lo, hi];
 }
-function inter(r, s) {
-  const ax = Math.cos(rad(r.d)), ay = Math.sin(rad(r.d)), bx = Math.cos(rad(s.d)), by = Math.sin(rad(s.d));
-  const den = ax * by - ay * bx; if (Math.abs(den) < 1e-9) return null;
-  const dx = s.p[0] - r.p[0], dy = s.p[1] - r.p[1];
-  const t = (dx * by - dy * bx) / den, u = (dx * ay - dy * ax) / den;
-  if (t < r.a - 0.5 || t > r.b + 0.5 || u < s.a - 0.5 || u > s.b + 0.5) return null;
-  return [r.p[0] + t * ax, r.p[1] + t * ay];
+function build(L, seed) {
+  const box = L.box || [0, 0, 360, 360];
+  const ln = L.lines.map((l, i) => {
+    const o = l[4] || {}, a = [l[0], l[1]], b = [l[2], l[3]], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), u = [dx / len, dy / len], dr = Math.atan2(dy, dx);
+    return { i, a, b, u, len, dr, th: o.th !== undefined ? o.th : r5(dr / D2R) + (o.lie || 0), par: o.par || null, short: !!o.short };
+  });
+  const F = { L, box, ln, prol: false };
+  geo(F);
+  const base = ln.map(l => l.th);
+  for (let tr = 0; tr < (seed ? 40 : 1); tr++) {
+    ln.forEach((l, i) => l.th = base[i]);
+    if (seed) { const rnd = mulberry(seed * 977 + tr), dl = {}; ln.forEach(l => { const g = l.par || "x" + l.i; if (dl[g] === undefined) dl[g] = 5 * (Math.floor(rnd() * 5) - 2); l.th += dl[g]; }); }
+    const ref = {}; ln.forEach(l => { if (!l.par) return; if (!ref[l.par]) ref[l.par] = l; else { const r = ref[l.par]; l.th = r.th + (dot(l.u, r.u) < 0 ? 180 : 0); } });
+    mvals(F);
+    F.sqS = (L.sq || []).map(s => resolve(F, ...s));
+    F.sqS.forEach(S => { const r = S.r2; r.line.th = nd(S.r1.m + 90 - (r.s < 0 ? 180 : 0)); mvals(F); });
+    F.bisS = (L.bis || []).map(([v, p, m, q]) => { const W = resolve(F, v, p, q), rm = rayToward(W.v, m); return { W, rm }; });
+    F.bisS.forEach(b => { b.rm.line.th = nd(b.W.r1.m + b.W.m / 2 - (b.rm.s < 0 ? 180 : 0)); mvals(F); });
+    if (valid(F)) break;
+    if (tr === (seed ? 39 : 0)) { ln.forEach((l, i) => l.th = base[i]); if (seed) return build(L, 0); }
+  }
+  F.bisS.forEach(b => { b.H1 = secR(b.W.r1, b.rm); b.H2 = secR(b.rm, b.W.r2); });
+  F.sq = {}; F.sqS.forEach(S => F.sq[S.key] = true);
+  F.pink = {}; F.vio = {}; F.tagList = [];
+  (L.tags || []).forEach(t => { const S = resolve(F, t[0], t[1], t[2]); if (t[3] !== undefined) F.vio[S.key] = t[3]; else F.pink[S.key] = true; F.tagList.push(S.key); });
+  F.gl = new Set((L.glitch || []).map(p => vAt(F, p).i));
+  F.fz = (L.fz || []).map(p => vAt(F, p).i);
+  F.start = startOf(F, L.start); F.spot = L.spot;
+  return F;
 }
-const along = (r, P) => (P[0] - r.p[0]) * Math.cos(rad(r.d)) + (P[1] - r.p[1]) * Math.sin(rad(r.d));
-const offRail = (r, P) => Math.abs(-(P[0] - r.p[0]) * Math.sin(rad(r.d)) + (P[1] - r.p[1]) * Math.cos(rad(r.d)));
-const onRail = (r, P) => offRail(r, P) < 0.8 && along(r, P) > r.a - 0.8 && along(r, P) < r.b + 0.8;
-const dist = (P, Q) => Math.hypot(P[0] - Q[0], P[1] - Q[1]);
-function raysAt(L, P) {          // les directions qui partent de P le long d'un rail
+const vAt = (F, p) => { const v = F.V.find(w => near(w.p, p, 4)); if (!v) throw new Error("pas de croisement en " + p); return v; };
+function startOf(F, p) { for (const l of F.ln) { if (near(l.a, p)) return { l, s: 1, t: 0 }; if (near(l.b, p)) return { l, s: -1, t: l.len }; } throw new Error("pas de bout de rail en " + p); }
+function geo(F) {
+  const { ln, box } = F, V = [];
+  ln.forEach(l => { l.e0 = 0; l.e1 = l.len; if (l.short) { const c = clipLen(l, box); l.f0 = c[0]; l.f1 = c[1]; } else { l.f0 = 0; l.f1 = l.len; } });
+  for (let i = 0; i < ln.length; i++) for (let j = i + 1; j < ln.length; j++) {
+    const A = ln[i], B = ln[j], den = cross(A.u, B.u);
+    if (Math.abs(den) < 1e-6) continue;
+    const dx = B.a[0] - A.a[0], dy = B.a[1] - A.a[1], ta = (dx * B.u[1] - dy * B.u[0]) / den, tb = (dx * A.u[1] - dy * A.u[0]) / den;
+    if (ta < -1.5 || ta > A.len + 1.5 || tb < -1.5 || tb > B.len + 1.5) continue;
+    const p = [A.a[0] + A.u[0] * ta, A.a[1] + A.u[1] * ta];
+    let v = V.find(w => near(w.p, p, 2.5));
+    if (!v) { v = { i: V.length, p, lines: [], F }; V.push(v); }
+    if (!v.lines.includes(A)) v.lines.push(A); if (!v.lines.includes(B)) v.lines.push(B);
+  }
+  V.forEach(v => {
+    v.rays = [];
+    v.lines.forEach(l => {
+      const tv = dot(sub(v.p, l.a), l.u);
+      [1, -1].forEach(s => {
+        const room = s > 0 ? l.e1 - tv : tv - l.e0, roomF = s > 0 ? l.f1 - tv : tv - l.f0;
+        if (roomF < 10) return;
+        v.rays.push({ v, line: l, s, da: Math.atan2(l.u[1] * s, l.u[0] * s), key: l.i + (s > 0 ? "+" : "-"), ext: room < 10, room: Math.max(room, 0), roomF });
+      });
+    });
+    v.rays.sort((a, b) => a.da - b.da);
+  });
+  ln.forEach(l => { l.vt = V.filter(v => v.lines.includes(l)).map(v => ({ v, t: dot(sub(v.p, l.a), l.u) })).sort((a, b) => a.t - b.t); });
+  F.V = V; F.sec = {}; F.all = [];
+  V.forEach(v => {
+    const R = v.rays;
+    for (let i = 0; i < R.length; i++) for (let j = 0; j < R.length; j++) {
+      if (i === j) continue;
+      let sw = R[j].da - R[i].da; if (sw < 0) sw += 2 * Math.PI;
+      if (sw < 0.05 || sw > Math.PI - 0.05) continue;
+      const inner = R.filter(r => { let d = r.da - R[i].da; if (d < 0) d += 2 * Math.PI; return d > 1e-6 && d < sw - 1e-6; });
+      const S = { key: v.i + "|" + R[i].key + "|" + R[j].key, v, r1: R[i], r2: R[j], sweep: sw, mid: R[i].da + sw / 2, inner };
+      F.sec[S.key] = S; F.all.push(S);
+    }
+  });
+}
+function mvals(F) { F.V.forEach(v => v.rays.forEach(r => r.m = nd(r.line.th + (r.s < 0 ? 180 : 0)))); F.all.forEach(S => S.m = nd(S.r2.m - S.r1.m)); }
+function valid(F) { return F.all.every(S => S.m > 0 && S.m < 180 && (S.inner.length > 0 || (S.m >= 10 && S.m <= 170))); }
+function secR(a, b) { if (!a || !b || a.v !== b.v || a === b) return null; const F = a.v.F; return F.sec[a.v.i + "|" + a.key + "|" + b.key] || F.sec[a.v.i + "|" + b.key + "|" + a.key] || null; }
+function rayToward(v, p) { const a = Math.atan2(p[1] - v.p[1], p[0] - v.p[0]); let best = null, bd = 9; v.rays.forEach(r => { let d = Math.abs(r.da - a); if (d > Math.PI) d = 2 * Math.PI - d; if (d < bd) { bd = d; best = r; } }); return bd < 0.06 ? best : null; }
+function resolve(F, vp, p, q) { const v = vAt(F, vp); const S = secR(rayToward(v, p), rayToward(v, q)); if (!S) throw new Error("pas d'angle en " + vp); return S; }
+const opp = r => r && r.v.rays.find(x => x.line === r.line && x.s === -r.s);
+const rayOn = (v, line, s) => v.rays.find(x => x.line === line && x.s === s);
+const dirR = r => [r.line.u[0] * r.s, r.line.u[1] * r.s];
+const rayTo = (v, line, p) => rayOn(v, line, dot(sub(p, v.p), line.u) > 0 ? 1 : -1);
+const tip = (r, len = 66) => { const L = Math.min(len, r.ext && !r.v.F.prol ? 0 : (r.ext ? r.roomF : r.room) - 2, r.roomF - 2); return [r.v.p[0] + r.line.u[0] * r.s * L, r.v.p[1] + r.line.u[1] * r.s * L]; };
+const segS = r => ({ pts: [r.v.p, tip(r)], dash: r.ext });
+const lineS = (r, o) => ({ pts: [tip(o), r.v.p, tip(r)], dash: r.ext || o.ext });
+
+/* Toutes les règles qui donnent l'angle S (et les « presque », pour dire pourquoi un sticker ne marche pas). */
+function rulesFor(F, S, P) {
+  if (P === undefined) P = F.prol;
+  const lr = r => r && (!r.ext || P), ls = X => X && lr(X.r1) && lr(X.r2);
+  const out = [], nearR = [], v = S.v, A = S.r1, B = S.r2;
+  const add = (k, src, calc, ex, shape, meta = {}) => { if (src.every(ls)) out.push(Object.assign({ k, src, calc, ex, shape }, meta)); };
+  { const o1 = opp(A), o2 = opp(B); if (lr(o1) && lr(o2)) { const T = secR(o1, o2); if (T) add("croix", [T], x => x[0], p => `pareil que ${sum(p[0])}`, [lineS(A, o1), lineS(B, o2)]); } }
+  for (const [keep, other] of [[B, A], [A, B]]) { const o = opp(other); if (!lr(o)) continue; const T = secR(keep, o); if (T) add("ligne", [T], x => 180 - x[0], p => `180 − ${p[0].join(" − ")}`, [lineS(other, o), segS(keep)], { straight: [other, o] }); }
+  S.inner.filter(lr).forEach(m => { const T1 = secR(A, m), T2 = secR(m, B); if (T1 && T2) add("part", [T1, T2], x => x[0] + x[1], p => `${p[0].join(" + ")} + ${p[1].join(" + ")}`, [segS(A), segS(m), segS(B)]); });
+  v.rays.filter(lr).forEach(x => {
+    if (x === A || x === B) return;
+    for (const [e, o] of [[A, B], [B, A]]) { const W = secR(e, x); if (W && W.inner.includes(o)) { const Pp = secR(o, x); if (Pp) add("part", [W, Pp], y => y[0] - y[1], p => `${sum(p[0])} − ${p[1].join(" − ")}`, [segS(e), segS(o), segS(x)], { sub: true }); } }
+  });
+  F.bisS.forEach(b => {
+    const shp = [segS(b.W.r1), segS(b.rm), segS(b.W.r2)];
+    if (S === b.H1 || S === b.H2) { add("moitie", [b.W], x => x[0] / 2, p => `${sum(p[0])} ÷ 2`, shp, { bis: b }); add("moitie", [S === b.H1 ? b.H2 : b.H1], x => x[0], p => `pareil que ${sum(p[0])}`, shp, { bis: b }); }
+    if (S === b.W) { add("moitie", [b.H1], x => 2 * x[0], p => `${sum(p[0])} × 2`, shp, { bis: b }); add("moitie", [b.H2], x => 2 * x[0], p => `${sum(p[0])} × 2`, shp, { bis: b }); }
+  });
+  F.sqS.forEach(W => {
+    if (W.v !== v) return;
+    for (const [x, o] of [[A, B], [B, A]]) { if ((W.r1 === x || W.r2 === x) && W.inner.includes(o)) { const far = W.r1 === x ? W.r2 : W.r1, T = secR(o, far); if (T) add("coin", [T], y => 90 - y[0], p => `90 − ${p[0].join(" − ")}`, [segS(W.r1), segS(W.r2), segS(o)], { sqW: W }); } }
+  });
+  F.V.forEach(V2 => {
+    if (V2 === v || !V2.lines.includes(A.line) || dot(sub(V2.p, v.p), dirR(A)) <= 0) return;
+    F.V.forEach(V3 => {
+      if (V3 === v || V3 === V2 || !V3.lines.includes(B.line) || dot(sub(V3.p, v.p), dirR(B)) <= 0) return;
+      const l3 = V2.lines.find(l => l !== A.line && l !== B.line && V3.lines.includes(l)); if (!l3) return;
+      const S2 = secR(rayTo(V2, A.line, v.p), rayTo(V2, l3, V3.p)), S3 = secR(rayTo(V3, B.line, v.p), rayTo(V3, l3, V2.p));
+      if (!S2 || !S3) return;
+      const shp = [{ pts: [v.p, V2.p, V3.p, v.p], dash: false }];
+      add("tri", [S2, S3], x => 180 - x[0] - x[1], p => `180 − ${sum(p[0])} − ${sum(p[1])}`, shp, { tri: [v, V2, V3] });
+      if (F.sq[S2.key]) add("coin", [S3], x => 90 - x[0], p => `90 − ${sum(p[0])}`, shp, { tri: [v, V2, V3], right: V2 });
+      if (F.sq[S3.key]) add("coin", [S2], x => 90 - x[0], p => `90 − ${sum(p[0])}`, shp, { tri: [v, V2, V3], right: V3 });
+    });
+  });
+  for (const [rt, rd] of [[A, B], [B, A]]) {
+    const t = rt.line, d1 = rd.line, dd = dirR(rd);
+    F.V.forEach(V2 => {
+      if (V2 === v || !V2.lines.includes(t)) return;
+      const tw = Math.sign(dot(sub(V2.p, v.p), t.u));
+      V2.lines.forEach(d2 => {
+        if (d2 === t || d2 === d1) return;
+        const marked = d1.par && d1.par === d2.par, looks = Math.abs(cross(d1.u, d2.u)) < 0.1;
+        if (!marked && !looks) return;
+        const sS = dot(d2.u, dd) > 0 ? 1 : -1;
+        const mk = (k, ts, ds, why) => {
+          const r1 = rayOn(V2, t, ts), r2 = rayOn(V2, d2, ds); if (!r1 || !r2) return; const T = secR(r1, r2); if (!T) return;
+          if (!marked) { nearR.push({ k, why: "nopar" }); return; }
+          if (why) { nearR.push({ k: "z", why }); nearR.push({ k: "f", why }); return; }
+          if (!lr(r1) || !lr(r2) || !lr(rt) || !lr(rd)) { nearR.push({ k, why: "prol" }); return; }
+          const shape = k === "f" ? [{ pts: [rt.v.p, V2.p], dash: false }, segS(rt), segS(r1), segS(rd), segS(r2)] : [{ pts: [tip(rd), v.p, V2.p, tip(r2)], dash: rd.ext || r2.ext }];
+          add(k, [T], x => x[0], p => `pareil que ${sum(p[0])}`, shape, { d1, d2, t });
+        };
+        mk("f", rt.s, sS);
+        if (rt.s === tw) { mk("z", -rt.s, -sS); mk("u", -rt.s, sS, "u"); } else mk("z", -rt.s, -sS, "zext");
+      });
+    });
+  }
+  return { rules: out, near: nearR };
+}
+function solveAll(F, start, prol) {
+  const kn = new Map(start), steps = []; let ch = true; const P = prol === undefined ? F.prol : prol;
+  const liveS = S => (!S.r1.ext && !S.r2.ext) || P;
+  while (ch) {
+    ch = false;
+    for (const S of F.all) {
+      if (kn.has(S.key) || !liveS(S)) continue;
+      const R = rulesFor(F, S, P).rules.find(r => r.src.every(x => kn.has(x.key)));
+      if (R) { kn.set(S.key, S.m); steps.push({ key: S.key, k: R.k, src: R.src.map(x => x.key) }); ch = true; }
+    }
+  }
+  return { kn, steps };
+}
+function truthStart(F) { const m = new Map(); Object.keys(F.pink).forEach(k => m.set(k, F.sec[k].m)); Object.keys(F.sq).forEach(k => m.set(k, 90)); return m; }
+function neededSteps(steps, targets) { const need = new Set(targets), out = []; for (let i = steps.length - 1; i >= 0; i--) if (need.has(steps[i].key)) { out.unshift(steps[i]); steps[i].src.forEach(k => need.add(k)); } return out; }
+
+/* ----- les chemins : la route suit les rails, et chaque croisement est un aiguillage ----- */
+function nextStop(l, t, s) { let best = null; l.vt.forEach(x => { const d = (x.t - t) * s; if (d > 0.5 && (!best || d < best.d)) best = { v: x.v, t: x.t, d }; }); return best || { end: true, t: s > 0 ? l.len : 0, d: Math.abs((s > 0 ? l.len : 0) - t) }; }
+const outsOf = (v, rin) => v.rays.filter(r => r !== rin && !r.ext);
+const turnSec = (rin, rout) => rout === opp(rin) ? null : secR(rin, rout);
+const swKey = (v, rin) => v.i + "@" + rin.key;
+function defaultOut(v, rin) { const o = outsOf(v, rin), st = opp(rin); return o.includes(st) ? st : o.sort((a, b) => (turnSec(rin, a) ? turnSec(rin, a).sweep : 0) - (turnSec(rin, b) ? turnSec(rin, b).sweep : 0)).reverse()[0]; }
+const atEnd = (F, l, s) => s > 0 ? l.b : l.a;
+/* la route prévue, d'après les aiguillages réglés */
+function planRoute() {
+  const F = G.F; let { l, s, t } = F.start; const pts = [atEndPt(l, t)], steps = [], seen = new Set();
+  for (let n = 0; n < 60; n++) {
+    const nx = nextStop(l, t, s);
+    if (nx.end) { const p = atEnd(F, l, s); pts.push(p); return { pts, steps, end: near(p, F.spot, 4) ? "spot" : "dead" }; }
+    const v = nx.v, rin = rayOn(v, l, -s); pts.push(v.p);
+    const k = swKey(v, rin); if (seen.has(k)) return { pts, steps, end: "loop" }; seen.add(k);
+    const outs = outsOf(v, rin); if (!outs.length) return { pts, steps, end: "dead" };
+    const gl = F.gl.has(v.i);
+    let rout = G.swc[k] ? outs.find(r => r.key === G.swc[k]) : null;
+    if (!rout && !gl) rout = defaultOut(v, rin);
+    const sec = rout ? turnSec(rin, rout) : null;
+    const st = { v, rin, rout, outs, gl, k, sec: sec ? sec.key : null };
+    steps.push(st);
+    if (gl && (!rout || !sec || !G.sol[sec.key])) return { pts, steps, end: "glitch", pend: st };
+    l = rout.line; s = rout.s; t = dot(sub(v.p, l.a), l.u);
+  }
+  return { pts, steps, end: "loop" };
+}
+const atEndPt = (l, t) => [l.a[0] + l.u[0] * t, l.a[1] + l.u[1] * t];
+/* tous les chemins vers le spot (pour les tests et la solution de l'adulte) */
+function routesAll(F) {
   const out = [];
-  L.rails.forEach((r, i) => { if (!onRail(r, P)) return; const t = along(r, P); if (t < r.b - 2) out.push({ d: n360(r.d), r: i }); if (t > r.a + 2) out.push({ d: n360(r.d + 180), r: i }); });
+  const go = (l, s, t, steps, seen) => {
+    if (out.length > 300 || steps.length > 24) return;
+    const nx = nextStop(l, t, s);
+    if (nx.end) { if (near(atEnd(F, l, s), F.spot, 4)) out.push(steps.slice()); return; }
+    const v = nx.v, rin = rayOn(v, l, -s), k = swKey(v, rin); if (seen.has(k)) return;
+    const gl = F.gl.has(v.i);
+    outsOf(v, rin).forEach(r => { const sec = turnSec(rin, r); if (gl && !sec) return; steps.push({ v, rin, rout: r, gl, k, sec: sec && sec.key }); seen.add(k); go(r.line, r.s, dot(sub(v.p, r.line.a), r.line.u), steps, seen); seen.delete(k); steps.pop(); });
+  };
+  go(F.start.l, F.start.s, F.start.t, [], new Set());
   return out;
 }
-function planMove(L, P, h) {     // où le rider s'arrête s'il roule tout droit depuis P vers h
-  const rays = raysAt(L, P).filter(x => adiff(x.d, h) < 0.5); if (!rays.length) return null;
-  const r = L.rails[rays[0].r], s = Math.cos(rad(r.d - h)) > 0 ? 1 : -1, t0 = along(r, P);
-  let best = null, bt = 1e9;
-  const cand = L.nodes.map(n => [n, "stop"]).concat([[s > 0 ? r.B : r.A, "dead"]]);
-  for (const [Q, ty] of cand) { if (!onRail(r, Q)) continue; const dt = (along(r, Q) - t0) * s; if (dt > 1 && dt < bt - 0.5) { bt = dt; best = [Q, ty]; } else if (dt > 1 && Math.abs(dt - bt) < 0.5 && ty === "stop") best = [Q, ty]; }
-  if (!best) return null;
-  let ty = best[1];
-  if (dist(best[0], L.exitP) < 1) ty = "exit";
-  else if (ty === "dead" && L.nodes.some(n => dist(n, best[0]) < 1)) ty = "stop";
-  return { to: best[0].slice(), ty, len: bt };
-}
+function solvableRoutes(F) { const { kn } = solveAll(F, truthStart(F), true); return routesAll(F).filter(r => r.filter(x => x.gl).every(x => kn.has(x.sec))); }
 
-/* ================= SAUVEGARDE (rien ne quitte l'appareil) ================= */
-let SAVE = { lv: 0, cans: [], riders: [], board: 0, mute: false, done: false, v: 5 };
-try { const o = JSON.parse(localStorage.getItem(KEY) || "{}");
-  // une sauvegarde d'avant : un niveau ajouté décale les suivants d'un cran
-  const shift = (lvAt, canAt) => { if (o.lv >= lvAt && !o.done) o.lv++; o.cans = (o.cans || []).map(c => { const [i, j] = c.split(":").map(Number); return (i >= canAt ? i + 1 : i) + ":" + j; }); };
-  if (o.lv !== undefined && !o.v) shift(3, 3);                    // prototype 3 : le tag ajouté au Toit
-  // prototype 4 : « le tag derrière toi » ajouté en tête de la Ligne ; qui était au 1er niveau de la Ligne commence par lui
-  if (o.lv !== undefined && (o.v || 3) < 5) shift(6, 5);
-  Object.assign(SAVE, o, { v: 5 }); } catch (e) { }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { } };
-/* « Moins d'effets » : choisi sur l'écran titre ; sinon ce que l'appareil demande */
-const calm = () => SAVE.calm ?? RM;
+/* ================= LE CODE DE SAUVEGARDE (repris en E4) ================= */
+const PROFH = 448630920;
+const fnv = s => { let h = 0x811c9dc5; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+const mastered = k => (SAVE.m[k] || 0) >= 3 && ((SAVE.ml[k] || []).length >= 2 || (SAVE.m[k] || 0) >= 5);
 
-/* ================= SON (fabriqué par le jeu, aucun fichier) ================= */
-let AC = null, master = null, musicG = null, rollG = null, nextBeat = 0, step = 0;
-function audioOn() {
-  if (AC) { if (AC.state === "suspended") AC.resume(); return; }
-  const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-  AC = new A(); master = AC.createGain(); master.gain.value = SAVE.mute ? 0 : 0.8; master.connect(AC.destination);
-  musicG = AC.createGain(); musicG.gain.value = 0.22; musicG.connect(master);
-  const nb = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  SND.noise = nb;
-  const src = AC.createBufferSource(); src.buffer = nb; src.loop = true;
-  const bp = AC.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 700; bp.Q.value = 0.8;
-  rollG = AC.createGain(); rollG.gain.value = 0; src.connect(bp); bp.connect(rollG); rollG.connect(master); src.start();
-  nextBeat = AC.currentTime + 0.1;
+/* ================= LA COQUE (provisoire : refaite en E4) ================= */
+let G = { ph: "title" };
+const clearOver = () => document.querySelectorAll(".over").forEach(o => o.remove());
+function show(html) { $("#app").innerHTML = html; }
+function title() {
+  stopRide(); clearOver(); G = { ph: "title", auto: G.auto };
+  show(`<div class="screen"><div class="big" id="logo">180</div><div class="tag">LES RIDERS TOMBENT. PAS TOI.</div>
+    <div class="btns"><button class="pink" id="go">JOUER</button></div><div class="small">${VERSION}</div></div>`);
+  $("#go").onclick = list;
 }
-const SND = {
-  noise: null,
-  tone(f, t, dur, type = "sine", vol = 0.3, f2) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02); },
-  hiss(t, dur, f = 3000, vol = 0.2, dest) { if (!AC || !SND.noise) return; const s = AC.createBufferSource(); s.buffer = SND.noise; const fl = AC.createBiquadFilter(); fl.type = "highpass"; fl.frequency.value = f; const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(dest || master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02); },
-  tick() { if (AC) SND.tone(1900, AC.currentTime, 0.025, "square", 0.05); },
-  land() { if (!AC) return; const t = AC.currentTime; SND.tone(2600, t, 0.03, "square", 0.08); SND.tone(110, t, 0.18, "sine", 0.4, 60); vib(15); },
-  fit() { if (AC) SND.tone(1320, AC.currentTime, 0.09, "triangle", 0.12); },
-  bail() { if (!AC) return; const t = AC.currentTime; SND.tone(620, t, 0.5, "sine", 0.25, 70); SND.tone(180, t + 0.55, 0.35, "sine", 0.3, 420); vib(40); },
-  spray() { if (AC) SND.hiss(AC.currentTime, 0.4, 2600, 0.12); },
-  can() { if (!AC) return; const t = AC.currentTime; [880, 1320].forEach((f, i) => SND.tone(f, t + i * 0.07, 0.15, "triangle", 0.15)); },
-  glitch() { if (!AC) return; const t = AC.currentTime; for (let i = 0; i < 9; i++) SND.tone(80 + Math.random() * 900, t + i * 0.07, 0.07, "square", 0.07); SND.hiss(t, 0.7, 500, 0.15); },
-  win() { if (!AC) return; const t = AC.currentTime; [440, 554, 659, 880].forEach((f, i) => SND.tone(f, t + i * 0.09, 0.3, "triangle", 0.16)); SND.hiss(t + 0.3, 0.6, 1200, 0.06); },
-  drop() { if (AC) SND.tone(300, AC.currentTime, 0.25, "sine", 0.15, 90); },
-};
-function vib(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
-/* une musique par quartier, comme les niveaux d'un jeu d'arcade : même beat, autre couleur */
-const MUS = [
-  { bpm: 92, bass: [55, 55, 43.65, 49] },                         // le Toit : tranquille
-  { bpm: 92, bass: [49, 46.25, 41.2, 46.25], bug: true },         // le Glitch : la basse descend, des bips cassés
-  { bpm: 100, bass: [55, 65.4, 49, 58.27], arp: true },          // la Ligne : plus vite, une petite mélodie
-];
-function music() {                // un petit beat, en boucle
-  if (!AC || SAVE.mute) return;
-  const M = MUS[G.L ? Math.min(G.L.q, MUS.length - 1) : 0];
-  const spb = 60 / M.bpm / 4;
-  while (nextBeat < AC.currentTime + 0.25) {
-    const t = nextBeat, s = step % 16, bar = Math.floor(step / 16) % 4;
-    if (s === 0 || s === 7 || s === 10) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18); g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25); o.connect(g); g.connect(musicG); o.start(t); o.stop(t + 0.3); }
-    if (s === 4 || s === 12) SND.hiss(t, 0.16, 1500, 0.35, musicG);
-    if (s % 2 === 0) SND.hiss(t, 0.04, 7000, 0.12, musicG);
-    if (M.bug && (s === 3 || s === 11) && bar % 2) SND.tone(300 + 600 * ((step * 7) % 5) / 5, t, 0.05, "square", 0.05);
-    if (M.arp && s % 4 === 2) { const f = M.bass[bar] * 8 * [1, 1.5, 2, 1.5][(s >> 2) % 4]; const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + spb * 1.5); o.connect(g); g.connect(musicG); o.start(t); o.stop(t + spb * 2); }
-    if (s === 0 || s === 6 || s === 8 || s === 14) { const notes = M.bass; const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 380; o.type = "sawtooth"; o.frequency.value = notes[bar] * (s === 14 ? 1.5 : 1); g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + spb * 2.5); o.connect(f); f.connect(g); g.connect(musicG); o.start(t); o.stop(t + spb * 3); }
-    nextBeat += spb; step++;
-  }
+function list() {
+  stopRide(); clearOver(); G = { ph: "map", auto: G.auto };
+  show(`<div class="screen list"><div class="tag">LES VILLES (provisoire)</div>${LV.map(L => `<button class="stop ${SAVE.done.includes(L.id) ? "done" : ""}" data-i="${L.id}"><div><b>${L.q}</b><br><span class="small">${L.what}</span></div></button>`).join("")}</div>`);
+  document.querySelectorAll(".stop").forEach(b => b.onclick = () => play(+b.dataset.i));
 }
-function setMute(m) { SAVE.mute = m; save(); if (master) master.gain.value = m ? 0 : 0.8; }
+const book = back => { const o = document.createElement("div"); o.className = "over"; o.innerHTML = `<div class="tag">MES STICKERS</div><div class="small">(le carnet arrive en E4)</div><button class="ghost" id="bx">RETOUR</button>`; document.body.appendChild(o); $("#bx").onclick = () => o.remove(); };
 
-/* ================= ÉCRAN ================= */
-const cv = document.getElementById("c"), ctx = cv.getContext("2d");
-let W = 0, H = 0, DPR = 1, TOP = 58, R = 120;
-function resize() {
-  DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
-  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  R = clamp(Math.min(W, H - TOP) * 0.3, 96, 160);
+/* ================= UN NIVEAU ================= */
+function play(i, seed) {
+  stopRide(); clearOver();
+  const L = LV[i], F = build(L, seed || 0);
+  G = { ph: "plan", lv: i, L, F, seed: seed || 0, sol: {}, swc: {}, extra: [], ok: {}, falls: {}, wrong: {}, taunt: false, given: null, tries: 0, paint: 0, shown: false,
+    open: null, pulse: [], shape: null, auto: G.auto || false, uses: {}, freed: new Set(), fol: [], cam: null, route: null };
+  G.cans = (L.cans || []).map(([li, u]) => ({ li, u, got: false }));
+  const box = F.box;
+  G.cam = L.big ? zoomAt(atEndPt(F.start.l, F.start.t), 380) : { x: box[0], y: box[1], w: box[2] - box[0], h: box[3] - box[1] };
+  const tools = `${F.ln.some(l => l.short) ? `<button id="pr" aria-label="Prolonger les rails">${ICO.prol}<span>PROLONGER</span></button>` : ""}${SAVE.prof ? `<button id="so" aria-label="Voir une solution">${ICO.sol}</button>` : ""}`;
+  show(`<div class="lv"><div class="hd"><button id="mp" aria-label="La carte">${ICO.map}</button><div class="nm">${L.q}</div>${tools}<button id="bk" aria-label="Mes stickers">${ICO.book}</button></div>
+    <div class="fig" id="fig"><svg id="sv" preserveAspectRatio="xMidYMid meet"></svg><div class="say hide" id="say"></div>${L.big ? `<div class="zoom"><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button class="v" id="zf" aria-label="Voir tout">TOUT</button></div>` : ""}</div>
+    <div class="panel" id="pn"></div></div>`);
+  $("#mp").onclick = () => list();
+  $("#bk").onclick = () => book();
+  if ($("#pr")) $("#pr").onclick = () => { if (G.ph !== "plan") return; G.F.prol = !G.F.prol; $("#pr").classList.toggle("on", G.F.prol); draw(); };
+  if ($("#so")) $("#so").onclick = () => { if (G.ph === "plan") solution(); };
+  if (L.big) { $("#zi").onclick = () => zoomBy(0.7); $("#zo").onclick = () => zoomBy(1 / 0.7); $("#zf").onclick = () => { G.cam = { x: box[0], y: box[1], w: box[2] - box[0], h: box[3] - box[1] }; applyCam(); draw(); }; }
+  gestures();
+  const st = F.start, p0 = atEndPt(st.l, st.t);
+  G.rp = { p: p0, a: Math.atan2(st.l.u[1] * st.s, st.l.u[0] * st.s), s: .85 };
+  applyCam(); draw(); idle();
+  (async () => {
+    say(L.say, "", 2600);
+    const news = [...(L.sym || []).filter(s => s !== "hat" && !SAVE.seen.includes(s)).map(s => ["sym", s]), ...(L.teach && !SAVE.learned.includes(L.teach) ? [["stk", L.teach]] : [])];
+    if (F.fz.length && !SAVE.seen.includes("fz")) news.unshift(["sym", "fz"]);
+    for (const [t, k] of news) { await sleep(700); await card(t, k); }
+    if (L.teach && !SAVE.learned.includes(L.teach)) { SAVE.learned.push(L.teach); save(); idle(); }
+  })();
 }
-addEventListener("resize", resize); resize();
-
-/* textes dessinés : chacun est noté (taille, place) pour le test */
-let TXT = [], HITS = [];
-function text(s, x, y, o = {}) {
-  const size = o.size || 18, wt = o.wt || 700;
-  ctx.font = `${wt} ${size}px ${FONT}`;
-  const w = ctx.measureText(s).width, al = o.al || "center";
-  const x0 = al === "center" ? x - w / 2 : al === "right" ? x - w : x;
-  if (o.bg) { const p = o.pad || 8; rr(x0 - p, y - size * 0.72 - p * 0.6, w + 2 * p, size * 1.3 + p * 1.2, o.r || 10); ctx.fillStyle = o.bg; ctx.fill(); if (o.bd) { ctx.lineWidth = 2.5; ctx.strokeStyle = o.bd; ctx.stroke(); } }
-  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-  if (o.glow) { ctx.save(); ctx.globalAlpha = (o.a ?? 1) * 0.35; ctx.fillStyle = o.glow; ctx.lineWidth = 6; ctx.strokeStyle = o.glow; ctx.lineJoin = "round"; ctx.strokeText(s, x0, y + size * 0.36); ctx.restore(); }
-  ctx.save(); ctx.globalAlpha = o.a ?? 1; ctx.fillStyle = o.col || C.wht; ctx.fillText(s, x0, y + size * 0.36); ctx.restore();
-  const m = ctx.getTransform(), cs = [[x0, y - size * 0.62], [x0 + w, y - size * 0.62], [x0, y + size * 0.58], [x0 + w, y + size * 0.58]].map(([u, v]) => [(m.a * u + m.c * v + m.e) / DPR, (m.b * u + m.d * v + m.f) / DPR]);
-  const bx0 = Math.min(...cs.map(c => c[0])), by0 = Math.min(...cs.map(c => c[1])), bx1 = Math.max(...cs.map(c => c[0])), by1 = Math.max(...cs.map(c => c[1]));
-  const box = { s, x: bx0, y: by0, w: bx1 - bx0, h: by1 - by0, size: size * Math.hypot(m.a, m.b) / DPR, a: o.a ?? 1 };
-  if ((o.a ?? 1) > 0.5) TXT.push(box);
-  return box;
-}
-function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-function hit(id, x, y, w, h) { HITS.push({ id, x, y, w, h }); }
-
-/* ================= ÉTAT DU JEU ================= */
-const G = {
-  ph: "title", t: 0, lv: SAVE.lv || 0, L: null, k: 0, kT: 0,
-  pos: [0, 0], h: 0, vis: 0, move: null, node: null, th: 0, dragging: false,
-  errs: {}, miss: null, paint: [], sprays: [], parts: [], anim: null, cans: [], cam: null, pan: [0, 0], panT: [0, 0],
-  idle: 0, hand: null, handN: 0, first: !SAVE.done && !SAVE.lv, wipe: null, shake: 0, rst: 0, glitchT: 0, map: null,
-  clock: 0, banS: null, banA: 0, truth: null, fade: 0, nudge: 0,
-};
-window.__g = G;
-
-function nodeNo() { if (!G.L || !G.node) return 0; const i = Object.keys(G.L.route).indexOf(key(G.node)); return i >= 0 ? i + 1 : G.L.nodes.findIndex(n => dist(n, G.node) < 1) + 1; }
-function jlog(ev, o = {}) {
-  if (!JOURNAL) return;
-  JL.push({ t: Date.now(), lv: G.lv, nm: G.L ? G.L.name : "", no: nodeNo(), ev, ...o }); if (JL.length > 3000) JL.splice(0, JL.length - 3000);
-  try { localStorage.setItem(JKEY, JSON.stringify(JL)); } catch (e) { }
-}
-function jText() {   // le journal en phrases, pour la conversation
-  const L = [`Journal du jeu 180 · v${VERSION} · ${new Date().toLocaleString("fr-FR")}`], sec = ms => Math.round(ms / 100) / 10 + " s";
-  let line = null, t0 = 0, tStop = 0;
-  const flush = () => { if (line) L.push(line); line = null; };
-  for (const e of JL) {
-    if (e.ev === "niveau") { flush(); L.push(""); L.push(`${e.nm} (niveau ${e.lv + 1})`); t0 = e.t; }
-    else if (e.ev === "arret") { flush(); line = `  croisement ${e.no} :`; tStop = e.t; }
-    else if (e.ev === "main") line += ` main ${e.ty === "tap" ? "sur le tag" : "« glisse »"} (${sec(e.t - tStop)}) ·`;
-    else if (e.ev === "tag") line += ` tag lu ${e.src === "aide" ? "par l'aide" : `au bout de ${sec(e.t - tStop)}`} ·`;
-    else if (e.ev === "essai") line += ` essai ${e.th}° (${e.ok ? "juste" : `chute ; il fallait ${e.want}°${e.eye !== null && e.eye !== e.want ? `, la vue disait ${e.eye}°` : ""}`}${e.lu ? "" : ", tag pas lu"}) ·`;
-    else if (e.ev === "reponse") line += " réponse donnée ·";
-    else if (e.ev === "ramene" && line) line += " rider ramené ·";
-    else if (e.ev === "sortie") { flush(); L.push(`  sortie ${e.propre ? "propre" : "avec la réponse donnée"} · ${sec(e.t - t0)} dans le niveau`); }
-    else if (e.ev === "recommencer") { flush(); L.push(""); L.push("(tout recommencé)"); }
-  }
-  flush(); return L.join("\n").replace(/ ·$/gm, "");
-}
-function openJournal() {
-  if (document.getElementById("jr")) return;
-  const d = document.createElement("div"); d.id = "jr";
-  d.style.cssText = `position:fixed;inset:0;z-index:5;background:rgba(11,13,26,.97);color:#f4f1ff;font:16px ${FONT};display:flex;flex-direction:column;gap:12px;padding:16px;box-sizing:border-box`;
-  const bt = "min-height:48px;padding:0 18px;border:0;border-radius:12px;font:900 16px " + FONT + ";";
-  d.innerHTML = `<div style="font-weight:900;font-size:20px">Journal de partie</div><div>Il reste sur cet appareil. Copie-le, puis colle-le dans la conversation.</div>
-    <textarea readonly style="flex:1;min-height:120px;font:16px ${FONT};background:#161a36;color:#f4f1ff;border:0;border-radius:10px;padding:10px;user-select:text;-webkit-user-select:text"></textarea>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button data-k="c" style="${bt}background:#ffd23f;color:#10132a">Copier</button><button data-k="f" style="${bt}background:#2a2f5a;color:#f4f1ff">Fermer</button><button data-k="e" style="${bt}background:transparent;color:#f4f1ff;border:2px solid #5b6290">Vider le journal</button></div>`;
-  const ta = d.querySelector("textarea"); ta.value = jText();
-  d.addEventListener("click", ev => {
-    const k = ev.target.dataset && ev.target.dataset.k; if (!k) return;
-    if (k === "f") { d.remove(); cv.focus(); }
-    if (k === "e" && confirm("Vider le journal ? Ce qui est noté sera effacé.")) { JL = []; try { localStorage.removeItem(JKEY); } catch (e) { } ta.value = jText(); }
-    if (k === "c") {
-      const done = () => { ev.target.textContent = "Copié"; };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, () => { ta.select(); document.execCommand("copy"); done(); });
-      else { ta.select(); document.execCommand("copy"); done(); }
-    }
-  });
-  document.body.appendChild(d);
-}
-function loadLevel(i) {
-  G.lv = i; G.L = LV[i]; const L = G.L;
-  G.k = L.glitchIn && !L.done ? 0 : L.k; G.kT = L.k;
-  G.pos = L.start.slice(); G.h = L.h; G.vis = 0; G.th = 0; G.node = null; G.move = null; G.knob = null;
-  G.errs = {}; G.errsP = {}; G.miss = null; G.paint = []; G.sprays = []; G.parts = []; G.hand = null; G.handN = 0; G.idle = 0;
-  G.cans = L.cans.map((p, j) => ({ p, id: i + ":" + j, got: SAVE.cans.includes(i + ":" + j) }));
-  G.falls = (L.fall || []).map((f, j) => ({ ...f, id: i + ":" + j, t0: null, free: null })); G.trail = [];
-  G.helped = false; G.pan = [0, 0]; G.panT = [0, 0]; G.banS = null; G.banA = 0; G.truth = null; G.fade = 0;
-  SAVE.lv = i; save();
-  G.ph = "drop"; G.t = 0; SND.drop();
-  jlog("niveau");
-}
-
-/* caméra : la ville entière dans la place libre, vue tordue par le glitch */
-function warp(P) { const L = G.L; return [P[0] + G.k * (P[1] - 300), P[1]]; }
-function camFit() {
-  // la ville entière, la sortie entière, et la roue entière à chaque croisement : la caméra ne bouge pas pendant le niveau
-  // (calculé pour la ville droite et pour la ville tordue : elle ne saute pas quand elle se redresse)
-  const L = G.L, top = TOP + 50 * G.banA, bot = H - 10, rot = bot - top > W * 1.15;
-  const ox = W / 2, oy = (top + bot) / 2, m = R + 30, pad = 30;
-  const P = [];   // [ax, ay, loX, hiX, loY, hiY]
-  const add = (Q, lx, hx, ly, hy) => { for (const k of [0, L.k]) { const w = [Q[0] + k * (Q[1] - 300), Q[1]]; P.push([rot ? -w[1] : w[0], rot ? -w[0] : -w[1], lx, hx, ly, hy]); } };
-  L.rails.forEach(r => { add(r.A, pad, W - pad, top + pad, bot - pad); add(r.B, pad, W - pad, top + pad, bot - pad); });
-  add(L.exitP, 34, W - 34, top + 34 + 22, bot - 26);
-  const stops = L.nodes.concat(Object.keys(L.route).map(k => k.split(",").map(Number)));   // les croisements et les culs-de-sac du chemin
-  stops.forEach(n => add(n, m, W - m, topY() - 20 + m, H - m));
-  const ax = P.map(p => p[0]), ay = P.map(p => p[1]);
-  const mx = (Math.min(...ax) + Math.max(...ax)) / 2, my = (Math.min(...ay) + Math.max(...ay)) / 2;
-  let s = 1.6, cax = mx, cay = my;
-  for (let it = 0; it < 80; it++) {
-    let x0 = -1e9, x1 = 1e9, y0 = -1e9, y1 = 1e9;
-    for (const p of P) { x0 = Math.max(x0, p[0] - (p[3] - ox) / s); x1 = Math.min(x1, p[0] - (p[2] - ox) / s); y0 = Math.max(y0, p[1] - (p[5] - oy) / s); y1 = Math.min(y1, p[1] - (p[4] - oy) / s); }
-    cax = x0 <= x1 ? clamp(mx, x0, x1) : (x0 + x1) / 2; cay = y0 <= y1 ? clamp(my, y0, y1) : (y0 + y1) / 2;
-    if (x0 <= x1 && y0 <= y1) break;
-    s *= 0.96;
-  }
-  G.cam = rot ? { s, cx: -cay, cy: -cax, ox, oy, rot } : { s, cx: cax, cy: -cay, ox, oy, rot };
-}
-function S(P) { const w = warp(P), c = G.cam; let dx = c.s * (w[0] - c.cx), dy = -c.s * (w[1] - c.cy); if (c.rot) { const t = dx; dx = dy; dy = -t; } return [c.ox + dx + G.pan[0], c.oy + dy + G.pan[1]]; }
-function scrAng(d) { const v = [Math.cos(rad(d)) + G.k * Math.sin(rad(d)), Math.sin(rad(d))]; return Math.atan2(-v[1], v[0]) - (G.cam && G.cam.rot ? Math.PI / 2 : 0); }
-function overlaps(b, pad = 3) { return TXT.some(t => b.x < t.x + t.w + pad && b.x + b.w + pad > t.x && b.y < t.y + t.h + pad && b.y + b.h + pad > t.y); }
-function boxAt(s, x, y, size, padx = 8) { ctx.font = `900 ${size}px ${FONT}`; const w = ctx.measureText(s).width + 2 * padx; return { x: x - w / 2, y: y - size * 0.75 - 5, w, h: size * 1.5 + 10 }; }
-function nearPt(b, pts) { return pts.some(([px, py, r]) => px > b.x - r && px < b.x + b.w + r && py > b.y - r && py < b.y + b.h + r); }
-function freeSpot(s, size, cands, avoid = [], strict) { for (const c of cands) { const hw = boxAt(s, 0, 0, size).w / 2 + 4, x = clamp(c[0], hw, W - hw), y = clamp(c[1], topY(), H - 20), b = boxAt(s, x, y, size); if (!overlaps(b) && !nearPt(b, avoid)) return [x, y]; } if (strict) return null; const hw = boxAt(s, 0, 0, size).w / 2 + 4; return [clamp(cands[0][0], hw, W - hw), clamp(cands[0][1], topY(), H - 20)]; }
-function topY() { return TOP + 22 + 50 * G.banA; }
-
-/* ================= RÈGLES DU MOUVEMENT ================= */
-function depart() {
-  const m = planMove(G.L, G.pos, G.h);
-  if (!m) { bail(); return; }
-  G.move = { from: G.pos.slice(), to: m.to, ty: m.ty, len: m.len, d: 0 };
-  G.ph = "ride";
-}
-function arrive() {   // à la sortie : « PROPRE » seulement sans la réponse donnée
-  const m = G.move; G.pos = m.to.slice(); G.move = null;
-  if (G.truth && G.truth.t < 1.4) G.truth.t = 1.4;     // la ville redevient tordue avant le croisement suivant
-  if (m.ty === "exit") { G.ph = "exit"; G.t = 0; addSpray(G.L.exitP, G.helped ? "SORTIE" : "PROPRE", C.grn, true); SND.win(); burst(S(G.pos), C.grn, 26); jlog("sortie", { propre: !G.helped }); return; }
-  G.node = G.pos.slice(); G.th = 0; G.ph = "stop"; G.t = 0; G.idle = 0; G.hand = null; G.handN = 0; G.paint = []; G.knob = null;
-  jlog("arret");
-  if (G.miss) G.miss = null;
-}
-function wantAt() {
-  const k = key(G.node); if (k in G.L.route) {
-    const w = G.L.route[k];
-    if (raysAt(G.L, G.node).some(r => adiff(r.d, G.h + w) < 0.5)) return w;
-  }
-  let best = null; raysAt(G.L, G.node).forEach(r => { const t = norm(r.d - G.h); if (best === null || Math.abs(t) < Math.abs(best)) best = t; });
-  return best;
-}
-function commit() {
-  if (G.ph !== "stop") return;
-  const th = G.th, nh = n360(G.h + th);
-  const ok = raysAt(G.L, G.node).some(r => adiff(r.d, nh) < 0.5);
-  { const tg = nodeTag(); jlog("essai", { th, want: wantAt(), eye: G.L.k ? G.api.eye() : null, ok, lu: !tg || G.paint.includes(tg) }); }
-  G.hand = null; G.dragging = false;
-  if (ok) {
-    G.anim = { h0: G.h, th, t: 0 }; G.ph = "jump"; G.t = 0; G.miss = null;
-    if (G.L.k !== 0 && th !== 0) G.truth = { t: 0, b: 0 };
-    const tg = G.L.tags.find(t => dist(t.n, G.node) < 1);
-    let s = String(Math.abs(th)), col = C.yel;
-    const bh = n360(G.h + 180), e1 = n360(tg ? tg.d1 : -1), e2 = n360(tg ? tg.d2 : -1);
-    if (tg && ((e1 === bh && e2 === nh) || (e2 === bh && e1 === nh))) { s = `${tg.v} + ${Math.abs(th)} = 180`; col = C.pink; }
-    else if (tg && ((e1 === n360(G.h) && e2 === nh) || (e2 === n360(G.h) && e1 === nh))) { s = G.L.k ? "LE TAG DIT VRAI" : `${tg.v}, COMME LE TAG`; col = C.pink; }
-    else if (Math.abs(th) === 90 && G.L.sq.length) s = "90 = ANGLE DROIT";
-    if (th !== 0) G.spray0 = { p: G.node.slice(), s, col };
-  } else {
-    G.errs[key(G.node)] = (G.errs[key(G.node)] || 0) + 1;
-    const tgN = nodeTag(); if (tgN && G.paint.includes(tgN)) G.errsP[key(G.node)] = (G.errsP[key(G.node)] || 0) + 1;   // chutes avec le tag lu : elles règlent l'aide en 2 temps
-    G.miss = { th, want: wantAt(), t: 0 };
-    G.anim = { h0: G.h, th, t: 0 }; G.ph = "bail"; G.t = 0; SND.bail();
-  }
-}
-/* ================= LES RIDERS QUI TOMBENT (v6.3, l'histoire) =================
-   Ils visent à l'œil ou recopient le tag : on les voit tomber, puis rester figés (gris, des pixels de bug).
-   Quand tu passes leur croisement, ils se relèvent et roulent derrière toi. */
-const FALL = 1.5;                       // durée de la chute (× TS)
-const LOOKS = [{ cap: C.grn, body: "#2f8f6a", board: C.yel }, { cap: C.yel, body: "#c06a2b", board: C.rail }, { cap: C.rail, body: "#3a5fd0", board: C.grn }, { cap: C.ora, body: "#7a3fb0", board: C.wht }];
-function startFalls(delay = 0) { G.falls.forEach((f, j) => { if (f.t0 === null) f.t0 = G.clock + (delay + j * 0.45) * TS; }); }
-function fallEnd() { return (FALL + Math.max(0, G.falls.length - 1) * 0.45) * TS; }
-function fallPos(f) {                   // où il finit, couché : hors de la roue, toujours dans l'écran
-  const b = S(f.n), m = 34, u0 = unitScr(f.d);
-  // jamais sur une bombe, la sortie ou un autre croisement (vu à 320 px) : sinon un peu plus loin, ou un peu à côté
-  const busy = G.cans.filter(c => !c.got).map(c => S(c.p)).concat([S(G.L.exitP)], G.L.nodes.filter(n => dist(n, f.n) > 1).map(S));
-  let u = u0, p = null;
-  for (const [da, D] of [[0, R + 46], [0, R + 90], [-28, R + 46], [28, R + 46], [-50, R + 60], [50, R + 60], [0, R + 46]]) {
-    const ca = Math.cos(rad(da)), sa = Math.sin(rad(da)), v = [u0[0] * ca - u0[1] * sa, u0[0] * sa + u0[1] * ca];
-    const q = [clamp(b[0] + v[0] * D, m, W - m), clamp(b[1] + v[1] * D, topY() + m, H - m)];
-    u = v; p = q; if (!busy.some(z => Math.hypot(z[0] - q[0], z[1] - q[1]) < 60) && !G.L.rails.some(r => segDist(q, S(r.A), S(r.B)) < 26) && !G.L.tags.some(t => inTagZone(t, q))) break;
-  }
-  const q = [clamp(p[0] + u[0] * 30 - u[1] * 14, m, W - m), clamp(p[1] + u[1] * 30 + u[0] * 14, topY() + m, H - m)];
-  return { b, u, p, q, a: Math.atan2(u[1], u[0]) };
-}
-function inTagZone(t, q) {             // le côté du tag (son arc, son nombre, la main qui le montre) reste libre
-  const P = tagPos(t), d = Math.hypot(q[0] - P.p[0], q[1] - P.p[1]), ang = Math.atan2(q[1] - P.p[1], q[0] - P.p[0]);
-  let k = (P.a1 - ang) % 6.283; if (k < 0) k += 6.283;
-  const L = [P.p[0] + Math.cos(P.mid) * (R + 36), P.p[1] + Math.sin(P.mid) * (R + 36)];
-  return (k < P.sw && d < R + 110) || Math.hypot(q[0] - L[0] - 16, q[1] - L[1] - 55) < 60;
-}
-function segDist(q, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, t = clamp(((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l, 0, 1); return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); }
-function lookOf(f) { return LOOKS[(G.lv * 2 + G.falls.indexOf(f)) % LOOKS.length]; }
-function drawFalls(now) {
-  G.falls.forEach(f => {
-    if (f.free) return;
-    const P = fallPos(f), L = lookOf(f), FD = FALL * TS;
-    const u = f.t0 === null ? -1 : clamp((G.clock - f.t0) / FD, 0, 1);
-    if (u < 0) { rider(P.b[0], P.b[1], scrAng(f.h), 1, L); return; }        // il arrive au croisement…
-    const a0 = scrAng(f.h), spin = calm() ? 0 : 9;
-    if (u < 0.2) { const v = ease(u / 0.2); rider(P.b[0], P.b[1], a0 + (P.a - a0) * v, 1, L); return; }   // … tourne à l'œil…
-    if (u < 0.6) {                                                             // … sort du rail, la planche lui échappe
-      const v = (u - 0.2) / 0.4, e = easeOut(v), lift = Math.sin(Math.PI * v);
-      const x = lerp(P.b[0], P.p[0], e), y = lerp(P.b[1], P.p[1], e) - (calm() ? 0 : 26 * lift);
-      board(lerp(P.b[0], P.q[0], e), lerp(P.b[1], P.q[1], e), P.a + spin * 1.3 * v, L.board, 1);
-      ctx.save(); ctx.translate(x, y); ctx.rotate(P.a + spin * v); ctx.scale(1 + 0.35 * lift, 1 + 0.35 * lift); body(L, 0); ctx.restore();
-      return;
-    }
-    if (!f.hit) { f.hit = 1; SND.bail(); burst(P.p, C.ora, 22); if (!calm()) G.shake = Math.max(G.shake, 0.35); }
-    const g = clamp((u - 0.6) / 0.4, 0, 1);                                   // couché, puis figé par le Glitch
-    board(P.q[0], P.q[1], P.a + 0.7, L.board, 1 - 0.45 * g, true);
-    lying(P.p[0], P.p[1], P.a + 0.35, L, g, now);
+let sayT = null;
+function say(t, cls = "", ms = 2400) { const s = $("#say"); if (!s) return; s.className = "say " + cls; s.textContent = t; clearTimeout(sayT); if (ms) sayT = setTimeout(() => s.classList.add("hide"), ms * TS); if (!t) s.classList.add("hide"); }
+function card(t, k) {
+  return new Promise(res => {
+    const o = document.createElement("div"); o.className = "over"; o.id = "demo";
+    o.innerHTML = (t === "sym" ? `<div class="ptitle">À SAVOIR</div><div class="card" style="width:min(360px,92vw)">${symFig(k)}<b>${SYM[k].t}</b><span>${SYM[k].s}</span></div>`
+      : `<div class="ptitle">UN NOUVEAU STICKER</div><div class="card" style="width:min(360px,92vw)">${miniFig(k)}<b>${STK[k].say}</b><span>Le sticker « ${STK[k].n} » est à toi.</span>${k === "f" || k === "z" ? `<span>Il se retourne : à l'endroit, à l'envers, en miroir.</span>${orient(k)}` : ""}</div>`)
+      + `<button class="pink" id="dk" style="min-width:200px">JE VOIS</button>`;
+    document.body.appendChild(o);
+    $("#dk").onclick = () => { o.remove(); if (t === "sym" && !SAVE.seen.includes(k)) { SAVE.seen.push(k); save(); } res(); };
   });
 }
-function followers() {                  // qui roule derrière toi : ceux d'ici, puis (3 au plus) ceux des niveaux d'avant
-  const here = G.falls.filter(f => f.free), mine = here.map(f => f.id);
-  const old = SAVE.riders.filter(id => !mine.includes(id) && !G.falls.some(f => f.id === id)).slice(-3);
-  return here.map(f => ({ f, L: lookOf(f) })).concat(old.map((id, j) => ({ L: LOOKS[(j + 1) % LOOKS.length] })));
+const MINI = {
+  ligne: T => `<path d="M10 80H190" class="r"/><path d="M90 80L140 15" class="r"/><path d="M90 80L60 80A30 30 0 0 1 108 56Z" class="pk"/><path d="M90 80L120 80A30 30 0 0 0 108 56Z" class="yl"/>${tx(T, 0, "130", 'x="50" y="62"')}${tx(T, 1, "50", 'x="128" y="74"')}`,
+  coin: T => `<path d="M40 95V10M40 95H190" class="r"/><path d="M40 95L170 30" class="r"/><path d="M40 77h18v18" class="r2"/><path d="M40 95L95 95A55 55 0 0 0 89 70Z" class="pk"/><path d="M40 95L89 70A55 55 0 0 0 40 40Z" class="yl"/>${tx(T, 0, "30", 'x="104" y="88"')}${tx(T, 1, "60", 'x="50" y="38"')}`,
+  croix: T => `<path d="M20 15L180 95M20 95L180 15" class="r"/><path d="M100 55L68 39A36 36 0 0 0 68 71Z" class="pk"/><path d="M100 55L132 71A36 36 0 0 0 132 39Z" class="yl"/>${tx(T, 0, "50", 'x="22" y="63"')}${tx(T, 1, "50", 'x="146" y="63"')}`,
+  part: T => `<path d="M20 100H190M20 100L180 45M20 100L110 8" class="r"/><path d="M20 100L80 100A60 60 0 0 0 77 81Z" class="pk"/><path d="M20 100L77 81A60 60 0 0 0 64 59Z" class="pk2"/>${tx(T, 0, "20", 'x="98" y="98"')}${tx(T, 1, "30", 'x="92" y="74"')}${tx(T, 2, "50", 'x="130" y="34"')}`,
+  moitie: T => `<path d="M20 100H190M20 100L100 8" class="r"/><path d="M20 100L190 55" class="r2" stroke-dasharray="6 5"/><path d="M20 100L80 100A60 60 0 0 0 61 56Z" class="pk"/>${tx(T, 0, "80", 'x="66" y="44"')}${tx(T, 1, "40 + 40", 'x="112" y="96"')}`,
+  f: T => `<path d="M10 35H190M10 85H190" class="r"/><path d="M60 105L150 5" class="r"/><path d="M132 35L160 35A28 28 0 0 0 150 15Z" class="pk"/><path d="M87 85L115 85A28 28 0 0 0 105 65Z" class="yl"/>${tx(T, 0, "60", 'x="162" y="26"')}${tx(T, 1, "60", 'x="120" y="76"')}`,
+  z: T => `<path d="M10 35H190M10 85H190" class="r"/><path d="M60 105L150 5" class="r"/><path d="M132 35L104 35A28 28 0 0 0 114 55Z" class="pk"/><path d="M87 85L115 85A28 28 0 0 0 105 65Z" class="yl"/>${tx(T, 0, "60", 'x="62" y="56"')}${tx(T, 1, "60", 'x="122" y="76"')}`,
+  tri: T => `<path d="M20 100H180L70 12Z" class="r"/>${tx(T, 0, "60", 'x="36" y="92"')}${tx(T, 1, "50", 'x="132" y="92"')}${tx(T, 2, "70", 'x="62" y="50"')}`,
+};
+const MST = `<style>.r{stroke:#3ee8ff;stroke-width:3;fill:none}.r2{stroke:#3ee8ff;stroke-width:2;fill:none}.pk{fill:rgba(255,79,163,.45)}.pk2{fill:rgba(255,79,163,.25)}.yl{fill:rgba(255,210,63,.5)}text{fill:#f4f1ff;font:800 22px Lexend,sans-serif}.y{fill:#ffd23f}</style>`;
+function tx(T, i, d, attrs) { const v = T ? String(T[i]) : d; return `<text ${attrs}${/\?/.test(v) ? ' class="y"' : ""}>${v}</text>`; }
+const miniFig = (k, T) => `<svg class="mini" viewBox="0 0 200 110" aria-hidden="true">${MST}${MINI[k](T)}</svg>`;
+const symFig = s => `<svg class="mini" viewBox="0 0 200 110" aria-hidden="true">${MST}${SYM[s].fig}</svg>`;
+function orient(k) {
+  const one = tr => `<svg viewBox="0 0 60 60" aria-hidden="true"><g transform="${tr}"><path d="M6 18H54M6 42H54M18 54L42 6" stroke="#3ee8ff" stroke-width="3" fill="none"/>${k === "z" ? '<path d="M36 18A10 10 0 0 0 34 26L36 18Z" fill="#ff4fa3"/><path d="M24 42A10 10 0 0 0 26 34L24 42Z" fill="#ffd23f"/>' : '<path d="M36 18L46 18A10 10 0 0 0 41 9Z" fill="#ff4fa3"/><path d="M24 42L34 42A10 10 0 0 0 29 33Z" fill="#ffd23f"/>'}</g></svg>`;
+  return `<div class="orient">${["", "translate(60 0) scale(-1 1)", "translate(0 60) scale(1 -1)", "translate(60 60) rotate(180)"].map(one).join("")}</div>`;
 }
-function trailAt(d) {                   // le point de la trace à la distance d derrière toi (et sa direction)
-  let acc = 0, prev = G.pos;
-  for (let i = G.trail.length - 1; i >= 0; i--) { const q = G.trail[i], l = dist(prev, q); if (l > 0 && acc + l >= d) { const v = (d - acc) / l, p = [lerp(prev[0], q[0], v), lerp(prev[1], q[1], v)]; return { p, a: Math.atan2(prev[1] - q[1], prev[0] - q[0]) }; } acc += l; prev = q; }
+
+/* ----- la caméra (les grandes villes : glisser, pincer, + et −) ----- */
+function zoomAt(p, w) { const b = G.F.box, W = Math.min(w, b[2] - b[0]); return clampCam({ x: p[0] - W / 2, y: p[1] - W / 2, w: W, h: W }); }
+function clampCam(c) { const b = G.F.box; c.w = Math.max(240, Math.min(c.w, b[2] - b[0])); c.h = c.w; c.x = Math.max(b[0], Math.min(c.x, b[2] - c.w)); c.y = Math.max(b[1], Math.min(c.y, b[3] - c.h)); return c; }
+function applyCam() { const c = G.cam, sv = $("#sv"); if (sv) sv.setAttribute("viewBox", `${f1(c.x)} ${f1(c.y)} ${f1(c.w)} ${f1(c.h)}`); }
+function zoomBy(f, at) { const c = G.cam, p = at || [c.x + c.w / 2, c.y + c.h / 2], w = c.w * f; G.cam = clampCam({ x: p[0] - (p[0] - c.x) * f, y: p[1] - (p[1] - c.y) * f, w, h: w }); applyCam(); draw(); }
+/* la taille des étiquettes suit l'écran : jamais moins de 17 px à l'écran */
+const cs = () => { const sv = $("#sv"), px = sv ? Math.min(sv.clientWidth, sv.clientHeight) : 0; return px > 50 && G.cam ? Math.max(1, Math.min(2.4, 0.86 * G.cam.w / px)) : 1; };
+function svgPt(e) { const sv = $("#sv"), pt = sv.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = sv.getScreenCTM(); return m ? (p => [p.x, p.y])(pt.matrixTransform(m.inverse())) : [0, 0]; }
+function gestures() {
+  const fig = $("#fig"), pts = new Map(); let st = null;
+  fig.addEventListener("pointerdown", e => {
+    if (G.ph === "ride") { jump(); return; }
+    if (!G.L.big || e.target.closest(".zoom")) return;
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    st = { cam: Object.assign({}, G.cam), p: [...pts.values()].map(x => x.slice()), moved: false };
+  });
+  fig.addEventListener("pointermove", e => {
+    if (!st || !pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const P = [...pts.values()], sv = $("#sv"), k = st.cam.w / Math.min(sv.clientWidth, sv.clientHeight);
+    if (P.length === 1 && st.p.length === 1) {
+      const dx = P[0][0] - st.p[0][0], dy = P[0][1] - st.p[0][1];
+      if (Math.hypot(dx, dy) > 8) st.moved = true;
+      if (st.moved) { G.cam = clampCam({ x: st.cam.x - dx * k, y: st.cam.y - dy * k, w: st.cam.w, h: st.cam.w }); applyCam(); }
+    } else if (P.length >= 2 && st.p.length >= 2) {
+      st.moved = true;
+      const d0 = Math.hypot(st.p[0][0] - st.p[1][0], st.p[0][1] - st.p[1][1]), d1 = Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]);
+      const f = d0 / Math.max(10, d1), c = st.cam, mid = [c.x + c.w / 2, c.y + c.h / 2], w = c.w * f;
+      G.cam = clampCam({ x: mid[0] - w / 2, y: mid[1] - w / 2, w, h: w }); applyCam();
+    } else st = { cam: Object.assign({}, G.cam), p: P.map(x => x.slice()), moved: true };
+  });
+  const end = e => { pts.delete(e.pointerId); if (st && st.moved) { G.dragged = true; setTimeout(() => G.dragged = false, 50); draw(); } if (!pts.size) st = null; else st = { cam: Object.assign({}, G.cam), p: [...pts.values()].map(x => x.slice()), moved: true }; };
+  fig.addEventListener("pointerup", end); fig.addEventListener("pointercancel", end);
+  fig.addEventListener("wheel", e => { if (!G.L.big) return; e.preventDefault(); zoomBy(e.deltaY > 0 ? 1.15 : 1 / 1.15, svgPt(e)); }, { passive: false });
+  fig.addEventListener("click", e => { if (G.dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+  $("#sv").addEventListener("click", e => { if (G.ph !== "plan" || G.dragged || e.target.closest("[data-k],[data-sw]")) return; crayon(svgPt(e)); });
+}
+document.addEventListener("keydown", e => { if (e.key === " " && G.ph === "ride") { e.preventDefault(); jump(); } });
+
+/* ----- dessiner la ville ----- */
+function disp() {
+  const F = G.F, s = new Set([...F.tagList, ...G.extra, ...Object.keys(G.sol)]);
+  const R = G.route; if (R) { R.steps.forEach(st => { if (st.gl && st.sec) s.add(st.sec); }); if (R.pend) R.pend.outs.forEach(r => { const S = turnSec(R.pend.rin, r); if (S) s.add(S.key); }); }
+  return [...s].filter(k => F.sec[k]);
+}
+function knownVal(key) {
+  const F = G.F, S = F.sec[key];
+  if (F.pink[key]) return { v: S.m, parts: [S.m] };
+  if (F.sq[key]) return { v: 90, parts: [90] };
+  if (G.sol[key]) return { v: G.sol[key].v, parts: [G.sol[key].v] };
+  if (F.vio[key] !== undefined) return { v: F.vio[key], parts: [F.vio[key]], fake: true };
+  if (SAVE.learned.includes("part") && S.inner.length) {
+    const R = [S.r1, ...S.inner.filter(r => !r.ext || F.prol), S.r2], vals = [];
+    for (let i = 0; i < R.length - 1; i++) { const P = secR(R[i], R[i + 1]); const k = P && (F.pink[P.key] ? P.m : F.sq[P.key] ? 90 : G.sol[P.key] ? G.sol[P.key].v : F.vio[P.key]); if (k === undefined || k === null || P === null) return null; vals.push(k); }
+    return { v: sum(vals), parts: vals };
+  }
   return null;
 }
-function drawFollowers(now) {
-  if (!G.cam) return;
-  const gap = 36 / G.cam.s, dialUp = G.ph === "stop" || G.ph === "bail";
-  followers().forEach((o, j) => {
-    const t = trailAt(gap * (j + 1)); let p, a, al = 1;
-    if (t) { p = S(t.p); const s2 = S([t.p[0] + Math.cos(t.a), t.p[1] + Math.sin(t.a)]); a = Math.atan2(s2[1] - p[1], s2[0] - p[0]); }
-    if (o.f) {                                                                 // il se relève, puis rejoint la file
-      const v = clamp((G.clock - o.f.free) / (0.8 * TS), 0, 1), from = o.f.from;
-      if (v < 1 || !t) { const to = p || S(G.node || G.pos); p = [lerp(from[0], to[0], ease(v)), lerp(from[1], to[1], ease(v)) - (calm() ? 0 : 30 * Math.sin(Math.PI * v))]; a = a ?? scrAng(G.h); }
+function labelOf(key) {
+  const F = G.F, S = F.sec[key];
+  if (F.pink[key]) return { t: String(S.m), kind: "pink" };
+  if (F.vio[key] !== undefined && !G.sol[key]) return { t: String(F.vio[key]), kind: "vio" };
+  if (G.sol[key]) return { t: (G.ok[key] ? "✓ " : "") + G.sol[key].v, kind: G.ok[key] ? "okv" : "val" };
+  return { t: "?", kind: "q" };
+}
+function railSegs() { const F = G.F; return F.ln.map(l => { const a = F.prol && l.short ? l.f0 : 0, b = F.prol && l.short ? l.f1 : l.len; return [atEndPt(l, a), atEndPt(l, b)]; }); }
+function distPS(p, a, b) { const ab = sub(b, a), t = Math.max(0, Math.min(1, dot(sub(p, a), ab) / dot(ab, ab))); return Math.hypot(p[0] - a[0] - ab[0] * t, p[1] - a[1] - ab[1] * t); }
+function segBox(a, b, bx) {
+  const inb = p => p[0] >= bx[0] && p[0] <= bx[2] && p[1] >= bx[1] && p[1] <= bx[3];
+  if (inb(a) || inb(b)) return 0;
+  const E = [[[bx[0], bx[1]], [bx[2], bx[1]]], [[bx[2], bx[1]], [bx[2], bx[3]]], [[bx[2], bx[3]], [bx[0], bx[3]]], [[bx[0], bx[3]], [bx[0], bx[1]]]];
+  const X = (p, q, r, s) => { const d = cross(sub(q, p), sub(s, r)); if (Math.abs(d) < 1e-9) return false; const t = cross(sub(r, p), sub(s, r)) / d, u = cross(sub(r, p), sub(q, p)) / d; return t >= 0 && t <= 1 && u >= 0 && u <= 1; };
+  if (E.some(([p, q]) => X(a, b, p, q))) return 0;
+  return Math.min(...E.map(([p, q]) => Math.min(distPS(p, a, b), distPS(q, a, b))));
+}
+const ovl = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+const onLine = (li, u) => { const l = G.F.ln[li]; return atEndPt(l, l.len * u); };
+function fzPos(vi) {        // le rider figé se couche dans le plus grand vide du croisement
+  const v = G.F.V[vi], R = v.rays; let best = null;
+  for (let i = 0; i < R.length; i++) { const a = R[i].da; let b = R[(i + 1) % R.length].da; if (b <= a) b += 2 * Math.PI; if (!best || b - a > best.g) best = { g: b - a, m: a + (b - a) / 2 }; }
+  return [v.p[0] + Math.cos(best.m) * 34, v.p[1] + Math.sin(best.m) * 34];
+}
+function layout() {
+  const F = G.F, c = cs(), placed = [], segs = railSegs(), out = {};
+  const circ = [{ p: F.spot, r: 18 }, { p: G.rp ? G.rp.p : atEndPt(F.start.l, F.start.t), r: 24 }, ...F.V.map(v => ({ p: v.p, r: 8 }))];
+  if (G.route) G.route.steps.forEach(st => circ.push({ p: st.v.p, r: 22 }));
+  F.fz.forEach(vi => { if (!G.freed.has(vi)) circ.push({ p: fzPos(vi), r: 24 }); });
+  (G.L.holes || []).forEach(h => circ.push({ p: onLine(...h), r: 12 })); (G.cans || []).forEach(h => circ.push({ p: onLine(h.li, h.u), r: 14 }));
+  (G.letters || []).forEach(t => circ.push({ p: t.p, r: 12 }));
+  const b = F.box, order = disp().sort((x, y) => (F.pink[y] ? 2 : F.vio[y] !== undefined ? 1 : 0) - (F.pink[x] ? 2 : F.vio[x] !== undefined ? 1 : 0));
+  order.forEach(key => {
+    const S = F.sec[key], lb = labelOf(key), w = (lb.kind === "q" ? 34 : 16 + lb.t.length * 12.5) * c, h = (lb.kind === "q" ? 34 : 30) * c;
+    let best = null; const sp = Math.min(0.4, S.sweep * 0.3);
+    for (const R of [44, 56, 70, 86, 104, 124]) for (const off of [0, sp, -sp, 2 * sp, -2 * sp]) {
+      const a = S.mid + off, p = [S.v.p[0] + Math.cos(a) * R * c, S.v.p[1] + Math.sin(a) * R * c], bx = [p[0] - w / 2 - 3, p[1] - h / 2 - 3, p[0] + w / 2 + 3, p[1] + h / 2 + 3];
+      let sc = R * 0.5 + Math.abs(off) * 25;
+      placed.forEach(q => sc += 8 * ovl(bx, q));
+      segs.forEach(([p1, p2]) => { const d = segBox(p1, p2, bx); if (d < 3) sc += 400 + (3 - d) * 20; });
+      circ.forEach(o => { const d = Math.max(0, Math.max(bx[0] - o.p[0], 0, o.p[0] - bx[2]) ** 2 + Math.max(bx[1] - o.p[1], 0, o.p[1] - bx[3]) ** 2) ** .5; if (d < o.r) sc += 300 + (o.r - d) * 10; });
+      if (bx[0] < b[0] || bx[1] < b[1] || bx[2] > b[2] || bx[3] > b[3]) sc += 3000;
+      if (!best || sc < best.sc) best = { p, bx, sc, R, a };
     }
-    if (!p) return;
-    if (dialUp && G.node && dist(p, S(G.node)) < R + 10) al = 0.35;           // à l'arrêt, ils s'effacent sous la roue
-    ctx.save(); ctx.globalAlpha = al; rider(p[0], p[1], a, 0.85, o.L); ctx.restore();
+    placed.push(best.bx); out[key] = { ...best, w, h, lb };
+  });
+  return out;
+}
+function draw() {
+  const F = G.F, L = G.L, sv = $("#sv"); if (!sv) return;
+  G.route = G.ph === "plan" || G.ph === "show" ? planRoute() : G.route;
+  const paper = !!G.paper, c = cs(); sv.innerHTML = "";
+  const railC = paper ? C.paper : C.rail, g0 = el("g", {}, sv);
+  // la route prévue, sous les rails : elle brille
+  if (!paper && G.route && G.ph !== "ride") el("polyline", { points: G.route.pts.map(p => p.map(f1).join(",")).join(" "), fill: "none", stroke: G.route.end === "spot" ? C.grn : C.yel, "stroke-width": 14, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: .28 }, g0);
+  F.ln.forEach(l => {
+    const A = l.a, B = l.b;
+    if (!paper) el("line", { x1: A[0], y1: A[1], x2: B[0], y2: B[1], stroke: "rgba(62,232,255,.12)", "stroke-width": 12, "stroke-linecap": "round" }, g0);
+    el("line", { x1: A[0], y1: A[1], x2: B[0], y2: B[1], stroke: railC, "stroke-width": paper ? 2.2 : 4, "stroke-linecap": "round" }, g0);
+    if (l.short && F.prol) { const p0 = atEndPt(l, l.f0), p1 = atEndPt(l, l.f1); el("line", { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: paper ? C.paper : C.yel, "stroke-width": 2.5, "stroke-dasharray": "8 7", opacity: .9 }, g0); }
+    if (l.par) { const t = 0.82, p = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], a = Math.atan2(l.u[1], l.u[0]) * 180 / Math.PI; const g = el("g", { transform: `translate(${f1(p[0])} ${f1(p[1])}) rotate(${f1(a)})` }, g0); el("path", { d: "M-10 -7l7 7-7 7M-1 -7l7 7-7 7", stroke: paper ? C.paper : C.yel, "stroke-width": 2.8, fill: "none", "stroke-linecap": "round" }, g); }
+  });
+  F.sqS.forEach(S => { const v = S.v.p, u = dirR(S.r1), w = dirR(S.r2), a = [v[0] + u[0] * 16, v[1] + u[1] * 16], b = [v[0] + w[0] * 16, v[1] + w[1] * 16], q = [a[0] + w[0] * 16, a[1] + w[1] * 16]; el("path", { d: `M${a}L${q}L${b}`, stroke: paper ? C.paper : C.yel, "stroke-width": 2.5, fill: "none" }, g0); });
+  F.bisS.forEach(bb => [bb.H1, bb.H2].forEach(H => { const R = 40, p1 = [H.v.p[0] + Math.cos(H.r1.da) * R, H.v.p[1] + Math.sin(H.r1.da) * R], p2 = [H.v.p[0] + Math.cos(H.r2.da) * R, H.v.p[1] + Math.sin(H.r2.da) * R]; el("path", { d: `M${f1(p1[0])} ${f1(p1[1])}A${R} ${R} 0 0 1 ${f1(p2[0])} ${f1(p2[1])}`, stroke: paper ? C.paper : C.yel, "stroke-width": 2, fill: "none" }, g0); const m = H.mid, t1 = [H.v.p[0] + Math.cos(m) * 34, H.v.p[1] + Math.sin(m) * 34], t2 = [H.v.p[0] + Math.cos(m) * 46, H.v.p[1] + Math.sin(m) * 46]; el("line", { x1: t1[0], y1: t1[1], x2: t2[0], y2: t2[1], stroke: paper ? C.paper : C.yel, "stroke-width": 2.5 }, g0); }));
+  if (!paper) {
+    (L.holes || []).forEach(h => { const p = onLine(...h), g = el("g", { transform: `translate(${f1(p[0])} ${f1(p[1])})` }, g0); el("rect", { x: -10, y: -10, width: 20, height: 20, rx: 3, fill: "#05060d", stroke: "#ff2fd0", "stroke-width": 2 }, g); for (let i = 0; i < 4; i++) el("rect", { x: -9 + (i % 2) * 10, y: -9 + (i >> 1) * 10, width: 6, height: 6, fill: i % 2 ? "#ff2fd0" : "#2fffe0", class: "px" }, g); });
+    (G.cans || []).forEach(cn => { if (cn.got) return; const p = onLine(cn.li, cn.u), g = el("g", { transform: `translate(${f1(p[0])} ${f1(p[1] - 16)})` }, g0); el("circle", { r: 12, fill: "rgba(255,210,63,.25)" }, g); el("rect", { x: -5, y: -8, width: 10, height: 15, rx: 3, fill: C.yel }, g); el("rect", { x: -3, y: -11, width: 6, height: 4, fill: C.wht }, g); });
+  }
+  // le spot du crew
+  el("circle", { cx: F.spot[0], cy: F.spot[1], r: 13, fill: "none", stroke: C.grn, "stroke-width": 5, opacity: .9 }, g0);
+  // les aiguillages de la route : honnêtes (une flèche, on la touche pour basculer) ou brouillés (ils grésillent)
+  const gsw = el("g", {}, sv);
+  if (G.route && (G.ph === "plan") && !paper) G.route.steps.forEach(st => {
+    const v = st.v, g = el("g", { transform: `translate(${f1(v.p[0])} ${f1(v.p[1])}) scale(${f1(c)})`, "data-sw": st.k, style: "cursor:pointer" }, gsw);
+    if (st.gl) {
+      el("circle", { r: 13, fill: "#05060d", stroke: "#ff2fd0", "stroke-width": 3 }, g);
+      if (st.rout && st.sec && G.sol[st.sec]) { const a = st.rout.da * 180 / Math.PI; el("path", { d: "M-2 -5L9 0L-2 5Z", fill: C.yel, transform: `rotate(${f1(a)})` }, g); }
+      else { const gg = el("g", { class: "spin" }, g); el("path", { d: "M-2 -5L9 0L-2 5Z", fill: "#ff2fd0" }, gg); }
+    } else if (st.outs.length > 1) {
+      el("circle", { r: 13, fill: C.ink, stroke: C.wht, "stroke-width": 2.5 }, g);
+      el("path", { d: "M-3 -6L10 0L-3 6Z", fill: C.wht, transform: `rotate(${f1(st.rout.da * 180 / Math.PI)})` }, g);
+    }
+    el("circle", { r: 24, fill: "transparent" }, g);
+    g.addEventListener("click", e => { e.stopPropagation(); if (G.ph === "plan" && !G.dragged) tapSwitch(st); });
+  });
+  // les angles
+  const lay = layout(); G.lay = lay;
+  const gs = el("g", {}, sv), gl = el("g", {}, sv);
+  disp().forEach(key => {
+    const S = F.sec[key], o = lay[key], lb = o.lb, g = el("g", { id: "s-" + key.replace(/\|/g, "_"), class: G.pulse.includes(key) ? "pulse" : "" }, gs);
+    const r = (S.inner.length ? 46 : 28), p1 = [S.v.p[0] + Math.cos(S.r1.da) * r, S.v.p[1] + Math.sin(S.r1.da) * r], p2 = [S.v.p[0] + Math.cos(S.r2.da) * r, S.v.p[1] + Math.sin(S.r2.da) * r];
+    const d = `M${f1(S.v.p[0])} ${f1(S.v.p[1])}L${f1(p1[0])} ${f1(p1[1])}A${r} ${r} 0 0 1 ${f1(p2[0])} ${f1(p2[1])}Z`;
+    const col = lb.kind === "pink" ? C.pink : lb.kind === "vio" ? C.vio : C.yel;
+    el("path", { d, fill: lb.kind === "pink" ? "rgba(255,79,163,.28)" : lb.kind === "vio" ? "rgba(185,140,255,.22)" : lb.kind === "q" ? "rgba(255,210,63,.10)" : "rgba(255,210,63,.22)", stroke: paper && lb.kind !== "pink" ? C.paper : col, "stroke-width": 2, "stroke-dasharray": lb.kind === "pink" || lb.kind === "okv" ? "" : "5 4" }, g);
+    if (o.R > 66) { const a0 = [S.v.p[0] + Math.cos(S.mid) * (r + 2), S.v.p[1] + Math.sin(S.mid) * (r + 2)]; el("line", { x1: a0[0], y1: a0[1], x2: o.p[0], y2: o.p[1], stroke: col, "stroke-width": 1.5, opacity: .7 }, gl); }
+    const lg = el("g", { transform: `translate(${f1(o.p[0])} ${f1(o.p[1])}) scale(${f1(c)})`, class: "lb" + (G.pulse.includes(key) ? " pulse" : ""), "data-lb": key }, gl);
+    if (lb.kind === "q") { el("circle", { r: 17, fill: C.yel }, lg); txt(lg, 0, 1, "?", 20, C.ink); }
+    else {
+      const w = 16 + lb.t.length * 12.5, bg = lb.kind === "pink" ? C.pink : lb.kind === "vio" ? C.vio : C.yel;
+      el("rect", { x: -w / 2, y: -15, width: w, height: 30, rx: 10, fill: bg, stroke: lb.kind === "val" ? C.ink : "none", "stroke-width": 2, "stroke-dasharray": "4 3" }, lg);
+      txt(lg, 0, 1, lb.t, 20, lb.kind === "pink" ? "#fff" : lb.kind === "vio" ? "#1d0b33" : C.ink);
+    }
+    if (!F.pink[key]) { const hit = el("circle", { cx: o.p[0], cy: o.p[1], r: 25 * c, fill: "transparent", id: "q-" + key.replace(/\|/g, "_"), "data-k": key, style: "cursor:pointer" }, gl); hit.addEventListener("click", e => { e.stopPropagation(); if (G.ph === "plan" && !G.dragged) tapLabel(key); }); }
+  });
+  if (G.open && lay[G.open]) el("circle", { cx: lay[G.open].p[0], cy: lay[G.open].p[1], r: 25 * c, fill: "none", stroke: paper ? C.paper : "#fff", "stroke-width": 3 }, gl);
+  G.gov = el("g", {}, sv);
+  if (G.shape) G.shape.forEach(s => el("polyline", { points: s.pts.map(p => p.map(f1).join(",")).join(" "), fill: "none", stroke: paper ? C.ora : C.yel, "stroke-width": 9, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: .5, "stroke-dasharray": s.dash ? "12 10" : null, pathLength: s.dash ? null : 1, class: s.dash ? null : "draw" }, G.gov));
+  if (paper && G.letters) G.letters.forEach(t => { const e = el("text", { x: t.p[0], y: t.p[1], fill: C.paper, "font-size": f1(20 * c), "font-weight": 800, "font-style": "italic", "text-anchor": "middle", "dominant-baseline": "central" }, sv); e.textContent = t.n; });
+  G.gfz = el("g", {}, sv); G.grd = el("g", {}, sv);
+  F.fz.forEach(vi => { if (!G.freed.has(vi)) { const p = fzPos(vi); riderG(G.gfz, LOOK.him, true).setAttribute("transform", `translate(${f1(p[0])} ${f1(p[1])}) rotate(25) scale(.85)`); } });
+  G.folG = G.fol.map(() => riderG(G.grd, LOOK.him));
+  G.rider = riderG(G.grd, LOOK.you); placeRider();
+}
+function txt(g, x, y, t, size, fill) { const e = el("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", "font-size": size, "font-weight": 900, fill }, g); e.textContent = t; return e; }
+const LOOK = { you: { cap: C.pink, body: "#6a4cff", board: C.wht }, him: { cap: C.grn, body: "#2f8f6a", board: C.yel } };
+function riderG(par, look, lying) {
+  const g = el("g", {}, par);
+  if (lying) {
+    el("ellipse", { cx: -2, cy: 4, rx: 22, ry: 8, fill: "rgba(0,0,0,.35)" }, g);
+    el("path", { d: "M-6 -3L-21 -9M-6 3L-20 8", stroke: "#4a4f6e", "stroke-width": 5, "stroke-linecap": "round" }, g);
+    el("ellipse", { cx: 2, cy: 0, rx: 11, ry: 7.5, fill: "#5a6080" }, g); el("circle", { cx: 15, cy: 0, r: 5.5, fill: "#8a8fa8" }, g);
+    for (let i = 0; i < 6; i++) el("rect", { x: -18 + i * 7, y: (i % 3) * 6 - 8, width: 4, height: 4, fill: i % 2 ? "#ff2fd0" : "#2fffe0", class: "px" }, g);
+    return g;
+  }
+  el("ellipse", { cx: 3, cy: 4, rx: 20, ry: 8, fill: "rgba(0,0,0,.35)" }, g);
+  if (look === LOOK.you) el("path", { d: "M20 -4L70 -18V18L20 4Z", fill: "rgba(255,240,180,.35)" }, g);
+  el("rect", { x: -19, y: -7, width: 36, height: 14, rx: 7, fill: look.board }, g); el("path", { d: "M11 -7L25 0L11 7Z", fill: look.board }, g);
+  el("ellipse", { cx: 0, cy: 0, rx: 6.5, ry: 11.5, fill: look.body }, g); el("circle", { cx: 0, cy: 0, r: 5.4, fill: "#f2c49b" }, g);
+  el("path", { d: "M0 -5.4A5.4 5.4 0 0 0 0 5.4Z", fill: look.cap }, g); el("rect", { x: 2, y: -3, width: 5, height: 6, fill: look.cap }, g);
+  return g;
+}
+function placeRider() { const r = G.rp; if (G.rider && r) G.rider.setAttribute("transform", `translate(${f1(r.p[0])} ${f1(r.p[1] - (r.lift || 0))}) rotate(${f1(r.a * 180 / Math.PI + (r.spin || 0))}) scale(${f1(r.s)})`); }
+
+/* ================= CHOISIR SA ROUTE, RÉGLER LES AIGUILLAGES BROUILLÉS ================= */
+function idle(msg) {
+  const pn = $("#pn"); if (!pn) return;
+  const R = G.route || planRoute();
+  if (R.end === "spot" || R.end === "dead") { pn.innerHTML = `${msg ? `<div class="help">${msg}</div>` : ""}<button class="go" id="gb">C'EST PARTI</button>`; $("#gb").onclick = ride; }
+  else if (R.end === "glitch") pn.innerHTML = `${msg ? `<div class="help">${msg}</div>` : ""}<div class="ptitle" style="margin:12px 0">AIGUILLAGE BROUILLÉ : TOUCHE UN <span style="color:${C.yel}">?</span> POUR CHOISIR TON RAIL</div>`;
+  else pn.innerHTML = `<div class="ptitle" style="margin:12px 0">LA ROUTE TOURNE EN ROND : CHANGE UN AIGUILLAGE</div>`;
+}
+function tapSwitch(st) {
+  if (st.gl) { delete G.swc[st.k]; if (st.sec) delete G.sol[st.sec]; G.open = null; G.shape = null; draw(); idle(); say("Choisis ton rail : touche un ?", "", 2000); return; }
+  const o = st.outs, i = o.indexOf(st.rout); G.swc[st.k] = o[(i + 1) % o.length].key; tick(); draw(); idle();
+}
+function tapLabel(key) {
+  const R = G.route;
+  if (R && R.pend && !G.swc[R.pend.k]) { const r = R.pend.outs.find(x => { const S = turnSec(R.pend.rin, x); return S && S.key === key; }); if (r) G.swc[R.pend.k] = r.key; }
+  ask(key);
+}
+const stkList = () => ORDER.filter(k => SAVE.learned.includes(k) || k === G.L.teach);
+function ask(key, msg) {
+  const F = G.F; G.open = key; G.pick = null; G.num = ""; G.shape = null; G.pulse = [key]; draw();
+  const isV = F.vio[key] !== undefined, isSw = G.route && G.route.steps.some(st => st.gl && st.sec === key);
+  const ttl = isV ? "TAG VIOLET : VRAI OU FAUX ?" : isSw ? "SON CODE, C'EST CET ANGLE" : "UN COIN UTILE";
+  const hint = (G.wrong[key] || 0) >= 2 ? hintStk(key) : null;
+  $("#pn").innerHTML = `${msg ? `<div class="help">${msg}</div>` : ""}<div class="ptitle">${ttl} · JE VOIS…</div><div class="stks">${stkList().map(k => `<button class="stk ${k === hint ? "hint" : ""} ${mastered(k) ? "shine" : ""}" data-s="${k}">${icon(k)}${STK[k].n}</button>`).join("")}</div>`;
+  document.querySelectorAll(".stk").forEach(b => b.onclick = () => pickStk(key, b.dataset.s, b));
+}
+function hintStk(key) { const F = G.F, R = rulesFor(F, F.sec[key]).rules; const r = R.find(x => x.src.every(s => knownVal(s.key))) || R[0]; return r ? r.k : null; }
+function crayon(p) {
+  const F = G.F; let best = null;
+  F.V.forEach(v => { const d = Math.hypot(v.p[0] - p[0], v.p[1] - p[1]); if (d < 70 * cs() && d > 6 && (!best || d < best.d)) best = { v, d }; });
+  if (!best || !G.L.crayon) return;
+  const a = Math.atan2(p[1] - best.v.p[1], p[0] - best.v.p[0]), live = best.v.rays.filter(r => !r.ext || F.prol);
+  for (let i = 0; i < live.length; i++) {
+    const r1 = live[i], r2 = live[(i + 1) % live.length], S = secR(r1, r2); if (!S || S.r1 !== r1) continue;
+    let d = a - r1.da; if (d < 0) d += 2 * Math.PI;
+    if (d > 0 && d < S.sweep) { if (F.pink[S.key] || F.sq[S.key]) return; if (!disp().includes(S.key)) G.extra.push(S.key); ask(S.key); return; }
+  }
+}
+function pickStk(key, k, btn) {
+  const F = G.F, S = F.sec[key], { rules, near: nr } = rulesFor(F, S), R = rules.filter(r => r.k === k);
+  if (!R.length) {
+    G.wrong[key] = (G.wrong[key] || 0) + 1; btn.classList.add("no"); setTimeout(() => btn.classList.remove("no"), 600); sfx("no");
+    const nm = nr.find(x => x.k === k), K = k === "z" ? "Z" : "F";
+    if (nm && nm.why === "nopar") { say(`Pas de flèches //, pas de ${K} !`, "vio", 2400); setTimeout(() => say("Ils ont l'air //… rien ne le dit.", "vio", 2800), 2300 * TS); }
+    else if (nm && nm.why === "prol") { say("Le rail s'arrête : PROLONGE-le !", "ora", 2800); const pr = $("#pr"); if (pr) pr.animate([{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], 600); }
+    else if (nm && nm.why === "zext") say("Ce Z sort des rails. Il se colle entre.", "ora", 2800);
+    else if (nm && nm.why === "u") say("Ces 2 coins font 180 ensemble. Pas pareils.", "ora", 2800);
+    else say(NOPE[k], "ora", 2400);
+    if (G.wrong[key] >= 2) { const h = hintStk(key); const b = h && document.querySelector(`.stk[data-s="${h}"]`); if (b) setTimeout(() => b.classList.add("hint"), 500); }
+    return;
+  }
+  const score = r => r.src.filter(s => !knownVal(s.key)).length * 10 + r.src.filter(s => { const kv = knownVal(s.key); return kv && kv.fake; }).length;
+  R.sort((a, b) => score(a) - score(b));
+  const r = R[0], miss = r.src.filter(s => !knownVal(s.key));
+  if (miss.length) {
+    miss.forEach(s => { if (!disp().includes(s.key)) G.extra.push(s.key); });
+    G.open = null; G.shape = r.shape; G.pulse = miss.map(s => s.key); draw();
+    say(`Bon sticker ! Il lui faut ${miss.length > 1 ? "ces coins" : "ce coin"}.`, "", 2800);
+    idle("Trouve d'abord le ? qui clignote. Ou choisis un autre sticker.");
+    return;
+  }
+  G.pick = { key, k, r }; G.shape = r.shape; G.pulse = [key, ...r.src.map(s => s.key)]; draw(); sfx("stk");
+  say(STK[k].say, "", 2600);
+  keypad(key);
+}
+function aideFor(key, k) {
+  if (G.falls[key]) return 2;
+  if (G.L.teach === k) return (G.uses[k] || 0) === 0 ? 2 : 1;
+  return (SAVE.m[k] || 0) === 0 ? 1 : 0;
+}
+function keypad(key) {
+  const { k, r } = G.pick, P = r.src.map(s => knownVal(s.key).parts), aide = aideFor(key, k);
+  const ex = r.ex(P), exB = ex.replace(/\d+/g, "…"), expr = aide >= 2 ? ex : aide === 1 ? exB : "";
+  const barOk = /−|÷/.test(ex);
+  $("#pn").innerHTML = `<div class="chip"><div class="who">${icon(k, 28)}<span>${STK[k].n.toUpperCase()}${SAVE.named.includes(k) ? `<br><i>${STK[k].prof}</i>` : ""}</span></div><div class="row2" style="flex:0 0 auto">${barOk ? `<button id="bar" aria-label="La barre pour calculer">${ICO.bar}</button>` : ""}<button id="chg">CHANGER</button></div></div>
+    <div class="calc">${expr ? `<span>${expr}</span> = ` : `<span class="q">?</span> = `}<span class="v" id="nv">&nbsp;</span></div>
+    <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button data-n="${n}">${n}</button>`).join("")}<button data-n="del" aria-label="Effacer">⌫</button><button class="ok" data-n="ok">OK</button></div>`;
+  $("#chg").onclick = () => ask(key);
+  if ($("#bar")) $("#bar").onclick = () => bar(r, P);
+  document.querySelectorAll(".keys button").forEach(b => b.onclick = () => {
+    const n = b.dataset.n;
+    if (n === "del") G.num = G.num.slice(0, -1);
+    else if (n === "ok") {
+      if (!G.num) return;
+      G.sol[key] = { v: +G.num, k, src: r.src.map(s => s.key), r, aide }; delete G.ok[key];
+      G.uses[k] = (G.uses[k] || 0) + 1; G.open = null; G.shape = null; G.pulse = []; sfx("lock"); draw(); idle(); return;
+    }
+    else if (G.num.length < 3) G.num += n;
+    $("#nv").innerHTML = G.num || "&nbsp;";
   });
 }
-function bail() { G.ph = "bail"; G.t = 0; G.anim = { h0: G.h, th: 0, t: 0 }; SND.bail(); }
-function addSpray(p, s, col, big) {
-  const k = key(p); G.sprays = G.sprays.filter(x => key(x.p) !== k);
-  G.sprays.push({ p: p.slice(), s, col, t0: performance.now(), big }); SND.spray();
+/* ----- la barre : la soustraction, c'est « ce qui manque » ----- */
+function bar(r, P) {
+  const k = r.k; let total, parts, hops = [];
+  if (k === "moitie" && /÷/.test(r.ex(P))) { total = sum(P[0]); parts = []; }
+  else if (k === "part") { total = sum(P[0]); parts = P[1]; }
+  else { total = k === "coin" ? 90 : 180; parts = P.flat(); }
+  const o = document.createElement("div"); o.className = "over"; o.id = "barov";
+  const W = 300, sc = W / total; let x = 10, svg = "";
+  if (!parts.length) {
+    svg = `<rect x="10" y="20" width="${W / 2}" height="44" rx="6" fill="#ffd23f"/><rect x="${10 + W / 2}" y="20" width="${W / 2}" height="44" rx="6" fill="#ffd23f" opacity=".7"/><text x="${10 + W / 4}" y="49" text-anchor="middle" fill="#10132a">?</text><text x="${10 + 3 * W / 4}" y="49" text-anchor="middle" fill="#10132a">?</text>`;
+    o.innerHTML = `<div class="tag">LA BARRE</div><svg viewBox="0 0 320 84" style="width:min(360px,92vw)">${MST}${svg}</svg><div class="endl">${total} = ? + ? : 2 parts pareilles.</div><div class="endl">Cherche le nombre qui, ajouté à lui-même, fait ${total}.</div><button class="pink" id="bx" style="min-width:200px">J'AI COMPRIS</button>`;
+  } else {
+    const known = sum(parts);
+    parts.forEach(v => { svg += `<rect x="${f1(x)}" y="20" width="${f1(v * sc)}" height="44" rx="6" fill="#ff4fa3" stroke="#0b0d1a" stroke-width="2"/><text x="${f1(x + v * sc / 2)}" y="49" text-anchor="middle">${v}</text>`; x += v * sc; });
+    svg += `<rect x="${f1(x)}" y="20" width="${f1(10 + W - x)}" height="44" rx="6" fill="#ffd23f"/><text x="${f1(x + (10 + W - x) / 2)}" y="49" text-anchor="middle" fill="#10132a">?</text>`;
+    let a = known; const ten = Math.ceil(a / 10) * 10; if (ten > a && ten <= total) { hops.push(ten - a); a = ten; } if (total > a) hops.push(total - a);
+    o.innerHTML = `<div class="tag">LA BARRE</div><div class="small">Toute la barre = ${total}.</div><svg viewBox="0 0 320 84" style="width:min(360px,92vw)">${MST}${svg}</svg>
+      <div class="endl">${parts.join(" + ")} + <span style="color:#ffd23f">?</span> = ${total}</div><div class="small">C'est la même question que : ${total} − ${parts.join(" − ")} = ?</div>
+      ${parts.length > 1 ? `<div class="endl">D'abord : ${parts.join(" + ")} = ${known}.</div>` : ""}
+      <div class="endl">On avance de ${known} jusqu'à ${total} :</div><div class="endl" style="color:#ffd23f">${hops.map((h, i) => `<span style="opacity:0" data-h="${i}">+${h}</span>`).join(" puis ")}</div>
+      <div class="endl" id="hr" style="opacity:0">Le ? vaut : ${hops.join(" + ")}. À toi de le compter.</div>
+      <button class="pink" id="bn" style="min-width:200px">ET ENSUITE ?</button>`;
+  }
+  document.body.appendChild(o);
+  if ($("#bx")) $("#bx").onclick = () => o.remove();
+  if ($("#bn")) { let s = 0; $("#bn").onclick = () => { const e = document.querySelector(`[data-h="${s}"]`); if (e) { e.style.opacity = 1; s++; } else if ($("#hr").style.opacity === "0") { $("#hr").style.opacity = 1; $("#bn").textContent = "J'AI COMPRIS"; } else o.remove(); }; }
 }
-function burst(at, col, n) { if (calm()) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 220; G.parts.push({ x: at[0], y: at[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.7 + Math.random() * 0.5, col }); } }
-function applyTag(tg, src) {
-  if (G.ph !== "stop" || G.paint.includes(tg)) return;
-  jlog("tag", { src: src || "joueur" });
-  G.paint.push(tg); G.paintT = performance.now(); SND.spray(); G.idle = 0; G.hand = null;
+/* ----- l'adulte : voir une solution ----- */
+async function solution() {
+  const F = G.F, routes = solvableRoutes(F); if (!routes.length) return;
+  const rt = routes.sort((a, b) => a.filter(x => x.gl).length - b.filter(x => x.gl).length)[0];
+  rt.forEach(st => G.swc[st.k] = st.rout.key);
+  const start = truthStart(F); Object.keys(G.sol).forEach(k => { if (G.sol[k].v === F.sec[k].m) start.set(k, G.sol[k].v); });
+  const { steps } = solveAll(F, start, true), need = neededSteps(steps, rt.filter(x => x.gl && !start.has(x.sec)).map(x => x.sec));
+  if (need.some(s => F.sec[s.key].r1.ext || F.sec[s.key].r2.ext || s.src.some(k => F.sec[k].r1.ext || F.sec[k].r2.ext)) && !F.prol) { F.prol = true; if ($("#pr")) $("#pr").classList.add("on"); }
+  G.shown = true; G.ph = "show";
+  for (const st of need) {
+    const S = F.sec[st.key], r = rulesFor(F, S).rules.find(x => x.k === st.k && x.src.map(s => s.key).join() === st.src.join());
+    if (!disp().includes(st.key)) G.extra.push(st.key);
+    G.shape = r.shape; G.pulse = [st.key, ...st.src]; draw();
+    say(`${STK[st.k].say} (${STK[st.k].prof})`, "", 1800); await sleep(1700);
+    G.sol[st.key] = { v: S.m, k: st.k, src: st.src, r, aide: 2, given: true }; G.shape = null; G.pulse = []; draw();
+  }
+  G.ph = "plan"; draw(); idle("Solution montrée : elle ne compte pas pour briller.");
 }
 
-/* ================= BOUCLE ================= */
-let last = performance.now();
-function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  update(dt, now); draw(now);
-  requestAnimationFrame(frame);
+/* ================= ROULER : la route vérifie tout ; on saute les trous du Glitch ================= */
+let RAF = null;
+function stopRide() { if (RAF) cancelAnimationFrame(RAF); RAF = null; }
+function jump() { if (G.ph !== "ride" || G.air > 0) return; G.air = 0.55; sfx("jump"); if (!SAVE.seen.includes("jump")) { SAVE.seen.push("jump"); save(); say("Saut !", "grn", 900); } }
+function firstWrong(key, seen = new Set()) {
+  if (seen.has(key)) return null; seen.add(key);
+  const F = G.F;
+  if (F.pink[key] || F.sq[key]) return null;
+  if (F.vio[key] !== undefined && !G.sol[key]) return F.vio[key] !== F.sec[key].m ? key : null;
+  const so = G.sol[key]; if (!so) return null;
+  for (const s of so.src) { const r = firstWrong(s, seen); if (r) return r; }
+  return so.v !== F.sec[key].m ? key : null;
 }
-function update(dt, now) {
-  music();
-  G.t += dt; G.clock += dt;
-  // la bande « TES YEUX MENTENT » : 3 secondes, puis elle s'en va
-  if (G.banS !== null) { const a = G.clock - G.banS; G.banA = a < 3.2 * Math.max(TS, 0.5) ? 1 : clamp(1 - (a - 3.2 * Math.max(TS, 0.5)) / 0.5, 0, 1); if (G.banA === 0) G.banS = null; }
-  // après un bon saut dans la ville tordue : elle se redresse un instant et montre le vrai virage
-  if (G.truth && G.ph !== "glitch") {
-    const t = (G.truth.t += dt / Math.max(TS, 0.5));
-    const b = t < 0.3 ? ease(t / 0.3) : t < 1.4 ? 1 : t < 1.8 ? 1 - ease((t - 1.4) / 0.4) : 0;
-    G.truth.b = b; G.k = G.kT * (1 - b); if (t >= 1.8) { G.truth = null; G.k = G.kT; }
-  }
-  if (G.ph !== "title" && G.ph !== "map" && G.L) {
-    camFit();
-    // la caméra garde le croisement et sa roue dans l'écran
-    if (G.ph === "stop" || G.ph === "bail" || G.ph === "jump") {
-      // la roue entière dans l'écran ; la sortie aussi, si c'est possible (sinon la roue d'abord)
-      const p = S(G.node || G.pos), e = S(G.L.exitP), m = R + 30, me = 32;
-      const tx = p[0] - G.pan[0], ty = p[1] - G.pan[1], ex = e[0] - G.pan[0], ey = e[1] - G.pan[1];
-      const pick = (lo, hi, elo, ehi) => { if (lo > hi) return (lo + hi) / 2; const a = Math.max(lo, elo), b = Math.min(hi, ehi); if (a <= b) return clamp(0, a, b); return ehi < lo ? lo : hi; };
-      G.panT = [pick(m - tx, W - m - tx, me - ex, W - me - ex), pick(topY() - 20 + m - ty, H - m - ty, topY() + me - 20 - ey, H - me - ey)];
-    } else if (G.ph === "ride" || G.ph === "drop") G.panT = [0, 0];
-    const f = calm() ? 1 : 1 - Math.pow(0.0004, dt);
-    G.pan = [lerp(G.pan[0], G.panT[0], f), lerp(G.pan[1], G.panT[1], f)];
-  }
-  if (AC && rollG) rollG.gain.setTargetAtTime(G.ph === "ride" ? 0.09 : 0, AC.currentTime, 0.05);
-  G.parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; }); G.parts = G.parts.filter(p => p.life > 0);
-  if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 3);
-
-  switch (G.ph) {
-    case "drop":
-      if (G.t > 0.7 * TS) { SND.land(); burst(S(G.pos), C.rail, 12); if (G.L.glitchIn && !G.L.done) { G.ph = "glitch"; G.t = 0; G.glitchT = 0; } else if (G.falls.length) { G.ph = "fallsee"; G.t = 0; startFalls(); } else depart(); }
-      break;
-    case "fallsee":
-      if (G.t > fallEnd()) depart();
-      break;
-    case "glitch": {
-      // d'abord la ville droite (l'œil et le tag disent pareil), puis elle se tord devant toi
-      G.glitchT += dt; const T = 3 * TS, t0 = 0.8 * TS;
-      if (G.glitchT > t0 && !G.gl1) { G.gl1 = 1; SND.glitch(); G.shake = calm() ? 0 : 1; startFalls(0.3); }   // le Glitch tord la ville : le rider tombe
-      if (calm()) {            // moins d'effets : un fondu au noir, la ville revient tordue
-        const v = clamp((G.glitchT - t0) / (0.9 * TS), 0, 1); G.fade = v < 0.5 ? v * 2 : 2 - v * 2; G.k = v >= 0.5 ? G.kT : 0;
-      } else {
-        const u = clamp((G.glitchT - t0) / (1.2 * TS), 0, 1);
-        G.k = G.kT * ease(u) + (u > 0 && u < 1 ? (Math.random() - 0.5) * 0.25 : 0);
+/* où l'aiguillage t'envoie vraiment : le rail dont l'angle vaut le code */
+function realOut(v, rin, k) {
+  const F = G.F, outs = outsOf(v, rin);
+  if (!F.gl.has(v.i)) return { r: outs.find(r => r.key === G.swc[k]) || defaultOut(v, rin) };
+  const want = outs.find(r => r.key === G.swc[k]), sec = want && turnSec(rin, want), code = sec && G.sol[sec.key] ? G.sol[sec.key].v : null;
+  const val = r => { const S = turnSec(rin, r); return S ? S.m : 180; };
+  if (want && val(want) === code) return { r: want, sec: sec.key };
+  const other = outs.find(r => val(r) === code && turnSec(rin, r));
+  return other ? { r: other, sec: sec.key, other: true } : { r: null, sec: sec ? sec.key : null };
+}
+function ride() {
+  const F = G.F, L = G.L; G.ph = "ride"; G.open = null; G.shape = null; G.pulse = []; say("", "", 0);
+  if (L.tries) G.tries++;
+  G.cans.forEach(c => c.got = false); G.gotNow = 0;
+  draw(); sfx("go");
+  $("#pn").innerHTML = `<div class="ptitle" style="margin:12px 0">ÇA ROULE… TOUCHE L'ÉCRAN : SAUTE !</div>`;
+  let { l, s, t } = F.start, nx = nextStop(l, t, s), last = performance.now(), trail = [atEndPt(l, t)];
+  G.air = 0; G.trip = 0; G.path = []; G.fol = []; draw();
+  const ahead = list => { let best = null; list.forEach(h => { if (h.got || h.li !== l.i) return; const th = h.u * l.len, d = (th - t) * s; if (d > -1 && (!best || d < best)) best = d; }); return best; };
+  const holes = (L.holes || []).map(([li, u]) => ({ li, u }));
+  const step = now => {
+    let dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (G.trip > 0) { G.trip -= dt / TS; G.rp.spin = (G.rp.spin || 0) + dt / TS * 900; placeRider(); if (G.trip <= 0) { G.rp.spin = 0; t -= s * 50; if ((t - F.start.t) * F.start.s < 0 && l === F.start.l) t = F.start.t; } RAF = requestAnimationFrame(step); return; }
+    const nh = ahead(holes), nc = ahead(G.cans);
+    let slow = 1;
+    if (!SAVE.seen.includes("jump") && nh !== null && nh < 90) { slow = 0.12; if (!G.saidJ) { G.saidJ = true; say("UN TROU ! TOUCHE L'ÉCRAN : SAUTE !", "grn", 0); } }
+    if (G.auto && G.air <= 0 && ((nh !== null && nh < 34) || (nc !== null && nc < 30))) jump();
+    let d = SPD * dt * slow; if (G.air > 0) G.air -= dt * slow / TS;
+    while (d > 0) {
+      const rem = Math.abs(nx.t - t), mv = Math.min(d, rem), t0 = t; t += s * mv; d -= mv;
+      holes.forEach(h => { if (h.li !== l.i) return; const th = h.u * l.len; if ((t0 - th) * s < 0 && (t - th) * s >= 0 && G.air <= 0) { G.trip = 0.5; t = th; d = 0; sfx("trip"); } });
+      G.cans.forEach(cn => { if (cn.got || cn.li !== l.i) return; const th = cn.u * l.len; if ((t0 - th) * s < 0 && (t - th) * s >= 0 && G.air > 0) { cn.got = true; G.paint++; sfx("can"); burst(onLine(cn.li, cn.u), C.yel); draw(); } });
+      if (G.trip > 0) break;
+      if (mv >= rem - 1e-9) {
+        if (nx.end) { const p = atEnd(F, l, s); G.rp.p = p; placeRider(); return near(p, F.spot, 4) ? finish() : deadEnd(); }
+        const v = nx.v, rin = rayOn(v, l, -s), k = swKey(v, rin), o = realOut(v, rin, k);
+        if (!o.r) { G.rp.p = v.p; return fall(o.sec, v.p, Math.atan2(l.u[1] * s, l.u[0] * s)); }
+        if (o.sec && !G.ok[o.sec] && !o.other) { G.ok[o.sec] = true; burst(v.p, C.grn); sfx("pass"); }
+        if (o.other) say("Ton code l'envoie sur un autre rail !", "ora", 2000);
+        if (F.fz.includes(v.i) && !G.freed.has(v.i)) { G.freed.add(v.i); G.fol.push(v.i); say("Il se relève. Il te suit !", "grn", 2000); sfx("free"); }
+        G.path.push({ v, rin, rout: o.r, sec: o.sec });
+        l = o.r.line; s = o.r.s; t = dot(sub(v.p, l.a), l.u); nx = nextStop(l, t, s); draw();
       }
-      if (G.glitchT > 1.9 * TS && !G.gl2) { G.gl2 = 1; SND.spray(); if (G.L.q === 1) G.banS = G.clock; }   // v6.2 : la bande, seulement au Glitch
-      if (G.glitchT > Math.max(T, t0 + 0.3 * TS + fallEnd())) { G.k = G.kT; G.fade = 0; G.L.done = true; G.gl1 = G.gl2 = 0; depart(); }
-      break;
     }
-    case "ride": {
-      const m = G.move; m.d += SPEED * dt;
-      const u = Math.min(1, m.d / m.len);
-      G.pos = [lerp(m.from[0], m.to[0], u), lerp(m.from[1], m.to[1], u)];
-      { const l = G.trail[G.trail.length - 1]; if (!l || dist(l, G.pos) > 3) G.trail.push(G.pos.slice()); if (G.trail.length > 600) G.trail.shift(); }
-      G.cans.forEach(c => { if (!c.got && dist(c.p, G.pos) < 6) { c.got = true; if (!SAVE.cans.includes(c.id)) SAVE.cans.push(c.id); save(); SND.can(); burst(S(c.p), C.yel, 16); } });
-      if (u >= 1) arrive();
-      break;
-    }
-    case "stop": {
-      G.idle += dt;
-      if (G.miss) G.miss.s = (G.miss.s || 0) + dt;   // le temps depuis la chute (G.idle, lui, est repoussé par la main : il ne sert pas ici)
-      let delay = 6;
-      const tg0 = nodeTag(), unread = tg0 && !G.paint.includes(tg0);
-      if (G.first && G.lv === 0 && key(G.node) === "700,300") delay = 0.9;
-      else if (locked()) delay = 0.6;                                   // la flèche attend le tag : la main le montre tout de suite
-      else if (G.L.hintTag && unread) delay = 3.5;
-      else if (G.L.glitchIn) delay = 4;
-      const e = G.errs[key(G.node)] || 0;
-      // touché à côté de la flèche : on montre le geste, pas la réponse (ou le tag, s'il n'est pas lu)
-      if (G.nudge) { G.nudge = 0; G.hand = unread && (locked() || e >= 1) ? { ty: "tap", t: 0 } : { ty: "drag", t: 0, from: G.th, to: G.th + (G.th <= 100 ? 40 : -40) }; }
-      if (!G.dragging && !G.hand && G.handN < 3 && (G.idle > delay * TS || (e >= 1 && unread && G.idle > 0.8 * TS) || (e >= 2 && G.idle > 0.8 * TS))) {
-        if (unread && (e >= 1 || G.L.hintTag)) G.hand = { ty: "tap", t: 0 };   // 1re aide après une chute : « lis la mesure d'abord »
-        else if (!G.dragged || (G.L.q === 0 && !tg0)) G.hand = { ty: "drag", t: 0, from: G.th, to: G.L.q === 0 && !tg0 ? wantAt() : G.th + (G.th <= 100 ? 40 : -40) };   // qui sait déjà glisser n'a plus la main « glisse » (l'aide écrite suffit)
-        else G.handN = 3;   // sinon, plus de main : la piste écrite près de la roue suffit
-        G.handN++;
-      }
-      if (G.hand && !G.hand.lg) { G.hand.lg = 1; jlog("main", { ty: G.hand.ty }); }
-      if (G.hand) { G.hand.t += dt; if (G.hand.t > 2.2 * Math.max(TS, 0.3)) { G.hand = null; G.idle = G.handN >= 3 ? -1e9 : delay * TS - 1.2; } }
-      // la réponse donnée : au 4e essai là où il y a un tag (avant : piste, puis « presque »), au 3e ailleurs. Jamais bloqué.
-      if (e >= (tg0 ? 4 : 3) && !G.dragging && G.th !== wantAt()) { if (tg0 && !G.paint.includes(tg0)) applyTag(tg0, "aide"); G.th = wantAt(); G.preset = true; G.helped = true; jlog("reponse"); }
-      break;
-    }
-    case "jump": {
-      const T = 0.38 * TS; const u = Math.min(1, G.t / T);
-      if (u >= 1) {
-        G.h = n360(G.anim.h0 + G.anim.th); SND.land(); burst(S(G.node), C.rail, 14);
-        if (G.spray0) { addSpray(G.spray0.p, G.spray0.s, G.spray0.col); G.spray0 = null; }
-        G.falls.forEach(f => { if (!f.free && dist(f.n, G.node) < 1) { f.free = G.clock; f.from = fallPos(f).p; SND.can(); burst(f.from, C.grn, 20); if (!SAVE.riders.includes(f.id)) { SAVE.riders.push(f.id); save(); } jlog("ramene"); } });
-        G.preset = false; depart();
-      }
-      break;
-    }
-    case "bail": {
-      if (G.miss) G.miss.t += dt;
-      // prototype 6 : après une chute, la roue revient à 0 (l'écart reste montré en orange) : on repart de la méthode, pas de son erreur
-      if (G.t > 1.25 * TS) { G.ph = "stop"; G.t = 0; G.idle = 0; G.th = 0; G.hand = null; G.handN = 0; if (!G.node) { G.node = G.pos.slice(); } SND.land(); }
-      break;
-    }
-    case "exit":
-      if (G.t > 1.5 * TS && !G.wipe) { G.wipe = { t: 0, to: G.lv + 1 }; if (G.lv === 0) G.first = false; }
-      break;
-  }
-  if (G.wipe) {
-    G.wipe.t += dt / (calm() ? 0.25 : 0.42 * Math.max(TS, 0.4));
-    if (G.wipe.t >= 1 && !G.wipe.sw) { G.wipe.sw = 1; if (G.wipe.to >= LV.length) { G.ph = "map"; SAVE.done = true; SAVE.lv = LV.length; save(); G.L = null; G.node = null; } else loadLevel(G.wipe.to); }
-    if (G.wipe.t >= 2) G.wipe = null;
-  }
+    const p = atEndPt(l, t); trail.push(p); if (trail.length > 600) trail.shift();
+    const lift = G.air > 0 ? Math.sin(Math.PI * (1 - G.air / 0.55)) : 0;
+    G.rp = { p, a: Math.atan2(l.u[1] * s, l.u[0] * s), s: .85 + .4 * lift, lift: 10 * lift };
+    placeRider();
+    G.folG.forEach((g, i) => { const j = Math.max(0, trail.length - 1 - 14 * (i + 1)), q = trail[j], r = trail[Math.max(0, j - 1)]; g.setAttribute("transform", `translate(${f1(q[0])} ${f1(q[1])}) rotate(${f1(Math.atan2(q[1] - r[1], q[0] - r[0]) * 180 / Math.PI)}) scale(.8)`); });
+    if (G.L.big && G.cam.w < F.box[2] - F.box[0] - 1) { G.cam = clampCam({ x: p[0] - G.cam.w / 2, y: p[1] - G.cam.h / 2, w: G.cam.w, h: G.cam.h }); applyCam(); }
+    RAF = requestAnimationFrame(step);
+  };
+  RAF = requestAnimationFrame(step);
 }
-function nodeTag() { return G.node ? G.L.tags.find(t => dist(t.n, G.node) < 1) : null; }
-/* les premières fois, la flèche attend que le tag soit lu (peint dans la roue) : pas de poignée avant */
-function locked() { const tg = nodeTag(); return !!(G.L && G.L.needPaint && G.ph === "stop" && tg && !G.paint.includes(tg)); }
-/* le tag peint part-il de derrière toi (la trace) ? Alors la place vide jusqu'à la peinture, c'est ton virage */
-function backPaint() { const bh = n360(G.h + 180); return G.paint.find(t => n360(t.d1) === bh || n360(t.d2) === bh) || null; }
-
-/* ================= DESSIN ================= */
-function draw(now) {
-  TXT = []; HITS = [];
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const sh = G.shake > 0 ? G.shake * 6 : 0;
-  ctx.save(); if (sh) ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
-  bg(now);
-  if (G.ph === "title") drawTitle(now);
-  else if (G.ph === "map") drawMap(now);
-  else drawLevel(now);
-  ctx.restore();
-  drawHud(now);
-  if (G.wipe) drawWipe();
+function burst(p, col) { if (!G.gov) return; for (let i = 0; i < 10; i++) { const a = i * 0.63, r = 12 + (i % 3) * 7; el("circle", { cx: p[0] + Math.cos(a) * r, cy: p[1] + Math.sin(a) * r, r: 3.5, fill: col }, G.gov); } setTimeout(() => { if (G.ph === "ride" && G.gov) G.gov.innerHTML = ""; }, 400 * TS); }
+async function deadEnd() {
+  G.ph = "fall"; sfx("trip"); say("Cul-de-sac ! Change un aiguillage.", "ora", 2400); await sleep(1400);
+  backToPlan(); idle("Le spot est au rond vert.");
 }
-let SKY = null;
-function bg(now) {
-  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#090b18"); g.addColorStop(1, "#1a1640");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  if (!SKY || SKY.w !== W || SKY.h !== H) {
-    SKY = { w: W, h: H, st: [], b: [] }; let x = 0, s = 7;
-    const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-    for (let i = 0; i < 70; i++) SKY.st.push([rnd() * W, rnd() * H * 0.7, rnd()]);
-    while (x < W) { const w = 30 + rnd() * 60, h = 60 + rnd() * H * 0.28; SKY.b.push([x, w, h, rnd()]); x += w + 4; }
+function backToPlan() { const F = G.F, st = F.start; G.ph = "plan"; G.fol = []; G.freed = new Set(); G.rp = { p: atEndPt(st.l, st.t), a: Math.atan2(st.l.u[1] * st.s, st.l.u[0] * st.s), s: .85 }; draw(); }
+function fall(key, p, aIn) {
+  G.ph = "fall"; sfx("fall");
+  const a = aIn + 0.7, t0 = performance.now(), D = 1000 * TS;
+  const st = now => {
+    const u = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - u, 3), lift = Math.sin(Math.PI * Math.min(1, u * 1.3));
+    G.rp = { p: [p[0] + Math.cos(a) * 60 * e, p[1] + Math.sin(a) * 60 * e], a: a + u * 9, s: .85 + .35 * lift, lift: 18 * lift }; placeRider();
+    if (u < 1) { RAF = requestAnimationFrame(st); return; }
+    burst(G.rp.p, C.ora); afterFall(key);
+  };
+  RAF = requestAnimationFrame(st);
+}
+async function afterFall(swKey2) {
+  const F = G.F, L = G.L, root = (swKey2 && firstWrong(swKey2)) || swKey2, S = F.sec[root];
+  G.falls[root] = (G.falls[root] || 0) + 1;
+  const viaFake = F.vio[root] !== undefined && !G.sol[root];
+  if (viaFake && !G.taunt) { G.taunt = true; say("Belle gamelle ! T'as cru notre tag ?", "vio", 2600); await sleep(2600); }
+  await sleep(500);
+  backToPlan();
+  if (L.tries && G.tries >= L.tries) return bossFail();
+  if (viaFake) { ask(root, "Ce tag violet mentait. Démasque-le : calcule sa vraie mesure."); return; }
+  if (G.falls[root] >= 2 && !L.tries) {
+    const R = rulesFor(F, S).rules, r = R.find(x => x.src.every(s => { const kv = knownVal(s.key); return kv && !kv.fake && firstWrong(s.key) === null; })) || R[0];
+    G.sol[root] = { v: S.m, k: r.k, src: r.src.map(s => s.key), r, aide: 2, given: true }; G.given = r.k; G.shape = r.shape; G.pulse = [root, ...r.src.map(s => s.key)]; draw();
+    const P = r.src.map(s => (knownVal(s.key) || { parts: [s.m] }).parts);
+    say(`Pas grave : ${r.ex(P)} = ${S.m}.`, "ora", 4200);
+    idle(STK[r.k].say);
+    return;
   }
-  SKY.st.forEach(s => { ctx.globalAlpha = calm() ? 0.45 : 0.25 + 0.4 * Math.abs(Math.sin(now / 900 + s[2] * 9)); ctx.fillStyle = "#cfd6ff"; ctx.fillRect(s[0], s[1], 1.6, 1.6); });
-  ctx.globalAlpha = 1;
-  SKY.b.forEach(b => { ctx.fillStyle = "#12142c"; ctx.fillRect(b[0], H - b[2], b[1], b[2]); ctx.fillStyle = "rgba(255,210,63,.10)"; for (let y = H - b[2] + 10; y < H - 8; y += 16) for (let xx = b[0] + 6; xx < b[0] + b[1] - 8; xx += 12) if ((xx * 7 + y * 3 + b[3] * 99) % 5 < 1.3) ctx.fillRect(xx, y, 5, 7); });
+  delete G.sol[root]; draw();
+  ask(root, root !== swKey2 ? "Presque ! L'erreur vient de ce coin-là." : "Presque ! Le bon sticker, puis compte bien.");   // une seule aide à lire à la fois
 }
-function drawTitle(now) {
-  // de bas en haut : la signature, « Moins d'effets », « Touche pour rouler », la devise, le rail, « 180 »
-  const gy0 = H - 104;
-  let big = clamp(Math.min(W * 0.42, H * 0.3), 70, 220), ry0 = Math.min(H * 0.4 + big * 0.62, gy0 - 96);
-  big = Math.min(big, (ry0 - 14) / 1.07); const cy = ry0 - big * 0.62;
-  ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-0.06);
-  text("180", 0, 0, { size: big, wt: 900, col: C.pink, glow: C.pink });
-  ctx.restore();
-  // un rail et un rider qui tourne
-  const ry = ry0;
-  titleScene(now, ry);
-  { const s = "LES RIDERS TOMBENT. PAS TOI."; let z = clamp(W * 0.05, 17, 26); ctx.font = `800 ${z}px ${FONT}`; const w = ctx.measureText(s).width; if (w > W - 28) z = Math.max(16, z * (W - 28) / w);
-    text(s, W / 2, ry + 58, { size: z, wt: 800, col: C.yel }); }
-  const go = SAVE.lv > 0 && SAVE.lv < LV.length ? "TOUCHE POUR CONTINUER" : "TOUCHE POUR ROULER";
-  const gy = Math.min(gy0, ry + 110);
-  text(go, W / 2, gy, { size: 18, wt: 700, col: C.wht, a: calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 600)) });
-  // « Moins d'effets » : une case à cocher dessinée
-  const lab = "MOINS D'EFFETS"; ctx.font = `700 16px ${FONT}`; const lw = ctx.measureText(lab).width, bx = W / 2 - (lw + 34) / 2, by = H - 62;
-  rr(bx, by - 11, 22, 22, 5); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke();
-  if (calm()) { ctx.strokeStyle = C.grn; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(bx + 5, by); ctx.lineTo(bx + 10, by + 6); ctx.lineTo(bx + 18, by - 6); ctx.stroke(); }
-  text(lab, bx + 34, by, { size: 16, wt: 700, col: C.wht, al: "left" });
-  hit("calm", bx - 12, by - 24, lw + 58, 48);
-  text("Le jeu des angles · v" + VERSION + (JOURNAL ? " · journal" : ""), W / 2, H - 22, { size: 16, wt: 400, col: C.dim });
+function bossFail() {
+  const o = document.createElement("div"); o.className = "over"; o.id = "bf";
+  o.innerHTML = `<div class="tag">LE GLITCH TIENT BON… POUR CETTE FOIS</div><div class="endl">3 essais, c'est la règle du boss. Rien n'est perdu : tes villes, tes stickers, tout reste.</div><div class="btns"><button class="pink" id="re">RETENTER</button><button class="ghost" id="mp3">LA CARTE</button></div>`;
+  document.body.appendChild(o);
+  $("#re").onclick = () => { o.remove(); play(G.lv); }; $("#mp3").onclick = () => { o.remove(); list(); };
 }
-function titleScene(now, ry) {
-  // 5,5 s en boucle : le Glitch tord le rail ; lui vise à l'œil et tombe ; toi tu sautes juste ; il se relève et te suit
-  const x0 = W * 0.12, x1 = W * 0.88, xk = W * 0.58, P = 5.5, t = calm() ? 2.6 : (now / 1000) % P;   // moins d'effets : une seule image (lui couché, toi qui arrives)
-  const tw = t > 1.0 && t < 3.4 ? (t < 1.3 ? (t - 1.0) / 0.3 : t > 3.1 ? (3.4 - t) / 0.3 : 1) : 0;   // la torsion du rail
-  const kx = xk - 26, ky = 15 * tw;
-  ctx.lineCap = "round";
-  if (tw > 0 && !calm()) { ctx.globalAlpha = 0.5 * tw; ctx.lineWidth = 4; ctx.strokeStyle = "#ff2fd0"; ctx.beginPath(); ctx.moveTo(kx - 3, ry); ctx.lineTo(kx + 26 - 3, ry + ky); ctx.lineTo(kx + 52 - 3, ry); ctx.stroke(); ctx.strokeStyle = "#2fffe0"; ctx.beginPath(); ctx.moveTo(kx + 3, ry); ctx.lineTo(kx + 29, ry - ky); ctx.lineTo(kx + 55, ry); ctx.stroke(); }
-  ctx.globalAlpha = 0.9; ctx.strokeStyle = C.rail; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0, ry); ctx.lineTo(kx, ry); ctx.lineTo(kx + 26, ry + ky); ctx.lineTo(kx + 52, ry); ctx.lineTo(x1, ry); ctx.stroke(); ctx.globalAlpha = 1;
-  const him = LOOKS[0], lieP = [xk + 34, ry + 26], boardP = [xk + 74, ry + 22];
-  const youX = t < 1.6 ? -99 : t < 2.7 ? lerp(x0, xk, (t - 1.6) / 1.1) : t < 3.0 ? xk : lerp(xk, x1, Math.min(1, (t - 3.0) / 1.6));
-  // lui
-  if (t < 1.3) rider(lerp(x0, kx, t / 1.3), ry, 0, 1, him);
-  else if (t < 2.3) {                                       // la chute : 1 seconde, assez lente pour la voir
-    const v = (t - 1.3) / 1.0, e = easeOut(v), lift = Math.sin(Math.PI * v);
-    board(lerp(kx, boardP[0], e), lerp(ry, boardP[1], e) - 20 * lift, 11 * v, him.board, 1);
-    ctx.save(); ctx.translate(lerp(kx, lieP[0], e), lerp(ry, lieP[1], e) - 34 * lift); ctx.rotate(9 * v); ctx.scale(1 + 0.4 * lift, 1 + 0.4 * lift); body(him, 0); ctx.restore();
-  } else if (t < 3.1) {
-    const g = clamp((t - 2.4) / 0.4, 0, 1);
-    board(boardP[0], boardP[1], 0.7, him.board, 1 - 0.45 * g, true); lying(lieP[0], lieP[1], 0.35, him, g, now);
-  } else {                                                    // tu es passé : il se relève et roule derrière toi
-    const v = clamp((t - 3.1) / 0.5, 0, 1), fx = youX - 44;
-    rider(lerp(lieP[0], fx, ease(v)), lerp(lieP[1], ry, ease(v)) - 22 * Math.sin(Math.PI * v), 0, 1, him);
-  }
-  // toi
-  if (youX > -99) { const j = t >= 2.7 && t < 3.0 ? Math.sin(Math.PI * (t - 2.7) / 0.3) : 0; const al = t > 4.9 ? clamp((5.4 - t) / 0.5, 0, 1) : 1;
-    ctx.save(); ctx.globalAlpha = al; rider(youX, ry - 18 * j, 0, 1 + 0.35 * j); ctx.restore(); }
-}
-function drawLevel(now) {
-  const L = G.L; if (!G.cam) camFit();
-  // la ville tordue se voit (double trait) ; quand elle se redresse, elle redevient nette
-  const glitchy = !calm() && G.k !== 0 && !(G.truth && G.truth.b > 0.5);
-  // la bande, 3 secondes à l'entrée du Glitch
-  if (G.banA > 0) {
-    const wy = TOP + 6; ctx.save(); ctx.globalAlpha = G.banA; ctx.fillStyle = "rgba(20,22,48,.92)"; ctx.fillRect(0, wy, W, 40);
-    ctx.strokeStyle = "rgba(255,255,255,.06)"; for (let x = 0; x < W; x += 34) { ctx.beginPath(); ctx.moveTo(x, wy); ctx.lineTo(x, wy + 40); ctx.stroke(); }
-    ctx.restore();
-    const n = clamp((G.clock - G.banS) / (0.8 * Math.max(TS, 0.5)), 0, 1);
-    const s = "TES YEUX MENTENT"; if (n > 0) text(s.slice(0, Math.ceil(s.length * n)), W / 2, wy + 20, { size: clamp(W * 0.05, 17, 24), wt: 900, col: C.pink, glow: C.pink, a: G.banA });
-  }
-  // rails
-  const off = glitchy ? 2.2 : 0;
-  L.rails.forEach(r => {
-    const a = S(r.A), b = S(r.B);
-    ctx.lineCap = "round";
-    if (off) { ctx.globalAlpha = 0.45; ctx.lineWidth = 4; ctx.strokeStyle = "#ff2fd0"; seg(a, b, -off, 0); ctx.strokeStyle = "#2fffe0"; seg(a, b, off, 0); ctx.globalAlpha = 1; }
-    ctx.lineWidth = 14; ctx.strokeStyle = "rgba(62,232,255,.14)"; seg(a, b);
-    ctx.lineWidth = 4.5; ctx.strokeStyle = C.rail; seg(a, b);
-    // bouts sans issue
-    [[r.A, r.B], [r.B, r.A]].forEach(([e, o]) => { if (dist(e, L.exitP) < 1 || L.nodes.some(n => dist(n, e) < 1)) return; const pe = S(e), po = S(o), an = Math.atan2(pe[1] - po[1], pe[0] - po[0]); ctx.save(); ctx.translate(pe[0], pe[1]); ctx.rotate(an); ctx.strokeStyle = C.rail; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(0, 9); ctx.stroke(); ctx.restore(); });
+function finish() {
+  const F = G.F, L = G.L; G.ph = "end"; sfx("win");
+  const news = [];
+  Object.keys(G.sol).forEach(key => {
+    const so = G.sol[key]; if (so.v !== F.sec[key].m) return;
+    const k = so.k;
+    if (!SAVE.named.includes(k) && !G.shown && !so.given) { SAVE.named.push(k); news.push(`Ton sticker « ${STK[k].n} » a un nom au collège : <b style="color:#ffd23f">${STK[k].prof}</b>.`); }
+    if (so.aide === 0 && !G.falls[key] && !so.given && !G.shown) { const was = mastered(k); SAVE.m[k] = (SAVE.m[k] || 0) + 1; SAVE.ml[k] = [...new Set([...(SAVE.ml[k] || []), L.id])]; if (!was && mastered(k)) news.push(`Ton sticker « ${STK[k].n} » brille : maîtrisé !`); }
   });
-  L.nodes.forEach(n => { const p = S(n); ctx.fillStyle = C.ink; ctx.strokeStyle = C.rail; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], 5.5, 0, 6.283); ctx.fill(); ctx.stroke(); });
-  // petit carré peint
-  L.sq.forEach(q => { const p = S(q.n), u = unitScr(q.d1), v = unitScr(q.d2), s = 16; ctx.strokeStyle = C.yel; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p[0] + u[0] * s, p[1] + u[1] * s); ctx.lineTo(p[0] + (u[0] + v[0]) * s, p[1] + (u[1] + v[1]) * s); ctx.lineTo(p[0] + v[0] * s, p[1] + v[1] * s); ctx.stroke(); });
-  drawExit(now);
-  // bombes de peinture à ramasser
-  G.cans.forEach(c => { if (c.got) return; const p = S(c.p); can(p[0], p[1] - 4 + 3 * Math.sin(now / 300), C.yel); });
-  // la roue, les tags du quartier (les vraies mesures) par-dessus, puis les traces du joueur, là où il reste de la place
-  const atTag = (t) => (G.ph === "stop" || G.ph === "bail") && G.node && dist(G.node, t.n) < 1;
-  const dialUp = G.ph === "stop" || G.ph === "bail";
-  const rk = Object.keys(L.route), ahead = (t) => dialUp && G.node && rk.indexOf(key(t.n)) > rk.indexOf(key(G.node));   // tag d'un croisement encore devant soi
-  // un seul tag vif : celui du croisement où l'on est ; les autres pâlissent (prototype 6 : « fouillis », 2 tags du même rose)
-  const fadeOf = (t) => dialUp && !atTag(t) ? (ahead(t) ? 0.5 : 0.3) : 1;
-  L.tags.forEach((t, i) => { if (!atTag(t)) drawTag(t, i, now, ahead(t) ? "arc" : null, fadeOf(t)); });
-  drawFalls(now);
-  if (G.ph === "stop" || G.ph === "bail") {
-    drawDial(now); drawExit(now);    // la sortie reste entière, même sous le bord de la roue
-    // retour de l'adulte (13 déc.) : la roue cachait le tag du croisement suivant et les bombes : redessinés par-dessus
-    G.cans.forEach(c => { if (c.got) return; const p = S(c.p); if (G.knob && dist(p, G.knob) < 30) return; can(p[0], p[1] - 4 + 3 * Math.sin(now / 300), C.yel); });   // jamais sur la poignée
-    L.tags.forEach((t, i) => { if (!atTag(t) && ahead(t)) drawTag(t, i, now, "label", fadeOf(t)); });
-  }
-  L.tags.forEach((t, i) => { if (atTag(t)) drawTag(t, i, now); });
-  G.sprays.forEach(sp => drawSpray(sp, now));
-  // rider (et ceux qui le suivent)
-  drawFollowers(now);
-  drawRider(now);
-  // étincelles
-  G.parts.forEach(p => { ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.col; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }); ctx.globalAlpha = 1;
-  if (G.hand) drawHand(now);
-  if (glitchy) { ctx.fillStyle = "rgba(255,255,255,.025)"; for (let y = TOP; y < H; y += 4) ctx.fillRect(0, y, W, 1); }
-  if (G.fade > 0) { ctx.fillStyle = `rgba(11,13,26,${G.fade})`; ctx.fillRect(0, 0, W, H); }
+  Object.keys(F.vio).forEach(key => { if (G.sol[key] && G.sol[key].v === F.sec[key].m) news.push(F.vio[key] !== F.sec[key].m ? `Tag violet démasqué : il disait ${F.vio[key]}, la vraie mesure est ${F.sec[key].m}.` : "Le tag violet disait vrai, cette fois. Bien vérifié."); });
+  if (!SAVE.done.includes(L.id)) SAVE.done.push(L.id);
+  SAVE.paint += G.paint; SAVE.crew += G.fol.length; save();
+  setTimeout(() => { const pk = L.proof && G.path.find(x => x.sec && G.sol[x.sec] && G.sol[x.sec].r); if (pk) proof(news, pk.sec); else endCard(news); }, 500 * TS);
 }
-/* le tag du croisement est dessiné après la roue : les textes de la roue lui laissent sa place */
-function fingerAvoid() { const f = G.finger; return f ? [[f[0], f[1], 54], [f[0], f[1] + 75, 66]] : []; }   // retour de l'adulte (13 déc.) : le doigt cachait les mesures
-function canAvoid() { return G.cans.filter(c => !c.got).map(c => { const p = S(c.p); return [p[0], p[1] - 6, 18]; }).concat((G.falls || []).filter(f => !f.free && f.t0 !== null).map(f => { const P = fallPos(f); return [P.p[0], P.p[1], 22]; })); }
-function tagArcAvoid() { const tg = nodeTag(); if (!tg || G.paint.includes(tg)) return []; const P = tagPos(tg), out = []; for (let u = 0; u <= 1.001; u += 0.1) { const a = P.a1 - P.sw * u; out.push([P.p[0] + Math.cos(a) * (R + 9), P.p[1] + Math.sin(a) * (R + 9), 4]); } return out; }
-function tagAvoid() { const tg = nodeTag(); if (!tg) return []; const P = tagPos(tg); return [[P.x, P.y, 34]]; }
-function drawExit(now) {
-  const p = S(G.L.exitP), pu = calm() ? 1.06 : 1 + 0.12 * Math.sin(now / 250); ctx.lineWidth = 5; ctx.strokeStyle = C.grn; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(p[0], p[1], 26 * pu, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(p[0], p[1], 17, 0, 6.283); ctx.stroke(); ctx.fillStyle = "rgba(125,255,154,.2)"; ctx.fill();
+function endCard(news, extra = "") {
+  const i = G.lv, o = document.createElement("div"); o.className = "over"; o.id = "end";
+  const nx = LV[i + 1];
+  o.innerHTML = `<div class="tag">SPOT ATTEINT</div>${extra}
+    ${G.fol.length ? `<div class="endl">${G.fol.length > 1 ? G.fol.length + " riders roulent" : "Un rider roule"} avec toi.</div>` : ""}
+    ${G.given ? `<div class="endl">Une réponse t'a été donnée : la revanche t'attend, avec d'autres nombres.</div>` : ""}
+    ${G.paint ? `<div class="endl">Peinture ramassée : ${G.paint} bombe${G.paint > 1 ? "s" : ""}.</div>` : ""}
+    ${news.map(t => `<div class="endl">${t}</div>`).join("")}
+    <div class="btns">${G.given ? `<button class="yel" id="rv">LA REVANCHE</button>` : ""}${nx ? `<button class="pink" id="nx">${nx.q}</button>` : ""}<button class="yel" id="ag">REJOUER : D'AUTRES NOMBRES</button><button class="ghost" id="mp2">LES VILLES</button></div>`;
+  document.body.appendChild(o);
+  if ($("#nx")) $("#nx").onclick = () => { o.remove(); play(nx.id); };
+  if ($("#rv")) $("#rv").onclick = () => { o.remove(); revanche(news); };
+  $("#ag").onclick = () => { o.remove(); play(i, 1 + Math.floor(Math.random() * 9999)); };
+  $("#mp2").onclick = () => { o.remove(); list(); };
 }
-function seg(a, b, dx = 0, dy = 0) { ctx.beginPath(); ctx.moveTo(a[0] + dx, a[1] + dy); ctx.lineTo(b[0] + dx, b[1] + dy); ctx.stroke(); }
-function unitScr(d) { const a = scrAng(d); return [Math.cos(a), Math.sin(a)]; }
-/* une bombe de peinture (retour de l'adulte : on la prenait pour une gourde) : corps, buse, et un nuage de peinture qui sort */
-function can(x, y, col) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.35);
-  ctx.fillStyle = col; rr(-7, -8, 14, 20, 4); ctx.fill();                                  // le corps
-  ctx.fillStyle = C.pink; ctx.fillRect(-7, -1, 14, 6);                                     // l'étiquette
-  ctx.fillStyle = "#c9cde8"; ctx.beginPath(); ctx.moveTo(-7, -8); ctx.quadraticCurveTo(0, -16, 7, -8); ctx.closePath(); ctx.fill();   // le dôme
-  ctx.fillStyle = C.wht; ctx.fillRect(-2.5, -18, 5, 5);                                     // la buse
-  ctx.restore();
-  // le jet de peinture qui sort de la buse (en éventail, comme une bombe de tag)
-  const nx = x + Math.sin(0.35) * -15 + 3, ny = y - 15;
-  ctx.fillStyle = C.pink; [[5, -2, 2.4], [9, -5, 2], [10, 0, 1.9], [14, -3, 1.7], [15, -8, 1.4], [15, 2, 1.4], [19, -5, 1.2]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(nx + dx, ny + dy, r, 0, 6.283); ctx.fill(); });
-}
-function tagPos(t) {
-  const p = S(t.n), a1 = scrAng(t.d1), a2 = scrAng(t.d2);
-  let sw = (a1 - a2) % 6.283; if (sw < 0) sw += 6.283;
-  const mid = a1 - sw / 2; const here = (G.ph === "stop" || G.ph === "bail") && G.node && dist(G.node, t.n) < 1;
-  const rr2 = here ? R + 36 : 54;   // à l'arrêt, le tag est collé à son arc, au bord de la roue : rien ne le cache
-  const at = (m, r = rr2) => [clamp(p[0] + Math.cos(m) * r, 34, W - 34), clamp(p[1] + Math.sin(m) * r, topY(), H - 24)];
-  let [x, y] = at(mid);
-  if (G.finger) {   // pendant le glissé au doigt : le tag glisse sur son arc (ou autour de son croisement), loin du doigt et de la main
-    const f = G.finger, cost = (q) => Math.min(dist(q, f), dist(q, [f[0], f[1] + 75]) - 14);
-    let best = [x, y], bc = cost(best);
-    const alt = here ? [0.15, 0.3, 0.7, 0.85].map(u => a1 - sw * u) : [0.8, -0.8, 1.6, -1.6, Math.PI].map(d => mid + d);
-    for (const [m, r] of [...alt.map(m => [m, rr2]), ...[mid, ...alt].map(m => [m, rr2 + 36])]) { const q = at(m, r); const c = cost(q); if (c > bc + 8 && bc < 80) { best = q; bc = c; } }
-    [x, y] = best; var under = bc < 50;
-  }
-  return { p, a1, sw, mid, x, y, here, under: !!under };
-}
-function drawTag(t, i, now, part, fade = 1) {   // part : "arc" (sous la roue), "label" (par-dessus la roue), rien = les 2
-  const P = tagPos(t), used = G.paint.includes(t);
-  const here = G.ph === "stop" && G.node && dist(G.node, t.n) < 1;
-  ctx.strokeStyle = C.pink; ctx.lineWidth = 4; ctx.globalAlpha = (used ? 0.35 : 0.95) * fade;
-  // loin de la roue : un petit arc au croisement ; à l'arrêt : l'arc fait le tour, au bord de la roue, jusqu'au tag
-  const ar = P.here ? R + 9 : 28;
-  if (!(P.here && used) && part !== "label") { ctx.beginPath(); ctx.arc(P.p[0], P.p[1], ar, P.a1, P.a1 - P.sw, true); ctx.stroke(); }
-  ctx.globalAlpha = 1;
-  if (part === "arc") return;
-  if (here && used) return;   // v6.2 (« le temps de traiter toutes les indications ») : le nombre est déjà peint dans la roue
-  const pulse = here && !used && !calm() ? 1 + 0.08 * Math.sin(now / 120) : 1;   // un tag pas encore lu bat toujours : « lis-moi d'abord »
-  ctx.save(); ctx.translate(P.x, P.y); ctx.scale(pulse, pulse);
-  // le tag d'un croisement suivant, sans place hors de la main pendant le glissé : estompé (il ne sert pas pour ce virage-ci)
-  const pale = fade < 1 || (P.under && !P.here);   // pâle : il ne sert pas pour ce virage-ci (pas compté dans les chevauchements)
-  const b = text(String(t.v), 0, 0, pale ? { size: 20, wt: 900, col: C.pink, bg: "rgba(255,79,163,.16)", pad: 9, r: 12, a: 0.5 } : { size: 20, wt: 900, col: C.ink, bg: used ? "rgba(255,79,163,.4)" : C.pink, pad: 9, r: 12 });
-  ctx.restore();
-  if (here && !used) hit("tag:" + i, P.x - Math.max(24, b.w / 2 + 12), P.y - 24, Math.max(48, b.w + 24), 48);
-}
-function drawSpray(sp, now) {
-  const u = clamp((now - sp.t0) / (520 * Math.max(TS, 0.3)), 0, 1);
-  const p = S(sp.p); let x = p[0], y = p[1];
-  const tg = G.L.tags.find(t => dist(t.n, sp.p) < 1);
-  const size = sp.big ? 26 : 19;
-  if (!sp.at || sp.atW !== W || sp.atH !== H || G.ph === "ride" || G.ph === "stop") {
-    let a0 = -Math.PI / 2; if (tg) a0 = tagPos(tg).mid + Math.PI;
-    const cands = []; const rr3 = sp.big ? 48 : 74;
-    for (const da of [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, Math.PI]) for (const r of [rr3, rr3 + 40]) cands.push([x + Math.cos(a0 + da) * r, y + Math.sin(a0 + da) * r]);
-    ctx.font = `900 ${size}px ${FONT}`; const w = ctx.measureText(sp.s).width;
-    const ex = S(G.L.exitP), rp = G.pos ? S(G.pos) : ex;
-    const av = [[ex[0], ex[1], 26], [rp[0], rp[1], 22]]; if ((G.ph === "stop" || G.ph === "bail") && G.dialC) av.push([G.dialC[0], G.dialC[1], R + 12]);
-    // pas de place libre (la roue prend l'écran) : le graffiti attend que la roue s'en aille
-    const f = freeSpot(sp.s, size, cands.map(c => [clamp(c[0], w / 2 + 14, W - w / 2 - 14), clamp(c[1], topY(), H - 22)]), av, true);
-    sp.at = f; sp.atW = W; sp.atH = H;
-  }
-  if (!sp.at) return;
-  [x, y] = sp.at;
-  const n = Math.max(1, Math.ceil(sp.s.length * u));
-  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.05);
-  text(sp.s.slice(0, n), 0, 0, { size, wt: 900, col: sp.col, glow: sp.col, bg: "rgba(11,13,26,.72)", pad: 6, r: 8 });
-  ctx.restore();
-}
-function drawDial(now) {
-  const c = S(G.node), base = scrAng(G.h), cx = c[0], cy = c[1];
-  G.dialC = [cx, cy];
-  ctx.save();
-  // anneau : transparent (retour de l'adulte : « le cercle cache les mesures ») ; seuls le bord et les crans se voient, avec un liseré sombre pour rester lisibles sur la ville
-  ctx.lineWidth = 5; ctx.strokeStyle = "rgba(11,13,26,.55)"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.stroke();
-  ctx.lineWidth = 2; ctx.strokeStyle = "rgba(244,241,255,.5)"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.stroke();
-  // peinture des tags posés
-  G.paint.forEach(t => {
-    const t1 = norm(t.d1 - G.h), sw = t.v; const a0 = base - rad(t1);
-    const u = clamp((now - G.paintT) / 420, 0, 1);
-    ctx.beginPath(); ctx.arc(cx, cy, R * 0.875, a0, a0 - rad(sw * easeOut(u)), true); ctx.arc(cx, cy, R * 0.72, a0 - rad(sw * easeOut(u)), a0, false); ctx.closePath();   // la peinture : l'anneau du dedans
-    ctx.fillStyle = "rgba(255,79,163,.9)"; ctx.fill();
-    let am = a0 - rad(sw / 2);
-    if (G.finger) { const f = G.finger, pos = (m) => [cx + Math.cos(m) * R * 0.56, cy + Math.sin(m) * R * 0.56], cost = (m) => Math.min(dist(pos(m), f), dist(pos(m), [f[0], f[1] + 75]) - 14); for (const u of [0.25, 0.75, 0.12, 0.88]) { const m = a0 - rad(sw * u); if (cost(m) > cost(am) + 8 && cost(am) < 80) am = m; } }   // le doigt ne cache pas le nombre peint
-    const pq = [cx + Math.cos(am) * R * 0.56, cy + Math.sin(am) * R * 0.56];   // le nombre peint, juste dedans
-    // sous le doigt malgré tout : on ne l'écrit pas (le tag, hors de la roue, dit le même nombre)
-    if (!G.finger || (dist(pq, G.finger) > 56 && dist(pq, [G.finger[0], G.finger[1] + 75]) > 72)) text(String(t.v), pq[0], pq[1], { size: 17, wt: 900, col: C.pink });
+function revanche(news) {
+  const k = G.given, R = (a, b, st = 5) => a + st * Math.floor(Math.random() * ((b - a) / st + 1));
+  let T, ans;
+  if (k === "ligne") { const x = R(105, 165); T = [x, "?"]; ans = 180 - x; } else if (k === "coin") { const x = R(20, 70); T = [x, "?"]; ans = 90 - x; }
+  else if (k === "part") { const a = R(15, 45), b = R(20, 50); T = [a, b, "?"]; ans = a + b; } else if (k === "moitie") { const a = R(60, 130, 10); T = [a, "? + ?"]; ans = a / 2; }
+  else if (k === "tri") { const a = R(40, 70), b = R(40, 70); T = [a, b, "?"]; ans = 180 - a - b; } else { const x = R(40, 80); T = [x, "?"]; ans = x; }
+  let num = "";
+  const o = document.createElement("div"); o.className = "over"; o.id = "rvo";
+  o.innerHTML = `<div class="tag">LA REVANCHE</div><div class="card" style="width:min(340px,90vw)">${miniFig(k, T)}<b>${STK[k].n.toUpperCase()}</b></div>
+    <div class="calc"><span class="q">?</span> = <span class="v" id="rn">&nbsp;</span></div>
+    <div class="keys" style="width:min(340px,92vw)">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button data-n="${n}">${n}</button>`).join("")}<button data-n="del" aria-label="Effacer">⌫</button><button class="ok" data-n="ok">OK</button></div>`;
+  document.body.appendChild(o);
+  o.querySelectorAll(".keys button").forEach(b => b.onclick = () => {
+    const n = b.dataset.n;
+    if (n === "del") num = num.slice(0, -1);
+    else if (n === "ok") { if (!num) return; o.remove(); const ok = +num === ans; G.given = ok ? null : G.given; return endCard(news, ok ? `<div class="tag" style="color:#7dff9a">Revanche gagnée !</div>` : `<div class="help">Pas grave : c'était ${ans}. ${STK[k].say}</div>`); }
+    else if (num.length < 3) num += n;
+    $("#rn").innerHTML = num || "&nbsp;";
   });
-  // ta trace : le rail d'où tu viens, dans la roue (prototype 5 : « l'arrière » se voit ; c'est de là que part un tag derrière toi)
-  { const ab = base - Math.PI; ctx.strokeStyle = C.rail; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.moveTo(cx + Math.cos(ab) * 20, cy + Math.sin(ab) * 20); ctx.lineTo(cx + Math.cos(ab) * R * 0.97, cy + Math.sin(ab) * R * 0.97); ctx.stroke(); ctx.globalAlpha = 1; }
-  // le bord de la peinture (là où il faut aller) et, si le tag part de derrière, la place vide : « ? »
-  const th = G.th, ag = base - rad(th);
-  const errsHere = G.errsP[key(G.node)] || 0, edgeOf = t => { const s = [norm(t.d1 - G.h), norm(t.d2 - G.h)].filter(v => v !== 0 && Math.abs(v) !== 180); return s.length === 1 ? s[0] : null; };
-  const bp = backPaint(), edge = bp ? edgeOf(bp) : (G.paint[0] ? edgeOf(G.paint[0]) : null);
-  const fitNow = edge !== null && th === edge, settled = clamp((now - (G.paintT || 0)) / 420, 0, 1) >= 1;
-  // v6.2 : une chose à la fois (retour de l'adulte : le temps avant le tag, « c'est le temps pris pour traiter toutes les indications »)
-  const since = (now - (G.paintT || 0)) / 1000 / Math.max(TS, 0.3), step2 = since >= 1.0 || G.th !== 0, step3 = since >= 4 || G.th !== 0;
-  G.helpTxt = null; G.helpOk = false;
-  // prototype 6 (« il manque le pourquoi du 180 ») : le rail d'où tu viens et le rail devant toi = une ligne droite = un demi-tour = 180.
-  // Le demi-tour s'allume en blanc sur le bord de la roue, du côté du tag, avec « 180 » : la peinture en prend une part, ton virage est le reste.
-  // À la Ligne 1, il est là avant même le tag lu (on voit le 180 d'abord).
-  const bh = n360(G.h + 180), tg0 = nodeTag(), isBack = t => t && (n360(t.d1) === bh || n360(t.d2) === bh);
-  const bt = bp, side = bt ? Math.sign(edgeOf(bt) || 0) : 0;   // v6.2 : avant le tag, seul le tag (le 180 vient juste après la peinture)
-  if (bt && side && G.ph === "stop" && settled) {
-    const fitB = bp && fitNow;
-    ctx.strokeStyle = C.wht; ctx.lineCap = "round"; ctx.globalAlpha = fitB ? 0.95 : 0.7; ctx.lineWidth = fitB ? 5 : 4;
-    ctx.beginPath(); ctx.arc(cx, cy, R, base, base - Math.PI * side, side > 0); ctx.stroke(); ctx.globalAlpha = 1;
-    const cands = []; for (const r of [R + 22, R + 48]) for (const u of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) { const a = base - Math.PI * side * u; cands.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
-    const missUp = G.miss && G.miss.want !== null && !G.preset && (G.miss.s || 0) < 1.6;   // l'écart s'écrit : un seul message à la fois
-    const q = missUp ? null : freeSpot("180", 16, cands, [[...S(G.L.exitP), 34], ...tagAvoid(), ...tagArcAvoid(), ...fingerAvoid(), ...canAvoid(), [cx + Math.cos(ag) * R, cy + Math.sin(ag) * R, 22]], true);
-    if (q) text("180", q[0], q[1], { size: 16, wt: 900, col: C.ink, bg: C.wht, pad: 5, r: 8 });
-    // le calcul, en direct : 130 + ? = 180, puis 130 + 40 = 170… jusqu'à 130 + 50 = 180
-    if (bp && step2) { const t = Math.abs(th), same = th !== 0 && Math.sign(th) === side; G.helpTxt = same ? `${bp.v} + ${t} = ${bp.v + t}` : `${bp.v} + ? = 180`; G.helpOk = same && bp.v + t === 180; }
-  }
-  if (bp && edge !== null && step2 && G.ph === "stop") {
-    const ae = base - rad(edge), inGap = th !== 0 && Math.sign(th) === Math.sign(edge) && Math.abs(th) < Math.abs(edge);
-    if (!fitNow) {   // la place vide, du devant jusqu'à la peinture
-      ctx.setLineDash([5, 5]); ctx.strokeStyle = C.yel; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, R * 0.875, base, ae, edge > 0); ctx.arc(cx, cy, R * 0.72, ae, base, edge < 0); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
-      if (!inGap && !G.dragging) {   // dans la place vide, jamais sous le tag d'un croisement suivant (il est dessiné par-dessus la roue)
-        const av = G.L.tags.filter(t => t !== bp).map(t => { const P = tagPos(t); return [P.x, P.y, 26]; }), cands = [];
-        for (const u of [0.5, 0.35, 0.65, 0.2, 0.8]) for (const r of [0.56, 0.44]) { const am = base - rad(edge * u); cands.push([cx + Math.cos(am) * R * r, cy + Math.sin(am) * R * r]); }
-        const q = freeSpot("?", 20, cands, av, true); if (q) text("?", q[0], q[1], { size: 20, wt: 900, col: C.yel });
-      }
-    }
-  }
-  // l'aide après une chute (le tag est lu) : 1re fois, le bord de la peinture clignote ; 2e fois, on compte les crans de la place vide
-  if (edge !== null && step2 && G.ph === "stop" && (errsHere >= 1 || (G.L.teach && (step3 || !bp))) && !fitNow && !G.dragging) {   // les niveaux qui apprennent (Glitch, Ligne 1) : la piste tout de suite
-    const ae = base - rad(edge), bl = calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 220));
-    ctx.strokeStyle = C.wht; ctx.globalAlpha = bl; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(cx + Math.cos(ae) * R * 0.72, cy + Math.sin(ae) * R * 0.72); ctx.lineTo(cx + Math.cos(ae) * (R + 14), cy + Math.sin(ae) * (R + 14)); ctx.stroke(); ctx.globalAlpha = 1;
-    if (errsHere >= 2) {   // les crans de la place vide s'allument un par un : 10, 20, 30… (compter ce qui manque)
-      const n = Math.abs(edge) / 10, lit = calm() ? n : Math.min(n, Math.floor(((now / 1000) % (n * 0.45 + 1.2)) / 0.45) + 1);
-      for (let i = 1; i <= lit; i++) { const a = base - rad(Math.sign(edge) * i * 10); ctx.strokeStyle = C.yel; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R * 0.74, cy + Math.sin(a) * R * 0.74); ctx.lineTo(cx + Math.cos(a) * R * 1.0, cy + Math.sin(a) * R * 1.0); ctx.stroke(); }
-      if (!bp) G.helpTxt = null;   // (tag derrière : le calcul est déjà écrit)
-    } else if (!bp) G.helpTxt = "SUIS LA PEINTURE";
-  }
-  // le virage choisi
-  if (th !== 0) { ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, base, ag, th > 0); ctx.arc(cx, cy, R * 0.885, ag, base, th < 0); ctx.closePath(); ctx.fillStyle = "rgba(255,210,63,.8)"; ctx.fill(); }   // ton virage : l'anneau du dehors
-  // crans de 10
-  for (const halo of [true, false]) for (let d = -170; d <= 180; d += 10) { const a = base - rad(d), big = d % 90 === 0; ctx.strokeStyle = halo ? "rgba(11,13,26,.6)" : big ? C.wht : "rgba(244,241,255,.75)"; ctx.lineWidth = (big ? 3 : 1.5) + (halo ? 3 : 0); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R * (big ? 0.78 : 0.85), cy + Math.sin(a) * R * (big ? 0.78 : 0.85)); ctx.lineTo(cx + Math.cos(a) * R * 0.97, cy + Math.sin(a) * R * 0.97); ctx.stroke(); }
-  // erreur montrée : l'écart, en pointillés orange
-  if (G.miss && G.miss.want !== null && !G.preset) {   // la réponse donnée : plus besoin de l'écart
-    const a1 = base - rad(G.miss.th), a2 = base - rad(G.miss.want);
-    ctx.setLineDash([6, 6]); ctx.strokeStyle = C.ora; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, R + 9, a1, a2, G.miss.want > G.miss.th); ctx.stroke(); ctx.setLineDash([]);
-    const gap = Math.abs(G.miss.want - G.miss.th), am = (a1 + a2) / 2;
-    const same = Math.sign(G.miss.want) === Math.sign(G.miss.th) || G.miss.th === 0 || Math.abs(G.miss.want) === 180;
-    const lab = !same ? "DE L'AUTRE CÔTÉ" : Math.abs(G.miss.th) > Math.abs(G.miss.want) ? gap + " DE TROP" : "IL MANQUE " + gap;
-    const ka = base - rad(G.th), kk = [cx + Math.cos(ka) * R, cy + Math.sin(ka) * R, 20];   // la poignée reste visible
-    const [lx, ly] = freeSpot(lab, 17, [R + 38, R + 70, R + 104].flatMap(r => [0, 0.5, -0.5, 1, -1].map(da => [cx + Math.cos(am + da) * r, cy + Math.sin(am + da) * r])), [kk, [...S(G.L.exitP), 34], ...tagAvoid(), ...tagArcAvoid(), ...canAvoid()]);   // jamais sur la sortie, l'arc du tag ni une bombe (proto 4 : « 30 DE TROP » coupé par elle)
-    // un seul message à la fois : l'écart, puis l'aide écrite le remplace dès qu'elle arrive (1,6 s)
-    if (G.ph === "stop" && (G.miss.s || 0) < (G.helpTxt ? 1.6 : 3) && !G.preset) text(lab, lx, ly, { size: 17, wt: 900, col: C.ink, bg: C.ora, pad: 7, r: 9 });
-  }
-  // la flèche (ton virage)
-  const fit = th !== 0 && Math.abs(th) !== 180 && G.paint.some(t => th === norm(t.d1 - G.h) || th === norm(t.d2 - G.h));
-  const lk = locked();
-  // le tag pas encore lu : la flèche est là, éteinte, sans poignée (on ne peut pas encore la prendre)
-  ctx.globalAlpha = lk ? 0.3 : 1;
-  ctx.strokeStyle = fit ? C.grn : C.yel; ctx.lineWidth = 5; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(cx + Math.cos(ag) * 22, cy + Math.sin(ag) * 22); ctx.lineTo(cx + Math.cos(ag) * R * 0.98, cy + Math.sin(ag) * R * 0.98); ctx.stroke();
-  const tx = cx + Math.cos(ag) * R, ty = cy + Math.sin(ag) * R; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx - Math.cos(ag - 0.45) * 14, ty - Math.sin(ag - 0.45) * 14); ctx.moveTo(tx, ty); ctx.lineTo(tx - Math.cos(ag + 0.45) * 14, ty - Math.sin(ag + 0.45) * 14); ctx.stroke();
-  ctx.globalAlpha = 1;
-  if (lk) G.knob = null;
-  else {
-    // la poignée : c'est elle qu'on attrape (un toucher ailleurs ne règle rien) ; elle « pousse » quand le tag vient d'être lu
-    const pop = G.L.needPaint && G.paintT ? clamp((now - G.paintT - 420) / 260, 0, 1) : 1;
-    const kr = (G.dragging ? 15 : 13 + (calm() || G.th ? 0 : 2 * Math.sin(now / 260))) * (pop < 1 ? easeOut(pop) * 1.25 : 1);
-    ctx.beginPath(); ctx.arc(tx, ty, Math.max(1, kr), 0, 6.283); ctx.fillStyle = fit ? C.grn : C.yel; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke();
-    ctx.beginPath(); ctx.arc(tx, ty, 4, 0, 6.283); ctx.fillStyle = C.ink; ctx.fill();
-    G.knob = [tx, ty];
-  }
-  // le nombre, au bout de la flèche
-  // jamais sur la poignée (c'est elle qu'on attrape) : on cherche autour, plus loin si besoin
-  const vir = (G.dragging ? "" : "VIRAGE ") + Math.abs(th) + "°";   // prototype 6 : le nombre jaune a un nom (le rose, c'est la mesure entre 2 rails) ; court sous le doigt
-  const vcand = [R + 30, R + 62, R + 94, R + 130].flatMap(r => [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1].map(da => [cx + Math.cos(ag + da) * r, cy + Math.sin(ag + da) * r])), vav = [[tx, ty, 20], [...S(G.L.exitP), 34], ...tagAvoid(), ...fingerAvoid(), ...canAvoid()];
-  let vtx = vir, vq = freeSpot(vir, 20, vcand, vav, true); if (!vq) { vtx = Math.abs(th) + "°"; vq = freeSpot(vtx, 20, vcand, vav); }   // pas de place : le nombre seul
-  const [lx, ly] = vq;
-  if (!lk && !bp && !(G.miss && G.ph === "stop" && (G.miss.s || 0) < 3)) text(vtx, lx, ly, { size: 20, wt: 900, col: C.ink, bg: fit ? C.grn : C.yel, pad: 7, r: 10 });
-  // la phrase d'aide (après une chute), près de la roue, jamais sur la poignée, le tag, la sortie ni le doigt
-  if (G.helpTxt && !(G.miss && (G.miss.s || 0) < 1.6)) {
-    const cands = [];
-    for (const r of [R + 34, R + 70, R + 108]) for (const a of [Math.PI / 2, -Math.PI / 2, Math.PI / 2 + 0.5, Math.PI / 2 - 0.5, -Math.PI / 2 + 0.5, -Math.PI / 2 - 0.5, 0, Math.PI]) cands.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
-    const sp = freeSpot(G.helpTxt, 18, cands, [[tx, ty, 22], [...S(G.L.exitP), 34], ...tagAvoid(), ...tagArcAvoid(), ...fingerAvoid(), ...canAvoid()], true);
-    if (sp) text(G.helpTxt, sp[0], sp[1], { size: 18, wt: 900, col: C.ink, bg: G.helpOk ? C.grn : C.yel, pad: 7, r: 9 });
-  }
-  // la réponse donnée (4e essai) : jamais bloqué, et on dit quoi faire
-  if (G.preset && G.ph === "stop" && !G.dragging) {
-    const cands = []; for (const r of [R + 34, R + 70, R + 108]) for (const a of [Math.PI / 2, -Math.PI / 2, Math.PI / 2 + 0.5, -Math.PI / 2 - 0.5, 0, Math.PI]) cands.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
-    const sp = freeSpot("PAS GRAVE · TOUCHE LA FLÈCHE", 16, cands, [[tx, ty, 22], [...S(G.L.exitP), 34], ...tagAvoid()], true);
-    if (sp) text("PAS GRAVE · TOUCHE LA FLÈCHE", sp[0], sp[1], { size: 16, wt: 900, col: C.ink, bg: C.wht, pad: 7, r: 9 });
-  }
-  ctx.restore();
-  if (fit && G.lastFit !== th) { G.lastFit = th; SND.fit(); } if (!fit) G.lastFit = null;
 }
-function drawRider(now) {
-  let p = S(G.pos), a = scrAng(G.h), sc = 1, al = 1;
-  if (G.ph === "drop") { const u = clamp(G.t / (0.7 * TS), 0, 1); sc = calm() ? 1 : lerp(2.4, 1, easeOut(u)); al = u; }
-  if (G.ph === "jump") { const u = clamp(G.t / (0.38 * TS), 0, 1), a0 = scrAng(G.anim.h0), a1 = scrAng(G.anim.h0 + G.anim.th); let d = a1 - a0; if (G.anim.th > 0) { d = -(((a0 - a1) % 6.283) + 6.283) % 6.283; } else { d = (((a1 - a0) % 6.283) + 6.283) % 6.283; } if (Math.abs(G.anim.th) === 180) d = G.anim.th > 0 ? -Math.PI : Math.PI; a = a0 + d * ease(u); sc = 1 + 0.35 * Math.sin(Math.PI * u); p = S(G.node); }
-  if (G.ph === "bail") {
-    const u = clamp(G.t / (1.25 * TS), 0, 1), nh = G.anim.h0 + G.anim.th, aa = scrAng(nh);
-    const from = S(G.node || G.pos);
-    if (u < 0.25) { const v = u / 0.25; p = [from[0] + Math.cos(aa) * 40 * v, from[1] + Math.sin(aa) * 40 * v]; a = aa; }
-    else if (u < 0.7) { const v = (u - 0.25) / 0.45; p = [from[0] + Math.cos(aa) * 40, from[1] + Math.sin(aa) * 40 + 20 * v]; a = aa + v * 9; sc = 1 - 0.6 * v; al = 1 - 0.5 * v; if (v > 0.6) { ctx.strokeStyle = "rgba(255,210,63,.6)"; ctx.lineWidth = 2; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(p[0] - 30, p[1] + 14 + i * 5); ctx.quadraticCurveTo(p[0], p[1] + 24 + i * 5, p[0] + 30, p[1] + 14 + i * 5); ctx.stroke(); } } }
-    else { const v = (u - 0.7) / 0.3; p = [lerp(from[0] + Math.cos(aa) * 40, from[0], v), lerp(from[1] + Math.sin(aa) * 40 + 20, from[1], v) - 40 * Math.sin(Math.PI * v)]; a = lerp(aa, scrAng(G.h), v); sc = lerp(0.4, 1, v); al = lerp(0.5, 1, v); }
-  }
-  ctx.save(); ctx.globalAlpha = al; rider(p[0], p[1], a, sc); ctx.restore();
-}
-function rider(x, y, a, sc, look) {     // vu de dessus : la planche, les épaules, la tête et sa casquette
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
-  if (look) { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(3, 4, 21, 9, 0, 0, 6.283); ctx.fill(); board(0, 0, 0, look.board, 1, false, true); body(look, 0); ctx.restore(); return; }
-  // l'avant se voit toujours (retour de l'adulte : « discerner l'avant de l'arrière, sinon on se perd pour savoir où tourner ») :
-  // un faisceau de phare devant, un nez pointu, 2 feux arrière
-  const fx = ctx.createLinearGradient(20, 0, 78, 0); fx.addColorStop(0, "rgba(255,240,180,.55)"); fx.addColorStop(1, "rgba(255,240,180,0)");
-  ctx.fillStyle = fx; ctx.beginPath(); ctx.moveTo(22, -5); ctx.lineTo(78, -20); ctx.lineTo(78, 20); ctx.lineTo(22, 5); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(3, 4, 21, 9, 0, 0, 6.283); ctx.fill();
-  ctx.fillStyle = BOARDS[SAVE.board] || C.wht; rr(-20, -7, 38, 14, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(12, -7); ctx.lineTo(27, 0); ctx.lineTo(12, 7); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "#fff6c8"; ctx.beginPath(); ctx.arc(23, 0, 2.6, 0, 6.283); ctx.fill();          // le phare
-  ctx.fillStyle = C.pink; ctx.fillRect(-21, -6, 3, 4); ctx.fillRect(-21, 2, 3, 4);                    // les feux arrière
-  ctx.fillStyle = C.ink; [-13, 13].forEach(bx => { ctx.fillRect(bx - 2, -9, 4, 3); ctx.fillRect(bx - 2, 6, 4, 3); });
-  ctx.fillStyle = "#6a4cff"; ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 12, 0, 0, 6.283); ctx.fill();
-  ctx.fillStyle = "#f2c49b"; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, 6.283); ctx.fill();
-  ctx.fillStyle = C.pink; ctx.beginPath(); ctx.arc(0, 0, 5.6, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.fillRect(2, -3, 5, 6);
-  ctx.restore();
-}
-function board(x, y, a, col, al = 1, flip, here) {   // la planche seule (flip : roues en l'air)
-  ctx.save(); if (!here) { ctx.translate(x, y); ctx.rotate(a); } ctx.globalAlpha *= al;
-  ctx.fillStyle = col; rr(-20, -7, 38, 14, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(12, -7); ctx.lineTo(27, 0); ctx.lineTo(12, 7); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = C.ink; [-13, 13].forEach(bx => { if (flip) { ctx.beginPath(); ctx.arc(bx, -4, 3.2, 0, 6.283); ctx.arc(bx, 4, 3.2, 0, 6.283); ctx.fill(); } else { ctx.fillRect(bx - 2, -9, 4, 3); ctx.fillRect(bx - 2, 6, 4, 3); } });
-  ctx.restore();
-}
-function greyMix(c, g) {               // vers le gris du Glitch (calculé ici : color-mix manque sur les vieilles tablettes)
-  if (!(g > 0)) return c; const n = parseInt(c.slice(1), 16), t = 0.8 * g, m = [0x4a, 0x4f, 0x6e];
-  return "rgb(" + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v + (m[i] - v) * t)).join(",") + ")";
-}
-function body(L, g) {               // épaules, tête, casquette (g : gris du Glitch, de 0 à 1)
-  const mix = (c) => greyMix(c, g);
-  ctx.fillStyle = mix(L.body); ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 12, 0, 0, 6.283); ctx.fill();
-  ctx.fillStyle = mix("#e0b088"); ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, 6.283); ctx.fill();
-  ctx.fillStyle = mix(L.cap); ctx.beginPath(); ctx.arc(0, 0, 5.6, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.fillRect(2, -3, 5, 6);
-}
-function lying(x, y, a, L, g, now) {    // couché, vu de dessus : jambes, buste, tête ; figé = gris et pixels de bug
-  const mix = (c) => greyMix(c, g);
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(-2, 4, 24, 9, 0, 0, 6.283); ctx.fill();
-  ctx.strokeStyle = mix("#2b2f55"); ctx.lineWidth = 5; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(-6, -3); ctx.lineTo(-22, -9); ctx.moveTo(-6, 3); ctx.lineTo(-21, 8); ctx.stroke();     // les jambes
-  ctx.strokeStyle = mix(L.body); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(6, -6); ctx.lineTo(4, -17); ctx.moveTo(6, 6); ctx.lineTo(13, 15); ctx.stroke();   // les bras
-  ctx.fillStyle = mix(L.body); ctx.beginPath(); ctx.ellipse(2, 0, 11, 7.5, 0, 0, 6.283); ctx.fill();
-  ctx.fillStyle = mix("#e0b088"); ctx.beginPath(); ctx.arc(16, 0, 5.5, 0, 6.283); ctx.fill();
-  ctx.fillStyle = mix(L.cap); ctx.beginPath(); ctx.arc(16, 0, 5.6, Math.PI * 0.5, Math.PI * 1.5); ctx.fill();
-  if (g > 0.5) {                        // les pixels du Glitch (immobiles si « Moins d'effets »)
-    const k = calm() ? 0 : Math.floor(now / 180);
-    for (let i = 0; i < 7; i++) { const h = ((i * 37 + k * 13) % 97) / 97, h2 = ((i * 53 + k * 29) % 89) / 89; ctx.fillStyle = i % 2 ? "rgba(255,47,208,.75)" : "rgba(47,255,224,.7)"; ctx.fillRect(-20 + h * 40, -10 + h2 * 20, 4, 4); }
-  }
-  ctx.restore();
-}
-function drawHand(now) {
-  const h = G.hand; const c = G.dialC || S(G.node); const base = scrAng(G.h);
-  let x, y, down = false;
-  const T = 2.2 * Math.max(TS, 0.3), u = clamp(h.t / T, 0, 1);
-  if (h.ty === "tap") { const tg = nodeTag(); if (!tg) return; const P = tagPos(tg); x = P.x + 16; y = P.y + 42 + (u < 0.4 ? (1 - u / 0.4) * 30 : 0); /* le bout du doigt sous le tag : on le lit encore */ down = u > 0.4 && u < 0.6; }
-  else { const to = h.to ?? 0, fr = h.from ?? 0, v = clamp((u - 0.15) / 0.6, 0, 1), th = fr + (to - fr) * ease(v), a = base - rad(th); x = c[0] + Math.cos(a) * R; y = c[1] + Math.sin(a) * R; down = u > 0.12 && u < 0.8; }
-  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = u > 0.9 ? (1 - u) * 10 : 1;
-  if (down) { ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.arc(0, 0, 18, 0, 6.283); ctx.fill(); }
-  ctx.fillStyle = C.wht; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-4, -2); ctx.arcTo(-4, -22, 0, -22, 4); ctx.arcTo(4, -22, 4, -16, 4); ctx.lineTo(4, -6); ctx.lineTo(12, -4); ctx.arcTo(18, -3, 18, 4, 5); ctx.lineTo(16, 16); ctx.lineTo(-4, 16); ctx.lineTo(-12, 4); ctx.arcTo(-14, -2, -8, -2, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.restore();
-}
-function drawHud(now) {
-  // recommencer (2 touchers) et le son
-  const rs = G.rst && now - G.rst < 3000;
-  ctx.save();
-  btnCircle(30, 30, rs ? C.ora : "rgba(244,241,255,.18)", () => { ctx.strokeStyle = rs ? C.ink : C.wht; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(30, 30, 9, -2.6, 2.2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(30 + 9 * Math.cos(-2.6) - 6, 30 + 9 * Math.sin(-2.6)); ctx.lineTo(30 + 9 * Math.cos(-2.6), 30 + 9 * Math.sin(-2.6)); ctx.lineTo(30 + 9 * Math.cos(-2.6) + 1, 30 + 9 * Math.sin(-2.6) + 7); ctx.stroke(); });
-  hit("restart", 6, 6, 48, 48);
-  if (rs) text("ENCORE", 56, 72, { size: 16, wt: 800, col: C.ink, bg: C.ora, pad: 6, r: 8 });
-  btnCircle(W - 30, 30, "rgba(244,241,255,.18)", () => { const x = W - 30, y = 30; ctx.fillStyle = C.wht; ctx.beginPath(); ctx.moveTo(x - 10, y - 4); ctx.lineTo(x - 5, y - 4); ctx.lineTo(x + 1, y - 9); ctx.lineTo(x + 1, y + 9); ctx.lineTo(x - 5, y + 4); ctx.lineTo(x - 10, y + 4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.wht; ctx.lineWidth = 2.5; if (SAVE.mute) { ctx.beginPath(); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x + 11, y + 5); ctx.moveTo(x + 11, y - 5); ctx.lineTo(x + 5, y + 5); ctx.stroke(); } else { ctx.beginPath(); ctx.arc(x + 2, y, 8, -0.8, 0.8); ctx.stroke(); } });
-  hit("mute", W - 54, 6, 48, 48);
-  if (JOURNAL) {   // le carnet du journal (mode testeur)
-    btnCircle(W - 84, 30, "rgba(255,210,63,.85)", () => { ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.strokeRect(W - 92, 20, 16, 20); [26, 31, 36].forEach(y => { ctx.beginPath(); ctx.moveTo(W - 89, y); ctx.lineTo(W - 79, y); ctx.stroke(); }); });
-    hit("journal", W - 108, 6, 48, 48);
-  }
-  // le numéro de version, discret (les captures disent quelle version)
-  if (G.ph !== "title") text("v" + VERSION, 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", a: 0.5 });
-  if (G.L && G.ph !== "title" && G.ph !== "map") {
-    const lines = LV.filter(l => l.q === G.L.q), idx = LV.indexOf(G.L) - LV.indexOf(lines[0]);
-    const nb = text(G.L.name, W / 2, 24, { size: 16, wt: 800, col: C.wht });
-    if (Math.abs(G.k) > 0.05 && !G.banA && G.ph !== "glitch") icon("eye", nb.x - 20, 24, 9, C.pink);     // ici, la vue ment (rappel discret)
-    const n = lines.length; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(W / 2 + (i - (n - 1) / 2) * 16, 44, 4.5, 0, 6.283); ctx.fillStyle = i < idx ? C.grn : i === idx ? C.yel : "rgba(244,241,255,.25)"; ctx.fill(); }
-  }
-  ctx.restore();
-}
-function btnCircle(x, y, fill, ico) { ctx.beginPath(); ctx.arc(x, y, 22, 0, 6.283); ctx.fillStyle = fill; ctx.fill(); ico(); }
-function drawWipe() {
-  const t = G.wipe.t, u = t < 1 ? ease(t) : 1 - ease(t - 1);
-  if (calm()) { ctx.fillStyle = `rgba(11,13,26,${u})`; ctx.fillRect(0, 0, W, H); return; }
-  const span = W + H, x = t < 1 ? -H + span * ease(t) : -H + span * (1 + ease(t - 1));
-  ctx.save(); ctx.fillStyle = C.bg; ctx.beginPath(); ctx.moveTo(x - span, 0); ctx.lineTo(x, 0); ctx.lineTo(x + H * 0.4 - (t < 1 ? 0 : 0), H); ctx.lineTo(x - span, H); ctx.closePath();
-  if (t < 1) { ctx.beginPath(); ctx.moveTo(-50, 0); ctx.lineTo(x, 0); ctx.lineTo(x - H * 0.4, H); ctx.lineTo(-50, H); ctx.closePath(); }
-  else { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(W + 50, 0); ctx.lineTo(W + 50, H); ctx.lineTo(x - H * 0.4, H); ctx.closePath(); }
-  ctx.fill(); ctx.strokeStyle = C.pink; ctx.lineWidth = 8; ctx.stroke();
-  ctx.restore();
-}
-function drawMap(now) {
-  G.L = null;
-  text("LA VILLE", W / 2, TOP + 26, { size: clamp(W * 0.07, 22, 34), wt: 900, col: C.pink, glow: C.pink });
-  const land = W > H * 1.3;   // écran couché : la grille à gauche, le reste à droite
-  const cols = 3, gw = land ? Math.min(W * 0.56, 560) : Math.min(W - 24, 560), cw = gw / cols, top = TOP + 64;
-  const ch = land ? clamp((H - top - 10) / 3, 70, 130) : clamp((H - top - 150) / 3, 84, 130);
-  const gx = land ? 12 : (W - gw) / 2, rx = land ? gx + gw + (W - gx - gw) / 2 : W / 2;
-  QUART.forEach((q, i) => {
-    const cx = gx + cw * (i % cols) + cw / 2, cy = top + ch * Math.floor(i / cols) + ch / 2;
-    const done = i <= 2, nextQ = i === 3;
-    ctx.globalAlpha = done ? 1 : nextQ ? 0.75 : 0.35;
-    rr(cx - cw / 2 + 5, cy - ch / 2 + 4, cw - 10, ch - 8, 14); ctx.fillStyle = done ? "rgba(62,232,255,.12)" : "rgba(244,241,255,.05)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = done ? C.rail : "rgba(244,241,255,.25)"; ctx.setLineDash(done ? [] : [6, 6]); ctx.stroke(); ctx.setLineDash([]);
-    icon(q.ico, cx, cy - ch * 0.16, Math.min(cw, ch) * 0.22, done ? C.yel : C.wht);
-    ctx.globalAlpha = 1;
-    words(q.n, cx, cy + ch * 0.22, cw - 16, done ? C.wht : "rgba(244,241,255,.6)");
+/* ----- au cahier : la ville devient la figure, et tu écris ta preuve ----- */
+function letters() {
+  const F = G.F, pts = [], AL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  [...F.V].sort((a, b) => a.p[1] - b.p[1] || a.p[0] - b.p[0]).forEach(v => pts.push({ p: v.p, v }));
+  F.ln.forEach(l => [l.a, l.b].forEach(p => { if (!pts.some(q => near(q.p, p, 6))) pts.push({ p }); }));
+  const segs = railSegs(), out = [];
+  pts.forEach((q, i) => {
+    let best = null;
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + Math.PI / 8, p = [q.p[0] + Math.cos(a) * 17, q.p[1] + Math.sin(a) * 17]; let sc = 0; segs.forEach(([x, y]) => { const d = distPS(p, x, y); if (d < 12) sc += 100 - d; }); out.forEach(o => { if (near(o.p, p, 22)) sc += 100; }); const b = F.box; if (p[0] < b[0] + 8 || p[0] > b[2] - 8 || p[1] < b[1] + 10 || p[1] > b[3] - 8) sc += 500; if (!best || sc < best.sc) best = { p, sc }; }
+    q.n = AL[i % 26]; out.push({ p: best.p, n: q.n });
   });
-  // ce qu'on a appris, nommé comme au collège
-  const by = land ? top + 10 : top + ch * 3 + 18;
-  text("130 + 50 = 180", rx, by, { size: 19, wt: 900, col: C.pink });
-  text("au collège : supplémentaires", rx, by + 28, { size: 16, wt: 600, col: C.wht });
-  // couleurs de planche (une par bombe trouvée)
-  const nC = 1 + Math.min(4, SAVE.cans.length), sx = rx - (nC - 1) * 28;
-  for (let i = 0; i < nC; i++) { const x = sx + i * 56, y = by + 76; ctx.beginPath(); ctx.arc(x, y, 18, 0, 6.283); ctx.fillStyle = BOARDS[i]; ctx.fill(); if (SAVE.board === i) { ctx.lineWidth = 4; ctx.strokeStyle = C.wht; ctx.beginPath(); ctx.arc(x, y, 24, 0, 6.283); ctx.stroke(); } hit("board:" + i, x - 24, y - 24, 48, 48); }
-  const ry = Math.min(H - 34, by + 130);
-  rider(rx, ry, -Math.PI / 2 + Math.sin(now / 700) * 0.4, 1.2);
-  G.mapReplay = { x: rx, y: ry };
-  hit("replay", rx - 40, ry - 30, 80, 60);
+  G.pts = pts; return out;
 }
-function words(s, x, y, maxw, col) {
-  ctx.font = `800 16px ${FONT}`;
-  if (ctx.measureText(s).width <= maxw) { text(s, x, y, { size: 16, wt: 800, col }); return; }
-  const w = s.split(" "); let a = w.slice(0, Math.ceil(w.length / 2)).join(" "), b = w.slice(Math.ceil(w.length / 2)).join(" ");
-  text(a, x, y - 9, { size: 16, wt: 800, col }); text(b, x, y + 11, { size: 16, wt: 800, col });
-}
-function icon(k, x, y, s, col) {
-  ctx.save(); ctx.translate(x, y); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  const L = (a, b, c, d) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); };
-  if (k === "180") { ctx.beginPath(); ctx.arc(0, s * 0.2, s * 0.8, Math.PI, 0); ctx.stroke(); L(s * 0.8, s * 0.2, s * 0.55, -s * 0.05); L(s * 0.8, s * 0.2, s * 1.0, -s * 0.05); }
-  if (k === "eye") { ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.55, 0, 0, 6.283); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s * 0.25, 0, 6.283); ctx.fill(); L(-s, s * 0.8, s, -s * 0.8); }
-  if (k === "line") { L(-s, s * 0.4, s, s * 0.4); L(0, s * 0.4, s * 0.6, -s * 0.6); ctx.beginPath(); ctx.arc(0, s * 0.4, s * 0.4, Math.PI, -1.03); ctx.stroke(); }
-  if (k === "sq") { L(-s, s * 0.6, s, s * 0.6); L(-s * 0.4, s * 0.6, -s * 0.4, -s); ctx.strokeRect(-s * 0.4, s * 0.25, s * 0.35, s * 0.35); }
-  if (k === "x") { L(-s, -s * 0.7, s, s * 0.7); L(-s, s * 0.7, s, -s * 0.7); }
-  if (k === "star") { for (let i = 0; i < 5; i++) { const a = i * Math.PI / 5; L(-Math.cos(a) * s, -Math.sin(a) * s, Math.cos(a) * s, Math.sin(a) * s); } }
-  if (k === "par") { L(-s, -s * 0.35, s, -s * 0.35); L(-s, s * 0.35, s, s * 0.35); L(-s * 0.5, s * 0.9, s * 0.5, -s * 0.9); }
-  if (k === "tri") { ctx.beginPath(); ctx.moveTo(-s, s * 0.7); ctx.lineTo(s, s * 0.7); ctx.lineTo(-s * 0.1, -s * 0.8); ctx.closePath(); ctx.stroke(); }
-  if (k === "book") { ctx.strokeRect(-s, -s * 0.7, s * 0.95, s * 1.4); ctx.strokeRect(s * 0.05, -s * 0.7, s * 0.95, s * 1.4); }
-  ctx.restore();
-}
-
-/* ================= TOUCHER, SOURIS, CLAVIER ================= */
-let P = null;
-function pt(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-function hitAt(p) { for (let i = HITS.length - 1; i >= 0; i--) { const h = HITS[i]; if (p[0] >= h.x && p[0] <= h.x + h.w && p[1] >= h.y && p[1] <= h.y + h.h) return h.id; } return null; }
-function thFrom(p, raw) {
-  const c = G.dialC || S(G.node), dx = p[0] - c[0], dy = p[1] - c[1];
-  if (Math.hypot(dx, dy) < 22) return null;
-  const a = Math.atan2(dy, dx); let th = norm(deg(scrAng(G.h) - a));
-  if (raw) return th;
-  th = Math.round(th / 10) * 10; if (th === -180) th = 180; return th;
-}
-/* le doigt est-il sur la flèche (la tige ou la poignée) ? */
-function onArrow(p) {
-  if (!G.knob) return false;
-  const c = G.dialC || S(G.node), k = G.knob, vx = k[0] - c[0], vy = k[1] - c[1], L2 = vx * vx + vy * vy;
-  const u = clamp(((p[0] - c[0]) * vx + (p[1] - c[1]) * vy) / L2, 0, 1);
-  const d = Math.hypot(p[0] - (c[0] + u * vx), p[1] - (c[1] + u * vy));
-  return dist(p, k) < 34 || (u > 0.35 && u < 1 && d < 26);
-}
-cv.addEventListener("pointerdown", e => {
-  audioOn(); cv.focus({ preventScroll: true });
-  if (P) return;
-  const p = pt(e), id = hitAt(p);
-  P = { id: e.pointerId, p0: p, p, mode: id ? "btn" : (G.ph === "stop" ? "dial" : "tap"), hid: id };
-  try { cv.setPointerCapture(e.pointerId); } catch (er) { }
-  if (P.mode === "dial") {
-    // la roue se prend par sa flèche : toucher la sortie, ou un rail, ne règle rien (squelette.md, section 11, règle 2)
-    if (!locked() && onArrow(p)) { G.finger = e.pointerType === "touch" ? p : null; G.dragging = true; G.dragged = true; G.hand = null; G.idle = 0; G.miss = null; G.grab = norm(G.th - (thFrom(p, true) ?? G.th)); P.th0 = G.th; P.moved = 0; }
-    else { P.mode = "tap"; if (G.ph === "stop" && !G.hand) G.nudge = 1; }
+const nameAt = p => { const q = G.pts.find(x => near(x.p, p, 3)); return q ? q.n : "?"; };
+function farPt(r) { let best = null; G.pts.forEach(q => { const d = sub(q.p, r.v.p), t = dot(d, dirR(r)); if (t > 3 && Math.abs(cross(d, dirR(r))) < 2 && (!best || t < best.t)) best = { t, q }; }); return best ? best.q.n : "?"; }
+const angN = S => hat(farPt(S.r1) + nameAt(S.v.p) + farPt(S.r2));
+const lineN = l => { const P = G.pts.filter(q => distPS(q.p, [l.a[0] - l.u[0] * 900, l.a[1] - l.u[1] * 900], [l.a[0] + l.u[0] * 900, l.a[1] + l.u[1] * 900]) < 2).sort((a, b) => dot(a.p, l.u) - dot(b.p, l.u)); return `(${P[0].n}${P[P.length - 1].n})`; };
+function proofParts(key) {
+  const F = G.F, S = F.sec[key], so = G.sol[key], r = so.r, T = angN(S), src = r.src, v = S.m, V = nameAt(S.v.p);
+  const A = i => angN(src[i]), val = i => (knownVal(src[i].key) || { v: src[i].m }).v;
+  switch (r.k) {
+    case "f": case "z": return [["Je sais que", `${lineN(r.d1)} // ${lineN(r.d2)}, et ${lineN(r.t)} les coupe.`], ["Or", `${T} et ${A(0)} sont ${STK[r.k].prof} : ils ont la même mesure.`], ["Donc", `${T} = ${v}°.`]];
+    case "croix": return [["Je sais que", `${lineN(S.r1.line)} et ${lineN(S.r2.line)} se coupent en ${V}.`], ["Or", `${T} et ${A(0)} sont opposés par le sommet : ils ont la même mesure.`], ["Donc", `${T} = ${v}°.`]];
+    case "ligne": return [["Je sais que", `${farPt(r.straight[0])}, ${V} et ${farPt(r.straight[1])} sont alignés.`], ["Or", `${T} + ${A(0)} = 180° : ils sont supplémentaires.`], ["Donc", `${T} = 180 − ${val(0)} = ${v}°.`]];
+    case "tri": { const [a, b, c] = r.tri.map(x => nameAt(x.p)); return [["Je sais que", `${a}${b}${c} est un triangle.`], ["Or", "la somme de ses 3 angles vaut 180°."], ["Donc", `${T} = 180 − ${val(0)} − ${val(1)} = ${v}°.`]]; }
+    case "coin": return r.tri ? [["Je sais que", `le triangle ${r.tri.map(x => nameAt(x.p)).join("")} est rectangle en ${nameAt(r.right.p)}.`], ["Or", "ses 2 angles aigus sont complémentaires : leur somme vaut 90°."], ["Donc", `${T} = 90 − ${val(0)} = ${v}°.`]]
+      : [["Je sais que", `${angN(r.sqW)} est un angle droit.`], ["Or", `${T} + ${A(0)} = 90° : ils sont complémentaires.`], ["Donc", `${T} = 90 − ${val(0)} = ${v}°.`]];
+    case "part": return r.sub ? [["Je sais que", `${T} et ${A(1)} sont adjacents.`], ["Or", `ensemble, ils forment ${A(0)}.`], ["Donc", `${T} = ${val(0)} − ${val(1)} = ${v}°.`]] : [["Je sais que", `${A(0)} et ${A(1)} sont adjacents.`], ["Or", `ensemble, ils forment ${T}.`], ["Donc", `${T} = ${val(0)} + ${val(1)} = ${v}°.`]];
+    case "moitie": return [["Je sais que", `${lineN(r.bis.rm.line)} est la bissectrice de ${angN(r.bis.W)}.`], ["Or", "elle le coupe en 2 angles de même mesure."], ["Donc", `${T} = ${v}°.`]];
   }
-  e.preventDefault();
-});
-cv.addEventListener("pointermove", e => {
-  if (!P || e.pointerId !== P.id) return; P.p = pt(e); if (G.finger) G.finger = P.p; P.moved = Math.max(P.moved || 0, dist(P.p, P.p0));
-  if (P.mode === "dial" && G.ph === "stop") { const a = thFrom(P.p, true); if (a !== null) { let th = Math.round(norm(a + (G.grab || 0)) / 10) * 10; if (th === -180) th = 180; setTh(th); } }
-});
-function setTh(th) { if (th !== G.th) { G.th = th; G.preset = false; SND.tick(); } }
-cv.addEventListener("pointerup", e => {
-  if (!P || e.pointerId !== P.id) return; const p = pt(e), Q = P; P = null;
-  if (Q.mode === "btn") { if (hitAt(p) === Q.hid) press(Q.hid); return; }
-  if (Q.mode === "dial") { G.dragging = false; G.finger = null; if (G.ph === "stop" && (Q.moved > 10 || G.th !== Q.th0 || G.preset)) commit(); else if (G.ph === "stop") G.nudge = 1; return; }   // la réponse donnée : un toucher sur la flèche suffit   // un toucher sans glisser ne lance rien
-  if (Math.hypot(p[0] - Q.p0[0], p[1] - Q.p0[1]) < 14) tapAny();
-});
-cv.addEventListener("pointercancel", () => { P = null; G.dragging = false; G.finger = null; });
-function press(id) {
-  if (id === "mute") { audioOn(); setMute(!SAVE.mute); return; }
-  if (id === "journal") { openJournal(); return; }
-  if (id === "calm") { SAVE.calm = !calm(); save(); return; }
-  if (id === "restart") {
-    const now = performance.now();
-    if (G.rst && now - G.rst < 3000) { G.rst = 0; jlog("recommencer"); SAVE = { lv: 0, cans: [], riders: [], board: SAVE.board, mute: SAVE.mute, done: false }; save(); LV.forEach(l => l.done = false); G.ph = "title"; G.L = null; G.first = true; return; }
-    G.rst = now; return;
-  }
-  if (id.startsWith("tag:")) { applyTag(G.L.tags[+id.slice(4)]); return; }
-  if (id.startsWith("board:")) { SAVE.board = +id.slice(6); save(); SND.can(); return; }
-  if (id === "replay") { SAVE.lv = 0; save(); LV.forEach(l => l.done = false); G.wipe = { t: 0, to: 0 }; return; }
 }
-function tapAny() {
-  if (G.ph === "title" && !G.wipe) G.wipe = { t: 0, to: SAVE.done ? LV.length : Math.min(SAVE.lv || 0, LV.length - 1) };
+async function proof(news, key) {          // la figure reste visible : la preuve s'écrit en dessous, comme au cahier
+  const F = G.F, L = G.L, S = F.sec[key];
+  G.paper = true; G.letters = letters(); $(".lv").classList.add("paper");
+  if (L.big) { G.cam = zoomAt(S.v.p, G.cam.w); applyCam(); }
+  G.open = key; draw(); G.open = null;
+  const g0 = G; if (!SAVE.seen.includes("hat")) await card("sym", "hat"); if (G !== g0) return;
+  const parts = proofParts(key), order = [2, 0, 1];
+  const pn = $("#pn"); pn.id = "red";
+  pn.innerHTML = `<div class="ptitle" style="color:#7a5a00">TA PREUVE · L'ANGLE ENTOURÉ · TOUCHE LES 3 MORCEAUX DANS L'ORDRE</div><div class="cards" style="margin:0 auto">${order.map(j => `<button data-j="${j}"><b>${parts[j][0]}</b> ${parts[j][1]}</button>`).join("")}</div><div id="rm" class="small" style="min-height:24px;color:#a05a00;text-align:center"></div>`;
+  G.open = key; draw(); G.open = null;   // le panneau a grandi : la figure se redessine à la bonne taille
+  let next = 0;
+  pn.querySelectorAll(".cards button[data-j]").forEach(b => b.onclick = () => {
+    if (+b.dataset.j === next) { b.classList.add("on"); next++; if (next === 3) setTimeout(() => { pn.id = "pn"; endCard(news, `<div class="tag" style="color:#7dff9a">Tu viens d'écrire une preuve de 5e.</div>`); }, 900 * TS); }
+    else { b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 500); $("#rm").textContent = next === 0 ? "On commence par ce qu'on sait." : next === 1 ? "Puis la règle qui relie." : "Et à la fin, la réponse."; }
+  });
 }
-cv.addEventListener("keydown", e => {
-  audioOn();
-  if (JOURNAL && e.key.toLowerCase() === "j") { openJournal(); e.preventDefault(); return; }
-  if (G.ph === "title" && e.key.toLowerCase() === "m") { press("calm"); e.preventDefault(); return; }   // M = « moins d'effets » au clavier
-  if (G.ph === "title" && (e.key === "Enter" || e.key === " ")) { tapAny(); e.preventDefault(); return; }
-  if (G.ph === "map" && (e.key === "Enter" || e.key === " ")) { press("replay"); e.preventDefault(); return; }
-  if (G.ph !== "stop") return;
-  if (locked() && e.key !== "Tab" && e.key.toLowerCase() !== "t") { G.nudge = 1; e.preventDefault(); return; }   // la flèche attend le tag (touche T ou Tab)
-  if (e.key === "ArrowLeft" || e.key === "ArrowUp") { setTh(norm(G.th + 10) === -180 ? 180 : norm(G.th + 10)); G.idle = 0; G.hand = null; e.preventDefault(); }
-  else if (e.key === "ArrowRight" || e.key === "ArrowDown") { let v = norm(G.th - 10); if (v === -180) v = 180; setTh(v); G.idle = 0; G.hand = null; e.preventDefault(); }
-  else if (e.key === "Enter" || e.key === " ") { commit(); e.preventDefault(); }
-  else if (e.key === "Tab" || e.key.toLowerCase() === "t") { const tg = nodeTag(); if (tg) applyTag(tg); e.preventDefault(); }
-});
 
-/* aide pour les tests : où toucher pour viser un virage, où est un tag */
-G.api = {
-  dialPoint(th) { const c = G.dialC || S(G.node), a = scrAng(G.h) - rad(th); return [c[0] + Math.cos(a) * R * 0.9, c[1] + Math.sin(a) * R * 0.9]; },
-  tagPoint(i) { const P = tagPos(G.L.tags[i]); return [P.x, P.y]; },
-  texts: () => TXT, hits: () => HITS, R: () => R,
-  want: () => wantAt(), node: () => G.node && key(G.node),
-  knob: () => G.knob,
-  exitPt: () => S(G.L.exitP),
-  // le tricheur : le virage que donne l'œil (la flèche posée sur le rail qu'on voit, celui qui mène à la sortie)
-  eye(raw) {
-    const w = wantAt(), d = n360(G.h + w), a = scrAng(d), b = scrAng(G.h);
-    let th = norm(deg(b - a)); if (raw) return th; th = Math.round(th / 10) * 10; if (th === -180) th = 180; return th;
-  },
-};
+/* ================= LE SON (fabriqué par le jeu : aucun fichier) ================= */
+let AC = null;
+function sfx(k) {
+  if (VITE || SAVE.muet) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const T = { jump: [520, 780, .09, "square"], can: [880, 1320, .12, "triangle"], lock: [300, 600, .08, "square"], pass: [660, 990, .12, "triangle"], free: [440, 880, .3, "triangle"], no: [220, 180, .15, "sawtooth"], trip: [200, 120, .2, "sawtooth"], fall: [300, 80, .5, "sawtooth"], go: [330, 660, .15, "square"], win: [523, 1046, .5, "triangle"], stk: [600, 700, .06, "square"], tick: [900, 900, .03, "square"] }[k];
+    if (!T) return;
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+    o.type = T[3]; o.frequency.setValueAtTime(T[0], t); o.frequency.exponentialRampToValueAtTime(T[1], t + T[2]);
+    g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + T[2] + .05);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + T[2] + .06);
+  } catch (e) { }
+}
+const tick = () => sfx("tick");
 
-document.fonts && document.fonts.load ? Promise.all([document.fonts.load(`900 20px ${FONT}`), document.fonts.load(`400 16px ${FONT}`)]).finally(() => requestAnimationFrame(frame)) : requestAnimationFrame(frame);
+/* ================= POUR LES TESTS (et l'adulte) ================= */
+window.__p = { G: () => G, LV, idle: () => idle(), ride: () => ride(), SAVE: () => SAVE, play, list, title, rulesFor, solveAll, truthStart, neededSteps, build, knownVal, routesAll, solvableRoutes, planRoute, turnSec, fnv,
+  setAuto: v => { G.auto = v; }, learn: ks => { ks.forEach(k => { if (!SAVE.learned.includes(k)) SAVE.learned.push(k); }); save(); }, spawn: k => { if (!disp().includes(k)) G.extra.push(k); draw(); }, disp: () => disp(), draw: () => draw() };
+if (SAVE.calme) document.body.classList.add("calme");
+let rzT = null; window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if (G.F && $("#sv")) draw(); }, 120); });
+title();
 </script>
 </body>
 </html>
