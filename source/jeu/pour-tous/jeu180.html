@@ -121,7 +121,7 @@ body.calme *{animation:none!important;transition:none!important}body.calme .draw
 <div id="app"></div>
 <script>
 "use strict";
-const VERSION = "7.1 (chantier)";
+const VERSION = "7.2";
 const QS = location.search, VITE = /[?&]vite/.test(QS), SPD = VITE ? 1400 : 150, TS = VITE ? 0.12 : 1;
 const KEY = "angles-180-v7";
 const SAVE0 = () => ({ done: [], learned: [], m: {}, ml: {}, named: [], seen: [], paint: 0, crew: 0, prof: false, calme: false, pseudo: "", colI: 0, muet: false, musique: true, proofs: [] });
@@ -178,7 +178,7 @@ const SYM = {
   crayon: { t: "Tu peux noter n'importe quel coin.", s: "Touche un coin vide, près d'un croisement : un ? apparaît. Trouve-le : il t'aidera.", fig: '<path d="M10 80H190M60 105L150 5" class="r"/><path d="M104 56L134 56A30 30 0 0 0 124 34Z" class="yl"/><circle cx="150" cy="42" r="14" fill="#ffd23f"/><text x="150" y="50" text-anchor="middle" fill="#10132a">?</text>' },
   vio: { t: "Un tag violet = les Faussaires.", s: "Parfois il ment, parfois non. Ne le crois pas : vérifie-le. Touche-le pour le démasquer.", fig: '<path d="M10 80H190M100 80L50 20" class="r"/><rect x="18" y="34" width="54" height="30" rx="10" fill="#b98cff"/><text x="45" y="57" text-anchor="middle" fill="#1d0b33">60</text>' },
   prol: { t: "Prolonge les rails.", s: "Au collège, on prolonge les droites : l'F ou le Z apparaît. Ici, le bouton PROLONGER.", fig: '<path d="M10 35H190M10 85H190" class="r"/><path d="M80 85L120 35" class="r"/><path d="M120 35L150 -2M80 85L52 120" class="r2" stroke-dasharray="6 5"/>' },
-  hat: { t: "Au cahier, un angle a 3 lettres.", s: "Le chapeau dessus = un angle. La lettre du milieu = le croisement.", fig: '<path d="M20 90H190M60 90L150 15" class="r"/><text x="14" y="78">A</text><text x="48" y="110">M</text><text x="158" y="28">N</text><text x="70" y="50">ÂMN</text>' },
+  hat: { t: "Au cahier, un angle a 3 lettres.", s: "Le chapeau couvre les 3 lettres. Celle du milieu = le sommet (le croisement).", fig: '<path d="M40 92H190M40 92L150 15" class="r"/><path d="M72 92A32 32 0 0 0 66.2 73.6" fill="none" stroke="#ffd23f" stroke-width="3"/><circle cx="40" cy="92" r="4" fill="#f4f1ff"/><circle cx="168" cy="92" r="4" fill="#f4f1ff"/><circle cx="141" cy="21.3" r="4" fill="#f4f1ff"/><text x="12" y="110">M</text><text x="176" y="110">A</text><text x="152" y="30">N</text><text x="128" y="85" text-anchor="middle" class="y">AMN</text><path d="M103 66L128 58L153 66" fill="none" stroke="#ffd23f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' },
   fz: { t: "Un rider figé par le Glitch.", s: "Passe par son croisement : il se relève et roule avec toi.", fig: '<path d="M10 80H190" class="r"/><ellipse cx="110" cy="58" rx="26" ry="9" fill="#5a6080"/><circle cx="134" cy="58" r="7" fill="#8a8fa8"/><rect x="84" y="66" width="34" height="10" rx="5" fill="#7a7f98"/>' },
 };
 
