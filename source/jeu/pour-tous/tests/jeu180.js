@@ -83,10 +83,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   for (let i = 0; i < LVN; i++) {
     await p.evaluate(i => __p.play(i), i); await wait(200); await cards(); await wait(100);
     const plan = await p.evaluate(() => {
-      const G = __p.G(), F = G.F, ok = __p.solvableRoutes(F);
+      const G = __p.G(), F = G.F, ok = __p.solvableRoutes(F, __p.allowFor(__p.G().lv));
       if (!ok.length) return null;
       const rt = ok.sort((a, b) => a.filter(x => x.gl).length - b.filter(x => x.gl).length || a.length - b.length)[0];
-      const st = __p.truthStart(F), { steps } = __p.solveAll(F, st, true);
+      const st = __p.truthStart(F), { steps } = __p.solveAll(F, st, true, __p.allowFor(__p.G().lv));
       const need = __p.neededSteps(steps, rt.filter(x => x.gl).map(x => x.sec)).map(s => ({ key: s.key, k: s.k, v: F.sec[s.key].m, ext: F.sec[s.key].r1.ext || F.sec[s.key].r2.ext }));
       return { sw: rt.map(x => ({ k: x.k, out: x.rout.key, gl: x.gl })), need, prol: need.some(s => s.ext) };
     });
@@ -116,7 +116,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       if (!want) { P(`ville ${i} : la route attend un aiguillage pas prévu (${R.pend} ; prévu : ${plan.sw.map(x => x.k + ">" + x.out).join(" ")} ; route : ${await p.evaluate(() => __p.planRoute().steps.map(x => x.k + ">" + (x.rout && x.rout.key)).join(" "))})`); break; }
       const sec = await p.evaluate(([k, out]) => { const R = __p.planRoute(), st = R.pend, r = st.outs.find(x => x.key === out); return __p.turnSec(st.rin, r).key; }, [want.k, want.out]);
       await clickLabel(sec);
-      const todo = await p.evaluate(sec => { const G = __p.G(), F = G.F, st = __p.truthStart(F); Object.keys(G.sol).forEach(k => st.set(k, G.sol[k].v)); const { steps } = __p.solveAll(F, st, true); return __p.neededSteps(steps, [sec]).map(s => ({ key: s.key, k: s.k, v: F.sec[s.key].m })); }, sec);
+      const todo = await p.evaluate(sec => { const G = __p.G(), F = G.F, st = __p.truthStart(F); Object.keys(G.sol).forEach(k => st.set(k, G.sol[k].v)); const { steps } = __p.solveAll(F, st, true, __p.allowFor(__p.G().lv)); return __p.neededSteps(steps, [sec]).map(s => ({ key: s.key, k: s.k, v: F.sec[s.key].m })); }, sec);
       for (const st of todo) if (!done.has(st.key)) { done.add(st.key); await solveStep(st); }
     }
     await honest();
@@ -136,7 +136,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const cheat = await p.evaluate(() => {
     const res = [];
     __p.LV.forEach((L, i) => {
-      const F = __p.build(L, 0), rts = __p.solvableRoutes(F); if (!rts.length || !rts[0].some(x => x.gl)) return;
+      const F = __p.build(L, 0), rts = __p.solvableRoutes(F, __p.allowFor(i)); if (!rts.length || !rts[0].some(x => x.gl)) return;
       const tags = Object.keys(F.pink).map(k => F.sec[k].m);
       const eyeWins = !L.honest && rts.some(rt => rt.filter(x => x.gl).every(x => { const S = F.sec[x.sec]; return 5 * Math.round(S.sweep * 180 / Math.PI / 5) === S.m; }));
       const copyWins = !["croix", "f", "z"].includes(L.teach) && rts.some(rt => rt.filter(x => x.gl).every(x => tags.includes(F.sec[x.sec].m)));
@@ -165,6 +165,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   if (e0 === "dead") { await p.click("#gb"); for (let i = 0; i < 120; i++) { await wait(60); if ((await p.evaluate(() => __p.G().ph)) === "plan") break; } await cap("cul-de-sac"); if ((await p.evaluate(() => __p.G().ph)) !== "plan") P("le cul-de-sac ne ramène pas au plan"); }
   else P("le 1er aiguillage tout droit ne mène pas au cul-de-sac (" + e0 + ")");
 
+  // ---- 4. jamais coincé devant un trou : sans sauter, après 2 chutes, le jeu redit de sauter ----
+  await p.evaluate(() => { __p.setAuto(false); __p.SAVE().seen.push("jump"); __p.play(0); document.querySelectorAll(".over").forEach(o => o.remove()); });
+  await wait(400); await p.evaluate(() => document.querySelectorAll(".over").forEach(o => o.remove()));
+  await p.evaluate(() => __p.ride()); let redit = false;
+  for (let i = 0; i < 200 && !redit; i++) { await wait(50); redit = await p.evaluate(() => /SAUTE/.test((document.querySelector("#say") || {}).textContent || "") && __p.G().tripN >= 2); }
+  if (!redit) P("sans sauter, le rider retombe dans le même trou sans qu'on lui redise de sauter");
+  await p.evaluate(() => __p.title());
   } catch (e) { P("le test s'est arrêté : " + e.message.split("\n")[0]); }
   await b.close();
   fs.writeFileSync(path.join(out, `problemes-${size}.txt`), pb.join("\n"));
