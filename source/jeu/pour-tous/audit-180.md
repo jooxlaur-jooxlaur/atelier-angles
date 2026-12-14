@@ -311,3 +311,22 @@ Pour vérifier un tag violet, on pose son arc sur l'angle calculé : s'il dépas
   - Un essai au vrai doigt sur tablette, et le son.
   - L'avis d'un vrai joueur, et celui de l'adulte sur la 7.1.
   - Le temps de l'animation des règles (6.1), à régler en jouant.
+
+---
+
+## 9. Le plan relu avec l'adulte (14 décembre, nuit)
+
+L'adulte a redonné sa consigne de départ et demandé de vérifier le plan de refonte. Ce qui en sort :
+
+**Ses 2 décisions, ses mots**
+- « Je n'ai pas besoin d'un vrai rapporteur ici et de tous les gestes qu'il faut faire pour le mettre en place. Donc pars du principe que la roue est déjà un rapporteur. » → pas de mise en place de rapporteur (centre, 0, double graduation) ; le sujet est clos.
+- « La roue était utile et agréable à avoir. Après, elle n'est pas obligée de rester pendant tout le jeu. »
+
+**Une question reportée (pas pour le morceau de 2 minutes)** : la roue compte le **virage** (depuis « tout droit »), les tags disent l'angle **entre 2 rails** (depuis la route d'où l'on vient). À la Ligne, c'est voulu : « 130 + 50 = 180 ». Au F, au Z et au triangle, ce sera un « 180 − » caché en plus (critique de `plan-aiguillages.md`, section 1, que la section 6.1 n'avait pas réglée). À trancher en arrivant à ces quartiers ; la roue pourra s'effacer.
+
+**5 corrections du plan (acceptées : « Oui, vas-y »)**
+1. **La roue ne doit pas donner la réponse.** Le morceau qui reste clignote **seulement** au niveau qui montre la règle (Ligne 1, où l'œil vérifie, exception voulue). Ensuite la peinture **sèche** (elle s'efface de la roue après le mouvement), puis la somme ne se calcule plus toute seule : il faut calculer. Après une chute, l'aide revient (piste → presque → réponse).
+2. **Le joueur fait lui-même le mouvement des règles** (corrige 6.1) : à partir de la Croix, c'est lui qui fait tourner l'arc autour du sommet, ou le fait glisser le long du rail. Un arc mal posé ne colle pas, et on voit le trou.
+3. **L'erreur montre pourquoi, pas seulement de combien** (corrige 6.2) : « tu as recopié le tag : le 130 part de derrière toi » ; « la vue ment : le tag dit 60 ». L'écart orange reste, avec son nombre.
+4. **L'étirement a un but de jeu** (corrige 6.5) : le rail d'en face est coupé, il faut tirer la flèche pour l'atteindre ; le nombre ne bouge pas pendant qu'on tire. Plus tard, un piège : un angle qui a l'air plus grand parce que ses rails sont longs.
+5. **Ce qui manquait** : aigu, droit, obtus, plat passent en priorité 0 et entrent au Toit (le mot sur la roue, un clac à 90 et à 180) ; le mot « sommet » (carte des 3 lettres corrigée en v7.2) ; **le Glitch reste dans le morceau** (sans lui, l'œil suffit pour tout).
