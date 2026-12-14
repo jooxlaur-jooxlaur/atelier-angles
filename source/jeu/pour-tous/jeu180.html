@@ -287,6 +287,22 @@ const LV = [
     lines: [[10, 110, 350, 110, { par: "A" }], [10, 270, 350, 270, { par: "A" }], [140, 270, 220, 110, { th: -55, short: true }]],
     start: [10, 110], spot: [350, 270], glitch: [[220, 110], [140, 270]], fz: [[140, 270]],
     tags: [[[140, 270], [10, 270], [220, 110]]], holes: [[0, .3]], cans: [[2, .5], [1, .8]] },
+  /* 24 */ { q: "LA BOUCLE", teach: "tri", what: "fais le tour : 3 coins, 180", sym: [], say: "Fais le tour du triangle.", honest: true,
+    lines: [[20, 280, 340, 280], [326, 320, 150.5, 50], [186.5, 50, 38, 320]],
+    start: [326, 320], spot: [20, 280], glitch: [[60, 280]], fz: [[60, 280]],
+    tags: [[[300, 280], [60, 280], [170, 80]], [[170, 80], [60, 280], [300, 280]]], holes: [[1, .5]], cans: [[2, .35], [0, .6]] },
+  /* 25 */ { q: "LA SORTIE", what: "le triangle, puis la ligne", sym: [], say: "Sors de la boucle par le haut.",
+    lines: [[20, 300, 340, 300], [292, 328.5, 176, 53], [248, 34, 65.6, 322.8, { lie: 6 }]],
+    start: [20, 300], spot: [248, 34], glitch: [[200, 110]], fz: [[200, 110]],
+    tags: [[[80, 300], [20, 300], [65.6, 322.8]], [[280, 300], [80, 300], [200, 110]]], holes: [[0, .62]], cans: [[1, .5], [0, .3]] },
+  /* 26 */ { q: "LA BOUCLE MENT", what: "le piège : un coin violet", sym: [], say: "3 coins… l'un d'eux ment.",
+    lines: [[20, 280, 340, 280], [326, 320, 150.5, 50], [186.5, 50, 38, 320, { lie: -6 }]],
+    start: [326, 320], spot: [20, 280], glitch: [[60, 280]], fz: [[60, 280]],
+    tags: [[[170, 80], [60, 280], [300, 280]], [[300, 280], [340, 280], [170, 80]], [[300, 280], [60, 280], [170, 80], 50]], holes: [[1, .5]], cans: [[2, .35], [0, .6]] },
+  /* 27 */ { q: "LA GRANDE BOUCLE", what: "mini-boss : triangle entre 2 rails //", sym: [], say: "La Boucle regarde. 2 brouillés.", proof: true, proofK: "tri",
+    lines: [[20, 80, 340, 80, { par: "A" }], [20, 300, 340, 300, { par: "A" }], [190, 80, 58, 322, { lie: 5 }], [190, 80, 311, 322, { lie: -4 }]],
+    start: [20, 300], spot: [340, 300], glitch: [[70, 300], [300, 300]], fz: [[70, 300], [300, 300]],
+    tags: [[[190, 80], [20, 80], [58, 322]], [[190, 80], [58, 322], [311, 322]]], holes: [[1, .45]], cans: [[2, .5], [3, .5], [0, .3]] },
 ];
 LV.forEach((L, i) => L.id = i);
 
@@ -511,7 +527,7 @@ const Q = [
   { n: "LA CROIX", crew: "les Croisés", col: "#ff4fa3", k: "croix", lv: [11, 12, 13, 14], mus: [0, 3, 6, 10], bpm: 120 },
   { n: "LA PART", crew: "les Parts", col: "#7dff9a", k: "part", lv: [15, 16, 17, 18, 19], mus: [0, 2, 7, 9], bpm: 108 },
   { n: "LES JUMEAUX", crew: "les Jumeaux", col: "#b98cff", k: "f", lv: [2, 20, 21, 22, 23, 3], mus: [0, 5, 7, 12], bpm: 116 },
-  { n: "LA BOUCLE", crew: "la Boucle", col: "#4f8cff", k: "tri", lv: [], mus: [0, 3, 5, 7], bpm: 124 },
+  { n: "LA BOUCLE", crew: "les Boucleurs", col: "#4f8cff", k: "tri", lv: [24, 25, 26, 27], mus: [0, 3, 5, 7], bpm: 124 },
   { n: "LE CŒUR DU GLITCH", crew: "tous les crews", col: "#f4f1ff", k: null, lv: [], mus: [0, 1, 6, 7], bpm: 132 },
 ];
 const qOf = id => Q.findIndex(q => q.lv.includes(id));
@@ -973,7 +989,7 @@ function placeRider() { const r = G.rp; if (G.rider && r) G.rider.setAttribute("
 function idle(msg) {
   const pn = $("#pn"); if (!pn) return;
   const R = G.route || planRoute();
-  if (R.end === "spot" || R.end === "dead") { if (!msg && R.end === "dead" && G.L.glitch && G.L.glitch.length) msg = "Ta route (en jaune) s'arrête avant le spot vert."; pn.innerHTML = `${msg ? `<div class="help">${msg}</div>` : ""}<button class="go" id="gb">C'EST PARTI</button>`; $("#gb").onclick = ride; }
+  if (R.end === "spot" || R.end === "dead") { if (!msg && R.end === "dead" && G.L.glitch && G.L.glitch.length) msg = R.steps.some(st => st.gl && st.rout) ? "Ta route (en jaune) s'arrête avant le spot vert. Un aiguillage brouillé part du mauvais côté ? Touche-le pour rechoisir." : "Ta route (en jaune) s'arrête avant le spot vert."; pn.innerHTML = `${msg ? `<div class="help">${msg}</div>` : ""}<button class="go" id="gb">C'EST PARTI</button>`; $("#gb").onclick = ride; }
   else if (R.end === "glitch") pn.innerHTML = `${msg ? `<div class="help">${msg}</div>` : ""}<div class="ptitle" style="margin:12px 0">AIGUILLAGE BROUILLÉ : TOUCHE UN <span style="color:${C.yel}">?</span> POUR CHOISIR TON RAIL</div>`;
   else pn.innerHTML = `<div class="ptitle" style="margin:12px 0">LA ROUTE TOURNE EN ROND : CHANGE UN AIGUILLAGE</div>`;
 }
@@ -983,8 +999,14 @@ function tapSwitch(st) {
 }
 function tapLabel(key) {
   const R = G.route;
-  if (R && R.pend && !G.swc[R.pend.k]) { const r = R.pend.outs.find(x => { const S = turnSec(R.pend.rin, x); return S && S.key === key; }); if (r) G.swc[R.pend.k] = r.key; }
+  const F = G.F; railFor(key, !G.sol[key] && !F.pink[key] && F.vio[key] === undefined);   // un ? touché : c'est le rail que tu veux
   ask(key);
+}
+/* le dernier ? touché à un aiguillage brouillé choisit son rail, même s'il y en avait déjà un :
+   le joueur a pu passer d'abord par un coin qui l'aidait, au même croisement ; un nombre déjà écrit (rose, violet, trouvé) ne choisit le rail que s'il n'y en a pas encore */
+function railFor(key, q) {
+  const R = G.route; if (!R) return;
+  for (const st of R.steps) { if (!st.gl) continue; const r = st.outs.find(x => { const S = turnSec(st.rin, x); return S && S.key === key; }); if (r) { if (q || !G.swc[st.k]) G.swc[st.k] = r.key; return; } }
 }
 const stkList = () => ORDER.filter(k => SAVE.learned.includes(k) || k === G.L.teach);
 function ask(key, msg) {
@@ -992,8 +1014,9 @@ function ask(key, msg) {
   const isV = F.vio[key] !== undefined, isSw = G.route && G.route.steps.some(st => st.gl && st.sec === key);
   const ttl = isV ? "TAG VIOLET : VRAI OU FAUX ?" : isSw ? "SON CODE, C'EST CET ANGLE" : "UN COIN UTILE";
   const hint = (G.wrong[key] || 0) >= 2 ? hintStk(key) : null;
-  $("#pn").innerHTML = `${msg ? `<div class="help">${msg}</div>` : ""}<div class="ptitle">${ttl} · JE VOIS…</div><div class="stks">${stkList().map(k => `<button class="stk ${k === hint ? "hint" : ""} ${mastered(k) ? "shine" : ""}" data-s="${k}">${icon(k)}${STK[k].n}</button>`).join("")}</div>`;
+  $("#pn").innerHTML = `${msg ? `<div class="help">${msg}</div>` : ""}<div class="ptitle">${ttl} · JE VOIS…</div><div class="stks">${stkList().map(k => `<button class="stk ${k === hint ? "hint" : ""} ${mastered(k) ? "shine" : ""}" data-s="${k}">${icon(k)}${STK[k].n}</button>`).join("")}</div>${G.sol[key] ? `<button class="ghost" id="kp">GARDER ${G.sol[key].v}</button>` : ""}`;
   document.querySelectorAll(".stk").forEach(b => b.onclick = () => pickStk(key, b.dataset.s, b));
+  if ($("#kp")) $("#kp").onclick = () => { G.open = null; G.pulse = []; draw(); idle(); };   // un nombre déjà trouvé, touché : on peut le garder tel quel
 }
 function hintStk(key) { const F = G.F, have = stkList(), R = rulesFor(F, F.sec[key]).rules.filter(x => have.includes(x.k)); const r = R.find(x => x.src.every(s => knownVal(s.key))) || R[0]; return r ? r.k : null; }
 function crayon(p) {
