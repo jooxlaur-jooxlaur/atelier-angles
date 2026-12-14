@@ -15,6 +15,22 @@ const file = path.resolve(__dirname, "..", "jeu180-v10.html");
   const errs = [], pbs = []; let n = 0;
   p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
   await p.goto("file:///" + file.replace(/\\/g, "/") + "?seed=7" + (vite ? "&vite" : "")); await p.waitForTimeout(400);
+  // les noms d'angle : des milliers de figures nommées, chaque nom possible (toutes les paires de demi-droites), lu dans les 2 sens.
+  // Liste propre au robot, écrite à part de celle du jeu : si le jeu en oublie un, le robot le voit.
+  const noms = await p.evaluate(() => {
+    const MOTS = ["ZOB", "CUL", "PD", "FDP", "NTM", "VTF", "PUT", "BIT", "CON", "NIK", "NIQ", "KKK", "SS", "WC", "PET", "PUE", "NUL", "TG", "FN", "SEX", "NEG", "NAZ", "KC", "BTE", "MRD", "VTM", "SUC", "KON", "KUL", "ENC", "PDE", "BZ"];
+    const mauvais = x => { const r = x.split("").reverse().join(""); return MOTS.find(w => x.includes(w) || r.includes(w)); };
+    let figs = 0, vus = 0; const faux = [];
+    for (let i = 0; i < 1500; i++) for (const k of ["mur", "feuille"]) {
+      const lv = genLevel(k, 0); if (!lv || !lv.names) continue; figs++;
+      const R = lv.names.rays.map(r => r[1]), v = lv.names.vname;
+      for (const a of R) for (const c of R) if (a !== c) { vus++; const m = mauvais(a + v + c); if (m && faux.length < 5) faux.push(a + v + c + " (" + m + ")"); }
+    }
+    return { figs, vus, faux };
+  });
+  console.log("noms : " + noms.figs + " figures, " + noms.vus + " noms lus, " + noms.faux.length + " interdit(s)");
+  if (noms.figs < 1000) pbs.push("noms : trop peu de figures nommées (" + noms.figs + ")");
+  noms.faux.forEach(f => pbs.push("nom interdit : " + f));
   await p.evaluate(() => api.reset()); await p.waitForTimeout(100);
   const st = () => p.evaluate(() => api.st());
   const wait = async (f, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const s = await st(); if (f(s)) return s; await p.waitForTimeout(40); } const s = await st(); pbs.push("attente trop longue (" + s.ph + ")"); return s; };

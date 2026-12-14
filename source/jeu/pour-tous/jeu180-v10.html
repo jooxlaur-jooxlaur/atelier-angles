@@ -29,7 +29,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TS = VITE ? 0.08 : 1;
 const KEY = "angles-180-v10";
-const VERSION = "10.0";
+const VERSION = "10.1";
 const JOURNAL = /[?&]journal/.test(location.search), JKEY = "angles-180-v10-journal";
 let JL = []; try { if (JOURNAL) JL = JSON.parse(localStorage.getItem(JKEY) || "[]"); } catch (e) { JL = []; }
 const FONT = "Lexend, system-ui, sans-serif";
@@ -544,7 +544,10 @@ const SPEC = {
   mur: [{ fam: { decor: 1, trap: true }, warp: 0, names: true, distract: 1 }],
   feuille: [{ fam: { parts: 3, decor: 1, trap: true }, warp: 1, m5: true, names: true, distract: 1 }],
 };
-const VNAMES = ["O", "E", "S", "K", "M", "T"], RNAMES = "ABCDFGHJLNPRUVXZ";
+const VNAMES = ["O", "E", "S", "K", "M", "T"], RNAMES = "ABCDFGHJLNPRUVX";   // pas de Z : il menait à un mot grossier
+// des élèves liront ces noms : aucun mot grossier, insultant ou qui juge, lu dans un sens ou dans l'autre, même en morceau
+const BAD = ["ZOB", "BOZ", "CUL", "PD", "FDP", "NTM", "VTF", "PUT", "BIT", "CON", "NIK", "NIQ", "KKK", "SS", "WC", "PET", "PUE", "NUL", "TG", "FN", "SEX", "NEG", "NAZ", "KC", "BTE", "MRD", "VTM", "SUC", "KON", "KUL", "TEP", "TEU", "ENC"];
+function badName(s) { const r = s.split("").reverse().join(""); return BAD.some(w => s.includes(w) || r.includes(w)); }
 const land = () => W > H * 1.15 && W >= 560;
 function panel() { return land() ? { x: W - 236, y: TOP + 4, w: 228, h: H - TOP - 12 } : { x: 8, y: H - 126, w: W - 16, h: 118 }; }
 function figBox(kind) {
@@ -584,10 +587,16 @@ function mkLevel(kind, P, c, sp, R) {
   const gkeys = P.giv.filter(k => !P.extra.includes(k)), gs = gkeys.map(k => F.A.get(k).val);
   let names = null, tname = "?", cname = "";
   if (sp.names) {
-    const vn = VNAMES[Math.floor(R() * VNAMES.length)], used = new Set([vn]);
     const edges = [...new Set([c.legs[0], c.legs[1], tg.a, tg.b].map(GEO.n360))];
-    const pool = RNAMES.split("").filter(x => !used.has(x)); GEO.shuffle(R, pool);
-    const rays = edges.map((d, i) => [d, pool[i]]), nm = d => rays.find(r => r[0] === GEO.n360(d))[1];
+    // on tire les lettres jusqu'à ce qu'aucun des noms d'angle possibles (toutes les paires de demi-droites) ne forme un mot interdit
+    let vn, rays, n = 0;
+    do {
+      vn = VNAMES[Math.floor(R() * VNAMES.length)];
+      const pool = RNAMES.split(""); GEO.shuffle(R, pool);
+      rays = edges.map((d, i) => [d, pool[i]]);
+    } while (++n < 200 && rays.some(a => rays.some(b => a !== b && badName(a[1] + vn + b[1]))));
+    if (rays.some(a => rays.some(b => a !== b && badName(a[1] + vn + b[1])))) return null;
+    const nm = d => rays.find(r => r[0] === GEO.n360(d))[1];
     names = { v: c.v, vname: vn, rays };
     tname = "^" + nm(tg.a) + vn + nm(tg.b); cname = "^" + nm(c.legs[0]) + vn + nm(c.legs[1]);
   }
