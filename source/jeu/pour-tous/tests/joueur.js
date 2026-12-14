@@ -30,7 +30,11 @@ const out = process.argv[3], QI = +(process.argv[4] || 0); fs.mkdirSync(out, { r
   const solveAt = async wrong => {
     for (let g = 0; g < 8; g++) {
       await honest();
-      const st = await p.evaluate(() => { const G = __p.G(), F = G.F, R = __p.planRoute(); if (R.end !== "glitch") return null;
+      const st = await p.evaluate(() => { const G = __p.G(), F = G.F, R = __p.planRoute();
+        const chainFor = k => { const kn = __p.truthStart(F); Object.keys(G.sol).forEach(x => { if (G.sol[x].v === F.sec[x].m) kn.set(x, G.sol[x].v); }); const { steps } = __p.solveAll(F, kn, true, __p.allowFor(G.lv)); return __p.neededSteps(steps, [k]).map(s => ({ key: s.key, k: s.k, v: F.sec[s.key].m })); };
+        // le jeu demande un angle précis (démasquer un tag violet) : celui-là d'abord
+        if (G.open && document.querySelector(".stks") && !(G.sol[G.open] && G.sol[G.open].v === F.sec[G.open].m)) return { k: G.open, chain: chainFor(G.open) };
+        if (R.end !== "glitch") return null;
         const rts = __p.solvableRoutes(F, __p.allowFor(__p.G().lv)); const want = rts.map(rt => rt.find(x => x.k === R.pend.k)).find(Boolean); if (!want) return { err: "aucune route juste par cet aiguillage" };
         const kn = __p.truthStart(F); Object.keys(G.sol).forEach(k => { if (G.sol[k].v === F.sec[k].m) kn.set(k, G.sol[k].v); });
         const { steps } = __p.solveAll(F, kn, true, __p.allowFor(__p.G().lv)); return { k: want.sec, chain: __p.neededSteps(steps, [want.sec]).map(s => ({ key: s.key, k: s.k, v: F.sec[s.key].m })) }; });
@@ -55,8 +59,12 @@ const out = process.argv[3], QI = +(process.argv[4] || 0); fs.mkdirSync(out, { r
     const L = await p.evaluate(qi => __p.Q[qi].lv.length, QI);
     for (let j = 0; j < L; j++) {
       await cards(); await cap("ville-" + j);
-      await solveAt(j === 2 ? 7 : 0); await honest(); await cap("pret-" + j); await rideEnd();
-      if (j === 2) { await cards(); await cap("apres-chute"); await solveAt(); await honest(); await rideEnd(); }
+      // au piège : s'il y a un tag violet, il le croit (croix + son nombre), comme un joueur pressé ; sinon un nombre faux
+      const fake = j === 2 && await p.evaluate(() => { const F = __p.G().F, vk = Object.keys(F.vio)[0]; if (!vk) return null; const S = F.sec[vk], o = F.all.find(T => __p.rulesFor(F, T).rules.some(r => r.k === "croix" && r.src[0].key === vk)); return o ? { k: o.key, v: F.vio[vk] } : null; });
+      if (fake) { await honest(); await tapK(fake.k); await cap("croit-le-violet"); await p.click('.stk[data-s="croix"]'); await w(120); await cap("clavier-violet");
+        if (await p.$(".keys")) { for (const d of String(fake.v)) await p.click(`.keys button[data-n="${d}"]`); await p.click('.keys button[data-n="ok"]'); await w(100); } else console.log("PROBLÈME : pas de clavier pour croix sur le violet"); }
+      await solveAt(j === 2 && !fake ? 7 : 0); await honest(); await cap("pret-" + j); await rideEnd();
+      if (j === 2) { await cap("apres-chute"); await cards(); await cap("apres-chute-2"); await solveAt(); await honest(); await cap("pret-bis"); await rideEnd(); }
       await cards();
       if (await p.$("#red .cards")) { await cap("preuve"); for (const k of [0, 1, 2]) { await p.click(`#red button[data-j="${k}"]`); await w(100); } await w(1000); }
       await cap("fin-" + j);

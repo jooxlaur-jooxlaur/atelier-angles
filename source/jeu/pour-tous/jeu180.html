@@ -233,6 +233,23 @@ const LV = [
     sq: [[[80, 300], [340, 300], [80, 130]], [[260, 300], [20, 300], [260, 40]], [[260, 140], [340, 140], [260, 40]]],
     start: [20, 300], spot: [340, 80], glitch: [[80, 300], [260, 196.1], [260, 140]], fz: [[260, 196.1], [260, 140]],
     tags: [[[80, 300], [260, 196.1], [80, 130]], [[260, 140], [340, 140], [340, 80]]], holes: [[0, .1], [3, .3]], cans: [[2, .5], [5, .5]] },
+  /* 11 */ { q: "LA CROIX", teach: "croix", what: "face à face : pareils", sym: [], say: "2 rails se croisent. Regarde en face.", honest: true,
+    lines: [[20, 180, 340, 180], [83.6, 294.9, 276.4, 65.1]],
+    start: [20, 180], spot: [276.4, 65.1], glitch: [[180, 180]], fz: [[180, 180]],
+    tags: [[[180, 180], [340, 180], [83.6, 294.9]]], holes: [[0, .3]], cans: [[1, .78]] },
+  /* 12 */ { q: "L'ÉPINGLE", what: "croix puis coin : un virage serré", sym: [], say: "Virage en épingle. 2 stickers.",
+    lines: [[20, 200, 340, 200], [180, 40, 180, 350], [294.9, 103.6, 65.1, 296.4, { lie: 6 }]], sq: [[[180, 200], [340, 200], [180, 40]]],
+    start: [340, 200], spot: [294.9, 103.6], glitch: [[180, 200]], fz: [[180, 200]],
+    tags: [[[180, 200], [180, 350], [65.1, 296.4]]], holes: [[0, .72]], cans: [[2, .25], [0, .62]] },
+  /* 13 */ { q: "LES FAUSSAIRES", what: "le piège : un tag violet qui ment", sym: ["vio"], say: "Un tag violet… qui l'a peint ?",
+    lines: [[20, 240, 340, 240], [100, 340, 260, 60, { lie: 8 }]],
+    start: [20, 240], spot: [260, 60], glitch: [[157.1, 240]], fz: [[157.1, 240]],
+    tags: [[[157.1, 240], [260, 60], [340, 240]], [[157.1, 240], [340, 240], [100, 340], 120]], holes: [[0, .2]], cans: [[1, .8], [0, .32]] },
+  /* 14 */ { q: "LA PLACE DES CROISÉS", what: "mini-boss : 2 routes, un Faussaire", sym: [], say: "Les Croisés regardent. Courte ou longue ?", proof: true, proofK: "croix",
+    lines: [[20, 320, 340, 320, { lie: -5 }], [90, 340, 340, 173.3, { lie: 7 }], [20, 200, 340, 200], [180, 40, 180, 280], [65.1, 296.4, 294.9, 103.6, { lie: 6 }]], sq: [[[180, 200], [340, 200], [180, 40]]],
+    start: [20, 320], spot: [294.9, 103.6], glitch: [[120, 320], [300, 200], [180, 200]], fz: [[180, 200], [300, 200]],
+    tags: [[[120, 320], [340, 173.3], [340, 320]], [[120, 320], [340, 320], [90, 340], 146], [[300, 200], [20, 200], [340, 173.3]], [[180, 200], [65.1, 296.4], [20, 200]]],
+    holes: [[0, .2], [2, .9]], cans: [[1, .5], [4, .3], [3, .25]] },
 ];
 LV.forEach((L, i) => L.id = i);
 
@@ -454,7 +471,7 @@ function solvableRoutes(F, allow) { const { kn } = solveAll(F, truthStart(F), tr
 const Q = [
   { n: "LA LIGNE", crew: "les Plats", col: "#3ee8ff", k: "ligne", lv: [0, 1, 4, 5, 6], mus: [0, 3, 7, 10], bpm: 112 },
   { n: "LE COIN", crew: "les Carrés", col: "#ffd23f", k: "coin", lv: [7, 8, 9, 10], mus: [0, 4, 7, 11], bpm: 104 },
-  { n: "LA CROIX", crew: "les Croisés", col: "#ff4fa3", k: "croix", lv: [], mus: [0, 3, 6, 10], bpm: 120 },
+  { n: "LA CROIX", crew: "les Croisés", col: "#ff4fa3", k: "croix", lv: [11, 12, 13, 14], mus: [0, 3, 6, 10], bpm: 120 },
   { n: "LA PART", crew: "les Parts", col: "#7dff9a", k: "part", lv: [], mus: [0, 2, 7, 9], bpm: 108 },
   { n: "LES JUMEAUX", crew: "les Jumeaux", col: "#b98cff", k: "f", lv: [2, 3], mus: [0, 5, 7, 12], bpm: 116 },
   { n: "LA BOUCLE", crew: "la Boucle", col: "#4f8cff", k: "tri", lv: [], mus: [0, 3, 5, 7], bpm: 124 },
@@ -781,6 +798,7 @@ function labelOf(key) {
   const F = G.F, S = F.sec[key];
   if (F.pink[key]) return { t: String(S.m), kind: "pink" };
   if (F.vio[key] !== undefined && !G.sol[key]) return { t: String(F.vio[key]), kind: "vio" };
+  if (F.vio[key] !== undefined && G.sol[key].v === S.m && F.vio[key] !== S.m) return { t: (G.ok[key] ? "✓ " : "") + G.sol[key].v, kind: "mine", lie: F.vio[key] };
   if (G.sol[key]) return { t: (G.ok[key] ? "✓ " : "") + G.sol[key].v, kind: G.ok[key] ? "okv" : "val" };
   return { t: "?", kind: "q" };
 }
@@ -875,9 +893,10 @@ function draw() {
     const lg = el("g", { transform: `translate(${f1(o.p[0])} ${f1(o.p[1])}) scale(${f1(c)})`, class: "lb" + (G.pulse.includes(key) ? " pulse" : ""), "data-lb": key }, gl);
     if (lb.kind === "q") { el("circle", { r: 17, fill: C.yel }, lg); txt(lg, 0, 1, "?", 20, C.ink); }
     else {
-      const w = 16 + lb.t.length * 12.5, bg = lb.kind === "pink" ? C.pink : lb.kind === "vio" ? C.vio : C.yel;
-      el("rect", { x: -w / 2, y: -15, width: w, height: 30, rx: 10, fill: bg, stroke: lb.kind === "val" ? C.ink : "none", "stroke-width": 2, "stroke-dasharray": "4 3" }, lg);
-      txt(lg, 0, 1, lb.t, 20, lb.kind === "pink" ? "#fff" : lb.kind === "vio" ? "#1d0b33" : C.ink);
+      const w = 16 + lb.t.length * 12.5, bg = lb.kind === "pink" ? C.pink : lb.kind === "vio" ? C.vio : lb.kind === "mine" ? C.ink : C.yel;
+      if (lb.kind === "mine") { el("rect", { x: -16, y: -40, width: 32, height: 22, rx: 7, fill: C.vio, opacity: .85 }, lg); txt(lg, 0, -29, String(lb.lie), 16, "#1d0b33"); el("path", { d: "M-15 -29H15", stroke: "#1d0b33", "stroke-width": 2.5 }, lg); }
+      el("rect", { x: -w / 2, y: -15, width: w, height: 30, rx: 10, fill: bg, stroke: lb.kind === "val" ? C.ink : lb.kind === "mine" ? LOOK.you.cap : "none", "stroke-width": lb.kind === "mine" ? 3 : 2, "stroke-dasharray": lb.kind === "mine" ? "" : "4 3" }, lg);
+      txt(lg, 0, 1, lb.t, 20, lb.kind === "pink" ? "#fff" : lb.kind === "vio" ? "#1d0b33" : lb.kind === "mine" ? LOOK.you.cap : C.ink);
     }
     if (!F.pink[key]) { const hit = el("circle", { cx: o.p[0], cy: o.p[1], r: 25 * c, fill: "transparent", id: "q-" + key.replace(/\|/g, "_"), "data-k": key, style: "cursor:pointer" }, gl); hit.addEventListener("click", e => { e.stopPropagation(); if (G.ph === "plan" && !G.dragged) tapLabel(key); }); }
   });
