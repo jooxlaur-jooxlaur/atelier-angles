@@ -24,8 +24,10 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     let figs = 0, vus = 0; const faux = [];
     for (const c of CH) for (let i = 0; i < 700; i++) for (const k of ["mur", "feuille"]) {
       const lv = genLevel(k, 0, c); if (!lv || !lv.names) continue; figs++;
-      const R = lv.names.rays.map(r => r[1]), v = lv.names.vname;
-      for (const a of R) for (const d of R) if (a !== d) { vus++; const m = mauvais(a + v + d); if (m && faux.length < 5) faux.push(a + v + d + " (" + m + ")"); }
+      for (const N of [lv.names].concat(lv.names.more ? [lv.names.more] : [])) {   // le F : 2 sommets nommés
+        const R = N.rays.map(r => r[1]), v = N.vname;
+        for (const a of R) for (const d of R) if (a !== d) { vus++; const m = mauvais(a + v + d); if (m && faux.length < 5) faux.push(a + v + d + " (" + m + ")"); }
+      }
     }
     return { figs, vus, faux };
   });
@@ -83,7 +85,9 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     // la Part : aide 1 = on colle (la cible est le grand angle) ; sinon on enlève
     part: { tout: "SEULE PART", toutVal: s => s.ps[0], other: s => s.want === s.total ? -1 : s.total + s.ps.reduce((a, b) => a + b, 0), otherWhy: "NE L'AJOUTE PAS", otherAt: 0, trap: null, far: "PAS AU MÊME SOMMET", vrai: "ADJACENTS" },
     // la Croix : l'angle à trouver est en face d'une mesure donnée (recopier) ; se tromper = prendre son voisin (180 − la réponse)
-    croix: { tout: "VOISIN", toutVal: s => 180 - s.want, ap: s => 180 - s.want, apWhy: "VOISIN", other: s => 180 - s.want, otherWhy: "VOISIN", otherAt: 0, trap: "PAS DE NOM", far: "PAS EN FACE", vrai: "OPPOSÉS PAR LE SOMMET" },
+    croix: { tout: "VOISIN", toutVal: s => 180 - s.want, ap: s => 180 - s.want, apWhy: "VOISIN", other: s => 180 - s.want, otherWhy: "VOISIN", otherAt: 0, trap: "PAS DE NOM", trapSmallOk: true, far: "PAS EN FACE", vrai: "OPPOSÉS PAR LE SOMMET" },
+    // le F : l'angle à trouver est à la même place qu'une mesure donnée (recopier) ; se tromper = prendre son voisin
+    f: { tout: "VOISIN", toutVal: s => 180 - s.want, ap: s => 180 - s.want, apWhy: "VOISIN", other: s => 180 - s.want, otherWhy: "VOISIN", otherAt: 0, trap: "PAS DE « // »", trapSmallOk: true, far: "PAS À LA MÊME PLACE", vrai: "CORRESPONDANTS" },   // petit écran : le mur du F n'a pas la place pour le piège en plus des noms (il reste dans « sans aide »)
     ligne: { tout: "TOUTE LA LIGNE", other: (s) => 90 - s.ps.reduce((a, b) => a + b, 0), otherWhy: "PAS 90", trap: "PAS DE NOM", far: "PAS AU MÊME POINT", vrai: "SUPPLÉMENTAIRES" },
   };
 
@@ -99,7 +103,7 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
   s = await st(); if (s.mapX <= x0 + 50) pbs.push("carte : elle ne glisse pas au doigt (" + x0 + " → " + s.mapX + ")"); await shot("carte-glissee");
   if (s.ph !== "map") pbs.push("carte : glisser a lancé une étape");
 
-  for (const ch of ["coin", "ligne", "part", "croix"]) {
+  for (const ch of ["coin", "ligne", "part", "croix", "f"]) {
     const E = EXP[ch];
     await press("play");
     // la règle : elle s'arrête après chaque phrase et attend
@@ -124,7 +128,7 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     if (Math.abs(s.eye - s.want) < 5) pbs.push(ch + " aide 2 : l'œil donne presque la réponse");
     await tryVal(s.eye, "LA VUE MENT"); await shot(ch + "-aide2-vue-ment");
     const ap = E.ap ? E.ap(s) : ch === "part" ? s.ps[0] : s.gs[0];
-    await tryVal(ap, Math.abs(ap - s.eye) <= 2 ? "LA VUE MENT" : E.apWhy || "AUTRE PART");   // si l'œil tombe sur ce nombre, « la vue ment » passe d'abord await shot(ch + "-aide2-autre-part");
+    await tryVal(ap, Math.abs(ap - s.eye) <= 2 ? "LA VUE MENT" : E.apWhy || "AUTRE PART"); await shot(ch + "-aide2-autre-part");   // si l'œil tombe sur ce nombre, « la vue ment » passe d'abord
     await drag(ap + 1 === s.want ? ap + 2 : ap + 1); await press("go");
     await wait(s => s.ph === "answer"); await shot(ch + "-aide2-reponse");
     s = await setOf(ch + "-aide2-rev", ch, s => s.kind === "aide2" && s.rev); await shot(ch + "-aide2-revanche");
@@ -166,7 +170,7 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     const tap = async q => { await p.mouse.click(q.x, q.y); await p.waitForTimeout(vite ? 200 : 1700); };
     const trap = pts.find(q => q.kind === "trap"), far = pts.find(q => q.kind === "giv" && !q.ok);
     if (trap) { await tap(trap); s = await st(); if (!(s.msg || "").includes(E.trap)) pbs.push(ch + " mur : le piège dit « " + s.msg + " »"); await shot(ch + "-mur-piege"); }
-    else if (E.trap) pbs.push(ch + " mur : pas de piège dans la figure");
+    else if (E.trap && !(E.trapSmallOk && VP[0] < 400)) pbs.push(ch + " mur : pas de piège dans la figure");
     if (!E.trap && trap) pbs.push(ch + " mur : un piège dans un chapitre qui n'en a pas");
     if (far) { await tap(far); s = await st(); if (!(s.msg || "").includes(E.far)) pbs.push(ch + " mur : la mesure d'ailleurs dit « " + s.msg + " »"); await shot(ch + "-mur-ailleurs"); }
     for (const q of pts.filter(q => q.ok)) { await tap(q); await shot(ch + "-mur-trouve-" + q.kind); }
