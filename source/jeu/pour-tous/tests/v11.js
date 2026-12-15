@@ -82,6 +82,8 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     coin: { tout: "TOUT LE COIN", other: (s) => 180 - s.ps.reduce((a, b) => a + b, 0), otherWhy: "PAS 180", trap: "PAS DE CARRÉ", far: "PAS DANS LE COIN", vrai: "COMPLÉMENTAIRES" },
     // la Part : aide 1 = on colle (la cible est le grand angle) ; sinon on enlève
     part: { tout: "SEULE PART", toutVal: s => s.ps[0], other: s => s.want === s.total ? -1 : s.total + s.ps.reduce((a, b) => a + b, 0), otherWhy: "NE L'AJOUTE PAS", otherAt: 0, trap: null, far: "PAS AU MÊME SOMMET", vrai: "ADJACENTS" },
+    // la Croix : l'angle à trouver est en face d'une mesure donnée (recopier) ; se tromper = prendre son voisin (180 − la réponse)
+    croix: { tout: "VOISIN", toutVal: s => 180 - s.want, ap: s => 180 - s.want, apWhy: "VOISIN", other: s => 180 - s.want, otherWhy: "VOISIN", otherAt: 0, trap: "PAS DE NOM", far: "PAS EN FACE", vrai: "OPPOSÉS PAR LE SOMMET" },
     ligne: { tout: "TOUTE LA LIGNE", other: (s) => 90 - s.ps.reduce((a, b) => a + b, 0), otherWhy: "PAS 90", trap: "PAS DE NOM", far: "PAS AU MÊME POINT", vrai: "SUPPLÉMENTAIRES" },
   };
 
@@ -97,7 +99,7 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
   s = await st(); if (s.mapX <= x0 + 50) pbs.push("carte : elle ne glisse pas au doigt (" + x0 + " → " + s.mapX + ")"); await shot("carte-glissee");
   if (s.ph !== "map") pbs.push("carte : glisser a lancé une étape");
 
-  for (const ch of ["coin", "ligne", "part"]) {
+  for (const ch of ["coin", "ligne", "part", "croix"]) {
     const E = EXP[ch];
     await press("play");
     // la règle : elle s'arrête après chaque phrase et attend
@@ -121,8 +123,8 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     s = await setOf(ch + "-aide2", ch, s => s.kind === "aide2"); await shot(ch + "-aide2-pose");
     if (Math.abs(s.eye - s.want) < 5) pbs.push(ch + " aide 2 : l'œil donne presque la réponse");
     await tryVal(s.eye, "LA VUE MENT"); await shot(ch + "-aide2-vue-ment");
-    const ap = ch === "part" ? s.ps[0] : s.gs[0];
-    await tryVal(ap, "AUTRE PART"); await shot(ch + "-aide2-autre-part");
+    const ap = E.ap ? E.ap(s) : ch === "part" ? s.ps[0] : s.gs[0];
+    await tryVal(ap, Math.abs(ap - s.eye) <= 2 ? "LA VUE MENT" : E.apWhy || "AUTRE PART");   // si l'œil tombe sur ce nombre, « la vue ment » passe d'abord await shot(ch + "-aide2-autre-part");
     await drag(ap + 1 === s.want ? ap + 2 : ap + 1); await press("go");
     await wait(s => s.ph === "answer"); await shot(ch + "-aide2-reponse");
     s = await setOf(ch + "-aide2-rev", ch, s => s.kind === "aide2" && s.rev); await shot(ch + "-aide2-revanche");
@@ -171,7 +173,7 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     s = await wait(s => s.mur && s.mur.step === 1); await shot(ch + "-mur-cartes");
     const bad = s.mur.cards.findIndex(c => c !== ch), good = s.mur.cards.indexOf(ch);
     await p.evaluate(i => api.press("card:" + i), bad); await p.waitForTimeout(vite ? 150 : 400); await shot(ch + "-mur-carte-fausse");
-    s = await st(); if (!(s.msg || "").includes("PAS DE")) pbs.push(ch + " mur : la carte fausse ne dit pas pourquoi");
+    s = await st(); if (!(s.msg || "").includes("PAS")) pbs.push(ch + " mur : la carte fausse ne dit pas pourquoi");
     await p.waitForTimeout(vite ? 200 : 1300);
     await p.evaluate(i => api.press("card:" + i), good);
     await wait(s => s.mur && s.mur.done); await shot(ch + "-mur-preuve");
@@ -189,7 +191,7 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     if (!(await p.evaluate(k => api.open(k), nodes.findIndex(q => q.ch === ch && q.st === "train")))) pbs.push(ch + " : l'entraînement ne s'ouvre pas après la feuille");
   }
   // l'entraînement libre : des figures mélangées, sans fin ; on sort par la carte
-  const tk = nodes.findIndex(q => q.ch === "part" && q.st === "train");   // le dernier entraînement : il mélange les 3 chapitres
+  const tk = nodes.map((q, i) => q.st === "train" ? i : -1).filter(i => i >= 0).pop();   // le dernier entraînement : il mélange tous les chapitres
   await press("node:" + tk); const seen = new Set();
   for (let j = 0; j < 9; j++) { s = await setOf("train" + j, "x", s => s.kind === "train"); seen.add(s.ch + ":" + s.total); if (j < 2) await shot("train" + j); await drag(s.want); await press("go"); await wait(s => s.ph === "win"); }
   s = await wait(s => inSet(s) && s.kind === "train"); if (s.ph !== "set" && s.ph !== "trap") pbs.push("l'entraînement s'arrête tout seul");
