@@ -166,7 +166,7 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     s = await wait(s => s.mur && s.mur.step === 1); await shot(ch + "-mur-cartes");
     const bad = s.mur.cards.findIndex(c => c !== ch), good = s.mur.cards.indexOf(ch);
     await p.evaluate(i => api.press("card:" + i), bad); await p.waitForTimeout(vite ? 150 : 400); await shot(ch + "-mur-carte-fausse");
-    s = await st(); if (!(s.msg || "").includes("ICI, PAS DE")) pbs.push(ch + " mur : la carte fausse ne dit pas pourquoi");
+    s = await st(); if (!(s.msg || "").includes("PAS DE")) pbs.push(ch + " mur : la carte fausse ne dit pas pourquoi");
     await p.waitForTimeout(vite ? 200 : 1300);
     await p.evaluate(i => api.press("card:" + i), good);
     await wait(s => s.mur && s.mur.done); await shot(ch + "-mur-preuve");
@@ -208,6 +208,17 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
       if (s.node !== 10) pbs.push("adulte : aller à l'étape 10 donne l'étape " + s.node);
       await p.waitForTimeout(200); await shot("adulte-dans-niveau");
       await press("dev"); await p.click('#dev [data-k="next"]'); s = await wait(s => s.node === 11, 3000);
+      // la bande adulte : la flèche de droite avance d'un moment (une phrase, un exercice, le piège, la carte…), celle de gauche recule
+      let m0 = await p.evaluate(() => api.mom());
+      for (let i = 0; i < 12; i++) {
+        await p.mouse.click(VP[0] - 30, 64 + 23); await p.waitForTimeout(120);
+        const m1 = await p.evaluate(() => api.mom());
+        if (m1.i <= m0.i && m0.i < m0.n - 1) pbs.push(`adulte : la flèche de droite n'avance pas (${m0.lab} → ${m1.lab})`);
+        if (i === 3 || i === 9) await shot("adulte-fleche-" + m1.lab.replace(/[^A-Z0-9]+/gi, "-").toLowerCase());
+        m0 = m1;
+      }
+      await p.mouse.click(30, 64 + 23); await p.waitForTimeout(120);
+      if ((await p.evaluate(() => api.mom())).i >= m0.i) pbs.push("adulte : la flèche de gauche ne recule pas");
       await press("dev"); await p.click('#dev [data-k="off"]'); if ((await st()).dev) pbs.push("adulte : on ne peut pas le quitter");
     } else console.log("(mot de l'accès adulte non donné au robot : MOT_ADULTE)");
   }

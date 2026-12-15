@@ -32,7 +32,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TS = VITE ? 0.08 : 1;
 const KEY = "angles-180-v11";
-const VERSION = "11.0";
+const VERSION = "11.1";
 const JOURNAL0 = /[?&]journal/.test(location.search), JKEY = "angles-180-v11-journal";
 let JL = []; try { JL = JSON.parse(localStorage.getItem(JKEY) || "[]"); } catch (e) { JL = []; }
 const FONT = "Lexend, system-ui, sans-serif";
@@ -315,6 +315,7 @@ if (SEEDQ) SAVE.seed = +SEEDQ;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { } };
 const calm = () => SAVE.calm ?? RM;
 const CS = id => (SAVE.ch[id] = SAVE.ch[id] || { slots: 0, card: false, seen: false });
+function setDev(on) { SAVE.dev = on; save(); TOP = on ? 64 + DEVB : 64; relayout(); }
 
 /* ================= SON (fabriqué par le jeu, aucun fichier) ================= */
 let AC = null, master = null, musicG = null, nextBeat = 0, step = 0;
@@ -360,7 +361,9 @@ function setMute(m) { SAVE.mute = m; save(); if (master) master.gain.value = m ?
 /* ================= ÉCRAN ================= */
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
 let W = 0, H = 0, DPR = 1;
-const TOP = 64;
+let TOP = 64;   // 64 + la bande adulte (les 2 flèches) quand l'accès adulte est ouvert
+const DEVB = 46;
+TOP = SAVE.dev ? 64 + DEVB : 64;
 function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
@@ -432,6 +435,8 @@ function inWedge(b, p, sa, sw, mg) {
   return true;
 }
 const LS = 18;   // la taille des nombres sur la figure
+let TRAPN = 300;
+let LDIRS = [0, 0.3, -0.3, 0.55, -0.55], LRAT = 1.6;   // les directions essayées pour un nombre (part de l'angle), et combien il doit être plus près de son sommet que des autres
 function lay(P, box, k, o = {}) {
   const F = P.F, V = F.V, iss = [];
   const cy0 = V.reduce((s, v) => s + v.P[1], 0) / V.length;
@@ -481,19 +486,25 @@ function lay(P, box, k, o = {}) {
     const xs = poly.map(z => z[0]), ys = poly.map(z => z[1]); avoid.push({ x: Math.min(...xs) - 2, y: Math.min(...ys) - 2, w: Math.max(...xs) - Math.min(...xs) + 4, h: Math.max(...ys) - Math.min(...ys) + 4 });
     return { key: kk, poly, v: a.v };
   });
-  const labs = [];
+  const labs = [], arcV = new Set([...keyV, ...codes.map(c => c.v)]);
   for (const lb of o.labels || []) {
     const a = GEO.unkey(lb.key), p = VS[a.v], sa = sang(a.a), sw = n2pi(sa - sang(a.b));
     if (deg(sw) < 14) { iss.push("angle trop fin à l'écran"); continue; }
     const ra = clamp(0.3 * Math.min(along(a.v, a.a), along(a.v, a.b)), 27, 40), mid = sa - sw / 2, um = [Math.cos(mid), Math.sin(mid)];   // l'arc est plus grand que le petit carré : on le voit toujours
-    const w = tw(lb.s, LS, 900) + 14, h = LS * 1.3 + 6, he = Math.abs(um[0]) * w / 2 + Math.abs(um[1]) * h / 2;
+    const w = tw(lb.s, LS, 900) + 14, h = LS * 1.3 + 6;
     let got = null;
-    for (let e = 0; e <= 52 && !got; e += 4) {   // un nombre reste près de son sommet : on voit à quel angle il appartient
-      const dd = ra + 6 + he + e, c = [p[0] + um[0] * dd, p[1] + um[1] * dd], b = { x: c[0] - w / 2, y: c[1] - h / 2, w, h };
+    // un nombre reste près de son sommet : on voit à quel angle il appartient. On essaie d'abord le milieu de l'angle, puis un peu de côté (toujours dans l'angle)
+    for (let e = 0; e <= 52 && !got; e += 4) for (const f of LDIRS) {
+      if (got) break;
+      const md = mid + f * sw / 2, u2 = [Math.cos(md), Math.sin(md)], he = Math.abs(u2[0]) * w / 2 + Math.abs(u2[1]) * h / 2;
+      const dd = ra + 6 + he + e, c = [p[0] + u2[0] * dd, p[1] + u2[1] * dd], b = { x: c[0] - w / 2, y: c[1] - h / 2, w, h };
       if (b.x < box.x + 2 || b.y < box.y + 2 || b.x + b.w > box.x + box.w - 2 || b.y + b.h > box.y + box.h - 2) continue;
       if (!inWedge(b, p, sa, sw, 4)) continue;
       if (segs.some(sg => sg && boxSeg(b, sg.A, sg.B, 2))) continue;
       if (placed.some(q => boxHit(b, q, 4)) || avoid.some(q => boxHit(b, q, 2))) continue;
+      // on doit voir à quel angle il appartient : bien plus près de son sommet que de tout autre sommet qui porte un angle (retour du 15 décembre : « lequel fait 118, lequel fait 73 ? »)
+      const d0 = Math.hypot(c[0] - p[0], c[1] - p[1]);
+      if (VS.some((q, j) => j !== a.v && arcV.has(j) && Math.hypot(c[0] - q[0], c[1] - q[1]) < LRAT * d0)) continue;
       got = { c, b };
     }
     if (!got) { iss.push("un nombre sans place : " + lb.s); continue; }
@@ -688,16 +699,19 @@ function genLevel(kind, d = 0, ch = G.ch) { CALC.gen = true; try { return genLev
 function genLevel0(kind, d, ch, picked) {
   // l'entraînement : une règle déjà apprise au hasard (jusqu'au chapitre en cours), à un niveau sans aide au hasard
   if (kind === "train" && !picked) {
-    const R = GEO.rng(SAVE.seed * 31 + (SAVE.gen || 0) * 7 + 1), pool = CH.filter((c, i) => i <= CH.indexOf(ch));
-    const c = pool[Math.floor(R() * pool.length)];
-    return genLevel0("train", Math.floor(R() * c.spec.libre.length), c, true);
+    const pool = CH.filter((c, i) => i <= CH.indexOf(ch)); let lv = null;
+    for (let i = 0; i < 4 && !(lv && lv.L.ok); i++) {   // si la figure tirée ne tient pas dans l'écran, on tire une autre règle ou un autre niveau
+      const R = GEO.rng(SAVE.seed * 31 + (SAVE.gen || 0) * 7 + 1), c = pool[Math.floor(R() * pool.length)];
+      lv = genLevel0("train", Math.floor(R() * c.spec.libre.length), c, true);
+    }
+    return lv;
   }
   // petit écran : si la figure ne tient pas, on enlève d'abord le décor, puis le piège (l'écran s'adapte à la figure)
   const SPEC = ch.spec, sk = kind === "train" ? "libre" : kind, sp0 = SPEC[sk][Math.min(d, SPEC[sk].length - 1)];
   const tries = [sp0, { ...sp0, fam: { ...sp0.fam, decor: 0 } }, { ...sp0, fam: { ...sp0.fam, decor: 0, trap: false }, distract: 0 }, { ...sp0, fam: { lines: sp0.fam.lines, coin: sp0.fam.coin, decor: 0, trap: false }, distract: 0 }];   // dernier repli : 2 parts au lieu de 3
   let last = null;
   for (const sp of tries) {
-    for (let n = 0; n < 70; n++) {
+    for (let n = 0; n < (sp.fam.trap ? TRAPN : 70); n++) {   // une figure à piège est plus serrée : on en essaie davantage avant d'enlever le piège
       SAVE.gen = (SAVE.gen || 0) + 1;
       const R = GEO.rng(SAVE.seed * 7919 + SAVE.gen * 104729);
       const c = GEO.FAM[ch.fam](R, sp.fam);
@@ -781,7 +795,7 @@ function startLevel(kind, o = {}) {
   let lv = genLevel(kind, d);
   // le piège nouveau doit se montrer à son niveau : petit écran, on cherche encore quelques figures où il tient
   const sp = G.ch.spec[kind === "train" ? "libre" : kind][d];
-  for (let i = 0; i < 8 && kind === "libre" && sp && sp.fam.trap && !SAVE.traps[G.ch.id] && lv.c.trap === undefined; i++) lv = genLevel(kind, d);
+  for (let i = 0; i < 3 && kind === "libre" && sp && sp.fam.trap && !SAVE.traps[G.ch.id] && lv.c.trap === undefined; i++) lv = genLevel(kind, d);
   CALC.tk = []; CALC.res = null;
   lv.rev = !!o.rev; G.lv = lv; G.slotPop = 0; G.th = 0; G.tries = 0; G.msg = null; G.sprays = []; G.helped = false; G.hand = null; G.clean = false;
   G.help = kind === "aide1" ? 2 : kind === "aide2" ? 1 : 0;
@@ -902,7 +916,7 @@ function murCard(i) {
   const M = G.mur, now = performance.now(); if (M.step !== 1 || now < M.block) return;
   const c = M.cards[i], good = G.lv.ch.id; jlog("mur", { what: "la carte " + c, ok: c === good });
   if (c === good) { M.step = 2; M.t2 = now; M.anim = { id: "card:" + c, t0: now, ok: true }; SND.spray(); G.msg = null; }
-  else { M.bad.add(c); M.anim = { id: "card:" + c, t0: now, ok: false }; M.block = now + 1200 * Math.max(TS, 0.1); SND.no(); say(c === "ligne" ? "ICI, PAS DE LIGNE DROITE À UTILISER" : c === "coin" ? "ICI, PAS DE PETIT CARRÉ" : "ICI, PAS DE CROIX"); }
+  else { M.bad.add(c); M.anim = { id: "card:" + c, t0: now, ok: false }; M.block = now + 1200 * Math.max(TS, 0.1); SND.no(); say(c === "ligne" ? "PAS DE LIGNE DROITE ICI" : c === "coin" ? "PAS DE PETIT CARRÉ ICI" : "PAS DE CROIX ICI"); }
 }
 function proofLines() {
   const lv = G.lv, nm = d => lv.names.rays.find(r => r[0] === GEO.n360(d))[1], calc = lv.tname + " = " + lv.total + "° − " + lv.ps.map(g => g + "°").join(" − ") + " = " + lv.want + "°";
@@ -962,18 +976,26 @@ function update(dt, now) {
   G.sprays.forEach(s => s.age += dt);
 }
 function addSpray(s) {
-  const lv = G.lv, L = lv.L, c = L.VS[lv.v], b = L.box, size = fitSize(s, b.w - 30, 24, 16, 900), w = tw(s, size, 900) + 20, h = size * 1.4;
-  const boxes = L.labs.map(l => l.b).concat(L.letters.map(l => l.b));
-  let best = null;
-  for (let r = 70; r <= 260 && !best; r += 20) for (let i = 0; i < 16 && !best; i++) {
-    const a = i * TAU / 16, x = c[0] + Math.cos(a) * r, y = c[1] + Math.sin(a) * r, bx = { x: x - w / 2, y: y - h / 2, w, h };
-    if (bx.x < b.x || bx.y < b.y || bx.x + bx.w > b.x + b.w || bx.y + bx.h > b.y + b.h) continue;
-    if (boxes.some(q => boxHit(bx, q, 4))) continue;
-    if (L.segs.some(sg => sg && boxSeg(bx, sg.A, sg.B, 2))) continue;
-    if (Math.hypot(x - c[0], y - c[1]) < rapR() + 20 && lv.kind !== "feuille") continue;
-    best = [x, y];
+  // le calcul gagnant s'écrit sur la figure, jamais sur une lettre, un nombre, un nom de ligne ou la croix d'un point
+  const lv = G.lv, L = lv.L, c = L.VS[lv.v], b = L.box, big = fitSize(s, b.w - 30, 24, 16, 900);
+  const boxes = L.labs.map(l => l.b).concat(L.letters.map(l => l.b), (L.lnames || []).map(l => l.b), L.letters.filter(l => l.mark).map(l => ({ x: l.mark[0] - 9, y: l.mark[1] - 9, w: 18, h: 18 })));
+  const fits = (x, y, w, h, segs) => { const bx = { x: x - w / 2, y: y - h / 2, w, h }; return !(bx.x < b.x || bx.y < b.y || bx.x + bx.w > b.x + b.w || bx.y + bx.h > b.y + b.h) && !boxes.some(q => boxHit(bx, q, 4)) && !(segs && L.segs.some(sg => sg && boxSeg(bx, sg.A, sg.B, 2))); };
+  let best = null, size = big;
+  for (const z of [...new Set([big, Math.min(big, 20), 16])]) {   // en grand d'abord ; s'il n'y a pas la place, un peu plus petit
+    const w = tw(s, z, 900) + 20, h = z * 1.4;
+    for (let r = 70; r <= 260 && !best; r += 20) for (let i = 0; i < 16 && !best; i++) {   // autour du sommet
+      const a = i * TAU / 16, x = c[0] + Math.cos(a) * r, y = c[1] + Math.sin(a) * r;
+      if (Math.hypot(x - c[0], y - c[1]) < rapR() + 20 && lv.kind !== "feuille") continue;
+      if (fits(x, y, w, h, true)) best = [x, y];
+    }
+    for (let y = b.y + b.h - h / 2 - 4; y > b.y + h / 2 && !best; y -= 6) for (const x of [0, -0.2, 0.2, -0.3, 0.3].map(f => b.x + b.w * (0.5 + f))) if (!best && fits(x, y, w, h, true)) best = [x, y];   // une ligne libre, du bas vers le haut
+    if (best) { size = z; break; }
   }
-  if (!best) best = [b.x + b.w / 2, b.y + b.h - h / 2 - 4];
+  if (!best) {   // la figure est pleine : le calcul peut passer sur un trait, jamais sur un texte
+    const w = tw(s, 16, 900) + 20, h = 16 * 1.4; size = 16;
+    for (let y = b.y + b.h - h / 2 - 4; y > b.y + h / 2 && !best; y -= 6) for (const x of [0, -0.2, 0.2, -0.3, 0.3].map(f => b.x + b.w * (0.5 + f))) if (!best && fits(x, y, w, h, false)) best = [x, y];
+  }
+  if (!best) best = [b.x + b.w / 2, b.y + b.h - 16];
   G.sprays.push({ s, x: best[0], y: best[1], size, age: 0 });
   SND.spray();
 }
@@ -1108,7 +1130,7 @@ function drawRap(now, st = {}) {
   ctx.beginPath(); ctx.arc(kn[0], kn[1], 13, 0, TAU); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = paper ? "#fff" : C.ink; ctx.stroke();
   ctx.restore();
   // 0, 90, 180 sur le rapporteur, s'ils ne cachent rien
-  const avoid = L.labs.map(l => l.b).concat(L.letters.map(l => l.b), (L.lnames || []).map(l => l.b));
+  const avoid = L.labs.map(l => l.b).concat(L.letters.map(l => l.b), (L.lnames || []).map(l => l.b), L.letters.filter(l => l.mark).map(l => ({ x: l.mark[0] - 9, y: l.mark[1] - 9, w: 18, h: 18 })));
   [0, 90, 180].forEach(t => {
     const a = a0 - sg * rad(t), x = c[0] + Math.cos(a) * (Rw + 16), y = c[1] + Math.sin(a) * (Rw + 16), w = tw(String(t), 16, 700) + 4, b = { x: x - w / 2, y: y - 11, w, h: 22 };
     if (avoid.some(q => boxHit(b, q, 2)) || b.x < 0 || b.x + b.w > W || b.y < TOP || b.y + b.h > H) return;
@@ -1492,13 +1514,16 @@ function drawRuleCard(c, x, y, w, h, now, bad, at) {
 /* ---------- la carte gagnée ---------- */
 function drawCard(now) {
   ctx.fillStyle = "rgba(11,13,26,.9)"; ctx.fillRect(0, 0, W, H); TXT = [];   // ce qui est dessous ne se lit plus
-  const u = clamp(G.t / Math.max(0.05, 0.5 * TS), 0, 1), cw = Math.min(200, W - 60), ch = clamp(Math.min(cw * 1.3, H - 350), 140, 270), x = W / 2 - cw / 2, y = Math.max(TOP + 40, H / 2 - (ch + 140) / 2);
-  text("CARTE GAGNÉE", W / 2, y - 22, { size: 24, wt: 900, col: C.yel, glow: C.yel });
+  const u = clamp(G.t / Math.max(0.05, 0.5 * TS), 0, 1), side = W > H && H < 520;   // écran couché : la carte à gauche, son vrai nom à droite (comme la fin du chapitre)
+  const cw = side ? 160 : Math.min(200, W - 60), ch = side ? clamp(H - TOP - 70, 150, 240) : clamp(Math.min(cw * 1.3, H - 350), 140, 270);
+  const x = side ? W * 0.3 - cw / 2 : W / 2 - cw / 2, y = side ? TOP + 44 : Math.max(TOP + 40, H / 2 - (ch + 140) / 2);
+  text("CARTE GAGNÉE", x + cw / 2, y - 22, { size: 24, wt: 900, col: C.yel, glow: C.yel });
   ctx.save(); ctx.globalAlpha = easeOut(u); ctx.translate(0, (1 - easeOut(u)) * 40);   // elle monte (pas de zoom : les textes gardent leur taille)
   drawRuleBig(x, y, cw, ch, G.ch);
   ctx.restore();
-  const vy = y + ch + 26; drawVrai(G.ch, W / 2, vy, W - 30, clamp((G.t / Math.max(0.05, TS) - 0.6) / 0.5, 0, 1));
-  text("TOUCHE POUR CONTINUER", W / 2, Math.min(H - 24, vy + 118), { size: 18, wt: 800, col: C.wht });
+  const tx = side ? W * 0.66 : W / 2, vy = side ? y + 16 : y + ch + 26;
+  drawVrai(G.ch, tx, vy, side ? (W - tx) * 2 - 30 : W - 30, clamp((G.t / Math.max(0.05, TS) - 0.6) / 0.5, 0, 1));
+  text("TOUCHE POUR CONTINUER", tx, Math.min(H - 24, vy + (side ? 150 : 118)), { size: 18, wt: 800, col: C.wht });
   hit("cardgo", 0, 0, W, H);
 }
 /* le vrai nom (après le geste et l'image : on fait d'abord, le mot vient après), avec son astuce pour le retenir */
@@ -1580,10 +1605,23 @@ function drawHud(now) {
   if (inLv && G.ph !== "fin" && G.ch) {
     const n = NODES[G.node], kind = G.ph === "voir" ? "voir" : G.lv && G.lv.kind;
     const sub = G.lv && G.lv.rev ? "REVANCHE" : kind ? STEPN[kind] : "";
-    const cx = (60 + rx - 20) / 2, t1 = n.lab + " · " + G.ch.name, z1 = fitSize(t1, rx - 90, 16, 16, 800);
-    text(t1, cx, 22, { size: z1, wt: 800, col: C.wht });
-    if (sub) text(sub, cx, 44, { size: 16, wt: 900, col: G.lv && G.lv.rev ? C.yel : C.dim });
+    const cx = (60 + rx - 20) / 2, dv = SAVE.dev;
+    let t1 = n.lab + " · " + G.ch.name; if (dv && tw(t1, 16, 800) > rx - 90) t1 = n.lab;   // accès adulte, écran étroit : le numéro seul (la bande dit le reste)
+    const z1 = fitSize(t1, rx - 90, 16, 16, 800);
+    const rv = G.lv && G.lv.rev;
+    text(t1, cx, dv && !rv ? 30 : 22, { size: z1, wt: 800, col: C.wht });
+    if (sub && (!dv || rv)) text(sub, cx, 44, { size: 16, wt: 900, col: G.lv && G.lv.rev ? C.yel : C.dim });
     if (G.lv && Math.abs(G.kNow || 0) > 0.02 && !G.lv.paper && G.ph !== "glitch") eyeIcon(cx - tw(t1, z1, 800) / 2 - 18, 22, C.pink);
+  }
+  if (SAVE.dev && inLv && G.ch) {   // l'accès adulte : avancer ou reculer d'un moment (une phrase, un exercice, le piège, la carte…)
+    const y = 64 + DEVB / 2, mi = momNow();
+    ctx.fillStyle = "rgba(255,154,60,.16)"; ctx.fillRect(0, 64, W, DEVB - 2);
+    const chev = (x, dir) => { btnCircle(x, y, "rgba(255,154,60,.85)", () => { ctx.strokeStyle = C.ink; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(x - 4 * dir, y - 8); ctx.lineTo(x + 4 * dir, y); ctx.lineTo(x - 4 * dir, y + 8); ctx.stroke(); }); };
+    if (mi > 0) { chev(30, -1); hit("mprev", 6, 64, 48, DEVB); }
+    if (mi < MOM.length - 1) { chev(W - 30, 1); hit("mnext", W - 54, 64, 48, DEVB); }
+    let s = mi >= 0 ? MOM[mi].ch.name + " · " + MOM[mi].lab : G.ch.name;
+    if (mi >= 0 && tw(s, 16, 800) > W - 124) s = MOM[mi].lab;   // écran étroit : sans le nom du chapitre (il est en haut)
+    text(s, W / 2, y + 1, { size: fitSize(s, W - 120, 16, 16, 800), wt: 800, col: "#ffd2a8" });
   }
   text("v" + VERSION, 8, H - 12, { size: 16, wt: 400, col: C.dim, al: "left", a: 0.45 });
 }
@@ -1684,6 +1722,46 @@ const DEVH = "ltlhtjt932";
 function h53(str, seed = 180) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
 const DVS = `position:fixed;inset:0;z-index:6;background:rgba(11,13,26,.97);color:#f4f1ff;font:16px ${FONT};overflow-y:auto;padding:16px;box-sizing:border-box`;
 const DBT = (bg, fg) => `min-height:48px;min-width:48px;padding:0 14px;margin:4px 6px 4px 0;border:0;border-radius:12px;font:800 16px ${FONT};background:${bg};color:${fg};cursor:pointer`;
+function moments() {
+  const M = [];
+  CH.filter(c => c.spec).forEach(c => {
+    const S = c.voir.stops.length, ti = c.spec.libre.findIndex(s => s.fam.trap);
+    for (let d = 0; d <= S + 1; d++) M.push({ ch: c, st: "voir", d, lab: d === S + 1 ? "LA RÈGLE · LA FIN" : "LA RÈGLE · " + (d + 1) + "/" + (S + 1) });
+    M.push({ ch: c, st: "aide1", lab: "AVEC AIDE" }, { ch: c, st: "aide2", lab: "AVEC AIDE (VUE TORDUE)" });
+    c.spec.libre.forEach((s, d) => { if (d === ti) M.push({ ch: c, st: "trap", d, lab: "LE PIÈGE NOUVEAU" }); M.push({ ch: c, st: "libre", d, lab: "SANS AIDE · " + (d + 1) + "/" + c.spec.libre.length }); });
+    M.push({ ch: c, st: "card", lab: "LA CARTE GAGNÉE" }, { ch: c, st: "mur", lab: "LE MUR" }, { ch: c, st: "feuille", lab: "LA FEUILLE" }, { ch: c, st: "fin", lab: "LA FIN DU CHAPITRE" }, { ch: c, st: "train", lab: "ENTRAÎNEMENT" });
+  });
+  M.forEach((m, i) => { m.i = i; m.after = M.findIndex(q => q.ch === m.ch && q.st === "trap") >= 0 && i > M.findIndex(q => q.ch === m.ch && q.st === "trap"); });
+  return M;
+}
+const MOM = moments();
+function momNow() {          // où on est, parmi les moments
+  if (!G.ch) return -1;
+  const f = (st, d) => MOM.findIndex(m => m.ch === G.ch && m.st === st && (d === undefined || m.d === d));
+  if (G.ph === "voir") { const D = G.demo, S = G.ch.voir.stops.length; return f("voir", D.wait ? D.k + 1 : D.k >= S ? S + 1 : D.k); }
+  if (G.ph === "card") return f("card"); if (G.ph === "fin") return f("fin"); if (G.ph === "trap") return f("trap");
+  if (!G.lv) return -1;
+  if (G.lv.kind === "libre") return f("libre", Math.min(G.lv.d || 0, G.ch.spec.libre.length - 1));
+  return f(G.lv.kind);
+}
+function goMom(i) {
+  i = clamp(i, 0, MOM.length - 1); const m = MOM[i], c = m.ch;
+  devClose();
+  const st = { trap: "libre", card: "libre", fin: "feuille" }[m.st] || m.st;
+  G.node = NODES.findIndex(n => n.ch === c && n.st === st); G.ch = c; G.seq = STEPS.indexOf(st);
+  G.libreN = m.d || 0; G.cleanRun = 0; G.trainN = 0; CALC.open = false; G.msg = null; G.revoirFrom = null;
+  if (m.after) SAVE.traps[c.id] = true;   // on est passé par le piège : il ne se représente pas
+  if (m.st === "voir") {
+    startVoir(); const D = G.demo, V = c.voir, S = V.stops.length;
+    const t = m.d === 0 ? 0 : m.d <= S ? V.stops[m.d - 1] : V.end;
+    D.k = m.d === 0 ? 0 : m.d <= S ? m.d - 1 : S; D.wait = m.d > 0 && m.d <= S; G.t = t * VT(); D.clacs = V.clacs.filter(x => x < t).length;
+    return;
+  }
+  if (m.st === "trap") { SAVE.traps[c.id] = false; G.libreN = m.d; for (let k = 0; k < 4 && G.ph !== "trap"; k++) startLevel("libre"); return; }   // l'adulte veut voir le piège : on cherche plus longtemps une figure où il tient
+  if (m.st === "card") { G.libreN = c.spec.libre.length - 1; startLevel("libre"); G.ph = "card"; G.t = 0; SND.card(); return; }
+  if (m.st === "fin") { G.ph = "fin"; G.t = 0; G.lv = null; return; }
+  startLevel(m.st);
+}
 function devClose() { const d = document.getElementById("dev"); if (d) d.remove(); cv.focus(); }
 function devAsk() {
   if (SAVE.dev) { devPanel(); return; }
@@ -1693,7 +1771,7 @@ function devAsk() {
     <div data-m style="min-height:26px;margin:8px 0;color:#ff9a3c"></div>
     <button data-k="ok" style="${DBT("#ffd23f", "#10132a")}">Entrer</button><button data-k="no" style="${DBT("#2a2f5a", "#f4f1ff")}">Fermer</button></div>`;
   const inp = d.querySelector("input"), ok = () => {
-    if (h53("180:" + inp.value.trim().toLowerCase()) === DEVH) { SAVE.dev = true; save(); jlog("adulte"); devPanel(); }
+    if (h53("180:" + inp.value.trim().toLowerCase()) === DEVH) { setDev(true); jlog("adulte"); devPanel(); }
     else { d.querySelector("[data-m]").textContent = "Ce n'est pas ce mot-là."; inp.value = ""; inp.focus(); }
   };
   d.addEventListener("click", e => { const k = e.target.dataset && e.target.dataset.k; if (k === "ok") ok(); if (k === "no") devClose(); });
@@ -1719,7 +1797,7 @@ function devPanel() {
   h += `<div style="margin:12px 0 2px;color:#a3a8d1">Plus tard : ${LATER.join(", ").toLowerCase()}.</div>
     <div style="margin:18px 0 4px;font-weight:900">Réglages</div>
     <button data-k="off" style="${DBT("#2a2f5a", "#f4f1ff")}">Quitter l'accès adulte</button><button data-k="zero" style="${DBT("transparent", "#ff9a3c")};border:2px solid #ff9a3c">Remettre la partie à zéro</button>
-    <div style="margin:16px 0;color:#a3a8d1;line-height:1.5">Dans un niveau, le bouton rond « A » en haut rouvre ce panneau (étape d'avant, d'après, une autre figure, la réponse).<br>Pour ouvrir ce panneau depuis la carte : appui long (3 secondes) sur le logo 180.</div></div>`;
+    <div style="margin:16px 0;color:#a3a8d1;line-height:1.5">Dans un niveau, la bande orange en haut fait avancer ou reculer d'un moment (une phrase de la règle, un exercice, le piège, la carte, le mur, la feuille) ; au clavier : Page bas et Page haut. Le bouton rond « A » rouvre ce panneau.<br>Pour ouvrir ce panneau depuis la carte : appui long (3 secondes) sur le logo 180.</div></div>`;
   d.innerHTML = h;
   d.addEventListener("click", e => {
     const k = e.target.dataset && e.target.dataset.k; if (!k) return;
@@ -1731,7 +1809,7 @@ function devPanel() {
     if (k === "map") { devClose(); openMap(G.node); }
     if (/^n\d+$/.test(k)) { devClose(); startNode(+k.slice(1)); }
     if (/^t\d+$/.test(k)) { devClose(); const c = CH[+k.slice(1)]; SAVE.traps[c.id] = false; const kk = NODES.findIndex(n => n.ch === c && n.st === "libre"); G.node = kk; G.ch = c; G.seq = STEPS.indexOf("libre"); G.libreN = c.spec.libre.findIndex(s => s.fam.trap); G.cleanRun = 0; startLevel("libre"); }
-    if (k === "off") { SAVE.dev = false; save(); devClose(); if (G.ph === "map") openMap(); }
+    if (k === "off") { setDev(false); devClose(); if (G.ph === "map") openMap(); }
     if (k === "zero" && confirm("Remettre la partie à zéro ? Les étapes faites et les cartes gagnées seront effacées sur cet appareil.")) { const keep = { mute: SAVE.mute, calm: SAVE.calm, seed: SAVE.seed, dev: SAVE.dev }; SAVE = { ...keep, gen: 0, ch: {}, done: {}, traps: {}, glitch: false }; save(); devClose(); openMap(0); }
   });
   document.body.appendChild(d);
@@ -1751,6 +1829,7 @@ function press(id) {
   if (id.startsWith("node:")) { mapTap(+id.slice(5)); return; }
   if (id === "logo") return;                // l'appui long (3 s) se compte dans les gestes
   if (id === "dev") { devPanel(); return; }
+  if (id === "mprev" || id === "mnext") { const i = momNow(); goMom(i + (id === "mnext" ? 1 : -1)); return; }
   if (id === "trapnext") { if (G.trapK === 0) G.trapK = 1; else { SAVE.traps[G.lv.ch.id] = true; save(); jlog("piege"); G.ph = G.lv.paper ? "set" : "drop"; G.t = 0; SND.drop(); } return; }
   if (id === "minus") { if (G.ph === "set") setTh(G.th - 1); return; }
   if (id === "plus") { if (G.ph === "set") setTh(G.th + 1); return; }
@@ -1816,6 +1895,7 @@ addEventListener("keydown", e => {
     if (k === "Enter" || k === " ") { e.preventDefault(); press("play"); return; }
   }
   if (k === "Escape" && G.ph !== "title" && G.ph !== "map" && !CALC.open) { press("map"); return; }
+  if (SAVE.dev && G.ch && G.ph !== "title" && G.ph !== "map" && (k === "PageDown" || k === "PageUp")) { e.preventDefault(); press(k === "PageDown" ? "mnext" : "mprev"); return; }
   // la calculette au clavier : un chiffre l'ouvre ; Échap la ferme ; Entrée calcule s'il y a un calcul en cours, sinon ROULE
   if (G.ph === "set" && G.lv && G.lv.kind !== "mur") {
     const ck = /^[0-9]$/.test(k) ? k : k === "+" ? "+" : k === "-" ? "−" : k === "=" ? "=" : (k === "c" || k === "C" || k === "Backspace" || k === "Delete") && CALC.open ? "C" : null;
@@ -1839,7 +1919,7 @@ addEventListener("keydown", e => {
 /* ================= POUR LE ROBOT (tests/coin.js) ================= */
 window.api = {
   st() { const lv = G.lv, cs = G.ch ? CS(G.ch.id) : {}; return { ch: G.ch && G.ch.id, node: G.node, next: nodeNext(), mapX: MAPS.x, dev: !!SAVE.dev, trapK: G.trapK, hasTrap: !!(lv && lv.c.trap !== undefined), ps: lv && lv.ps, total: lv && lv.total, ph: G.ph, kind: lv && lv.kind, want: lv && lv.want, eye: lv && lv.eye, k: lv && lv.k, kNow: G.kNow, th: G.th, slots: cs.slots, card: cs.card, help: G.help, tries: G.tries, rev: lv && lv.rev, msg: G.msg && G.msg.s, layOk: lv ? lv.L.ok : true, iss: lv ? lv.L.iss : [], mur: G.mur && G.ph === "mur" ? { step: G.mur.step, done: G.mur.done, found: [...G.mur.found], cards: G.mur.cards } : null, libreN: G.libreN, seq: G.seq, voirT: G.ph === "voir" ? G.t / VT() : 0, voirWait: G.ph === "voir" && G.demo.wait, calc: { open: CALC.open, on: calcOn(), s: calcText(), res: CALC.res }, gs: lv && lv.gs, tname: lv && lv.tname }; },
-  set(th) { if (G.ph === "set") setTh(th); }, go, press,
+  set(th) { if (G.ph === "set") setTh(th); }, go, press, mom: () => ({ i: momNow(), n: MOM.length, lab: momNow() >= 0 ? MOM[momNow()].lab : null }), goMom,
   hits: () => HITS.map(h => ({ ...h })), txt: () => lastTXT.map(t => ({ ...t })),
   murPts: () => G.ph === "mur" ? murPts().map(p => ({ id: p.id, ok: p.ok, kind: p.kind, x: p.x, y: p.y })) : [],
   armXY(th) { const lv = G.lv, c = lv.L.VS[lv.v], a = armAng(th), r = rapR() * 0.78; return [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]; },
