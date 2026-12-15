@@ -35,6 +35,10 @@ open('../../jeu/angles-180-v10.html', 'w', encoding='utf-8', newline='\n').write
 src = open('pour-tous/jeu180-v11.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src
 open('../../jeu/angles-180-v11.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
+# « la course » (essai du 16 décembre : la sensation d'abord ; 2 minutes, le même geste du bras, à toute vitesse) : à côté de la v11, qui ne bouge pas
+src = open('pour-tous/course-180.html', encoding='utf-8').read()
+assert '<!--LEXEND-->' in src
+open('../../jeu/angles-180-course.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
 # la 7.x (les aiguillages en 6 quartiers) reste jouable à côté, pour comparer
 src = open('pour-tous/jeu180.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src

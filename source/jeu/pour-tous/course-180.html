@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d1a">
+<title>180 · la course (essai)</title>
+<!--LEXEND-->
+<style>
+html,body{margin:0;height:100%;background:#0b0d1a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="180, la course : ton rider file sur les rails de la ville. À chaque carrefour, tourne le bras vers le rail à prendre (au doigt, à la souris, ou aux flèches du clavier)."></canvas>
+<script>
+"use strict";
+/* ================= LA COURSE (essai, 16 décembre 2026) =================
+   Pourquoi : l'adulte, sur la 11.9 : « il manque ce "waw, ça me donne vraiment envie de continuer ce jeu" ».
+   La cause (le squelette, pas la déco) : le joueur regardait plus qu'il ne jouait (lire, régler, appuyer, regarder 1 seconde
+   de glisse) ; ni vitesse, ni risque, ni enchaînement ; la récompense était un mot.
+   La question de cet essai (une seule) : « la course donne-t-elle envie de continuer ? »
+   Ce qui change : on roule tout de suite ; les carrefours arrivent l'un après l'autre ; avant chacun, on tourne le bras
+   (le même geste que la v11) vers le rail à prendre ; choisir tôt = BOOST ; un cul-de-sac = une chute drôle, on repart
+   en 1 seconde ; les riders tombés se relèvent quand on passe et roulent avec toi ; à la fin, le Glitch : « TES YEUX MENTENT ».
+   Aucun calcul ici (voulu : aucune règle n'est encore apprise), sauf lire un nombre. La v11 ne bouge pas. */
+const VITE = /[?&]vite/.test(location.search);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
+const KEY = "angles-180-course";
+const VERSION = "0.1";
+const FONT = "Lexend, system-ui, sans-serif";
+const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const TAU = Math.PI * 2;
+const wrap = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };   // un angle entre -π et π
+let SAVE = { mute: false };
+try { SAVE = { ...SAVE, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { } };
+const calm = () => SAVE.calm ?? RM;
+
+/* ================= LE SON (repris de la v11) ================= */
+let AC = null, master = null, musicG = null, nextBeat = 0, step = 0;
+function audioOn() {
+  if (AC) { if (AC.state === "suspended") AC.resume(); return; }
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  AC = new A(); master = AC.createGain(); master.gain.value = SAVE.mute ? 0 : 0.8; master.connect(AC.destination);
+  musicG = AC.createGain(); musicG.gain.value = 0.2; musicG.connect(master);
+  const nb = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  SND.noise = nb; nextBeat = AC.currentTime + 0.1;
+}
+const SND = {
+  noise: null,
+  tone(f, t, dur, type = "sine", vol = 0.3, f2) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02); },
+  hiss(t, dur, f = 3000, vol = 0.2, dest) { if (!AC || !SND.noise) return; const s = AC.createBufferSource(); s.buffer = SND.noise; const fl = AC.createBiquadFilter(); fl.type = "highpass"; fl.frequency.value = f; const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(dest || master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02); },
+  tick() { if (AC) SND.tone(1900, AC.currentTime, 0.025, "square", 0.05); },
+  clack() { if (!AC) return; const t = AC.currentTime; SND.tone(1500, t, 0.04, "square", 0.12); SND.tone(160, t, 0.09, "sine", 0.3, 90); vib(12); },
+  land() { if (!AC) return; const t = AC.currentTime; SND.tone(2600, t, 0.03, "square", 0.08); SND.tone(110, t, 0.18, "sine", 0.4, 60); vib(15); },
+  bail() { if (!AC) return; const t = AC.currentTime; SND.tone(620, t, 0.5, "sine", 0.25, 70); SND.tone(180, t + 0.55, 0.35, "sine", 0.3, 420); vib(40); },
+  spray() { if (AC) SND.hiss(AC.currentTime, 0.4, 2600, 0.12); },
+  glitch() { if (!AC) return; const t = AC.currentTime; for (let i = 0; i < 9; i++) SND.tone(80 + Math.random() * 900, t + i * 0.07, 0.07, "square", 0.07); SND.hiss(t, 0.7, 500, 0.15); },
+  win() { if (!AC) return; const t = AC.currentTime; [440, 554, 659, 880].forEach((f, i) => SND.tone(f, t + i * 0.09, 0.3, "triangle", 0.16)); SND.hiss(t + 0.3, 0.6, 1200, 0.06); },
+  card() { if (!AC) return; const t = AC.currentTime; [523, 659, 784, 1047, 1319].forEach((f, i) => SND.tone(f, t + i * 0.08, 0.4, "triangle", 0.15)); },
+  drop() { if (AC) SND.tone(300, AC.currentTime, 0.25, "sine", 0.15, 90); },
+  no() { if (AC) SND.tone(240, AC.currentTime, 0.18, "triangle", 0.12, 200); },
+};
+function vib(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
+
+/* ================= LA MUSIQUE (elle accélère quand tu boostes) ================= */
+let BPM = 100;
+function music() {
+  if (!AC || SAVE.mute || G.ph === "title") return;
+  const bass = G.k ? [46.25, 43.65, 41.2, 38.89] : [55, 49, 41.2, 61.74], spb = 60 / BPM / 4;
+  while (nextBeat < AC.currentTime + 0.25) {
+    const t = nextBeat, s = step % 16, bar = Math.floor(step / 16) % 4;
+    if (s === 0 || s === 7 || s === 10) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18); g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25); o.connect(g); g.connect(musicG); o.start(t); o.stop(t + 0.3); }
+    if (s === 4 || s === 12) SND.hiss(t, 0.16, 1500, 0.35, musicG);
+    if (s % 2 === 0 || (R.boost && s % 2 === 1)) SND.hiss(t, 0.04, 7000, 0.12, musicG);
+    if (s === 0 || s === 6 || s === 8 || s === 14) { const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = R.boost ? 900 : 380; o.type = "sawtooth"; o.frequency.value = bass[bar] * (s === 14 ? 1.5 : 1); g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + spb * 2.5); o.connect(f); f.connect(g); g.connect(musicG); o.start(t); o.stop(t + spb * 3); }
+    nextBeat += spb; step++;
+  }
+}
+function setMute(m) { SAVE.mute = m; save(); if (master) master.gain.value = m ? 0 : 0.8; }
+SND.boost = () => { if (!AC) return; const t = AC.currentTime; SND.tone(220, t, 0.35, "sawtooth", 0.08, 880); SND.hiss(t, 0.35, 900, 0.1); vib(10); };
+SND.rise = () => { if (!AC) return; const t = AC.currentTime; [392, 523, 659].forEach((f, i) => SND.tone(f, t + i * 0.07, 0.22, "triangle", 0.12)); };
+function fitSize(s, maxw, big, small = 16, wt = 800) { let z = big; while (z > small && tw(s, z, wt) > maxw) z--; return z; }
+
+/* ================= LA VILLE : le tracé =================
+   Une jambe = un rail droit jusqu'à un carrefour. Au carrefour, des sorties ; chacune fait un angle avec le rail d'où tu viens
+   (« a », mesuré depuis ce rail, de 0 à 180, du côté s = +1 ou −1 à l'écran). Une seule continue (ok) ; les autres :
+   une barrière (cul-de-sac, on la voit) ou un trou (le rail s'arrête plus loin, dans le noir : seul le nombre le dit). */
+const JUNC = [
+  { len: 1600, items: [{ k: "cap", f: 0.06, s: "LES RIDERS TOMBENT.", col: "wht" }, { k: "cap", f: 0.33, s: "PAS TOI.", col: "pink" }, { k: "rise", f: 0.43, sd: 1 }, { k: "rise", f: 0.51, sd: -1 }],
+    ex: [{ a: 180, s: 1 }, { a: 118, s: -1, ok: 1 }], hand: 1, say: "TOURNE LE BRAS VERS LE RAIL SANS BARRIÈRE" },
+  { len: 1100, items: [{ k: "bomb", f: 0.3 }, { k: "bomb", f: 0.5 }, { k: "bomb", f: 0.7 }], ex: [{ a: 62, s: 1 }, { a: 140, s: 1, ok: 1 }, { a: 128, s: -1 }] },
+  { len: 1140, items: [{ k: "ramp", f: 0.38 }, { k: "rise", f: 0.74, sd: -1 }], ex: [{ a: 158, s: -1, ok: 1 }, { a: 96, s: -1 }, { a: 130, s: 1 }] },
+  { len: 1080, items: [{ k: "bomb", f: 0.28 }, { k: "bomb", f: 0.42 }, { k: "bomb", f: 0.56 }, { k: "rise", f: 0.78, sd: 1 }], ex: [{ a: 104, s: 1, ok: 1 }, { a: 168, s: -1 }, { a: 58, s: -1 }] },
+  { len: 1120, items: [{ k: "ramp", f: 0.34 }, { k: "bomb", f: 0.62 }], ex: [{ a: 136, s: -1, ok: 1, lab: 1 }, { a: 84, s: 1 }], num: 1, say: "LE NOMBRE DIT L'ANGLE DE LA ROUTE" },
+  { len: 1100, items: [{ k: "rise", f: 0.45, sd: -1 }, { k: "bomb", f: 0.7 }], ex: [{ a: 112, s: 1, ok: 1, lab: 1 }, { a: 164, s: -1, lab: 1, hole: 1 }], num: 1, sign: 112, say: "LE PANNEAU DIT 112° : TROUVE SA ROUTE" },
+  { len: 1220, items: [{ k: "glitch", f: 0.22 }], ex: [{ a: 76, s: -1, ok: 1, lab: 1 }, { a: 150, s: 1 }], num: 1, sign: 76, glitch: 1 },
+  { len: 1370, items: [{ k: "rise", f: 0.3, sd: 1 }, { k: "bomb", f: 0.48 }, { k: "bomb", f: 0.58 }, { k: "bomb", f: 0.68 }, { k: "ramp", f: 0.8 }], ex: null, gate: 1 },
+];
+const DEADL = 250, HOLEL = 620, BOOSTW = 200;   // le bras se montre à ACT() du carrefour ; choisir avant stopOf() + BOOSTW = BOOST
+const ACT = () => stopOf() + 540;
+// où le rider attend s'il n'a pas choisi : juste hors du rapporteur (il ne cache pas le bras) ; dépend du zoom, donc de l'écran
+function stopOf() { let d = 150; for (let i = 0; i < 5; i++) { const z = clamp(Math.min(W, H) / (2 * (d * 0.45 + 330)), 0.42, 1.05); d = (rapR() + 30) / z; } return d; }
+const dirOf = h => [Math.cos(h), Math.sin(h)];
+let TR = null;
+function build() {
+  let A = [0, 0], h = 0; const legs = [];
+  JUNC.forEach((J, i) => {
+    const d = dirOf(h), B = [A[0] + d[0] * J.len, A[1] + d[1] * J.len], hb = h + Math.PI;
+    const leg = { i, A, B, h, len: J.len, J, items: J.items.map(it => ({ ...it })), ex: null };
+    if (J.ex) leg.ex = J.ex.map(e => { const he = hb + e.s * rad(e.a); return { ...e, h: he, L: e.ok ? 0 : e.hole ? HOLEL : DEADL }; });
+    legs.push(leg);
+    if (leg.ex) { h = leg.ex.find(e => e.ok).h; A = B; }
+  });
+  // le Glitch : de combien tordre la ville pour que l'œil se trompe nettement (au moins 20°) sans que les rails se mélangent
+  const g = legs.find(l => l.J.glitch);
+  if (g) {
+    const ok = g.ex.find(e => e.ok);
+    for (const k of [0.6, -0.6, 0.7, -0.7, 0.8, -0.8, 0.9, -0.9, 1, -1]) {
+      const eo = eyeAng(g.h + Math.PI, ok.h, k), others = g.ex.filter(e => !e.ok).map(e => eyeAng(g.h + Math.PI, e.h, k));
+      if (Math.abs(eo.th - ok.a) >= 20 && eo.th > 30 && eo.th < 150 && others.every(o => o.sd !== eo.sd || Math.abs(o.th - eo.th) > 25)) { g.K = k; g.eye = eo; break; }
+    }
+    if (!g.K) { g.K = 0.8; g.eye = eyeAng(g.h + Math.PI, ok.h, 0.8); }   // (jamais vu : le tracé est fixe)
+  }
+  TR = { legs };
+}
+// l'angle que l'œil voit entre 2 directions quand la ville est tordue de k (cisaillement de l'écran)
+function eyeVec(h, k) { const d = dirOf(h); return [d[0] + k * d[1], d[1]]; }
+function eyeAng(hb, he, k) { const b = eyeVec(hb, k), e = eyeVec(he, k), r = wrap(Math.atan2(e[1], e[0]) - Math.atan2(b[1], b[0])); return { th: Math.round(Math.abs(deg(r))), sd: r >= 0 ? 1 : -1 }; }
+
+/* ================= L'ÉTAT ================= */
+const G = { ph: "title", t: 0, k: 0, msg: null, cap: null, ban: 0, shake: 0, pops: [], parts: [], tags: [], crew: [], crumbs: [], choice: null, hand: true, retry: false, endT: 0, series: 0 };
+const R = { leg: 0, seg: null, s: 0, v: 0, mode: "ride", boost: 0, air: 0, total: 0, crash: null, wait: 0 };
+const LOOKS = [{ body: "#2f8f6a", cap: C.grn }, { body: "#c06a2b", cap: C.yel }, { body: "#3a5fd0", cap: C.rail }, { body: "#7a3fb0", cap: C.ora }, { body: "#b0306a", cap: C.wht }];
+function legSeg(l) { return { A: l.A, h: l.h, L: l.len, kind: "leg", leg: l }; }
+function reset() {
+  build(); Object.assign(G, { ph: "title", t: 0, k: 0, msg: null, cap: null, ban: 0, shake: 0, pops: [], parts: [], tags: [], crew: [], crumbs: [], choice: null, hand: true, retry: false, endT: 0, series: 0 });
+  Object.assign(R, { leg: 0, seg: legSeg(TR.legs[0]), s: 90, v: 0, mode: "ride", boost: 0, air: 0, total: 90, crash: null, wait: 0 });
+  CAM.x = R.seg.A[0] + 260; CAM.y = R.seg.A[1]; CAM.z = 0.9;
+}
+const CAM = { x: 0, y: 0, z: 1 };
+function rpos() { const d = dirOf(R.seg.h); return [R.seg.A[0] + d[0] * R.s, R.seg.A[1] + d[1] * R.s]; }
+function curLeg() { return TR.legs[R.leg]; }
+function act() {   // le carrefour qui arrive (le bras s'y montre)
+  const l = curLeg(); if (!l.ex || R.seg.kind !== "leg" || G.ph !== "run") return null;
+  return l.len - R.s < ACT() || R.mode === "wait" ? l : null;
+}
+
+/* ================= L'ÉCRAN ================= */
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+const TOP = 64;
+function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
+addEventListener("resize", resize);
+// monde → écran (avec la ville tordue autour du carrefour du Glitch)
+function pivotY() { const g = TR.legs.find(l => l.J.glitch); return (g.B[1] - CAM.y) * CAM.z + H / 2; }
+function w2s(p) { let x = (p[0] - CAM.x) * CAM.z + W / 2; const y = (p[1] - CAM.y) * CAM.z + H / 2; if (G.k) x += G.k * (y - pivotY()); return [x + (SH.x || 0), y + (SH.y || 0)]; }
+const SH = { x: 0, y: 0 };
+function worldT() { const z = CAM.z, k = G.k, py = G.k ? pivotY() : 0; ctx.setTransform(DPR * z, 0, DPR * k * z, DPR * z, DPR * (-z * CAM.x + W / 2 + k * (-z * CAM.y + H / 2 - py) + SH.x), DPR * (-z * CAM.y + H / 2 + SH.y)); }
+let TXT = [], HITS = [];
+function text(s, x, y, o = {}) {
+  const size = o.size || 18, wt = o.wt || 700;
+  ctx.font = `${wt} ${size}px ${FONT}`;
+  const w = ctx.measureText(s).width, al = o.al || "center";
+  const x0 = al === "center" ? x - w / 2 : al === "right" ? x - w : x;
+  if (o.bg) { const p = o.pad || 8; rr(x0 - p, y - size * 0.72 - p * 0.6, w + 2 * p, size * 1.3 + p * 1.2, o.r || 10); ctx.fillStyle = o.bg; ctx.fill(); if (o.bd) { ctx.lineWidth = 2.5; ctx.strokeStyle = o.bd; ctx.stroke(); } }
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  if (o.glow) { ctx.save(); ctx.globalAlpha = (o.a ?? 1) * 0.35; ctx.lineWidth = 6; ctx.strokeStyle = o.glow; ctx.lineJoin = "round"; ctx.strokeText(s, x0, y + size * 0.36); ctx.restore(); }
+  ctx.save(); ctx.globalAlpha = o.a ?? 1; ctx.fillStyle = o.col || C.wht; ctx.fillText(s, x0, y + size * 0.36); ctx.restore();
+  const m = ctx.getTransform(), cs = [[x0, y - size * 0.62], [x0 + w, y - size * 0.62], [x0, y + size * 0.58], [x0 + w, y + size * 0.58]].map(([u, v]) => [(m.a * u + m.c * v + m.e) / DPR, (m.b * u + m.d * v + m.f) / DPR]);
+  const bx0 = Math.min(...cs.map(c => c[0])), by0 = Math.min(...cs.map(c => c[1])), bx1 = Math.max(...cs.map(c => c[0])), by1 = Math.max(...cs.map(c => c[1]));
+  const box = { s, x: bx0, y: by0, w: bx1 - bx0, h: by1 - by0, size: size * Math.hypot(m.a, m.b) / DPR, a: o.a ?? 1, layer: o.layer || 0 };
+  if ((o.a ?? 1) > 0.5 && !o.noTxt) TXT.push(box);
+  return box;
+}
+function tw(s, size, wt = 800) { ctx.font = `${wt} ${size}px ${FONT}`; return ctx.measureText(s).width; }
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function hit(id, x, y, w, h) { HITS.push({ id, x, y, w, h }); }
+/* le chapeau sur tout le nom de l'angle (^AOB) */
+function btn(id, label, x, y, w, h, o = {}) {
+  rr(x, y, w, h, 14); ctx.fillStyle = o.fill || C.yel; ctx.fill();
+  if (o.bd) { ctx.lineWidth = 2.5; ctx.strokeStyle = o.bd; ctx.stroke(); }
+  const z = fitSize(label, w - 20, o.size || 18, 16, 900);
+  text(label, x + w / 2, y + h / 2, { size: z, wt: 900, col: o.col || C.ink });
+  hit(id, x, y, w, h); HITS[HITS.length - 1].btn = true;   // un vrai bouton : le robot vérifie qu'aucun texte ne passe dessous
+}
+function rider(x, y, a, sc, lk) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
+  const fx = ctx.createLinearGradient(20, 0, 70, 0); fx.addColorStop(0, "rgba(255,240,180,.5)"); fx.addColorStop(1, "rgba(255,240,180,0)");
+  ctx.fillStyle = fx; ctx.beginPath(); ctx.moveTo(22, -5); ctx.lineTo(70, -18); ctx.lineTo(70, 18); ctx.lineTo(22, 5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(3, 4, 21, 9, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = C.wht; rr(-20, -7, 38, 14, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(12, -7); ctx.lineTo(27, 0); ctx.lineTo(12, 7); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.pink; ctx.fillRect(-21, -6, 3, 4); ctx.fillRect(-21, 2, 3, 4);
+  ctx.fillStyle = C.ink; [-13, 13].forEach(bx => { ctx.fillRect(bx - 2, -9, 4, 3); ctx.fillRect(bx - 2, 6, 4, 3); });
+  ctx.fillStyle = lk ? lk.body : "#6a4cff"; ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 12, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#f2c49b"; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, TAU); ctx.fill();
+  ctx.fillStyle = lk ? lk.cap : C.pink; ctx.beginPath(); ctx.arc(0, 0, 5.6, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.fillRect(2, -3, 5, 6);
+  ctx.restore();
+}
+const rapR = () => clamp(Math.min(W, H) * 0.2, 72, 118);
+
+/* ================= LE GESTE : tourner le bras vers le rail ================= */
+function backH(l) { return l.h + Math.PI; }
+function eyeOf(l, h) { return eyeAng(backH(l), h, G.k); }
+// où le bras se pose tout seul (l'œil suffit au départ) ; après la chute du Glitch : sur le nombre du panneau
+function snaps(l) {
+  if (G.retry && l.J.glitch) { const ok = l.ex.find(e => e.ok); return [{ th: ok.a, sd: ok.s, tol: 5 }]; }
+  return l.ex.map(e => ({ ...eyeOf(l, e.h), tol: 14 }));
+}
+function setArmFrom(p) {
+  const l = act(); if (!l) return;
+  const J = w2s(l.B), bv = eyeVec(backH(l), G.k), r = wrap(Math.atan2(p[1] - J[1], p[0] - J[0]) - Math.atan2(bv[1], bv[0]));
+  if (Math.hypot(p[0] - J[0], p[1] - J[1]) < 14) return;
+  setArm(Math.round(Math.abs(deg(r))), r >= 0 ? 1 : -1);
+}
+function setArm(th, sd) {
+  const l = act(); if (!l) return;
+  th = clamp(th, 0, 180);
+  const sn = snaps(l).find(q => (q.sd === sd || q.th >= 178) && Math.abs(q.th - th) <= q.tol);
+  if (sn) { th = sn.th; sd = sn.sd; }
+  const was = G.choice;
+  G.choice = { th, sd, rail: !!sn, at: l.len - R.s };
+  if (sn && !(was && was.rail && was.th === th && was.sd === sd)) { SND.clack(); G.hand = false; }
+}
+// le choix, en vrai (la ville détordue) : la sortie qu'il vise, s'il y en a une
+function exitOf(l, ch) { return l.ex.find(e => e.s === ch.sd && Math.abs(e.a - ch.th) < 0.5 || (e.a === 180 && ch.th === 180)); }
+
+/* ================= LE DÉROULÉ ================= */
+function msg(s, col = C.wht, dur = 2.2) { G.msg = { s, col, t: 0, dur }; }
+function pop(s, col) { G.pops.push({ s, col, t: 0, p: rpos() }); }
+function burst(p, cols, n = 14, sp = 160) { if (calm()) return; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.4 + Math.random()); G.parts.push({ x: p[0], y: p[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.5 + Math.random() * 0.4, col: cols[i % cols.length] }); } }
+function start() { audioOn(); G.ph = "run"; G.t = 0; jlog("depart"); }
+const chosen = l => !!G.choice && (G.choice.rail || (G.retry && l.J.glitch));
+function arrive(l) { if (chosen(l) && !G.k) go(l); }   // au carrefour même (le rider s'est arrêté avant s'il fallait)
+function go(l) {
+  const ch = G.choice, e = exitOf(l, ch), J = l.B; R.total0 = R.total;
+  if (e && e.ok) {
+    const early = ch.at > stopOf() + BOOSTW && !l.J.glitch;   // choisi bien avant le carrefour : BOOST
+    R.leg++; R.seg = legSeg(TR.legs[R.leg]); R.s = 0; R.mode = "ride"; G.choice = null; G.retry = false;
+    if (early) { R.boost = 1; G.series++; R.v = Math.max(R.v, 300); pop(G.series > 2 ? "BOOST MAX !" : "BOOST !", C.yel); SND.boost(); burst(J, [C.yel, C.pink], 18, 220); }
+    else { R.boost = 0; G.series = 0; R.v = Math.max(R.v, 140); SND.land(); }
+    if (l.J.glitch) { msg("LES NOMBRES, EUX, DISENT VRAI", C.yel, 3); SND.win(); burst(J, [C.yel, C.grn, C.rail], 24, 240); }
+    jlog("carrefour", { n: l.i + 1, ok: true, boost: early });
+    return;
+  }
+  const h = e ? e.h : backH(l) + ch.sd * rad(ch.th);   // un cul-de-sac, ou nulle part (à côté du rail)
+  R.seg = { A: J, h, L: e ? e.L - 18 : 130, kind: e ? (e.hole ? "hole" : "dead") : "off", leg: l }; R.s = 0; R.mode = "ride"; R.v = Math.max(R.v, 170); R.boost = 0; G.series = 0;
+  jlog("carrefour", { n: l.i + 1, ok: false, vers: ch.th });
+}
+function crash() {
+  const kind = R.seg.kind, l = R.seg.leg; R.mode = "crash"; R.crash = { t: 0, p: rpos(), h: R.seg.h, kind }; R.v = 0;
+  SND.bail(); G.shake = calm() ? 0 : 0.5; burst(R.crash.p, [C.ora, C.pink, C.wht], 22, 200);
+  if (kind === "dead") msg("CUL-DE-SAC ! LE RAIL SANS BARRIÈRE CONTINUE", C.ora, 2.6);
+  else if (kind === "hole") msg("LE RAIL S'ARRÊTAIT ! " + (l.J.sign ? "LE PANNEAU DISAIT " + l.J.sign + "°" : "REGARDE LE NOMBRE"), C.ora, 2.8);
+  else if (l.J.glitch) { G.ban = performance.now(); msg("LE PANNEAU DIT " + l.J.sign + "° · TON BRAS DISAIT " + G.choice.th + "°", C.ora, 4); }
+  else msg("PAS DE RAIL PAR LÀ", C.ora, 2.2);
+}
+function respawn() {
+  const l = R.seg.leg; R.seg = legSeg(l); R.s = l.len - stopOf(); R.v = 0; R.mode = "wait"; R.wait = 0; R.crash = null; R.total = R.total0 ?? R.total;
+  while (G.crumbs.length && G.crumbs[G.crumbs.length - 1].d > R.total) G.crumbs.pop();
+  if (l.J.glitch) { G.k = l.K; G.retry = true; msg("RÈGLE LE BRAS SUR " + l.J.sign + "°", C.yel, 99); }
+  G.choice = G.retry && l.J.glitch ? { th: G.choice.th, sd: G.choice.sd, rail: false, at: 0 } : null;
+}
+function finish() { G.ph = "end"; G.endT = 0; R.v = 0; SND.card(); jlog("fin", { riders: G.crew.length }); }
+
+function update(dt) {
+  G.t += dt; music();
+  if (G.msg) { G.msg.t += dt; if (G.msg.t > G.msg.dur) G.msg = null; }
+  if (G.cap) { G.cap.t += dt; if (G.cap.t > 1.7) G.cap = null; }
+  G.pops.forEach(p => p.t += dt); G.pops = G.pops.filter(p => p.t < 1.1);
+  G.parts.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; }); G.parts = G.parts.filter(p => p.t < p.life);
+  G.tags.forEach(t => t.t += dt);
+  G.shake = Math.max(0, G.shake - dt);
+  if (G.ph === "end") { G.endT += dt; camFollow(dt); return; }
+  if (G.ph === "run") {
+    const l = curLeg(), a = act();
+    if (R.mode === "ride") {
+      const left = R.seg.L - R.s, hasCh = chosen(l);
+      let vt = R.boost ? 430 : 290;
+      if (a && !hasCh) vt = lerp(60, vt, clamp((left - stopOf() - 40) / 380, 0, 1));   // pas encore choisi : il ralentit, puis freine au carrefour
+      if (a && l.J.glitch) vt = Math.min(vt, lerp(80, 290, clamp((left - stopOf() - 40) / 380, 0, 1)));
+      if (R.seg.kind !== "leg") vt = 230;
+      R.v += clamp(vt - R.v, -900 * dt, 520 * dt);
+      const ds = R.v * dt; R.s += ds; R.total += ds;
+      // ce qu'il y a sur le rail
+      if (R.seg.kind === "leg") l.items.forEach(it => { if (!it.done && R.s >= it.f * l.len) { it.done = true; item(l, it); } });
+      if (R.seg.kind === "leg" && l.ex && R.s >= l.len - stopOf() && (!chosen(l) || G.k)) {   // pas de choix (ou la ville tordue) : il s'arrête juste avant
+        R.s = l.len - stopOf(); R.v = 0; R.wait = 0; R.mode = chosen(l) && G.k ? "unwarp" : "wait";   // le Glitch : la ville se redresse d'abord (on voit où vise vraiment le bras)
+      } else if (R.s >= R.seg.L) {
+        R.s = R.seg.L;
+        if (R.seg.kind === "leg") { if (l.ex) arrive(l); else finish(); }
+        else crash();
+      }
+      if (R.air > 0) { R.air -= dt / 0.62; if (R.air <= 0) { R.air = 0; SND.land(); G.shake = calm() ? 0 : 0.15; burst(rpos(), [C.wht, C.rail], 10, 120); } }
+    } else if (R.mode === "wait") {
+      R.wait += dt;
+      if (G.retry && l.J.glitch && G.choice && G.choice.th === l.ex.find(e => e.ok).a && G.choice.sd === l.ex.find(e => e.ok).s && !PD) { G.choice.ok = (G.choice.ok || 0) + dt; if (G.choice.ok > 0.45) { R.mode = "unwarp"; R.wait = 0; } }
+    } else if (R.mode === "unwarp") {
+      R.wait += dt; G.k = lerp(l.K, 0, ease(clamp(R.wait / 0.8, 0, 1)));
+      if (R.wait > 1.15) { G.k = 0; G.msg = null; R.mode = "ride"; R.v = 160; }
+    } else if (R.mode === "crash") {
+      R.crash.t += dt; if (R.crash.t > (R.seg.leg.J.glitch ? 2.6 : 1.25)) respawn();   // au Glitch : le temps de lire « TES YEUX MENTENT » et le pourquoi
+    }
+    if (R.boost && R.seg.kind === "leg" && R.s > R.seg.L * 0.85 && !(G.choice && G.choice.rail)) R.boost = 0;
+    BPM = R.boost ? 124 : 100;
+    // les miettes : la bande roule dans tes traces
+    const p = rpos(), last = G.crumbs[G.crumbs.length - 1];
+    if (R.mode === "ride" && (!last || R.total - last.d > 4)) G.crumbs.push({ x: p[0], y: p[1], h: R.seg.h, d: R.total });
+    if (G.crumbs.length > 900) G.crumbs.splice(0, 300);
+  }
+  camFollow(dt);
+}
+function item(l, it) {
+  const p = rpos(), d = dirOf(l.h), n = [-d[1], d[0]];
+  if (it.k === "cap") G.cap = { s: it.s, col: C[it.col] || C.wht, t: 0 };
+  if (it.k === "bomb") { SND.spray(); const sd = Math.random() < 0.5 ? 1 : -1, q = [p[0] + n[0] * 84 * sd, p[1] + n[1] * 84 * sd]; G.tags.push({ x: q[0], y: q[1], t: 0, c: [C.pink, C.yel, C.grn, C.rail][G.tags.length % 4], r: 20 + Math.random() * 8, seed: Math.random() * 99 }); burst(p, [C.pink, C.yel], 10, 140); }
+  if (it.k === "ramp") { R.air = 1; SND.tone && AC && SND.tone(300, AC.currentTime, 0.3, "sine", 0.12, 900); pop("AIR !", C.rail); }
+  if (it.k === "rise") { it.up = 0.001; SND.rise(); G.crew.push(LOOKS[G.crew.length % LOOKS.length]); pop("IL TE SUIT !", C.grn); }
+  if (it.k === "glitch") { G.k = 0.001; SND.glitch(); msg("LE GLITCH TORD LA VILLE", C.pink, 2.6); }
+}
+function camFollow(dt) {
+  const p = rpos(), l0 = curLeg(); let tx, ty, tz;
+  const base = clamp(Math.min(W, H) / 820, 0.5, 1.0), d = dirOf(R.seg.h);
+  tx = p[0] + d[0] * 170; ty = p[1] + d[1] * 170; tz = base * (R.boost ? 0.88 : 1);
+  // le carrefour qui arrive : la caméra s'y tourne AVANT que le bras se montre (sinon le carrefour est encore hors de l'écran au moment de toucher)
+  if (G.ph === "run" && l0.ex && R.seg.kind === "leg") {
+    const J = l0.B, left = l0.len - R.s, dd = Math.max(left, stopOf()), b = act() ? 1 : ease(clamp((ACT() + 420 - left) / 420, 0, 1));
+    if (b > 0) {
+      const z = clamp(Math.min(W, H) / (2 * (dd * 0.45 + 330)), 0.42, 1.05), mx = Math.max(0, (W / 2 - rapR() - 34) / z), my = Math.max(0, (H / 2 - rapR() - 90) / z);   // le rapporteur reste entier à l'écran
+      const jx = clamp(lerp(p[0], J[0], 0.62), J[0] - mx, J[0] + mx), jy = clamp(lerp(p[1], J[1], 0.62), J[1] - my, J[1] + my);
+      tx = lerp(tx, jx, b); ty = lerp(ty, jy - (H < 480 ? 34 / z : 0), b); tz = lerp(tz, z, b);   // écran bas : le carrefour un peu plus bas (la phrase du haut ne cache pas le rapporteur)
+    }
+  }
+  if (G.ph === "title") { tx = p[0] + 120; ty = p[1] - 40; tz = base * 1.15; }
+  if (G.ph === "end") { tz = base * 1.1; }
+  const r = 1 - Math.exp(-dt * 4);
+  CAM.x += (tx - CAM.x) * r; CAM.y += (ty - CAM.y) * r; CAM.z += (tz - CAM.z) * r;
+  // la ville se tord progressivement en arrivant au Glitch
+  const l = curLeg();
+  if (G.ph === "run" && l.J.glitch && G.k && R.mode === "ride" && R.seg.kind === "leg") G.k = l.K * clamp((R.s / l.len - 0.22) / 0.4, 0.002, 1);
+  SH.x = SH.y = 0; if (G.shake > 0 && !calm()) { SH.x = (Math.random() - 0.5) * 16 * G.shake; SH.y = (Math.random() - 0.5) * 16 * G.shake; }
+}
+
+/* ================= LE DESSIN ================= */
+let SKY = null;
+function bg(now) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#090b18"); g.addColorStop(1, "#1a1640");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (!SKY || SKY.w !== W || SKY.h !== H) {
+    SKY = { w: W, h: H, st: [], b: [] }; let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 80; i++) SKY.st.push([rnd() * W, rnd() * H * 0.7, rnd()]);
+    let x = 0; while (x < W * 2) { const w = 30 + rnd() * 60, h = 60 + rnd() * H * 0.3; SKY.b.push([x, w, h, rnd()]); x += w + 4; }
+  }
+  SKY.st.forEach(s => { ctx.globalAlpha = calm() ? 0.45 : 0.25 + 0.4 * Math.abs(Math.sin(now / 900 + s[2] * 9)); ctx.fillStyle = "#cfd6ff"; ctx.fillRect(s[0], s[1], 1.6, 1.6); });
+  ctx.globalAlpha = 1;
+  const off = ((CAM.x * 0.12) % (W * 2) + W * 2) % (W * 2);   // les immeubles du fond défilent doucement (la vitesse se sent)
+  SKY.b.forEach(b => { let x = b[0] - off; if (x + b[1] < 0) x += W * 2; if (x > W) return; ctx.fillStyle = "#12142c"; ctx.fillRect(x, H - b[2], b[1], b[2]); ctx.fillStyle = "rgba(255,210,63,.08)"; for (let y = H - b[2] + 10; y < H - 8; y += 16) for (let xx = x + 6; xx < x + b[1] - 8; xx += 12) if (((xx - x) * 7 + y * 3 + b[3] * 99) % 5 < 1.3) ctx.fillRect(xx, y, 5, 7); });
+}
+function railLine(A, B, U, col = C.rail, al = 1) {
+  ctx.save(); ctx.globalAlpha = al; ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(62,232,255,.16)"; ctx.lineWidth = 15 * U; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = 4.5 * U; ctx.stroke(); ctx.restore();
+}
+function drawWorld(now) {
+  worldT(); const U = 1 / CAM.z, a = act();
+  // les lampadaires de la ville (des points sur une grille) : on sent qu'on file
+  const x0 = CAM.x - W / 2 / CAM.z - 200, x1 = CAM.x + W / 2 / CAM.z + 200, y0 = CAM.y - H / 2 / CAM.z - 200, y1 = CAM.y + H / 2 / CAM.z + 200, gs = 150;
+  ctx.fillStyle = "rgba(160,170,255,.13)";
+  for (let x = Math.floor(x0 / gs) * gs; x < x1; x += gs) for (let y = Math.floor(y0 / gs) * gs; y < y1; y += gs) ctx.fillRect(x - 2 * U, y - 2 * U, 4 * U, 4 * U);
+  // les tags de ta bombe sur les murs
+  G.tags.forEach(t => { const u = calm() ? 1 : easeOut(clamp(t.t / 0.35, 0, 1)); ctx.save(); ctx.translate(t.x, t.y); ctx.scale(u * U, u * U); ctx.globalAlpha = 0.9; ctx.fillStyle = t.c;
+    for (let i = 0; i < 6; i++) { const a = i * 1.05 + t.seed, r = t.r * (0.45 + ((i * 37 + t.seed * 7) % 10) / 25); ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, r * 0.4, 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-12, 4); ctx.quadraticCurveTo(-6, -10, 0, 2); ctx.quadraticCurveTo(6, 12, 12, -4); ctx.stroke(); ctx.restore(); });
+  // les rails : toute la ville jusqu'au carrefour d'après ; les sorties des carrefours ; le brouillard autour du carrefour qui arrive
+  TR.legs.forEach((l, i) => {
+    if (i > R.leg + 1) return;
+    const pv = TR.legs[i - 1];
+    if (i === R.leg + 1 && pv && pv.ex && pv.ex.some(e => e.hole)) {   // après un carrefour à trou : la vraie route aussi s'enfonce dans le noir (seul le nombre départage)
+      const d = dirOf(l.h); for (let k = 0; k < 10; k++) { const t0 = k / 10, t1 = (k + 1) / 10; railLine([l.A[0] + d[0] * 330 * t0, l.A[1] + d[1] * 330 * t0], [l.A[0] + d[0] * 330 * t1, l.A[1] + d[1] * 330 * t1], U, C.rail, 1 - t0 * 0.9); }
+      return;
+    }
+    railLine(l.A, l.B, U);
+    if (!l.ex) return;
+    l.ex.forEach(e => {
+      if (e.ok) return;
+      const d = dirOf(e.h), E = [l.B[0] + d[0] * e.L, l.B[1] + d[1] * e.L], n = [-d[1], d[0]];
+      if (e.hole) {   // le rail s'enfonce dans le noir : de près, on ne voit pas où il s'arrête
+        const seen = Math.min(e.L, 330);
+        for (let k = 0; k < 10; k++) { const t0 = k / 10, t1 = (k + 1) / 10; railLine([l.B[0] + d[0] * seen * t0, l.B[1] + d[1] * seen * t0], [l.B[0] + d[0] * seen * t1, l.B[1] + d[1] * seen * t1], U, C.rail, 1 - t0 * 0.9); }
+        if (R.seg.kind === "hole" && R.seg.leg === l) { railLine([l.B[0] + d[0] * seen, l.B[1] + d[1] * seen], E, U, C.rail, 0.6); }
+      } else {
+        railLine(l.B, E, U);
+        ctx.save(); ctx.lineCap = "round"; ctx.lineWidth = 6 * U; ctx.strokeStyle = C.ora;   // la barrière (orange, rayée)
+        ctx.beginPath(); ctx.moveTo(E[0] - n[0] * 22 * U, E[1] - n[1] * 22 * U); ctx.lineTo(E[0] + n[0] * 22 * U, E[1] + n[1] * 22 * U); ctx.stroke();
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 3 * U; ctx.setLineDash([5 * U, 6 * U]); ctx.stroke(); ctx.restore();
+      }
+    });
+  });
+  // la ligne d'arrivée
+  const last = TR.legs[TR.legs.length - 1]; if (R.leg >= TR.legs.length - 2) { const d = dirOf(last.h), n = [-d[1], d[0]], E = last.B; ctx.save(); ctx.lineCap = "round"; ctx.lineWidth = 7 * U; ctx.strokeStyle = C.pink; ctx.shadowColor = C.pink; ctx.shadowBlur = calm() ? 0 : 16;
+    ctx.beginPath(); ctx.moveTo(E[0] - n[0] * 70 * U, E[1] - n[1] * 70 * U); ctx.lineTo(E[0] + n[0] * 70 * U, E[1] + n[1] * 70 * U); ctx.stroke(); ctx.restore(); }
+  // ce qu'il y a sur les rails
+  TR.legs.forEach((l, i) => {
+    if (i < R.leg - 1 || i > R.leg + 1) return;
+    const d = dirOf(l.h), n = [-d[1], d[0]];
+    l.items.forEach(it => {
+      const p = [l.A[0] + d[0] * l.len * it.f, l.A[1] + d[1] * l.len * it.f];
+      if (it.k === "bomb" && !it.done) { const b = calm() ? 0 : Math.sin(now / 200 + it.f * 20) * 3; ctx.save(); ctx.translate(p[0], p[1] - (12 + b) * U); ctx.scale(U, U); ctx.rotate(0.3); rr(-7, -12, 14, 24, 5); ctx.fillStyle = C.pink; ctx.fill(); ctx.fillStyle = C.wht; ctx.fillRect(-3.5, -17, 7, 6); ctx.fillStyle = C.yel; ctx.fillRect(-7, -2, 14, 4); ctx.restore(); }
+      if (it.k === "ramp") { ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(l.h); ctx.scale(U, U); ctx.fillStyle = "rgba(255,210,63,.85)"; ctx.beginPath(); ctx.moveTo(-26, -16); ctx.lineTo(18, -16); ctx.lineTo(26, 0); ctx.lineTo(18, 16); ctx.lineTo(-26, 16); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; [-14, -2, 10].forEach(x => { ctx.beginPath(); ctx.moveTo(x - 4, -8); ctx.lineTo(x + 4, 0); ctx.lineTo(x - 4, 8); ctx.stroke(); }); ctx.restore(); }
+      if (it.k === "rise" && !(it.up > 1)) {
+        const q = [p[0] + n[0] * 46 * it.sd, p[1] + n[1] * 46 * it.sd], lk = LOOKS[(TR.legs.slice(0, i).reduce((s, x) => s + x.items.filter(y => y.k === "rise").length, 0) + l.items.filter(y => y.k === "rise").indexOf(it)) % LOOKS.length];
+        if (it.up) { it.up += 1 / 40; const u = clamp(it.up, 0, 1); ctx.save(); ctx.globalAlpha = 1 - u * 0.6; rider(q[0], q[1] - 20 * u * U, lerp(1.35, l.h, u), 0.7 * U, lk); ctx.restore(); }
+        else { ctx.save(); ctx.globalAlpha = 0.6; rider(q[0], q[1], 1.35, 0.7 * U, lk); ctx.restore(); if (!calm()) { ctx.fillStyle = C.ora; [[-14, -12], [10, -16], [16, 8]].forEach(([dx, dy], j) => { if ((Math.floor(now / 300) + j) % 2) ctx.fillRect(q[0] + dx * U, q[1] + dy * U, 5 * U, 5 * U); }); } }
+      }
+    });
+  });
+  // ta trace de néon
+  const cr = G.crumbs, nT = Math.min(cr.length, 40);
+  if (nT > 1 && R.mode === "ride") { ctx.save(); ctx.lineCap = "round"; for (let i = cr.length - nT + 1; i < cr.length; i++) { const u = (i - (cr.length - nT)) / nT; ctx.strokeStyle = R.boost ? `rgba(255,79,163,${u * 0.8})` : `rgba(62,232,255,${u * 0.45})`; ctx.lineWidth = (R.boost ? 9 : 5) * u * U; ctx.beginPath(); ctx.moveTo(cr[i - 1].x, cr[i - 1].y); ctx.lineTo(cr[i].x, cr[i].y); ctx.stroke(); } ctx.restore(); }
+  // ta bande, dans tes traces
+  const gap = Math.max(46, 30 / CAM.z); G.crew.forEach((lk, j) => { const c = crumbAt(R.total - gap * (j + 1)); if (c) rider(c.x, c.y, eyeH(c.h), 0.62 * U, lk); });
+  // toi
+  const p = rpos(); let sc = 0.85, ang = eyeH(R.seg.h), al = 1, pp = p;
+  if (R.air > 0) { const u = 1 - R.air; sc *= 1 + 0.55 * Math.sin(Math.PI * u); ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(p[0], p[1] + 10 * U, 22 * U, 9 * U, 0, 0, TAU); ctx.fill(); pp = [p[0], p[1] - 26 * Math.sin(Math.PI * u) * U]; }
+  if (R.mode === "crash") { const u = clamp(R.crash.t / 1.0, 0, 1), d = dirOf(R.crash.h); pp = [R.crash.p[0] + d[0] * 50 * u, R.crash.p[1] + d[1] * 50 * u - 60 * Math.sin(Math.PI * Math.min(1, u * 1.3)) * U]; ang = R.crash.h + (calm() ? 0 : u * 9); al = 1 - u * 0.7; if (R.crash.kind !== "dead") sc *= 1 - u * 0.6; }
+  ctx.save(); ctx.globalAlpha = al; rider(pp[0], pp[1], ang, sc * U); ctx.restore();
+  // les éclats
+  G.parts.forEach(q => { ctx.globalAlpha = 1 - q.t / q.life; ctx.fillStyle = q.col; ctx.fillRect(q.x - 3 * U, q.y - 3 * U, 6 * U, 6 * U); }); ctx.globalAlpha = 1;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+function eyeH(h) { if (!G.k) return h; const v = eyeVec(h, G.k); return Math.atan2(v[1], v[0]); }
+function crumbAt(d) { const c = G.crumbs; if (!c.length || d < c[0].d) return c[0] || null; let i = c.length - 1; while (i > 0 && c[i].d > d) i--; return c[i]; }
+
+/* le rapporteur au carrefour : son zéro sur le rail d'où tu viens ; le bras, tu le tournes vers le rail à prendre */
+function drawJunction(now) {
+  const l = act(); if (!l) return;
+  const J = w2s(l.B), Rw = rapR(), bv = eyeVec(backH(l), G.k), a0 = Math.atan2(bv[1], bv[0]), ch = G.choice, sd = ch ? ch.sd : 1;
+  const show = R.mode === "wait" ? 1 : clamp((ACT() - (l.len - R.s)) / 90, 0, 1), boostOk = !l.J.glitch && !(ch && ch.rail) && l.len - R.s > stopOf() + BOOSTW;
+  ctx.save(); ctx.globalAlpha = show;
+  ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.arc(J[0], J[1], Rw, a0, a0 + sd * Math.PI, sd < 0); ctx.closePath(); ctx.fillStyle = "rgba(244,241,255,.07)"; ctx.fill();
+  ctx.strokeStyle = "rgba(244,241,255,.7)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(J[0], J[1], Rw, a0, a0 + sd * Math.PI, sd < 0); ctx.stroke();
+  if (boostOk) {   // le bord jaune qui se vide : tant qu'il en reste, choisir donne un BOOST
+    const u = clamp((l.len - R.s - stopOf() - BOOSTW) / (ACT() - stopOf() - BOOSTW), 0, 1);
+    ctx.strokeStyle = C.yel; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(J[0], J[1], Rw + 7, a0, a0 + sd * Math.PI * u, sd < 0); ctx.stroke();
+  }
+  for (let t = 0; t <= 180; t += 10) { const a = a0 + sd * rad(t), q = t % 90 === 0 ? 14 : t % 30 === 0 ? 10 : 6; ctx.lineWidth = t % 90 === 0 ? 3 : 1.5; ctx.beginPath(); ctx.moveTo(J[0] + Math.cos(a) * (Rw - q), J[1] + Math.sin(a) * (Rw - q)); ctx.lineTo(J[0] + Math.cos(a) * Rw, J[1] + Math.sin(a) * Rw); ctx.stroke(); }
+  // les nombres des routes (à partir du carrefour 5) : l'angle de chaque route avec le rail d'où tu viens
+  if (l.J.num) l.ex.filter(e => e.lab).forEach(e => {
+    const v = eyeVec(e.h, G.k), ae = Math.atan2(v[1], v[0]), rr0 = Rw * 0.42;
+    ctx.strokeStyle = C.pink; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(J[0], J[1], rr0, a0, ae, e.s < 0 ? true : false); ctx.stroke();
+    const mid = a0 + e.s * rad(eyeAng(backH(l), e.h, G.k).th) / 2, q = [J[0] + Math.cos(mid) * (Rw * 0.62), J[1] + Math.sin(mid) * (Rw * 0.62)];
+    text(e.a + "°", q[0], q[1], { size: 18, wt: 900, col: C.pink, bg: "rgba(16,19,42,.85)", pad: 5 });
+  });
+  // le bras
+  if (ch) {
+    const aa = a0 + ch.sd * rad(ch.th), AL = Rw + 22, tip = [J[0] + Math.cos(aa) * AL, J[1] + Math.sin(aa) * AL], col = ch.rail || G.retry ? C.yel : "rgba(255,210,63,.6)";
+    if (ch.th > 0) { ctx.globalAlpha = 0.2 * show; ctx.fillStyle = C.yel; ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.arc(J[0], J[1], Rw * 0.3, a0, aa, ch.sd < 0); ctx.closePath(); ctx.fill(); ctx.globalAlpha = show; }
+    ctx.lineCap = "round"; ctx.strokeStyle = C.ink; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.lineTo(tip[0], tip[1]); ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(tip[0] + Math.cos(aa) * 12, tip[1] + Math.sin(aa) * 12); ctx.lineTo(tip[0] + Math.cos(aa + 2.4) * 12, tip[1] + Math.sin(aa + 2.4) * 12); ctx.lineTo(tip[0] + Math.cos(aa - 2.4) * 12, tip[1] + Math.sin(aa - 2.4) * 12); ctx.closePath(); ctx.fill();
+    const kn = [J[0] + Math.cos(aa) * Rw * 0.78, J[1] + Math.sin(aa) * Rw * 0.78]; ctx.beginPath(); ctx.arc(kn[0], kn[1], 13, 0, TAU); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke();
+  } else {   // pas encore touché : le bras dort sur le rail d'où tu viens, il palpite
+    const p = calm() ? 1 : 1 + 0.15 * Math.sin(now / 200), kn = [J[0] + Math.cos(a0) * Rw * 0.78, J[1] + Math.sin(a0) * Rw * 0.78];
+    ctx.strokeStyle = C.yel; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.lineTo(J[0] + Math.cos(a0) * (Rw + 10), J[1] + Math.sin(a0) * (Rw + 10)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(kn[0], kn[1], 13 * p, 0, TAU); ctx.fillStyle = C.yel; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke();
+  }
+  // la main fantôme (1er carrefour) : le bras glisse vers le bon rail, en boucle, tant qu'on n'a pas touché
+  if (l.J.hand && G.hand && !PD) {
+    const ok = eyeOf(l, l.ex.find(e => e.ok).h), u = calm() ? 0.7 : ((now / 1400) % 1), th = ok.th * ease(clamp(u * 1.4, 0, 1)), aa = a0 + ok.sd * rad(th);
+    const kn = [J[0] + Math.cos(aa) * Rw * 0.78, J[1] + Math.sin(aa) * Rw * 0.78];
+    ctx.globalAlpha = show * (u > 0.85 ? (1 - u) / 0.15 : 1); ctx.setLineDash([6, 6]); ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.lineTo(J[0] + Math.cos(aa) * (Rw + 14), J[1] + Math.sin(aa) * (Rw + 14)); ctx.stroke(); ctx.setLineDash([]);
+    handShape(kn[0] + 4, kn[1] + 22, show, u > 0.05 && u < 0.85);
+  }
+  ctx.restore();
+}
+function handShape(x, y, a, down) {   // la main qui montre le geste (reprise de la v11)
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = a; ctx.setLineDash([]);
+  if (down) { ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.arc(-6, -8, 18, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = C.wht; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-4, -2); ctx.arcTo(-4, -22, 0, -22, 4); ctx.arcTo(4, -22, 4, -16, 4); ctx.lineTo(4, -6); ctx.lineTo(12, -4); ctx.arcTo(18, -3, 18, 4, 5); ctx.lineTo(16, 16); ctx.lineTo(-4, 16); ctx.lineTo(-12, 4); ctx.arcTo(-14, -2, -8, -2, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function cap(s, col, y, big) {   // une phrase (2 lignes si elle ne tient pas)
+  const maxw = W - 32, z0 = big ? 30 : 20;
+  if (tw(s, 16, 900) <= maxw) { text(s, W / 2, y, { size: fitSize(s, maxw, z0, 16, 900), wt: 900, col, bg: "rgba(16,19,42,.9)", pad: 10, glow: big ? col : null }); return; }
+  const w = s.split(" "); let best = null;
+  for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(" "), c = w.slice(i).join(" "), m = Math.max(tw(a, 18, 900), tw(c, 18, 900)); if (!best || m < best.m) best = { a, c, m }; }
+  const z = Math.min(fitSize(best.a, maxw, 19, 16, 900), fitSize(best.c, maxw, 19, 16, 900)), bw = Math.max(tw(best.a, z, 900), tw(best.c, z, 900)) + 20;
+  rr(W / 2 - bw / 2, y - z * 1.35 - 4, bw, z * 2.7 + 8, 10); ctx.fillStyle = "rgba(16,19,42,.9)"; ctx.fill();
+  text(best.a, W / 2, y - z * 0.68, { size: z, wt: 900, col }); text(best.c, W / 2, y + z * 0.68, { size: z, wt: 900, col });
+}
+function drawHud(now) {
+  const l = act(), y1 = TOP + 34;
+  // le panneau du carrefour
+  if (l && l.J.sign) { const s = "PANNEAU : SORTIE " + l.J.sign + "°"; text(s, W / 2, 34, { size: fitSize(s, W - 140, 20, 16, 900), wt: 900, col: C.ink, bg: C.grn, pad: 9 }); }
+  // la phrase du moment : l'histoire, puis le message, puis la consigne du carrefour
+  if (G.cap) cap(G.cap.s, G.cap.col, H * 0.28, true);
+  else if (G.msg) cap(G.msg.s, G.msg.col, y1);
+  else if (l && l.J.say && R.mode !== "crash" && !(G.choice && G.choice.rail)) cap(l.J.say, C.wht, y1);
+  // la bande « TES YEUX MENTENT » (le Glitch)
+  if (G.ban && R.mode === "crash") { /* seulement pendant la chute : au ré-essai, rien ne cache le rapporteur */ const s = "TES YEUX MENTENT", n = calm() ? 1 : clamp((now - G.ban) / 500, 0, 1); text(s.slice(0, Math.max(1, Math.ceil(s.length * n))), W / 2, H * 0.3, { size: clamp(W * 0.08, 24, 40), wt: 900, col: C.pink, glow: C.pink, bg: "rgba(16,19,42,.92)", pad: 12 }); }
+  // les petits cris (BOOST, AIR, IL TE SUIT) au-dessus du rider
+  G.pops.forEach(p => { const q = w2s(p.p), u = p.t / 1.1; text(p.s, q[0], q[1] - 50 - 40 * u, { size: 20, wt: 900, col: p.col, a: 1 - u * u, glow: calm() ? null : p.col, noTxt: true }); });
+  // ton angle (à partir des nombres) et, après la chute du Glitch, − et +
+  if (l && l.J.num && G.choice) { const s = "TON ANGLE : " + G.choice.th + "°"; text(s, W / 2, H < 480 && W > 480 ? H - 54 : H - 112, { size: 22, wt: 900, col: C.wht, bg: "rgba(16,19,42,.9)", pad: 10 }); }
+  if (l && G.retry && l.J.glitch && R.mode === "wait") { btn("minus", "−", 16, H - 84, 84, 60, { fill: "rgba(244,241,255,.18)", col: C.wht, size: 30 }); btn("plus", "+", W - 100, H - 84, 84, 60, { fill: "rgba(244,241,255,.18)", col: C.wht, size: 30 }); }
+  // les traits de vitesse (BOOST)
+  if (R.boost && R.mode === "ride" && !calm() && G.ph === "run") { const v = eyeVec(R.seg.h, G.k), a = Math.atan2(v[1], v[0]); ctx.save(); ctx.strokeStyle = "rgba(244,241,255,.25)"; ctx.lineWidth = 2; for (let i = 0; i < 14; i++) { const s0 = (i * 97 + Math.floor(now / 40) * 53) % 1000 / 1000, x = (i * 173) % W, y = (s0 * H + i * 61) % H, L = 40 + (i % 3) * 30; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(a) * L, y - Math.sin(a) * L); ctx.stroke(); } ctx.restore(); }
+  // les lignes du Glitch
+  if (G.k && !calm()) for (let i = 0; i < 5; i++) { const y = ((i * 131 + Math.floor(now / 70) * 37) % Math.max(1, H)); ctx.fillStyle = i % 2 ? "rgba(255,47,208,.1)" : "rgba(47,255,224,.09)"; ctx.fillRect(0, y, W, 3); }
+  // le son
+  btnCircle(W - 30, 30, () => { const x = W - 30, y = 30; ctx.fillStyle = C.wht; ctx.beginPath(); ctx.moveTo(x - 10, y - 4); ctx.lineTo(x - 5, y - 4); ctx.lineTo(x + 1, y - 9); ctx.lineTo(x + 1, y + 9); ctx.lineTo(x - 5, y + 4); ctx.lineTo(x - 10, y + 4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.wht; ctx.lineWidth = 2.5; if (SAVE.mute) { ctx.beginPath(); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x + 13, y + 5); ctx.moveTo(x + 13, y - 5); ctx.lineTo(x + 5, y + 5); ctx.stroke(); } else { ctx.beginPath(); ctx.arc(x + 3, y, 8, -0.7, 0.7); ctx.stroke(); } });
+  hit("mute", W - 54, 6, 48, 48);
+  if (G.ph !== "end") text("la course · essai " + VERSION, 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
+}
+function btnCircle(x, y, ico) { ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.fillStyle = "rgba(244,241,255,.18)"; ctx.fill(); ico(); }
+function drawTitle(now) {
+  ctx.fillStyle = "rgba(11,13,26,.45)"; ctx.fillRect(0, 0, W, H);
+  const big = clamp(Math.min(W * 0.36, H * 0.24), 70, 170), cy = H * 0.24;
+  ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-0.06); text("180", 0, 0, { size: big, wt: 900, col: C.pink, glow: C.pink }); ctx.restore();
+  text("LA COURSE", W / 2, cy + big * 0.72 + 6, { size: clamp(W * 0.07, 22, 34), wt: 900, col: C.yel });
+  text("TOUCHE POUR ROULER", W / 2, H < 480 ? H - 104 : H - 140, { size: 20, wt: 900, col: C.wht, bg: "rgba(16,19,42,.85)", pad: 10, a: calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 500)) });
+  hit("start", 0, TOP, W, H - TOP - 90);
+  const lab = "MOINS D'EFFETS", lw = tw(lab, 16, 700), bx = W / 2 - (lw + 34) / 2, by = H - 60;
+  rr(bx, by - 11, 22, 22, 5); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke();
+  if (calm()) { ctx.strokeStyle = C.grn; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(bx + 5, by); ctx.lineTo(bx + 10, by + 6); ctx.lineTo(bx + 18, by - 6); ctx.stroke(); }
+  text(lab, bx + 34, by, { size: 16, wt: 700, col: C.wht, al: "left" });
+  hit("calm", bx - 12, by - 24, lw + 58, 48);
+}
+function drawEnd(now) {
+  const u = G.endT, low = H < 480, bh = low ? 48 : 60, btnY = H - bh - (low ? 14 : 24), crewY = btnY - (low ? 30 : 40), sp = low ? 1.55 : 1.9;
+  ctx.fillStyle = `rgba(11,13,26,${Math.min(0.75, u * 0.8)})`; ctx.fillRect(0, 0, W, H);
+  const L = [["TES YEUX MENTENT.", C.pink], ["LES NOMBRES, EUX, DISENT VRAI.", C.yel], ["TA BANDE ROULE AVEC TOI.", C.grn], ["D'AUTRES SONT TOMBÉS PLUS LOIN.", C.wht], ["CHAQUE RÈGLE EN RELÈVE UN.", C.wht]];
+  // une seule taille pour les 5 lignes (16 au moins), qui tient en largeur et en hauteur : rien ne chevauche ta bande ni le bouton
+  let z = Math.max(16, Math.min(clamp(W * 0.06, 20, 30), (crewY - 46 - TOP + 10) / (4 * sp + 1)));
+  L.forEach(([s]) => { z = Math.min(z, fitSize(s, W - 32, z, 16, 900)); });
+  const y0 = Math.max(TOP - 10 + z / 2, Math.min(H * 0.3 - z * 3.8, crewY - 46 - z * 4 * sp - z / 2));
+  L.forEach(([s, col], i) => { const t = u - 0.4 - i * 1.0; if (t > 0 || calm()) text(s, W / 2, y0 + i * z * sp, { size: z, wt: 900, col, glow: i === 0 ? C.pink : null, a: calm() ? 1 : clamp(t / 0.4, 0, 1) }); });
+  if (u > 4.6 || calm()) {   // ta bande, là, à toi
+    const n = G.crew.length + 1, gx = Math.min(46, (W - 40) / n), x0 = W / 2 - gx * (n - 1) / 2, a = calm() ? 1 : clamp((u - 4.6) / 0.4, 0, 1);
+    ctx.save(); ctx.globalAlpha = a; for (let i = 0; i < n; i++) { const b = calm() ? 0 : Math.sin(G.t * 6 + i) * 2; rider(x0 + i * gx, crewY + b, -Math.PI / 2, low ? 0.6 : 0.8, i ? G.crew[i - 1] : undefined); } ctx.restore();
+  }
+  if (u > 5.2 || (calm() && u > 1)) { const gw = Math.min(W - 40, 320); btn("again", "REJOUER LA COURSE", W / 2 - gw / 2, btnY, gw, bh, { size: 20 }); }
+}
+function draw(now) {
+  HITS = []; TXT = [];
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  bg(now); drawWorld(now); drawJunction(now);
+  if (G.ph === "title") drawTitle(now);
+  else if (G.ph === "end") drawEnd(now);
+  drawHud(now);
+}
+
+/* ================= LES GESTES ================= */
+let PD = null;
+function press(id) {
+  audioOn();
+  if (id === "mute") { setMute(!SAVE.mute); return; }
+  if (id === "calm") { SAVE.calm = !calm(); save(); return; }
+  if (id === "start") { start(); return; }
+  if (id === "again") { reset(); start(); return; }
+  if (id === "minus" || id === "plus") { const ch = G.choice || { th: 0, sd: 1 }; let v = ch.sd * ch.th + (id === "plus" ? 1 : -1) * act().ex.find(e => e.ok).s; setArm(Math.abs(v), v >= 0 ? 1 : -1); if (G.choice) G.choice.ok = 0; return; }
+}
+function hitAt(p) { for (let i = HITS.length - 1; i >= 0; i--) { const h = HITS[i]; if (p[0] >= h.x && p[0] <= h.x + h.w && p[1] >= h.y && p[1] <= h.y + h.h) return h.id; } return null; }
+function ptr(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+cv.addEventListener("pointerdown", e => {
+  e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p);
+  if (id) { press(id); return; }
+  if (act() && (R.mode === "ride" || R.mode === "wait")) { PD = { arm: true }; G.hand = false; setArmFrom(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } }
+});
+cv.addEventListener("pointermove", e => { if (PD && PD.arm) setArmFrom(ptr(e)); });
+function release() { const was = PD; PD = null; if (!was) return; const l = act(); if (l && R.mode === "wait" && G.choice && G.choice.rail && !G.retry) roll(l); }
+function roll(l) { R.mode = l.J.glitch && G.k ? "unwarp" : "ride"; R.wait = 0; R.v = 0; }   // il repart (au Glitch : la ville se redresse d'abord)
+cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
+addEventListener("keydown", e => {
+  const k = e.key;
+  if (k === "m" || k === "M") { SAVE.calm = !calm(); save(); return; }
+  if (G.ph === "title" && (k === "Enter" || k === " ")) { e.preventDefault(); start(); return; }
+  if (G.ph === "end" && (k === "Enter" || k === " ")) { e.preventDefault(); press("again"); return; }
+  const l = act(); if (!l) return;
+  if (k === "ArrowUp" || k === "ArrowDown") {   // d'un rail à l'autre
+    e.preventDefault(); const S = snaps(l).map(q => ({ ...q, v: q.sd * q.th })).sort((a, b) => a.v - b.v), cur = G.choice ? G.choice.sd * G.choice.th : null;
+    let i = cur === null ? 0 : S.findIndex(q => q.v === cur); i = cur === null ? 0 : (i + (k === "ArrowUp" ? 1 : -1) + S.length) % S.length; setArm(S[i].th, S[i].sd);
+  }
+  if (k === "ArrowLeft" || k === "ArrowRight") { e.preventDefault(); const ch = G.choice || { th: 0, sd: 1 }, v = ch.sd * ch.th + (k === "ArrowRight" ? 1 : -1); setArm(Math.abs(v), v >= 0 ? 1 : -1); if (G.choice) G.choice.ok = 0; }
+  if ((k === "Enter" || k === " ") && R.mode === "wait" && G.choice && G.choice.rail) { e.preventDefault(); roll(l); }
+});
+
+/* ================= LE JOURNAL (sur l'appareil seulement) et le robot ================= */
+const JL = []; function jlog(what, o = {}) { JL.push({ t: Math.round(performance.now() / 100) / 10, what, ...o }); }
+window.api = {
+  st: () => ({ ph: G.ph, leg: R.leg, mode: R.mode, seg: R.seg.kind, act: act() ? act().i : -1, choice: G.choice, msg: G.msg && G.msg.s, retry: G.retry, k: G.k, crew: G.crew.length, tags: G.tags.length, boost: R.boost, ban: !!G.ban }),
+  // où toucher pour poser le bras sur la sortie n° i, comme le ferait un joueur (à l'œil)
+  exitXY(i, r = 0.8) { const l = act(), J = w2s(l.B), v = eyeVec(l.ex[i].h, G.k), a = Math.atan2(v[1], v[0]), d = rapR() * r; return [J[0] + Math.cos(a) * d, J[1] + Math.sin(a) * d]; },
+  okIndex() { const l = act(); return l ? l.ex.findIndex(e => e.ok) : -1; },
+  press, reset, JL: () => JL, txt: () => TXT, hits: () => HITS, W: () => [W, H],
+};
+
+/* ================= LA BOUCLE ================= */
+let last = performance.now();
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000) * SPD; last = now; update(dt); draw(now); requestAnimationFrame(frame); }
+resize(); reset(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
