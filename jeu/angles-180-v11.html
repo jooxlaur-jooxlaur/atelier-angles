@@ -32,7 +32,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TS = VITE ? 0.08 : 1;
 const KEY = "angles-180-v11";
-const VERSION = "11.1";
+const VERSION = "11.2";
 const JOURNAL0 = /[?&]journal/.test(location.search), JKEY = "angles-180-v11-journal";
 let JL = []; try { JL = JSON.parse(localStorage.getItem(JKEY) || "[]"); } catch (e) { JL = []; }
 const FONT = "Lexend, system-ui, sans-serif";
@@ -194,9 +194,9 @@ const GEO = (() => {
   // spec : { rules: [...], target, codes: [clés possibles], need: règle obligatoire, keepCodes, notMult5, minSteps, maxSteps, distract }
   function puzzle(F, R, spec) {
     const rules = new Set(spec.rules), T = spec.target, tv = F.A.get(T);
-    if (!tv || !tv.atom) return null;
+    if (!tv || (!tv.atom && !spec.anyT)) return null;   // anyT : le grand angle peut être la cible (la Part, « on colle »)
     if (spec.notMult5 && tv.val % 5 === 0) return null;
-    const cand = [...F.A.entries()].filter(([k, a]) => a.atom && k !== T && a.val !== 90 && a.val < 180).map(([k]) => k);
+    const cand = [...F.A.entries()].filter(([k, a]) => a.atom && k !== T && a.val !== 90 && a.val < 180).map(([k]) => k).concat((spec.allow || []).filter(k => k !== T && F.A.has(k)));   // allow : le grand angle peut être donné
     let m = cand.slice(), c = (spec.codes || []).slice();
     const ok = (m, c) => closure(F, { m, c }, rules, T).has(T);
     if (!ok(m, c)) return null;
@@ -276,6 +276,29 @@ const GEO = (() => {
       const codes = o.coin ? parts.filter(k => F.A.get(k).val === 90) : [];
       const targets = shuffle(R, parts.filter(k => F.A.get(k).val !== 90));
       return { F, v, targets, parts, codes, trap, legs: [b, n360(b + 180)], lo: sg > 0 ? b : n360(b + 180) };
+    },
+    /* la Part : 2 ou 3 angles collés (même sommet, un côté commun, chacun de son côté) ; le grand angle = leur somme.
+       o.add : on cherche le grand angle (on colle) ; sinon on cherche une part (le grand moins les autres) */
+    part(R, o = {}) {
+      const b = ri(R, 0, 359), sg = R() < 0.5 ? 1 : -1, O = [0, 0];
+      let T; do { T = ri(R, o.parts === 3 ? 80 : 50, 165); } while (Math.abs(T - 90) < 6);
+      let cuts;
+      if (o.parts === 3) { let x, y, n = 0; do { x = ri(R, 20, T - 40); y = ri(R, x + 20, T - 20); } while (++n < 50 && (Math.abs(x - 90) < 5 || Math.abs(y - 90) < 5 || Math.abs(y - x - 90) < 5)); cuts = [x, y]; }
+      else { let x; do { x = ri(R, 20, T - 20); } while (Math.abs(x - T / 2) < 4 || Math.abs(x - 90) < 5); cuts = [x]; }
+      const tr = [ray(O, b), ray(O, b + sg * T)];
+      cuts.forEach(c => tr.push(ray(O, b + sg * c)));
+      const F = { traits: tr, par: [] };
+      if (o.decor) decor(R, F, o.decor, O);
+      F.traits = F.traits.map(t => clipDisk(t, o.rc || 150)).filter(Boolean);
+      build(F);
+      if (!F.V.some(w => Math.hypot(w.P[0], w.P[1]) < 1e-6) || crowded(F, o.dv || 36, o.dl || 30)) return null;
+      const v = F.V.find(v => Math.hypot(v.P[0], v.P[1]) < 1e-6).id;
+      if (F.V[v].rays.length !== cuts.length + 2) return null;   // un trait du décor passe par le sommet : on recommence
+      const edges = [0, ...cuts, T].map(c => n360(b + sg * c));
+      const parts = []; for (let i = 0; i < edges.length - 1; i++) parts.push(sg > 0 ? key(v, edges[i], edges[i + 1]) : key(v, edges[i + 1], edges[i]));
+      const lo = sg > 0 ? edges[0] : edges[edges.length - 1], total = key(v, lo, lo + T);
+      if (!F.A.has(total)) return null;
+      return { F, v, targets: o.add ? [total] : shuffle(R, parts), parts, total, add: !!o.add, codes: [], legs: [lo, n360(lo + T)], lo, cutsD: cuts.map(c => n360(b + sg * c)), trap: undefined };
     },
     /* pour tester le raisonneur : des droites au hasard, des parallèles marquées, des angles droits codés */
     melange(R, o = {}) {
@@ -487,14 +510,18 @@ function lay(P, box, k, o = {}) {
     return { key: kk, poly, v: a.v };
   });
   const labs = [], arcV = new Set([...keyV, ...codes.map(c => c.v)]);
-  for (const lb of o.labels || []) {
-    const a = GEO.unkey(lb.key), p = VS[a.v], sa = sang(a.a), sw = n2pi(sa - sang(a.b));
+  const isBig = lb => { const x = F.A.get(lb.key); return x && !x.atom ? 1 : 0; }, bigV = new Set((o.labels || []).filter(isBig).map(lb => GEO.unkey(lb.key).v)), outer = {};
+  for (const lb of (o.labels || []).slice().sort((x, y) => isBig(x) - isBig(y))) {   // les parts d'abord, le grand angle ensuite (son arc passe au-dehors)
+    const a = GEO.unkey(lb.key), p = VS[a.v], sa = sang(a.a), sw = n2pi(sa - sang(a.b)), big = isBig(lb);
     if (deg(sw) < 14) { iss.push("angle trop fin à l'écran"); continue; }
-    const ra = clamp(0.3 * Math.min(along(a.v, a.a), along(a.v, a.b)), 27, 40), mid = sa - sw / 2, um = [Math.cos(mid), Math.sin(mid)];   // l'arc est plus grand que le petit carré : on le voit toujours
+    let ra = clamp(0.3 * Math.min(along(a.v, a.a), along(a.v, a.b)), 27, 40);
+    if (big) { ra = Math.max(ra + 18, (outer[a.v] || 0) + 8); if (ra > 0.8 * Math.min(along(a.v, a.a), along(a.v, a.b))) { iss.push("un grand angle sans place"); continue; } }
+    const mid = sa - sw / 2, um = [Math.cos(mid), Math.sin(mid)];   // l'arc est plus grand que le petit carré : on le voit toujours
     const w = tw(lb.s, LS, 900) + 14, h = LS * 1.3 + 6;
     let got = null;
     // un nombre reste près de son sommet : on voit à quel angle il appartient. On essaie d'abord le milieu de l'angle, puis un peu de côté (toujours dans l'angle)
-    for (let e = 0; e <= 52 && !got; e += 4) for (const f of LDIRS) {
+    const eMax = !big && bigV.has(a.v) ? 16 : 52;   // une part, quand le grand angle est dessiné : son nombre reste tout près (dans l'arc du grand)
+    for (let e = 0; e <= eMax && !got; e += 4) for (const f of LDIRS) {
       if (got) break;
       const md = mid + f * sw / 2, u2 = [Math.cos(md), Math.sin(md)], he = Math.abs(u2[0]) * w / 2 + Math.abs(u2[1]) * h / 2;
       const dd = ra + 6 + he + e, c = [p[0] + u2[0] * dd, p[1] + u2[1] * dd], b = { x: c[0] - w / 2, y: c[1] - h / 2, w, h };
@@ -508,7 +535,8 @@ function lay(P, box, k, o = {}) {
       got = { c, b };
     }
     if (!got) { iss.push("un nombre sans place : " + lb.s); continue; }
-    placed.push(got.b); labs.push({ ...lb, v: a.v, p, ra, sa, sw, c: got.c, b: got.b });
+    if (!big) outer[a.v] = Math.max(outer[a.v] || 0, Math.hypot(got.c[0] - p[0], got.c[1] - p[1]) + Math.hypot(got.b.w, got.b.h) / 2);
+    placed.push(got.b); labs.push({ ...lb, v: a.v, p, ra, sa, sw, c: got.c, b: got.b, big: !!big });
   }
   // le nom des vraies lignes droites : (d), (d'), (e)… posé près d'un bout du trait (à partir de la Ligne)
   const lnames = [];
@@ -637,9 +665,21 @@ const CH = [
     },
     trap: ["CE TRAIT A L'AIR TOUT DROIT…", "MAIS PAS DE NOM : RIEN NE DIT QU'IL FAIT 180°"],
     trapMur: "PAS DE NOM : ON NE SAIT PAS", farMur: "PAS AU MÊME POINT" },
+  { id: "part", name: "LA PART", fam: "part", rules: [], need: "part", total: null, col: "#b98cff",
+    card: "LES PARTS COLLÉES", vrai: ["MÊME SOMMET, UN CÔTÉ COMMUN :", "ADJACENTS"], tip: "ADJACENT : COLLÉ À CÔTÉ",
+    voir: { stops: [1.8, 3.0, 4.4, 5.8, 7.4, 8.4], end: 9.4, clacs: [6.6] },
+    mus: { bpm: 104, bass: [61.74, 49, 55, 46.25] },
+    spec: {
+      aide1: [{ fam: { add: true }, warp: 0 }],
+      aide2: [{ fam: {}, warp: 1, m5: true }],
+      libre: [{ fam: { decor: 1 }, warp: 1, m5: true }, { fam: { add: true, decor: 1 }, warp: 1, m5: true }, { fam: { parts: 3, decor: 1 }, warp: 1, m5: true }, { fam: { decor: 1 }, warp: 1, m5: true, distract: 1 }],
+      mur: [{ fam: { decor: 1 }, warp: 0, names: true, distract: 1 }],
+      feuille: [{ fam: { parts: 3, decor: 1 }, warp: 1, m5: true, names: true, distract: 1 }],
+    },
+    trap: null, trapMur: "", farMur: "PAS AU MÊME SOMMET" },
 ];
 /* les chapitres qui viendront (montrés sur la carte, fermés) */
-const LATER = ["LA PART", "LA CROIX", "LE F", "LE Z", "LE TRIANGLE", "LE TRIANGLE RECTANGLE", "L'ISOCÈLE", "L'ÉQUILATÉRAL", "LES POLYGONES"];
+const LATER = ["LA CROIX", "LE F", "LE Z", "LE TRIANGLE", "LE TRIANGLE RECTANGLE", "L'ISOCÈLE", "L'ÉQUILATÉRAL", "LES POLYGONES"];
 const chOf = id => CH.find(c => c.id === id);
 /* les étapes de tout le jeu, dans l'ordre de la carte */
 const NODES = []; CH.forEach((ch, i) => STEPS.forEach((st, j) => NODES.push({ ch, st, i, j, id: ch.id + ":" + st, lab: (i + 1) + "-" + (j + 1) })));
@@ -717,7 +757,7 @@ function genLevel0(kind, d, ch, picked) {
       const c = GEO.FAM[ch.fam](R, sp.fam);
       if (!c || (sp.fam.trap && c.trap === undefined)) continue;
       for (const t of c.targets) {
-        const P = GEO.puzzle(c.F, R, { rules: ch.rules, target: t, codes: c.codes, need: ch.need, keepCodes: true, notMult5: !!sp.m5, distract: sp.distract || 0, avoidV: c.trap === undefined ? [] : [c.trap] });   // le piège ne porte jamais de mesure : il a seulement l'air droit (ou plat)
+        const P = GEO.puzzle(c.F, R, { rules: ch.rules, target: t, codes: c.codes, need: ch.need, keepCodes: true, notMult5: !!sp.m5, distract: sp.distract || 0, avoidV: c.trap === undefined ? [] : [c.trap], allow: c.total && !c.add ? [c.total] : [], anyT: !!c.add });   // le piège ne porte jamais de mesure : il a seulement l'air droit (ou plat)
         if (!P) continue;
         const lv = mkLevel(kind, P, c, sp, R, ch); if (!lv) continue;
         last = lv; if (lv.L.ok) { lv.d = d; lv.full = sp === sp0; save(); return lv; }
@@ -733,7 +773,7 @@ function mkLevel(kind, P, c, sp, R, ch) {
   const gkeys = P.giv.filter(k => !P.extra.includes(k)), gs = gkeys.map(k => F.A.get(k).val);
   let names = null, tname = "?", cname = "";
   if (sp.names) {
-    const edges = [...new Set([c.legs[0], c.legs[1], tg.a, tg.b].map(GEO.n360))];
+    const edges = [...new Set([c.legs[0], c.legs[1], tg.a, tg.b, ...(c.cutsD || [])].map(GEO.n360))];
     // on tire les lettres jusqu'à ce qu'aucun des noms d'angle possibles (toutes les paires de demi-droites) ne forme un mot interdit
     let vn, rays, n = 0;
     do {
@@ -748,7 +788,7 @@ function mkLevel(kind, P, c, sp, R, ch) {
   }
   // les autres parts du tout (le coin 90°, ou la ligne 180°) : les mesures données, et le coin droit codé dans la Ligne
   const others = c.parts.filter(k => k !== P.target).map(k => F.A.get(k).val);
-  const lv = { kind, ch, P, c, sp, F, v: tg.v, a: tg.a, b: tg.b, zero, sgn, other, want: P.want, gkeys, gs, ps: others, total: ch.total, names, tname, cname, paper: kind === "feuille", k: 0 };
+  const lv = { kind, ch, P, c, sp, F, v: tg.v, a: tg.a, b: tg.b, zero, sgn, other, want: P.want, gkeys, gs, ps: others, total: c.total ? (c.add ? P.want : F.A.get(c.total).val) : ch.total, add: !!c.add, names, tname, cname, paper: kind === "feuille", k: 0 };
   if (sp.warp) {
     let k = null;
     for (let n = 0; n < 30 && k === null; n++) {
@@ -826,6 +866,7 @@ function thFrom(p) {
 }
 function eqText(withAns) {
   const lv = G.lv, ps = lv.ps.map(g => g + "°");
+  if (lv.add) return withAns ? "? = " + ps.join(" + ") + " = " + lv.want + "°" : ps.join(" + ") + " = ?";   // la Part : on colle
   if (withAns) return "? = " + lv.total + "° − " + ps.join(" − ") + " = " + lv.want + "°";
   return ps.join(" + ") + " + ? = " + lv.total + "°";
 }
@@ -833,6 +874,19 @@ function eqText(withAns) {
 function whyOf(th) {
   const lv = G.lv, ps = lv.ps, sum = ps.reduce((a, b) => a + b, 0), T = lv.total, coin = T === 90;
   if (G.kNow && Math.abs(th - lv.eye) <= 2) return "LA VUE MENT · CALCULE";
+  if (lv.ch.fam === "part") {
+    if (lv.add) { if (ps.includes(th)) return "C'EST UNE SEULE PART · COLLE-LES"; if (ps.length === 2 && th === Math.abs(ps[0] - ps[1])) return "COLLE-LES : AJOUTE, N'ENLÈVE PAS"; }
+    else {
+      if (th === T) return "ÇA, C'EST LE GRAND ANGLE ENTIER";
+      if (ps.includes(th)) return "ÇA, C'EST L'AUTRE PART";
+      if (th === T + sum) return "ENLÈVE-LE, NE L'AJOUTE PAS";
+      if (ps.length > 1 && ps.some(g => th === T - g)) return "IL Y A 2 PARTS À ENLEVER";
+    }
+    if (th === 90 - sum || th === 180 - sum) return "NI COIN NI LIGNE : LE GRAND ANGLE";
+    if (Math.abs(th - lv.want) <= 3) return "PRESQUE · REFAIS LE CALCUL";
+    if (th <= 10 && lv.want > 15) return "TOURNE JUSQU'À TA RÉPONSE";
+    return lv.add ? "LE GRAND = LES PARTS COLLÉES" : "UNE PART = LE GRAND − LES AUTRES";
+  }
   if (th === T) return coin ? "90°, C'EST TOUT LE COIN" : "180°, C'EST TOUTE LA LIGNE";
   if (ps.includes(th)) return "ÇA, C'EST L'AUTRE PART";
   if (coin && th === 180 - sum) return "UN COIN FAIT 90°, PAS 180°";
@@ -857,6 +911,12 @@ function say(s, kind = "warn") { G.msg = { s, kind, t0: performance.now() }; }
 
 /* ================= VOIR LA RÈGLE (l'animation) ================= */
 function layDemo() {
+  if (G.ch.id === "part") {   // 40° et 70° collés : le grand angle fait 110°
+    const F = GEO.build({ traits: [GEO.ray([0, 0], 0), GEO.ray([0, 0], 40), GEO.ray([0, 0], 110)], par: [] });
+    const P = { F, target: GEO.key(0, 40, 110), giv: [GEO.key(0, 0, 40), GEO.key(0, 0, 110)], codes: [] };
+    const b = figBox("voir"), bb = { x: b.x + b.w * 0.06, y: b.y + b.h * 0.04, w: b.w * 0.88, h: b.h * 0.92 };
+    return lay(P, bb, 0, { labels: [{ key: P.target, s: "70°", kind: "target" }, { key: P.giv[0], s: "40°", kind: "giv" }, { key: P.giv[1], s: "110°", kind: "giv" }], codes: [], margin: 24 });
+  }
   if (G.ch.id === "ligne") {
     const F = GEO.build({ traits: [GEO.line([0, 0], 0), GEO.ray([0, 0], 130)], par: [] });
     F.traits[0].L = true;
@@ -881,17 +941,18 @@ const VEND = () => G.ch.voir.end;
 
 /* ================= LE MUR (au doigt) ================= */
 function startMur() {
-  const lv = G.lv, T = [lv.ch.fam === "ligne" ? { id: "line", ok: true, kind: "line" } : { id: "code", ok: true, kind: "code" }];
+  const lv = G.lv, T = [lv.ch.fam === "ligne" ? { id: "line", ok: true, kind: "line" } : lv.ch.fam === "part" ? { id: "wall", ok: true, kind: "wall" } : { id: "code", ok: true, kind: "code" }];
   lv.P.giv.forEach(k => T.push({ id: "g:" + k, key: k, ok: lv.gkeys.includes(k), kind: "giv" }));
   if (lv.c.trap !== undefined) T.push({ id: "trap", ok: false, kind: "trap", v: lv.c.trap });
   G.ph = "mur"; G.t = 0;
-  G.mur = { step: 0, T, found: new Set(), anim: null, block: 0, cards: GEO.shuffle(GEO.rng(SAVE.gen), ["coin", "ligne", "croix"]), bad: new Set(), t1: 0, done: false };
+  G.mur = { step: 0, T, found: new Set(), anim: null, block: 0, cards: GEO.shuffle(GEO.rng(SAVE.gen), lv.ch.id === "part" ? ["part", "coin", "ligne"] : ["coin", "ligne", "croix"]), bad: new Set(), t1: 0, done: false };
 }
 function murPts() {
   const lv = G.lv, L = lv.L;
   return G.mur.T.map(T => {
     if (T.kind === "code") { const c = L.codes[0]; if (!c) return null; const p = c.poly; return { ...T, x: (p[0][0] + p[2][0]) / 2, y: (p[0][1] + p[2][1]) / 2 }; }
     if (T.kind === "giv") { const l = L.labs.find(l => l.key === T.key); return l ? { ...T, x: l.c[0], y: l.c[1] } : null; }
+    if (T.kind === "wall") { const d = lv.c.cutsD[0], u = L.sdir(d), p = L.VS[lv.v], l = L.along(lv.v, d) * 0.62; return { ...T, x: p[0] + u[0] * l, y: p[1] + u[1] * l }; }
     if (T.kind === "line") { const l = (L.lnames || []).find(l => l.ti === lineTi(lv)); return l ? { ...T, x: l.c[0], y: l.c[1] } : null; }
     const p = L.VS[T.v]; return { ...T, x: p[0], y: p[1] };
   }).filter(Boolean);
@@ -901,7 +962,7 @@ function murTouch(p) {
   let best = null, bd = 34;
   murPts().forEach(T => { const d = Math.hypot(T.x - p[0], T.y - p[1]); if (d < bd) { bd = d; best = T; } });
   if (!best) return;
-  jlog("mur", { what: best.kind === "code" ? "le carré" : best.kind === "line" ? "le nom de la ligne" : best.kind === "trap" ? "le piège" : (best.ok ? "une mesure utile" : "une mesure ailleurs"), ok: best.ok });
+  jlog("mur", { what: best.kind === "code" ? "le carré" : best.kind === "line" ? "le nom de la ligne" : best.kind === "wall" ? "le côté commun" : best.kind === "trap" ? "le piège" : (best.ok ? "une mesure utile" : "une mesure ailleurs"), ok: best.ok });
   M.anim = { id: best.id, t0: now, ok: best.ok };
   if (best.ok) {
     if (!M.found.has(best.id)) { M.found.add(best.id); SND.spray(); }
@@ -916,10 +977,16 @@ function murCard(i) {
   const M = G.mur, now = performance.now(); if (M.step !== 1 || now < M.block) return;
   const c = M.cards[i], good = G.lv.ch.id; jlog("mur", { what: "la carte " + c, ok: c === good });
   if (c === good) { M.step = 2; M.t2 = now; M.anim = { id: "card:" + c, t0: now, ok: true }; SND.spray(); G.msg = null; }
-  else { M.bad.add(c); M.anim = { id: "card:" + c, t0: now, ok: false }; M.block = now + 1200 * Math.max(TS, 0.1); SND.no(); say(c === "ligne" ? "PAS DE LIGNE DROITE ICI" : c === "coin" ? "PAS DE PETIT CARRÉ ICI" : "PAS DE CROIX ICI"); }
+  else { M.bad.add(c); M.anim = { id: "card:" + c, t0: now, ok: false }; M.block = now + 1200 * Math.max(TS, 0.1); SND.no(); say(c === "part" ? "PAS DE PARTS COLLÉES ICI" : c === "ligne" ? "PAS DE LIGNE DROITE ICI" : c === "coin" ? "PAS DE PETIT CARRÉ ICI" : "PAS DE CROIX ICI"); }
 }
 function proofLines() {
   const lv = G.lv, nm = d => lv.names.rays.find(r => r[0] === GEO.n360(d))[1], calc = lv.tname + " = " + lv.total + "° − " + lv.ps.map(g => g + "°").join(" − ") + " = " + lv.want + "°";
+  if (lv.ch.fam === "part") {
+    const nk = k => { const u = GEO.unkey(k); return "^" + nm(u.a) + lv.names.vname + nm(u.b); }, pp = lv.c.parts;
+    const pr = lv.add ? pp : [lv.P.target, pp.find(k => k !== lv.P.target)];
+    const c2 = lv.add ? lv.tname + " = " + lv.ps.map(g => g + "°").join(" + ") + " = " + lv.want + "°" : calc;
+    return [["JE SAIS QUE", nk(pr[0]) + " et " + nk(pr[1]) + " sont adjacents"], ["OR", nk(lv.c.total) + " = " + pp.map(nk).join(" + ")], ["DONC", c2]];
+  }
   if (lv.ch.fam === "ligne") return [["JE SAIS QUE", nm(lv.c.legs[0]) + ", " + lv.names.vname + " et " + nm(lv.c.legs[1]) + " sont alignés"], ["OR", "un angle plat = 180°"], ["DONC", calc]];
   return [["JE SAIS QUE", lv.cname + " est droit"], ["OR", "un angle droit = 90°"], ["DONC", calc]];
 }
@@ -946,7 +1013,7 @@ function update(dt, now) {
   } else if (G.ph === "ride") {
     if (G.t > T(1.0)) {
       G.ph = "win"; G.t = 0; SND.win();
-      const lv = G.lv, cs = CS(lv.ch.id); addSpray(lv.ps.join(" + ") + " + " + lv.want + " = " + lv.total);
+      const lv = G.lv, cs = CS(lv.ch.id); addSpray(lv.add ? lv.ps.join(" + ") + " = " + lv.want : lv.ps.join(" + ") + " + " + lv.want + " = " + lv.total);
       if (lv.kind === "libre" && G.clean) { G.cleanRun++; if (cs.slots < 3) { cs.slots++; save(); jlog("case", { n: cs.slots }); G.slotPop = now; } }
     }
   } else if (G.ph === "win") {
@@ -1151,6 +1218,13 @@ function drawHelpLine(now, al = 1) {
   const lv = G.lv, L = lv.L, ti = lineTi(lv), sg = ti >= 0 && L.segs[ti]; if (!sg) return;
   ctx.save(); ctx.globalAlpha = al * 0.55; ctx.lineCap = "round"; ctx.strokeStyle = C.yel; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(sg.A[0], sg.A[1]); ctx.lineTo(sg.B[0], sg.B[1]); ctx.stroke(); ctx.restore();
 }
+/* l'aide de la Part : les arcs des mesures qui servent s'allument en jaune */
+function drawHelpPart(now, al = 1) {
+  const lv = G.lv, L = lv.L;
+  ctx.save(); ctx.globalAlpha = al * 0.5; ctx.strokeStyle = C.yel; ctx.lineWidth = 9; ctx.lineCap = "round";
+  L.labs.forEach(l => { if (l.kind !== "giv" || !lv.gkeys.includes(l.key)) return; ctx.beginPath(); ctx.arc(l.p[0], l.p[1], l.ra, l.sa, l.sa - l.sw, true); ctx.stroke(); });
+  ctx.restore();
+}
 /* ---------- le rider ---------- */
 function rider(x, y, a, sc) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
@@ -1216,12 +1290,12 @@ function drawLevel(now) {
   }
   const showRap = ["set", "miss", "answer", "drop", "unwarp"].includes(G.ph) || (G.ph === "glitch" && false);
   drawFigLines(L, { paper, pulse: G.ph === "set", now, fillT: G.ph === "win" || G.ph === "ride" });
-  if (G.help >= 1 && ["set", "miss", "answer"].includes(G.ph)) { if (lv.ch.fam === "ligne") drawHelpLine(now, G.ph === "answer" ? 1 : 0.8); else drawHelpCorner(now, G.ph === "answer" ? 1 : 0.8); }
+  if (G.help >= 1 && ["set", "miss", "answer"].includes(G.ph)) { const ha = G.ph === "answer" ? 1 : 0.8; if (lv.ch.fam === "ligne") drawHelpLine(now, ha); else if (lv.ch.fam === "part") drawHelpPart(now, ha); else drawHelpCorner(now, ha); }
   if (showRap) drawRap(now);
   const done = ["ride", "win", "card"].includes(G.ph);
+  drawHand(now);   // la main qui montre le geste passe sous les nombres : elle ne cache jamais une mesure
   drawFigLabels(L, { paper, tgtText: done ? lv.want + "°" : null, hlLine: G.help >= 1 && lv.ch.fam === "ligne" && ["set", "miss", "answer"].includes(G.ph) ? lineTi(lv) : -1 });
   if (!paper && G.ph !== "glitch" && G.ph !== "card") drawRider(now);
-  drawHand(now);
   drawSprays(now);
   if (G.ph === "glitch") drawGlitch(now);
   if (G.ph === "trap") drawTrapIntro(now);
@@ -1311,7 +1385,37 @@ function drawPanel(now) {
   }
 }
 /* ---------- l'animation qui montre la règle ---------- */
-function drawVoir(now) { if (G.ch.id === "ligne") drawVoirLigne(now); else drawVoirCoin(now); drawVoirBtns(G.t / VT()); }
+function drawVoir(now) { if (G.ch.id === "ligne") drawVoirLigne(now); else if (G.ch.id === "part") drawVoirPart(now); else drawVoirCoin(now); drawVoirBtns(G.t / VT()); }
+/* la Part : les 3 choses une par une (même sommet, le côté commun = le mur, chacun de son côté), puis on colle, puis on enlève */
+function drawVoirPart(now) {
+  const L = G.demo.L, t = G.t / VT(), O = L.VS[0], grow = clamp(t / 0.9, 0, 1);
+  const gl = L.labs.find(l => l.s === "40°"), tl = L.labs.find(l => l.kind === "target"), bl = L.labs.find(l => l.big);
+  const a0 = L.sang(0), a40 = L.sang(40), a110 = L.sang(110), fade = (t1, t2) => clamp((t - t1) / 0.4, 0, 1) * (1 - clamp((t - t2) / 0.4, 0, 1));
+  ctx.save(); ctx.lineCap = "round";
+  // chacun de son côté du mur : les 2 parts se remplissent, l'une puis l'autre
+  if (t > 4.6 && gl && tl) {
+    const r = Math.min(L.along(0, 0), L.along(0, 40), L.along(0, 110)) * 0.75;
+    ctx.globalAlpha = 0.22 * clamp((t - 4.6) / 0.4, 0, 1); ctx.fillStyle = C.pink; ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.arc(O[0], O[1], r, a0, a40, true); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.22 * clamp((t - 5.0) / 0.4, 0, 1); ctx.fillStyle = C.yel; ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.arc(O[0], O[1], r, a40, a110, true); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // le mur : le côté commun s'allume
+  const wa = fade(3.2, 5.6); if (wa > 0) { const u = L.sdir(40), l = L.along(0, 40); ctx.globalAlpha = 0.6 * wa; ctx.strokeStyle = C.yel; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.lineTo(O[0] + u[0] * l, O[1] + u[1] * l); ctx.stroke(); ctx.globalAlpha = 1; }
+  ctx.strokeStyle = C.rail; ctx.lineWidth = 3.5;
+  [0, 40, 110].forEach(d => { const u = L.sdir(d), l = L.along(0, d) * grow; ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.lineTo(O[0] + u[0] * l, O[1] + u[1] * l); ctx.stroke(); });
+  // le même sommet : un rond qui bat
+  const sa = fade(2.0, 3.4); if (sa > 0) { const pl = calm() ? 1 : 1 + 0.3 * Math.abs(Math.sin(t * 5)); ctx.globalAlpha = sa; ctx.strokeStyle = C.yel; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(O[0], O[1], 13 * pl, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+  ctx.beginPath(); ctx.arc(O[0], O[1], 4, 0, TAU); ctx.fillStyle = C.rail; ctx.fill();
+  // les 2 arcs, puis le grand qui fait le tour des deux
+  ctx.lineWidth = 3;
+  if (t > 1.0 && gl && tl) { ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(O[0], O[1], gl.ra, a0, a40, true); ctx.stroke(); ctx.strokeStyle = C.yel; ctx.beginPath(); ctx.arc(O[0], O[1], tl.ra, a40, a110, true); ctx.stroke(); }
+  if (t > 6.0 && bl) { const g = clamp((t - 6.0) / 0.6, 0, 1); ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(O[0], O[1], bl.ra, a0, a0 - (a0 - a110 + (a110 > a0 ? TAU : 0)) * g, true); ctx.stroke(); }
+  ctx.restore();
+  if (t > 1.0) drawFigLabels({ ...L, labs: L.labs.filter(l => !l.big || t > 6.6).map(l => l.kind === "target" ? { ...l, s: t > 7.6 && t < 8.6 ? "?" : "70°" } : l), letters: [] });
+  const steps = [[1.0, "2 ANGLES VOISINS"], [2.0, "LE MÊME SOMMET"], [3.2, "UN CÔTÉ EN COMMUN : LEUR MUR"], [4.6, "CHACUN DE SON CÔTÉ DU MUR"], [6.0, "ON LES COLLE : 40° + 70° = 110°"], [7.6, "LE GRAND MOINS UNE PART : 110° − 40° = ?"], [8.6, "? = 110° − 40° = 70°"]];
+  let s = null, col = C.wht; steps.forEach(([t0, x], i) => { if (t > t0 + 0.02) { s = x; col = i >= 4 ? C.yel : C.wht; } });
+  if (s) capText(s, col, msgY());
+}
 /* une phrase sous la figure : sur 2 lignes si elle est trop longue (jamais sous 16 px) */
 function capText(s, col, y) {
   const maxw = Math.min(W - 32, figBox().w - 16);
@@ -1446,6 +1550,7 @@ function drawMur(now) {
   // le carré trouvé : le coin de feuille vient s'y poser
   if (M.found.has("code")) { const ag = an && an.id === "code" ? clamp((now - an.t0) / T(700), 0, 1) : 1, c = L.codes[0], p = L.VS[c.v], ua = L.sdir(lv.c.legs[0]), ub = L.sdir(lv.c.legs[1]), s = 0.4 * Math.min(L.along(c.v, lv.c.legs[0]), L.along(c.v, lv.c.legs[1]));
     ctx.save(); ctx.translate((1 - easeOut(ag)) * 120, (1 - easeOut(ag)) * 90); paperCorner(p[0], p[1], ua, ub, s, 0.55, true); ctx.restore(); }
+  if (M.found.has("wall")) { const d = lv.c.cutsD[0], u = L.sdir(d), p = L.VS[lv.v], l = L.along(lv.v, d); ctx.save(); ctx.globalAlpha = 0.55; ctx.lineCap = "round"; ctx.strokeStyle = C.yel; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + u[0] * l, p[1] + u[1] * l); ctx.stroke(); ctx.restore(); }
   if (M.found.has("line")) { const sg = L.segs[lineTi(lv)]; if (sg) { ctx.save(); ctx.globalAlpha = 0.55; ctx.lineCap = "round"; ctx.strokeStyle = C.yel; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(sg.A[0], sg.A[1]); ctx.lineTo(sg.B[0], sg.B[1]); ctx.stroke(); ctx.restore(); } }
   if (an && an.id === "trap" && at < 1.8) drawTrapMark(lv, L);
   drawFigLabels(L, { hl, bad, hlLine: M.found.has("line") ? lineTi(lv) : -1 });
@@ -1503,13 +1608,19 @@ function drawRuleCard(c, x, y, w, h, now, bad, at) {
   } else if (c === "ligne") {
     ctx.beginPath(); ctx.moveTo(ox - 4, oy); ctx.lineTo(ox + s + 4, oy); ctx.moveTo(ox + s / 2, oy); ctx.lineTo(ox + s / 2 + s * 0.35, oy - s * 0.7); ctx.stroke();
     ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(ox + s / 2, oy, s * 0.28, -Math.PI, 0); ctx.stroke();
+  } else if (c === "part") {
+    const a1 = -0.55, a2 = -1.3, L0 = s * 1.0;
+    ctx.beginPath(); [0, a1, a2].forEach(a => { ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.cos(a) * L0, oy + Math.sin(a) * L0); }); ctx.stroke();
+    ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(ox, oy, s * 0.3, a1, 0); ctx.stroke(); ctx.strokeStyle = C.yel; ctx.beginPath(); ctx.arc(ox, oy, s * 0.3, a2, a1); ctx.stroke();
+    ctx.strokeStyle = C.wht; ctx.beginPath(); ctx.arc(ox, oy, s * 0.55, a2, 0); ctx.stroke();
   } else {
     const cx = ox + s / 2, cy = oy - s / 2, r = s * 0.6, a = 0.6 + (bad ? 0 : 0);
     ctx.beginPath(); ctx.moveTo(cx - Math.cos(a) * r, cy - Math.sin(a) * r); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.moveTo(cx - Math.cos(a) * r, cy + Math.sin(a) * r); ctx.lineTo(cx + Math.cos(a) * r, cy - Math.sin(a) * r); ctx.stroke();
     ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(cx, cy, s * 0.25, -a, a); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, s * 0.25, Math.PI - a, Math.PI + a); ctx.stroke();
   }
   ctx.restore();
-  text(c === "coin" ? "90°" : c === "ligne" ? "180°" : "PAREIL", x + w / 2, y + h - 18, { size: fitSize(c === "croix" ? "PAREIL" : "180°", w - 10, 18, 16, 900), wt: 900, col: bad ? C.ora : C.wht });
+  const lab = c === "coin" ? "90°" : c === "ligne" ? "180°" : c === "part" ? "COLLÉS" : "PAREIL";
+  text(lab, x + w / 2, y + h - 18, { size: fitSize(lab, w - 10, 18, 16, 900), wt: 900, col: bad ? C.ora : C.wht });
 }
 /* ---------- la carte gagnée ---------- */
 function drawCard(now) {
@@ -1535,6 +1646,14 @@ function drawVrai(chp, cx, y, maxw, a = 1) {
 }
 /* le dessin de la carte d'un chapitre (le même sur la carte gagnée, la fin, la carte de la ville en petit) */
 function cardArt(chp, cx, cy, s) {
+  if (chp.id === "part") {   // 2 parts collées (rose, jaune) et le grand arc qui les entoure
+    const ox = cx - s * 0.42, oy = cy + s * 0.38, a1 = -0.55, a2 = -1.3, L0 = s * 0.95;
+    ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = C.rail; ctx.lineWidth = 4; ctx.beginPath(); [0, a1, a2].forEach(a => { ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.cos(a) * L0, oy + Math.sin(a) * L0); }); ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(ox, oy, s * 0.32, a1, 0); ctx.stroke(); ctx.strokeStyle = C.yel; ctx.beginPath(); ctx.arc(ox, oy, s * 0.32, a2, a1); ctx.stroke();
+    ctx.strokeStyle = C.wht; ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.arc(ox, oy, s * 0.6, a2, 0); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(ox, oy, 4, 0, TAU); ctx.fillStyle = C.rail; ctx.fill(); ctx.restore();
+    return;
+  }
   if (chp.id === "ligne") {
     ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = C.rail; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx - s * 0.6, cy + s * 0.25); ctx.lineTo(cx + s * 0.6, cy + s * 0.25); ctx.stroke();
     ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.arc(cx, cy + s * 0.25, s * 0.38, 0, Math.PI, true); ctx.stroke(); ctx.setLineDash([]);
@@ -1550,7 +1669,8 @@ function drawRuleBig(x, y, cw, ch, chp = G.ch) {
   const s = Math.min(cw * 0.55, ch - 110), cy = y + 16 + s / 2;
   cardArt(chp, x + cw / 2, cy, s);
   const v = chp.total + "°";
-  if (chp.id === "coin") text(v, x + cw / 2 + 6, y + 16 + s * 0.45, { size: clamp(s * 0.28, 18, 28), wt: 900, col: C.pencil });
+  if (chp.total == null) { /* la Part : pas de nombre fixe, le dessin suffit */ }
+  else if (chp.id === "coin") text(v, x + cw / 2 + 6, y + 16 + s * 0.45, { size: clamp(s * 0.28, 18, 28), wt: 900, col: C.pencil });
   else text(v, x + cw / 2, cy + s * 0.07, { size: clamp(s * 0.2, 16, 22), wt: 900, col: C.yel });   // dans le demi-tour, au-dessus de la ligne
   text(chp.card, x + cw / 2, y + 16 + s + 30, { size: fitSize(chp.card, cw - 16, 22, 16, 900), wt: 900, col: C.wht });
   const sl = CS(chp.id).slots;
@@ -1598,6 +1718,7 @@ function drawHud(now) {
     rr(-12, -17, 24, 30, 4); ctx.fillStyle = cs.card ? C.yel : "rgba(244,241,255,.18)"; ctx.fill();
     ctx.strokeStyle = cs.card ? C.ink : C.wht; ctx.lineWidth = 2;
     if (G.ch.id === "coin") { ctx.beginPath(); ctx.moveTo(6, 5); ctx.lineTo(-6, 5); ctx.lineTo(-6, -9); ctx.stroke(); ctx.strokeRect(-6, -1, 6, 6); }
+    else if (G.ch.id === "part") { ctx.beginPath(); ctx.moveTo(-7, 6); ctx.lineTo(8, 6); ctx.moveTo(-7, 6); ctx.lineTo(5, -4); ctx.moveTo(-7, 6); ctx.lineTo(-1, -10); ctx.stroke(); }
     else { ctx.beginPath(); ctx.moveTo(-8, 5); ctx.lineTo(8, 5); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 5, 6, Math.PI, 0); ctx.stroke(); }
     ctx.restore();
     for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(rx - 10 + i * 10, 54, 3.5, 0, TAU); ctx.fillStyle = i < cs.slots ? C.grn : "rgba(244,241,255,.3)"; ctx.fill(); }

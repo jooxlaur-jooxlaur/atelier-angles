@@ -39,6 +39,7 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     return o;
   });
   for (const c in st0) { for (const k in st0[c]) if (st0[c][k] && st0[c][k].bad) pbs.push(`créateur ${c}/${k} : ${st0[c][k].bad} figure(s) ratée(s) : ${st0[c][k].iss.join(" | ")}`);
+    if (isNaN(st0[c].trapKept)) { console.log(`créateur ${c} : pas de piège dans ce chapitre`); continue; }
     console.log(`créateur ${c} : piège gardé ${Math.round(st0[c].trapKept * 100)} %`); if (st0[c].trapKept < (VP[0] < 400 && VP[1] < 700 ? 0.3 : 0.5)) pbs.push(`créateur ${c} : le piège saute trop souvent (${Math.round(st0[c].trapKept * 100)} %)`); }
   await p.evaluate(() => api.reset()); await p.waitForTimeout(100);
   const st = () => p.evaluate(() => api.st());
@@ -79,6 +80,8 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
   };
   const EXP = {
     coin: { tout: "TOUT LE COIN", other: (s) => 180 - s.ps.reduce((a, b) => a + b, 0), otherWhy: "PAS 180", trap: "PAS DE CARRÉ", far: "PAS DANS LE COIN", vrai: "COMPLÉMENTAIRES" },
+    // la Part : aide 1 = on colle (la cible est le grand angle) ; sinon on enlève
+    part: { tout: "SEULE PART", toutVal: s => s.ps[0], other: s => s.want === s.total ? -1 : s.total + s.ps.reduce((a, b) => a + b, 0), otherWhy: "NE L'AJOUTE PAS", otherAt: 0, trap: null, far: "PAS AU MÊME SOMMET", vrai: "ADJACENTS" },
     ligne: { tout: "TOUTE LA LIGNE", other: (s) => 90 - s.ps.reduce((a, b) => a + b, 0), otherWhy: "PAS 90", trap: "PAS DE NOM", far: "PAS AU MÊME POINT", vrai: "SUPPLÉMENTAIRES" },
   };
 
@@ -94,7 +97,7 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
   s = await st(); if (s.mapX <= x0 + 50) pbs.push("carte : elle ne glisse pas au doigt (" + x0 + " → " + s.mapX + ")"); await shot("carte-glissee");
   if (s.ph !== "map") pbs.push("carte : glisser a lancé une étape");
 
-  for (const ch of ["coin", "ligne"]) {
+  for (const ch of ["coin", "ligne", "part"]) {
     const E = EXP[ch];
     await press("play");
     // la règle : elle s'arrête après chaque phrase et attend
@@ -111,15 +114,16 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     await shot(ch + "-voir-fin"); await press("vu");
     // aide 1 : une erreur (le tout entier), puis juste
     s = await setOf(ch + "-aide1", ch, s => s.kind === "aide1"); await shot(ch + "-aide1-pose");
-    await tryVal(s.total, E.tout); await shot(ch + "-aide1-pourquoi");
+    await tryVal(E.toutVal ? E.toutVal(s) : s.total, E.tout); await shot(ch + "-aide1-pourquoi");
     await drag(s.want); await press("go"); await wait(s => s.ph === "win"); await shot(ch + "-aide1-gagne");
     // aide 2 : la vue tordue (le Glitch se présente au Coin seulement) ; viser à l'œil tombe ; 3 chutes = la réponse, puis la revanche
     if (ch === "coin") { s = await wait(s => s.ph === "glitch"); await shot(ch + "-glitch"); }
     s = await setOf(ch + "-aide2", ch, s => s.kind === "aide2"); await shot(ch + "-aide2-pose");
     if (Math.abs(s.eye - s.want) < 5) pbs.push(ch + " aide 2 : l'œil donne presque la réponse");
     await tryVal(s.eye, "LA VUE MENT"); await shot(ch + "-aide2-vue-ment");
-    await tryVal(s.gs[0], "AUTRE PART"); await shot(ch + "-aide2-autre-part");
-    await drag(s.gs[0] + 1 === s.want ? s.gs[0] + 2 : s.gs[0] + 1); await press("go");
+    const ap = ch === "part" ? s.ps[0] : s.gs[0];
+    await tryVal(ap, "AUTRE PART"); await shot(ch + "-aide2-autre-part");
+    await drag(ap + 1 === s.want ? ap + 2 : ap + 1); await press("go");
     await wait(s => s.ph === "answer"); await shot(ch + "-aide2-reponse");
     s = await setOf(ch + "-aide2-rev", ch, s => s.kind === "aide2" && s.rev); await shot(ch + "-aide2-revanche");
     await drag(s.want); await press("go"); await wait(s => s.ph === "win");
@@ -148,19 +152,20 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
         c = (await st()).calc; if (c.res !== s.want) pbs.push(`calculette au clavier : ${c.s}`);
         await press("calcx");
       }
-      if (i === 1) { const o = E.other(s); if (o > 0 && o <= 180 && o !== s.want && !s.ps.includes(o)) { await tryVal(o, E.otherWhy); await shot(ch + "-libre-pourquoi-autre-regle"); await drag(s.want); await press("go"); await wait(s => s.ph === "win"); i++; continue; } }
+      if (i === (E.otherAt === undefined ? 1 : E.otherAt)) { const o = E.other(s); if (o > 0 && o <= 180 && o !== s.want && !s.ps.includes(o)) { await tryVal(o, E.otherWhy); await shot(ch + "-libre-pourquoi-autre-regle"); await drag(s.want); await press("go"); await wait(s => s.ph === "win"); i++; continue; } }
       await drag(s.want); await press("go"); await wait(s => s.ph === "win" || s.ph === "card"); await shot(ch + "-libre" + i + "-gagne");
       i++;
     }
     if (!card) pbs.push(ch + " : pas de carte gagnée");
-    if (!trapsSeen.has(ch)) pbs.push(ch + " : le piège nouveau ne s'est pas montré");
+    if (E.trap && !trapsSeen.has(ch)) pbs.push(ch + " : le piège nouveau ne s'est pas montré");
     // le mur
     s = await wait(s => s.ph === "mur"); await shot(ch + "-mur-debut");
     const pts = await p.evaluate(() => api.murPts());
     const tap = async q => { await p.mouse.click(q.x, q.y); await p.waitForTimeout(vite ? 200 : 1700); };
     const trap = pts.find(q => q.kind === "trap"), far = pts.find(q => q.kind === "giv" && !q.ok);
     if (trap) { await tap(trap); s = await st(); if (!(s.msg || "").includes(E.trap)) pbs.push(ch + " mur : le piège dit « " + s.msg + " »"); await shot(ch + "-mur-piege"); }
-    else pbs.push(ch + " mur : pas de piège dans la figure");
+    else if (E.trap) pbs.push(ch + " mur : pas de piège dans la figure");
+    if (!E.trap && trap) pbs.push(ch + " mur : un piège dans un chapitre qui n'en a pas");
     if (far) { await tap(far); s = await st(); if (!(s.msg || "").includes(E.far)) pbs.push(ch + " mur : la mesure d'ailleurs dit « " + s.msg + " »"); await shot(ch + "-mur-ailleurs"); }
     for (const q of pts.filter(q => q.ok)) { await tap(q); await shot(ch + "-mur-trouve-" + q.kind); }
     s = await wait(s => s.mur && s.mur.step === 1); await shot(ch + "-mur-cartes");
@@ -184,9 +189,9 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     if (!(await p.evaluate(k => api.open(k), nodes.findIndex(q => q.ch === ch && q.st === "train")))) pbs.push(ch + " : l'entraînement ne s'ouvre pas après la feuille");
   }
   // l'entraînement libre : des figures mélangées, sans fin ; on sort par la carte
-  const tk = nodes.findIndex(q => q.ch === "ligne" && q.st === "train");
+  const tk = nodes.findIndex(q => q.ch === "part" && q.st === "train");   // le dernier entraînement : il mélange les 3 chapitres
   await press("node:" + tk); const seen = new Set();
-  for (let j = 0; j < 6; j++) { s = await setOf("train" + j, "x", s => s.kind === "train"); seen.add(s.ch + ":" + s.total); if (j < 2) await shot("train" + j); await drag(s.want); await press("go"); await wait(s => s.ph === "win"); }
+  for (let j = 0; j < 9; j++) { s = await setOf("train" + j, "x", s => s.kind === "train"); seen.add(s.ch + ":" + s.total); if (j < 2) await shot("train" + j); await drag(s.want); await press("go"); await wait(s => s.ph === "win"); }
   s = await wait(s => inSet(s) && s.kind === "train"); if (s.ph !== "set" && s.ph !== "trap") pbs.push("l'entraînement s'arrête tout seul");
   await press("map"); s = await wait(s => s.ph === "map");
   console.log("entraînement : " + [...seen].join(", "));
