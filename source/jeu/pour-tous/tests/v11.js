@@ -35,6 +35,8 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
   if (noms.figs < 2000) pbs.push("noms : trop peu de figures nommées (" + noms.figs + ")");
   noms.faux.forEach(f => pbs.push("nom interdit : " + f));
   // le créateur de figures : chaque sorte de niveau, chaque chapitre, tient dans l'écran ; le piège reste (presque toujours)
+  // écran couché (414 de haut) : la figure de la Croix à piège (5 demi-droites) tient 1 fois sur 2 environ (mesuré le 15 décembre sur 200 tirages :
+  // 56 %, déjà en 11.7 ; les causes : un trait dans le rapporteur, une demi-droite trop courte, un nombre sans place) ; sans place, le jeu donne la figure sans piège
   const st0 = await p.evaluate(() => {
     const o = {}; for (const c of CH) { o[c.id] = api.stress(12, null, c.id);
       let tr = 0, n = 0; for (let i = 0; i < 60; i++) c.spec.libre.forEach((sp, d) => { if (!sp.fam.trap) return; n++; const lv = genLevel("libre", d, c); if (lv && lv.c.trap !== undefined) tr++; }); o[c.id].trapKept = tr / n; }
@@ -42,7 +44,7 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
   });
   for (const c in st0) { for (const k in st0[c]) if (st0[c][k] && st0[c][k].bad) pbs.push(`créateur ${c}/${k} : ${st0[c][k].bad} figure(s) ratée(s) : ${st0[c][k].iss.join(" | ")}`);
     if (isNaN(st0[c].trapKept)) { console.log(`créateur ${c} : pas de piège dans ce chapitre`); continue; }
-    console.log(`créateur ${c} : piège gardé ${Math.round(st0[c].trapKept * 100)} %`); if (st0[c].trapKept < (VP[0] < 400 && VP[1] < 700 ? 0.3 : 0.5)) pbs.push(`créateur ${c} : le piège saute trop souvent (${Math.round(st0[c].trapKept * 100)} %)`); }
+    console.log(`créateur ${c} : piège gardé ${Math.round(st0[c].trapKept * 100)} %`); if (st0[c].trapKept < (VP[0] < 400 && VP[1] < 700 ? 0.3 : VP[1] < 500 ? 0.4 : 0.5)) pbs.push(`créateur ${c} : le piège saute trop souvent (${Math.round(st0[c].trapKept * 100)} %)`); }
   await p.evaluate(() => api.reset()); await p.waitForTimeout(100);
   const st = () => p.evaluate(() => api.st());
   const wait = async (f, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const s = await st(); if (f(s)) return s; await p.waitForTimeout(40); } const s = await st(); pbs.push("attente trop longue (" + s.ph + " " + s.ch + " " + s.kind + ")"); return s; };
@@ -90,12 +92,38 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     croix: { tout: "VOISIN", toutVal: s => 180 - s.want, ap: s => 180 - s.want, apWhy: "VOISIN", other: s => 180 - s.want, otherWhy: "VOISIN", otherAt: 0, trap: "PAS UNE DROITE", trapSmallOk: true, far: "PAS EN FACE", vrai: "OPPOSÉS PAR LE SOMMET" },
     // le F : l'angle à trouver est à la même place qu'une mesure donnée (recopier) ; se tromper = prendre son voisin
     f: { tout: "VOISIN", toutVal: s => 180 - s.want, ap: s => 180 - s.want, apWhy: "VOISIN", other: s => 180 - s.want, otherWhy: "VOISIN", otherAt: 0, trap: "PAS DE « // »", trapSmallOk: true, far: "PAS À LA MÊME PLACE", vrai: "CORRESPONDANTS" },   // petit écran : le mur du F n'a pas la place pour le piège en plus des noms (il reste dans « sans aide »)
+    // le Z : l'angle à trouver est en Z (alterne-interne) avec une mesure donnée ; se tromper = prendre son voisin
+    z: { tout: "VOISIN", toutVal: s => 180 - s.want, ap: s => 180 - s.want, apWhy: "VOISIN", other: s => 180 - s.want, otherWhy: "VOISIN", otherAt: 0, trap: "PAS DE « // »", trapSmallOk: true, far: "PAS EN Z", vrai: "ALTERNES-INTERNES" },
     ligne: { tout: "TOUTE LA LIGNE", other: (s) => 90 - s.ps.reduce((a, b) => a + b, 0), otherWhy: "PAS 90", trap: "PAS UNE DROITE", far: "PAS AU MÊME POINT", vrai: "SUPPLÉMENTAIRES" },
   };
 
   // l'écran titre, puis la carte
   await shot("titre"); await press("start");
-  let s = await wait(s => s.ph === "map"); await shot("carte-debut");
+  // le départ (11.9) : l'histoire, 4 routes où l'œil suffit (le geste du jeu), puis le Glitch : « TES YEUX MENTENT »
+  let s = await wait(s => s.ph === "story"); await p.waitForTimeout(4200); await shot("depart-histoire");
+  await press("storygo");
+  for (let i = 0; i < 4; i++) {
+    s = await wait(s => s.ph === "set" && s.kind === "intro" && s.intro === i); await p.waitForTimeout(400); await shot("depart-" + (i + 1));
+    const D = await p.evaluate(() => ({ snaps: introSnaps(G.lv).map(q => q.th), calc: HITS.some(h => h.id === "calc") }));
+    if (D.calc) pbs.push("départ " + (i + 1) + " : la calculette est là (aucun calcul au départ)");
+    if (i < 3) {
+      // l'œil suffit : le bras posé près du rail se colle pile dessus
+      const [x, y] = await p.evaluate(t => api.armXY(t), s.want + 4); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.up();
+      const th = (await st()).th; if (th !== s.want) pbs.push(`départ ${i + 1} : le bras posé près de la sortie (${s.want + 4}) ne se colle pas (${th})`);
+      const bad = D.snaps.find(t => t !== s.want); await p.evaluate(t => api.set(t), bad); await press("go");
+      s = await wait(s => s.ph === "set" && !!s.msg); if (!(s.msg || "").includes("PAS LA SORTIE")) pbs.push(`départ ${i + 1} : mauvaise route, reçu « ${s.msg} »`); await shot("depart-" + (i + 1) + "-chute");
+    } else {
+      if (Math.abs(s.eye - s.want) < 16) pbs.push(`départ 4 : la ville n'est pas assez tordue (œil ${s.eye}, nombre ${s.want})`);
+      await p.evaluate(t => api.set(t), s.eye); await press("go");
+      s = await wait(s => s.ph === "set" && !!s.msg); if (!(s.msg || "").includes("SUIS-LE")) pbs.push(`départ 4 : viser à l'œil, reçu « ${s.msg} »`);
+      await p.waitForTimeout(500); await shot("depart-4-yeux-mentent");
+    }
+    await p.evaluate(t => api.set(t), s.want); await press("go"); await p.waitForTimeout(700); await shot("depart-" + (i + 1) + "-roule");
+  }
+  s = await wait(s => s.ph === "introfin"); await p.waitForTimeout(3400); await shot("depart-fin");
+  await press("introgo");
+  s = await wait(s => s.ph === "map"); await shot("carte-debut");
+  if (!(await p.evaluate(() => SAVE.intro))) pbs.push("départ : pas retenu (il reviendrait à chaque partie)");
   // une étape fermée : on ne peut pas y entrer, et la carte dit par où commencer
   const nodes = await p.evaluate(() => api.nodes());
   if (await p.evaluate(() => api.open(3))) pbs.push("carte : l'étape 1-4 est ouverte dès le début");
@@ -105,7 +133,7 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
   s = await st(); if (s.mapX <= x0 + 50) pbs.push("carte : elle ne glisse pas au doigt (" + x0 + " → " + s.mapX + ")"); await shot("carte-glissee");
   if (s.ph !== "map") pbs.push("carte : glisser a lancé une étape");
 
-  for (const ch of ["coin", "ligne", "part", "croix", "f"]) {
+  for (const ch of ["coin", "ligne", "part", "croix", "f", "z"]) {
     const E = EXP[ch];
     await press("play");
     // la règle : elle s'arrête après chaque phrase et attend
