@@ -112,9 +112,16 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
     s = await wait(s => s.ph === "voir"); if (s.ch !== ch) pbs.push("la carte lance " + s.ch + " au lieu de " + ch);
     const nStops = await p.evaluate(() => G.ch.voir.stops.length);
     for (let i = 0; i < nStops; i++) {
-      s = await wait(s => s.voirWait, 20000); await shot(ch + "-voir-arret" + (i + 1));
+      s = await wait(s => s.voirWait, 20000); i = await p.evaluate(() => G.demo.k);   // après le calque glissé au doigt, un arrêt est sauté await shot(ch + "-voir-arret" + (i + 1));
       await p.waitForTimeout(400); const s2 = await st(); if (!s2.voirWait || Math.abs(s2.voirT - s.voirT) > 0.01) pbs.push(ch + " : l'animation repart sans qu'on touche (arrêt " + (i + 1) + ")");
-      if (i % 3 === 0) await press("suite"); else if (i % 3 === 1) await p.mouse.click(VP[0] / 2, VP[1] * 0.3); else await p.keyboard.press("Enter");
+      const dragStop = await p.evaluate(i => !!(G.ch.voir.drag && G.ch.voir.drag[i] !== undefined), i);
+      if (dragStop) {   // le calque du F : un toucher ne le fait pas glisser ; on le glisse au doigt (le 1er), ou MONTRE-MOI (le 2e)
+        await p.mouse.click(VP[0] / 2, VP[1] * 0.3); await p.waitForTimeout(150); const s3 = await st(); if (!s3.voirWait) pbs.push(ch + " : un simple toucher fait glisser le calque (arrêt " + (i + 1) + ")");
+        await shot(ch + "-voir-calque" + (i + 1));
+        if (i < 5) { const [A, B] = await p.evaluate(() => { const L = G.demo.L; return [L.VS[L.w], L.VS[L.v]]; }); await p.mouse.move(A[0], A[1]); await p.mouse.down(); for (let j = 1; j <= 10; j++) await p.mouse.move(A[0] + (B[0] - A[0]) * j / 10, A[1] + (B[1] - A[1]) * j / 10); await p.mouse.up(); }
+        else await press("suite");
+      }
+      else if (i % 3 === 0) await press("suite"); else if (i % 3 === 1) await p.mouse.click(VP[0] / 2, VP[1] * 0.3); else await p.keyboard.press("Enter");
       s = await wait(s => !s.voirWait, 3000);
     }
     await wait(s => s.voirT > 0 && !s.voirWait && s.voirT >= (nStops ? 0 : 0), 3000);

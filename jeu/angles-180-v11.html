@@ -32,7 +32,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TS = VITE ? 0.08 : 1;
 const KEY = "angles-180-v11";
-const VERSION = "11.6";
+const VERSION = "11.7";
 const JOURNAL0 = /[?&]journal/.test(location.search), JKEY = "angles-180-v11-journal";
 let JL = []; try { JL = JSON.parse(localStorage.getItem(JKEY) || "[]"); } catch (e) { JL = []; }
 const FONT = "Lexend, system-ui, sans-serif";
@@ -768,7 +768,7 @@ const STEPN = { voir: "LA RÈGLE", aide1: "AVEC AIDE", aide2: "AVEC AIDE", libre
 const CH = [
   { id: "coin", name: "LE COIN", fam: "coin", rules: ["droit"], need: "droit", total: 90, col: "#ffd23f",
     card: "COIN EN 2 PARTS", vrai: ["90° À EUX DEUX :", "COMPLÉMENTAIRES"], tip: "C COMME COIN (90°)",   // la carte montre les 2 : l'angle droit, coupé en 2 parts (retour du 15 décembre)
-    voir: { stops: [1.9, 3.5, 4.4, 6.8, 8.6], end: 10.6, clacs: [3.6] },
+    voir: { stops: [1.9, 3.5, 4.4, 6.8, 8.6, 10.2], end: 12.6, clacs: [3.6, 11.9] },   // 10.4 : les 2 parts se recollent dans le coin de feuille
     mus: { bpm: 96, bass: [49, 61.74, 55, 41.2] },
     spec: {
       aide1: [{ fam: {}, warp: 0 }],
@@ -781,7 +781,7 @@ const CH = [
     trapMur: "PAS DE CARRÉ : ON NE SAIT PAS", farMur: "PAS DANS LE COIN" },
   { id: "ligne", name: "LA LIGNE", fam: "ligne", rules: ["droit", "plat"], need: "plat", total: 180, col: "#3ee8ff", lnames: true,
     card: "LIGNE EN 2 PARTS", vrai: ["180° À EUX DEUX :", "SUPPLÉMENTAIRES"], tip: "C AVANT S, COMME 90 AVANT 180",
-    voir: { stops: [1.6, 3.3, 4.9, 6.5, 8.2, 9.9, 10.9], end: 11.8, clacs: [4.6, 6.2] },
+    voir: { stops: [1.6, 3.3, 4.9, 6.5, 8.2, 9.9, 10.9, 11.6], end: 13.4, clacs: [4.6, 6.2, 12.8] },   // 11.8 : les 2 arcs rejoignent le demi-tour (180°)
     mus: { bpm: 100, bass: [55, 41.2, 49, 36.7] },
     spec: {
       aide1: [{ fam: {}, warp: 0 }],
@@ -821,7 +821,7 @@ const CH = [
     copyTxt: "L'ANGLE D'EN FACE", spray: "EN FACE : ", why: { nb: "SON VOISIN · REGARDE EN FACE", not: "CE NOMBRE-LÀ N'EST PAS EN FACE", base: "EN FACE, C'EST PAREIL", chain: "EN FACE PAREIL, PUIS CALCULE" } },
   { id: "f", name: "LE F", fam: "f", rules: ["plat", "croix", "F"], need: "F", total: null, col: "#4f8bff", lnames: true,
     card: "MÊME PLACE", vrai: ["MÊME PLACE DANS LE F :", "CORRESPONDANTS", "SI (d) // (d') : ÉGAUX"], vraiY: 1, tip: "DANS LE F, ILS SE CORRESPONDENT",   // le nom (une place, pour toutes les droites), puis la règle (égaux si parallèles)
-    voir: { stops: [1.4, 2.8, 4.2, 5.7, 7.2, 8.4, 9.6, 10.9, 12.2], end: 13.4, clacs: [7.1] },   // 9.8 : le contre-exemple, (d') penche
+    voir: { stops: [1.4, 2.8, 4.2, 5.7, 7.2, 8.4, 9.6, 10.9, 12.2], end: 13.4, clacs: [7.1], drag: { 3: 7.3, 7: 12.0 } },   // 9.8 : le contre-exemple, (d') penche ; drag : à ces arrêts, le joueur glisse le calque lui-même (puis le temps saute là)
     mus: { bpm: 112, bass: [46.25, 61.74, 41.2, 55] },
     spec: {
       aide1: [{ fam: {}, warp: 0, maxSteps: 1 }],
@@ -1148,7 +1148,15 @@ function startVoir(again) {          // again : REVOIR, on compte les fois
   G.demo = { L: layDemo(), t0: D0 ? D0.t0 : now, n: D0 ? D0.n + 1 : 1, clacs: 0, k: 0, wait: false };
 }
 // l'animation s'arrête après chaque phrase (G.ch.voir.stops) : le joueur touche pour la suite
-function voirNext() { const D = G.demo; if (D && D.wait) { D.wait = false; D.k++; } }
+function voirNext() { const D = G.demo; if (D && D.wait) { if (D.drag) { D.from = { k: D.k, e: D.drag.e }; D.drag = null; jlog("calque", { doigt: false }); } D.wait = false; D.k++; } }   // au calque : MONTRE-MOI (ou Entrée) le fait glisser à sa place, depuis là où il est
+/* le calque du F : à certains arrêts, c'est le joueur qui le fait glisser le long de (e) (« on fait d'abord ») */
+function dragInit(D, now) { const dg = G.ch.voir.drag; D.drag = dg && dg[D.k] !== undefined ? { e: 0, t0: now, moved: false } : null; }
+function calqueMove(p) {
+  const D = G.demo, L = D.L, A = L.VS[L.w], B = L.VS[L.v], v = [B[0] - A[0], B[1] - A[1]], n2 = v[0] * v[0] + v[1] * v[1] || 1;
+  D.drag.e = clamp(PD.e0 + ((p[0] - PD.p0[0]) * v[0] + (p[1] - PD.p0[1]) * v[1]) / n2, 0, 1); D.drag.moved = true;
+  if (D.drag.e >= 0.96) {   // il a vu le calque glisser : on saute l'arrêt qui le raconte
+    const j = G.ch.voir.drag[D.k]; D.drag = null; D.from = null; D.wait = false; D.k = G.ch.voir.stops.filter(x => x < j).length; G.t = j * VT(); PD = null; jlog("calque", { doigt: true }); }
+}
 const VT = () => VITE ? 0.04 : 1;          // la durée de l'animation (le robot la passe vite)
 const VEND = () => G.ch.voir.end;
 
@@ -1259,7 +1267,7 @@ function update(dt, now) {
     if (G.t > T(3.4)) { G.th = G.lv.want; startUnwarp(); }
   } else if (G.ph === "voir") {
     const D = G.demo, V = G.ch.voir, stop = V.stops[D.k];
-    if (stop !== undefined && G.t / VT() >= stop) { G.t = stop * VT(); D.wait = true; }
+    if (stop !== undefined && G.t / VT() >= stop) { G.t = stop * VT(); if (!D.wait) dragInit(D, now); D.wait = true; }
     const t = G.t / VT();
     if (D.clacs < V.clacs.length && t > V.clacs[D.clacs]) { D.clacs++; SND.clack(); }
   } else if (G.ph === "mur") {
@@ -1547,8 +1555,11 @@ function drawHand(now) {
   if (!G.hand || G.ph !== "set") return;
   const lv = G.lv, c = lv.L.VS[lv.v], u = ((now - G.hand.t0) / 2200) % 1, v = clamp((u - 0.15) / 0.55, 0, 1), th = 40 * ease(v);
   const a = armAng(th), x = c[0] + Math.cos(a) * rapR() * 0.78, y = c[1] + Math.sin(a) * rapR() * 0.78;
-  ctx.save(); ctx.translate(x + 6, y + 8); ctx.globalAlpha = u > 0.85 ? (1 - u) / 0.15 : 1;
-  if (u > 0.1 && u < 0.75) { ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.arc(-6, -8, 18, 0, TAU); ctx.fill(); }
+  handShape(x + 6, y + 8, u > 0.85 ? (1 - u) / 0.15 : 1, u > 0.1 && u < 0.75);
+}
+function handShape(x, y, a, down) {
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = a;
+  if (down) { ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.arc(-6, -8, 18, 0, TAU); ctx.fill(); }
   ctx.fillStyle = C.wht; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-4, -2); ctx.arcTo(-4, -22, 0, -22, 4); ctx.arcTo(4, -22, 4, -16, 4); ctx.lineTo(4, -6); ctx.lineTo(12, -4); ctx.arcTo(18, -3, 18, 4, 5); ctx.lineTo(16, 16); ctx.lineTo(-4, 16); ctx.lineTo(-12, 4); ctx.arcTo(-14, -2, -8, -2, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
@@ -1798,11 +1809,14 @@ function drawVoirF(now) {
   // les 2 angles
   if (t > 4.4) { sector(Pw, gv.ra, C.pink, t > 8.6 && !tilt ? pul : 0.2); arc(Pw, gv.ra, C.pink); if (!tilt) { arc(Pv, tl.ra, C.yel); if (t > 7.4) sector(Pv, tl.ra, C.yel, t > 8.6 ? pul : 0.2); } }
   // il glisse (comme un calque) : une copie du croisement du haut descend le long de (e) ; au contre-exemple, elle ne tombe plus pile
-  if ((t > 5.9 && t < 8.6) || t > 11.0) {
-    const t1 = t > 11.0 ? 11.1 : 6.0, e = easeOut(clamp((t - t1) / 1.1, 0, 1)), fade = t > 8.0 && t < 8.6 ? 1 - (t - 8.0) / 0.6 : 1, ud = L.sdir(0), ue = L.sdir(65), lg = Math.min(80, gv.ra * 2.4);
+  const D = G.demo, fr = D.from && D.from.k === (t > 10.0 ? 7 : 3) ? D.from.e : 0;   // fr : là où le doigt l'a laissé (MONTRE-MOI repart de là)
+  if (D.drag || (t > 5.9 && t < 8.6) || t > 11.0) {
+    const t1 = t > 11.0 ? 11.1 : 6.0, e = D.drag ? D.drag.e : fr + (1 - fr) * easeOut(clamp((t - t1) / 1.1, 0, 1)), fade = !D.drag && t > 8.0 && t < 8.6 ? 1 - (t - 8.0) / 0.6 : 1, ud = L.sdir(0), ue = L.sdir(65), lg = Math.min(80, gv.ra * 2.4);
     ctx.save(); ctx.translate((Pv[0] - Pw[0]) * e, (Pv[1] - Pw[1]) * e); ctx.globalAlpha = 0.9 * fade; ctx.strokeStyle = C.pink; ctx.lineWidth = 4;
     seg([Pw[0] - ud[0] * lg, Pw[1] - ud[1] * lg], [Pw[0] + ud[0] * lg, Pw[1] + ud[1] * lg]); seg([Pw[0] - ue[0] * lg * 0.7, Pw[1] - ue[1] * lg * 0.7], [Pw[0] + ue[0] * lg * 0.7, Pw[1] + ue[1] * lg * 0.7]);
     sector(Pw, gv.ra, C.pink, 0.35 * fade); ctx.restore();
+    if (D.drag && !PD) { const u = ((performance.now() - D.drag.t0) / 2000) % 1, m = ease(clamp((u - 0.15) / 0.55, 0, 1)), f = e + (1 - e) * 0.7 * m;   // la main montre le geste : elle glisse le long de (e)
+      handShape(Pw[0] + (Pv[0] - Pw[0]) * f + 10, Pw[1] + (Pv[1] - Pw[1]) * f + 14, u > 0.85 ? (1 - u) / 0.15 : 1, u > 0.1 && u < 0.75); }
   }
   [Pw, Pv].forEach(p => { if (t > 3.6) { ctx.beginPath(); ctx.arc(p[0], p[1], 4, 0, TAU); ctx.fillStyle = C.rail; ctx.fill(); } });
   ctx.restore();
@@ -1845,6 +1859,10 @@ function drawVoirCoin(now) {
     if (t > 3.6) { const z = clamp(S * 0.3, 20, 40); text("90°", (u0[0] + u90[0]) * S * 0.55, (u0[1] + u90[1]) * S * 0.55, { size: z, wt: 900, col: C.pencil, a: fade * clamp((t - 3.6) / 0.4, 0, 1), noTxt: true }); }
     ctx.restore();
   }
+  // la fin : les 2 parts s'écartent (10.4), le coin de feuille revient dessous (10.9), elles s'y recollent (11.3 → 11.9)
+  const sep = t < 10.4 ? 0 : t < 10.9 ? ease((t - 10.4) / 0.5) : t < 11.3 ? 1 : 1 - ease(clamp((t - 11.3) / 0.6, 0, 1));
+  const offP = L.sdir(17.5).map(x => x * 30 * sep), offY = L.sdir(62.5).map(x => x * 30 * sep), big = ease(clamp((t - 10.4) / 0.5, 0, 1));   // big : les parts deviennent de vraies parts du coin (comme de la pizza)
+  if (t > 10.9) paperCorner(O[0], O[1], u0, u90, S, 0.9 * clamp((t - 10.9) / 0.4, 0, 1), true);
   // l'arc de 90, puis les 2 parts
   if (t > 5.0) {
     const r = Math.min(46, S * 0.5);
@@ -1852,15 +1870,19 @@ function drawVoirCoin(now) {
     const a0 = L.sang(0), a35 = L.sang(35), a90 = L.sang(90);
     if (t < 5.8) { ctx.strokeStyle = C.wht; ctx.beginPath(); ctx.arc(O[0], O[1], r, a0, a0 - (a0 - a90) * clamp((t - 5.0) / 0.6, 0, 1), true); ctx.stroke(); }
     else {
-      ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(O[0], O[1], L.labs[1].ra, a0, a35, true); ctx.stroke();
-      if (t > 6.3) { ctx.strokeStyle = C.yel; ctx.beginPath(); ctx.arc(O[0], O[1], L.labs[0].ra, a35, a90, true); ctx.stroke(); ctx.globalAlpha = 0.2; ctx.fillStyle = C.yel; ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.arc(O[0], O[1], L.labs[0].ra, a35, a90, true); ctx.closePath(); ctx.fill(); }
+      const pr = lerp(L.labs[1].ra, S * 0.92, big), yr = lerp(L.labs[0].ra, S * 0.92, big), fl = t > 10.4 ? 0.45 : 0.2;
+      ctx.save(); ctx.translate(offP[0], offP[1]); ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(O[0], O[1], pr, a0, a35, true); ctx.stroke();
+      if (t > 10.4) { ctx.globalAlpha = fl; ctx.fillStyle = C.pink; ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.arc(O[0], O[1], pr, a0, a35, true); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+      if (t > 6.3) { ctx.save(); ctx.translate(offY[0], offY[1]); ctx.strokeStyle = C.yel; ctx.beginPath(); ctx.arc(O[0], O[1], yr, a35, a90, true); ctx.stroke(); ctx.globalAlpha = fl; ctx.fillStyle = C.yel; ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.arc(O[0], O[1], yr, a35, a90, true); ctx.closePath(); ctx.fill(); ctx.restore(); }
     }
     ctx.restore();
-    if (t > 7.3) drawFigLabels({ ...L, labs: L.labs.map(l => l.kind === "target" ? { ...l, s: t > 9.0 ? "55°" : "?" } : l), letters: [] });
+    const mv = (l, o) => ({ ...l, c: [l.c[0] + o[0], l.c[1] + o[1]], b: { ...l.b, x: l.b.x + o[0], y: l.b.y + o[1] } });   // le nombre part avec sa part
+    if (t > 7.3) drawFigLabels({ ...L, labs: L.labs.map(l => l.kind === "target" ? mv({ ...l, s: t > 9.0 ? "55°" : "?" }, offY) : mv(l, offP)), letters: [] });
   }
-  const steps = [[1.0, "CE PETIT CARRÉ…"], [2.2, "C'EST UN COIN DE FEUILLE"], [3.6, "ANGLE DROIT = 90°"], [5.0, "UN TRAIT COUPE LE COIN EN 2 PARTS"], [7.3, "35° + ? = 90°"], [9.0, "? = 90° − 35° = 55°"]];
-  let s = null, col = C.wht; steps.forEach(([t0, x], i) => { if (t > t0) { s = x; col = i >= 4 ? C.yel : C.wht; } });
-  if (s) text(s, W / 2, msgY(), { size: fitSize(s, W - 40, 22, 16, 900), wt: 900, col, bg: "rgba(16,19,42,.92)", pad: 10 });
+  const steps = [[1.0, "CE PETIT CARRÉ…"], [2.2, "C'EST UN COIN DE FEUILLE"], [3.6, "ANGLE DROIT = 90°"], [5.0, "UN TRAIT COUPE LE COIN EN 2 PARTS"], [7.3, "35° + ? = 90°"], [9.0, "? = 90° − 35° = 55°"], [10.4, "LES 2 PARTS SE RECOLLENT : LE COIN ENTIER, 90°"]];
+  let s = null, col = C.wht; steps.forEach(([t0, x], i) => { if (t > t0 + 0.02 || i === 0) { s = x; col = i >= 4 ? C.yel : C.wht; } });
+  if (s && t > 1.0) capText(s, col, msgY());
 }
 /* l'animation de la Ligne (retours de l'adulte : « 180 degrés, c'est pas tracer un demi-cercle, c'est faire un demi-tour ») :
    la ligne, le rider arrive en O et tourne sur lui-même (clac au quart de tour, puis demi-tour), les 2 coins de feuille
@@ -1913,14 +1935,17 @@ function drawVoirLigne(now) {
     ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = C.rail; ctx.lineWidth = 3.5; seg(O, [O[0] + u130[0] * l, O[1] + u130[1] * l]); ctx.restore();
     if (t > 8.8) {
       const gl = L.labs.find(l => l.kind === "giv"), tl = L.labs.find(l => l.kind === "target"), a0 = L.sang(0), a130 = L.sang(130), a180 = L.sang(180), pp = clamp((t - 8.8) / 0.8, 0, 1);
-      ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(O[0], O[1], gl.ra, a0, a0 - (a0 - a130) * pp, true); ctx.stroke();
-      if (pp >= 1) { ctx.strokeStyle = C.yel; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(O[0], O[1], tl.ra, a130, a180, true); ctx.stroke(); ctx.globalAlpha = 0.22; ctx.fillStyle = C.yel; ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.arc(O[0], O[1], tl.ra, a130, a180, true); ctx.closePath(); ctx.fill(); }
+      const jn = ease(clamp((t - 11.9) / 0.9, 0, 1)), rp = lerp(gl.ra, Rt, jn), ry = lerp(tl.ra, Rt, jn);   // la fin : les 2 arcs grandissent jusqu'au demi-tour
+      if (t > 11.8) { ctx.save(); ctx.globalAlpha = clamp((t - 11.8) / 0.3, 0, 1) * (1 - jn); ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.setLineDash([2, 6]); ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(O[0], O[1], Rt, a0, a180, true); ctx.stroke(); ctx.restore(); }
+      ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(O[0], O[1], rp, a0, a0 - (a0 - a130) * pp, true); ctx.stroke();
+      if (pp >= 1) { ctx.strokeStyle = C.yel; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(O[0], O[1], ry, a130, a180, true); ctx.stroke(); ctx.globalAlpha = 0.22; ctx.fillStyle = C.yel; ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.arc(O[0], O[1], ry, a130, a180, true); ctx.closePath(); ctx.fill(); }
       ctx.restore();
+      if (t > 12.6) text("180°", O[0] + u90[0] * (Rt + 24), O[1] + u90[1] * (Rt + 24), { size: 22, wt: 900, col: C.wht, a: clamp((t - 12.6) / 0.3, 0, 1), noTxt: true });
     }
-    if (t > 9.9) drawFigLabels({ ...L, labs: L.labs.map(l => l.kind === "target" ? { ...l, s: t > 11.2 ? "50°" : "?" } : l), letters: [], lnames: [] });
+    if (t > 9.9 && t < 12.2) { ctx.save(); ctx.globalAlpha = 1 - clamp((t - 11.9) / 0.3, 0, 1); drawFigLabels({ ...L, labs: L.labs.map(l => l.kind === "target" ? { ...l, s: t > 11.2 ? "50°" : "?" } : l), letters: [], lnames: [] }); ctx.restore(); }   // les nombres s'effacent quand leurs arcs s'en vont (un nombre reste toujours près de son arc)
   }
   const steps = [[0, "UNE DROITE : UN SEUL TRAIT, SANS COUDE"], [1.6, "LE RIDER ROULE JUSQU'AU POINT O…"], [3.3, "IL TOURNE SUR LUI-MÊME : UN QUART DE TOUR = 90°"], [4.9, "UN DEMI-TOUR = 180° : C'EST UN ANGLE PLAT"],
-    [6.5, "2 COINS DE FEUILLE : 90° + 90° = 180°"], [8.2, "UN TRAIT PART DE O : IL COUPE LE DEMI-TOUR EN 2 PARTS"], [9.9, "130° + ? = 180°"], [10.9, "? = 180° − 130° = 50°"]];
+    [6.5, "2 COINS DE FEUILLE : 90° + 90° = 180°"], [8.2, "UN TRAIT PART DE O : IL COUPE LE DEMI-TOUR EN 2 PARTS"], [9.9, "130° + ? = 180°"], [10.9, "? = 180° − 130° = 50°"], [11.8, "130° + 50° = 180°, LE DEMI-TOUR"]];
   let s = null, col = C.wht; steps.forEach(([t0, x], i) => { if (t > t0 + 0.02 || i === 0) { s = x; col = i >= 6 ? C.yel : C.wht; } });   // + 0.02 : à l'arrêt, la phrase de ce qu'on vient de voir reste
   if (s) capText(s, col, msgY());
 }
@@ -1930,7 +1955,10 @@ function drawVoirBtns(t) {
   const B1 = land() ? [P.x + 8, P.y + 40, P.w - 16, 60] : [P.x + P.w / 2 - Math.min(P.w, 300) / 2, P.y + 62, Math.min(P.w, 300), 54];
   const B2 = land() ? [P.x + 8, P.y + 116, P.w - 16, 52] : [P.x + P.w / 2 - Math.min(P.w, 300) / 2, P.y + 2, Math.min(P.w, 300), 50];
   const ghost = { fill: "rgba(244,241,255,.16)", col: C.wht };
-  if (wait) btn("suite", "SUITE", ...B1, { size: 22 });
+  const dg = G.demo.drag;
+  if (wait && dg) { const s = "FAIS GLISSER LE CALQUE ROSE"; text(s, B1[0] + B1[2] / 2, B1[1] + B1[3] / 2, { size: fitSize(s, B1[2], 20, 16, 900), wt: 900, col: C.yel });
+    if (performance.now() - dg.t0 > 6000) { btn("suite", "MONTRE-MOI", ...B2, ghost); return; } }   // jamais bloqué : au bout de 6 s, le jeu peut le faire
+  else if (wait) btn("suite", "SUITE", ...B1, { size: 22 });
   else if (end) btn("vu", "J'AI VU", ...B1, { size: 22 });
   if (end) btn("revoir", "REVOIR", ...B2, ghost);
   else if (CS(G.ch.id).seen) btn("vu", "J'AI VU", ...B2, ghost);
@@ -2337,7 +2365,7 @@ function goMom(i) {
   if (m.st === "voir") {
     startVoir(); const D = G.demo, V = c.voir, S = V.stops.length;
     const t = m.d === 0 ? 0 : m.d <= S ? V.stops[m.d - 1] : V.end;
-    D.k = m.d === 0 ? 0 : m.d <= S ? m.d - 1 : S; D.wait = m.d > 0 && m.d <= S; G.t = t * VT(); D.clacs = V.clacs.filter(x => x < t).length;
+    D.k = m.d === 0 ? 0 : m.d <= S ? m.d - 1 : S; D.wait = m.d > 0 && m.d <= S; G.t = t * VT(); D.clacs = V.clacs.filter(x => x < t).length; if (D.wait) dragInit(D, performance.now());
     return;
   }
   if (m.st === "trap") { SAVE.traps[c.id] = false; G.libreN = m.d; for (let k = 0; k < 4 && G.ph !== "trap"; k++) startLevel("libre"); return; }   // l'adulte veut voir le piège : on cherche plus longtemps une figure où il tient
@@ -2431,7 +2459,7 @@ function press(id) {
 function tapAny(p) {
   if (G.ph === "set") { PD = { drag: true }; setTh(thFrom(p)); return; }
   if (G.ph === "mur") { murTouch(p); return; }
-  if (G.ph === "voir") voirNext();          // toucher n'importe où = la suite
+  if (G.ph === "voir") { if (G.demo.drag) { PD = { calque: true, p0: p, e0: G.demo.drag.e }; return; } voirNext(); }          // toucher n'importe où = la suite (au calque : on le glisse, où qu'on pose le doigt)
 }
 cv.addEventListener("pointerdown", e => {
   audioOn(); cv.focus(); const p = pt(e), id = hitAt(p);
@@ -2450,6 +2478,7 @@ cv.addEventListener("pointermove", e => {
     return;
   }
   if (PD && G.ph === "set") setTh(thFrom(p));
+  if (PD && PD.calque && G.ph === "voir" && G.demo.drag) calqueMove(p);
 });
 function pointerEnd() {
   if (PD && PD.map && G.ph === "map") {
