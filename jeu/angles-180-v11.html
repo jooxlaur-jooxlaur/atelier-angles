@@ -32,7 +32,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TS = VITE ? 0.08 : 1;
 const KEY = "angles-180-v11";
-const VERSION = "11.5";
+const VERSION = "11.6";
 const JOURNAL0 = /[?&]journal/.test(location.search), JKEY = "angles-180-v11-journal";
 let JL = []; try { JL = JSON.parse(localStorage.getItem(JKEY) || "[]"); } catch (e) { JL = []; }
 const FONT = "Lexend, system-ui, sans-serif";
@@ -522,6 +522,31 @@ function clipSeg(A, B, r) {
 function segDist(q, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, t = clamp(((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l, 0, 1); return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); }
 const boxSeg = (b, A, B, pad) => !!clipSeg(A, B, { x0: b.x - pad, y0: b.y - pad, x1: b.x + b.w + pad, y1: b.y + b.h + pad });
 const boxHit = (a, b, pad = 3) => a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
+/* le contrôle de placement (retour du 15 décembre : « aucun nombre ni aucun tag à la mauvaise place, nulle part ») : on doit voir sans hésiter
+   à quoi appartient chaque texte. Le fabricant refuse toute figure qui échoue (lay), le robot le revérifie sur des milliers de figures.
+   Un nombre (ou « ? ») : nettement plus près de son sommet que de tout autre point, plus près de son arc que de tout autre arc, pas loin de son arc,
+   son arc jamais sous l'anneau du rapporteur. Une lettre : nettement plus près de son point. Le nom d'une ligne : nettement plus près de sa ligne. */
+function arcDist(q, l) { const a = Math.atan2(q[1] - l.p[1], q[0] - l.p[0]); if (n2pi(l.sa - a) <= l.sw) return Math.abs(Math.hypot(q[0] - l.p[0], q[1] - l.p[1]) - l.ra);
+  const e = [l.sa, l.sa - l.sw].map(t => Math.hypot(q[0] - l.p[0] - Math.cos(t) * l.ra, q[1] - l.p[1] - Math.sin(t) * l.ra)); return Math.min(e[0], e[1]); }
+function placeCheck(L, ring) {
+  const o = [], VS = L.VS, segs = L.segs.filter(Boolean);
+  L.labs.forEach(l => {
+    const d0 = Math.hypot(l.c[0] - l.p[0], l.c[1] - l.p[1]), um = [(l.c[0] - l.p[0]) / (d0 || 1), (l.c[1] - l.p[1]) / (d0 || 1)], he = Math.abs(um[0]) * l.b.w / 2 + Math.abs(um[1]) * l.b.h / 2;
+    if (VS.some((q, j) => j !== l.v && Math.hypot(l.c[0] - q[0], l.c[1] - q[1]) < 1.15 * d0)) o.push("le nombre " + l.s + " : un autre point presque aussi près");
+    if (d0 - he - l.ra > 44) o.push("le nombre " + l.s + " : loin de son arc");
+    const own = arcDist(l.c, l); if (L.labs.some(m => m !== l && arcDist(l.c, m) < own)) o.push("le nombre " + l.s + " : plus près d'un autre arc");
+    if (ring && l.v === ring.v && l.ra > ring.r - 12 && l.ra < ring.r + 24) o.push("le nombre " + l.s + " : son arc sous le rapporteur");
+  });
+  (L.letters || []).forEach(t => {
+    const P = t.v !== undefined ? VS[t.v] : t.mark; if (!P) return; const d0 = Math.hypot(t.c[0] - P[0], t.c[1] - P[1]);
+    if (VS.some((q, j) => j !== t.v && Math.hypot(t.c[0] - q[0], t.c[1] - q[1]) < 1.15 * d0 && Math.hypot(q[0] - P[0], q[1] - P[1]) > 3)) o.push("la lettre " + t.s + " : un autre point presque aussi près");
+  });
+  (L.lnames || []).forEach(n => {
+    const sg = L.segs[n.ti]; if (!sg) return; const d0 = segDist(n.c, sg.A, sg.B);
+    if (segs.some(q => q !== sg && segDist(n.c, q.A, q.B) < 1.15 * d0)) o.push("le nom " + n.s + " : une autre ligne presque aussi près");
+  });
+  return o;
+}
 function inWedge(b, p, sa, sw, mg) {
   for (const q of [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]]) {
     const vx = q[0] - p[0], vy = q[1] - p[1], r = Math.hypot(vx, vy); if (r < 2) return false;
@@ -532,6 +557,7 @@ function inWedge(b, p, sa, sw, mg) {
 }
 const LS = 18;   // la taille des nombres sur la figure
 let TRAPN = 300;
+let PLACECHK = true;   // le contrôle de placement, dans le fabricant
 let LDIRS = [0, 0.3, -0.3, 0.55, -0.55], LRAT = 1.6, LEMAX = 36, LROTH = 1.3, LRING = false;   // LRING : un nombre peut passer sur l'anneau (il est dessiné par-dessus, sur son fond) ; un arc, jamais   // les directions essayées pour un nombre (part de l'angle), et combien il doit être plus près de son sommet que des autres
 function lay(P, box, k, o = {}) {
   const F = P.F, V = F.V, iss = [];
@@ -599,21 +625,21 @@ function lay(P, box, k, o = {}) {
     return { key: kk, poly, v: a.v };
   });
   const labs = [], arcV = new Set([...keyV, ...codes.map(c => c.v)]);
-  const isBig = lb => { const x = F.A.get(lb.key); return x && !x.atom ? 1 : 0; }, bigV = new Set((o.labels || []).filter(isBig).map(lb => GEO.unkey(lb.key).v)), outer = {};
+  const isBig = lb => { const x = F.A.get(lb.key); return x && !x.atom ? 1 : 0; }, bigV = new Set((o.labels || []).filter(isBig).map(lb => GEO.unkey(lb.key).v)), outer = {}, ownOut = {};
   for (const lb of (o.labels || []).slice().sort((x, y) => isBig(x) - isBig(y))) {   // les parts d'abord, le grand angle ensuite (son arc passe au-dehors)
     const a = GEO.unkey(lb.key), p = VS[a.v], sa = sang(a.a), sw = n2pi(sa - sang(a.b)), big = isBig(lb);
     if (deg(sw) < 14) { iss.push("angle trop fin à l'écran"); continue; }
     let ra = clamp(0.3 * Math.min(along(a.v, a.a), along(a.v, a.b)), 27, 40);
-    if (big) { ra = Math.max(ra + 18, (outer[a.v] || 0) + 8); if (ra > 0.8 * Math.min(along(a.v, a.a), along(a.v, a.b))) { iss.push("un grand angle sans place"); continue; } }
+    if (big) { ra = Math.max(ra + 18, (outer[a.v] || 0) + 8, (ownOut[a.v] || 0) + 2); if (ra > 0.8 * Math.min(along(a.v, a.a), along(a.v, a.b))) { iss.push("un grand angle sans place"); continue; } }   // ownOut : chaque nombre d'une part reste plus près de son arc que du grand
     if (ring && a.v === ring.v && ra > ring.r - 20 && ra < ring.r + 30) {   // l'arc ne passe jamais sous l'anneau : au-dehors s'il y a la place, sinon au-dedans
       const lim = 0.8 * Math.min(along(a.v, a.a), along(a.v, a.b));
-      if (big && ring.r + 30 <= lim) ra = ring.r + 30; else if (big && ring.r - 20 >= (outer[a.v] || 0) + 8) ra = ring.r - 20; else { iss.push("un arc sous le rapporteur"); continue; }   // + 30 : au-delà des 0, 90, 180 du rapporteur
+      if (big && ring.r + 30 <= lim) ra = ring.r + 30; else if (big && ring.r - 20 >= Math.max((outer[a.v] || 0) + 8, (ownOut[a.v] || 0) + 2)) ra = ring.r - 20; else { iss.push("un arc sous le rapporteur"); continue; }   // + 30 : au-delà des 0, 90, 180 du rapporteur
     }
     const mid = sa - sw / 2, um = [Math.cos(mid), Math.sin(mid)];   // l'arc est plus grand que le petit carré : on le voit toujours
     const w = tw(lb.s, LS, 900) + 14, h = LS * 1.3 + 6;
     let got = null;
     // un nombre reste près de son sommet : on voit à quel angle il appartient. On essaie d'abord le milieu de l'angle, puis un peu de côté (toujours dans l'angle)
-    const eMax = !big && bigV.has(a.v) ? 16 : LEMAX;   // jamais loin de son arc   // une part, quand le grand angle est dessiné : son nombre reste tout près (dans l'arc du grand)
+    const eMax = !big && bigV.has(a.v) ? 10 : LEMAX;   // jamais loin de son arc   // une part, quand le grand angle est dessiné : son nombre reste tout près (dans l'arc du grand)
     for (let e = 0; e <= eMax && !got; e += 4) for (const f of LDIRS) {
       if (got) break;
       const md = mid + f * sw / 2, u2 = [Math.cos(md), Math.sin(md)], he = Math.abs(u2[0]) * w / 2 + Math.abs(u2[1]) * h / 2;
@@ -631,6 +657,7 @@ function lay(P, box, k, o = {}) {
     }
     if (!got) { iss.push("un nombre sans place : " + lb.s); continue; }
     if (!big) outer[a.v] = Math.max(outer[a.v] || 0, Math.hypot(got.c[0] - p[0], got.c[1] - p[1]) + Math.hypot(got.b.w, got.b.h) / 2);
+    if (!big) { const d0 = Math.hypot(got.c[0] - p[0], got.c[1] - p[1]); ownOut[a.v] = Math.max(ownOut[a.v] || 0, 2 * d0 - ra); }
     placed.push(got.b); labs.push({ ...lb, v: a.v, p, ra, sa, sw, c: got.c, b: got.b, big: !!big });
   }
   // le nom des vraies lignes droites : (d), (d'), (e)… posé près d'un bout du trait (à partir de la Ligne)
@@ -667,7 +694,7 @@ function lay(P, box, k, o = {}) {
     const ds = V[nm.v].rays.map(d => sang(d)).sort((x, y) => x - y); let gi = 0, gw = 0;
     ds.forEach((a, i) => { const g = n2pi(ds[(i + 1) % ds.length] - a) || TAU; if (g > gw) { gw = g; gi = i; } });
     const gm = ds[gi] + gw / 2;
-    tryPut(nm.vname, [16, 20, 26, 32, 40].flatMap(r => [-0.3, 0, 0.3].map(dz => [p[0] + Math.cos(gm + dz) * r, p[1] + Math.sin(gm + dz) * r])));
+    if (tryPut(nm.vname, [16, 20, 26, 32, 40].flatMap(r => [-0.3, 0, 0.3].map(dz => [p[0] + Math.cos(gm + dz) * r, p[1] + Math.sin(gm + dz) * r])))) letters[letters.length - 1].v = nm.v;
     nm.rays.forEach(([d, s, skip]) => {
       if (skip) return;   // cette demi-droite passe par l'autre sommet : elle porte déjà son nom
       const u = sdir(d), rl = along(nm.v, d), cands = [];
@@ -678,6 +705,7 @@ function lay(P, box, k, o = {}) {
     });
     });
   }
+  if (!iss.length && PLACECHK) placeCheck({ VS, segs, labs, letters, lnames }, ring).forEach(x => iss.push("contrôle : " + x));   // le fabricant refuse : il en cherche une autre
   return { ok: !iss.length, iss, X, sdir, sang, VS, segs, labs, codes, letters, lnames, box: box0, k, s, along, chip };
 }
 
@@ -765,7 +793,7 @@ const CH = [
     trap: ["ÇA A L'AIR D'UNE SEULE LIGNE…", "MAIS C'EST 2 TRAITS AVEC UN COUDE : PAS UNE DROITE, ON NE SAIT PAS"],   // « droit » ne veut dire que 90° ; et une droite sans nom reste une droite
     trapMur: "2 TRAITS, PAS UNE DROITE", farMur: "PAS AU MÊME POINT" },
   { id: "part", name: "LA PART", fam: "part", rules: [], need: "part", total: null, col: "#b98cff",
-    card: "LES PARTS COLLÉES", vrai: ["MÊME SOMMET, UN CÔTÉ COMMUN,", "CHACUN DE SON CÔTÉ :", "ADJACENTS"], tip: "ADJACENT : COLLÉ À CÔTÉ",
+    card: "LES PARTS COLLÉES", vrai: ["MÊME SOMMET, UN CÔTÉ EN COMMUN,", "CHACUN DE SON CÔTÉ :", "ADJACENTS"], tip: "ADJACENT : COLLÉ À CÔTÉ",
     voir: { stops: [1.8, 3.0, 4.4, 5.8, 7.0, 8.4, 9.8, 11.2, 13.0, 14.0], end: 15.0, clacs: [12.2] },   // 6.0 à 11.6 : les parts de pizza (adjacents, puis 3 qui ne le sont pas)
     mus: { bpm: 104, bass: [61.74, 49, 55, 46.25] },
     spec: {
@@ -778,8 +806,8 @@ const CH = [
     trap: ["CES 2 ANGLES : MÊME SOMMET, UN CÔTÉ COMMUN…", "MAIS L'UN EST POSÉ SUR L'AUTRE : PAS VOISINS"],   // « adjacents » n'arrive qu'avec la carte   // le piège : 2 angles qui se recouvrent (le grand et une de ses parts)
     trapMur: "ILS SE RECOUVRENT : PAS ADJACENTS", farMur: "PAS AU MÊME SOMMET" },
   { id: "croix", name: "LA CROIX", fam: "croix", rules: ["plat", "croix"], need: "croix", total: null, col: "#ff4fa3", lnames: true,
-    card: "FACE À FACE", vrai: ["FACE À FACE, POINTE CONTRE POINTE :", "OPPOSÉS PAR LE SOMMET"], tip: "ILS SE TOUCHENT PAR LA POINTE",
-    voir: { stops: [1.4, 2.8, 4.2, 5.7, 7.2, 8.4], end: 9.6, clacs: [8.7] },
+    card: "FACE À FACE", vrai: ["2 DROITES QUI SE CROISENT :", "LES ANGLES D'EN FACE SONT", "OPPOSÉS PAR LE SOMMET"], tip: "2 DROITES QUI SE CROISENT : LES ANGLES D'EN FACE",   // « pointe contre pointe » ne suffit pas : 2 angles adjacents se touchent aussi par la pointe
+    voir: { stops: [1.4, 2.8, 4.2, 5.6, 7.1, 8.6, 9.8, 11.0, 12.6], end: 14.4, clacs: [10.1] },   // 4.4 à 5.8 : le contre-exemple (pointe contre pointe, pas opposés)
     mus: { bpm: 108, bass: [41.2, 55, 49, 61.74] },
     spec: {
       aide1: [{ fam: {}, warp: 0 }],
@@ -792,8 +820,8 @@ const CH = [
     trapMur: "2 TRAITS, PAS UNE DROITE", farMur: "PAS EN FACE",
     copyTxt: "L'ANGLE D'EN FACE", spray: "EN FACE : ", why: { nb: "SON VOISIN · REGARDE EN FACE", not: "CE NOMBRE-LÀ N'EST PAS EN FACE", base: "EN FACE, C'EST PAREIL", chain: "EN FACE PAREIL, PUIS CALCULE" } },
   { id: "f", name: "LE F", fam: "f", rules: ["plat", "croix", "F"], need: "F", total: null, col: "#4f8bff", lnames: true,
-    card: "MÊME PLACE", vrai: ["MÊME PLACE, SUR 2 PARALLÈLES :", "CORRESPONDANTS"], tip: "DANS LE F, ILS SE CORRESPONDENT",
-    voir: { stops: [1.4, 2.8, 4.2, 5.7, 7.2, 8.4], end: 9.6, clacs: [7.1] },
+    card: "MÊME PLACE", vrai: ["MÊME PLACE DANS LE F :", "CORRESPONDANTS", "SI (d) // (d') : ÉGAUX"], vraiY: 1, tip: "DANS LE F, ILS SE CORRESPONDENT",   // le nom (une place, pour toutes les droites), puis la règle (égaux si parallèles)
+    voir: { stops: [1.4, 2.8, 4.2, 5.7, 7.2, 8.4, 9.6, 10.9, 12.2], end: 13.4, clacs: [7.1] },   // 9.8 : le contre-exemple, (d') penche
     mus: { bpm: 112, bass: [46.25, 61.74, 41.2, 55] },
     spec: {
       aide1: [{ fam: {}, warp: 0, maxSteps: 1 }],
@@ -858,7 +886,7 @@ function figBox(kind) {
   const k = kind || (G.lv && G.lv.kind), mur = k === "mur", paper = k === "feuille";
   const top = TOP + 4 + (paper ? 66 : mur ? 34 : 0);
   if (land()) return { x: 8, y: top, w: W - 252, h: H - top - 50 };
-  const bot = mur ? H - (G.ch && G.ch.fam === "croix" ? 250 : 206) : panel(k).y - 50;   // la preuve de la Croix tient sur plus de lignes
+  const bot = mur ? H - (({ croix: 250, f: 238 })[G.ch && G.ch.fam] || 206) : panel(k).y - 50;   // la preuve de la Croix et du F (sa condition, les parallèles) tient sur plus de lignes
   return { x: 8, y: top, w: W - 16, h: bot - top };
 }
 function msgY() { const b = figBox(); return b.y + b.h + 25; }
@@ -880,7 +908,7 @@ function genLevel0(kind, d, ch, picked) {
   const tries = [sp0, { ...sp0, fam: { ...sp0.fam, decor: 0 } }, { ...sp0, fam: { ...sp0.fam, decor: 0, trap: false }, distract: 0 }, { ...sp0, fam: { lines: sp0.fam.lines, coin: sp0.fam.coin, decor: 0, trap: false }, distract: 0, minSteps: 0 }];   // dernier repli : 2 parts au lieu de 3
   let last = null, lastOk = null;
   for (const sp of tries) {
-    for (let n = 0; n < (sp.fam.trap ? TRAPN : sp === tries[tries.length - 1] ? 250 : 70); n++) {   // le dernier repli (la figure la plus simple) cherche plus longtemps : il ne doit jamais rater   // une figure à piège est plus serrée : on en essaie davantage avant d'enlever le piège
+    for (let n = 0; n < (sp.fam.trap ? TRAPN : sp === tries[tries.length - 1] ? 700 : 70); n++) {   // le dernier repli (la figure la plus simple) cherche plus longtemps : il ne doit jamais rater   // une figure à piège est plus serrée : on en essaie davantage avant d'enlever le piège
       SAVE.gen = (SAVE.gen || 0) + 1;
       const R = GEO.rng(SAVE.seed * 7919 + SAVE.gen * 104729);
       const c = GEO.FAM[ch.fam](R, sp.fam);
@@ -1178,7 +1206,7 @@ function proofLines() {
   }
   if (lv.ch.fam === "f") {
     const src = lv.P.proof.find(s => s.rule === "F"), g = src ? src.prem[0] : lv.gkeys[0];
-    return [["JE SAIS QUE", "(d) // (d')"], ["OR", "2 angles correspondants sont égaux"], ["DONC", lv.tname + " = " + angName(lv, g) + " = " + lv.want + "°"]];
+    return [["JE SAIS QUE", "(d) // (d') ; " + lv.tname + " et " + angName(lv, g) + " sont correspondants"], ["OR", "si 2 droites sont //, leurs angles correspondants sont égaux"], ["DONC", lv.tname + " = " + angName(lv, g) + " = " + lv.want + "°"]];   // la condition (les parallèles) est dans la règle : sans elle, c'est faux
   }
   if (lv.ch.fam === "part") {
     const nk = k => { const u = GEO.unkey(k); return "^" + nm(u.a) + lv.names.vname + nm(u.b); }, pp = lv.c.parts;
@@ -1245,7 +1273,8 @@ function addSpray(s) {
   // le calcul gagnant s'écrit sur la figure, jamais sur une lettre, un nombre, un nom de ligne ou la croix d'un point
   const lv = G.lv, L = lv.L, c = L.VS[lv.v], b = L.box, big = fitSize(s, b.w - 30, 24, 16, 900);
   const boxes = L.labs.map(l => l.b).concat(L.letters.map(l => l.b), (L.lnames || []).map(l => l.b), L.letters.filter(l => l.mark).map(l => ({ x: l.mark[0] - 9, y: l.mark[1] - 9, w: 18, h: 18 })), L.chip ? [L.chip.b] : []);
-  const fits = (x, y, w, h, segs) => { const bx = { x: x - w / 2, y: y - h / 2, w, h }; return !(bx.x < b.x || bx.y < b.y || bx.x + bx.w > b.x + b.w || bx.y + bx.h > b.y + b.h) && !boxes.some(q => boxHit(bx, q, 4)) && !(segs && L.segs.some(sg => sg && boxSeg(bx, sg.A, sg.B, 2))); };
+  const own = (x, y) => L.VS.every((q, j) => j === lv.v || Math.hypot(x - q[0], y - q[1]) >= 1.15 * Math.hypot(x - c[0], y - c[1]));   // le calcul est plus près de son sommet que de tout autre point (on voit à quel angle il appartient)
+  const fits = (x, y, w, h, segs) => { const bx = { x: x - w / 2, y: y - h / 2, w, h }; return own(x, y) && !(bx.x < b.x || bx.y < b.y || bx.x + bx.w > b.x + b.w || bx.y + bx.h > b.y + b.h) && !boxes.some(q => boxHit(bx, q, 4)) && !(segs && L.segs.some(sg => sg && boxSeg(bx, sg.A, sg.B, 2))); };
   let best = null, size = big;
   for (const z of [...new Set([big, Math.min(big, 20), 16])]) {   // en grand d'abord ; s'il n'y a pas la place, un peu plus petit
     const w = tw(s, z, 900) + 20, h = z * 1.4;
@@ -1261,8 +1290,19 @@ function addSpray(s) {
     const w = tw(s, 16, 900) + 20, h = 16 * 1.4; size = 16;
     for (let y = b.y + b.h - h / 2 - 4; y > b.y + h / 2 && !best; y -= 6) for (const x of [0, -0.2, 0.2, -0.3, 0.3].map(f => b.x + b.w * (0.5 + f))) if (!best && fits(x, y, w, h, false)) best = [x, y];
   }
+  if (!best) { const w = tw(s, 16, 900) + 20, h = 22.4; for (let y = b.y + h / 2 + 2; y < b.y + b.h - h / 2; y += 8) for (let x = b.x + w / 2 + 2; x < b.x + b.w - w / 2; x += 8) if (!best && fits(x, y, w, h, false)) best = [x, y]; }   // partout dans le cadre, toujours près de son sommet
+  let s2 = null;
+  if (!best) {   // pas de place près de son sommet : sur 1 ou 2 lignes (« MÊME PLACE : » / « 98° »), la place libre (sans texte dessous) la plus nettement à lui
+    const k = s.lastIndexOf(" = ") > 0 ? s.lastIndexOf(" = ") : s.lastIndexOf(" : ") > 0 ? s.lastIndexOf(" : ") + 2 : -1;
+    const forms = [[s, null, tw(s, 16, 900) + 20, 22.4]].concat(k > 0 ? [[s.slice(0, k).trim(), s.slice(k).trim(), Math.max(tw(s.slice(0, k).trim(), 16, 900), tw(s.slice(k).trim(), 16, 900)) + 20, 44]] : []);
+    const rat = (x, y) => Math.min(...L.VS.map((q, j) => j === lv.v ? 9 : Math.hypot(x - q[0], y - q[1]) / (Math.hypot(x - c[0], y - c[1]) || 1)));
+    let br = -1, pick = null;
+    forms.forEach(([a, z, w, h], fi) => { for (let y = b.y + h / 2 + 2; y < b.y + b.h - h / 2; y += 6) for (let x = b.x + w / 2 + 2; x < b.x + b.w - w / 2; x += 6) { const bx = { x: x - w / 2, y: y - h / 2, w, h }; if (boxes.some(q => boxHit(bx, q, 4))) continue; const r = rat(x, y) - fi * 0.05; if (r > br) { br = r; pick = [x, y, a, z]; } } });
+    if (pick && br >= 1.1) { best = [pick[0], pick[1]]; size = 16; s = pick[2]; s2 = pick[3]; }
+    else { SND.spray(); return; }   // aucune place où l'on voit sans hésiter à quel angle il appartient : on ne l'écrit pas (jamais à la mauvaise place)
+  }
   if (!best) best = [b.x + b.w / 2, b.y + b.h - 16];
-  G.sprays.push({ s, x: best[0], y: best[1], size, age: 0 });
+  G.sprays.push({ s, s2, x: best[0], y: best[1], size, age: 0 });
   SND.spray();
 }
 
@@ -1301,7 +1341,7 @@ function btn(id, label, x, y, w, h, o = {}) {
   if (o.bd) { ctx.lineWidth = 2.5; ctx.strokeStyle = o.bd; ctx.stroke(); }
   const z = fitSize(label, w - 20, o.size || 18, 16, 900);
   text(label, x + w / 2, y + h / 2, { size: z, wt: 900, col: o.col || C.ink });
-  hit(id, x, y, w, h);
+  hit(id, x, y, w, h); HITS[HITS.length - 1].btn = true;   // un vrai bouton : le robot vérifie qu'aucun texte ne passe dessous
 }
 /* ---------- l'écran titre ---------- */
 function drawTitle(now) {
@@ -1364,7 +1404,7 @@ function drawCodes(L, paper) {
 function drawFigLabels(L, st = {}) {
   const K = figCols(st.paper);
   L.labs.forEach(l => {
-    const tg = l.kind === "target", s = tg && st.tgtText != null ? st.tgtText : l.s, col = tg ? K.tgt : K.giv;
+    const tg = l.kind === "target", s = tg && st.tgtText != null ? st.tgtText : l.s, col = (st.colOf && st.colOf(l)) || (tg ? K.tgt : K.giv);   // colOf : la couleur de son arc (les animations)
     const hl = st.hl && st.hl.has(l.key);
     rr(l.b.x, l.b.y, l.b.w, l.b.h, 9); ctx.fillStyle = K.pill; ctx.fill();
     if (hl) { ctx.lineWidth = 3; ctx.strokeStyle = C.grn; ctx.stroke(); }
@@ -1498,7 +1538,8 @@ function drawSprays(now) {
   G.sprays.forEach(s => {
     const u = clamp(s.age / Math.max(0.05, 0.35 * TS), 0, 1);
     ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(-0.05); ctx.globalAlpha = u;
-    text(s.s, 0, 0, { size: s.size, wt: 900, col: paper ? "#7a3fb0" : C.pink, glow: paper ? null : C.pink });
+    const st = { size: s.size, wt: 900, col: paper ? "#7a3fb0" : C.pink, glow: paper ? null : C.pink };
+    if (s.s2) { text(s.s, 0, -s.size * 0.68, st); text(s.s2, 0, s.size * 0.68, st); } else text(s.s, 0, 0, st);
     ctx.restore();
   });
 }
@@ -1645,8 +1686,8 @@ function drawVoirPart(now) {
   if (t > 1.0 && gl && tl) { ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(O[0], O[1], gl.ra, a0, a40, true); ctx.stroke(); ctx.strokeStyle = C.yel; ctx.beginPath(); ctx.arc(O[0], O[1], tl.ra, a40, a110, true); ctx.stroke(); }
   if (t > 6.0 && bl) { const g = clamp((t - 6.0) / 0.6, 0, 1); ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(O[0], O[1], bl.ra, a0, a0 - (a0 - a110 + (a110 > a0 ? TAU : 0)) * g, true); ctx.stroke(); }
   ctx.restore();
-  if (t > 1.0) drawFigLabels({ ...L, labs: L.labs.filter(l => !l.big || t > 6.6).map(l => l.kind === "target" ? { ...l, s: t > 7.6 && t < 8.6 ? "?" : "70°" } : l), letters: [] });
-  const steps = [[1.0, "2 ANGLES VOISINS"], [2.0, "LE MÊME SOMMET"], [3.2, "UN CÔTÉ EN COMMUN : LEUR MUR"], [4.6, "CHACUN DE SON CÔTÉ DU MUR"], [6.0, "ON LES COLLE : 40° + 70° = 110°"], [7.6, "LE GRAND MOINS UNE PART : 110° − 40° = ?"], [8.6, "? = 110° − 40° = 70°"]];
+  if (t > 1.0) drawFigLabels({ ...L, labs: L.labs.filter(l => !l.big || t > 6.6).map(l => l.kind === "target" ? { ...l, s: t > 7.6 && t < 8.6 ? "?" : "70°" } : l), letters: [] }, { colOf: l => l.big ? C.wht : null });   // le grand arc est blanc : son nombre aussi
+  const steps = [[1.0, "2 ANGLES VOISINS"], [2.0, "MÊME SOMMET"], [3.2, "UN CÔTÉ EN COMMUN : LEUR MUR"], [4.6, "CHACUN DE SON CÔTÉ DU MUR"], [6.0, "ON LES COLLE : 40° + 70° = 110°"], [7.6, "LE GRAND MOINS UNE PART : 110° − 40° = ?"], [8.6, "? = 110° − 40° = 70°"]];
   let s = null, col = C.wht; steps.forEach(([t0, x], i) => { if (t > t0 + 0.02) { s = x; col = i >= 4 ? C.yel : C.wht; } });
   if (s) capText(s, col, msgY());
 }
@@ -1655,7 +1696,7 @@ function drawVoirPart(now) {
 function pizzaSlice(c, r, a1, a2, col, al = 1) {
   ctx.save(); ctx.globalAlpha = al * 0.45; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.arc(c[0], c[1], r, a1, a2); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
   ctx.globalAlpha = al; ctx.lineWidth = 2.5; ctx.lineJoin = "round"; ctx.strokeStyle = col; ctx.stroke();
-  ctx.lineCap = "round"; ctx.lineWidth = 9; ctx.strokeStyle = "#e0a85e"; ctx.beginPath(); ctx.arc(c[0], c[1], r - 5, a1 + 0.06, a2 - 0.06); ctx.stroke();   // la croûte
+  const cw = Math.min(9, r * 0.09); ctx.lineCap = "round"; ctx.lineWidth = cw; ctx.strokeStyle = "#e0a85e"; ctx.beginPath(); ctx.arc(c[0], c[1], r - cw * 0.55, a1 + 0.06, a2 - 0.06); ctx.stroke();   // la croûte
   ctx.restore();
 }
 function drawPizza(u) {
@@ -1680,8 +1721,23 @@ function drawPizza(u) {
   capText(caps[k], k ? C.ora : C.wht, msgY());
 }
 /* la Croix : 2 lignes qui se croisent, 4 angles, 2 qui se font face ; pourquoi ils sont pareils : chaque ligne fait 180° avec le même voisin (la ligne du voisin en jaune) */
+function drawCroixNon(u) {   // pointe contre pointe, mais leurs côtés ne font pas 2 droites : pas opposés
+  const b = figBox("voir"), c = [b.x + b.w / 2, b.y + b.h * 0.52], r = Math.min(b.w, b.h, 340) * 0.4, f = clamp(u / 0.5, 0, 1);
+  const P = a => [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r], line = (A, B) => { ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); };
+  const p1 = -0.3, p2 = -1.05, y1 = Math.PI - 0.62, y2 = Math.PI + 0.25;   // les côtés jaunes ne prolongent pas les roses
+  ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = C.rail; ctx.lineWidth = 3.5; [p1, p2, y1, y2].forEach(a => line(c, P(a)));
+  ctx.lineWidth = 3; ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(c[0], c[1], r * 0.32, p2, p1); ctx.stroke();
+  ctx.strokeStyle = C.yel; ctx.beginPath(); ctx.arc(c[0], c[1], r * 0.32, y1, y2); ctx.stroke();
+  ctx.globalAlpha = f; ctx.setLineDash([5, 6]); ctx.lineWidth = 2.5; ctx.strokeStyle = C.ora; [p1, p2].forEach(a => line(c, P(a + Math.PI)));   // les côtés roses continués : ils ne tombent pas sur les jaunes
+  ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(c[0], c[1], 4, 0, TAU); ctx.fillStyle = C.rail; ctx.fill(); ctx.restore();
+  capText("POINTE CONTRE POINTE, MAIS PAS 2 DROITES : PAS OPPOSÉS", C.ora, msgY());
+}
 function drawVoirCroix(now) {
-  const L = G.demo.L, t = G.t / VT(), O = L.VS[0], g = clamp(t / 0.9, 0, 1);
+  const raw = G.t / VT();
+  if (raw > 4.4 && raw < 5.8) { drawCroixNon(raw - 4.4); return; }
+  const L = G.demo.L, t = raw >= 5.8 ? raw - 1.4 : raw, O = L.VS[0], g = clamp(t / 0.9, 0, 1);
+  const turn = t > 9.8 && t < 11.4 ? easeOut(clamp((t - 9.9) / 1.0, 0, 1)) * 180 : -1;   // le demi-tour : l'angle rose tourne autour du point et se pose sur celui d'en face
+  const cis = t > 11.4 ? 50 + Math.round(24 * Math.sin(Math.PI * clamp((t - 11.5) / 0.7, 0, 2))) : -1;   // les ciseaux : une droite tourne, les 2 angles d'en face s'ouvrent pareil
   const al = L.labs.find(l => l.kind === "giv" && l.s === "50°"), bl = L.labs.find(l => l.s === "130°"), tl = L.labs.find(l => l.kind === "target");
   const nm = i => (L.lnames.find(l => l.ti === i) || { s: "" }).s, hl = t > 4.4 && t < 5.9 ? 0 : t > 5.9 && t < 7.4 ? 1 : -1;
   const seg = (A, B) => { ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); };
@@ -1693,7 +1749,17 @@ function drawVoirCroix(now) {
   if (t > 3.0 && t < 4.4) { sector(0, 50, R0, C.pink, pul); sector(180, 230, R0, C.yel, pul); }
   if (hl === 0) { sector(0, 50, R0, C.pink, 0.2); sector(50, 180, R0, C.wht, 0.14); }
   if (hl === 1) { sector(50, 180, R0, C.wht, 0.14); sector(180, 230, R0, C.yel, 0.2); }
+  if (cis >= 0) {   // les ciseaux : on dessine les 2 droites soi-même (l'une tourne)
+    const l0 = R0 / 0.7 * 0.95, ln = d => { const u = L.sdir(d); seg([O[0] - u[0] * l0, O[1] - u[1] * l0], [O[0] + u[0] * l0, O[1] + u[1] * l0]); };
+    sector(0, cis, R0, C.pink, 0.3); sector(180, 180 + cis, R0, C.yel, 0.3); ctx.strokeStyle = C.rail; ctx.lineWidth = 3.5; ln(0); ln(cis);
+    arc(0, cis, R0 * 0.5, C.pink); arc(180, 180 + cis, R0 * 0.5, C.yel);
+    ctx.beginPath(); ctx.arc(O[0], O[1], 4, 0, TAU); ctx.fillStyle = C.rail; ctx.fill(); ctx.restore();
+    [[cis / 2, C.pink], [180 + cis / 2, C.yel]].forEach(([d, col]) => { const u = L.sdir(d); text(cis + "°", O[0] + u[0] * R0 * 0.78, O[1] + u[1] * R0 * 0.78, { size: LS, wt: 900, col, bg: "rgba(16,19,42,.85)", pad: 5 }); });
+    capText("COMME DES CISEAUX : EN FACE, ILS S'OUVRENT PAREIL", C.yel, msgY());
+    return;
+  }
   if (t > 8.6) { sector(0, 50, R0, C.pink, pul); sector(180, 230, R0, C.yel, pul); }
+  if (turn >= 0) { sector(turn, 50 + turn, R0, C.pink, 0.5); arc(turn, 50 + turn, al ? al.ra : R0 * 0.5, C.pink); }
   [0, 1].forEach(ti => {
     const sg = L.segs[ti]; if (!sg) return;
     const A = [O[0] + (sg.A[0] - O[0]) * g, O[1] + (sg.A[1] - O[1]) * g], B = [O[0] + (sg.B[0] - O[0]) * g, O[1] + (sg.B[1] - O[1]) * g];
@@ -1702,10 +1768,10 @@ function drawVoirCroix(now) {
   });
   ctx.beginPath(); ctx.arc(O[0], O[1], 4, 0, TAU); ctx.fillStyle = C.rail; ctx.fill();
   // les 4 angles autour du point (les 2 qui se font face en couleur)
-  if (t > 1.6 && al && tl && bl) { arc(0, 50, al.ra, C.pink); arc(180, 230, tl.ra, C.yel); if (t < 3.0 || t > 4.4) { arc(50, 180, bl.ra + 8, C.dim, true); arc(230, 360, bl.ra + 8, C.dim, true); } }   // les 2 voisins : en pointillés, un peu plus loin
+  if (t > 1.6 && al && tl && bl) { arc(0, 50, al.ra, C.pink); arc(180, 230, tl.ra, C.yel); if (t < 3.0) { arc(50, 180, bl.ra + 8, C.dim, true); arc(230, 360, bl.ra + 8, C.dim, true); } else if (t > 4.4) arc(50, 180, bl.ra, C.wht); }   // les 4 angles en pointillés ; puis le voisin de 130° a son arc, blanc comme son nombre
   ctx.restore();
-  if (t > 0.6) drawFigLabels({ ...L, labs: t > 1.6 ? L.labs.filter(l => l.s !== "130°" || t > 4.4).map(l => l.kind === "target" ? { ...l, s: t > 8.0 ? "50°" : "?" } : l) : [], letters: [] }, { hlLine: hl });
-  const steps = [[0.2, "2 DROITES QUI SE CROISENT"], [1.6, "4 ANGLES AUTOUR DU POINT"], [3.0, "2 ANGLES SE FONT FACE, POINTE CONTRE POINTE"], [4.4, "SUR LA LIGNE " + nm(0) + " : 50° + 130° = 180°"], [5.9, "SUR LA LIGNE " + nm(1) + " : 130° + ? = 180°"], [7.4, "? = 180° − 130° = 50°"], [8.6, "EN FACE, C'EST PAREIL : 50° ET 50°"]];
+  if (t > 0.6) drawFigLabels({ ...L, labs: t > 1.6 ? L.labs.filter(l => l.s !== "130°" || t > 4.4).map(l => l.kind === "target" ? { ...l, s: t > 8.0 ? "50°" : "?" } : l) : [], letters: [] }, { hlLine: hl, colOf: l => l.s === "130°" ? C.wht : null });
+  const steps = [[0.2, "2 DROITES QUI SE CROISENT"], [1.6, "4 ANGLES AUTOUR DU POINT"], [3.0, "2 ANGLES D'EN FACE : LEURS CÔTÉS FONT LES 2 DROITES"], [4.4, "SUR LA LIGNE " + nm(0) + " : 50° + 130° = 180°"], [5.9, "SUR LA LIGNE " + nm(1) + " : 130° + ? = 180°"], [7.4, "? = 180° − 130° = 50°"], [8.6, "EN FACE, C'EST PAREIL : 50° ET 50°"], [9.8, "UN DEMI-TOUR AUTOUR DU POINT : IL SE POSE PILE EN FACE"]];
   let s = null, col = C.wht; steps.forEach(([t0, x], i) => { if (t > t0 + 0.02 || i === 0) { s = x; col = i >= 3 ? C.yel : C.wht; } });
   if (s) capText(s, col, msgY());
 }
@@ -1715,32 +1781,36 @@ function drawVoirF(now) {
   const tl = L.labs.find(l => l.kind === "target") || { ra: 30 }, gv = L.labs.find(l => l.kind === "giv") || { ra: 30 };   // un nombre sans place : l'animation se dessine quand même
   const seg = (A, B) => { ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); };
   const pul = calm() ? 0.24 : 0.16 + 0.1 * Math.abs(Math.sin(t * 4)), sa = L.sang(0), sw = n2pi(sa - L.sang(65));
+  const tilt = t > 9.8 ? easeOut(clamp((t - 9.9) / 0.8, 0, 1)) * 0.21 : 0;   // le contre-exemple : (d') penche (12°), plus de « // »
+  const rot = p => { const dx = p[0] - Pv[0], dy = p[1] - Pv[1], c = Math.cos(tilt), s2 = Math.sin(tilt); return [Pv[0] + dx * c - dy * s2, Pv[1] + dx * s2 + dy * c]; };
   const sector = (p, r, col, a2) => { ctx.globalAlpha = a2; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.arc(p[0], p[1], r, sa, sa - sw, true); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; };
   const arc = (p, r, col) => { ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], p[1], r, sa, sa - sw, true); ctx.stroke(); };
   const glow = (A, B, a2) => { ctx.globalAlpha = a2; ctx.strokeStyle = C.yel; ctx.lineWidth = 11; seg(A, B); ctx.globalAlpha = 1; };
   const part = (ti, f) => { const sg = L.segs[ti]; if (!sg) return null; const M = [(sg.A[0] + sg.B[0]) / 2, (sg.A[1] + sg.B[1]) / 2]; return [[M[0] + (sg.A[0] - M[0]) * f, M[1] + (sg.A[1] - M[1]) * f], [M[0] + (sg.B[0] - M[0]) * f, M[1] + (sg.B[1] - M[1]) * f]]; };
   ctx.save(); ctx.lineCap = "round";
   // (d) et (d') grandissent ; elles brillent tant qu'on parle d'elles
-  [0, 1].forEach(ti => { const q = part(ti, g); if (!q) return; if (t < 3.0) glow(q[0], q[1], 0.45); ctx.strokeStyle = C.rail; ctx.lineWidth = 3.5; seg(q[0], q[1]); });
+  [0, 1].forEach(ti => { const q = part(ti, g); if (!q) return; if (t < 3.0) glow(q[0], q[1], 0.45); if (ti === 1 && tilt) { glow(rot(q[0]), rot(q[1]), 0.3); ctx.strokeStyle = C.rail; ctx.lineWidth = 3.5; seg(rot(q[0]), rot(q[1])); return; } ctx.strokeStyle = C.rail; ctx.lineWidth = 3.5; seg(q[0], q[1]); });
   // (e) arrive à la 3e phrase
   const ge = clamp((t - 3.0) / 0.8, 0, 1), qe = ge > 0 ? part(2, ge) : null;
   if (qe) { if (t > 3.0 && t < 4.4) glow(qe[0], qe[1], 0.45); ctx.strokeStyle = C.rail; ctx.lineWidth = 3.5; seg(qe[0], qe[1]); }
   // le F : (e), et sur chaque parallèle le côté des 2 angles
-  if (t > 8.6) { const sg = L.segs[2]; glow(sg.A, sg.B, pul + 0.2); [Pw, Pv].forEach((p, i) => { const vi = i ? L.v : L.w, u = L.sdir(0), l = L.along(vi, 0); glow(p, [p[0] + u[0] * l, p[1] + u[1] * l], pul + 0.2); }); }
+  if (t > 8.6 && t < 9.8) { const sg = L.segs[2]; glow(sg.A, sg.B, pul + 0.2); [Pw, Pv].forEach((p, i) => { const vi = i ? L.v : L.w, u = L.sdir(0), l = L.along(vi, 0); glow(p, [p[0] + u[0] * l, p[1] + u[1] * l], pul + 0.2); }); }
   // les 2 angles
-  if (t > 4.4) { sector(Pw, gv.ra, C.pink, t > 8.6 ? pul : 0.2); arc(Pw, gv.ra, C.pink); arc(Pv, tl.ra, C.yel); if (t > 7.4) sector(Pv, tl.ra, C.yel, t > 8.6 ? pul : 0.2); }
-  // il glisse : une copie du croisement du haut descend le long de (e)
-  if (t > 5.9 && t < 8.6) {
-    const e = easeOut(clamp((t - 6.0) / 1.1, 0, 1)), fade = t > 8.0 ? 1 - (t - 8.0) / 0.6 : 1, ud = L.sdir(0), ue = L.sdir(65), lg = Math.min(80, gv.ra * 2.4);
+  if (t > 4.4) { sector(Pw, gv.ra, C.pink, t > 8.6 && !tilt ? pul : 0.2); arc(Pw, gv.ra, C.pink); if (!tilt) { arc(Pv, tl.ra, C.yel); if (t > 7.4) sector(Pv, tl.ra, C.yel, t > 8.6 ? pul : 0.2); } }
+  // il glisse (comme un calque) : une copie du croisement du haut descend le long de (e) ; au contre-exemple, elle ne tombe plus pile
+  if ((t > 5.9 && t < 8.6) || t > 11.0) {
+    const t1 = t > 11.0 ? 11.1 : 6.0, e = easeOut(clamp((t - t1) / 1.1, 0, 1)), fade = t > 8.0 && t < 8.6 ? 1 - (t - 8.0) / 0.6 : 1, ud = L.sdir(0), ue = L.sdir(65), lg = Math.min(80, gv.ra * 2.4);
     ctx.save(); ctx.translate((Pv[0] - Pw[0]) * e, (Pv[1] - Pw[1]) * e); ctx.globalAlpha = 0.9 * fade; ctx.strokeStyle = C.pink; ctx.lineWidth = 4;
     seg([Pw[0] - ud[0] * lg, Pw[1] - ud[1] * lg], [Pw[0] + ud[0] * lg, Pw[1] + ud[1] * lg]); seg([Pw[0] - ue[0] * lg * 0.7, Pw[1] - ue[1] * lg * 0.7], [Pw[0] + ue[0] * lg * 0.7, Pw[1] + ue[1] * lg * 0.7]);
     sector(Pw, gv.ra, C.pink, 0.35 * fade); ctx.restore();
   }
   [Pw, Pv].forEach(p => { if (t > 3.6) { ctx.beginPath(); ctx.arc(p[0], p[1], 4, 0, TAU); ctx.fillStyle = C.rail; ctx.fill(); } });
   ctx.restore();
-  if (t > 0.6) drawFigLabels({ ...L, chip: t > 1.6 ? L.chip : null, labs: t > 4.4 ? L.labs.map(l => l.kind === "target" ? { ...l, s: t > 7.4 ? "65°" : "?" } : l) : [], lnames: L.lnames.filter(l => l.ti !== 2 || t > 3.6), letters: [] });
-  const steps = [[0.2, "2 LIGNES PARALLÈLES : ELLES NE SE CROISENT JAMAIS"], [1.6, "(d) // (d') SE LIT : (d) PARALLÈLE À (d')"], [3.0, "UNE 3E LIGNE LES COUPE : (e)"], [4.4, "EN HAUT 65°. EN BAS, À LA MÊME PLACE ?"], [5.9, "FAIS GLISSER LE HAUT LE LONG DE (e)…"], [7.4, "…IL TOMBE PILE SUR LE BAS : 65°"], [8.6, "MÊME PLACE DANS LE F : 65° ET 65°"]];
-  let s = null, col = C.wht; steps.forEach(([t0, x], i) => { if (t > t0 + 0.02 || i === 0) { s = x; col = i >= 4 ? C.yel : C.wht; } });
+  if (tilt && t > 12.0) { const rg = Math.max(40, tl.ra * 2); ctx.save(); ctx.globalAlpha = 0.45; ctx.fillStyle = C.ora; ctx.beginPath(); ctx.moveTo(Pv[0], Pv[1]); ctx.arc(Pv[0], Pv[1], rg, sa, sa + tilt); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; ctx.setLineDash([4, 4]); ctx.lineWidth = 3; ctx.strokeStyle = C.ora; ctx.stroke(); ctx.restore(); }   // l'écart : la copie ne tombe pas sur (d')
+  if (t > 0.6) drawFigLabels({ ...L, chip: t > 1.6 && !tilt ? L.chip : null, labs: t > 4.4 ? L.labs.filter(l => !tilt || l.kind !== "target").map(l => l.kind === "target" ? { ...l, s: t > 7.4 ? "65°" : "?" } : l) : [], lnames: L.lnames.filter(l => l.ti !== 2 || t > 3.6), letters: [] });
+  const steps = [[0.2, "2 LIGNES PARALLÈLES : ELLES NE SE CROISENT JAMAIS"], [1.6, "(d) // (d') SE LIT : (d) PARALLÈLE À (d')"], [3.0, "UNE 3E LIGNE LES COUPE : (e)"], [4.4, "EN HAUT 65°. EN BAS, À LA MÊME PLACE ?"], [5.9, "COMME UN CALQUE, LE HAUT GLISSE LE LONG DE (e)…"], [7.4, "…IL TOMBE PILE SUR LE BAS : 65°"], [8.6, "MÊME PLACE DANS LE F : 65° ET 65°"],
+    [9.8, "ET SI (d') PENCHE ? ELLES NE SONT PLUS //"], [11.0, "LE CALQUE GLISSE… ET NE TOMBE PLUS PILE"], [12.2, "SANS //, PAS ÉGAUX : IL FAUT LE //"]];
+  let s = null, col = C.wht; steps.forEach(([t0, x], i) => { if (t > t0 + 0.02 || i === 0) { s = x; col = i === 7 || i === 8 ? C.ora : i >= 4 ? C.yel : C.wht; } });
   if (s) capText(s, col, msgY());
 }
 /* une phrase sous la figure : sur 2 lignes si elle est trop longue (jamais sous 16 px) */
@@ -1891,7 +1961,7 @@ function drawMur(now) {
   // en bas : la consigne, les cartes, la preuve
   const by = land() ? TOP + 50 : b.y + b.h + 12, bx = land() ? W - 244 : 12, bw = land() ? 232 : W - 24;
   if (M.step === 0) {
-    const s = an && an.ok && an.id === "wall" && at < 2.2 && !M.T.filter(T0 => T0.ok).every(T0 => M.found.has(T0.id)) ? "UNE PART DE CHAQUE CÔTÉ DU MUR" : M.found.size ? "ENCORE UNE PREUVE" : "TOUCHE CE QUI LE PROUVE";
+    const s = an && an.ok && an.id === "wall" && at < 2.2 && !M.T.filter(T0 => T0.ok).every(T0 => M.found.has(T0.id)) ? "CHACUN DE SON CÔTÉ DU MUR" : M.found.size ? "ENCORE UNE PREUVE" : "TOUCHE CE QUI LE PROUVE";
     if (!G.msg || now - G.msg.t0 > 1800) capText(s, C.wht, by + 30, bx + bw / 2, bw - 10);
     else capText(G.msg.s, C.ora, by + 30, bx + bw / 2, bw - 10);
   } else if (M.step === 1) {
@@ -1993,7 +2063,12 @@ function drawCard(now) {
 function drawVrai(chp, cx, y, maxw, a = 1) {
   text("LE VRAI NOM", cx, y, { size: 16, wt: 800, col: C.dim, a });
   text(chp.vrai[0], cx, y + 26, { size: fitSize(chp.vrai[0], maxw, 18, 16, 800), wt: 800, col: C.wht, a });
-  if (chp.vrai.length === 3) {   // la définition entière (adjacents : même sommet, un côté commun, chacun de son côté), puis le mot
+  if (chp.vrai.length === 3 && chp.vraiY === 1) {   // le F : le nom, puis la règle et sa condition
+    text(chp.vrai[1], cx, y + 52, { size: fitSize(chp.vrai[1], maxw, 22, 16, 900), wt: 900, col: C.yel, a });
+    text(chp.vrai[2], cx, y + 78, { size: fitSize(chp.vrai[2], maxw, 18, 16, 800), wt: 800, col: C.wht, a });
+    return;
+  }
+  if (chp.vrai.length === 3) {   // la définition entière (adjacents : même sommet, un côté en commun, chacun de son côté), puis le mot
     text(chp.vrai[1], cx, y + 50, { size: fitSize(chp.vrai[1], maxw, 18, 16, 800), wt: 800, col: C.wht, a });
     text(chp.vrai[2], cx, y + 78, { size: fitSize(chp.vrai[2], maxw, 22, 16, 900), wt: 900, col: C.yel, a });
     return;
@@ -2024,8 +2099,9 @@ function cardArt(chp, cx, cy, s) {
     ctx.beginPath(); ctx.arc(cx, cy, 4, 0, TAU); ctx.fillStyle = C.rail; ctx.fill(); ctx.restore();
     return;
   }
-  if (chp.id === "part") {   // 2 parts collées (rose, jaune) et le grand arc qui les entoure
+  if (chp.id === "part") {   // 2 parts de pizza collées (rose, jaune), la coupe = le côté commun, et le grand arc qui les entoure
     const ox = cx - s * 0.42, oy = cy + s * 0.38, a1 = -0.55, a2 = -1.3, L0 = s * 0.95;
+    pizzaSlice([ox, oy], s * 0.78, a1, 0, C.pink, 0.8); pizzaSlice([ox, oy], s * 0.78, a2, a1, C.yel, 0.8);
     ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = C.rail; ctx.lineWidth = 4; ctx.beginPath(); [0, a1, a2].forEach(a => { ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.cos(a) * L0, oy + Math.sin(a) * L0); }); ctx.stroke();
     ctx.lineWidth = 3; ctx.strokeStyle = C.pink; ctx.beginPath(); ctx.arc(ox, oy, s * 0.32, a1, 0); ctx.stroke(); ctx.strokeStyle = C.yel; ctx.beginPath(); ctx.arc(ox, oy, s * 0.32, a2, a1); ctx.stroke();
     ctx.strokeStyle = C.wht; ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.arc(ox, oy, s * 0.6, a2, 0); ctx.stroke(); ctx.setLineDash([]);

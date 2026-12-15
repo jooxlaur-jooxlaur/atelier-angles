@@ -54,7 +54,8 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
       T.forEach(t => { if (t.size < 15.5) o.push("texte trop petit : " + t.s); if (api.st().ph !== "map" && (t.x < -1 || t.y < -1 || t.x + t.w > W + 1 || t.y + t.h > H + 1)) o.push("texte hors écran : " + t.s); });
       for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) { const a = T[i], c = T[j]; if (a.x < c.x + c.w - 2 && a.x + a.w - 2 > c.x && a.y < c.y + c.h - 2 && a.y + a.h - 2 > c.y) o.push("2 textes l'un sur l'autre : « " + a.s + " » / « " + c.s + " »"); }
       const s = api.st(), onMap = s.ph === "map";   // la carte glisse : ce qui dépasse sur les bords est normal
-      api.hits().forEach(h => { if (h.w < 43.5 || h.h < 43.5) o.push("bouton trop petit : " + h.id); if (!onMap && (h.x < -1 || h.y < -1 || h.x + h.w > W + 1 || h.y + h.h > H + 1)) o.push("bouton hors écran : " + h.id); });
+      api.hits().forEach(h => { if (h.btn) T.forEach(t => { const inside = t.x >= h.x - 1 && t.y >= h.y - 1 && t.x + t.w <= h.x + h.w + 1 && t.y + t.h <= h.y + h.h + 1; if (!inside && t.x < h.x + h.w - 2 && t.x + t.w - 2 > h.x && t.y < h.y + h.h - 2 && t.y + t.h - 2 > h.y) o.push("texte sous le bouton " + h.id + " : « " + t.s + " »"); });   // 15 décembre : la preuve du F passait sous CONTINUER
+        if (h.w < 43.5 || h.h < 43.5) o.push("bouton trop petit : " + h.id); if (!onMap && (h.x < -1 || h.y < -1 || h.x + h.w > W + 1 || h.y + h.h > H + 1)) o.push("bouton hors écran : " + h.id); });
       if (!s.layOk) o.push("figure mal placée : " + s.iss.join(", "));
       api.figCheck().forEach(x => o.push("figure : " + x));   // retour du 15 décembre : on doit voir à quel angle appartient chaque nombre
       return o;
