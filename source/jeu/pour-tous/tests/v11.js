@@ -56,6 +56,7 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
       const s = api.st(), onMap = s.ph === "map";   // la carte glisse : ce qui dépasse sur les bords est normal
       api.hits().forEach(h => { if (h.w < 43.5 || h.h < 43.5) o.push("bouton trop petit : " + h.id); if (!onMap && (h.x < -1 || h.y < -1 || h.x + h.w > W + 1 || h.y + h.h > H + 1)) o.push("bouton hors écran : " + h.id); });
       if (!s.layOk) o.push("figure mal placée : " + s.iss.join(", "));
+      api.figCheck().forEach(x => o.push("figure : " + x));   // retour du 15 décembre : on doit voir à quel angle appartient chaque nombre
       return o;
     }, VP);
     r.forEach(x => pbs.push(nm + " : " + x));
@@ -83,12 +84,12 @@ const MOT = process.env.MOT_ADULTE || "";   // le mot de l'accès adulte n'est p
   const EXP = {
     coin: { tout: "TOUT LE COIN", other: (s) => 180 - s.ps.reduce((a, b) => a + b, 0), otherWhy: "PAS 180", trap: "PAS DE CARRÉ", far: "PAS DANS LE COIN", vrai: "COMPLÉMENTAIRES" },
     // la Part : aide 1 = on colle (la cible est le grand angle) ; sinon on enlève
-    part: { tout: "SEULE PART", toutVal: s => s.ps[0], other: s => s.want === s.total ? -1 : s.total + s.ps.reduce((a, b) => a + b, 0), otherWhy: "NE L'AJOUTE PAS", otherAt: 0, trap: null, far: "PAS AU MÊME SOMMET", vrai: "ADJACENTS" },
+    part: { tout: "SEULE PART", toutVal: s => s.ps[0], other: s => s.want === s.total ? -1 : s.total + s.ps.reduce((a, b) => a + b, 0), otherWhy: "SE RECOUVRENT", otherAt: 0, trap: "SE RECOUVRENT", far: "PAS AU MÊME SOMMET", vrai: "ADJACENTS" },
     // la Croix : l'angle à trouver est en face d'une mesure donnée (recopier) ; se tromper = prendre son voisin (180 − la réponse)
-    croix: { tout: "VOISIN", toutVal: s => 180 - s.want, ap: s => 180 - s.want, apWhy: "VOISIN", other: s => 180 - s.want, otherWhy: "VOISIN", otherAt: 0, trap: "PAS DE NOM", trapSmallOk: true, far: "PAS EN FACE", vrai: "OPPOSÉS PAR LE SOMMET" },
+    croix: { tout: "VOISIN", toutVal: s => 180 - s.want, ap: s => 180 - s.want, apWhy: "VOISIN", other: s => 180 - s.want, otherWhy: "VOISIN", otherAt: 0, trap: "PAS UNE DROITE", trapSmallOk: true, far: "PAS EN FACE", vrai: "OPPOSÉS PAR LE SOMMET" },
     // le F : l'angle à trouver est à la même place qu'une mesure donnée (recopier) ; se tromper = prendre son voisin
     f: { tout: "VOISIN", toutVal: s => 180 - s.want, ap: s => 180 - s.want, apWhy: "VOISIN", other: s => 180 - s.want, otherWhy: "VOISIN", otherAt: 0, trap: "PAS DE « // »", trapSmallOk: true, far: "PAS À LA MÊME PLACE", vrai: "CORRESPONDANTS" },   // petit écran : le mur du F n'a pas la place pour le piège en plus des noms (il reste dans « sans aide »)
-    ligne: { tout: "TOUTE LA LIGNE", other: (s) => 90 - s.ps.reduce((a, b) => a + b, 0), otherWhy: "PAS 90", trap: "PAS DE NOM", far: "PAS AU MÊME POINT", vrai: "SUPPLÉMENTAIRES" },
+    ligne: { tout: "TOUTE LA LIGNE", other: (s) => 90 - s.ps.reduce((a, b) => a + b, 0), otherWhy: "PAS 90", trap: "PAS UNE DROITE", far: "PAS AU MÊME POINT", vrai: "SUPPLÉMENTAIRES" },
   };
 
   // l'écran titre, puis la carte
