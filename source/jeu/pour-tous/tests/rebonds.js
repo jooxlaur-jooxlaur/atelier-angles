@@ -15,7 +15,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
   const p = await b.newPage({ viewport: { width: VP[0], height: VP[1] } });
   const errs = [], pbs = []; let n = 0;
   p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
-  await p.goto("file:///" + file.replace(/\\/g, "/") + (vite ? "?vite" : "")); await p.waitForTimeout(400);
+  const URL0 = "file:///" + file.replace(/\\/g, "/") + (vite ? "?vite" : ""); await p.goto(URL0); await p.waitForTimeout(400);
   const st = () => p.evaluate(() => api.st());
   const look = async nm => {
     n++; await p.evaluate(() => { api.hold = true; }); await p.waitForTimeout(40); await p.screenshot({ path: `${out}/${String(n).padStart(2, "0")}-${nm}.png` });
@@ -72,6 +72,16 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     await tap("go"); await until(s => s.mode === "hit" || s.ph === "end", "la cage attrape (réponse donnée)");
     await until(s => s.ph === "end", "la fin"); await wt(3200); await look("fin");
     await tap("again"); s = await until(s => s.ph === "play" && s.lv === 0, "REJOUER"); await wt(200); await look("rejouer");
+    // le journal de partie, pour l'adulte : rien sans ?journal ; avec, un bouton carnet, le texte de ce qui a été joué
+    if (await p.evaluate(() => api.hits().some(h => h.id === "journal"))) pbs.push("le bouton du journal est là sans ?journal");
+    await p.goto(URL0 + (vite ? "&" : "?") + "journal"); await p.waitForTimeout(500); await look("journal-titre"); await p.mouse.click(VP[0] / 2, VP[1] * 0.4); await wt(300);
+    if (!await shot([360, 95], "journal-bouton")) pbs.push("journal : le tir ne marque pas"); await tap("journal"); await p.waitForTimeout(200);
+    const jt = await p.evaluate(() => { const t = document.querySelector("#journal textarea"); return t ? t.value : ""; });
+    if (!/DÉPART/.test(jt) || !/tir · tir : 1 · essai : 1 .*but : oui/.test(jt)) pbs.push("journal : le texte ne dit pas le tir joué (" + jt.slice(0, 400) + ")");
+    n++; await p.screenshot({ path: `${out}/${String(n).padStart(2, "0")}-journal-ouvert.png` });
+    const bh = await p.$$eval("#journal button", l => l.map(b => Math.round(b.getBoundingClientRect().height))); if (bh.length !== 3 || bh.some(h => h < 44)) pbs.push("journal : boutons manquants ou trop petits (" + bh + ")");
+    const fz = await p.$eval("#journal textarea", t => parseFloat(getComputedStyle(t).fontSize)); if (fz < 16) pbs.push("journal : texte de " + fz + " px");
+    await p.click('#journal button[data-k="f"]'); if (await p.$("#journal")) pbs.push("journal : Fermer ne ferme pas");
   } catch (e) { pbs.push(String(e.message || e).slice(0, 500)); await p.screenshot({ path: `${out}/zz-bloque.png` }); }
   errs.forEach(e => pbs.push("erreur : " + e));
   console.log(n + " captures dans " + out);

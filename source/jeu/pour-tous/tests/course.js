@@ -6,7 +6,7 @@
    une règle = une clé : chute devant le passage, la découverte faite au doigt (le tout, puis la part), la clé gagnée ;
    chaque chute dit le bon pourquoi (la part taguée, l'autre règle, le nombre qui ne compte pas, le petit carré oublié) ;
    2e chute = la peinture et le calcul ; 3e = la réponse (jamais bloqué) et la règle revient ; la calculette ; − et + ;
-   répondre tôt = BOOST ; la fin : les cartes ; puis une nouvelle ville, différente, où les 2 règles reviennent mélangées. */
+   le journal de partie (?journal) ; répondre tôt = BOOST ; la fin : les cartes ; puis une nouvelle ville, différente, où les 2 règles reviennent mélangées. */
 const { chromium } = require("playwright"); const path = require("path"), fs = require("fs");
 const out = process.argv[2] || "captures-course", size = process.argv[3] || "414", vite = process.argv.includes("vite");
 const VP = { "414": [414, 896], "320": [320, 568], "896couche": [896, 414], "360": [360, 640], "1280": [1280, 720], "568couche": [568, 320] }[size];
@@ -17,7 +17,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
   const p = await b.newPage({ viewport: { width: VP[0], height: VP[1] } });
   const errs = [], pbs = []; let n = 0;
   p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
-  await p.goto("file:///" + file.replace(/\\/g, "/") + "?seed=7" + (vite ? "&vite" : "")); await p.waitForTimeout(400);
+  const URL0 = "file:///" + file.replace(/\\/g, "/") + "?seed=7" + (vite ? "&vite" : ""); await p.goto(URL0); await p.waitForTimeout(400);
   const st = () => p.evaluate(() => api.st());
   const look = async nm => {   // une photo, et ce qui se lit sur l'écran
     n++; await p.evaluate(() => { api.hold = true; }); await p.waitForTimeout(40); await p.screenshot({ path: `${out}/${String(n).padStart(2, "0")}-${nm}.png` });   // le jeu est figé le temps de la photo
@@ -129,6 +129,17 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     await wt(5200); await look("fin-2"); await p.reload(); await p.waitForTimeout(500); await look("titre-apres");
     s = await st(); if (s.first) pbs.push("après rechargement, la 1re partie recommence (rien n'est gardé)");
     await tap("wipe"); await wt(200); await look("titre-effacer"); await tap("wipe"); await wt(300); s = await st(); if (!s.first || s.r.some(r => r.key)) pbs.push("REPARTIR DE ZÉRO n'efface pas");
+    // le journal de partie, pour l'adulte : rien sans ?journal ; avec, un bouton carnet, le texte de ce qui a été joué, Copier / Fermer / Vider
+    if (await p.evaluate(() => api.hits().some(h => h.id === "journal"))) pbs.push("le bouton du journal est là sans ?journal");
+    await p.goto(URL0 + "&journal"); await p.waitForTimeout(500); await look("journal-titre"); await p.mouse.click(VP[0] / 2, VP[1] * 0.45);
+    s = await until(s => s.act === 0 && s.mode === "wait", "journal : le 1er carrefour"); { const ex = s.jn.rays.find(r => r.role === "exit"); await drag(ex.a, ex.sd); await look("journal-bouton"); await tap("go"); }
+    await until(s => s.leg > 0, "journal : le carrefour passe"); await tap("journal"); await p.waitForTimeout(200);
+    const jt = await p.evaluate(() => { const t = document.querySelector("#journal textarea"); return t ? t.value : ""; });
+    if (!/DÉPART/.test(jt) || !/carrefour · n : 1 .*reponse : \d+ · par : doigt/.test(jt)) pbs.push("journal : le texte ne dit pas le carrefour joué (" + jt.slice(0, 400) + ")");
+    n++; await p.screenshot({ path: `${out}/${String(n).padStart(2, "0")}-journal-ouvert.png` });
+    const bh = await p.$$eval("#journal button", l => l.map(b => Math.round(b.getBoundingClientRect().height))); if (bh.length !== 3 || bh.some(h => h < 44)) pbs.push("journal : boutons manquants ou trop petits (" + bh + ")");
+    const fz = await p.$eval("#journal textarea", t => parseFloat(getComputedStyle(t).fontSize)); if (fz < 16) pbs.push("journal : texte de " + fz + " px");
+    await p.click('#journal button[data-k="f"]'); if (await p.$("#journal")) pbs.push("journal : Fermer ne ferme pas");
   } catch (e) { pbs.push(String(e.message || e).slice(0, 600)); await p.screenshot({ path: `${out}/zz-bloque.png` }); }
   errs.forEach(e => pbs.push("erreur : " + e));
   console.log(n + " captures dans " + out);

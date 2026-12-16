@@ -26,12 +26,14 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none}
    4. le nombre est donné avec le pointillé d'équerre (le petit carré) : 90 − 25, la règle du Coin revient dans un rebond.
    Jamais de réussite à l'œil aux tirs 3 et 4 (le robot « tricheur » le vérifie) ; une cage ratée dit son pourquoi,
    puis une NOUVELLE balle arrive avec un autre nombre (la réponse d'avant ne ressert pas) ; 3e raté : la réponse est donnée.
-   Rien n'est gardé sur l'appareil, sauf « moins d'effets » et le son. */
+   Rien n'est gardé sur l'appareil, sauf « moins d'effets », le son, et le journal de partie si l'adulte le demande
+   (0.2 : ajouter ?journal à l'adresse : un bouton carnet, « Copier »). */
 const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
 const KEY = "angles-rebonds-essai";
-const VERSION = "0.1";
+const VERSION = "0.2";
+const JNAME = "REBONDS";
 const FONT = "Lexend, system-ui, sans-serif";
 const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
 const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
@@ -133,13 +135,39 @@ function btn(id, label, x, y, w, h, o = {}) {
   text(label, x + w / 2, y + h / 2, { size: z, wt: 900, col: o.col || C.ink });
   hit(id, x, y, w, h); HITS[HITS.length - 1].btn = true;   // un vrai bouton : le robot vérifie qu'aucun texte ne passe dessous
 }
+/* ================= LE JOURNAL DE PARTIE (pour l'adulte : ajouter ?journal à l'adresse ; il reste sur l'appareil) =================
+   Un bouton carnet en haut (ou la touche J) ouvre le texte ; « Copier », puis coller dans la conversation. */
+const JOURNAL0 = /[?&]journal/.test(location.search), JKEY = KEY + "-journal", JT0 = performance.now();
+let JL = [], JOPEN = false;
+if (JOURNAL0) { try { JL = JSON.parse(localStorage.getItem(JKEY) || "[]"); } catch (e) { } }
+function jlog(what, o = {}) { JL.push({ t: Math.round((performance.now() - JT0) / 100) / 10, what, ...o }); if (JL.length > 800) JL.splice(0, JL.length - 800); if (JOURNAL0) { try { localStorage.setItem(JKEY, JSON.stringify(JL)); } catch (e) { } } }
+function jText() {
+  const val = v => Array.isArray(v) ? v.join(", ") : v === true ? "oui" : v === false ? "non" : v;
+  return JNAME + " " + VERSION + " · journal · écran " + W + "×" + H + "\n" + JL.map(e => "[" + e.t + " s] " + e.what + Object.entries(e).filter(([k, v]) => k !== "t" && k !== "what" && v !== "" && v !== null && v !== undefined && !(Array.isArray(v) && !v.length)).map(([k, v]) => " · " + k + " : " + val(v)).join("")).join("\n");
+}
+function openJournal() {
+  if (JOPEN) return; JOPEN = true;
+  const d = document.createElement("div"), bt = "min-height:48px;padding:0 18px;border:0;border-radius:12px;font:800 17px " + FONT + ";cursor:pointer;";
+  d.id = "journal"; d.style.cssText = "position:fixed;inset:0;z-index:9;touch-action:auto;background:rgba(11,13,26,.97);display:flex;flex-direction:column;gap:10px;padding:14px;box-sizing:border-box;font:16px " + FONT + ";color:#f4f1ff";
+  d.innerHTML = `<div style="font-weight:800;font-size:18px">Journal de partie</div><div>Touche « Copier », puis colle le texte dans la conversation.</div><textarea readonly style="flex:1;min-height:80px;width:100%;box-sizing:border-box;background:#10132a;color:#f4f1ff;border:2px solid #8a90bd;border-radius:10px;padding:10px;font:16px ${FONT};-webkit-user-select:text;user-select:text"></textarea><div style="display:flex;gap:10px;flex-wrap:wrap"><button data-k="c" style="${bt}background:#ffd23f;color:#10132a">Copier</button><button data-k="f" style="${bt}background:#2a2f5a;color:#f4f1ff">Fermer</button><button data-k="e" style="${bt}background:#2a2f5a;color:#ff9a3c">Vider</button></div>`;
+  const ta = d.querySelector("textarea"); ta.value = jText(); document.body.appendChild(d); ta.scrollTop = ta.scrollHeight;
+  d.addEventListener("click", ev => { const b = ev.target, k = b.dataset && b.dataset.k; if (!k) return;
+    if (k === "c") { ta.focus(); ta.select(); const ok = () => { b.textContent = "Copié"; }, old = () => { try { if (document.execCommand("copy")) ok(); } catch (e) { } }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(ok, old); else old(); }
+    if (k === "f") { d.remove(); JOPEN = false; cv.focus(); }
+    if (k === "e") { if (b.dataset.sure) { JL = []; try { localStorage.removeItem(JKEY); } catch (e) { } ta.value = jText(); b.textContent = "Vider"; delete b.dataset.sure; } else { b.dataset.sure = "1"; b.textContent = "Sûr ? Tout vider"; } } });
+}
+function journalBtn(x) { if (!JOURNAL0) return; ctx.beginPath(); ctx.arc(x, 30, 22, 0, TAU); ctx.fillStyle = "rgba(255,210,63,.9)"; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.strokeRect(x - 8, 20, 16, 20); [26, 31, 36].forEach(y => { ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.stroke(); }); hit("journal", x - 24, 6, 48, 48); }
+const secSince = t0 => Math.round((performance.now() - (t0 || performance.now())) / 100) / 10;
 
 
 /* ================= LE JEU ================= */
 function burst(p, cols, n = 16, sp = 170) { if (calm()) return; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.4 + Math.random()); G.parts.push({ x: p[0], y: p[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.5 + Math.random() * 0.4, col: cols[i % cols.length] }); } }
 function msg(s, col = C.ora, dur = 2.6) { G.msg = { s, col, t: 0, dur }; }
 function reset() { Object.assign(G, { ph: "title", lv: 0, k: 0, t: 0, parts: [], msg: null, caps: [], capT: 0, old: [], ball: null, typed: "", typedT: 0, shake: 0 }); }
-function start() { audioOn(); G.ph = "play"; G.lv = 0; setup(); }
+function start() { audioOn(); G.ph = "play"; G.lv = 0; jlog("DÉPART", { heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) }); setup(); }
+function how(m) { G.how = G.how || []; if (!G.how.includes(m)) G.how.push(m); }
+function jShot(b, but) { jlog("tir", { tir: G.lv + 1, essai: G.shots, direction: Math.round(-deg(Math.atan2(b.path[1][1] - b.path[0][1], b.path[1][0] - b.path[0][0]))) + "°", rebonds: b.bn.map(k => k.ang + "°"), but, rond_affiche: !!(lvNow().tip && G.shots > 4) }); }
+function jCage(ok, dit) { const lv = lvNow(); jlog("cage", { tir: G.lv + 1, nombre_donne: (lv.norm ? 90 - G.a : G.a) + (lv.norm ? "° (avec le pointillé)" : "° (avec le mur)"), attendu: G.a, oeil: G.eye, reponse: G.th, par: G.how || [], secondes: secSince(G.rt0), ok, reponse_donnee: G.given, rates_avant: G.falls, le_jeu_dit: dit || "" }); }
 function setup() {
   const lv = lvNow(); Object.assign(G, { caps: lv.caps.slice(), capT: 0, msg: null, old: [], ball: null, falls: 0, ri: 0, shots: 0, typed: "" });
   if (lv.kind === "shoot") { G.mode = "aim"; G.aim = rad(lv.aim); } else { round(); if (G.lv === 2) SND.glitch(); }
@@ -147,7 +175,7 @@ function setup() {
 function round() {   // une nouvelle balle, un nouveau nombre (après une cage ratée, la règle doit resservir, pas la réponse d'avant)
   const lv = lvNow(), a = lv.as[G.ri % lv.as.length], u = [-lv.ex * Math.cos(rad(a)), Math.sin(rad(a))];
   G.a = a; G.E = [lv.P[0] + u[0] * lv.d, lv.P[1] + u[1] * lv.d]; G.eye = Math.round(deg(Math.atan2(u[1], (u[0] + lv.K * u[1]) * -lv.ex)));   // ce que l'œil croit voir
-  G.mode = "set"; G.th = null; G.given = false; G.ball = null; G.ft = 0; G.typed = "";
+  G.mode = "set"; G.th = null; G.given = false; G.ball = null; G.ft = 0; G.typed = ""; G.how = []; G.rt0 = performance.now();
   if (G.falls >= 3) { G.given = true; G.th = a; msg("PAS GRAVE : ELLE REPART À " + a + "°", C.yel, 99); }
 }
 function cast(p, d, lv) {   // jusqu'où va la balle en ligne droite, et sur quoi elle tape
@@ -178,18 +206,18 @@ function stepBall(dt) {
     const n = b.seg.n, dot = b.d[0] * n[0] + b.d[1] * n[1], din = b.d; b.d = [b.d[0] - 2 * dot * n[0], b.d[1] - 2 * dot * n[1]];
     b.bn.push({ q: b.p.slice(), n, u1: [-din[0], -din[1]], u2: b.d.slice(), ang: Math.round(deg(Math.asin(Math.min(1, Math.abs(dot))))) });   // l'angle avec le mur : le même à l'arrivée et au départ
     SND.clack(); burst(w2s(b.p), [C.rail, C.wht], 6, 90);
-    if (b.bn.length > 4) { G.old.push(b.path); if (G.old.length > 3) G.old.shift(); G.last = b; G.ball = null; G.mode = "aim"; SND.drop();
+    if (b.bn.length > 4) { jShot(b, false); G.old.push(b.path); if (G.old.length > 3) G.old.shift(); G.last = b; G.ball = null; G.mode = "aim"; SND.drop();
       if (G.lv === 1 && G.caps.length === 1) G.caps = [G.shots >= 4 ? "VISE LE ROND SUR LE MUR DU HAUT" : G.shots >= 2 ? "REGARDE LES 2 NOMBRES AU REBOND" : G.caps[0]]; return; }
     b.seg = cast(b.p, b.d, lv); b.s = 0;
   }
 }
 function goal() {
-  const b = G.ball; G.last = b; G.mode = "goal"; G.gt = 0; SND.win(); G.shake = calm() ? 0 : 0.3; burst(w2s(b.p), [C.grn, C.yel, C.wht], 26, 240);
+  const b = G.ball; jShot(b, true); G.last = b; G.mode = "goal"; G.gt = 0; SND.win(); G.shake = calm() ? 0 : 0.3; burst(w2s(b.p), [C.grn, C.yel, C.wht], 26, 240);
   const k = b.bn[b.bn.length - 1];
   if (G.lv === 1 && k) { G.caps = [["ELLE ARRIVE À " + k.ang + "°, ELLE REPART À " + k.ang + "°", 3], ["UN REBOND GARDE SON ANGLE", 2.4]]; G.capT = 0; G.gd = 5.6; }
   else { G.caps = ["DEDANS !"]; G.capT = 0; G.gd = 1.3; }
 }
-function next() { G.lv++; if (G.lv >= LV.length) { G.ph = "end"; G.et = 0; G.k = 0; SND.card(); return; } setup(); }
+function next() { G.lv++; if (G.lv >= LV.length) { G.ph = "end"; G.et = 0; G.k = 0; SND.card(); jlog("FIN"); return; } setup(); }
 function whyG(lv, th) {   // le pourquoi d'une cage ratée, lié à ce qui a été répondu
   const a = G.a, d = Math.abs(th - a);
   if (lv.norm && th === 90 - a) return (90 - a) + "°, C'EST AVEC LE POINTILLÉ, PAS AVEC LE MUR";
@@ -222,8 +250,8 @@ function update(dt) {
     else {
       if (!b.hit) { b.hit = true; b.path.push(lv.P.slice()); SND.clack(); burst(w2s(lv.P), [C.rail, C.wht], 8, 100); }
       let s = (t - t1) * v; const far = Math.min(ex[0] > 0 ? (AR - lv.P[0]) / ex[0] : lv.P[0] / -ex[0], AR / ex[1]) - 4;
-      if (ok && s >= reach) { b.p = [lv.P[0] + ex[0] * reach, lv.P[1] + ex[1] * reach]; b.path[2] = b.p; G.mode = "hit"; G.gt = 0; G.gd = 1.5; SND.win(); G.shake = calm() ? 0 : 0.3; burst(w2s(b.p), [C.grn, C.yel, C.wht], 26, 240); G.caps = ["DEDANS !"]; G.msg = null; return; }
-      if (!ok && s >= far) { s = far; G.mode = "miss"; G.gt = 0; SND.drop(); msg(whyG(lv, G.th), C.ora, 99); }
+      if (ok && s >= reach) { b.p = [lv.P[0] + ex[0] * reach, lv.P[1] + ex[1] * reach]; b.path[2] = b.p; G.mode = "hit"; jCage(true); G.gt = 0; G.gd = 1.5; SND.win(); G.shake = calm() ? 0 : 0.3; burst(w2s(b.p), [C.grn, C.yel, C.wht], 26, 240); G.caps = ["DEDANS !"]; G.msg = null; return; }
+      if (!ok && s >= far) { s = far; G.mode = "miss"; G.gt = 0; SND.drop(); msg(whyG(lv, G.th), C.ora, 99); jCage(false, G.msg.s); }
       b.p = [lv.P[0] + ex[0] * s, lv.P[1] + ex[1] * s]; b.path[2] = b.p;
     }
   } else if (G.mode === "hit") { G.gt += dt; if (G.gt > G.gd) next(); }
@@ -331,13 +359,13 @@ function draw(now) {
     rr(bx, by - 11, 22, 22, 5); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke();
     if (calm()) { ctx.strokeStyle = C.grn; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(bx + 5, by); ctx.lineTo(bx + 10, by + 6); ctx.lineTo(bx + 18, by - 6); ctx.stroke(); }
     text(lb, bx + 34, by, { size: 16, wt: 700, col: C.wht, al: "left" }); hit("calm", bx - 12, by - 24, lw + 58, 48);
-    text("essai " + VERSION, 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
+    text("essai " + VERSION + (JOURNAL0 ? " · journal" : ""), 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
   } else {
     const A = t => calm() ? 1 : clamp((G.et - t) / 0.4, 0, 1), z = clamp(W * 0.05, 17, 26), L = [["UN REBOND GARDE SON ANGLE.", C.yel], ["AU BILLARD, AU FOOT, AU HOCKEY :", C.wht], ["C'EST LA MÊME RÈGLE.", C.wht]], zz = Math.min(...L.map(([s]) => fitSize(s, W - 28, z, 16, 900))), y0 = H * 0.32;
     L.forEach(([s, col], i) => { if (A(0.2 + i * 0.7) > 0) text(s, W / 2, y0 + i * zz * 1.7, { size: zz, wt: 900, col, a: A(0.2 + i * 0.7) }); });
     if (G.et > 2.4 || calm()) { const gw = Math.min(W - 40, 300); btn("again", "REJOUER", W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20 }); }
   }
-  muteBtn();
+  muteBtn(); journalBtn(W - 82);
 }
 
 /* ================= LES GESTES ================= */
@@ -345,37 +373,40 @@ let PD = false;
 function setTh(v) { if (G.mode !== "set" || G.given) return; v = clamp(Math.round(v), 0, 180); if (v !== G.th) { G.th = v; if (v % 5 === 0) SND.tick(); } }
 function point(p) {   // le doigt : il vise (tes tirs) ou il tourne la cage (de 5 en 5 ; − et + au degré)
   const lv = lvNow();
+  if (lv.kind === "guess" && G.mode === "set") how("doigt");
   if (lv.kind === "shoot") { if (G.mode !== "aim") return; const c = w2s(lv.C); if (Math.hypot(p[0] - c[0], p[1] - c[1]) > 12) G.aim = Math.atan2(p[1] - c[1], p[0] - c[0]); return; }
   const J = w2s(lv.P); if (Math.hypot(p[0] - J[0], p[1] - J[1]) < 14) return;
   setTh(5 * Math.round(deg(Math.atan2(Math.max(0, p[1] - J[1]), (p[0] - J[0]) * lv.ex)) / 5));
 }
 function press(id) {
   audioOn();
+  if (id === "journal") return openJournal();
   if (id === "mute") return setMute(!SAVE.mute);
   if (id === "calm") { SAVE.calm = !calm(); save(); return; }
   if (id === "start") return start();
   if (id === "again") { reset(); return start(); }
   if (id === "go") return fire();
-  if (id === "minus" || id === "plus") setTh((G.th === null ? 90 : G.th) + (id === "plus" ? 1 : -1));
+  if (id === "minus" || id === "plus") { how("− et +"); setTh((G.th === null ? 90 : G.th) + (id === "plus" ? 1 : -1)); }
 }
 cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p); if (id) return press(id); if (G.ph !== "play") return; PD = true; point(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } });
 cv.addEventListener("pointermove", e => { if (PD) point(ptr(e)); });
 const release = () => { PD = false; }; cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
 addEventListener("keydown", e => {
-  const k = e.key;
+  const k = e.key; if (JOPEN) return;
+  if ((k === "j" || k === "J") && JOURNAL0) return openJournal();
   if (k === "m" || k === "M") { SAVE.calm = !calm(); save(); return; }
   if (k === "Enter" || k === " ") { e.preventDefault(); if (G.ph === "title") start(); else if (G.ph === "end") press("again"); else fire(); return; }
   if (G.ph !== "play") return; const lv = lvNow(), up = k === "ArrowUp" || k === "ArrowRight", dn = k === "ArrowDown" || k === "ArrowLeft";
   if (lv.kind === "shoot") { if (G.mode === "aim" && (up || dn)) { e.preventDefault(); G.aim += rad(up ? 2 : -2); } return; }
-  if (up || dn) { e.preventDefault(); setTh((G.th === null ? 90 : G.th) + (up ? 1 : -1) * (k === "ArrowUp" || k === "ArrowDown" ? 5 : 1)); }
-  if (/^\d$/.test(k)) { G.typed = (G.typedT > 0 ? G.typed : "") + k; G.typedT = 1.6; if (+G.typed > 180) G.typed = k; setTh(+G.typed); }
+  if (up || dn) { e.preventDefault(); how("flèches"); setTh((G.th === null ? 90 : G.th) + (up ? 1 : -1) * (k === "ArrowUp" || k === "ArrowDown" ? 5 : 1)); }
+  if (/^\d$/.test(k)) { how("clavier"); G.typed = (G.typedT > 0 ? G.typed : "") + k; G.typedT = 1.6; if (+G.typed > 180) G.typed = k; setTh(+G.typed); }
 });
 window.api = {
   st: () => ({ ph: G.ph, lv: G.lv, mode: G.mode, a: G.a, eye: G.eye, th: G.th, falls: G.falls, given: G.given, msg: G.msg && G.msg.s, cap: G.caps.length ? (Array.isArray(G.caps[0]) ? G.caps[0][0] : G.caps[0]) : null, k: Math.round(G.k * 100) / 100, shots: G.shots, tag: G.ph === "play" && lvNow().norm ? 90 - G.a : G.a }),
-  tip: () => lvNow().tip && G.shots >= 4, xy: p => w2s(p), cannon: () => w2s(lvNow().C), txt: () => TXT, hits: () => HITS, press,
+  JL: () => JL, tip: () => lvNow().tip && G.shots >= 4, xy: p => w2s(p), cannon: () => w2s(lvNow().C), txt: () => TXT, hits: () => HITS, press,
 };
 let last = performance.now();
-function frame(now) { const dt = Math.min(0.05, (now - last) / 1000) * SPD; last = now; if (!api.hold) update(dt); draw(now); requestAnimationFrame(frame); }   // (api.hold : le robot fige le jeu le temps d'une photo)
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000) * SPD; last = now; if (!api.hold && !JOPEN) update(dt); draw(now); requestAnimationFrame(frame); }   // (api.hold : le robot fige le jeu le temps d'une photo)
 resize(); reset(); layout(); requestAnimationFrame(frame);
 </script>
 </body>

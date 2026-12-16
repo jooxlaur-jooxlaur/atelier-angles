@@ -29,12 +29,14 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none}
       quelconques, 3 parts, un nombre qui ne sert pas, et 2 règles dans le même carrefour ; ratée, elle revient plus vite ;
    5. calculer tôt = BOOST (jamais de chrono qui punit : le rider attend) ; chaque chute dit son pourquoi, lié à la réponse ;
       2e chute : la peinture et le calcul à faire ; 3e : la réponse avec son calcul (jamais bloqué).
+   0.3 : le journal de partie pour l'adulte (ajouter ?journal à l'adresse : un bouton carnet, « Copier »).
    Ici : 2 règles (le Coin, la Ligne). La v11 ne bouge pas : ses règles, ses pièges et ses pourquoi entreront une par une. */
 const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
 const KEY = "angles-180-course";
-const VERSION = "0.2";
+const VERSION = "0.3";
+const JNAME = "LA COURSE";
 const FONT = "Lexend, system-ui, sans-serif";
 const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
 const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
@@ -234,7 +236,7 @@ function rpos() { const d = dirOf(R.seg.h); return [R.seg.A[0] + d[0] * R.s, R.s
 function curLeg() { return TR.legs[R.leg]; }
 function act() {   // le carrefour qui arrive (le bras s'y montre)
   const l = curLeg(); if (!l.jn || R.seg.kind !== "leg" || G.ph !== "run") return null;
-  if (l.on || l.len - R.s < ACT() || R.mode === "wait") { l.on = true; return l; }   // une fois le bras montré, il reste (la place de la ville change un peu quand les boutons arrivent)
+  if (l.on || l.len - R.s < ACT() || R.mode === "wait") { if (!l.on) { l.on = true; l.t0 = performance.now(); } return l; }   // une fois le bras montré, il reste (la place de la ville change un peu quand les boutons arrivent)
   return null;
 }
 
@@ -304,6 +306,29 @@ function rider(x, y, a, sc, lk) {
   ctx.fillStyle = lk ? lk.cap : C.pink; ctx.beginPath(); ctx.arc(0, 0, 5.6, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.fillRect(2, -3, 5, 6);
   ctx.restore();
 }
+/* ================= LE JOURNAL DE PARTIE (pour l'adulte : ajouter ?journal à l'adresse ; il reste sur l'appareil) =================
+   Un bouton carnet en haut (ou la touche J) ouvre le texte ; « Copier », puis coller dans la conversation. */
+const JOURNAL0 = /[?&]journal/.test(location.search), JKEY = KEY + "-journal", JT0 = performance.now();
+let JL = [], JOPEN = false;
+if (JOURNAL0) { try { JL = JSON.parse(localStorage.getItem(JKEY) || "[]"); } catch (e) { } }
+function jlog(what, o = {}) { JL.push({ t: Math.round((performance.now() - JT0) / 100) / 10, what, ...o }); if (JL.length > 800) JL.splice(0, JL.length - 800); if (JOURNAL0) { try { localStorage.setItem(JKEY, JSON.stringify(JL)); } catch (e) { } } }
+function jText() {
+  const val = v => Array.isArray(v) ? v.join(", ") : v === true ? "oui" : v === false ? "non" : v;
+  return JNAME + " " + VERSION + " · journal · écran " + W + "×" + H + "\n" + JL.map(e => "[" + e.t + " s] " + e.what + Object.entries(e).filter(([k, v]) => k !== "t" && k !== "what" && v !== "" && v !== null && v !== undefined && !(Array.isArray(v) && !v.length)).map(([k, v]) => " · " + k + " : " + val(v)).join("")).join("\n");
+}
+function openJournal() {
+  if (JOPEN) return; JOPEN = true;
+  const d = document.createElement("div"), bt = "min-height:48px;padding:0 18px;border:0;border-radius:12px;font:800 17px " + FONT + ";cursor:pointer;";
+  d.id = "journal"; d.style.cssText = "position:fixed;inset:0;z-index:9;touch-action:auto;background:rgba(11,13,26,.97);display:flex;flex-direction:column;gap:10px;padding:14px;box-sizing:border-box;font:16px " + FONT + ";color:#f4f1ff";
+  d.innerHTML = `<div style="font-weight:800;font-size:18px">Journal de partie</div><div>Touche « Copier », puis colle le texte dans la conversation.</div><textarea readonly style="flex:1;min-height:80px;width:100%;box-sizing:border-box;background:#10132a;color:#f4f1ff;border:2px solid #8a90bd;border-radius:10px;padding:10px;font:16px ${FONT};-webkit-user-select:text;user-select:text"></textarea><div style="display:flex;gap:10px;flex-wrap:wrap"><button data-k="c" style="${bt}background:#ffd23f;color:#10132a">Copier</button><button data-k="f" style="${bt}background:#2a2f5a;color:#f4f1ff">Fermer</button><button data-k="e" style="${bt}background:#2a2f5a;color:#ff9a3c">Vider</button></div>`;
+  const ta = d.querySelector("textarea"); ta.value = jText(); document.body.appendChild(d); ta.scrollTop = ta.scrollHeight;
+  d.addEventListener("click", ev => { const b = ev.target, k = b.dataset && b.dataset.k; if (!k) return;
+    if (k === "c") { ta.focus(); ta.select(); const ok = () => { b.textContent = "Copié"; }, old = () => { try { if (document.execCommand("copy")) ok(); } catch (e) { } }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(ok, old); else old(); }
+    if (k === "f") { d.remove(); JOPEN = false; cv.focus(); }
+    if (k === "e") { if (b.dataset.sure) { JL = []; try { localStorage.removeItem(JKEY); } catch (e) { } ta.value = jText(); b.textContent = "Vider"; delete b.dataset.sure; } else { b.dataset.sure = "1"; b.textContent = "Sûr ? Tout vider"; } } });
+}
+function journalBtn(x) { if (!JOURNAL0) return; ctx.beginPath(); ctx.arc(x, 30, 22, 0, TAU); ctx.fillStyle = "rgba(255,210,63,.9)"; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.strokeRect(x - 8, 20, 16, 20); [26, 31, 36].forEach(y => { ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.stroke(); }); hit("journal", x - 24, 6, 48, 48); }
+const secSince = t0 => Math.round((performance.now() - (t0 || performance.now())) / 100) / 10;
 
 
 /* ================= LE GESTE : tourner le bras ================= */
@@ -329,13 +354,15 @@ function setArm(th, sd, rail) {
   G.choice = { th, sd, rail: !!rail };
   if (!was || was.th !== th || was.sd !== sd) { if (rail || th % 5 === 0) SND.tick(); G.hand = false; }
 }
+function how(m) { const l = curLeg(), jn = l && l.jn; if (jn) { jn.how = jn.how || []; if (!jn.how.includes(m)) jn.how.push(m); } }   // pour le journal : comment le bras a été réglé
+function jInfo(l) { const jn = l.jn, ch = G.choice, fig = jn.kind === "fig"; return { n: l.i + 1, regle: jn.rule || "œil", tags: fig ? jn.g : [], intrus: jn.dis || "", attendu: jn.want, oeil: fig ? jn.eye : "", aide: fig ? ["aucune", "le nom de la règle", "le calcul affiché", "la peinture et le calcul"][jn.aide || 0] : "", reponse: ch.th, par: jn.how || [], calculette: jn.calcs || [], secondes: secSince(l.t0) }; }
 function armNum(v) { const l = act(); if (!l || l.jn.kind !== "fig" || G.lock || l.jn.ph) return; setArm(v, l.jn.s, false); }
 
 /* ================= LE DÉROULÉ ================= */
 function msg(s, col = C.wht, dur = 2.2) { G.msg = { s, col, t: 0, dur }; }
 function pop(s, col) { G.pops.push({ s, col, t: 0, p: rpos() }); }
 function burst(p, cols, n = 14, sp = 160) { if (calm()) return; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.4 + Math.random()); G.parts.push({ x: p[0], y: p[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.5 + Math.random() * 0.4, col: cols[i % cols.length] }); } }
-function start() { audioOn(); G.ph = "run"; G.t = 0; SAVE.runs = (SAVE.runs || 0) + 1; save(); jlog("depart", { premiere: G.first }); }
+function start() { audioOn(); G.ph = "run"; G.t = 0; SAVE.runs = (SAVE.runs || 0) + 1; save(); jlog("DÉPART", { partie: SAVE.runs, premiere: G.first, heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }), ville: api.track() }); }
 function canGo(jn) { const ch = G.choice; if (!ch || G.lock) return false; if (jn.kind === "eye") return ch.rail; return !jn.ph || jn.ph === "sum"; }
 function commit() {   // ROULE : le choix est pris, la ville se redresse (on voit où vise vraiment le bras), le rider y va
   const l = act(); if (!l) return; const jn = l.jn;
@@ -349,16 +376,16 @@ function go(l) {
   if (ok) return pass(l);
   const r = jn.rays.find(q => q.role !== "exit" && (q.sd === ch.sd || q.a === 180) && q.a === ch.th);
   R.seg = { A: J, h: r ? r.h : backH(l) + ch.sd * rad(ch.th), L: r ? r.L - 18 : 130, kind: r ? "dead" : "off", leg: l }; R.s = 0; R.mode = "ride"; R.v = Math.max(R.v, 170); R.boost = 0; G.series = 0;
-  jlog("carrefour", { n: l.i + 1, regle: jn.rule || "œil", ok: false, bras: ch.th, attendu: jn.want });
+  jlog("carrefour", { ...jInfo(l), ok: false, chutes_avant: jn.falls });
 }
 function pass(l) {
-  const jn = l.jn, J = l.B, early = G.early && !jn.given && !jn.ph, clean = jn.falls === 0 && !jn.given;
+  const jn = l.jn, J = l.B, early = G.early && !jn.given && !jn.ph, clean = jn.falls === 0 && !jn.given, info = jInfo(l);
   if (jn.kind === "fig") {
     SAVE.n = (SAVE.n || 0) + 1; const ids = jn.rule === "mix" ? RID : [jn.rule], before = crewBase();
     const hard = jn.rule === "mix" || jn.dis || jn.g.length > 1;
     ids.forEach(id => { const r = rs(id); r.last = SAVE.n; if (!clean) { r.redo = 2; return; } r.m++; r.redo = Math.max(0, r.redo - 1); if (hard) r.h++;
       if (!jn.aide) { r.a++; if (r.run !== SAVE.runs) { r.run = SAVE.runs; r.v++; } } });
-    if (jn.key && !rs(jn.key).key) { rs(jn.key).key = true; G.gained.push(jn.key); G.toast = { s: (jn.falls ? "RÈGLE GAGNÉE : " : "TU LA CONNAIS DÉJÀ : ") + RULES[jn.key].name, t: 0 }; SND.card(); }
+    if (jn.key && !rs(jn.key).key) { rs(jn.key).key = true; G.gained.push(jn.key); G.toast = { s: (jn.falls ? "RÈGLE GAGNÉE : " : "TU LA CONNAIS DÉJÀ : ") + RULES[jn.key].name, t: 0 }; SND.card(); jlog("règle gagnée", { regle: jn.key, comment: jn.falls ? "découverte après une chute" : "connue du premier coup" }); }
     save();
     G.eqs.push({ s: eqOf(jn), p: [J[0], J[1]], t: 0 }); if (G.eqs.length > 4) G.eqs.shift();
     const next = TR.legs[R.leg + 1]; for (let i = before; i < crewBase(); i++) next.items.push({ k: "rise", f: 0.2 + 0.1 * (i - before), sd: i % 2 ? 1 : -1 });   // une clé ou un point de maîtrise : un rider se relève
@@ -366,7 +393,7 @@ function pass(l) {
   R.leg++; R.seg = legSeg(TR.legs[R.leg]); R.s = 0; R.mode = "ride"; G.choice = null; G.lock = false; G.msg = null;
   if (early) { R.boost = 1; G.series++; R.v = Math.max(R.v, 300); pop(G.series > 2 ? "BOOST MAX !" : "BOOST !", C.yel); SND.boost(); burst(J, [C.yel, C.pink], 18, 220); }
   else { R.boost = 0; G.series = 0; R.v = Math.max(R.v, 150); SND.land(); if (jn.kind === "fig") burst(J, [C.grn, C.rail], 12, 160); }
-  jlog("carrefour", { n: l.i + 1, regle: jn.rule || "œil", ok: true, boost: early, chutes: jn.falls, aide: !!jn.given });
+  jlog("carrefour", { ...info, ok: true, boost: early, chutes_avant: jn.falls, reponse_donnee: !!jn.given });
 }
 /* le pourquoi d'une chute : lié à ce que le joueur a répondu (jamais « faux » tout seul) */
 function why(jn, th) {
@@ -387,18 +414,19 @@ function crash() {
   const th = G.choice.th; G.banWas = false;
   if (jn.kind === "fig" && jn.key && !rs(jn.key).key && !jn.falls) { G.ban = 1; G.banWas = true; R.crash.dur = 2.4; msg(jn.key === "coin" ? "IL TE FAUT UNE RÈGLE POUR PASSER" : (th === 90 - jn.g[0] ? "PAS DE PETIT CARRÉ ICI : CE N'EST PAS UN COIN" : "IL TE FAUT UNE AUTRE RÈGLE"), C.ora, 9); }
   else { G.ban = 0; const s = why(jn, th); R.crash.dur = jn.kind === "fig" ? 2.6 : 1.3; msg(s, C.ora, 9); }
-  G.why = G.msg.s;
+  G.why = G.msg.s; jlog("le jeu dit", { texte: G.why, tes_yeux_mentent: G.banWas });
 }
 function respawn() {
   const l = R.seg.leg, jn = l.jn; R.seg = legSeg(l); R.s = l.len - stopOf(); R.v = 0; R.mode = "wait"; R.wait = 0; R.crash = null; R.total = R.total0 ?? R.total;
   while (G.crumbs.length && G.crumbs[G.crumbs.length - 1].d > R.total) G.crumbs.pop();
-  G.lock = false; G.choice = null; G.msg = null; G.ban = 0; G.typed = ""; jn.falls++;
+  G.lock = false; G.choice = null; G.msg = null; G.ban = 0; G.typed = ""; jn.falls++; jn.how = []; jn.calcs = []; l.t0 = performance.now();
   if (jn.kind !== "fig") return;
   if (jn.key && !rs(jn.key).key) { jn.ph = "look1"; jn.t = 0; return; }   // la règle se découvre ici, sur la figure qui vient de faire tomber
   if (jn.falls === 2) jn.aide = 3;                                        // 2e chute : la peinture montre les parts, et le calcul à faire
-  if (jn.falls >= 3) { jn.given = true; jn.aide = 3; setArm(jn.want, jn.s, false); msg("PAS GRAVE : " + formula(jn).slice(4) + " = " + jn.want, C.yel, 99); }   // 3e : la réponse, avec son calcul (jamais bloqué)
+  if (jn.falls >= 3) { jn.given = true; jn.aide = 3; setArm(jn.want, jn.s, false); jlog("réponse donnée (3e chute)", { n: l.i + 1 }); msg("PAS GRAVE : " + formula(jn).slice(4) + " = " + jn.want, C.yel, 99); }   // 3e : la réponse, avec son calcul (jamais bloqué)
 }
-function finish() { G.ph = "end"; G.endT = 0; R.v = 0; SAVE.first = true; save(); SND.card(); jlog("fin", { riders: G.crew.length, regles: RID.map(id => id + ":" + rs(id).m).join(" ") }); }
+function finish() { G.ph = "end"; G.endT = 0; R.v = 0; SAVE.first = true; save(); SND.card();
+  jlog("FIN", { riders: G.crew.length, regles: RID.map(id => { const r = rs(id); return RULES[id].name + " " + pips(id) + "/3 (clé " + (r.key ? "oui" : "non") + ", réussis du 1er coup " + r.m + ", seul " + r.a + ", avec piège " + r.h + ", villes " + r.v + ")"; }).join(" ; "), prochain_but: goal() || "" }); }
 
 /* la découverte d'une règle : le joueur la FAIT (il balaie le tout, puis la part qui manque), une phrase à la fois */
 const DISC = { look1: 2.4, look2: 2.6, whole: 2.2, tag: 2.6 };
@@ -406,8 +434,8 @@ function discover(jn, dt) {
   jn.t += dt; const nx = { look1: "look2", look2: "sweep", whole: "tag", tag: "find" }[jn.ph];
   if (DISC[jn.ph] && jn.t > DISC[jn.ph]) { jn.ph = nx; jn.t = 0; G.choice = null; }
   const ch = G.choice;
-  if (jn.ph === "sweep" && ch && ch.th === jn.tot && !PD) { jn.ph = "whole"; jn.t = 0; SND.clack(); SND.win(); burst(w2sInv(), [C.yel, C.wht], 14, 160); }
-  if (jn.ph === "find" && ch && ch.th === jn.want && !PD) { jn.ph = "sum"; jn.t = 0; SND.clack(); SND.win(); }
+  if (jn.ph === "sweep" && ch && ch.th === jn.tot && !PD) { jlog("découverte : le tout balayé", { regle: jn.rule, secondes: Math.round(jn.t * 10) / 10 }); jn.ph = "whole"; jn.t = 0; SND.clack(); SND.win(); burst(w2sInv(), [C.yel, C.wht], 14, 160); }
+  if (jn.ph === "find" && ch && ch.th === jn.want && !PD) { jlog("découverte : la part trouvée", { regle: jn.rule, secondes: Math.round(jn.t * 10) / 10 }); jn.ph = "sum"; jn.t = 0; SND.clack(); SND.win(); }
 }
 function w2sInv() { return curLeg().B; }
 
@@ -664,15 +692,17 @@ function calcKey(k) {
   if (k === "×") { G.calc = null; return; }
   if (k === "C") { c.s = ""; c.res = null; return; }
   if (c.res !== null) { c.s = ""; c.res = null; }
-  if (k === "=") { const m = /^(\d+) ([+−]) (\d+)$/.exec(c.s); if (!m) return; c.res = m[2] === "+" ? +m[1] + +m[3] : +m[1] - +m[3]; if (c.res >= 0 && c.res <= 180) { armNum(c.res); c.done = 0.001; SND.clack(); } return; }
+  if (k === "=") { const m = /^(\d+) ([+−]) (\d+)$/.exec(c.s); if (!m) return; c.res = m[2] === "+" ? +m[1] + +m[3] : +m[1] - +m[3]; const jn = curLeg().jn; (jn.calcs = jn.calcs || []).push(c.s + " = " + c.res); how("calculette"); if (c.res >= 0 && c.res <= 180) { armNum(c.res); c.done = 0.001; SND.clack(); } return; }
   if (k === "+" || k === "−") { if (/^\d+$/.test(c.s)) c.s += " " + k + " "; return; }
   if (/\d{3}$/.test(c.s)) return; c.s += k;
 }
 function drawHud(now) {
-  const l = act(), jn = l && l.jn, y1 = TOP + 34;
+  const l = act(), jn = l && l.jn, land = ui().land, pillW = land ? V.w - 16 : W - 70 - (JOURNAL0 ? 52 : 0), pillX = land ? V.w / 2 : 8 + pillW / 2;
+  const pill = (s, bg, a) => { const low = tw(s, 16, 900) + 18 > pillW; text(s, low ? V.w / 2 : pillX, low ? TOP + 22 : 34, { size: low ? 16 : fitSize(s, pillW - 18, 19, 16, 900), wt: 900, col: C.ink, bg, pad: 9, a }); return low; };   // à gauche des boutons du haut ; trop long pour un petit écran : sur la ligne du dessous
+  let y1 = TOP + 34;
   // le nom de la règle (seulement tant qu'elle est neuve : ensuite, au joueur de la reconnaître)
-  if (jn && jn.kind === "fig" && (jn.aide === 1 || jn.aide === 2) && !G.toast) { const s = "RÈGLE : " + RULES[jn.rule].name; text(s, V.w / 2, 34, { size: fitSize(s, V.w - 150, 19, 16, 900), wt: 900, col: C.ink, bg: C.grn, pad: 9 }); }
-  if (G.toast) { const s = G.toast.s, u = G.toast.t; text(s, V.w / 2, 34, { size: fitSize(s, V.w - 150, 19, 16, 900), wt: 900, col: C.ink, bg: C.yel, pad: 9, a: clamp(Math.min(u / 0.2, (3.2 - u) / 0.3), 0, 1) }); }
+  if (jn && jn.kind === "fig" && (jn.aide === 1 || jn.aide === 2) && !G.toast) { if (pill("RÈGLE : " + RULES[jn.rule].name, C.grn, 1)) y1 += 40; }
+  if (G.toast) { const u = G.toast.t; if (pill(G.toast.s, C.yel, clamp(Math.min(u / 0.2, (3.2 - u) / 0.3), 0, 1))) y1 += 40; }
   // une phrase à la fois : l'histoire, sinon le message, sinon l'étape de la découverte, sinon la consigne du carrefour
   let s = null, col = C.wht;
   if (G.cap) cap(G.cap.s, G.cap.col, V.cy - V.h * 0.22, true);
@@ -691,8 +721,8 @@ function drawHud(now) {
   if (R.boost && R.mode === "ride" && !calm() && G.ph === "run") { const v = eyeVec(R.seg.h, G.k), a = Math.atan2(v[1], v[0]); ctx.save(); ctx.strokeStyle = "rgba(244,241,255,.25)"; ctx.lineWidth = 2; for (let i = 0; i < 14; i++) { const s0 = (i * 97 + Math.floor(now / 40) * 53) % 1000 / 1000, x = (i * 173) % W, y = (s0 * H + i * 61) % H, L = 40 + (i % 3) * 30; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(a) * L, y - Math.sin(a) * L); ctx.stroke(); } ctx.restore(); }
   if (Math.abs(G.k) > 0.05 && !calm()) for (let i = 0; i < 5; i++) { const y = ((i * 131 + Math.floor(now / 70) * 37) % Math.max(1, H)); ctx.fillStyle = i % 2 ? "rgba(255,47,208,.1)" : "rgba(47,255,224,.09)"; ctx.fillRect(0, y, W, 3); }
   btnCircle(W - 30, 30, () => { const x = W - 30, y = 30; ctx.fillStyle = C.wht; ctx.beginPath(); ctx.moveTo(x - 10, y - 4); ctx.lineTo(x - 5, y - 4); ctx.lineTo(x + 1, y - 9); ctx.lineTo(x + 1, y + 9); ctx.lineTo(x - 5, y + 4); ctx.lineTo(x - 10, y + 4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.wht; ctx.lineWidth = 2.5; if (SAVE.mute) { ctx.beginPath(); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x + 13, y + 5); ctx.moveTo(x + 13, y - 5); ctx.lineTo(x + 5, y + 5); ctx.stroke(); } else { ctx.beginPath(); ctx.arc(x + 3, y, 8, -0.7, 0.7); ctx.stroke(); } });
-  hit("mute", W - 54, 6, 48, 48);
-  if (G.ph === "title") text("essai " + VERSION, 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
+  hit("mute", W - 54, 6, 48, 48); journalBtn(W - 82);
+  if (G.ph === "title") text("essai " + VERSION + (JOURNAL0 ? " · journal" : ""), 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
 }
 function btnCircle(x, y, ico) { ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.fillStyle = "rgba(244,241,255,.18)"; ctx.fill(); ico(); }
 function drawTitle(now) {
@@ -754,14 +784,15 @@ let PD = null;
 function press(id) {
   audioOn();
   if (id === "mute") { setMute(!SAVE.mute); return; }
-  if (id === "calm") { SAVE.calm = !calm(); save(); return; }
+  if (id === "journal") return openJournal();
+  if (id === "calm") { SAVE.calm = !calm(); save(); jlog("moins d'effets", { actif: calm() }); return; }
   if (id === "start") { G.wipe = 0; start(); return; }
-  if (id === "wipe") { if (!G.wipe) { G.wipe = 1; return; } SAVE.r = {}; SAVE.first = false; SAVE.n = 0; SAVE.runs = 0; save(); reset(); return; }
+  if (id === "wipe") { if (!G.wipe) { G.wipe = 1; return; } jlog("REPARTIR DE ZÉRO"); SAVE.r = {}; SAVE.first = false; SAVE.n = 0; SAVE.runs = 0; save(); reset(); return; }
   if (id === "again") { reset(); start(); return; }
   if (id === "go") return commit();
   if (id === "calc") { if (act() && !G.lock) G.calc = { s: "", res: null, done: 0 }; return; }
   if (id[0] === "k") return calcKey(id.slice(1));
-  if (id === "minus" || id === "plus") { const l = act(); if (!l || G.lock) return; armNum((G.choice ? G.choice.th : 0) + (id === "plus" ? 1 : -1)); return; }
+  if (id === "minus" || id === "plus") { const l = act(); if (!l || G.lock) return; how("− et +"); armNum((G.choice ? G.choice.th : 0) + (id === "plus" ? 1 : -1)); return; }
 }
 function hitAt(p) { for (let i = HITS.length - 1; i >= 0; i--) { const h = HITS[i]; if (p[0] >= h.x && p[0] <= h.x + h.w && p[1] >= h.y && p[1] <= h.y + h.h) return h.id; } return null; }
 function ptr(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
@@ -770,17 +801,18 @@ cv.addEventListener("pointerdown", e => {
   if (id) { press(id); return; }
   const l = act(); if (!l || G.lock || G.calc) return;
   if (DISC[l.jn.ph]) { if (l.jn.t > 0.7) l.jn.t = 99; return; }   // une phrase de la découverte : un toucher passe à la suivante
-  if (R.mode === "ride" || R.mode === "wait") { PD = { arm: true }; G.hand = false; setArmFrom(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } }
+  if (R.mode === "ride" || R.mode === "wait") { PD = { arm: true }; G.hand = false; how("doigt"); setArmFrom(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } }
 });
 cv.addEventListener("pointermove", e => { if (PD && PD.arm && !G.lock) setArmFrom(ptr(e)); });
 function release() { PD = null; }
 cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
 addEventListener("keydown", e => {
-  const k = e.key;
+  const k = e.key; if (JOPEN) return;
+  if ((k === "j" || k === "J") && JOURNAL0) return openJournal();
   if (k === "m" || k === "M") { SAVE.calm = !calm(); save(); return; }
   if (G.ph === "title" && (k === "Enter" || k === " ")) { e.preventDefault(); start(); return; }
   if (G.ph === "end" && (k === "Enter" || k === " ")) { e.preventDefault(); press("again"); return; }
-  const l = act(); if (!l || G.lock) return; const jn = l.jn;
+  const l = act(); if (!l || G.lock) return; const jn = l.jn; if (k.startsWith("Arrow")) how("flèches"); else if (/^\d$/.test(k)) how("clavier");
   if (k === "Enter" || k === " ") { e.preventDefault(); if (DISC[jn.ph]) { jn.t = 99; return; } commit(); return; }
   if (jn.kind === "eye") {
     if (k.startsWith("Arrow")) { e.preventDefault(); const S = jn.rays.map(q => ({ ...q, v: q.sd * q.a })).sort((a, b) => a.v - b.v), cur = G.choice ? G.choice.sd * G.choice.th : null, fw = k === "ArrowUp" || k === "ArrowRight"; let i = S.findIndex(q => q.v === cur); i = i < 0 ? (fw ? 0 : S.length - 1) : (i + (fw ? 1 : S.length - 1)) % S.length; setArm(S[i].a, S[i].sd, true); }
@@ -795,7 +827,6 @@ addEventListener("keydown", e => {
 });
 
 /* ================= LE JOURNAL (sur l'appareil seulement) et le robot ================= */
-const JL = []; function jlog(what, o = {}) { JL.push({ t: Math.round(performance.now() / 100) / 10, what, ...o }); }
 window.api = {
   st: () => { const l = curLeg(), jn = l.jn, a = act(); return { ph: G.ph, leg: R.leg, legs: TR.legs.length, mode: R.mode, seg: R.seg.kind, act: a ? a.i : -1, choice: G.choice, lock: G.lock, msg: G.msg && G.msg.s, why: G.why || "", banWas: !!G.banWas, k: Math.round(G.k * 100) / 100, crew: G.crew.length, boost: R.boost, ban: !!G.ban, first: G.first, calc: G.calc && G.calc.s,
     pips: RID.map(pips), goal: goal(), jn: jn ? { kind: jn.kind, rule: jn.rule, want: jn.want, eye: jn.eye, K: jn.K, ph: jn.ph, falls: jn.falls, aide: jn.aide, g: jn.g, dis: jn.dis, tot: jn.tot, key: jn.key, given: !!jn.given, rays: jn.rays.map(r => ({ a: r.a, sd: r.sd, role: r.role })) } : null, r: RID.map(id => ({ id, ...rs(id) })) }; },
@@ -806,7 +837,7 @@ window.api = {
 
 /* ================= LA BOUCLE ================= */
 let last = performance.now();
-function frame(now) { const dt = Math.min(0.05, (now - last) / 1000) * SPD; last = now; if (!api.hold) update(dt); draw(now); requestAnimationFrame(frame); }   // (api.hold : le robot fige le jeu le temps d'une photo)
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000) * SPD; last = now; if (!api.hold && !JOPEN) update(dt); draw(now); requestAnimationFrame(frame); }   // (api.hold : le robot fige le jeu le temps d'une photo)
 resize(); V.w = W; V.h = H - TOP; reset(); layout(0); requestAnimationFrame(frame);
 </script>
 </body>
