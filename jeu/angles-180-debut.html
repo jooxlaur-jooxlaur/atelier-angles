@@ -31,7 +31,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
 const KEY = "angles-180-debut";
-const VERSION = "0.2";
+const VERSION = "0.3";
 const JNAME = "LE DÉBUT";
 const FONT = "Lexend, system-ui, sans-serif";
 const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
@@ -181,29 +181,58 @@ const secSince = t0 => Math.round((performance.now() - (t0 || performance.now())
 /* ================= LE DÉBUT : LES PLATEAUX =================
    Un plateau = un rond où le rider s'arrête. Le joueur le fait tourner (le phare suit le doigt), puis ROULE.
    Le virage se compte depuis « tout droit » (le pointillé) : à droite = dans le sens des aiguilles d'une montre.
-   Une seule chose nouvelle par moment (le robot le vérifie avec le garde-fou) :
-     geste       : tourner, la trace jaune du virage (née du geste), ROULE
-     choix       : une barrière = cul-de-sac
-     figures     : le compteur (ramassé sur le rail) ; demi-tour = 180, tour complet = 360, quart de tour = 90 et son petit carré
-     bulle       : un rider tombé dit le virage (un sens, un nombre) ; les rails se voient encore : l'œil vérifie
-     brouillard1 : plus de rails visibles : seul le nombre fait passer
-     brouillard2 : pareil, un autre nombre (rien de nouveau : la règle ressert)
-     carre       : la bulle montre le petit carré (rien de nouveau : il faut se souvenir que c'est 90)
-     coin        : la peinture d'un autre rider prend une part du coin : mon virage + sa peinture = le coin (l'œil vérifie)
-     defi        : le croquis (pas à l'échelle) : ? + 25 = le coin, dans le brouillard : il faut calculer */
-const R0 = 120, LEG = 560, PAS = 5, GAD = 2;
+   Une seule chose nouvelle par moment (le robot le vérifie avec le garde-fou).
+   1. LES COMMANDES (6 plateaux) :
+     geste, choix, figures (le compteur ; demi-tour = 180, tour complet = 360, quart de tour = 90), bulle, brouillard1, brouillard2
+   2. L'ANGLE DROIT, à la façon de la 10.1 (voir en étapes qui attendent un toucher, puis avec aide, puis sans aide) :
+     dessin  : le joueur refait un quart de tour ; son virage RESTE dessiné au sol (un angle), puis le petit carré, « 90° », « angle droit »,
+               et les traits qui s'allongent sans changer le nombre (l'erreur connue : « traits plus longs = angle plus grand »)
+     carre   : dans le brouillard, la bulle montre le petit carré : il faut se souvenir que c'est 90
+     parts   : un trait rose coupe l'angle droit ; le joueur tourne jusqu'au trait (son compteur donne la 1re part), puis jusqu'au bout
+               (la 2e part) : « 55° + 35° = 90° » est fait de SES 2 virages
+     aide1   : une part peinte et son nombre, l'autre « ? » ; le dessin est vrai (l'œil vérifie) et le calcul à trous est affiché
+     aide2   : le dessin est tordu (« seuls les nombres sont vrais ») ; le calcul à trous reste
+     aide3   : tordu, le calcul à trous seulement après une chute
+     sans1…  : tordu, sans aide ; 3 réussites du premier coup = la carte ANGLE DROIT (3 plateaux au moins, 6 au plus ; les cases sont gardées)
+   3. LA CARTE EN 2 TEMPS : réussie le jour même, à confirmer un autre jour (2 figures sans aide ; ?demain dans l'adresse pour l'essayer tout de suite). */
+const R0 = 120, LEG = 560, PAS = 5, GAD = 2, DEMAIN = /[?&]demain/.test(location.search);
 const LOOKS = [{ body: "#ff9a3c", cap: "#3ee8ff" }, { body: "#7dff9a", cap: "#ffd23f" }, { body: "#ff4fa3", cap: "#f4f1ff" }, { body: "#3ee8ff", cap: "#ff9a3c" }, { body: "#ffd23f", cap: "#6a4cff" }, { body: "#c08bff", cap: "#7dff9a" }];
-const PL = [
+const CMD = [
   { id: "geste", exit: 60, cap: "TOURNE VERS LE RAIL, PUIS ROULE", hand: true },
   { id: "choix", exit: -110, dead: [40] },
   { id: "figures", tricks: true },
   { id: "bulle", exit: 40, dead: [100], hideBar: true, say: 40, rider: true, cap: "IL CONNAÎT LE CHEMIN" },
   { id: "brouillard1", exit: -70, say: -70, fog: true, rider: true, cap: "LE BROUILLARD CACHE LES RAILS" },
   { id: "brouillard2", exit: 130, say: 130, fog: true, rider: true },
-  { id: "carre", exit: -90, say: "sq", fog: true, rider: true },
-  { id: "coin", exit: 55, coin: 35, rider: true, cap: "TOURNE JUSQU'À LA PEINTURE" },
-  { id: "defi", exit: -65, coin: 25, fog: true, sketch: true, rider: true, cap: "TROUVE TON VIRAGE" },
 ];
+const COIN0 = [
+  { id: "dessin", draw: true },
+  { id: "carre", exit: -90, say: "sq", fog: true, rider: true },
+  { id: "parts", mes: true, s: 1, cut: 55 },
+];
+const LENS = [[1.15, 0.8, 1], [0.8, 1.15, 0.95], [1.1, 1.1, 0.78], [0.78, 0.95, 1.12]];   // des traits longs ou courts : la longueur ne change pas l'angle
+const figP = (id, s, g, dr, o) => ({ id, exit: s * (90 - g), fig: { g, dr, L: LENS[(g / 5) % 4] }, rider: true, ...o });   // g : la part donnée ; dr : où le trait est dessiné (null = au vrai endroit)
+const AIDE = () => [figP("aide1", -1, 40, null, { eqHelp: true, hello: "g" }), figP("aide2", 1, 25, 45, { eqHelp: true, hello: "tw" }), figP("aide3", -1, 60, 50, { eqAfter: 1 })];
+function sansP(n, conf) {   // des figures au hasard, toujours tordues (l'œil ne peut pas viser le trait) ; jamais 2 fois la même part
+  const out = [], used = [40, 25, 60];
+  for (let i = 0; i < n; i++) {
+    let g, dr, guard = 0;
+    do { g = 5 * (2 + Math.floor(Math.random() * 15)); dr = 90 - g + (Math.random() < 0.5 ? -1 : 1) * (15 + 5 * Math.floor(Math.random() * 3)); } while ((g === 45 || used.includes(g) || dr < 15 || dr > 75 || dr === g) && ++guard < 400);
+    used.push(g); out.push(figP((conf ? "conf" : "sans") + (i + 1), Math.random() < 0.5 ? -1 : 1, g, dr, { sans: !conf, conf: !!conf, eqAfter: 2 }));
+  }
+  return out;
+}
+let PL = [];
+const today = () => { const d = new Date(Date.now() + (DEMAIN ? 864e5 : 0)); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+const canConf = () => !!SAVE.card && !SAVE.card.ok && SAVE.card.day !== today();   // la carte se confirme un autre jour que celui où elle a été réussie
+const defRun = () => canConf() ? "conf" : SAVE.cmd ? "coin" : "tout";
+const D = n => n + (KNOWN.has("degre") ? "°" : "");   // le signe ° ne s'écrit qu'après avoir été présenté
+function build(run) {
+  G.run = run;
+  PL = (run === "conf" ? sansP(2, true) : (run === "tout" ? CMD : []).concat(COIN0, AIDE(), sansP(SAVE.card ? 3 : 6))).map(q => ({ ...q, exitNow: q.exit, seenBar: false }));
+  if (run !== "tout") { ["trace", "barriere", "compteur", "bulle", "brouillard"].forEach(x => KNOWN.add(x)); G.gad = true; }   // déjà appris dans une partie d'avant
+  if (run === "conf") ["angle", "carre", "degre", "calcul", "question", "tordu"].forEach(x => KNOWN.add(x));
+}
 const TRICK = { demi: ["FAIS DEMI-TOUR", "DEMI-TOUR : 180", "tour"], tour: ["FAIS UN TOUR COMPLET", "TOUR COMPLET : 360", "quart"], quart: ["FAIS UN QUART DE TOUR", "QUART DE TOUR : 90", "exit"] };
 const G = { ph: "title" }, CAM = { x: 0, y: 0, z: 1 }, R = { x: 0, y: 0, a: 0 };
 let VW = { cx: 0, cy: 0, w: 1, h: 1 };
@@ -212,13 +241,12 @@ const at = () => G.ph === "play" && G.mode !== "ride" && G.k >= 0 && G.k < PL.le
 const cen = k => G.path[k + 1];
 const S2 = p => [VW.cx + (p[0] - CAM.x) * CAM.z, VW.cy + (p[1] - CAM.y) * CAM.z];
 const pol = (c, r, a) => [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
-const seen = pl => !pl.fog || (pl.coin && G.lift);   // la peinture et le mur du coin se voient-ils ?
 
 function ui() {
-  const land = W > H * 1.2 && H < 600, m = 12, pl = at(), big = !!(pl && pl.sketch);
-  if (land) { const w = 204, x = W - w - m; return { land, V: { x: 0, y: 0, w: W - w - 2 * m, h: H }, go: [x, H - m - 56, w, 56], sk: [x + (w - 104) / 2, 58, 104, 92], cap: [x + w / 2, big ? 156 : 118, w, H - m - 56 - 8], colx: x - m }; }
-  const top = big ? 176 : 132;
-  return { land, V: { x: 0, y: top, w: W, h: H - top - 80 }, go: [m, H - m - 56, W - 2 * m, 56], sk: [8, 62, 112, 104], cap: big ? [128 + (W - 136) / 2, 64, W - 138, 170] : [W / 2, 66, W - 24, 128], top };
+  const land = W > H * 1.2 && H < 600, m = 12, pl = at(), big = !!(pl && (pl.fig || pl.mes));   // big : une ligne de plus pour le calcul
+  if (land) { const w = 204, x = W - w - m; return { land, V: { x: 0, y: 0, w: W - w - 2 * m, h: H }, go: [x, H - m - 56, w, 56], cap: [x + w / 2, 118, w, H - m - 56 - (big ? 58 : 8)], eqY: H - m - 56 - 28, colx: x - m }; }
+  const top = big ? 170 : 132;
+  return { land, V: { x: 0, y: top, w: W, h: H - top - 80 }, go: [m, H - m - 56, W - 2 * m, 56], cap: [W / 2, 66, W - 24, big ? 126 : 128], eqY: 148, top };
 }
 function music() {
   if (!AC || SAVE.mute || G.ph === "title") return;
@@ -237,33 +265,51 @@ function how(m) { G.how = G.how || []; if (!G.how.includes(m)) G.how.push(m); }
 
 /* ================= LE DÉROULEMENT ================= */
 function reset() {
-  KNOWN.clear(); INTROS.length = 0;
-  Object.assign(G, { ph: "title", k: 0, mode: "ride", u: 0, s: 0, t: 0, parts: [], msg: null, wait: null, crew: [], path: [[0, LEG], [0, 0]], hd: [-Math.PI / 2], raw: 0, turn: 0, falls: 0, given: false, grad: false, lift: false, step: null, still: 0, idle: 0, go: null, shake: 0, gad: false, gapB: 0, paint: 1, fa: null, how: [], et: 0, build: 0, ever: false });
-  PL.forEach(p => { p.exitNow = p.exit; p.seenBar = false; });
+  KNOWN.clear(); INTROS.length = 0; PL = [];
+  Object.assign(G, { ph: "title", run: null, k: 0, mode: "ride", u: 0, s: 0, t: 0, parts: [], msg: null, wait: null, crew: [], path: [[0, LEG], [0, 0]], hd: [-Math.PI / 2], raw: 0, turn: 0, falls: 0, given: false, grad: false, step: null, still: 0, idle: 0, go: null, shake: 0, gad: false, gapB: 0, paint: 1, fa: null, how: [], et: 0, build: 0, ever: false, dz: 0, cs: 1, m1: false, eqOn: false, un: 0, unGo: false, tw: 1, lock: false, hello: null, confOk: 0 });
   R.x = 0; R.y = LEG; R.a = -Math.PI / 2; CAM.x = 0; CAM.y = LEG;
 }
-function start() { audioOn(); G.ph = "play"; G.mode = "ride"; G.u = 0; jlog("DÉPART", { ecran: W + "×" + H, heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) }); }
+function start(run) { audioOn(); run = run || defRun(); build(run); G.ph = "play"; G.mode = "ride"; G.u = 0; jlog("DÉPART", { partie: run, ecran: W + "×" + H, heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) }); }
 function posAt(s) { const n = G.path.length - 1; s = clamp(s, 0, n * LEG); const i = Math.min(n - 1, Math.floor(s / LEG)), f = s / LEG - i, A = G.path[i], B = G.path[i + 1]; return [lerp(A[0], B[0], f), lerp(A[1], B[1], f), Math.atan2(B[1] - A[1], B[0] - A[0])]; }
 function arrive() {
-  const pl = PL[G.k]; Object.assign(G, { mode: "turn", raw: 0, turn: 0, falls: 0, given: false, grad: false, lift: false, msg: null, still: 0, idle: 0, how: [], tries: [], first: null, fa: null, t0: performance.now(), st0: performance.now(), step: pl.tricks ? "demi" : null, build: 0 });
-  SND.land(); burst(S2(cen(G.k)), [C.rail, C.wht], 10, 120); G.paint = pl.coin && !pl.fog ? 0 : 1;
+  const pl = PL[G.k]; Object.assign(G, { mode: "turn", raw: 0, turn: 0, falls: 0, given: false, grad: false, msg: null, still: 0, idle: 0, how: [], tries: [], first: null, fa: null, t0: performance.now(), st0: performance.now(), step: pl.tricks ? "demi" : pl.draw ? "q" : pl.mes ? "trait" : null, build: 0, dz: 0, m1: false, eqOn: false, un: 0, unGo: false, tw: 1, lock: false, hello: null, paint: 1 });
+  SND.land(); burst(S2(cen(G.k)), [C.rail, C.wht], 10, 120);
+  if (pl.id === "dessin" && G.run === "tout" && !SAVE.cmd) { SAVE.cmd = true; save(); }   // les commandes sont apprises : la prochaine fois, on peut reprendre ici
   if (pl.dead && !pl.hideBar) intro("barriere", pl.id);
   if (pl.tricks) intro("compteur", pl.id + "-demi");
   if (pl.say !== undefined) intro("bulle", "bulle");
   if (pl.fog) intro("brouillard", "brouillard1");
-  if (pl.coin && !pl.sketch) intro("peinture", pl.id);
-  if (pl.sketch) intro("croquis", pl.id);
-  jlog("plateau", { n: G.k + 1, nom: pl.id, attendu: pl.exit === undefined ? "" : pl.exit });
+  if (pl.fig) {
+    G.paint = 0; intro("question", pl.id);
+    const first = pl.sans && !KNOWN.has("cases"), c1 = pl.conf && G.k === 0;
+    if (pl.hello || first || c1) { G.lock = true; G.hello = { kind: pl.hello || (first ? "cases" : "conf"), t: 0 }; if (pl.hello === "tw") G.tw = 0; }   // une phrase d'abord (elle attend un toucher), le plateau ensuite
+  }
+  jlog("plateau", { n: G.k + 1, nom: pl.id, attendu: pl.exit === undefined ? "" : pl.exit, part_donnee: pl.fig ? pl.fig.g : "", dessin: pl.fig ? (pl.fig.dr === null ? "vrai" : "tordu (trait à " + pl.fig.dr + ")") : "" });
+}
+function chain(list, then) { let i = 0; const nx = () => { if (i >= list.length) return then(); const [s, f] = list[i++]; if (f) f(); G.wait = { s, col: C.wht, t: 0, then: nx }; }; nx(); }   // des phrases l'une après l'autre : chacune attend un toucher
+function freeExit() { const pl = PL[G.k]; G.step = "exit"; pl.exitNow = G.turn; G.build = 0; G.t0 = performance.now(); G.idle = 0; G.how = []; }   // un rail se construit là où le phare regarde
+function drawn() {   // le quart de tour est fait : il reste dessiné, et on le regarde étape par étape
+  G.cs = sg(G.turn); SND.clack(); SND.win(); burst(S2(cen(G.k)), [C.yel, C.grn, C.wht], 26, 230); G.shake = 0.25;
+  jlog("figure", { quoi: "le quart de tour, qui reste dessiné", secondes: secSince(G.st0), par: G.how });
+  chain([
+    ["TON VIRAGE LAISSE UN DESSIN : UN ANGLE", () => { G.dz = 1; intro("angle", "dessin-angle"); }],
+    ["LE PETIT CARRÉ : LA MARQUE DU QUART DE TOUR", () => { G.dz = 2; intro("carre", "dessin-carre"); SND.clack(); }],
+    ["90 DEGRÉS. ON ÉCRIT : 90°", () => { G.dz = 3; intro("degre", "dessin-degre"); SND.tick(); }],
+    ["UN ANGLE DE 90°, C'EST UN ANGLE DROIT", () => { G.dz = 4; }],
+    ["TRAITS LONGS OU COURTS : TOUJOURS 90°", () => { G.dz = 5; }],
+  ], () => { G.dz = 6; freeExit(); });
+}
+function measured() {   // les 2 parts sont mesurées par les 2 virages du joueur : le calcul est fait de ses nombres
+  const pl = PL[G.k]; SND.win(); burst(S2(cen(G.k)), [C.yel, C.pink, C.wht], 24, 210); intro("calcul", "parts-calcul"); jlog("mesure", { part: 2, nombre: 90 - pl.cut, secondes: secSince(G.st0), par: G.how });
+  G.wait = { eq: [pl.cut, 90 - pl.cut], t: 0, then() { G.wait = { s: "LES PARTS D'UN ANGLE DROIT FONT 90° ENSEMBLE", col: C.wht, t: 0, then: freeExit }; } };
 }
 function setT() {
   const pl = at(), t = PAS * Math.round(G.raw / PAS); if (t === G.turn) return;
   if (!KNOWN.has("trace")) intro("trace", pl.id); G.ever = true;
-  G.turn = t; G.still = 0; if (t % 10 === 0) SND.tick();
-  if (KNOWN.has("carre") && Math.abs(t) === 90) SND.clack();
-  if (pl.coin && seen(pl) && t === pl.exitNow) SND.spray();
+  G.turn = t; G.still = 0; if (t % 10 === 0) SND.tick();   // (aucun son ni aucune marque à 90 : dans le brouillard, ce serait la réponse trouvée « par essais et erreurs »)
 }
 function addTurn(d) {
-  const pl = at(); if (!pl || G.mode !== "turn" || G.wait || G.given) return;
+  const pl = at(); if (!pl || G.mode !== "turn" || G.wait || G.given || G.lock) return;
   G.raw += d; G.idle = 0;
   if (Math.abs(G.raw) >= 360) {
     if (G.step === "tour") { G.raw = 360 * sg(G.raw); setT(); return trick("tour"); }
@@ -274,53 +320,73 @@ function addTurn(d) {
 function trick(w) {
   const T = TRICK[w]; SND.clack(); SND.win(); burst(S2(cen(G.k)), [C.yel, C.grn, C.wht], 26, 230); G.shake = 0.25;
   jlog("figure", { quoi: T[1], secondes: secSince(G.st0), par: G.how });
-  if (w === "quart") intro("carre", "figures-quart");
-  G.wait = { s: T[1], col: C.grn, t: 0, then() { if (w === "tour") G.raw = G.turn = 0; G.step = T[2]; G.st0 = performance.now(); G.idle = 0; G.how = []; if (T[2] === "exit") { PL[G.k].exitNow = G.turn; G.build = 0; G.t0 = performance.now(); } } };
+  G.wait = { s: T[1], col: C.grn, t: 0, then() { if (w === "tour") G.raw = G.turn = 0; G.step = T[2]; G.st0 = performance.now(); G.idle = 0; G.how = []; if (T[2] === "exit") freeExit(); } };
 }
 function why(pl, t, kind) {   // le pourquoi d'une chute, lié à ce que le joueur a répondu
   const n = Math.abs(t), e = pl.exitNow, m = Math.abs(e);
-  if (kind === "back") return "TU VIENS DE LÀ";
-  if (pl.sketch) {
-    if (t !== 0 && sg(t) !== sg(e)) return "LE COIN EST DE L'AUTRE CÔTÉ";
-    if (n === pl.coin) return pl.coin + ", C'EST LA PART PEINTE. TON VIRAGE, C'EST LE RESTE DU COIN.";
-    if (n === 90) return "90, C'EST TOUT LE COIN. LA PEINTURE EN PREND " + pl.coin + ".";
-    return n + " + " + pl.coin + " = " + (n + pl.coin) + ". LE COIN FAIT 90.";
+  if (pl.fig) {
+    const g = pl.fig.g;
+    if (t !== 0 && sg(t) !== sg(e)) return "L'ANGLE DROIT EST DE L'AUTRE CÔTÉ.";
+    if (n === g) return g + "°, C'EST L'AUTRE PART.";
+    if (n === 90) return "90°, C'EST TOUT L'ANGLE DROIT.";
+    if (n === 180 - g) return "L'ANGLE DROIT FAIT 90°, PAS 180°.";
+    if (n === 90 + g) return "ENLÈVE-LE, NE L'AJOUTE PAS.";
+    if (pl.fig.dr !== null && n === pl.fig.dr) return "LE DESSIN EST TORDU : LA VUE MENT. CALCULE.";
+    if (Math.abs(n - m) <= 5) return "PRESQUE. REFAIS LE CALCUL.";
+    return n + "° + " + g + "° = " + (n + g) + "°. L'ANGLE DROIT FAIT 90°.";
   }
+  if (kind === "back") return "TU VIENS DE LÀ";
   if (pl.say !== undefined) {
-    if (n === m) return n + ", OUI. MAIS DANS L'AUTRE SENS.";
-    if (pl.say === "sq") return "LE PETIT CARRÉ, C'EST LE QUART DE TOUR : 90.";
+    if (n === m) return D(n) + ", OUI. MAIS DANS L'AUTRE SENS.";
+    if (pl.say === "sq") return "LE PETIT CARRÉ, C'EST LE QUART DE TOUR : 90°.";
     return (Math.abs(n - m) <= 5 ? "PRESQUE. " : "") + "IL A DIT " + m + ". TON COMPTEUR DISAIT " + n + ".";
   }
   return kind === "dead" ? "CUL-DE-SAC" : "PAS DE RAIL PAR LÀ";
 }
-function jPlate(ok, dit) { const pl = PL[G.k]; jlog(ok ? "passé" : "chute", { n: G.k + 1, nom: pl.id, attendu: pl.exitNow, reponse: G.turn, arrets_avant: G.tries.filter(v => v !== G.turn), attente_avant_1er_geste: G.first === null ? "" : G.first, par: G.how, secondes: secSince(G.t0), chutes_avant: G.falls, aide: G.given ? "réponse donnée" : G.lift ? "le brouillard levé" : G.grad ? "les nombres sur le bord" : "aucune", le_jeu_dit: dit || "" }); }
+function jPlate(ok, dit) { const pl = PL[G.k]; jlog(ok ? "passé" : "chute", { n: G.k + 1, nom: pl.id, attendu: pl.exitNow, reponse: G.turn, arrets_avant: G.tries.filter(v => v !== G.turn), attente_avant_1er_geste: G.first === null ? "" : G.first, par: G.how, secondes: secSince(G.t0), chutes_avant: G.falls, aide: G.given ? "réponse donnée" : pl.fig ? (pl.eqHelp ? (pl.fig.dr === null ? "dessin vrai + calcul à trous" : "calcul à trous") : G.eqOn ? "calcul à trous (après chute)" : "aucune") : G.grad ? "les nombres sur le bord" : "aucune", le_jeu_dit: dit || "" }); }
 function go() {
-  const pl = at(); if (!pl || G.mode !== "turn" || G.wait || (G.given && G.raw !== pl.exitNow)) return; if (pl.tricks && G.step !== "exit") return;
-  const t = G.turn, e = pl.exitNow, a = G.hd[G.k] + rad(t), dead = (pl.dead || []).concat(pl.coin && seen(pl) ? [90 * sg(e)] : []);
-  if (same(t, e)) { jPlate(true); if (pl.coin) { SND.win(); burst(S2(cen(G.k)), [C.yel, C.pink, C.wht], 24, 210); G.msg = null; G.wait = { eq: [Math.abs(e), pl.coin], t: 0, then: leave }; } else leave(); return; }
-  G.mode = "go"; G.go = { t: 0, a, kind: dead.some(d => same(t, d)) ? "dead" : same(t, 180) ? "back" : "void" }; G.msg = null;
+  const pl = at(); if (!pl || G.mode !== "turn" || G.wait || G.lock || (G.given && G.raw !== pl.exitNow)) return; if ((pl.tricks || pl.draw || pl.mes) && G.step !== "exit") return;
+  const t = G.turn, e = pl.exitNow, a = G.hd[G.k] + rad(t), dead = pl.dead || [];
+  if (same(t, e)) {
+    jPlate(true);
+    if (pl.fig) {
+      SND.win(); burst(S2(cen(G.k)), [C.yel, C.pink, C.wht], 24, 210); G.msg = null; G.unGo = true;
+      if (pl.sans && G.falls === 0 && (SAVE.cases || 0) < 3) { SAVE.cases = (SAVE.cases || 0) + 1; save(); SND.card(); jlog("case gagnée", { cases: SAVE.cases }); }   // une case = une réussite du premier coup, sans aide ; elle est gardée
+      if (pl.conf && G.falls === 0) G.confOk++;
+      G.wait = { eq: [Math.abs(e), pl.fig.g], t: 0, then: leave };
+    } else leave();
+    return;
+  }
+  G.mode = "go"; G.go = { t: 0, a, kind: dead.some(d => same(t, d)) ? "dead" : same(t, 180) && !pl.fig ? "back" : "void" }; G.msg = null;
 }
 function leave() {
   const pl = PL[G.k], a = G.hd[G.k] + rad(G.turn), c = cen(G.k);
   G.path.push(pol(c, LEG, a)); G.hd.push(a);
   if (pl.rider) { G.crew.push(LOOKS[G.crew.length % LOOKS.length]); SND.card(); burst(S2(fallen(G.k)), [C.grn, C.wht], 14, 150); } else SND.win();
   G.k++; G.mode = "ride"; G.u = 0; G.msg = null; G.step = null;
+  if (pl.sans && (SAVE.cases || 0) >= 3 && !SAVE.card) PL.length = G.k;   // les 3 cases sont pleines : la carte attend au bout du rail
 }
 function fail(kind) {
   const pl = PL[G.k], s = why(pl, G.turn, kind); G.mode = "turn"; G.go = null; jPlate(false, s); G.falls++; G.msg = { s, col: C.ora }; G.idle = 0; G.still = 0;
   if (kind === "dead") pl.seenBar = true;
-  if (G.falls === 2 && pl.fog) { if (pl.sketch) { G.lift = true; G.paint = 0; } else G.grad = true; }
-  if (G.falls >= 3) { G.given = true; const m = Math.abs(pl.exitNow); G.msg = { s: pl.sketch ? "PAS GRAVE. " + m + " + " + pl.coin + " = 90." : pl.say !== undefined ? "PAS GRAVE. " + m + ", C'EST ICI." : "PAS GRAVE. LE RAIL EST ICI.", col: C.yel }; jlog("réponse donnée (3e chute)", { n: G.k + 1 }); }
+  if (pl.fig) { if (G.falls >= (pl.eqAfter || 2)) G.eqOn = true; }   // l'aide graduée : le calcul à trous
+  else if (G.falls === 2 && pl.fog) G.grad = true;   // ou les nombres sur le bord
+  if (G.falls >= 3) { G.given = true; const m = Math.abs(pl.exitNow); G.msg = { s: pl.fig ? "PAS GRAVE. " + m + "° + " + pl.fig.g + "° = 90°." : pl.say !== undefined ? "PAS GRAVE. " + D(m) + ", C'EST ICI." : "PAS GRAVE. LE RAIL EST ICI.", col: C.yel }; jlog("réponse donnée (3e chute)", { n: G.k + 1 }); }
   G.t0 = performance.now(); G.how = []; G.tries = []; G.first = null;
 }
-function finish() { G.ph = "end"; G.et = 0; SND.card(); jlog("FIN", { riders: G.crew.length }); }
+function finish() {
+  G.et = 0; SND.card(); G.ph = "end";
+  if (G.run === "conf") { if (G.confOk >= 2) { SAVE.card.ok = true; save(); G.ph = "card"; jlog("carte confirmée"); } else jlog("carte pas encore confirmée", { reussies_du_premier_coup: G.confOk }); }
+  else if ((SAVE.cases || 0) >= 3 && !SAVE.card) { SAVE.card = { day: today(), ok: false }; save(); G.ph = "card"; jlog("carte réussie (à confirmer un autre jour)"); }
+  jlog("FIN", { partie: G.run, riders: G.crew.length, cases: SAVE.cases || 0, carte: SAVE.card ? (SAVE.card.ok ? "confirmée" : "réussie") : "pas encore" });
+}
 function fallen(k) { const pl = PL[k], e = pl.exit || 60; return pol(cen(k), R0 * 0.74, G.hd[k] + Math.PI + sg(e) * 0.7); }   // où attend le rider tombé (derrière, du côté opposé au virage)
 
 function update(dt) {
   G.t += dt; music();
   G.parts = G.parts.filter(q => (q.t += dt) < q.life); G.parts.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; });
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 3);
-  if (G.ph === "end") { G.et += dt; return; }
+  if (G.ph === "end" || G.ph === "card") { G.et += dt; return; }
   if (G.ph !== "play") return;
   if (G.wait) G.wait.t += dt;
   if (G.paint < 1 && G.mode !== "ride") { const a = Math.floor(G.paint * 7); G.paint = Math.min(1, G.paint + dt / 1.4); if (Math.floor(G.paint * 7) !== a) SND.tick(); if (G.paint >= 1) SND.spray(); }
@@ -337,11 +403,23 @@ function update(dt) {
     const c = cen(G.k), pl = PL[G.k]; tx = c[0]; ty = c[1]; R.x = c[0]; R.y = c[1];
     if (G.given && G.raw !== pl.exitNow) { const d = pl.exitNow - G.raw, stp = 240 * dt; G.raw = Math.abs(d) <= stp ? pl.exitNow : G.raw + sg(d) * stp; const t = PAS * Math.round(G.raw / PAS); if (t !== G.turn) { G.turn = t; SND.tick(); } if (G.raw === pl.exitNow) G.turn = pl.exitNow; }
     R.a = G.hd[G.k] + rad(G.turn);
-    if (G.mode === "turn" && !G.wait) {
+    if ((G.unGo || G.given) && G.un < 1) G.un = Math.min(1, G.un + dt * 2);   // le dessin tordu se remet droit : le trait vient sous le phare
+    if (G.mode === "turn" && G.hello && G.paint >= 1 && !G.wait) {   // la phrase d'arrivée (et, à « aide2 », le dessin qui se tord sous les yeux)
+      const h = G.hello; h.t += dt;
+      if (h.kind === "tw" && h.t > 0.5) { if (!h.snd) { h.snd = 1; SND.no(); G.shake = 0.4; intro("tordu", pl.id); } G.tw = Math.min(1, (h.t - 0.5) / 0.7); }
+      if (h.t >= (h.kind === "tw" ? 1.3 : 0.3)) {
+        if (h.kind === "cases") intro("cases", pl.id);
+        G.hello = null; G.wait = { s: { g: "UNE PART MESURE " + (pl.fig ? pl.fig.g : "") + "°. L'AUTRE : ?", tw: "CE DESSIN EST TORDU. SEULS LES NOMBRES SONT VRAIS.", cases: "SANS AIDE. 3 RÉUSSITES DU PREMIER COUP : TA CARTE.", conf: "CONFIRME TA CARTE : 2 FIGURES SANS AIDE." }[h.kind], col: C.wht, t: 0, then() { G.lock = false; G.t0 = performance.now(); G.idle = 0; G.still = 0; } };
+      }
+    }
+    if (G.mode === "turn" && !G.wait && !G.lock) {
       G.still += dt; G.idle += dt; const n = Math.abs(G.turn);
       if (G.still > 0.8 && G.turn !== 0 && G.tries[G.tries.length - 1] !== G.turn) G.tries.push(G.turn);
       if (G.step === "demi" && n === 180 && G.still > 0.35) trick("demi");
       if (G.step === "quart" && n === 90 && G.still > 0.35) trick("quart");
+      if (G.step === "q" && n === 90 && G.still > 0.35) drawn();
+      if (G.step === "trait" && G.turn === pl.s * pl.cut && G.still > 0.35) { G.m1 = true; G.step = "bout"; G.idle = 0; SND.clack(); burst(S2(cen(G.k)), [C.yel, C.wht], 14, 160); jlog("mesure", { part: 1, nombre: pl.cut, secondes: secSince(G.st0), par: G.how }); }
+      else if (G.step === "bout" && G.turn === pl.s * 90 && G.still > 0.35) measured();
       if (G.step === "exit" && G.build < 1) G.build = Math.min(1, G.build + dt * 2);
     }
     if (G.mode === "go") {
@@ -375,7 +453,7 @@ function gauge(p, r) { ctx.save(); ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TA
 function drawWorld(now) {
   const k = G.k, n = G.path.length - 1, pl = at(), z = CAM.z;
   for (let i = Math.max(0, n - 3); i < n; i++) {   // les rails déjà pris (le dernier s'allume sous le rider quand on sort du brouillard)
-    const fogLeg = G.mode === "ride" && i === n - 1 && i >= 1 && PL[i - 1].fog;
+    const fogLeg = G.mode === "ride" && i === n - 1 && i >= 1 && PL[i - 1] && PL[i - 1].fog;
     rail(G.path[i], fogLeg ? [R.x, R.y] : G.path[i + 1], C.rail, i < n - 2 ? 0.35 : 1);
   }
   if (!G.gad && n > GAD) { const A = G.path[GAD], B = G.path[GAD + 1]; gauge(S2([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]), 15 * z); }
@@ -386,49 +464,74 @@ function drawWorld(now) {
   G.crew.forEach((lk, i) => { const q = posAt(lead - G.gapB - 50 * (i + 1)), s = S2(q); rider(s[0], s[1], q[2], sc * 0.88, lk); });
   const f = G.go && G.go.fall ? G.go.fall : 0, s = S2([R.x, R.y]); rider(s[0], s[1], R.a + f * 9, sc * (1 - 0.85 * f));
 }
+function seg(a, b, col, lw, dash) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = "round"; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore(); }
+function chip(s, p, col, bg, size = 17) { return anchor(text(s, p[0], p[1], { size, wt: 900, col, bg, pad: 4 }), p[0], p[1], 6); }   // un nombre posé DANS sa part (le robot mesure la distance)
 function drawPlate(now, pl) {
-  const k = G.k, cw = cen(k), c = S2(cw), z = CAM.z, Rp = R0 * z, h0 = G.hd[k], t = G.turn, e = pl.exitNow, ha = h0 + rad(t), vis = seen(pl);
+  const k = G.k, cw = cen(k), c = S2(cw), z = CAM.z, Rp = R0 * z, h0 = G.hd[k], t = G.turn, e = pl.exitNow, ha = h0 + rad(t), free = pl.tricks || pl.draw || pl.mes, late = [];
+  const ground = (pl.draw && G.dz >= 1) || pl.mes || pl.fig;   // un dessin est-il posé au sol ?
   // les rails qui partent du plateau
-  if (!pl.fog && !pl.tricks) { const far = pol(cw, LEG, h0 + rad(e)); rail(pol(cw, R0, h0 + rad(e)), far); ring(far, 0.5); }
-  if (pl.tricks && G.step === "exit") rail(pol(cw, R0, h0 + rad(e)), pol(cw, R0 + (LEG - R0) * easeOut(G.build), h0 + rad(e)));
+  if (!pl.fog && !free && !pl.fig) { const far = pol(cw, LEG, h0 + rad(e)); rail(pol(cw, R0, h0 + rad(e)), far); ring(far, 0.5); }
+  if (free && G.step === "exit") rail(pol(cw, R0, h0 + rad(e)), pol(cw, R0 + (LEG - R0) * easeOut(G.build), h0 + rad(e)));
   (pl.dead || []).forEach(d => { const a = h0 + rad(d); const open = pl.hideBar && !pl.seenBar; rail(pol(cw, R0, a), pol(cw, R0 + (open ? 260 : 46), a), C.rail, open ? 1 : 0.75); if (!open) barrier(cw, a, R0 + 34); });
-  if (pl.coin && vis) { const a = h0 + rad(90 * sg(e)); rail(pol(cw, R0, a), pol(cw, R0 + 46, a), C.rail, 0.75); barrier(cw, a, R0 + 34); }
   if (pl.fog && !calm()) for (let i = 0; i < 12; i++) { const a = i * 2.4 + now / 9000 * (i % 2 ? 1 : -1), r = Rp * (1.35 + 0.25 * (i % 4)), q = pol(c, r, a), gr = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], Rp * 0.7); gr.addColorStop(0, "rgba(170,180,215,.2)"); gr.addColorStop(1, "rgba(170,180,215,0)"); ctx.fillStyle = gr; ctx.fillRect(q[0] - Rp * 0.7, q[1] - Rp * 0.7, Rp * 1.4, Rp * 1.4); }
   if (pl.fog) { use("brouillard"); const gr = ctx.createRadialGradient(c[0], c[1], Rp, c[0], c[1], Rp * 2.6); gr.addColorStop(0, "rgba(120,130,170,0)"); gr.addColorStop(0.25, "rgba(120,130,170,.34)"); gr.addColorStop(1, "rgba(120,130,170,.2)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(c[0], c[1], Rp * 2.6, 0, TAU); ctx.fill(); }
   ring(cw, 1);
-  // le coin : la part peinte par l'autre rider, et le petit carré
-  if (pl.coin && vis) {
-    use("peinture"); const s = sg(e), a1 = h0 + rad(90 * s), a0 = a1 - s * rad(pl.coin * easeOut(G.paint)); wedge(c, Rp * 0.94, a0, a1, "rgba(255,79,163,.42)");
-    const am = (a0 + a1) / 2, lp = pol(c, Rp * 0.7, am); anchor(text(String(G.paint >= 1 ? pl.coin : PAS * Math.round(pl.coin * easeOut(G.paint) / PAS)), lp[0], lp[1], { size: 17, wt: 900, col: C.wht, bg: "rgba(180,40,110,.92)", pad: 4 }), lp[0], lp[1], 6);
-    ctx.save(); ctx.setLineDash([7, 7]); ctx.strokeStyle = "rgba(244,241,255,.75)"; ctx.lineWidth = 2.5; const q = pol(c, Rp + 12, h0); ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.restore(); use("trace");
-    squareAt(c, h0, s, 28);
+  // le dessin au sol : l'angle laissé par le quart de tour (dessin), l'angle droit coupé en 2 parts (parts), la figure où une part manque (fig)
+  if (ground) {
+    const s = pl.draw ? G.cs : pl.mes ? pl.s : sg(e), a1 = h0 + rad(90 * s); let L = pl.fig ? pl.fig.L : [1.12, 1.12, 1.05];
+    if (pl.draw && G.dz === 5) { const u = calm() ? 0.7 : Math.sin(now / 420); L = [1 + 0.36 * u, 1 - 0.36 * u]; }   // les traits s'allongent et raccourcissent : le nombre ne bouge pas
+    if (pl.mes) {
+      const ac = h0 + rad(pl.s * pl.cut);
+      if (G.m1) {
+        wedge(c, Rp * 0.94, h0, ac, "rgba(255,210,63,.34)"); const lp = pol(c, Rp * 0.64, (h0 + ac) / 2); late.push(() => chip(D(pl.cut), lp, C.ink, "rgba(255,210,63,.96)"));
+        const ex = Math.min(90, pl.s * t) - pl.cut;
+        if (ex > 0) { const ae = h0 + rad(pl.s * (pl.cut + ex)); wedge(c, Rp * 0.94, ac, ae, "rgba(255,79,163,.42)"); if (ex >= 15) { const lq = pol(c, Rp * 0.68, (ac + ae) / 2); late.push(() => chip(D(ex), lq, C.wht, "rgba(180,40,110,.94)")); } }
+      }
+      ctx.save(); ctx.globalAlpha = G.m1 || calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 320)); seg(c, pol(c, Rp * 1.05, ac), C.pink, G.m1 ? 4 : 6); ctx.restore();
+    }
+    if (pl.fig) {
+      const F = pl.fig, ans = Math.abs(e), bent = F.dr !== null && G.tw > 0 && G.un < 1, la = F.dr === null ? ans : lerp(lerp(ans, F.dr, ease(G.tw)), ans, ease(G.un));
+      const al = h0 + rad(s * la), ap = h0 + rad(s * (90 - (90 - la) * easeOut(G.paint))), jit = bent && !calm() && (now % 2300) < 90 ? 3 : 0;
+      use("question"); wedge(c, Rp * 0.94, ap, a1, "rgba(255,79,163,.42)");
+      if (bent) use("tordu");
+      seg([c[0] + jit, c[1]], pol([c[0] + jit, c[1]], Rp * L[2], al), C.wht, 3, bent ? [9, 7] : null);   // le trait qui coupe (en pointillés tant que le dessin est tordu)
+      const lg = pol(c, Rp * 0.7, (al + a1) / 2), gv = G.paint >= 1 ? F.g : PAS * Math.round(F.g * easeOut(G.paint) / PAS);
+      late.push(() => chip(D(gv), lg, C.wht, "rgba(180,40,110,.94)"));
+      if (!G.unGo && !G.given && G.paint >= 1) { const lq = pol(c, Rp * 0.6, (h0 + al) / 2); late.push(() => { const b = chip("?", lq, C.ink, "rgba(255,210,63,.96)", 20); if (b) nudge(pl, b.x, b.y, b.w, b.h, 8); }); }
+    }
+    use("angle"); seg(c, pol(c, Rp * L[0], h0), C.wht, 5); seg(c, pol(c, Rp * L[1], a1), C.wht, 5);
+    if (!pl.draw || G.dz >= 2) squareAt(c, h0, s, Rp * 0.3);
   }
   // la trace du virage : du pointillé « tout droit » jusqu'au phare (elle naît du geste)
   if (t !== 0) {
-    use("trace"); const a0 = h0, a1 = ha; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.arc(c[0], c[1], Rp, a0, a1, t < 0); ctx.closePath(); ctx.fillStyle = "rgba(255,210,63,.2)"; ctx.fill();
+    use("trace"); const a0 = h0, a1 = ha;
+    if (!(pl.mes && G.m1)) { ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.arc(c[0], c[1], Rp, a0, a1, t < 0); ctx.closePath(); ctx.fillStyle = "rgba(255,210,63,.2)"; ctx.fill(); }
     ctx.beginPath(); ctx.arc(c[0], c[1], Rp, a0, a1, t < 0); ctx.strokeStyle = C.yel; ctx.lineWidth = 5; ctx.stroke();
-    ctx.save(); ctx.setLineDash([7, 7]); ctx.strokeStyle = "rgba(244,241,255,.75)"; ctx.lineWidth = 2.5; const q = pol(c, Rp + 12, h0); ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.restore();
+    if (!ground) seg(c, pol(c, Rp + 12, h0), "rgba(244,241,255,.75)", 2.5, [7, 7]);
     if (KNOWN.has("compteur")) { ctx.strokeStyle = "rgba(244,241,255,.9)"; ctx.lineWidth = 2; for (let d = 10; d <= Math.abs(t); d += 10) { const a = h0 + rad(sg(t) * d), len = d % 90 === 0 ? 16 : d % 30 === 0 ? 11 : 6, p0 = pol(c, Rp - len, a), p1 = pol(c, Rp, a); ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke(); } }
-    if (KNOWN.has("carre") && Math.abs(t) === 90 && !(pl.coin && vis)) squareAt(c, h0, sg(t), 28, C.yel);
   }
-  // l'aide de la 2e chute : les nombres sur le bord, du côté du virage demandé
+  // l'aide de la 2e chute dans le brouillard : les nombres sur le bord, du côté du virage demandé
   if (G.grad) { use("compteur"); const s = sg(e); for (let d = 30; d <= 150; d += 30) { const a = h0 + rad(s * d), p0 = pol(c, Rp - 12, a), p1 = pol(c, Rp, a), lp = pol(c, Rp - 28, a); ctx.strokeStyle = C.wht; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke(); anchor(text(String(d), lp[0], lp[1], { size: 16, wt: 700, col: C.wht }), p0[0], p0[1], 24); } }
   // les repères des figures, si on cherche depuis longtemps
-  if (pl.tricks && (G.step === "demi" || G.step === "quart") && secSince(G.st0) > 7 * (VITE ? 0.3 : 1)) (G.step === "demi" ? [180] : [90, -90]).forEach(d => { const p = pol(c, Rp, h0 + rad(d)); ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, TAU); ctx.fillStyle = C.wht; ctx.globalAlpha = calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 300)); ctx.fill(); ctx.globalAlpha = 1; });
+  if (((pl.tricks && (G.step === "demi" || G.step === "quart")) || (pl.draw && G.step === "q" && G.dz < 1)) && secSince(G.st0) > 7 * (VITE ? 0.3 : 1)) (G.step === "demi" ? [180] : [90, -90]).forEach(d => { const p = pol(c, Rp, h0 + rad(d)); ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, TAU); ctx.fillStyle = C.wht; ctx.globalAlpha = calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 300)); ctx.fill(); ctx.globalAlpha = 1; });
   // le rider tombé qui connaît le chemin
   if (pl.rider) { const f = S2(fallen(k)); rider(f[0], f[1], h0 + 2.2, clamp(z, 0.7, 1.3) * 0.85, LOOKS[G.crew.length % LOOKS.length]); }
   // le phare et sa poignée
-  if (G.mode === "turn") { const tip = pol(c, Rp, ha); ctx.strokeStyle = C.yel; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(tip[0], tip[1]); ctx.stroke(); ctx.beginPath(); ctx.arc(tip[0], tip[1], 9, 0, TAU); ctx.fillStyle = C.yel; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.ink; ctx.stroke(); }
+  if (G.mode === "turn" && !(pl.draw && G.dz >= 1 && G.dz <= 5)) { const tip = pol(c, Rp, ha); ctx.strokeStyle = C.yel; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(tip[0], tip[1]); ctx.stroke(); ctx.beginPath(); ctx.arc(tip[0], tip[1], 9, 0, TAU); ctx.fillStyle = C.yel; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.ink; ctx.stroke(); }
+  late.forEach(f => f());   // les nombres passent par-dessus le phare : jamais barrés
   if (pl.rider && pl.say !== undefined) bubble(c, Rp, pl, h0);
   // le compteur : le nombre du virage, posé au milieu de son arc
-  if (KNOWN.has("compteur") && (G.mode === "turn" || G.mode === "go")) { use("compteur"); const am = h0 + rad(t / 2), lp = pol(c, Rp + 24, am), rim = pol(c, Rp, am); anchor(text(String(Math.abs(t)), lp[0], lp[1], { size: 22, wt: 900, col: C.yel, bg: "rgba(16,19,42,.92)", pad: 5 }), rim[0], rim[1], 34); }
-  // la main qui montre le geste (au 1er plateau, puis seulement si on ne fait rien depuis longtemps)
-  const idleMax = pl.hand && !G.ever ? 0.6 : 8;   // jamais dans le brouillard : la main y montrait un geste « pour l'exemple », du mauvais côté (l'adulte, 16 décembre)
-  if (G.mode === "turn" && !G.wait && !G.given && !pl.fog && G.idle > idleMax) { const dest = pl.tricks ? { demi: 180, tour: 350, quart: 90 }[G.step] || 60 : e, u = (now / 2200) % 1, a = ha + rad((dest - (pl.tricks ? 0 : t)) * ease(Math.min(1, u * 1.4))), p = pol(c, Rp * 0.8, a); handShape(p[0] + 6, p[1] + 22, u < 0.9 ? 0.95 : 0.3, true); G.handOn = true; }
+  if (KNOWN.has("compteur") && (G.mode === "turn" || G.mode === "go")) { use("compteur"); const am = h0 + rad(t / 2), lp = pol(c, Rp + 24, am), rim = pol(c, Rp, am); anchor(text(D(Math.abs(t)), lp[0], lp[1], { size: 22, wt: 900, col: C.yel, bg: "rgba(16,19,42,.92)", pad: 5 }), rim[0], rim[1], 34); }
+  // la main qui montre le geste (au 1er plateau, puis seulement si on ne fait rien depuis longtemps ; jamais là où elle donnerait la réponse ou montrerait un côté)
+  const idleMax = pl.hand && !G.ever ? 0.6 : 8;
+  if (G.mode === "turn" && !G.wait && !G.given && !G.lock && !pl.fog && !pl.fig && !((pl.draw || pl.mes) && G.step === "exit") && G.idle > idleMax) {
+    const dest = pl.tricks ? { demi: 180, tour: 350, quart: 90 }[G.step] || 60 : pl.draw ? 90 * sg(t) : pl.mes ? pl.s * (G.step === "trait" ? pl.cut : 90) : e;
+    const u = (now / 2200) % 1, a = ha + rad((dest - (pl.tricks ? 0 : t)) * ease(Math.min(1, u * 1.4))), p = pol(c, Rp * 0.8, a); handShape(p[0] + 6, p[1] + 22, u < 0.9 ? 0.95 : 0.3, true); G.handOn = true;
+  }
 }
 function arrowIcon(x, y, s, col) { ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3.5; ctx.lineCap = "round"; const a0 = -Math.PI * 0.5 - s * 2.1, a1 = -Math.PI * 0.5 + s * 2.1; ctx.beginPath(); ctx.arc(x, y, 12, a0, a1, s < 0); ctx.stroke(); const p = [x + 12 * Math.cos(a1), y + 12 * Math.sin(a1)], d = a1 + s * Math.PI / 2; ctx.beginPath(); ctx.moveTo(p[0] + 9 * Math.cos(d), p[1] + 9 * Math.sin(d)); ctx.lineTo(p[0] + 7 * Math.cos(d + 2.4), p[1] + 7 * Math.sin(d + 2.4)); ctx.lineTo(p[0] + 7 * Math.cos(d - 2.4), p[1] + 7 * Math.sin(d - 2.4)); ctx.closePath(); ctx.fill(); ctx.restore(); }
 function nudge(pl, x, y, w, h, r) {   // dans le brouillard, si on ne fait rien depuis longtemps : ce qu'il faut lire bat doucement (jamais une main : elle montrerait un côté)
-  if (!pl.fog || G.mode !== "turn" || G.wait || G.given || G.idle <= 8) return; const u = calm() ? 0.4 : (performance.now() / 1100) % 1;
+  if (!(pl.fog || pl.fig) || G.mode !== "turn" || G.wait || G.given || G.lock || G.idle <= 8) return; const u = calm() ? 0.4 : (performance.now() / 1100) % 1;
   ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 3; ctx.globalAlpha = 1 - u * 0.8; rr(x - 4 - u * 8, y - 4 - u * 8, w + 8 + u * 16, h + 8 + u * 16, r + 2 + u * 6); ctx.stroke(); ctx.restore(); G.nudge = true;
 }
 function bubble(c, Rp, pl, h0) {   // ce que dit le rider tombé : le sens du virage, et son nombre (ou le petit carré). Posée près de lui, dans le plateau.
@@ -439,24 +542,44 @@ function bubble(c, Rp, pl, h0) {   // ce que dit le rider tombé : le sens du vi
   else text(String(Math.abs(pl.say)), x + 58, y + 21, { size: 20, wt: 900, col: C.ink });
   nudge(pl, x, y, w, h, 13);
 }
-function sketch(U, pl) {   // le croquis du rider : un coin, la part peinte et son nombre, et « ? » pour ton virage. Pas à l'échelle : il faut calculer.
-  use("croquis"); const [x, y, w, h] = U.sk, s = sg(pl.exitNow), a = G.hd[G.k], u = [Math.cos(a), Math.sin(a)], v = [Math.cos(a + s * Math.PI / 2), Math.sin(a + s * Math.PI / 2)], L = Math.min(w, h) * 0.6;
-  rr(x, y, w, h, 12); ctx.fillStyle = "rgba(244,241,255,.96)"; ctx.fill();
-  const O = [x + w / 2 - (u[0] + v[0]) * L * 0.4, y + h / 2 - (u[1] + v[1]) * L * 0.4], am = a + s * Math.PI / 4;
-  wedge(O, L * 0.92, am, a + s * Math.PI / 2, "rgba(255,79,163,.5)"); wedge(O, L * 0.92, a, am, "rgba(255,190,30,.5)");
-  ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(O[0] + v[0] * L, O[1] + v[1] * L); ctx.lineTo(O[0], O[1]); ctx.stroke();
-  ctx.save(); ctx.setLineDash([5, 5]); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.lineTo(O[0] + u[0] * L, O[1] + u[1] * L); ctx.stroke(); ctx.restore();
-  ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.lineTo(O[0] + Math.cos(am) * L * 0.92, O[1] + Math.sin(am) * L * 0.92); ctx.stroke();
-  squareAt(O, a, s, 10, C.ink);
-  const p1 = pol(O, L * 0.66, a + s * rad(67.5)), p2 = pol(O, L * 0.66, a + s * rad(22.5));
-  anchor(text(String(pl.coin), p1[0], p1[1], { size: 16, wt: 900, col: C.ink }), p1[0], p1[1], 6); anchor(text("?", p2[0], p2[1], { size: 18, wt: 900, col: C.ink }), p2[0], p2[1], 6);
-  nudge(pl, x, y, w, h, 12);
+function eqLine(parts, cx, y, maxw) {   // un calcul sur une ligne, chaque nombre dans la couleur de sa part ; le petit carré rappelle d'où vient le 90
+  const gap = 9; let z = 27, ws, tot; do { z--; ws = parts.map(q => tw(q[0], z, 900)); tot = ws.reduce((a, w) => a + w, 0) + gap * (parts.length - 1) + 24; } while (tot > maxw && z > 17);
+  let x = cx - tot / 2; use("calcul"); parts.forEach((q, i) => { text(q[0], x, y, { size: z, wt: 900, col: q[1], al: "left" }); x += ws[i] + gap; }); use("carre"); ctx.strokeStyle = C.wht; ctx.lineWidth = 2.5; ctx.strokeRect(x + 2, y - 9, 18, 18);
+}
+function lines(s, cx, y, w, z, col, a = 1) { const L = wrapT(s, w, z); L.forEach((l, i) => text(l, cx, y + i * z * 1.3, { size: z, wt: 900, col, a })); return y + L.length * z * 1.3; }
+function cardDraw(x, y, w, h, ok) {   // la carte ANGLE DROIT : l'angle, son petit carré, ses 2 parts
+  rr(x, y, w, h, 14); ctx.fillStyle = C.wht; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = C.yel; ctx.stroke();
+  const q = Math.min(w * 0.5, (h - 50) * 0.8), O = [x + w / 2 - q / 2, y + (h - 34) / 2 + q / 2 + 4], up = -Math.PI / 2, ac = up + rad(55);
+  wedge(O, q * 0.94, up, ac, "rgba(255,190,30,.6)"); wedge(O, q * 0.94, ac, 0, "rgba(255,79,163,.5)");
+  seg(O, pol(O, q * 1.08, up), C.ink, 3.5); seg(O, pol(O, q * 1.08, 0), C.ink, 3.5); seg(O, pol(O, q, ac), C.ink, 2.5); squareAt(O, up, 1, Math.max(8, q * 0.2), C.ink);
+  text("ANGLE DROIT", x + w / 2, y + h - 19, { size: 16, wt: 900, col: C.ink });
+  if (ok) { const b = [x + w - 8, y + 8]; ctx.beginPath(); ctx.arc(b[0], b[1], 16, 0, TAU); ctx.fillStyle = C.grn; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.ink; ctx.stroke(); ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(b[0] - 7, b[1]); ctx.lineTo(b[0] - 2, b[1] + 6); ctx.lineTo(b[0] + 8, b[1] - 6); ctx.stroke(); }
+}
+function mapStrip(cx, y, w) {   // la ville vue de loin : ton quartier allumé, puis 5 quartiers encore dans le noir (une forme par quartier : la suite du jeu)
+  const n = 6, gap = w / (n - 1), x0 = cx - w / 2, r0 = Math.min(24, gap * 0.42), q = r0 * 0.45; ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  seg([x0, y], [x0 + w, y], "rgba(138,144,189,.55)", 3, [4, 8]);
+  for (let i = 0; i < n; i++) {
+    const x = x0 + gap * i; ctx.beginPath(); ctx.arc(x, y, i ? r0 * 0.86 : r0, 0, TAU); ctx.fillStyle = i ? "rgba(22,26,54,.96)" : C.ink; ctx.fill(); ctx.lineWidth = i ? 2 : 3.5; ctx.strokeStyle = i ? C.dim : C.rail; ctx.stroke();
+    ctx.strokeStyle = i ? C.dim : C.yel; ctx.lineWidth = 2.5; ctx.beginPath();
+    if (i === 0) { ctx.moveTo(x - q, y - q); ctx.lineTo(x - q, y + q); ctx.lineTo(x + q, y + q); ctx.moveTo(x - q, y + 2); ctx.lineTo(x - 2, y + 2); ctx.lineTo(x - 2, y + q); }
+    if (i === 1) { ctx.moveTo(x - q - 1, y + 4); ctx.lineTo(x + q + 1, y + 4); ctx.moveTo(x, y + 4); ctx.lineTo(x + 5, y - q); }
+    if (i === 2) { ctx.moveTo(x - q, y - q + 2); ctx.lineTo(x + q, y + q - 2); ctx.moveTo(x - q, y + q - 2); ctx.lineTo(x + q, y - q + 2); }
+    if (i === 3) { ctx.moveTo(x - q, y - 5); ctx.lineTo(x + q, y - 5); ctx.moveTo(x - q, y + 5); ctx.lineTo(x + q, y + 5); ctx.moveTo(x - 4, y + q + 1); ctx.lineTo(x + 4, y - q - 1); }
+    if (i === 4) { ctx.moveTo(x - q, y - 5); ctx.lineTo(x + q, y - 5); ctx.lineTo(x - q, y + 5); ctx.lineTo(x + q, y + 5); }
+    if (i === 5) { ctx.moveTo(x, y - q); ctx.lineTo(x + q, y + q - 1); ctx.lineTo(x - q, y + q - 1); ctx.closePath(); }
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 function capNow() {
   const pl = at(); if (!pl) return null;
   if (G.wait) return G.wait.eq ? null : [G.wait.s, G.wait.col];
   if (G.msg) return [G.msg.s, G.msg.col];
+  if (G.lock) return null;
   if (pl.tricks) return TRICK[G.step] ? [TRICK[G.step][0], C.wht] : null;
+  if (pl.draw) return G.step === "q" ? ["REFAIS UN QUART DE TOUR", C.wht] : null;
+  if (pl.mes) return G.step === "trait" ? ["TOURNE JUSQU'AU TRAIT ROSE", C.wht] : G.step === "bout" ? ["CONTINUE JUSQU'AU DERNIER TRAIT", C.wht] : null;
+  if (pl.fig) return ["TROUVE LA PART QUI MANQUE", C.wht];
   return pl.cap ? [pl.cap, C.wht] : null;
 }
 function hud(U, now) {
@@ -464,18 +587,53 @@ function hud(U, now) {
   // derrière les textes et les boutons : un fond sombre, pour que rien de la ville ne passe dessous
   if (U.land) { const g = ctx.createLinearGradient(U.colx - 30, 0, U.colx + 10, 0); g.addColorStop(0, "rgba(9,11,24,0)"); g.addColorStop(1, "rgba(9,11,24,.94)"); ctx.fillStyle = g; ctx.fillRect(U.colx - 30, 0, W, H); }
   else { let g = ctx.createLinearGradient(0, U.top - 6, 0, U.top + 22); g.addColorStop(0, "rgba(9,11,24,.94)"); g.addColorStop(1, "rgba(9,11,24,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, U.top + 22); g = ctx.createLinearGradient(0, H - 106, 0, H - 78); g.addColorStop(0, "rgba(9,11,24,0)"); g.addColorStop(1, "rgba(9,11,24,.94)"); ctx.fillStyle = g; ctx.fillRect(0, H - 106, W, 106); }
+  // les 3 cases de la carte (une case = une réussite du premier coup, sans aide)
+  if (KNOWN.has("cases") && G.run !== "conf") { use("cases"); for (let i = 0; i < 3; i++) { const x = 12 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < (SAVE.cases || 0)) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); } } }
   if (!pl) return;
-  if (pl.sketch) sketch(U, pl);
   const cp = capNow(); if (cp) para(cp[0], U.cap[0], U.cap[1], U.cap[2], U.cap[3], cp[1]);
-  if (G.wait && G.wait.eq) {   // le calcul qui vient d'être fait : mon virage + sa peinture = le coin
-    const [a, b] = G.wait.eq, parts = [[String(a), C.yel], ["+", C.wht], [String(b), C.pink], ["= 90", C.wht]], gap = 9; let z = 27, ws, tot;
-    do { z--; ws = parts.map(q => tw(q[0], z, 900)); tot = ws.reduce((s, w) => s + w, 0) + gap * 3 + 24; } while (tot > U.cap[2] && z > 17);
-    let x = U.cap[0] - tot / 2; const y = U.cap[1] + 22; parts.forEach((q, i) => { text(q[0], x, y, { size: z, wt: 900, col: q[1], al: "left" }); x += ws[i] + gap; }); use("carre"); ctx.strokeStyle = C.wht; ctx.lineWidth = 2.5; ctx.strokeRect(x + 2, y - 9, 18, 18);
-  }
+  if (G.wait && G.wait.eq) eqLine([[G.wait.eq[0] + "°", C.yel], ["+", C.wht], [G.wait.eq[1] + "°", C.pink], ["= 90°", C.wht]], U.cap[0], U.eqY, U.cap[2]);   // le calcul fait
+  else if (pl.fig && (pl.eqHelp || G.eqOn) && !G.lock && !G.unGo && !G.wait) eqLine([["?", C.yel], ["+", C.wht], [pl.fig.g + "°", C.pink], ["= 90°", C.wht]], U.cap[0], U.eqY, U.cap[2]);   // le calcul à trous (l'aide)
   if (G.mode === "turn") {
     if (G.wait) { if (G.wait.t > 0.4) btn("go", "SUITE", ...U.go, { size: 22, fill: C.grn }); hit("go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }
-    else if (!(pl.tricks && G.step !== "exit")) { const on = same(G.turn, pl.exitNow) && (!pl.fog || G.given); ctx.save(); ctx.globalAlpha = on && !calm() ? 0.82 + 0.18 * Math.abs(Math.sin(now / 260)) : 1; btn("go", "ROULE", ...U.go, { size: 22 }); ctx.restore(); hit("go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }   // le bouton se touche aussi sur son bord
+    else if (!((pl.tricks || pl.draw || pl.mes) && G.step !== "exit") && !G.lock) { const on = G.given || (same(G.turn, pl.exitNow) && !pl.fog && !pl.fig); ctx.save(); ctx.globalAlpha = on && !calm() ? 0.82 + 0.18 * Math.abs(Math.sin(now / 260)) : 1; btn("go", "ROULE", ...U.go, { size: 22 }); ctx.restore(); hit("go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }   // le bouton se touche aussi sur son bord ; il ne bat jamais là où ce serait donner la réponse
   }
+}
+function titleScreen(now) {
+  const short = H < 420, big = clamp(Math.min(W * 0.3, H * 0.26), 70, 170), cy = short ? H * 0.24 : H * 0.3, ys = cy + big * 0.66 + 30;
+  ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-0.05); text("180", 0, 0, { size: big, wt: 900, col: C.rail, glow: C.rail }); ctx.restore();
+  text("LE DÉBUT", W / 2, ys, { size: clamp(W * 0.06, 20, 28), wt: 900, col: C.yel });
+  if (!SAVE.cmd) { text("TOUCHE POUR JOUER", W / 2, H * 0.68, { size: 20, wt: 900, col: C.wht, a: calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 500)) }); hit("start", 0, TOP, W, H * 0.68 + 30 - TOP); }
+  else {   // on a déjà appris les commandes : reprendre à l'angle droit (ou confirmer sa carte, un autre jour), ou tout rejouer
+    const l1 = canConf() ? "CONFIRMER MA CARTE" : "CONTINUER", l2 = "DEPUIS LE DÉBUT", o2 = { size: 18, fill: C.bg2, col: C.wht, bd: C.dim };
+    if (short) { const bw = (Math.min(W, 620) - 52) / 2, x = W / 2 - bw - 6, y = ys + 26; btn("start", l1, x, y, bw, 48, { size: 18 }); btn("start0", l2, x + bw + 12, y, bw, 48, o2); }
+    else { const bw = Math.min(W - 40, 320), x = W / 2 - bw / 2, y = Math.max(H * 0.54, ys + 36); btn("start", l1, x, y, bw, 56, { size: 20 }); btn("start0", l2, x, y + 68, bw, 56, o2); }
+  }
+  const lb = "MOINS D'EFFETS", lw = tw(lb, 16, 700), bx = W / 2 - (lw + 34) / 2, by = H - 44;
+  rr(bx, by - 11, 22, 22, 5); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke();
+  if (calm()) { ctx.strokeStyle = C.grn; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(bx + 5, by); ctx.lineTo(bx + 10, by + 6); ctx.lineTo(bx + 18, by - 6); ctx.stroke(); }
+  text(lb, bx + 34, by, { size: 16, wt: 700, col: C.wht, al: "left" }); hit("calm", bx - 12, by - 24, lw + 58, 48);
+  text("essai " + VERSION + (JOURNAL0 ? " · journal" : "") + (DEMAIN ? " · demain" : ""), 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
+}
+function cardScreen() {   // la carte : réussie aujourd'hui, à confirmer un autre jour (se tester de mémoire, plus tard : c'est là qu'on sait si on sait)
+  const A = t => calm() ? 1 : clamp((G.et - t) / 0.4, 0, 1), short = H < 420, ok = SAVE.card && SAVE.card.ok, z = clamp(W * 0.06, 20, 28), y0 = short ? 34 : Math.max(76, H * 0.13), s1 = ok ? "CARTE CONFIRMÉE" : "CARTE RÉUSSIE";
+  text(s1, W / 2, y0, { size: fitSize(s1, W - 230, z, 18, 900), wt: 900, col: C.yel, a: A(0.1) });
+  const ch = clamp(H - y0 - 210, 112, 230), cw = Math.max(150, ch * 0.74), cy = y0 + z * 0.6 + 12;
+  ctx.save(); ctx.globalAlpha = A(0.5); cardDraw(W / 2 - cw / 2, cy, cw, ch, ok); ctx.restore();
+  if (A(1.1) > 0) lines(ok ? "ELLE EST À TOI POUR DE BON" : "À CONFIRMER UN AUTRE JOUR", W / 2, cy + ch + 22, W - 28, 16, C.wht, A(1.1));
+  if (G.et > 1.5 || calm()) { const gw = Math.min(W - 40, 300); btn("next", "SUITE", W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20, fill: C.grn }); }
+}
+function endScreen() {   // une fin qui ouvre : la ville continue, ce qui est gagné est gardé
+  const A = t => calm() ? 1 : clamp((G.et - t) / 0.4, 0, 1), short = H < 420, z = clamp(W * 0.06, 20, 28), n = G.crew.length, card = SAVE.card, cs = SAVE.cases || 0, w = Math.min(W - 28, 520), s1 = "LA VILLE CONTINUE";
+  let y = short ? 34 : Math.max(76, H * 0.11); text(s1, W / 2, y, { size: fitSize(s1, W - 230, z, 18, 900), wt: 900, col: C.yel, a: A(0.1) });
+  y += z * 0.6 + (short ? 34 : 56); ctx.save(); ctx.globalAlpha = A(0.5); mapStrip(W / 2, y, Math.min(W - 64, 420)); ctx.restore();
+  y += short ? 44 : 58; if (A(0.9) > 0) y = lines("5 QUARTIERS ENCORE DANS LE NOIR", W / 2, y, w, 16, C.wht, A(0.9)); else y += 21;
+  const st = G.run === "conf" && card && !card.ok ? "PAS ENCORE CONFIRMÉE : TA CARTE T'ATTEND" : card ? (card.ok ? "TA CARTE : CONFIRMÉE" : "TA CARTE : À CONFIRMER UN AUTRE JOUR") : cs ? "CASES GAGNÉES : " + cs + " SUR 3. ELLES SONT GARDÉES." : "";
+  if (st) { if (A(1.2) > 0) y = lines(st, W / 2, y + 5, w, 16, C.grn, A(1.2)); else y += 26; }
+  if (n) {
+    if (A(1.5) > 0) y = lines("TA BANDE : " + n + " RIDER" + (n > 1 ? "S" : ""), W / 2, y + 5, w, 16, C.wht, A(1.5)); else y += 26;
+    if (!short && H - 84 - y > 96) { const gap = Math.min(46, (W - 40) / (n + 1)), ry = Math.min(y + 78, H - 84 - 30); ctx.save(); ctx.beginPath(); ctx.rect(0, y - 4, W, H); ctx.clip(); ctx.globalAlpha = A(1.5); rider(W / 2 - gap * n / 2, ry, -Math.PI / 2, 1.1); G.crew.forEach((lk, i) => rider(W / 2 - gap * n / 2 + gap * (i + 1), ry, -Math.PI / 2, 0.95, lk)); ctx.restore(); }
+  }
+  if (G.et > 1.9 || calm()) { const gw = Math.min(W - 40, 300); btn("again", "REJOUER", W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20 }); }
 }
 function draw(now) {
   HITS = []; TXT = []; ANC = []; USED.clear(); G.handOn = false; G.nudge = false; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -485,32 +643,15 @@ function draw(now) {
     ctx.save(); if (G.shake > 0 && !calm()) ctx.translate((Math.random() - 0.5) * 12 * G.shake, (Math.random() - 0.5) * 12 * G.shake);
     drawWorld(now); G.parts.forEach(q => { ctx.globalAlpha = 1 - q.t / q.life; ctx.fillStyle = q.col; ctx.fillRect(q.x - 3, q.y - 3, 6, 6); }); ctx.globalAlpha = 1; ctx.restore();
     hud(U, now);
-  } else if (G.ph === "title") {
-    const big = clamp(Math.min(W * 0.3, H * 0.26), 70, 170), cy = H * 0.3;
-    ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-0.05); text("180", 0, 0, { size: big, wt: 900, col: C.rail, glow: C.rail }); ctx.restore();
-    text("LE DÉBUT", W / 2, cy + big * 0.66 + 30, { size: clamp(W * 0.06, 20, 28), wt: 900, col: C.yel });
-    text("TOUCHE POUR JOUER", W / 2, H * 0.68, { size: 20, wt: 900, col: C.wht, a: calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 500)) });
-    hit("start", 0, TOP, W, H * 0.68 + 30 - TOP);
-    const lb = "MOINS D'EFFETS", lw = tw(lb, 16, 700), bx = W / 2 - (lw + 34) / 2, by = H - 44;
-    rr(bx, by - 11, 22, 22, 5); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke();
-    if (calm()) { ctx.strokeStyle = C.grn; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(bx + 5, by); ctx.lineTo(bx + 10, by + 6); ctx.lineTo(bx + 18, by - 6); ctx.stroke(); }
-    text(lb, bx + 34, by, { size: 16, wt: 700, col: C.wht, al: "left" }); hit("calm", bx - 12, by - 24, lw + 58, 48);
-    text("essai " + VERSION + (JOURNAL0 ? " · journal" : ""), 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
-  } else {
-    const A = t => calm() ? 1 : clamp((G.et - t) / 0.4, 0, 1), z = clamp(W * 0.06, 20, 30), n = G.crew.length, y0 = H < 420 ? 52 : H * 0.26;
-    text("FIN DE L'ESSAI", W / 2, y0, { size: z, wt: 900, col: C.yel, a: A(0.1) });
-    if (A(0.6) > 0) text("TA BANDE : " + n + " RIDER" + (n > 1 ? "S" : ""), W / 2, y0 + z * 1.9, { size: fitSize("TA BANDE : 6 RIDERS", W - 28, z * 0.8, 16, 900), wt: 900, col: C.wht, a: A(0.6) });
-    const gap = Math.min(54, (W - 40) / (n + 1)), yt = y0 + z * 1.9 + 22, ry = Math.min(yt + 96, H - 84 - 34); ctx.save(); ctx.beginPath(); ctx.rect(0, yt, W, H); ctx.clip(); ctx.globalAlpha = A(1);
-    rider(W / 2 - gap * n / 2, ry, -Math.PI / 2, 1.2); G.crew.forEach((lk, i) => rider(W / 2 - gap * n / 2 + gap * (i + 1), ry, -Math.PI / 2, 1.05, lk)); ctx.restore();
-    if (G.et > 1.6 || calm()) { const gw = Math.min(W - 40, 300); btn("again", "REJOUER", W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20 }); }
-  }
+  } else if (G.ph === "title") titleScreen(now);
+  else if (G.ph === "card") cardScreen();
+  else endScreen();
   muteBtn(); journalBtn(W - 82);
 }
-
 /* ================= LES GESTES ================= */
 let PD = false;
 function point(p, down) {   // le phare suit le doigt ; le virage s'ajoute au fur et à mesure (on peut faire un tour complet)
-  const pl = at(); if (!pl || G.mode !== "turn" || G.wait || G.given) return;
+  const pl = at(); if (!pl || G.mode !== "turn" || G.wait || G.given || G.lock) return;
   const c = S2(cen(G.k)), dx = p[0] - c[0], dy = p[1] - c[1]; if (Math.hypot(dx, dy) < 16) { G.fa = null; return; }
   const fa = Math.atan2(dy, dx); how("doigt"); if (G.first === null) G.first = secSince(G.t0);
   addTurn(deg(wrap(fa - (down || G.fa === null ? G.hd[G.k] + rad(G.raw) : G.fa)))); G.fa = fa;
@@ -522,7 +663,9 @@ function press(id) {
   if (id === "mute") return setMute(!SAVE.mute);
   if (id === "calm") { SAVE.calm = !calm(); save(); return; }
   if (id === "start") return start();
-  if (id === "again") { reset(); return start(); }
+  if (id === "start0") return start("tout");
+  if (id === "again") return reset();   // retour au titre : on y choisit de continuer, de confirmer sa carte ou de tout rejouer
+  if (id === "next") { G.ph = "end"; G.et = 0; return; }
   if (id === "go") { if (!G.wait && at() && G.given && G.raw !== at().exitNow) jlog("ROULE touché trop tôt (sans effet)", { n: G.k + 1 }); return G.wait ? next() : go(); }
 }
 cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p); if (id) return press(id); if (G.ph !== "play") return; if (G.wait) return next(); if (G.mode === "ride") { if (!G.rt || G.rt !== G.k) { G.rt = G.k; jlog("touché pendant que ça roule (sans effet)", { vers: G.k + 1 }); } return; } { const U = ui(); if (U.land ? p[0] > U.colx : p[1] > U.go[1] - 14) { if (G.side !== G.k) { G.side = G.k; jlog("touché à côté du bouton (sans effet)", { n: G.k + 1 }); } return; } }   // un toucher du côté du bouton ne fait jamais tourner le phare (l'adulte, 16 décembre : « quand j'appuyais sur rouler, ça faisait tourner le curseur vers cet endroit »)
@@ -533,13 +676,13 @@ addEventListener("keydown", e => {
   const k = e.key; if (JOPEN) return;
   if ((k === "j" || k === "J") && JOURNAL0) return openJournal();
   if (k === "m" || k === "M") { SAVE.calm = !calm(); save(); return; }
-  if (k === "Enter" || k === " ") { e.preventDefault(); if (G.ph === "title") start(); else if (G.ph === "end") press("again"); else press("go"); return; }
+  if (k === "Enter" || k === " ") { e.preventDefault(); if (G.ph === "title") start(); else if (G.ph === "end") press("again"); else if (G.ph === "card") press("next"); else press("go"); return; }
   if (G.ph !== "play") return;
   if (k === "ArrowRight" || k === "ArrowDown") { e.preventDefault(); how("flèches"); addTurn(PAS); }
   if (k === "ArrowLeft" || k === "ArrowUp") { e.preventDefault(); how("flèches"); addTurn(-PAS); }
 });
 window.api = {
-  st: () => { const pl = at(), c = pl ? S2(cen(G.k)) : [0, 0]; return { ph: G.ph, k: G.k, id: pl ? pl.id : null, mode: G.mode, step: G.step, turn: G.turn, exit: pl ? pl.exitNow : null, say: pl ? pl.say : null, coin: pl ? pl.coin : null, fog: !!(pl && pl.fog), falls: G.falls, given: G.given, grad: G.grad, lift: G.lift, msg: G.msg ? G.msg.s : null, wait: G.wait ? (G.wait.eq ? "eq" : G.wait.s) : null, waitT: G.wait ? G.wait.t : 0, cap: (capNow() || [null])[0], crew: G.crew.length, hand: !!G.handOn, nudge: !!G.nudge, known: [...KNOWN], used: [...USED], intros: INTROS.slice(), anc: ANC.slice(), h0: pl ? deg(G.hd[G.k]) : 0, cx: c[0], cy: c[1], r: R0 * CAM.z, n: PL.length }; },
+  st: () => { const pl = at(), c = pl ? S2(cen(G.k)) : [0, 0]; return { ph: G.ph, k: G.k, id: pl ? pl.id : null, mode: G.mode, step: G.step, turn: G.turn, exit: pl ? pl.exitNow : null, say: pl ? pl.say : null, fig: pl && pl.fig ? { g: pl.fig.g, dr: pl.fig.dr } : null, mes: pl && pl.mes ? { s: pl.s, cut: pl.cut } : null, draw: !!(pl && pl.draw), sans: !!(pl && pl.sans), fog: !!(pl && pl.fog), falls: G.falls, given: G.given, grad: G.grad, eqOn: !!G.eqOn, skel: !!(pl && pl.fig && (pl.eqHelp || G.eqOn) && !G.lock && !G.unGo && !G.wait), lock: !!G.lock, dz: G.dz, m1: !!G.m1, tw: G.tw, un: G.un, run: G.run, cases: SAVE.cases || 0, card: SAVE.card || null, cmd: !!SAVE.cmd, canConf: canConf(), et: G.et, msg: G.msg ? G.msg.s : null, wait: G.wait ? (G.wait.eq ? "eq" : G.wait.s) : null, waitT: G.wait ? G.wait.t : 0, cap: (capNow() || [null])[0], crew: G.crew.length, hand: !!G.handOn, nudge: !!G.nudge, known: [...KNOWN], used: [...USED], intros: INTROS.slice(), anc: ANC.slice(), h0: pl ? deg(G.hd[G.k]) : 0, cx: c[0], cy: c[1], r: R0 * CAM.z, n: PL.length }; },
   txt: () => TXT, hits: () => HITS, press, JL: () => JL,
 };
 let last = performance.now();
