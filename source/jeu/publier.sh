@@ -39,6 +39,10 @@ open('../../jeu/angles-180-v11.html', 'w', encoding='utf-8', newline='\n').write
 src = open('pour-tous/course-180.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src
 open('../../jeu/angles-180-course.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
+# « Rebonds » (démonstration du 16 décembre : une autre piste, 4 tirs, à juger sur du jouable) : à part de tout le reste
+src = open('pour-tous/rebonds-essai.html', encoding='utf-8').read()
+assert '<!--LEXEND-->' in src
+open('../../jeu/angles-rebonds.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
 # la 7.x (les aiguillages en 6 quartiers) reste jouable à côté, pour comparer
 src = open('pour-tous/jeu180.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src

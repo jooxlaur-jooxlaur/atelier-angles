@@ -12,23 +12,29 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none}
 </style>
 </head>
 <body>
-<canvas id="c" tabindex="0" aria-label="180, la course : ton rider file sur les rails de la ville. À chaque carrefour, tourne le bras vers le rail à prendre (au doigt, à la souris, ou aux flèches du clavier)."></canvas>
+<canvas id="c" tabindex="0" aria-label="180, la course : ton rider file sur les rails de la ville. À chaque carrefour, règle le bras sur le bon angle (au doigt, avec les boutons moins et plus, la calculette, ou en tapant le nombre au clavier), puis ROULE (touche Entrée)."></canvas>
 <script>
 "use strict";
-/* ================= LA COURSE (essai, 16 décembre 2026) =================
-   Pourquoi : l'adulte, sur la 11.9 : « il manque ce "waw, ça me donne vraiment envie de continuer ce jeu" ».
-   La cause (le squelette, pas la déco) : le joueur regardait plus qu'il ne jouait (lire, régler, appuyer, regarder 1 seconde
-   de glisse) ; ni vitesse, ni risque, ni enchaînement ; la récompense était un mot.
-   La question de cet essai (une seule) : « la course donne-t-elle envie de continuer ? »
-   Ce qui change : on roule tout de suite ; les carrefours arrivent l'un après l'autre ; avant chacun, on tourne le bras
-   (le même geste que la v11) vers le rail à prendre ; choisir tôt = BOOST ; un cul-de-sac = une chute drôle, on repart
-   en 1 seconde ; les riders tombés se relèvent quand on passe et roulent avec toi ; à la fin, le Glitch : « TES YEUX MENTENT ».
-   Aucun calcul ici (voulu : aucune règle n'est encore apprise), sauf lire un nombre. La v11 ne bouge pas. */
+/* ================= LA COURSE 0.2 (essai, 16 décembre 2026) : les règles sont des clés =================
+   Pourquoi : l'adulte, sur la 11.9 : « il manque ce "waw, ça me donne vraiment envie de continuer ce jeu" », puis :
+   « le plaisir, les défis […] d'un bout à l'autre du jeu », et « le but c'est compréhension et maîtrise de toutes ces règles :
+   même dix niveaux plus tard il doit pouvoir réutiliser et associer ces règles vues précédemment ».
+   Ce que cet essai montre (une autre organisation, pas un autre décor) :
+   1. UNE course qu'on rejoue (2 à 4 minutes), dans une ville tirée au hasard à chaque partie ;
+   2. le carrefour EST la figure : ses rails sont les côtés des angles ; le Glitch tord la ville, l'œil ment,
+      le bras se règle sur un NOMBRE (au doigt de 5 en 5, − et + au degré, la calculette, ou le clavier) ;
+   3. une règle = une clé : on tombe devant un passage, on la découvre EN LA FAISANT sur la figure même (on balaie le tout,
+      puis la part qui manque), et ce type de passage s'ouvre ; qui la connaît déjà passe du premier coup (pas de leçon forcée) ;
+   4. une règle n'est jamais finie : elle revient à chaque partie, sans son nom (au joueur de la reconnaître), avec des nombres
+      quelconques, 3 parts, un nombre qui ne sert pas, et 2 règles dans le même carrefour ; ratée, elle revient plus vite ;
+   5. calculer tôt = BOOST (jamais de chrono qui punit : le rider attend) ; chaque chute dit son pourquoi, lié à la réponse ;
+      2e chute : la peinture et le calcul à faire ; 3e : la réponse avec son calcul (jamais bloqué).
+   Ici : 2 règles (le Coin, la Ligne). La v11 ne bouge pas : ses règles, ses pièges et ses pourquoi entreront une par une. */
 const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
 const KEY = "angles-180-course";
-const VERSION = "0.1";
+const VERSION = "0.2";
 const FONT = "Lexend, system-ui, sans-serif";
 const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
 const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
@@ -89,59 +95,137 @@ SND.boost = () => { if (!AC) return; const t = AC.currentTime; SND.tone(220, t, 
 SND.rise = () => { if (!AC) return; const t = AC.currentTime; [392, 523, 659].forEach((f, i) => SND.tone(f, t + i * 0.07, 0.22, "triangle", 0.12)); };
 function fitSize(s, maxw, big, small = 16, wt = 800) { let z = big; while (z > small && tw(s, z, wt) > maxw) z--; return z; }
 
+/* ================= LE HASARD : une ville différente à chaque partie (?seed=… pour le robot) ================= */
+let SEED = +((/[?&]seed=(\d+)/.exec(location.search) || [0, Date.now() % 1e9])[1]) || 1;
+function rnd() { SEED = (SEED * 1664525 + 1013904223) % 4294967296; return SEED / 4294967296; }
+const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = l => l[Math.floor(rnd() * l.length)];
+
+/* ================= LES RÈGLES : des clés. On les gagne en roulant, puis elles reviennent jusqu'au bout =================
+   Ce que le jeu garde pour chaque règle (sur l'appareil seulement) :
+   key  : la clé est gagnée (la règle a été découverte, ou le joueur la connaissait déjà)
+   m    : le nombre de carrefours réussis du premier coup avec elle (jamais retiré : rien ne se perd en tombant)
+   a    : … dont ceux où son nom n'était pas affiché (le joueur l'a reconnue seul)
+   h    : … dont ceux avec un piège (3 parts, un nombre qui ne sert pas, 2 règles dans le même carrefour)
+   v    : le nombre de villes (de parties) différentes où il l'a reconnue seul
+   Les 3 points d'une carte ne disent pas « vue 2 fois » : 1 = reconnue seul 2 fois ; 2 = et réussie 2 fois avec un piège ;
+   3 = et tout cela dans 3 villes différentes (elle est revenue, plus tard, et elle tenait encore).
+   redo : après une chute, elle revient plus vite (2 carrefours à refaire)
+   last : le numéro du dernier carrefour où elle a servi (une règle pas vue depuis longtemps revient)
+   La difficulté suit m : d'abord le nom de la règle affiché, puis plus rien (au joueur de la reconnaître),
+   puis des nombres quelconques, 3 parts, un nombre qui ne sert pas, et 2 règles dans le même carrefour. */
+const RULES = {
+  coin: { name: "LE COIN", tot: 90, whole: "LE COIN ENTIER : 90°", look: ["REGARDE : LE PETIT CARRÉ", "C'EST UN COIN, COMME UN COIN DE FEUILLE"], sweep: "TOURNE LE BRAS JUSQU'AU MUR", sum: "LES 2 PARTS FONT LE COIN : 90°", all: "LES PARTS DU COIN FONT 90° À ELLES TOUTES" },
+  ligne: { name: "LA LIGNE", tot: 180, whole: "UN DEMI-TOUR : 180°", look: ["REGARDE : LE RAIL CONTINUE TOUT DROIT", "D'UN BOUT À L'AUTRE : UN DEMI-TOUR"], sweep: "TOURNE LE BRAS JUSQU'AU BOUT DU RAIL", sum: "LES 2 PARTS FONT LE DEMI-TOUR : 180°", all: "LES PARTS DE LA LIGNE FONT 180° À ELLES TOUTES" },
+};
+const RID = Object.keys(RULES);
+function rs(id) { SAVE.r = SAVE.r || {}; return SAVE.r[id] = SAVE.r[id] || { key: false, m: 0, redo: 0, last: 0, a: 0, h: 0, v: 0, run: 0 }; }
+const pips = id => { const r = rs(id); return r.a >= 2 ? r.h >= 2 ? r.v >= 3 ? 3 : 2 : 1 : 0; };
+// ce qui relève le prochain rider : la règle la moins tenue, et ce qu'il lui manque (une raison de repartir)
+function goal() {
+  const ids = RID.filter(id => rs(id).key && pips(id) < 3).sort((x, y) => pips(x) - pips(y)); if (!ids.length) return null;
+  const id = ids[0], r = rs(id), n = RULES[id].name, p = pips(id);
+  return n + (p === 0 ? (r.a === 1 ? ", ENCORE 1 FOIS SANS AIDE" : ", 2 FOIS SANS AIDE") : p === 1 ? (r.h === 1 ? ", ENCORE 1 FOIS AVEC UN PIÈGE" : ", 2 FOIS AVEC UN PIÈGE") : ", DANS " + (3 - r.v) + (3 - r.v > 1 ? " AUTRES VILLES" : " AUTRE VILLE"));
+}
+const crewBase = () => RID.reduce((n, id) => n + (rs(id).key ? 1 : 0) + pips(id), 0);
+
 /* ================= LA VILLE : le tracé =================
-   Une jambe = un rail droit jusqu'à un carrefour. Au carrefour, des sorties ; chacune fait un angle avec le rail d'où tu viens
-   (« a », mesuré depuis ce rail, de 0 à 180, du côté s = +1 ou −1 à l'écran). Une seule continue (ok) ; les autres :
-   une barrière (cul-de-sac, on la voit) ou un trou (le rail s'arrête plus loin, dans le noir : seul le nombre le dit). */
-const JUNC = [
-  { len: 1600, items: [{ k: "cap", f: 0.06, s: "LES RIDERS TOMBENT.", col: "wht" }, { k: "cap", f: 0.33, s: "PAS TOI.", col: "pink" }, { k: "rise", f: 0.43, sd: 1 }, { k: "rise", f: 0.51, sd: -1 }],
-    ex: [{ a: 180, s: 1 }, { a: 118, s: -1, ok: 1 }], hand: 1, say: "TOURNE LE BRAS VERS LE RAIL SANS BARRIÈRE" },
-  { len: 1100, items: [{ k: "bomb", f: 0.3 }, { k: "bomb", f: 0.5 }, { k: "bomb", f: 0.7 }], ex: [{ a: 62, s: 1 }, { a: 140, s: 1, ok: 1 }, { a: 128, s: -1 }] },
-  { len: 1140, items: [{ k: "ramp", f: 0.38 }, { k: "rise", f: 0.74, sd: -1 }], ex: [{ a: 158, s: -1, ok: 1 }, { a: 96, s: -1 }, { a: 130, s: 1 }] },
-  { len: 1080, items: [{ k: "bomb", f: 0.28 }, { k: "bomb", f: 0.42 }, { k: "bomb", f: 0.56 }, { k: "rise", f: 0.78, sd: 1 }], ex: [{ a: 104, s: 1, ok: 1 }, { a: 168, s: -1 }, { a: 58, s: -1 }] },
-  { len: 1120, items: [{ k: "ramp", f: 0.34 }, { k: "bomb", f: 0.62 }], ex: [{ a: 136, s: -1, ok: 1, lab: 1 }, { a: 84, s: 1 }], num: 1, say: "LE NOMBRE DIT L'ANGLE DE LA ROUTE" },
-  { len: 1100, items: [{ k: "rise", f: 0.45, sd: -1 }, { k: "bomb", f: 0.7 }], ex: [{ a: 112, s: 1, ok: 1, lab: 1 }, { a: 164, s: -1, lab: 1, hole: 1 }], num: 1, sign: 112, say: "LE PANNEAU DIT 112° : TROUVE SA ROUTE" },
-  { len: 1220, items: [{ k: "glitch", f: 0.22 }], ex: [{ a: 76, s: -1, ok: 1, lab: 1 }, { a: 150, s: 1 }], num: 1, sign: 76, glitch: 1 },
-  { len: 1370, items: [{ k: "rise", f: 0.3, sd: 1 }, { k: "bomb", f: 0.48 }, { k: "bomb", f: 0.58 }, { k: "bomb", f: 0.68 }, { k: "ramp", f: 0.8 }], ex: null, gate: 1 },
-];
-const DEADL = 250, HOLEL = 620, BOOSTW = 200;   // le bras se montre à ACT() du carrefour ; choisir avant stopOf() + BOOSTW = BOOST
-const ACT = () => stopOf() + 540;
-// où le rider attend s'il n'a pas choisi : juste hors du rapporteur (il ne cache pas le bras) ; dépend du zoom, donc de l'écran
-function stopOf() { let d = 150; for (let i = 0; i < 5; i++) { const z = clamp(Math.min(W, H) / (2 * (d * 0.45 + 330)), 0.42, 1.05); d = (rapR() + 30) / z; } return d; }
+   Une jambe = un rail droit jusqu'à un carrefour. Le carrefour EST la figure : ses rails sont les côtés des angles.
+   Chaque rail du carrefour fait un angle « a » avec le rail d'où tu viens (de 0 à 180, du côté sd = +1 ou −1).
+   kind "eye" : on vise le rail sans barrière, à l'œil (le début : le plaisir du geste).
+   kind "fig" : la ville est tordue (le Glitch), l'œil ment ; des tags donnent des angles ; le bras se règle sur un NOMBRE. */
+const DEADL = 250, BOOSTW = 200;
 const dirOf = h => [Math.cos(h), Math.sin(h)];
 let TR = null;
-function build() {
-  let A = [0, 0], h = 0; const legs = [];
-  JUNC.forEach((J, i) => {
-    const d = dirOf(h), B = [A[0] + d[0] * J.len, A[1] + d[1] * J.len], hb = h + Math.PI;
-    const leg = { i, A, B, h, len: J.len, J, items: J.items.map(it => ({ ...it })), ex: null };
-    if (J.ex) leg.ex = J.ex.map(e => { const he = hb + e.s * rad(e.a); return { ...e, h: he, L: e.ok ? 0 : e.hole ? HOLEL : DEADL }; });
-    legs.push(leg);
-    if (leg.ex) { h = leg.ex.find(e => e.ok).h; A = B; }
-  });
-  // le Glitch : de combien tordre la ville pour que l'œil se trompe nettement (au moins 20°) sans que les rails se mélangent
-  const g = legs.find(l => l.J.glitch);
-  if (g) {
-    const ok = g.ex.find(e => e.ok);
-    for (const k of [0.6, -0.6, 0.7, -0.7, 0.8, -0.8, 0.9, -0.9, 1, -1]) {
-      const eo = eyeAng(g.h + Math.PI, ok.h, k), others = g.ex.filter(e => !e.ok).map(e => eyeAng(g.h + Math.PI, e.h, k));
-      if (Math.abs(eo.th - ok.a) >= 20 && eo.th > 30 && eo.th < 150 && others.every(o => o.sd !== eo.sd || Math.abs(o.th - eo.th) > 25)) { g.K = k; g.eye = eo; break; }
-    }
-    if (!g.K) { g.K = 0.8; g.eye = eyeAng(g.h + Math.PI, ok.h, 0.8); }   // (jamais vu : le tracé est fixe)
+function eyeJ(rays, o = {}) { const ex = rays.find(r => r.role === "exit"); return { kind: "eye", rays, want: ex.a, wsd: ex.sd, falls: 0, ...o }; }
+function figJ(o) {   // o : rule (coin | ligne | mix), g (les nombres tagués), s (le côté), aide, key, dis (un nombre qui ne sert pas)
+  const s = o.s || (rnd() < 0.5 ? 1 : -1), tot = o.rule === "coin" ? 90 : 180, rays = [], tags = []; let want, sq = null;
+  if (o.rule === "mix") {   // une ligne droite, et dedans un petit carré : ? + 90 + g = 180
+    want = 90 - o.g[0]; rays.push({ a: want, role: "exit" }, { a: want + 90, role: "dead" }, { a: 180, role: "dead" });
+    sq = { a1: want, a2: want + 90 }; tags.push({ a1: want + 90, a2: 180, v: o.g[0], sd: s });
+  } else {
+    want = tot - o.g.reduce((x, y) => x + y, 0); let a = want; rays.push({ a: want, role: "exit" });
+    o.g.forEach(g => { tags.push({ a1: a, a2: a + g, v: g, sd: s }); a += g; rays.push({ a, role: "dead" }); });
+    if (o.rule === "coin") sq = { a1: 0, a2: 90 };
   }
-  TR = { legs };
+  rays.forEach(r => r.sd = s);
+  if (o.dis) { rays.push({ a: o.dis, sd: -s, role: "dead" }); tags.push({ a1: 0, a2: o.dis, v: o.dis, sd: -s, dis: true }); }   // de l'autre côté : il ne compte pas
+  return { kind: "fig", rule: o.rule, tot, s, want, wsd: s, rays, tags, sq, g: o.g, dis: o.dis || 0, aide: o.aide || 0, key: o.key || null, say: o.say || null, falls: 0, K: 0, eye: 0, ph: "", t: 0 };
 }
-// l'angle que l'œil voit entre 2 directions quand la ville est tordue de k (cisaillement de l'écran)
 function eyeVec(h, k) { const d = dirOf(h); return [d[0] + k * d[1], d[1]]; }
 function eyeAng(hb, he, k) { const b = eyeVec(hb, k), e = eyeVec(he, k), r = wrap(Math.atan2(e[1], e[0]) - Math.atan2(b[1], b[0])); return { th: Math.round(Math.abs(deg(r))), sd: r >= 0 ? 1 : -1 }; }
+// de combien tordre la ville à ce carrefour : l'œil doit se tromper nettement (17° au moins), et la figure rester lisible
+function twist(leg) {
+  const jn = leg.jn, hb = leg.h + Math.PI, exH = hb + jn.wsd * rad(jn.want);
+  const score = k => { const e = eyeAng(hb, exH, k).th, as = [0].concat(jn.rays.filter(r => r.sd === jn.s).map(r => r.a === 180 ? 180 : eyeAng(hb, r.h, k).th)).sort((x, y) => x - y);
+    let sep = 99; for (let i = 1; i < as.length; i++) sep = Math.min(sep, as[i] - as[i - 1]);
+    return { e, d: Math.abs(e - jn.want), sep, ok: Math.abs(e - jn.want) >= 17 && e >= 14 && e <= 166 && sep >= 14 }; };
+  const ks = [0.5, -0.5, 0.62, -0.62, 0.75, -0.75, 0.9, -0.9, 1.05, -1.05].map(k => ({ k, o: rnd(), ...score(k) }));
+  const good = ks.filter(x => x.ok).sort((x, y) => x.o - y.o), best = good[0] || ks.filter(x => x.d >= 12).sort((x, y) => y.sep - x.sep)[0] || ks.sort((x, y) => y.d - x.d)[0];
+  jn.K = best.k; jn.eye = best.e;
+}
+function autoItems() { const r = rnd(); return r < 0.5 ? [{ k: "bomb", f: 0.26 }, { k: "bomb", f: 0.36 }, { k: "bomb", f: 0.46 }] : r < 0.8 ? [{ k: "ramp", f: 0.3 }, { k: "bomb", f: 0.48 }] : [{ k: "bomb", f: 0.3 }, { k: "bomb", f: 0.44 }]; }
+function build(specs) {
+  let A = [0, 0], h = 0; const legs = [];
+  specs.forEach((sp, i) => {
+    const len = sp.len || ri(1180, 1380), d = dirOf(h), B = [A[0] + d[0] * len, A[1] + d[1] * len];
+    const leg = { i, A, B, h, len, items: (sp.items || autoItems()).map(x => ({ ...x })), jn: sp.jn || null, end: !!sp.end };
+    legs.push(leg);
+    if (leg.jn) { const jn = leg.jn; jn.rays.forEach(r => { r.h = h + Math.PI + r.sd * rad(r.a); r.L = r.role === "exit" ? 0 : DEADL; });
+      if (jn.kind === "fig") twist(leg);
+      h = h + Math.PI + jn.wsd * rad(jn.want); A = B; }
+  });
+  TR = { legs };
+}
+/* la 1re partie : écrite (le plaisir d'abord, puis les 2 premières clés, puis elles reviennent mélangées, sans prévenir) */
+function planFirst() {
+  return [
+    { len: 1500, items: [{ k: "cap", f: 0.06, s: "LES RIDERS TOMBENT.", col: "wht" }, { k: "cap", f: 0.33, s: "PAS TOI.", col: "pink" }],
+      jn: eyeJ([{ a: 180, sd: 1, role: "dead" }, { a: 118, sd: -1, role: "exit" }], { hand: 1, say: "TOURNE LE BRAS VERS LE RAIL SANS BARRIÈRE" }) },
+    { items: [{ k: "bomb", f: 0.3 }, { k: "bomb", f: 0.4 }, { k: "bomb", f: 0.5 }], jn: eyeJ([{ a: 62, sd: 1, role: "dead" }, { a: 140, sd: 1, role: "exit" }, { a: 128, sd: -1, role: "dead" }]) },
+    { items: [{ k: "ramp", f: 0.22 }, { k: "glitch", f: 0.42 }], jn: figJ({ rule: "coin", g: [35], s: -1, key: "coin", say: "VISE LA SORTIE : LE ROND VERT" }) },
+    { jn: figJ({ rule: "coin", g: [40], s: 1, aide: 2, say: "TORDU OU PAS, LE COIN FAIT 90°" }) },
+    { jn: figJ({ rule: "coin", g: [25], s: -1, aide: 1 }) },
+    { jn: figJ({ rule: "ligne", g: [50], s: 1, key: "ligne", say: "ET CE PASSAGE-LÀ ?" }) },
+    { jn: figJ({ rule: "ligne", g: [110], s: -1, aide: 2, say: "TORDUE OU PAS, LA LIGNE FAIT 180°" }) },
+    { jn: figJ({ rule: "ligne", g: [75], s: 1, say: "À TOI DE VOIR QUELLE RÈGLE SERT" }) },   // à partir d'ici : mélangées, le nom de la règle n'est plus affiché
+    { jn: figJ({ rule: "coin", g: [55], s: 1 }) },
+    { jn: figJ({ rule: "mix", g: [30], s: -1, say: "LES 2 RÈGLES DANS LE MÊME CARREFOUR" }) },
+    { jn: figJ({ rule: "coin", g: [20], s: 1, dis: 45 }) },
+    { len: 900, end: true, items: [{ k: "bomb", f: 0.3 }, { k: "bomb", f: 0.45 }] },
+  ];
+}
+/* les parties suivantes : tirées au hasard, selon ce que le joueur tient déjà (une règle ratée ou pas vue depuis longtemps revient plus) */
+function planRandom() {
+  const st = {}; RID.forEach(id => st[id] = { ...rs(id) }); let n = SAVE.n || 0, prev = [];
+  const five = (a, b) => 5 * ri(Math.ceil(a / 5), Math.floor(b / 5));
+  const specs = [{ len: 1300, jn: eyeJ(rnd() < 0.5 ? [{ a: 180, sd: 1, role: "dead" }, { a: ri(100, 140), sd: -1, role: "exit" }, { a: ri(50, 80), sd: 1, role: "dead" }] : [{ a: ri(60, 90), sd: -1, role: "dead" }, { a: ri(120, 150), sd: 1, role: "exit" }]) }];
+  for (let i = 0; i < 8; i++) {
+    const both = st.coin.m >= 2 && st.ligne.m >= 2;
+    let id = RID.map(id => ({ id, w: (1 + 2 * st[id].redo + Math.min(3, (n - st[id].last) / 2)) * (prev.slice(-2).every(p => p === id) ? 0.05 : 1) * rnd() })).sort((a, b) => b.w - a.w)[0].id;
+    const lvl = st[id].m <= 1 ? 0 : st[id].m <= 3 ? 1 : 2; let o;
+    if (both && i > 1 && rnd() < 0.25) { o = { rule: "mix", g: [lvl === 2 && st.coin.m >= 4 ? ri(22, 68) : five(25, 65)] }; st.coin.last = st.ligne.last = n; id = "mix"; }
+    else {
+      const tot = RULES[id].tot, three = lvl === 2 && rnd() < 0.5, num = (a, b) => lvl === 2 ? ri(a, b) : five(a, b);
+      if (three) { const want = num(22, tot - 50), g1 = num(22, tot - want - 24); o = { rule: id, g: [g1, tot - want - g1] }; }
+      else o = { rule: id, g: [tot === 90 ? num(22, 66) : (rnd() < 0.5 ? num(28, 70) : num(105, 152))] };
+      if (lvl >= 1 && rnd() < (lvl === 2 ? 0.4 : 0.25)) o.dis = five(40, 140);
+      o.aide = lvl === 0 ? 1 : 0; st[id].last = n; st[id].redo = Math.max(0, st[id].redo - 1); st[id].m++;   // (on suppose qu'il réussit : la suite de la partie monte un peu)
+    }
+    prev.push(id); n++; specs.push({ jn: figJ(o) });
+  }
+  specs.push({ len: 900, end: true });
+  return specs;
+}
 
 /* ================= L'ÉTAT ================= */
-const G = { ph: "title", t: 0, k: 0, msg: null, cap: null, ban: 0, shake: 0, pops: [], parts: [], tags: [], crew: [], crumbs: [], choice: null, hand: true, retry: false, endT: 0, series: 0 };
+const G = { ph: "title" };
 const R = { leg: 0, seg: null, s: 0, v: 0, mode: "ride", boost: 0, air: 0, total: 0, crash: null, wait: 0 };
 const LOOKS = [{ body: "#2f8f6a", cap: C.grn }, { body: "#c06a2b", cap: C.yel }, { body: "#3a5fd0", cap: C.rail }, { body: "#7a3fb0", cap: C.ora }, { body: "#b0306a", cap: C.wht }];
 function legSeg(l) { return { A: l.A, h: l.h, L: l.len, kind: "leg", leg: l }; }
 function reset() {
-  build(); Object.assign(G, { ph: "title", t: 0, k: 0, msg: null, cap: null, ban: 0, shake: 0, pops: [], parts: [], tags: [], crew: [], crumbs: [], choice: null, hand: true, retry: false, endT: 0, series: 0 });
+  G.first = !SAVE.first; build(G.first ? planFirst() : planRandom());
+  Object.assign(G, { ph: "title", t: 0, k: 0, msg: null, cap: null, ban: 0, shake: 0, pops: [], parts: [], tags: [], eqs: [], crumbs: [], choice: null, lock: false, un: 0, early: false, series: 0, endT: 0, calc: null, toast: null, said: {}, typed: "", typedT: 0, wipe: 0, gained: [] });
+  G.crew = Array.from({ length: crewBase() }, (_, i) => LOOKS[i % LOOKS.length]);
   Object.assign(R, { leg: 0, seg: legSeg(TR.legs[0]), s: 90, v: 0, mode: "ride", boost: 0, air: 0, total: 90, crash: null, wait: 0 });
   CAM.x = R.seg.A[0] + 260; CAM.y = R.seg.A[1]; CAM.z = 0.9;
 }
@@ -149,8 +233,9 @@ const CAM = { x: 0, y: 0, z: 1 };
 function rpos() { const d = dirOf(R.seg.h); return [R.seg.A[0] + d[0] * R.s, R.seg.A[1] + d[1] * R.s]; }
 function curLeg() { return TR.legs[R.leg]; }
 function act() {   // le carrefour qui arrive (le bras s'y montre)
-  const l = curLeg(); if (!l.ex || R.seg.kind !== "leg" || G.ph !== "run") return null;
-  return l.len - R.s < ACT() || R.mode === "wait" ? l : null;
+  const l = curLeg(); if (!l.jn || R.seg.kind !== "leg" || G.ph !== "run") return null;
+  if (l.on || l.len - R.s < ACT() || R.mode === "wait") { l.on = true; return l; }   // une fois le bras montré, il reste (la place de la ville change un peu quand les boutons arrivent)
+  return null;
 }
 
 /* ================= L'ÉCRAN ================= */
@@ -159,11 +244,26 @@ let W = 0, H = 0, DPR = 1;
 const TOP = 64;
 function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
 addEventListener("resize", resize);
-// monde → écran (avec la ville tordue autour du carrefour du Glitch)
-function pivotY() { const g = TR.legs.find(l => l.J.glitch); return (g.B[1] - CAM.y) * CAM.z + H / 2; }
-function w2s(p) { let x = (p[0] - CAM.x) * CAM.z + W / 2; const y = (p[1] - CAM.y) * CAM.z + H / 2; if (G.k) x += G.k * (y - pivotY()); return [x + (SH.x || 0), y + (SH.y || 0)]; }
+/* les boutons du carrefour : en bas (écran debout) ou dans une colonne à droite (écran couché) ; la ville se centre dans la place qui reste */
+function ui() {
+  const l = act(), jn = l && l.jn, land = W > H * 1.2 && H < 600, m = 12, fig = !!jn && jn.kind === "fig" && (!jn.ph || G.calc);
+  if (land) { const w = 200, x = W - w - m, goY = H - m - 56, calcY = goY - 8 - 48, pmY = calcY - 8 - 52;
+    return { land, pw: jn ? w + 2 * m : 0, ph: 0, go: [x, goY, w, 56], calc: [x, calcY, w, 48], minus: [x, pmY, 62, 52], plus: [x + w - 62, pmY, 62, 52], read: [x + w / 2, pmY + 26, w - 132], lab: [x + w / 2, pmY - 20], box: [x, 58, w, H - 58 - m] }; }
+  const goY = H - m - 56, r1 = goY - 8 - 52, cw = Math.min(150, Math.round(W * 0.4));
+  return { land, pw: 0, ph: !jn ? 0 : G.calc ? 246 : fig ? H - r1 + 10 : H - goY + 10, go: fig ? [m + cw + 8, goY, W - 2 * m - cw - 8, 56] : [m, goY, W - 2 * m, 56], calc: [m, goY, cw, 56], minus: [m, r1, 62, 52], plus: [W - m - 62, r1, 62, 52], read: [W / 2, r1 + 26, W - 2 * m - 140], lab: null, box: [m, H - 240, W - 2 * m, 240 - m] };
+}
+const V = { cx: 0, cy: 0, w: 0, h: 0 };   // la place de la ville à l'écran (son centre glisse doucement)
+function layout(dt) { const u = ui(), w = W - u.pw, h = H - u.ph - TOP, cx = w / 2, cy = TOP + h / 2, r = dt ? 1 - Math.exp(-dt * 6) : 1; V.w = w; V.h = h; V.cx += (cx - V.cx) * r; V.cy += (cy - V.cy) * r; }
+const rapR = () => clamp(Math.min(V.w, V.h) * 0.24, 68, 118);
+const ACT = () => stopOf() + 540;
+// où le rider attend s'il n'a pas choisi : juste hors du rapporteur (il ne cache pas le bras) ; dépend du zoom, donc de l'écran
+function zoomAt(d) { return clamp(Math.min(V.w, V.h) / (2 * (d * 0.4 + 300)), 0.42, 1.05); }
+function stopOf() { let d = 150; for (let i = 0; i < 5; i++) d = (rapR() + 30) / zoomAt(d); return d; }
+// monde → écran (la ville se tord autour du carrefour qui arrive)
+function pivotY() { const l = curLeg(); return (l.B[1] - CAM.y) * CAM.z + V.cy; }
 const SH = { x: 0, y: 0 };
-function worldT() { const z = CAM.z, k = G.k, py = G.k ? pivotY() : 0; ctx.setTransform(DPR * z, 0, DPR * k * z, DPR * z, DPR * (-z * CAM.x + W / 2 + k * (-z * CAM.y + H / 2 - py) + SH.x), DPR * (-z * CAM.y + H / 2 + SH.y)); }
+function w2s(p) { let x = (p[0] - CAM.x) * CAM.z + V.cx; const y = (p[1] - CAM.y) * CAM.z + V.cy; if (G.k) x += G.k * (y - pivotY()); return [x + SH.x, y + SH.y]; }
+function worldT() { const z = CAM.z, k = G.k, py = k ? pivotY() : 0; ctx.setTransform(DPR * z, 0, DPR * k * z, DPR * z, DPR * (-z * CAM.x + V.cx + k * (-z * CAM.y + V.cy - py) + SH.x), DPR * (-z * CAM.y + V.cy + SH.y)); }
 let TXT = [], HITS = [];
 function text(s, x, y, o = {}) {
   const size = o.size || 18, wt = o.wt || 700;
@@ -204,114 +304,146 @@ function rider(x, y, a, sc, lk) {
   ctx.fillStyle = lk ? lk.cap : C.pink; ctx.beginPath(); ctx.arc(0, 0, 5.6, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.fillRect(2, -3, 5, 6);
   ctx.restore();
 }
-const rapR = () => clamp(Math.min(W, H) * 0.2, 72, 118);
 
-/* ================= LE GESTE : tourner le bras vers le rail ================= */
+
+/* ================= LE GESTE : tourner le bras ================= */
 function backH(l) { return l.h + Math.PI; }
-function eyeOf(l, h) { return eyeAng(backH(l), h, G.k); }
-// où le bras se pose tout seul (l'œil suffit au départ) ; après la chute du Glitch : sur le nombre du panneau
-function snaps(l) {
-  if (G.retry && l.J.glitch) { const ok = l.ex.find(e => e.ok); return [{ th: ok.a, sd: ok.s, tol: 5 }]; }
-  return l.ex.map(e => ({ ...eyeOf(l, e.h), tol: 14 }));
-}
 function setArmFrom(p) {
-  const l = act(); if (!l) return;
+  const l = act(); if (!l) return; const jn = l.jn;
   const J = w2s(l.B), bv = eyeVec(backH(l), G.k), r = wrap(Math.atan2(p[1] - J[1], p[0] - J[0]) - Math.atan2(bv[1], bv[0]));
   if (Math.hypot(p[0] - J[0], p[1] - J[1]) < 14) return;
-  setArm(Math.round(Math.abs(deg(r))), r >= 0 ? 1 : -1);
+  let th = Math.abs(deg(r)), sd = r >= 0 ? 1 : -1;
+  if (jn.kind === "eye") {   // à l'œil : le bras se pose tout seul sur un rail proche
+    const sn = jn.rays.find(q => (q.sd === sd || q.a >= 178) && Math.abs(q.a - th) <= 14);
+    return setArm(sn ? sn.a : Math.round(th), sn ? sn.sd : sd, !!sn);
+  }
+  if (sd !== jn.s) th = th < 90 ? 0 : 180;   // le rapporteur est du côté de la figure
+  if (jn.ph === "sweep" && Math.abs(th - jn.tot) <= 8) th = jn.tot;
+  else if (jn.ph === "find" && Math.abs(th - jn.want) <= 8) th = jn.want;
+  else if (jn.ph) th = Math.round(th);
+  else th = 5 * Math.round(th / 5);   // au doigt : de 5 en 5 (− et + règlent au degré près)
+  setArm(th, jn.s, false);
 }
-function setArm(th, sd) {
-  const l = act(); if (!l) return;
-  th = clamp(th, 0, 180);
-  const sn = snaps(l).find(q => (q.sd === sd || q.th >= 178) && Math.abs(q.th - th) <= q.tol);
-  if (sn) { th = sn.th; sd = sn.sd; }
-  const was = G.choice;
-  G.choice = { th, sd, rail: !!sn, at: l.len - R.s };
-  if (sn && !(was && was.rail && was.th === th && was.sd === sd)) { SND.clack(); G.hand = false; }
+function setArm(th, sd, rail) {
+  th = clamp(Math.round(th), 0, 180); const was = G.choice;
+  G.choice = { th, sd, rail: !!rail };
+  if (!was || was.th !== th || was.sd !== sd) { if (rail || th % 5 === 0) SND.tick(); G.hand = false; }
 }
-// le choix, en vrai (la ville détordue) : la sortie qu'il vise, s'il y en a une
-function exitOf(l, ch) { return l.ex.find(e => e.s === ch.sd && Math.abs(e.a - ch.th) < 0.5 || (e.a === 180 && ch.th === 180)); }
+function armNum(v) { const l = act(); if (!l || l.jn.kind !== "fig" || G.lock || l.jn.ph) return; setArm(v, l.jn.s, false); }
 
 /* ================= LE DÉROULÉ ================= */
 function msg(s, col = C.wht, dur = 2.2) { G.msg = { s, col, t: 0, dur }; }
 function pop(s, col) { G.pops.push({ s, col, t: 0, p: rpos() }); }
 function burst(p, cols, n = 14, sp = 160) { if (calm()) return; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.4 + Math.random()); G.parts.push({ x: p[0], y: p[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.5 + Math.random() * 0.4, col: cols[i % cols.length] }); } }
-function start() { audioOn(); G.ph = "run"; G.t = 0; jlog("depart"); }
-const chosen = l => !!G.choice && (G.choice.rail || (G.retry && l.J.glitch));
-function arrive(l) { if (chosen(l) && !G.k) go(l); }   // au carrefour même (le rider s'est arrêté avant s'il fallait)
+function start() { audioOn(); G.ph = "run"; G.t = 0; SAVE.runs = (SAVE.runs || 0) + 1; save(); jlog("depart", { premiere: G.first }); }
+function canGo(jn) { const ch = G.choice; if (!ch || G.lock) return false; if (jn.kind === "eye") return ch.rail; return !jn.ph || jn.ph === "sum"; }
+function commit() {   // ROULE : le choix est pris, la ville se redresse (on voit où vise vraiment le bras), le rider y va
+  const l = act(); if (!l) return; const jn = l.jn;
+  if (!canGo(jn)) { if (!G.lock && !jn.ph) msg(jn.kind === "eye" ? "POSE D'ABORD LE BRAS SUR UN RAIL" : "TOURNE D'ABORD LE BRAS", C.wht, 1.8); return; }
+  G.lock = true; G.un = 0; G.calc = null; G.typed = ""; G.early = R.mode === "ride" && (jn.kind === "fig" || l.len - R.s > stopOf() + BOOSTW); SND.clack();
+}
+function eqOf(jn) { return jn.rule === "mix" ? "90 + " + jn.g[0] + " + " + jn.want + " = 180" : jn.g.join(" + ") + " + " + jn.want + " = " + jn.tot; }
+function formula(jn) { return "? = " + (jn.rule === "mix" ? "180 − 90 − " + jn.g[0] : jn.tot + " − " + jn.g.join(" − ")); }
 function go(l) {
-  const ch = G.choice, e = exitOf(l, ch), J = l.B; R.total0 = R.total;
-  if (e && e.ok) {
-    const early = ch.at > stopOf() + BOOSTW && !l.J.glitch;   // choisi bien avant le carrefour : BOOST
-    R.leg++; R.seg = legSeg(TR.legs[R.leg]); R.s = 0; R.mode = "ride"; G.choice = null; G.retry = false;
-    if (early) { R.boost = 1; G.series++; R.v = Math.max(R.v, 300); pop(G.series > 2 ? "BOOST MAX !" : "BOOST !", C.yel); SND.boost(); burst(J, [C.yel, C.pink], 18, 220); }
-    else { R.boost = 0; G.series = 0; R.v = Math.max(R.v, 140); SND.land(); }
-    if (l.J.glitch) { msg("LES NOMBRES, EUX, DISENT VRAI", C.yel, 3); SND.win(); burst(J, [C.yel, C.grn, C.rail], 24, 240); }
-    jlog("carrefour", { n: l.i + 1, ok: true, boost: early });
-    return;
+  const jn = l.jn, ch = G.choice, J = l.B, ok = ch.sd === jn.wsd && ch.th === jn.want; G.k = 0; R.total0 = R.total;
+  if (ok) return pass(l);
+  const r = jn.rays.find(q => q.role !== "exit" && (q.sd === ch.sd || q.a === 180) && q.a === ch.th);
+  R.seg = { A: J, h: r ? r.h : backH(l) + ch.sd * rad(ch.th), L: r ? r.L - 18 : 130, kind: r ? "dead" : "off", leg: l }; R.s = 0; R.mode = "ride"; R.v = Math.max(R.v, 170); R.boost = 0; G.series = 0;
+  jlog("carrefour", { n: l.i + 1, regle: jn.rule || "œil", ok: false, bras: ch.th, attendu: jn.want });
+}
+function pass(l) {
+  const jn = l.jn, J = l.B, early = G.early && !jn.given && !jn.ph, clean = jn.falls === 0 && !jn.given;
+  if (jn.kind === "fig") {
+    SAVE.n = (SAVE.n || 0) + 1; const ids = jn.rule === "mix" ? RID : [jn.rule], before = crewBase();
+    const hard = jn.rule === "mix" || jn.dis || jn.g.length > 1;
+    ids.forEach(id => { const r = rs(id); r.last = SAVE.n; if (!clean) { r.redo = 2; return; } r.m++; r.redo = Math.max(0, r.redo - 1); if (hard) r.h++;
+      if (!jn.aide) { r.a++; if (r.run !== SAVE.runs) { r.run = SAVE.runs; r.v++; } } });
+    if (jn.key && !rs(jn.key).key) { rs(jn.key).key = true; G.gained.push(jn.key); G.toast = { s: (jn.falls ? "RÈGLE GAGNÉE : " : "TU LA CONNAIS DÉJÀ : ") + RULES[jn.key].name, t: 0 }; SND.card(); }
+    save();
+    G.eqs.push({ s: eqOf(jn), p: [J[0], J[1]], t: 0 }); if (G.eqs.length > 4) G.eqs.shift();
+    const next = TR.legs[R.leg + 1]; for (let i = before; i < crewBase(); i++) next.items.push({ k: "rise", f: 0.2 + 0.1 * (i - before), sd: i % 2 ? 1 : -1 });   // une clé ou un point de maîtrise : un rider se relève
   }
-  const h = e ? e.h : backH(l) + ch.sd * rad(ch.th);   // un cul-de-sac, ou nulle part (à côté du rail)
-  R.seg = { A: J, h, L: e ? e.L - 18 : 130, kind: e ? (e.hole ? "hole" : "dead") : "off", leg: l }; R.s = 0; R.mode = "ride"; R.v = Math.max(R.v, 170); R.boost = 0; G.series = 0;
-  jlog("carrefour", { n: l.i + 1, ok: false, vers: ch.th });
+  R.leg++; R.seg = legSeg(TR.legs[R.leg]); R.s = 0; R.mode = "ride"; G.choice = null; G.lock = false; G.msg = null;
+  if (early) { R.boost = 1; G.series++; R.v = Math.max(R.v, 300); pop(G.series > 2 ? "BOOST MAX !" : "BOOST !", C.yel); SND.boost(); burst(J, [C.yel, C.pink], 18, 220); }
+  else { R.boost = 0; G.series = 0; R.v = Math.max(R.v, 150); SND.land(); if (jn.kind === "fig") burst(J, [C.grn, C.rail], 12, 160); }
+  jlog("carrefour", { n: l.i + 1, regle: jn.rule || "œil", ok: true, boost: early, chutes: jn.falls, aide: !!jn.given });
+}
+/* le pourquoi d'une chute : lié à ce que le joueur a répondu (jamais « faux » tout seul) */
+function why(jn, th) {
+  if (jn.kind === "eye") return "CUL-DE-SAC ! LE RAIL SANS BARRIÈRE CONTINUE";
+  const sum = jn.g.reduce((x, y) => x + y, 0), d = Math.abs(th - jn.want);
+  if (jn.g.includes(th)) return th + "°, C'EST LA PART DÉJÀ TAGUÉE";
+  if (jn.dis && (th === jn.tot - jn.dis || th === jn.tot - sum - jn.dis || th === jn.dis)) return "LE " + jn.dis + "° EST DE L'AUTRE CÔTÉ : IL NE COMPTE PAS";
+  if (jn.rule === "coin" && th === 180 - sum) return "LE PETIT CARRÉ : C'EST UN COIN, 90° (PAS 180°)";
+  if (jn.rule === "ligne" && th === 90 - sum) return "PAS DE PETIT CARRÉ ICI : UNE LIGNE DROITE, 180°";
+  if (jn.rule === "mix" && th === 180 - sum) return "N'OUBLIE PAS LE PETIT CARRÉ : IL PREND 90°";
+  if (d <= 4) return "PRESQUE ! À " + d + "° PRÈS : RECOMPTE";
+  if (Math.abs(th - jn.eye) <= 8) return "TES YEUX MENTENT · SERS-TOI DES NOMBRES";
+  return jn.rule === "mix" ? "LIGNE DROITE : 180° · LE PETIT CARRÉ EN PREND 90" : RULES[jn.rule].all;
 }
 function crash() {
-  const kind = R.seg.kind, l = R.seg.leg; R.mode = "crash"; R.crash = { t: 0, p: rpos(), h: R.seg.h, kind }; R.v = 0;
+  const l = R.seg.leg, jn = l.jn; R.mode = "crash"; R.crash = { t: 0, p: rpos(), h: R.seg.h, kind: R.seg.kind, dur: 1.5 }; R.v = 0;
   SND.bail(); G.shake = calm() ? 0 : 0.5; burst(R.crash.p, [C.ora, C.pink, C.wht], 22, 200);
-  if (kind === "dead") msg("CUL-DE-SAC ! LE RAIL SANS BARRIÈRE CONTINUE", C.ora, 2.6);
-  else if (kind === "hole") msg("LE RAIL S'ARRÊTAIT ! " + (l.J.sign ? "LE PANNEAU DISAIT " + l.J.sign + "°" : "REGARDE LE NOMBRE"), C.ora, 2.8);
-  else if (l.J.glitch) { G.ban = performance.now(); msg("LE PANNEAU DIT " + l.J.sign + "° · TON BRAS DISAIT " + G.choice.th + "°", C.ora, 4); }
-  else msg("PAS DE RAIL PAR LÀ", C.ora, 2.2);
+  const th = G.choice.th; G.banWas = false;
+  if (jn.kind === "fig" && jn.key && !rs(jn.key).key && !jn.falls) { G.ban = 1; G.banWas = true; R.crash.dur = 2.4; msg(jn.key === "coin" ? "IL TE FAUT UNE RÈGLE POUR PASSER" : (th === 90 - jn.g[0] ? "PAS DE PETIT CARRÉ ICI : CE N'EST PAS UN COIN" : "IL TE FAUT UNE AUTRE RÈGLE"), C.ora, 9); }
+  else { G.ban = 0; const s = why(jn, th); R.crash.dur = jn.kind === "fig" ? 2.6 : 1.3; msg(s, C.ora, 9); }
+  G.why = G.msg.s;
 }
 function respawn() {
-  const l = R.seg.leg; R.seg = legSeg(l); R.s = l.len - stopOf(); R.v = 0; R.mode = "wait"; R.wait = 0; R.crash = null; R.total = R.total0 ?? R.total;
+  const l = R.seg.leg, jn = l.jn; R.seg = legSeg(l); R.s = l.len - stopOf(); R.v = 0; R.mode = "wait"; R.wait = 0; R.crash = null; R.total = R.total0 ?? R.total;
   while (G.crumbs.length && G.crumbs[G.crumbs.length - 1].d > R.total) G.crumbs.pop();
-  if (l.J.glitch) { G.k = l.K; G.retry = true; msg("RÈGLE LE BRAS SUR " + l.J.sign + "°", C.yel, 99); }
-  G.choice = G.retry && l.J.glitch ? { th: G.choice.th, sd: G.choice.sd, rail: false, at: 0 } : null;
+  G.lock = false; G.choice = null; G.msg = null; G.ban = 0; G.typed = ""; jn.falls++;
+  if (jn.kind !== "fig") return;
+  if (jn.key && !rs(jn.key).key) { jn.ph = "look1"; jn.t = 0; return; }   // la règle se découvre ici, sur la figure qui vient de faire tomber
+  if (jn.falls === 2) jn.aide = 3;                                        // 2e chute : la peinture montre les parts, et le calcul à faire
+  if (jn.falls >= 3) { jn.given = true; jn.aide = 3; setArm(jn.want, jn.s, false); msg("PAS GRAVE : " + formula(jn).slice(4) + " = " + jn.want, C.yel, 99); }   // 3e : la réponse, avec son calcul (jamais bloqué)
 }
-function finish() { G.ph = "end"; G.endT = 0; R.v = 0; SND.card(); jlog("fin", { riders: G.crew.length }); }
+function finish() { G.ph = "end"; G.endT = 0; R.v = 0; SAVE.first = true; save(); SND.card(); jlog("fin", { riders: G.crew.length, regles: RID.map(id => id + ":" + rs(id).m).join(" ") }); }
+
+/* la découverte d'une règle : le joueur la FAIT (il balaie le tout, puis la part qui manque), une phrase à la fois */
+const DISC = { look1: 2.4, look2: 2.6, whole: 2.2, tag: 2.6 };
+function discover(jn, dt) {
+  jn.t += dt; const nx = { look1: "look2", look2: "sweep", whole: "tag", tag: "find" }[jn.ph];
+  if (DISC[jn.ph] && jn.t > DISC[jn.ph]) { jn.ph = nx; jn.t = 0; G.choice = null; }
+  const ch = G.choice;
+  if (jn.ph === "sweep" && ch && ch.th === jn.tot && !PD) { jn.ph = "whole"; jn.t = 0; SND.clack(); SND.win(); burst(w2sInv(), [C.yel, C.wht], 14, 160); }
+  if (jn.ph === "find" && ch && ch.th === jn.want && !PD) { jn.ph = "sum"; jn.t = 0; SND.clack(); SND.win(); }
+}
+function w2sInv() { return curLeg().B; }
 
 function update(dt) {
-  G.t += dt; music();
+  G.t += dt; music(); layout(dt);
   if (G.msg) { G.msg.t += dt; if (G.msg.t > G.msg.dur) G.msg = null; }
   if (G.cap) { G.cap.t += dt; if (G.cap.t > 1.7) G.cap = null; }
+  if (G.toast) { G.toast.t += dt; if (G.toast.t > 3.2) G.toast = null; }
+  if (G.calc && G.calc.done) { G.calc.done += dt; if (G.calc.done > 1.1) G.calc = null; }
   G.pops.forEach(p => p.t += dt); G.pops = G.pops.filter(p => p.t < 1.1);
   G.parts.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; }); G.parts = G.parts.filter(p => p.t < p.life);
-  G.tags.forEach(t => t.t += dt);
+  G.tags.forEach(t => t.t += dt); G.eqs.forEach(t => t.t += dt);
   G.shake = Math.max(0, G.shake - dt);
   if (G.ph === "end") { G.endT += dt; camFollow(dt); return; }
   if (G.ph === "run") {
-    const l = curLeg(), a = act();
+    const l = curLeg(), jn = l.jn, a = act(), stop = stopOf();
+    if (G.lock) G.un += dt;
+    if (a && jn.ph && R.mode === "wait") discover(jn, dt);
     if (R.mode === "ride") {
-      const left = R.seg.L - R.s, hasCh = chosen(l);
+      const left = R.seg.L - R.s;
       let vt = R.boost ? 430 : 290;
-      if (a && !hasCh) vt = lerp(60, vt, clamp((left - stopOf() - 40) / 380, 0, 1));   // pas encore choisi : il ralentit, puis freine au carrefour
-      if (a && l.J.glitch) vt = Math.min(vt, lerp(80, 290, clamp((left - stopOf() - 40) / 380, 0, 1)));
+      if (a && !G.lock) vt = lerp(60, vt, clamp((left - stop - 40) / 380, 0, 1));   // pas encore choisi : il ralentit, puis attend
       if (R.seg.kind !== "leg") vt = 230;
+      if (l.end && R.seg.kind === "leg") vt = lerp(70, vt, clamp((left - 60) / 300, 0, 1));
       R.v += clamp(vt - R.v, -900 * dt, 520 * dt);
       const ds = R.v * dt; R.s += ds; R.total += ds;
-      // ce qu'il y a sur le rail
       if (R.seg.kind === "leg") l.items.forEach(it => { if (!it.done && R.s >= it.f * l.len) { it.done = true; item(l, it); } });
-      if (R.seg.kind === "leg" && l.ex && R.s >= l.len - stopOf() && (!chosen(l) || G.k)) {   // pas de choix (ou la ville tordue) : il s'arrête juste avant
-        R.s = l.len - stopOf(); R.v = 0; R.wait = 0; R.mode = chosen(l) && G.k ? "unwarp" : "wait";   // le Glitch : la ville se redresse d'abord (on voit où vise vraiment le bras)
-      } else if (R.s >= R.seg.L) {
-        R.s = R.seg.L;
-        if (R.seg.kind === "leg") { if (l.ex) arrive(l); else finish(); }
-        else crash();
-      }
+      if (R.seg.kind === "leg" && jn && R.s >= l.len - stop && !G.lock) { R.s = l.len - stop; R.v = 0; R.wait = 0; R.mode = "wait"; }   // pas de choix : il attend juste avant
+      else if (R.s >= R.seg.L) { R.s = R.seg.L; if (R.seg.kind === "leg") { if (jn) go(l); else finish(); } else crash(); }
       if (R.air > 0) { R.air -= dt / 0.62; if (R.air <= 0) { R.air = 0; SND.land(); G.shake = calm() ? 0 : 0.15; burst(rpos(), [C.wht, C.rail], 10, 120); } }
     } else if (R.mode === "wait") {
-      R.wait += dt;
-      if (G.retry && l.J.glitch && G.choice && G.choice.th === l.ex.find(e => e.ok).a && G.choice.sd === l.ex.find(e => e.ok).s && !PD) { G.choice.ok = (G.choice.ok || 0) + dt; if (G.choice.ok > 0.45) { R.mode = "unwarp"; R.wait = 0; } }
-    } else if (R.mode === "unwarp") {
-      R.wait += dt; G.k = lerp(l.K, 0, ease(clamp(R.wait / 0.8, 0, 1)));
-      if (R.wait > 1.15) { G.k = 0; G.msg = null; R.mode = "ride"; R.v = 160; }
-    } else if (R.mode === "crash") {
-      R.crash.t += dt; if (R.crash.t > (R.seg.leg.J.glitch ? 2.6 : 1.25)) respawn();   // au Glitch : le temps de lire « TES YEUX MENTENT » et le pourquoi
-    }
-    if (R.boost && R.seg.kind === "leg" && R.s > R.seg.L * 0.85 && !(G.choice && G.choice.rail)) R.boost = 0;
+      R.wait += dt; if (G.lock && G.un > 0.6) { R.mode = "ride"; R.v = 120; }   // la ville s'est redressée : il y va
+    } else if (R.mode === "crash") { R.crash.t += dt; if (R.crash.t > R.crash.dur) respawn(); }
+    if (R.boost && R.seg.kind === "leg" && a && !G.lock && R.s > l.len - stop - 120) R.boost = 0;
     BPM = R.boost ? 124 : 100;
-    // les miettes : la bande roule dans tes traces
-    const p = rpos(), last = G.crumbs[G.crumbs.length - 1];
+    const p = rpos(), last = G.crumbs[G.crumbs.length - 1];   // les miettes : la bande roule dans tes traces
     if (R.mode === "ride" && (!last || R.total - last.d > 4)) G.crumbs.push({ x: p[0], y: p[1], h: R.seg.h, d: R.total });
     if (G.crumbs.length > 900) G.crumbs.splice(0, 300);
   }
@@ -320,31 +452,33 @@ function update(dt) {
 function item(l, it) {
   const p = rpos(), d = dirOf(l.h), n = [-d[1], d[0]];
   if (it.k === "cap") G.cap = { s: it.s, col: C[it.col] || C.wht, t: 0 };
-  if (it.k === "bomb") { SND.spray(); const sd = Math.random() < 0.5 ? 1 : -1, q = [p[0] + n[0] * 84 * sd, p[1] + n[1] * 84 * sd]; G.tags.push({ x: q[0], y: q[1], t: 0, c: [C.pink, C.yel, C.grn, C.rail][G.tags.length % 4], r: 20 + Math.random() * 8, seed: Math.random() * 99 }); burst(p, [C.pink, C.yel], 10, 140); }
-  if (it.k === "ramp") { R.air = 1; SND.tone && AC && SND.tone(300, AC.currentTime, 0.3, "sine", 0.12, 900); pop("AIR !", C.rail); }
+  if (it.k === "bomb") { SND.spray(); const sd = Math.random() < 0.5 ? 1 : -1, q = [p[0] + n[0] * 84 * sd, p[1] + n[1] * 84 * sd]; G.tags.push({ x: q[0], y: q[1], t: 0, c: [C.pink, C.yel, C.grn, C.rail][G.tags.length % 4], r: 20 + Math.random() * 8, seed: Math.random() * 99 }); if (G.tags.length > 40) G.tags.shift(); burst(p, [C.pink, C.yel], 10, 140); }
+  if (it.k === "ramp") { R.air = 1; if (AC) SND.tone(300, AC.currentTime, 0.3, "sine", 0.12, 900); pop("AIR !", C.rail); }
   if (it.k === "rise") { it.up = 0.001; SND.rise(); G.crew.push(LOOKS[G.crew.length % LOOKS.length]); pop("IL TE SUIT !", C.grn); }
-  if (it.k === "glitch") { G.k = 0.001; SND.glitch(); msg("LE GLITCH TORD LA VILLE", C.pink, 2.6); }
+  if (it.k === "glitch") { SND.glitch(); msg("LE GLITCH TORD LA VILLE", C.pink, 2.8); }
 }
 function camFollow(dt) {
-  const p = rpos(), l0 = curLeg(); let tx, ty, tz;
-  const base = clamp(Math.min(W, H) / 820, 0.5, 1.0), d = dirOf(R.seg.h);
+  const p = rpos(), l0 = curLeg(), jn = l0.jn; let tx, ty, tz;
+  const base = clamp(Math.min(V.w, V.h) / 820, 0.5, 1.0), d = dirOf(R.seg.h);
   tx = p[0] + d[0] * 170; ty = p[1] + d[1] * 170; tz = base * (R.boost ? 0.88 : 1);
-  // le carrefour qui arrive : la caméra s'y tourne AVANT que le bras se montre (sinon le carrefour est encore hors de l'écran au moment de toucher)
-  if (G.ph === "run" && l0.ex && R.seg.kind === "leg") {
+  let kT = 0;
+  // le carrefour qui arrive : la caméra s'y tourne AVANT que le bras se montre (sinon il est encore hors de l'écran au moment de toucher)
+  if (G.ph === "run" && jn && R.seg.kind === "leg") {
     const J = l0.B, left = l0.len - R.s, dd = Math.max(left, stopOf()), b = act() ? 1 : ease(clamp((ACT() + 420 - left) / 420, 0, 1));
     if (b > 0) {
-      const z = clamp(Math.min(W, H) / (2 * (dd * 0.45 + 330)), 0.42, 1.05), mx = Math.max(0, (W / 2 - rapR() - 34) / z), my = Math.max(0, (H / 2 - rapR() - 90) / z);   // le rapporteur reste entier à l'écran
-      const jx = clamp(lerp(p[0], J[0], 0.62), J[0] - mx, J[0] + mx), jy = clamp(lerp(p[1], J[1], 0.62), J[1] - my, J[1] + my);
-      tx = lerp(tx, jx, b); ty = lerp(ty, jy - (H < 480 ? 34 / z : 0), b); tz = lerp(tz, z, b);   // écran bas : le carrefour un peu plus bas (la phrase du haut ne cache pas le rapporteur)
+      const z = zoomAt(dd), mx = Math.max(0, (V.w / 2 - rapR() - 40) / z), my = Math.max(0, (V.h / 2 - rapR() - 62) / z);   // le rapporteur reste entier à l'écran
+      const jx = clamp(lerp(p[0], J[0], 0.7), J[0] - mx, J[0] + mx), jy = clamp(lerp(p[1], J[1], 0.7), J[1] - my, J[1] + my) - Math.min(30, V.h * 0.06) / z;   // un peu plus bas : la phrase du haut ne le cache pas
+      let ox = 0, oy = 0;
+      if (jn.kind === "fig") { const v = eyeVec(backH(l0), !G.lock && !jn.ph ? jn.K : 0), a = Math.atan2(v[1], v[0]) + jn.s * Math.PI / 2; ox = Math.cos(a) * rapR() * 0.42 / z; oy = Math.sin(a) * rapR() * 0.42 / z; }   // la figure est d'un seul côté : c'est le demi-disque qu'on centre
+      tx = lerp(tx, jx + ox, b); ty = lerp(ty, jy + oy, b); tz = lerp(tz, z, b);
     }
+    if (jn.kind === "fig" && !G.lock && !jn.ph) kT = jn.K * b;   // la ville se tord en arrivant ; elle se redresse quand le choix est pris, et pendant la découverte d'une règle
   }
   if (G.ph === "title") { tx = p[0] + 120; ty = p[1] - 40; tz = base * 1.15; }
-  if (G.ph === "end") { tz = base * 1.1; }
+  if (G.ph === "end") tz = base * 1.1;
   const r = 1 - Math.exp(-dt * 4);
   CAM.x += (tx - CAM.x) * r; CAM.y += (ty - CAM.y) * r; CAM.z += (tz - CAM.z) * r;
-  // la ville se tord progressivement en arrivant au Glitch
-  const l = curLeg();
-  if (G.ph === "run" && l.J.glitch && G.k && R.mode === "ride" && R.seg.kind === "leg") G.k = l.K * clamp((R.s / l.len - 0.22) / 0.4, 0.002, 1);
+  G.k += (kT - G.k) * (1 - Math.exp(-dt * 8)); if (Math.abs(G.k - kT) < 0.004) G.k = kT;
   SH.x = SH.y = 0; if (G.shake > 0 && !calm()) { SH.x = (Math.random() - 0.5) * 16 * G.shake; SH.y = (Math.random() - 0.5) * 16 * G.shake; }
 }
 
@@ -368,115 +502,118 @@ function railLine(A, B, U, col = C.rail, al = 1) {
   ctx.strokeStyle = "rgba(62,232,255,.16)"; ctx.lineWidth = 15 * U; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
   ctx.strokeStyle = col; ctx.lineWidth = 4.5 * U; ctx.stroke(); ctx.restore();
 }
+function barrier(E, n, U) { ctx.save(); ctx.lineCap = "round"; ctx.lineWidth = 6 * U; ctx.strokeStyle = C.ora; ctx.beginPath(); ctx.moveTo(E[0] - n[0] * 22 * U, E[1] - n[1] * 22 * U); ctx.lineTo(E[0] + n[0] * 22 * U, E[1] + n[1] * 22 * U); ctx.stroke(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3 * U; ctx.setLineDash([5 * U, 6 * U]); ctx.stroke(); ctx.restore(); }
 function drawWorld(now) {
-  worldT(); const U = 1 / CAM.z, a = act();
+  worldT(); const U = 1 / CAM.z;
   // les lampadaires de la ville (des points sur une grille) : on sent qu'on file
-  const x0 = CAM.x - W / 2 / CAM.z - 200, x1 = CAM.x + W / 2 / CAM.z + 200, y0 = CAM.y - H / 2 / CAM.z - 200, y1 = CAM.y + H / 2 / CAM.z + 200, gs = 150;
+  const x0 = CAM.x - W / CAM.z, x1 = CAM.x + W / CAM.z, y0 = CAM.y - H / CAM.z, y1 = CAM.y + H / CAM.z, gs = 150;
   ctx.fillStyle = "rgba(160,170,255,.13)";
   for (let x = Math.floor(x0 / gs) * gs; x < x1; x += gs) for (let y = Math.floor(y0 / gs) * gs; y < y1; y += gs) ctx.fillRect(x - 2 * U, y - 2 * U, 4 * U, 4 * U);
   // les tags de ta bombe sur les murs
   G.tags.forEach(t => { const u = calm() ? 1 : easeOut(clamp(t.t / 0.35, 0, 1)); ctx.save(); ctx.translate(t.x, t.y); ctx.scale(u * U, u * U); ctx.globalAlpha = 0.9; ctx.fillStyle = t.c;
     for (let i = 0; i < 6; i++) { const a = i * 1.05 + t.seed, r = t.r * (0.45 + ((i * 37 + t.seed * 7) % 10) / 25); ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, r * 0.4, 0, TAU); ctx.fill(); }
     ctx.strokeStyle = C.ink; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-12, 4); ctx.quadraticCurveTo(-6, -10, 0, 2); ctx.quadraticCurveTo(6, 12, 12, -4); ctx.stroke(); ctx.restore(); });
-  // les rails : toute la ville jusqu'au carrefour d'après ; les sorties des carrefours ; le brouillard autour du carrefour qui arrive
-  TR.legs.forEach((l, i) => {
-    if (i > R.leg + 1) return;
-    const pv = TR.legs[i - 1];
-    if (i === R.leg + 1 && pv && pv.ex && pv.ex.some(e => e.hole)) {   // après un carrefour à trou : la vraie route aussi s'enfonce dans le noir (seul le nombre départage)
-      const d = dirOf(l.h); for (let k = 0; k < 10; k++) { const t0 = k / 10, t1 = (k + 1) / 10; railLine([l.A[0] + d[0] * 330 * t0, l.A[1] + d[1] * 330 * t0], [l.A[0] + d[0] * 330 * t1, l.A[1] + d[1] * 330 * t1], U, C.rail, 1 - t0 * 0.9); }
-      return;
-    }
-    railLine(l.A, l.B, U);
-    if (!l.ex) return;
-    l.ex.forEach(e => {
-      if (e.ok) return;
-      const d = dirOf(e.h), E = [l.B[0] + d[0] * e.L, l.B[1] + d[1] * e.L], n = [-d[1], d[0]];
-      if (e.hole) {   // le rail s'enfonce dans le noir : de près, on ne voit pas où il s'arrête
-        const seen = Math.min(e.L, 330);
-        for (let k = 0; k < 10; k++) { const t0 = k / 10, t1 = (k + 1) / 10; railLine([l.B[0] + d[0] * seen * t0, l.B[1] + d[1] * seen * t0], [l.B[0] + d[0] * seen * t1, l.B[1] + d[1] * seen * t1], U, C.rail, 1 - t0 * 0.9); }
-        if (R.seg.kind === "hole" && R.seg.leg === l) { railLine([l.B[0] + d[0] * seen, l.B[1] + d[1] * seen], E, U, C.rail, 0.6); }
-      } else {
-        railLine(l.B, E, U);
-        ctx.save(); ctx.lineCap = "round"; ctx.lineWidth = 6 * U; ctx.strokeStyle = C.ora;   // la barrière (orange, rayée)
-        ctx.beginPath(); ctx.moveTo(E[0] - n[0] * 22 * U, E[1] - n[1] * 22 * U); ctx.lineTo(E[0] + n[0] * 22 * U, E[1] + n[1] * 22 * U); ctx.stroke();
-        ctx.strokeStyle = C.ink; ctx.lineWidth = 3 * U; ctx.setLineDash([5 * U, 6 * U]); ctx.stroke(); ctx.restore();
-      }
-    });
-  });
-  // la ligne d'arrivée
-  const last = TR.legs[TR.legs.length - 1]; if (R.leg >= TR.legs.length - 2) { const d = dirOf(last.h), n = [-d[1], d[0]], E = last.B; ctx.save(); ctx.lineCap = "round"; ctx.lineWidth = 7 * U; ctx.strokeStyle = C.pink; ctx.shadowColor = C.pink; ctx.shadowBlur = calm() ? 0 : 16;
-    ctx.beginPath(); ctx.moveTo(E[0] - n[0] * 70 * U, E[1] - n[1] * 70 * U); ctx.lineTo(E[0] + n[0] * 70 * U, E[1] + n[1] * 70 * U); ctx.stroke(); ctx.restore(); }
-  // ce qu'il y a sur les rails
+  // les rails : la jambe d'avant, celle où tu es, la suivante ; et les rails morts des carrefours (une barrière orange)
   TR.legs.forEach((l, i) => {
     if (i < R.leg - 1 || i > R.leg + 1) return;
+    railLine(l.A, l.B, U);
+    if (l.end) {   // le passage fermé : il demande une règle qu'on n'a pas encore
+      const d = dirOf(l.h), n = [-d[1], d[0]], E = l.B; ctx.save(); ctx.lineCap = "round"; ctx.lineWidth = 8 * U; ctx.strokeStyle = C.pink; ctx.shadowColor = C.pink; ctx.shadowBlur = calm() ? 0 : 16;
+      ctx.beginPath(); ctx.moveTo(E[0] - n[0] * 70 * U, E[1] - n[1] * 70 * U); ctx.lineTo(E[0] + n[0] * 70 * U, E[1] + n[1] * 70 * U); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.translate(E[0] + d[0] * 34 * U, E[1] + d[1] * 34 * U); ctx.scale(U, U); ctx.strokeStyle = C.wht; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -8, 9, Math.PI, 0); ctx.stroke(); rr(-13, -8, 26, 22, 5); ctx.fillStyle = C.wht; ctx.fill(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(0, 2, 3.5, 0, TAU); ctx.fill(); ctx.restore();
+    }
+    if (!l.jn) return;
+    l.jn.rays.forEach(e => { if (e.role === "exit") return; const d = dirOf(e.h), E = [l.B[0] + d[0] * e.L, l.B[1] + d[1] * e.L]; railLine(l.B, E, U); barrier(E, [-d[1], d[0]], U); });
+  });
+  // ce qu'il y a sur les rails
+  let nr = 0;
+  TR.legs.forEach((l, i) => {
     const d = dirOf(l.h), n = [-d[1], d[0]];
     l.items.forEach(it => {
+      if (it.k === "rise") nr++;
+      if (i < R.leg - 1 || i > R.leg + 1) return;
       const p = [l.A[0] + d[0] * l.len * it.f, l.A[1] + d[1] * l.len * it.f];
       if (it.k === "bomb" && !it.done) { const b = calm() ? 0 : Math.sin(now / 200 + it.f * 20) * 3; ctx.save(); ctx.translate(p[0], p[1] - (12 + b) * U); ctx.scale(U, U); ctx.rotate(0.3); rr(-7, -12, 14, 24, 5); ctx.fillStyle = C.pink; ctx.fill(); ctx.fillStyle = C.wht; ctx.fillRect(-3.5, -17, 7, 6); ctx.fillStyle = C.yel; ctx.fillRect(-7, -2, 14, 4); ctx.restore(); }
       if (it.k === "ramp") { ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(l.h); ctx.scale(U, U); ctx.fillStyle = "rgba(255,210,63,.85)"; ctx.beginPath(); ctx.moveTo(-26, -16); ctx.lineTo(18, -16); ctx.lineTo(26, 0); ctx.lineTo(18, 16); ctx.lineTo(-26, 16); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; [-14, -2, 10].forEach(x => { ctx.beginPath(); ctx.moveTo(x - 4, -8); ctx.lineTo(x + 4, 0); ctx.lineTo(x - 4, 8); ctx.stroke(); }); ctx.restore(); }
       if (it.k === "rise" && !(it.up > 1)) {
-        const q = [p[0] + n[0] * 46 * it.sd, p[1] + n[1] * 46 * it.sd], lk = LOOKS[(TR.legs.slice(0, i).reduce((s, x) => s + x.items.filter(y => y.k === "rise").length, 0) + l.items.filter(y => y.k === "rise").indexOf(it)) % LOOKS.length];
+        const q = [p[0] + n[0] * 46 * it.sd, p[1] + n[1] * 46 * it.sd], lk = LOOKS[(crewBase() + nr) % LOOKS.length];
         if (it.up) { it.up += 1 / 40; const u = clamp(it.up, 0, 1); ctx.save(); ctx.globalAlpha = 1 - u * 0.6; rider(q[0], q[1] - 20 * u * U, lerp(1.35, l.h, u), 0.7 * U, lk); ctx.restore(); }
         else { ctx.save(); ctx.globalAlpha = 0.6; rider(q[0], q[1], 1.35, 0.7 * U, lk); ctx.restore(); if (!calm()) { ctx.fillStyle = C.ora; [[-14, -12], [10, -16], [16, 8]].forEach(([dx, dy], j) => { if ((Math.floor(now / 300) + j) % 2) ctx.fillRect(q[0] + dx * U, q[1] + dy * U, 5 * U, 5 * U); }); } }
       }
     });
   });
+  drawFig(now, U);
   // ta trace de néon
   const cr = G.crumbs, nT = Math.min(cr.length, 40);
   if (nT > 1 && R.mode === "ride") { ctx.save(); ctx.lineCap = "round"; for (let i = cr.length - nT + 1; i < cr.length; i++) { const u = (i - (cr.length - nT)) / nT; ctx.strokeStyle = R.boost ? `rgba(255,79,163,${u * 0.8})` : `rgba(62,232,255,${u * 0.45})`; ctx.lineWidth = (R.boost ? 9 : 5) * u * U; ctx.beginPath(); ctx.moveTo(cr[i - 1].x, cr[i - 1].y); ctx.lineTo(cr[i].x, cr[i].y); ctx.stroke(); } ctx.restore(); }
   // ta bande, dans tes traces
-  const gap = Math.max(46, 30 / CAM.z); G.crew.forEach((lk, j) => { const c = crumbAt(R.total - gap * (j + 1)); if (c) rider(c.x, c.y, eyeH(c.h), 0.62 * U, lk); });
+  const gap = Math.max(46, 30 / CAM.z); G.crew.forEach((lk, j) => { const c = crumbAt(R.total - gap * (j + 1)); if (c) rider(c.x, c.y, c.h, 0.62 * U, lk); });
   // toi
-  const p = rpos(); let sc = 0.85, ang = eyeH(R.seg.h), al = 1, pp = p;
+  const p = rpos(); let sc = 0.85, ang = R.seg.h, al = 1, pp = p;
   if (R.air > 0) { const u = 1 - R.air; sc *= 1 + 0.55 * Math.sin(Math.PI * u); ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(p[0], p[1] + 10 * U, 22 * U, 9 * U, 0, 0, TAU); ctx.fill(); pp = [p[0], p[1] - 26 * Math.sin(Math.PI * u) * U]; }
   if (R.mode === "crash") { const u = clamp(R.crash.t / 1.0, 0, 1), d = dirOf(R.crash.h); pp = [R.crash.p[0] + d[0] * 50 * u, R.crash.p[1] + d[1] * 50 * u - 60 * Math.sin(Math.PI * Math.min(1, u * 1.3)) * U]; ang = R.crash.h + (calm() ? 0 : u * 9); al = 1 - u * 0.7; if (R.crash.kind !== "dead") sc *= 1 - u * 0.6; }
   ctx.save(); ctx.globalAlpha = al; rider(pp[0], pp[1], ang, sc * U); ctx.restore();
-  // les éclats
   G.parts.forEach(q => { ctx.globalAlpha = 1 - q.t / q.life; ctx.fillStyle = q.col; ctx.fillRect(q.x - 3 * U, q.y - 3 * U, 6 * U, 6 * U); }); ctx.globalAlpha = 1;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
-function eyeH(h) { if (!G.k) return h; const v = eyeVec(h, G.k); return Math.atan2(v[1], v[0]); }
 function crumbAt(d) { const c = G.crumbs; if (!c.length || d < c[0].d) return c[0] || null; let i = c.length - 1; while (i > 0 && c[i].d > d) i--; return c[i]; }
-
-/* le rapporteur au carrefour : son zéro sur le rail d'où tu viens ; le bras, tu le tournes vers le rail à prendre */
+/* la figure du carrefour, peinte sur le sol de la ville (elle se tord avec elle) : le petit carré, les tags, le « ? », le rond vert de la sortie */
+function drawFig(now, U) {
+  const l = curLeg(), jn = l.jn; if (!jn || G.ph !== "run" || R.seg.kind !== "leg" && R.seg.leg !== l) return;
+  const left = l.len - R.s, show = R.seg.kind !== "leg" ? 1 : clamp((ACT() + 300 - left) / 200, 0, 1); if (show <= 0) return;
+  const J = l.B, hb = backH(l), Rw = rapR() * U, H0 = (a, sd) => hb + sd * rad(a), pulse = calm() ? 1 : 0.6 + 0.4 * Math.abs(Math.sin(now / 260));
+  ctx.save(); ctx.globalAlpha = show; ctx.lineCap = "round";
+  const ex = dirOf(H0(jn.want, jn.wsd)), gp = [J[0] + ex[0] * (Rw + 42 * U), J[1] + ex[1] * (Rw + 42 * U)];   // la sortie : le rond vert
+  ctx.strokeStyle = C.grn; ctx.lineWidth = 5 * U; ctx.beginPath(); ctx.arc(gp[0], gp[1], 15 * U, 0, TAU); ctx.stroke(); ctx.fillStyle = "rgba(125,255,154,.35)"; ctx.fill();
+  if (jn.kind === "fig") {
+    const wedge = (a1, a2, sd, r, col, al) => { ctx.globalAlpha = show * al; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.arc(J[0], J[1], r, H0(a1, sd), H0(a2, sd), sd < 0); ctx.closePath(); ctx.fill(); ctx.globalAlpha = show; };
+    const paint = jn.aide >= 3 || ["tag", "find", "sum"].includes(jn.ph);
+    if (paint) { jn.tags.filter(t => !t.dis).forEach(t => wedge(t.a1, t.a2, t.sd, Rw * 0.74, C.pink, 0.3)); if (jn.rule === "mix") wedge(jn.sq.a1, jn.sq.a2, jn.s, Rw * 0.74, C.wht, 0.16); if (jn.ph !== "tag") wedge(0, jn.want, jn.s, Rw * 0.74, C.yel, jn.ph === "find" ? 0.1 : 0.26); }
+    if (jn.ph === "whole" || (jn.aide >= 3 && !jn.ph)) { ctx.strokeStyle = C.yel; ctx.lineWidth = 3 * U; ctx.setLineDash([7 * U, 7 * U]); ctx.beginPath(); ctx.arc(J[0], J[1], Rw * 0.86, H0(0, jn.s), H0(jn.tot, jn.s), jn.s < 0); ctx.stroke(); ctx.setLineDash([]); }
+    if (jn.sq) { const u = dirOf(H0(jn.sq.a1, jn.s)), v = dirOf(H0(jn.sq.a2, jn.s)), q = 22 * U * (jn.ph === "look1" || jn.ph === "look2" ? 1 + 0.5 * pulse : 1);   // le petit carré : 90°
+      ctx.strokeStyle = C.yel; ctx.lineWidth = 4 * U; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(J[0] + u[0] * q, J[1] + u[1] * q); ctx.lineTo(J[0] + (u[0] + v[0]) * q, J[1] + (u[1] + v[1]) * q); ctx.lineTo(J[0] + v[0] * q, J[1] + v[1] * q); ctx.stroke(); }
+    if (jn.rule === "ligne" && (jn.ph === "look1" || jn.ph === "look2")) { const d = dirOf(l.h); ctx.strokeStyle = `rgba(255,210,63,${0.8 * pulse})`; ctx.lineWidth = 9 * U; ctx.beginPath(); ctx.moveTo(J[0] - d[0] * 230 * U, J[1] - d[1] * 230 * U); ctx.lineTo(J[0] + d[0] * 230 * U, J[1] + d[1] * 230 * U); ctx.stroke(); }
+    jn.tags.forEach((t, i) => { const r = Rw * (0.44 + 0.08 * (i % 2)); ctx.strokeStyle = C.pink; ctx.lineWidth = 3.5 * U; ctx.beginPath(); ctx.arc(J[0], J[1], r, H0(t.a1, t.sd), H0(t.a2, t.sd), t.sd < 0); ctx.stroke(); });
+    if (jn.ph !== "sweep" && jn.ph !== "look1" && jn.ph !== "look2" && jn.ph !== "whole") { ctx.strokeStyle = C.yel; ctx.lineWidth = 3.5 * U; ctx.beginPath(); ctx.arc(J[0], J[1], Rw * 0.3, H0(0, jn.s), H0(jn.want, jn.s), jn.s < 0); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+function figLabels(now) {   // les nombres des tags et le « ? » (droits, lisibles, posés sur la figure tordue)
+  const l = act(); if (!l || l.jn.kind !== "fig") return; const jn = l.jn, J = l.B, hb = backH(l), Rw = rapR() / CAM.z;
+  const at = (a, sd, r) => { const d = dirOf(hb + sd * rad(a)); return w2s([J[0] + d[0] * Rw * r, J[1] + d[1] * Rw * r]); };
+  const u0 = ui(), inV = q => q[0] > 24 && q[0] < W - u0.pw - 24 && q[1] > TOP - 20 && q[1] < H - u0.ph - 20;   // pas sous les boutons (la caméra arrive)
+  jn.tags.forEach((t, i) => { const q = at((t.a1 + t.a2) / 2, t.sd, 0.62 + 0.06 * (i % 2)); if (inV(q)) text(t.v + "°", q[0], q[1], { size: 18, wt: 900, col: C.pink, bg: "rgba(16,19,42,.88)", pad: 5 }); });
+  if (!["sweep", "look1", "look2", "whole"].includes(jn.ph)) { const q = at(jn.want / 2, jn.s, jn.want < 36 ? 0.56 : 0.44), s = jn.ph === "sum" || jn.given ? jn.want + "°" : "?"; if (inV(q)) text(s, q[0], q[1], { size: 20, wt: 900, col: C.yel, bg: "rgba(16,19,42,.88)", pad: 5 }); }
+}
+/* le rapporteur du joueur : lui ne se tord pas. Son zéro sur le rail d'où tu viens ; le bras se règle sur un nombre */
 function drawJunction(now) {
-  const l = act(); if (!l) return;
-  const J = w2s(l.B), Rw = rapR(), bv = eyeVec(backH(l), G.k), a0 = Math.atan2(bv[1], bv[0]), ch = G.choice, sd = ch ? ch.sd : 1;
-  const show = R.mode === "wait" ? 1 : clamp((ACT() - (l.len - R.s)) / 90, 0, 1), boostOk = !l.J.glitch && !(ch && ch.rail) && l.len - R.s > stopOf() + BOOSTW;
+  const l = act(); if (!l) return; const jn = l.jn, fig = jn.kind === "fig";
+  const J = w2s(l.B), Rw = rapR(), bv = eyeVec(backH(l), G.k), a0 = Math.atan2(bv[1], bv[0]), ch = G.choice, sd = fig ? jn.s : ch ? ch.sd : jn.wsd, stop = stopOf();
+  const show = R.mode !== "ride" ? 1 : clamp((ACT() - (l.len - R.s)) / 90, 0, 1), boostOk = !G.lock && R.mode === "ride" && !jn.ph && (fig || l.len - R.s > stop + BOOSTW);
   ctx.save(); ctx.globalAlpha = show;
   ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.arc(J[0], J[1], Rw, a0, a0 + sd * Math.PI, sd < 0); ctx.closePath(); ctx.fillStyle = "rgba(244,241,255,.07)"; ctx.fill();
   ctx.strokeStyle = "rgba(244,241,255,.7)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(J[0], J[1], Rw, a0, a0 + sd * Math.PI, sd < 0); ctx.stroke();
-  if (boostOk) {   // le bord jaune qui se vide : tant qu'il en reste, choisir donne un BOOST
-    const u = clamp((l.len - R.s - stopOf() - BOOSTW) / (ACT() - stopOf() - BOOSTW), 0, 1);
+  if (boostOk) {   // le bord jaune qui se vide : tant qu'il en reste, ROULE donne un BOOST
+    const end = fig ? stop : stop + BOOSTW, u = clamp((l.len - R.s - end) / (ACT() - end), 0, 1);
     ctx.strokeStyle = C.yel; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(J[0], J[1], Rw + 7, a0, a0 + sd * Math.PI * u, sd < 0); ctx.stroke();
   }
+  ctx.strokeStyle = "rgba(244,241,255,.7)"; ctx.lineCap = "butt";
   for (let t = 0; t <= 180; t += 10) { const a = a0 + sd * rad(t), q = t % 90 === 0 ? 14 : t % 30 === 0 ? 10 : 6; ctx.lineWidth = t % 90 === 0 ? 3 : 1.5; ctx.beginPath(); ctx.moveTo(J[0] + Math.cos(a) * (Rw - q), J[1] + Math.sin(a) * (Rw - q)); ctx.lineTo(J[0] + Math.cos(a) * Rw, J[1] + Math.sin(a) * Rw); ctx.stroke(); }
-  // les nombres des routes (à partir du carrefour 5) : l'angle de chaque route avec le rail d'où tu viens
-  if (l.J.num) l.ex.filter(e => e.lab).forEach(e => {
-    const v = eyeVec(e.h, G.k), ae = Math.atan2(v[1], v[0]), rr0 = Rw * 0.42;
-    ctx.strokeStyle = C.pink; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(J[0], J[1], rr0, a0, ae, e.s < 0 ? true : false); ctx.stroke();
-    const mid = a0 + e.s * rad(eyeAng(backH(l), e.h, G.k).th) / 2, q = [J[0] + Math.cos(mid) * (Rw * 0.62), J[1] + Math.sin(mid) * (Rw * 0.62)];
-    text(e.a + "°", q[0], q[1], { size: 18, wt: 900, col: C.pink, bg: "rgba(16,19,42,.85)", pad: 5 });
-  });
   // le bras
-  if (ch) {
-    const aa = a0 + ch.sd * rad(ch.th), AL = Rw + 22, tip = [J[0] + Math.cos(aa) * AL, J[1] + Math.sin(aa) * AL], col = ch.rail || G.retry ? C.yel : "rgba(255,210,63,.6)";
-    if (ch.th > 0) { ctx.globalAlpha = 0.2 * show; ctx.fillStyle = C.yel; ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.arc(J[0], J[1], Rw * 0.3, a0, aa, ch.sd < 0); ctx.closePath(); ctx.fill(); ctx.globalAlpha = show; }
-    ctx.lineCap = "round"; ctx.strokeStyle = C.ink; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.lineTo(tip[0], tip[1]); ctx.stroke();
-    ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke();
-    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(tip[0] + Math.cos(aa) * 12, tip[1] + Math.sin(aa) * 12); ctx.lineTo(tip[0] + Math.cos(aa + 2.4) * 12, tip[1] + Math.sin(aa + 2.4) * 12); ctx.lineTo(tip[0] + Math.cos(aa - 2.4) * 12, tip[1] + Math.sin(aa - 2.4) * 12); ctx.closePath(); ctx.fill();
-    const kn = [J[0] + Math.cos(aa) * Rw * 0.78, J[1] + Math.sin(aa) * Rw * 0.78]; ctx.beginPath(); ctx.arc(kn[0], kn[1], 13, 0, TAU); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke();
-  } else {   // pas encore touché : le bras dort sur le rail d'où tu viens, il palpite
-    const p = calm() ? 1 : 1 + 0.15 * Math.sin(now / 200), kn = [J[0] + Math.cos(a0) * Rw * 0.78, J[1] + Math.sin(a0) * Rw * 0.78];
-    ctx.strokeStyle = C.yel; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.lineTo(J[0] + Math.cos(a0) * (Rw + 10), J[1] + Math.sin(a0) * (Rw + 10)); ctx.stroke();
-    ctx.beginPath(); ctx.arc(kn[0], kn[1], 13 * p, 0, TAU); ctx.fillStyle = C.yel; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke();
-  }
-  // la main fantôme (1er carrefour) : le bras glisse vers le bon rail, en boucle, tant qu'on n'a pas touché
-  if (l.J.hand && G.hand && !PD) {
-    const ok = eyeOf(l, l.ex.find(e => e.ok).h), u = calm() ? 0.7 : ((now / 1400) % 1), th = ok.th * ease(clamp(u * 1.4, 0, 1)), aa = a0 + ok.sd * rad(th);
-    const kn = [J[0] + Math.cos(aa) * Rw * 0.78, J[1] + Math.sin(aa) * Rw * 0.78];
-    ctx.globalAlpha = show * (u > 0.85 ? (1 - u) / 0.15 : 1); ctx.setLineDash([6, 6]); ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.lineTo(J[0] + Math.cos(aa) * (Rw + 14), J[1] + Math.sin(aa) * (Rw + 14)); ctx.stroke(); ctx.setLineDash([]);
-    handShape(kn[0] + 4, kn[1] + 22, show, u > 0.05 && u < 0.85);
+  const th = ch ? ch.th : 0, asd = ch ? ch.sd : sd, aa = a0 + asd * rad(th), AL = Rw + 22, tip = [J[0] + Math.cos(aa) * AL, J[1] + Math.sin(aa) * AL], col = !ch ? C.yel : fig || ch.rail ? C.yel : "rgba(255,210,63,.6)";
+  if (ch && th > 0) { ctx.globalAlpha = (jn.ph === "sweep" || jn.ph === "find" ? 0.4 : 0.2) * show; ctx.fillStyle = C.yel; ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.arc(J[0], J[1], Rw * (jn.ph ? 0.74 : 0.3), a0, aa, asd < 0); ctx.closePath(); ctx.fill(); ctx.globalAlpha = show; }
+  ctx.lineCap = "round"; ctx.strokeStyle = C.ink; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.lineTo(tip[0], tip[1]); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke();
+  if (ch) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(tip[0] + Math.cos(aa) * 12, tip[1] + Math.sin(aa) * 12); ctx.lineTo(tip[0] + Math.cos(aa + 2.4) * 12, tip[1] + Math.sin(aa + 2.4) * 12); ctx.lineTo(tip[0] + Math.cos(aa - 2.4) * 12, tip[1] + Math.sin(aa - 2.4) * 12); ctx.closePath(); ctx.fill(); }
+  const pz = ch || calm() ? 1 : 1 + 0.15 * Math.sin(now / 200), kn = [J[0] + Math.cos(aa) * Rw * 0.94, J[1] + Math.sin(aa) * Rw * 0.94];
+  ctx.beginPath(); ctx.arc(kn[0], kn[1], 12 * pz, 0, TAU); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke();
+  // la main qui montre le geste : au 1er carrefour, et quand une règle se découvre (jusqu'où tourner le bras)
+  const tgt = jn.hand && G.hand !== false ? { a: jn.want, sd: jn.wsd } : jn.ph === "sweep" ? { a: jn.tot, sd: jn.s } : jn.ph === "find" ? { a: jn.want, sd: jn.s } : null;
+  if (tgt && !PD && !(ch && ch.th === tgt.a) && R.mode === "wait") {
+    const u = calm() ? 0.7 : ((now / 1500) % 1), t0 = ch ? ch.th : 0, t = lerp(t0, tgt.a, ease(clamp(u * 1.4, 0, 1))), ha = a0 + tgt.sd * rad(t);
+    const hk = [J[0] + Math.cos(ha) * Rw * 0.94, J[1] + Math.sin(ha) * Rw * 0.94];
+    ctx.globalAlpha = show * (u > 0.85 ? (1 - u) / 0.15 : 1); ctx.setLineDash([6, 6]); ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.lineTo(J[0] + Math.cos(ha) * (Rw + 14), J[1] + Math.sin(ha) * (Rw + 14)); ctx.stroke(); ctx.setLineDash([]);
+    handShape(hk[0] + 4, hk[1] + 22, show, u > 0.05 && u < 0.85);
   }
   ctx.restore();
 }
@@ -487,75 +624,129 @@ function handShape(x, y, a, down) {   // la main qui montre le geste (reprise de
   ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-4, -2); ctx.arcTo(-4, -22, 0, -22, 4); ctx.arcTo(4, -22, 4, -16, 4); ctx.lineTo(4, -6); ctx.lineTo(12, -4); ctx.arcTo(18, -3, 18, 4, 5); ctx.lineTo(16, 16); ctx.lineTo(-4, 16); ctx.lineTo(-12, 4); ctx.arcTo(-14, -2, -8, -2, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
 }
-function cap(s, col, y, big) {   // une phrase (2 lignes si elle ne tient pas)
-  const maxw = W - 32, z0 = big ? 30 : 20;
-  if (tw(s, 16, 900) <= maxw) { text(s, W / 2, y, { size: fitSize(s, maxw, z0, 16, 900), wt: 900, col, bg: "rgba(16,19,42,.9)", pad: 10, glow: big ? col : null }); return; }
+function cap(s, col, y, big) {   // une phrase, dans la place de la ville (2 lignes si elle ne tient pas ; on coupe au « · » s'il y en a un)
+  const cx = V.w / 2, maxw = V.w - 28, z0 = big ? 30 : 20, o = { wt: 900, col };
+  if (tw(s, 16, 900) <= maxw) { text(s, cx, y, { ...o, size: fitSize(s, maxw, z0, 16, 900), bg: "rgba(16,19,42,.9)", pad: 10, glow: big ? col : null }); return; }
   const w = s.split(" "); let best = null;
-  for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(" "), c = w.slice(i).join(" "), m = Math.max(tw(a, 18, 900), tw(c, 18, 900)); if (!best || m < best.m) best = { a, c, m }; }
+  for (let i = 1; i < w.length; i++) { if (w[i] === "·") continue; const dot = w[i - 1] === "·", a = w.slice(0, dot ? i - 1 : i).join(" "), c = w.slice(i).join(" "), m = Math.max(tw(a, 18, 900), tw(c, 18, 900)) * (dot ? 0.6 : 1); if (!best || m < best.m) best = { a, c, m }; }
   const z = Math.min(fitSize(best.a, maxw, 19, 16, 900), fitSize(best.c, maxw, 19, 16, 900)), bw = Math.max(tw(best.a, z, 900), tw(best.c, z, 900)) + 20;
-  rr(W / 2 - bw / 2, y - z * 1.35 - 4, bw, z * 2.7 + 8, 10); ctx.fillStyle = "rgba(16,19,42,.9)"; ctx.fill();
-  text(best.a, W / 2, y - z * 0.68, { size: z, wt: 900, col }); text(best.c, W / 2, y + z * 0.68, { size: z, wt: 900, col });
+  rr(cx - bw / 2, y - z * 1.35 - 4, bw, z * 2.7 + 8, 10); ctx.fillStyle = "rgba(16,19,42,.9)"; ctx.fill();
+  text(best.a, cx, y - z * 0.68, { ...o, size: z }); text(best.c, cx, y + z * 0.68, { ...o, size: z });
+}
+function panelBg() {   // un fond derrière les boutons du carrefour : les rails et les bombes ne passent plus dessous
+  const l = act(); if (!l || G.ph !== "run") return; const U = ui();
+  if (U.land) { const g = ctx.createLinearGradient(W - U.pw - 14, 0, W - U.pw + 10, 0); g.addColorStop(0, "rgba(11,13,26,0)"); g.addColorStop(1, "rgba(11,13,26,.82)"); ctx.fillStyle = g; ctx.fillRect(W - U.pw - 14, 0, U.pw + 14, H); }
+  else { const y = H - U.ph - 6, g = ctx.createLinearGradient(0, y - 18, 0, y + 6); g.addColorStop(0, "rgba(11,13,26,0)"); g.addColorStop(1, "rgba(11,13,26,.82)"); ctx.fillStyle = g; ctx.fillRect(0, y - 18, W, H - y + 18); }
+}
+function drawCtl(now) {   // les boutons du carrefour : TON BRAS, − et +, CALCULETTE, ROULE
+  const l = act(); if (!l || G.ph !== "run") return; const jn = l.jn, U = ui(), fig = jn.kind === "fig", live = R.mode === "ride" || R.mode === "wait";
+  if (G.calc) return drawCalc(U);
+  if (fig) {
+    const th = G.choice ? G.choice.th + "°" : "…", s = U.land ? th : "TON BRAS : " + th;
+    if (U.lab) text("TON BRAS", U.lab[0], U.lab[1], { size: 16, wt: 800, col: C.wht, bg: "rgba(16,19,42,.9)", pad: 6 });
+    text(s, U.read[0], U.read[1], { size: fitSize(s, U.read[2], 22, 16, 900), wt: 900, col: C.wht, bg: "rgba(16,19,42,.9)", pad: 8 });
+    if (!jn.ph && !G.lock && live) { const o = { fill: "rgba(244,241,255,.18)", col: C.wht, size: 30 }; btn("minus", "−", ...U.minus, o); btn("plus", "+", ...U.plus, o); btn("calc", "CALCULETTE", ...U.calc, { fill: "rgba(244,241,255,.18)", col: C.wht, size: 17 }); }
+  }
+  if (!G.lock && live && (!jn.ph || jn.ph === "sum")) { const g = jn.ph === "sum" && !U.land ? [12, U.go[1], W - 24, 56] : U.go, p = canGo(jn) && !calm() && jn.hand && G.series === 0 ? 0.75 + 0.25 * Math.abs(Math.sin(now / 300)) : 1;
+    ctx.save(); ctx.globalAlpha = canGo(jn) ? p : 0.45; btn("go", "ROULE", ...g, { size: 22 }); ctx.restore(); }
+}
+const KEYS_P = [["1", "2", "3", "4", "5"], ["6", "7", "8", "9", "0"], ["+", "−", "=", "C", "×"]], KEYS_L = [["7", "8", "9", "C"], ["4", "5", "6", "+"], ["1", "2", "3", "−"], ["0", "=", "×"]];
+function drawCalc(U) {   // la calculette : elle fait le calcul, pas le choix du calcul ; « = » règle le bras
+  const [x, y, w, h] = U.box, rows = U.land ? KEYS_L : KEYS_P, nc = rows[0].length, gap = 6, dh = 46, kh = Math.min(50, (h - dh - gap * rows.length) / rows.length), kw = (w - gap * (nc - 1)) / nc, c = G.calc;
+  const y0 = U.land ? y + h - (rows.length * (kh + gap) + dh) : y;
+  rr(x, y0, w, dh, 10); ctx.fillStyle = C.ink; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(244,241,255,.5)"; ctx.stroke();
+  const s = c.res !== null ? c.s + " = " + c.res : c.s || "TAPE TON CALCUL"; text(s, x + w / 2, y0 + dh / 2, { size: fitSize(s, w - 16, 22, 16, 900), wt: 900, col: c.s ? C.yel : C.dim });
+  rows.forEach((row, r) => row.forEach((k, i) => { const kx = x + i * (kw + gap), ky = y0 + dh + gap + r * (kh + gap), wide = k === "=" && U.land ? 1 : 0;
+    btn("k" + k, k, kx, ky, kw, kh, { fill: k === "=" ? C.yel : /\d/.test(k) ? "rgba(244,241,255,.2)" : "rgba(244,241,255,.1)", col: k === "=" ? C.ink : k === "+" || k === "−" ? C.yel : C.wht, size: 22 }); }));
+}
+function calcKey(k) {
+  const c = G.calc; if (!c || c.done) return; SND.tick();
+  if (k === "×") { G.calc = null; return; }
+  if (k === "C") { c.s = ""; c.res = null; return; }
+  if (c.res !== null) { c.s = ""; c.res = null; }
+  if (k === "=") { const m = /^(\d+) ([+−]) (\d+)$/.exec(c.s); if (!m) return; c.res = m[2] === "+" ? +m[1] + +m[3] : +m[1] - +m[3]; if (c.res >= 0 && c.res <= 180) { armNum(c.res); c.done = 0.001; SND.clack(); } return; }
+  if (k === "+" || k === "−") { if (/^\d+$/.test(c.s)) c.s += " " + k + " "; return; }
+  if (/\d{3}$/.test(c.s)) return; c.s += k;
 }
 function drawHud(now) {
-  const l = act(), y1 = TOP + 34;
-  // le panneau du carrefour
-  if (l && l.J.sign) { const s = "PANNEAU : SORTIE " + l.J.sign + "°"; text(s, W / 2, 34, { size: fitSize(s, W - 140, 20, 16, 900), wt: 900, col: C.ink, bg: C.grn, pad: 9 }); }
-  // la phrase du moment : l'histoire, puis le message, puis la consigne du carrefour
-  if (G.cap) cap(G.cap.s, G.cap.col, H * 0.28, true);
-  else if (G.msg) cap(G.msg.s, G.msg.col, y1);
-  else if (l && l.J.say && R.mode !== "crash" && !(G.choice && G.choice.rail)) cap(l.J.say, C.wht, y1);
-  // la bande « TES YEUX MENTENT » (le Glitch)
-  if (G.ban && R.mode === "crash") { /* seulement pendant la chute : au ré-essai, rien ne cache le rapporteur */ const s = "TES YEUX MENTENT", n = calm() ? 1 : clamp((now - G.ban) / 500, 0, 1); text(s.slice(0, Math.max(1, Math.ceil(s.length * n))), W / 2, H * 0.3, { size: clamp(W * 0.08, 24, 40), wt: 900, col: C.pink, glow: C.pink, bg: "rgba(16,19,42,.92)", pad: 12 }); }
-  // les petits cris (BOOST, AIR, IL TE SUIT) au-dessus du rider
+  const l = act(), jn = l && l.jn, y1 = TOP + 34;
+  // le nom de la règle (seulement tant qu'elle est neuve : ensuite, au joueur de la reconnaître)
+  if (jn && jn.kind === "fig" && (jn.aide === 1 || jn.aide === 2) && !G.toast) { const s = "RÈGLE : " + RULES[jn.rule].name; text(s, V.w / 2, 34, { size: fitSize(s, V.w - 150, 19, 16, 900), wt: 900, col: C.ink, bg: C.grn, pad: 9 }); }
+  if (G.toast) { const s = G.toast.s, u = G.toast.t; text(s, V.w / 2, 34, { size: fitSize(s, V.w - 150, 19, 16, 900), wt: 900, col: C.ink, bg: C.yel, pad: 9, a: clamp(Math.min(u / 0.2, (3.2 - u) / 0.3), 0, 1) }); }
+  // une phrase à la fois : l'histoire, sinon le message, sinon l'étape de la découverte, sinon la consigne du carrefour
+  let s = null, col = C.wht;
+  if (G.cap) cap(G.cap.s, G.cap.col, V.cy - V.h * 0.22, true);
+  else if (G.msg) { s = G.msg.s; col = G.msg.col; }
+  else if (jn && jn.ph) { const R0 = RULES[jn.rule], g = jn.g[0];
+    s = { look1: R0.look[0], look2: R0.look[1], sweep: R0.sweep, whole: R0.whole, tag: "LE TAG ROSE DIT : CETTE PART FAIT " + g + "°", find: "ET L'AUTRE PART ? AMÈNE LE BRAS AU ROND VERT", sum: g + " + " + jn.want + " = " + jn.tot + " · " + R0.sum }[jn.ph]; col = jn.ph === "whole" || jn.ph === "sum" ? C.yel : C.wht; }
+  else if (jn && jn.kind === "fig" && jn.aide >= 2 && !G.lock && R.mode !== "crash") { s = (jn.aide === 2 && jn.say && !G.choice ? jn.say + " · " : "") + formula(jn); col = C.yel; }
+  else if (jn && jn.say && !G.choice && !G.lock && R.mode !== "crash") s = jn.say;
+  if (s) cap(s, col, y1);
+  // « TES YEUX MENTENT » : seulement pendant la chute devant une règle qu'on n'a pas encore
+  if (G.ban && R.mode === "crash") { const t = "TES YEUX MENTENT", n = calm() ? 1 : clamp(R.crash.t / 0.5, 0, 1); text(t.slice(0, Math.max(1, Math.ceil(t.length * n))), V.cx, V.cy - V.h * 0.2, { size: clamp(V.w * 0.08, 24, 40), wt: 900, col: C.pink, glow: C.pink, bg: "rgba(16,19,42,.92)", pad: 12 }); }
+  // les calculs trouvés, peints derrière toi ; les petits cris au-dessus du rider
+  G.eqs.forEach(e => { const q = w2s(e.p); if (q[0] < -100 || q[0] > W + 100 || q[1] < TOP || q[1] > H) return; if (act() && act().B === e.p) return; text(e.s, q[0], q[1] + 44, { size: 17, wt: 900, col: C.yel, a: calm() ? 0.9 : clamp(e.t / 0.4, 0, 0.9), glow: calm() ? null : C.yel, noTxt: true }); });
   G.pops.forEach(p => { const q = w2s(p.p), u = p.t / 1.1; text(p.s, q[0], q[1] - 50 - 40 * u, { size: 20, wt: 900, col: p.col, a: 1 - u * u, glow: calm() ? null : p.col, noTxt: true }); });
-  // ton angle (à partir des nombres) et, après la chute du Glitch, − et +
-  if (l && l.J.num && G.choice) { const s = "TON ANGLE : " + G.choice.th + "°"; text(s, W / 2, H < 480 && W > 480 ? H - 54 : H - 112, { size: 22, wt: 900, col: C.wht, bg: "rgba(16,19,42,.9)", pad: 10 }); }
-  if (l && G.retry && l.J.glitch && R.mode === "wait") { btn("minus", "−", 16, H - 84, 84, 60, { fill: "rgba(244,241,255,.18)", col: C.wht, size: 30 }); btn("plus", "+", W - 100, H - 84, 84, 60, { fill: "rgba(244,241,255,.18)", col: C.wht, size: 30 }); }
-  // les traits de vitesse (BOOST)
+  // les traits de vitesse (BOOST) ; les lignes du Glitch
   if (R.boost && R.mode === "ride" && !calm() && G.ph === "run") { const v = eyeVec(R.seg.h, G.k), a = Math.atan2(v[1], v[0]); ctx.save(); ctx.strokeStyle = "rgba(244,241,255,.25)"; ctx.lineWidth = 2; for (let i = 0; i < 14; i++) { const s0 = (i * 97 + Math.floor(now / 40) * 53) % 1000 / 1000, x = (i * 173) % W, y = (s0 * H + i * 61) % H, L = 40 + (i % 3) * 30; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(a) * L, y - Math.sin(a) * L); ctx.stroke(); } ctx.restore(); }
-  // les lignes du Glitch
-  if (G.k && !calm()) for (let i = 0; i < 5; i++) { const y = ((i * 131 + Math.floor(now / 70) * 37) % Math.max(1, H)); ctx.fillStyle = i % 2 ? "rgba(255,47,208,.1)" : "rgba(47,255,224,.09)"; ctx.fillRect(0, y, W, 3); }
-  // le son
+  if (Math.abs(G.k) > 0.05 && !calm()) for (let i = 0; i < 5; i++) { const y = ((i * 131 + Math.floor(now / 70) * 37) % Math.max(1, H)); ctx.fillStyle = i % 2 ? "rgba(255,47,208,.1)" : "rgba(47,255,224,.09)"; ctx.fillRect(0, y, W, 3); }
   btnCircle(W - 30, 30, () => { const x = W - 30, y = 30; ctx.fillStyle = C.wht; ctx.beginPath(); ctx.moveTo(x - 10, y - 4); ctx.lineTo(x - 5, y - 4); ctx.lineTo(x + 1, y - 9); ctx.lineTo(x + 1, y + 9); ctx.lineTo(x - 5, y + 4); ctx.lineTo(x - 10, y + 4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.wht; ctx.lineWidth = 2.5; if (SAVE.mute) { ctx.beginPath(); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x + 13, y + 5); ctx.moveTo(x + 13, y - 5); ctx.lineTo(x + 5, y + 5); ctx.stroke(); } else { ctx.beginPath(); ctx.arc(x + 3, y, 8, -0.7, 0.7); ctx.stroke(); } });
   hit("mute", W - 54, 6, 48, 48);
-  if (G.ph !== "end") text("la course · essai " + VERSION, 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
+  if (G.ph === "title") text("essai " + VERSION, 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
 }
 function btnCircle(x, y, ico) { ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.fillStyle = "rgba(244,241,255,.18)"; ctx.fill(); ico(); }
 function drawTitle(now) {
   ctx.fillStyle = "rgba(11,13,26,.45)"; ctx.fillRect(0, 0, W, H);
-  const big = clamp(Math.min(W * 0.36, H * 0.24), 70, 170), cy = H * 0.24;
+  const low = H < 480, big = clamp(Math.min(W * 0.36, H * 0.24), 70, 170), cy = H * (low ? 0.2 : 0.24), has = RID.some(id => rs(id).key);
   ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-0.06); text("180", 0, 0, { size: big, wt: 900, col: C.pink, glow: C.pink }); ctx.restore();
-  text("LA COURSE", W / 2, cy + big * 0.72 + 6, { size: clamp(W * 0.07, 22, 34), wt: 900, col: C.yel });
-  text("TOUCHE POUR ROULER", W / 2, H < 480 ? H - 104 : H - 140, { size: 20, wt: 900, col: C.wht, bg: "rgba(16,19,42,.85)", pad: 10, a: calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 500)) });
-  hit("start", 0, TOP, W, H - TOP - 90);
-  const lab = "MOINS D'EFFETS", lw = tw(lab, 16, 700), bx = W / 2 - (lw + 34) / 2, by = H - 60;
+  const zc = clamp(W * 0.07, 22, 34); text("LA COURSE", W / 2, cy + big * 0.64 + zc * 0.6 + 12, { size: zc, wt: 900, col: C.yel });
+  const yT = low ? H - 108 : has ? H - 190 : H - 140;
+  const sT = has ? "TOUCHE : UNE NOUVELLE VILLE" : "TOUCHE POUR ROULER"; text(sT, W / 2, yT, { size: fitSize(sT, W - 60, 20, 16, 900), wt: 900, col: C.wht, bg: "rgba(16,19,42,.85)", pad: 10, a: calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 500)) });
+  hit("start", 0, TOP, W, yT + 30 - TOP);
+  const lab = "MOINS D'EFFETS", lw = tw(lab, 16, 700), ww = 190, side = low && has;   // écran bas : « moins d'effets » et « repartir de zéro » côte à côte
+  const bx = side ? W / 2 - (lw + 34 + 24 + ww) / 2 : W / 2 - (lw + 34) / 2, by = low ? H - 44 : has ? H - 126 : H - 60;
   rr(bx, by - 11, 22, 22, 5); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke();
   if (calm()) { ctx.strokeStyle = C.grn; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(bx + 5, by); ctx.lineTo(bx + 10, by + 6); ctx.lineTo(bx + 18, by - 6); ctx.stroke(); }
   text(lab, bx + 34, by, { size: 16, wt: 700, col: C.wht, al: "left" });
   hit("calm", bx - 12, by - 24, lw + 58, 48);
+  if (has) btn("wipe", G.wipe ? "SÛR ? TOUT EFFACER" : "REPARTIR DE ZÉRO", side ? bx + lw + 34 + 24 : W / 2 - ww / 2, side ? H - 68 : H - 84, ww, 48, { fill: "rgba(244,241,255,.14)", col: G.wipe ? C.ora : C.wht, size: 16 });
 }
+function pipsRow(x, y, n, r = 5) { for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x + (i - 1) * (r * 2 + 5), y, r, 0, TAU); if (i < n) { ctx.fillStyle = C.grn; ctx.fill(); } else { ctx.lineWidth = 2; ctx.strokeStyle = "rgba(244,241,255,.55)"; ctx.stroke(); } } }
 function drawEnd(now) {
-  const u = G.endT, low = H < 480, bh = low ? 48 : 60, btnY = H - bh - (low ? 14 : 24), crewY = btnY - (low ? 30 : 40), sp = low ? 1.55 : 1.9;
-  ctx.fillStyle = `rgba(11,13,26,${Math.min(0.75, u * 0.8)})`; ctx.fillRect(0, 0, W, H);
-  const L = [["TES YEUX MENTENT.", C.pink], ["LES NOMBRES, EUX, DISENT VRAI.", C.yel], ["TA BANDE ROULE AVEC TOI.", C.grn], ["D'AUTRES SONT TOMBÉS PLUS LOIN.", C.wht], ["CHAQUE RÈGLE EN RELÈVE UN.", C.wht]];
-  // une seule taille pour les 5 lignes (16 au moins), qui tient en largeur et en hauteur : rien ne chevauche ta bande ni le bouton
-  let z = Math.max(16, Math.min(clamp(W * 0.06, 20, 30), (crewY - 46 - TOP + 10) / (4 * sp + 1)));
-  L.forEach(([s]) => { z = Math.min(z, fitSize(s, W - 32, z, 16, 900)); });
-  const y0 = Math.max(TOP - 10 + z / 2, Math.min(H * 0.3 - z * 3.8, crewY - 46 - z * 4 * sp - z / 2));
-  L.forEach(([s, col], i) => { const t = u - 0.4 - i * 1.0; if (t > 0 || calm()) text(s, W / 2, y0 + i * z * sp, { size: z, wt: 900, col, glow: i === 0 ? C.pink : null, a: calm() ? 1 : clamp(t / 0.4, 0, 1) }); });
-  if (u > 4.6 || calm()) {   // ta bande, là, à toi
-    const n = G.crew.length + 1, gx = Math.min(46, (W - 40) / n), x0 = W / 2 - gx * (n - 1) / 2, a = calm() ? 1 : clamp((u - 4.6) / 0.4, 0, 1);
-    ctx.save(); ctx.globalAlpha = a; for (let i = 0; i < n; i++) { const b = calm() ? 0 : Math.sin(G.t * 6 + i) * 2; rider(x0 + i * gx, crewY + b, -Math.PI / 2, low ? 0.6 : 0.8, i ? G.crew[i - 1] : undefined); } ctx.restore();
+  const u = G.endT, low = H < 480, bh = low ? 48 : 60, btnY = H - bh - (low ? 12 : 24), calmOn = calm(), A = t => calmOn ? 1 : clamp((u - t) / 0.4, 0, 1);
+  ctx.fillStyle = `rgba(11,13,26,${Math.min(0.8, u * 0.9)})`; ctx.fillRect(0, 0, W, H);
+  const g = goal(), L0 = [["CE PASSAGE DEMANDE UNE AUTRE RÈGLE.", C.pink], [G.gained.length ? "TU EN AS GAGNÉ " + G.gained.length + " : ELLES SONT À TOI." : "TES RÈGLES REVIENNENT, MÉLANGÉES.", C.yel]];
+  if (g) { const one = "POUR RELEVER UN RIDER : " + g; if (tw(one, 16, 900) <= W - 28) L0.push([one, C.wht]); else L0.push(["POUR RELEVER UN RIDER :", C.wht], [g, C.wht]); }   // la suite : ce qu'il manque à la règle la moins tenue
+  else L0.push(["TU LES TIENS TOUTES LES 2.", C.wht]);
+  const L = []; L0.forEach(([s, col], gi) => { const t = 0.3 + Math.min(gi, 2) * 0.9;   // écran étroit : une phrase trop longue passe sur 2 lignes
+    if (tw(s, 16, 900) <= W - 28) return L.push([s, col, t]); const w = s.split(" "); let best = null;
+    for (let i = 1; i < w.length; i++) { if (w[i] === ":") continue; const a = w.slice(0, i).join(" "), c = w.slice(i).join(" "), m = Math.max(tw(a, 16, 900), tw(c, 16, 900)); if (!best || m < best.m) best = { a, c, m }; }
+    L.push([best.a, col, t], [best.c, col, t]); });
+  const cardH = low ? 58 : 76, crewY = btnY - (low ? 26 : 36), cardY = crewY - (low ? 34 : 46) - cardH, sp = low ? 1.5 : 1.6, nl = L.length - 1;
+  let z = Math.max(16, Math.min(clamp(W * 0.055, 18, 26), (cardY - 14 - TOP + 10) / (nl * sp + 1)));
+  L.forEach(([s]) => { z = Math.min(z, fitSize(s, W - 28, z, 16, 900)); });
+  const y0 = Math.max(TOP - 12 + z / 2, cardY - 16 - z * nl * sp - z / 2);
+  L.forEach(([s, col, t], i) => { if (A(t) > 0) text(s, W / 2, y0 + i * z * sp, { size: z, wt: 900, col, a: A(t) }); });
+  // tes règles : une carte chacune, avec ce que tu tiens déjà (3 points = tu la tiens bien), et la suivante, fermée
+  if (A(3) > 0) { const ids = RID.filter(id => rs(id).key), n = ids.length + 1, cw = Math.min(124, (W - 24 - (n - 1) * 8) / n), x0 = W / 2 - (n * cw + (n - 1) * 8) / 2;
+    ctx.save(); ctx.globalAlpha = A(3);
+    for (let i = 0; i < n; i++) { const x = x0 + i * (cw + 8), id = ids[i]; rr(x, cardY, cw, cardH, 10); ctx.fillStyle = id ? "rgba(244,241,255,.14)" : "rgba(244,241,255,.06)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = id ? C.yel : "rgba(244,241,255,.35)"; ctx.stroke();
+      text(id ? RULES[id].name : "?", x + cw / 2, cardY + cardH * 0.36, { size: id ? fitSize(RULES[id].name, cw - 12, 17, 16, 900) : 22, wt: 900, col: id ? C.wht : C.dim, a: A(3) }); if (id) pipsRow(x + cw / 2, cardY + cardH * 0.74, pips(id)); }
+    ctx.restore(); }
+  if (A(3.6) > 0) {   // ta bande
+    const n = G.crew.length + 1, gx = Math.min(44, (W - 40) / n), x0 = W / 2 - gx * (n - 1) / 2;
+    ctx.save(); ctx.globalAlpha = A(3.6); for (let i = 0; i < n; i++) { const b = calmOn ? 0 : Math.sin(G.t * 6 + i) * 2; rider(x0 + i * gx, crewY + b, -Math.PI / 2, low ? 0.55 : 0.75, i ? G.crew[i - 1] : undefined); } ctx.restore();
   }
-  if (u > 5.2 || (calm() && u > 1)) { const gw = Math.min(W - 40, 320); btn("again", "REJOUER LA COURSE", W / 2 - gw / 2, btnY, gw, bh, { size: 20 }); }
+  if (u > 4.2 || (calmOn && u > 1)) { const gw = Math.min(W - 40, 340); btn("again", "REJOUER · NOUVELLE VILLE", W / 2 - gw / 2, btnY, gw, bh, { size: 19 }); }
 }
 function draw(now) {
   HITS = []; TXT = [];
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  bg(now); drawWorld(now); drawJunction(now);
+  bg(now); drawWorld(now);
+  if (G.ph === "run") { drawJunction(now); figLabels(now); }
   if (G.ph === "title") drawTitle(now);
   else if (G.ph === "end") drawEnd(now);
-  drawHud(now);
+  panelBg(); drawHud(now); if (G.ph === "run") drawCtl(now);
 }
 
 /* ================= LES GESTES ================= */
@@ -564,49 +755,59 @@ function press(id) {
   audioOn();
   if (id === "mute") { setMute(!SAVE.mute); return; }
   if (id === "calm") { SAVE.calm = !calm(); save(); return; }
-  if (id === "start") { start(); return; }
+  if (id === "start") { G.wipe = 0; start(); return; }
+  if (id === "wipe") { if (!G.wipe) { G.wipe = 1; return; } SAVE.r = {}; SAVE.first = false; SAVE.n = 0; SAVE.runs = 0; save(); reset(); return; }
   if (id === "again") { reset(); start(); return; }
-  if (id === "minus" || id === "plus") { const ch = G.choice || { th: 0, sd: 1 }; let v = ch.sd * ch.th + (id === "plus" ? 1 : -1) * act().ex.find(e => e.ok).s; setArm(Math.abs(v), v >= 0 ? 1 : -1); if (G.choice) G.choice.ok = 0; return; }
+  if (id === "go") return commit();
+  if (id === "calc") { if (act() && !G.lock) G.calc = { s: "", res: null, done: 0 }; return; }
+  if (id[0] === "k") return calcKey(id.slice(1));
+  if (id === "minus" || id === "plus") { const l = act(); if (!l || G.lock) return; armNum((G.choice ? G.choice.th : 0) + (id === "plus" ? 1 : -1)); return; }
 }
 function hitAt(p) { for (let i = HITS.length - 1; i >= 0; i--) { const h = HITS[i]; if (p[0] >= h.x && p[0] <= h.x + h.w && p[1] >= h.y && p[1] <= h.y + h.h) return h.id; } return null; }
 function ptr(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 cv.addEventListener("pointerdown", e => {
   e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p);
   if (id) { press(id); return; }
-  if (act() && (R.mode === "ride" || R.mode === "wait")) { PD = { arm: true }; G.hand = false; setArmFrom(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } }
+  const l = act(); if (!l || G.lock || G.calc) return;
+  if (DISC[l.jn.ph]) { if (l.jn.t > 0.7) l.jn.t = 99; return; }   // une phrase de la découverte : un toucher passe à la suivante
+  if (R.mode === "ride" || R.mode === "wait") { PD = { arm: true }; G.hand = false; setArmFrom(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } }
 });
-cv.addEventListener("pointermove", e => { if (PD && PD.arm) setArmFrom(ptr(e)); });
-function release() { const was = PD; PD = null; if (!was) return; const l = act(); if (l && R.mode === "wait" && G.choice && G.choice.rail && !G.retry) roll(l); }
-function roll(l) { R.mode = l.J.glitch && G.k ? "unwarp" : "ride"; R.wait = 0; R.v = 0; }   // il repart (au Glitch : la ville se redresse d'abord)
+cv.addEventListener("pointermove", e => { if (PD && PD.arm && !G.lock) setArmFrom(ptr(e)); });
+function release() { PD = null; }
 cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
 addEventListener("keydown", e => {
   const k = e.key;
   if (k === "m" || k === "M") { SAVE.calm = !calm(); save(); return; }
   if (G.ph === "title" && (k === "Enter" || k === " ")) { e.preventDefault(); start(); return; }
   if (G.ph === "end" && (k === "Enter" || k === " ")) { e.preventDefault(); press("again"); return; }
-  const l = act(); if (!l) return;
-  if (k === "ArrowUp" || k === "ArrowDown") {   // d'un rail à l'autre
-    e.preventDefault(); const S = snaps(l).map(q => ({ ...q, v: q.sd * q.th })).sort((a, b) => a.v - b.v), cur = G.choice ? G.choice.sd * G.choice.th : null;
-    let i = cur === null ? 0 : S.findIndex(q => q.v === cur); i = cur === null ? 0 : (i + (k === "ArrowUp" ? 1 : -1) + S.length) % S.length; setArm(S[i].th, S[i].sd);
+  const l = act(); if (!l || G.lock) return; const jn = l.jn;
+  if (k === "Enter" || k === " ") { e.preventDefault(); if (DISC[jn.ph]) { jn.t = 99; return; } commit(); return; }
+  if (jn.kind === "eye") {
+    if (k.startsWith("Arrow")) { e.preventDefault(); const S = jn.rays.map(q => ({ ...q, v: q.sd * q.a })).sort((a, b) => a.v - b.v), cur = G.choice ? G.choice.sd * G.choice.th : null, fw = k === "ArrowUp" || k === "ArrowRight"; let i = S.findIndex(q => q.v === cur); i = i < 0 ? (fw ? 0 : S.length - 1) : (i + (fw ? 1 : S.length - 1)) % S.length; setArm(S[i].a, S[i].sd, true); }
+    return;
   }
-  if (k === "ArrowLeft" || k === "ArrowRight") { e.preventDefault(); const ch = G.choice || { th: 0, sd: 1 }, v = ch.sd * ch.th + (k === "ArrowRight" ? 1 : -1); setArm(Math.abs(v), v >= 0 ? 1 : -1); if (G.choice) G.choice.ok = 0; }
-  if ((k === "Enter" || k === " ") && R.mode === "wait" && G.choice && G.choice.rail) { e.preventDefault(); roll(l); }
+  const cur = G.choice ? G.choice.th : 0;
+  if (jn.ph === "sweep" || jn.ph === "find") { if (k.startsWith("Arrow")) { e.preventDefault(); const tg = jn.ph === "sweep" ? jn.tot : jn.want, v = clamp(cur + (k === "ArrowUp" || k === "ArrowRight" ? 5 : -5), 0, 180); setArm(Math.abs(v - tg) < 5 ? tg : v, jn.s, false); } return; }
+  if (jn.ph) return;
+  if (k === "ArrowRight" || k === "ArrowLeft") { e.preventDefault(); armNum(cur + (k === "ArrowRight" ? 1 : -1)); }
+  if (k === "ArrowUp" || k === "ArrowDown") { e.preventDefault(); armNum(cur + (k === "ArrowUp" ? 5 : -5)); }
+  if (/^\d$/.test(k)) { const now = performance.now(); G.typed = (now - G.typedT < 1600 ? G.typed : "") + k; G.typedT = now; if (+G.typed > 180) G.typed = k; armNum(+G.typed); }   // au clavier : on tape le nombre
 });
 
 /* ================= LE JOURNAL (sur l'appareil seulement) et le robot ================= */
 const JL = []; function jlog(what, o = {}) { JL.push({ t: Math.round(performance.now() / 100) / 10, what, ...o }); }
 window.api = {
-  st: () => ({ ph: G.ph, leg: R.leg, mode: R.mode, seg: R.seg.kind, act: act() ? act().i : -1, choice: G.choice, msg: G.msg && G.msg.s, retry: G.retry, k: G.k, crew: G.crew.length, tags: G.tags.length, boost: R.boost, ban: !!G.ban }),
-  // où toucher pour poser le bras sur la sortie n° i, comme le ferait un joueur (à l'œil)
-  exitXY(i, r = 0.8) { const l = act(), J = w2s(l.B), v = eyeVec(l.ex[i].h, G.k), a = Math.atan2(v[1], v[0]), d = rapR() * r; return [J[0] + Math.cos(a) * d, J[1] + Math.sin(a) * d]; },
-  okIndex() { const l = act(); return l ? l.ex.findIndex(e => e.ok) : -1; },
-  press, reset, JL: () => JL, txt: () => TXT, hits: () => HITS, W: () => [W, H],
+  st: () => { const l = curLeg(), jn = l.jn, a = act(); return { ph: G.ph, leg: R.leg, legs: TR.legs.length, mode: R.mode, seg: R.seg.kind, act: a ? a.i : -1, choice: G.choice, lock: G.lock, msg: G.msg && G.msg.s, why: G.why || "", banWas: !!G.banWas, k: Math.round(G.k * 100) / 100, crew: G.crew.length, boost: R.boost, ban: !!G.ban, first: G.first, calc: G.calc && G.calc.s,
+    pips: RID.map(pips), goal: goal(), jn: jn ? { kind: jn.kind, rule: jn.rule, want: jn.want, eye: jn.eye, K: jn.K, ph: jn.ph, falls: jn.falls, aide: jn.aide, g: jn.g, dis: jn.dis, tot: jn.tot, key: jn.key, given: !!jn.given, rays: jn.rays.map(r => ({ a: r.a, sd: r.sd, role: r.role })) } : null, r: RID.map(id => ({ id, ...rs(id) })) }; },
+  // où toucher pour amener le bras vers un rail (a, sd), comme le ferait un joueur : à l'œil, sur l'écran tel qu'il est (tordu ou pas)
+  rayXY(a, sd, r = 0.82) { const l = act(), J = w2s(l.B), v = eyeVec(backH(l) + sd * rad(a), G.k), an = Math.atan2(v[1], v[0]), d = rapR() * r; return [J[0] + Math.cos(an) * d, J[1] + Math.sin(an) * d]; },
+  press, reset, JL: () => JL, txt: () => TXT, hits: () => HITS, W: () => [W, H], track: () => TR.legs.map(l => l.jn ? (l.jn.rule || "œil") + ":" + l.jn.want : "fin").join(" "),
 };
 
 /* ================= LA BOUCLE ================= */
 let last = performance.now();
-function frame(now) { const dt = Math.min(0.05, (now - last) / 1000) * SPD; last = now; update(dt); draw(now); requestAnimationFrame(frame); }
-resize(); reset(); requestAnimationFrame(frame);
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000) * SPD; last = now; if (!api.hold) update(dt); draw(now); requestAnimationFrame(frame); }   // (api.hold : le robot fige le jeu le temps d'une photo)
+resize(); V.w = W; V.h = H - TOP; reset(); layout(0); requestAnimationFrame(frame);
 </script>
 </body>
 </html>

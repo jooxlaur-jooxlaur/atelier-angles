@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d1a">
+<title>Rebonds (essai)</title>
+<!--LEXEND-->
+<style>
+html,body{margin:0;height:100%;background:#0b0d1a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Rebonds, un essai en 4 tirs. Tirs 1 et 2 : vise avec le doigt ou les flèches, puis TIRE (touche Entrée). Tirs 3 et 4 : règle ta cage sur le bon angle (au doigt, avec moins et plus, ou en tapant le nombre), puis PRÊT (touche Entrée)."></canvas>
+<script>
+"use strict";
+/* ================= REBONDS (démonstration, 16 décembre 2026) : une autre piste, à juger sur du jouable =================
+   Pourquoi : l'adulte a demandé si un jeu « totalement différent » pouvait atteindre les mêmes buts, puis :
+   « tu peux en parallèle créer la démonstration pour les rebonds ». Ce fichier est cette démonstration, à part de tout le reste.
+   L'idée : une salle vue de dessus, une balle qui rebondit. Un rebond garde son angle : c'est une règle d'angles
+   qu'on VOIT dans la vraie vie (billard, foot, hockey). 4 tirs, 2 minutes :
+   1. tu tires dans la cage (à l'œil : le plaisir du tir) ;
+   2. un mur bloque : il faut un rebond. Tes essais restent tracés, avec les 2 angles du rebond et leur nombre (le même) ;
+   3. la balle arrive, l'écran est déformé (l'œil ment) : tu règles ta cage sur le NOMBRE (l'angle garde sa valeur) ;
+   4. le nombre est donné avec le pointillé d'équerre (le petit carré) : 90 − 25, la règle du Coin revient dans un rebond.
+   Jamais de réussite à l'œil aux tirs 3 et 4 (le robot « tricheur » le vérifie) ; une cage ratée dit son pourquoi,
+   puis une NOUVELLE balle arrive avec un autre nombre (la réponse d'avant ne ressert pas) ; 3e raté : la réponse est donnée.
+   Rien n'est gardé sur l'appareil, sauf « moins d'effets » et le son. */
+const VITE = /[?&]vite/.test(location.search);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
+const KEY = "angles-rebonds-essai";
+const VERSION = "0.1";
+const FONT = "Lexend, system-ui, sans-serif";
+const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const TAU = Math.PI * 2;
+const wrap = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };   // un angle entre -π et π
+let SAVE = { mute: false };
+try { SAVE = { ...SAVE, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { } };
+const calm = () => SAVE.calm ?? RM;
+
+/* ================= LE SON ================= */
+let AC = null, master = null, musicG = null, nextBeat = 0, step = 0;
+function audioOn() {
+  if (AC) { if (AC.state === "suspended") AC.resume(); return; }
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  AC = new A(); master = AC.createGain(); master.gain.value = SAVE.mute ? 0 : 0.8; master.connect(AC.destination);
+  musicG = AC.createGain(); musicG.gain.value = 0.2; musicG.connect(master);
+  const nb = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  SND.noise = nb; nextBeat = AC.currentTime + 0.1;
+}
+const SND = {
+  noise: null,
+  tone(f, t, dur, type = "sine", vol = 0.3, f2) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02); },
+  hiss(t, dur, f = 3000, vol = 0.2, dest) { if (!AC || !SND.noise) return; const s = AC.createBufferSource(); s.buffer = SND.noise; const fl = AC.createBiquadFilter(); fl.type = "highpass"; fl.frequency.value = f; const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(dest || master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02); },
+  tick() { if (AC) SND.tone(1900, AC.currentTime, 0.025, "square", 0.05); },
+  clack() { if (!AC) return; const t = AC.currentTime; SND.tone(1500, t, 0.04, "square", 0.12); SND.tone(160, t, 0.09, "sine", 0.3, 90); vib(12); },
+  land() { if (!AC) return; const t = AC.currentTime; SND.tone(2600, t, 0.03, "square", 0.08); SND.tone(110, t, 0.18, "sine", 0.4, 60); vib(15); },
+  bail() { if (!AC) return; const t = AC.currentTime; SND.tone(620, t, 0.5, "sine", 0.25, 70); SND.tone(180, t + 0.55, 0.35, "sine", 0.3, 420); vib(40); },
+  spray() { if (AC) SND.hiss(AC.currentTime, 0.4, 2600, 0.12); },
+  glitch() { if (!AC) return; const t = AC.currentTime; for (let i = 0; i < 9; i++) SND.tone(80 + Math.random() * 900, t + i * 0.07, 0.07, "square", 0.07); SND.hiss(t, 0.7, 500, 0.15); },
+  win() { if (!AC) return; const t = AC.currentTime; [440, 554, 659, 880].forEach((f, i) => SND.tone(f, t + i * 0.09, 0.3, "triangle", 0.16)); SND.hiss(t + 0.3, 0.6, 1200, 0.06); },
+  card() { if (!AC) return; const t = AC.currentTime; [523, 659, 784, 1047, 1319].forEach((f, i) => SND.tone(f, t + i * 0.08, 0.4, "triangle", 0.15)); },
+  drop() { if (AC) SND.tone(300, AC.currentTime, 0.25, "sine", 0.15, 90); },
+  no() { if (AC) SND.tone(240, AC.currentTime, 0.18, "triangle", 0.12, 200); },
+};
+function vib(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
+
+SND.boost = () => { if (!AC) return; const t = AC.currentTime; SND.tone(220, t, 0.25, "sawtooth", 0.07, 700); SND.hiss(t, 0.2, 900, 0.08); vib(10); };
+function setMute(m) { SAVE.mute = m; save(); if (master) master.gain.value = m ? 0 : 0.8; }
+function fitSize(s, maxw, big, small = 16, wt = 800) { let z = big; while (z > small && tw(s, z, wt) > maxw) z--; return z; }
+function hitAt(p) { for (let i = HITS.length - 1; i >= 0; i--) { const h = HITS[i]; if (p[0] >= h.x && p[0] <= h.x + h.w && p[1] >= h.y && p[1] <= h.y + h.h) return h.id; } return null; }
+function ptr(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+
+/* ================= LES 4 TIRS =================
+   shoot : c'est toi qui tires (à l'œil : le plaisir, et la règle se voit sur tes propres tirs).
+   guess : la balle arrive, tu règles ta cage là où elle va repartir. L'écran est déformé (l'œil ment), le nombre dit vrai. */
+const AR = 360;   // la salle : un carré de 360 de côté
+const LV = [
+  { kind: "shoot", C: [70, 300], cage: [60, 130], aim: -72, caps: ["VISE LA CAGE, PUIS TIRE"] },
+  { kind: "shoot", C: [70, 300], cage: [230, 300], aim: -30, block: [170, 150, 40, 210], tip: [224, 0], caps: ["LE MUR BLOQUE : FAIS REBONDIR LA BALLE"] },
+  { kind: "guess", P: [225, 0], ex: 1, K: 0.7, d: 250, as: [40, 50, 35, 55], caps: ["PANNE ! L'ÉCRAN SE DÉFORME", "OÙ REPART LA BALLE ? RÈGLE TA CAGE"] },
+  { kind: "guess", P: [150, 0], ex: -1, K: 0.6, d: 190, as: [65, 60, 70, 55], norm: true, caps: ["ICI, LE NOMBRE EST AVEC LE POINTILLÉ"] },
+];
+const G = { ph: "title" };
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1; const TOP = 64, S = { sc: 1, ox: 0, oy: 0 };
+function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
+addEventListener("resize", resize);
+const lvNow = () => LV[G.lv];
+function ui() {
+  const land = W > H * 1.2 && H < 600, m = 12, guess = G.ph === "play" && lvNow().kind === "guess";
+  if (land) { const w = 190, x = W - w - m, goY = H - m - 56, pmY = goY - 8 - 52; return { land, pw: w + 2 * m, ph: 0, go: [x, goY, w, 56], minus: [x, pmY, 62, 52], plus: [x + w - 62, pmY, 62, 52], read: [x + w / 2, pmY + 26, w - 132], lab: [x + w / 2, pmY - 20], cap: [x + w / 2, 72, w, guess ? pmY - 40 : goY - 10] }; }
+  const goY = H - m - 56, r1 = goY - 8 - 52;
+  return { land, pw: 0, ph: guess ? H - r1 + 8 : H - goY + 8, go: [m, goY, W - 2 * m, 56], minus: [m, r1, 62, 52], plus: [W - m - 62, r1, 62, 52], read: [W / 2, r1 + 26, W - 2 * m - 140], lab: null, cap: [W / 2, TOP + 6, W - 24, TOP + 62] };
+}
+function layout() { const u = ui(), x0 = 10, x1 = W - u.pw - 10, y0 = u.land ? 10 : TOP + 66, y1 = H - u.ph - 8, sc = Math.min((x1 - x0) / 396, (y1 - y0) / 366); S.sc = sc; S.ox = x0 + ((x1 - x0) - 396 * sc) / 2 + 3 * sc; S.oy = y0 + ((y1 - y0) - 366 * sc) / 2 + 3 * sc; }
+const pivY = () => G.ph === "play" && lvNow().P ? lvNow().P[1] : 0;
+function w2s(p) { return [S.ox + (p[0] + G.k * (p[1] - pivY())) * S.sc, S.oy + p[1] * S.sc]; }
+function worldT() { const s = S.sc * DPR; ctx.setTransform(s, 0, G.k * s, s, DPR * S.ox - G.k * pivY() * s, DPR * S.oy); }
+const dialR = () => clamp(S.sc * 96, 64, 104);
+let TXT = [], HITS = [];
+function text(s, x, y, o = {}) {
+  const size = o.size || 18, wt = o.wt || 700;
+  ctx.font = `${wt} ${size}px ${FONT}`;
+  const w = ctx.measureText(s).width, al = o.al || "center";
+  const x0 = al === "center" ? x - w / 2 : al === "right" ? x - w : x;
+  if (o.bg) { const p = o.pad || 8; rr(x0 - p, y - size * 0.72 - p * 0.6, w + 2 * p, size * 1.3 + p * 1.2, o.r || 10); ctx.fillStyle = o.bg; ctx.fill(); if (o.bd) { ctx.lineWidth = 2.5; ctx.strokeStyle = o.bd; ctx.stroke(); } }
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  if (o.glow) { ctx.save(); ctx.globalAlpha = (o.a ?? 1) * 0.35; ctx.lineWidth = 6; ctx.strokeStyle = o.glow; ctx.lineJoin = "round"; ctx.strokeText(s, x0, y + size * 0.36); ctx.restore(); }
+  ctx.save(); ctx.globalAlpha = o.a ?? 1; ctx.fillStyle = o.col || C.wht; ctx.fillText(s, x0, y + size * 0.36); ctx.restore();
+  const m = ctx.getTransform(), cs = [[x0, y - size * 0.62], [x0 + w, y - size * 0.62], [x0, y + size * 0.58], [x0 + w, y + size * 0.58]].map(([u, v]) => [(m.a * u + m.c * v + m.e) / DPR, (m.b * u + m.d * v + m.f) / DPR]);
+  const bx0 = Math.min(...cs.map(c => c[0])), by0 = Math.min(...cs.map(c => c[1])), bx1 = Math.max(...cs.map(c => c[0])), by1 = Math.max(...cs.map(c => c[1]));
+  const box = { s, x: bx0, y: by0, w: bx1 - bx0, h: by1 - by0, size: size * Math.hypot(m.a, m.b) / DPR, a: o.a ?? 1, layer: o.layer || 0 };
+  if ((o.a ?? 1) > 0.5 && !o.noTxt) TXT.push(box);
+  return box;
+}
+function tw(s, size, wt = 800) { ctx.font = `${wt} ${size}px ${FONT}`; return ctx.measureText(s).width; }
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function hit(id, x, y, w, h) { HITS.push({ id, x, y, w, h }); }
+/* le chapeau sur tout le nom de l'angle (^AOB) */
+function btn(id, label, x, y, w, h, o = {}) {
+  rr(x, y, w, h, 14); ctx.fillStyle = o.fill || C.yel; ctx.fill();
+  if (o.bd) { ctx.lineWidth = 2.5; ctx.strokeStyle = o.bd; ctx.stroke(); }
+  const z = fitSize(label, w - 20, o.size || 18, 16, 900);
+  text(label, x + w / 2, y + h / 2, { size: z, wt: 900, col: o.col || C.ink });
+  hit(id, x, y, w, h); HITS[HITS.length - 1].btn = true;   // un vrai bouton : le robot vérifie qu'aucun texte ne passe dessous
+}
+
+
+/* ================= LE JEU ================= */
+function burst(p, cols, n = 16, sp = 170) { if (calm()) return; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.4 + Math.random()); G.parts.push({ x: p[0], y: p[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.5 + Math.random() * 0.4, col: cols[i % cols.length] }); } }
+function msg(s, col = C.ora, dur = 2.6) { G.msg = { s, col, t: 0, dur }; }
+function reset() { Object.assign(G, { ph: "title", lv: 0, k: 0, t: 0, parts: [], msg: null, caps: [], capT: 0, old: [], ball: null, typed: "", typedT: 0, shake: 0 }); }
+function start() { audioOn(); G.ph = "play"; G.lv = 0; setup(); }
+function setup() {
+  const lv = lvNow(); Object.assign(G, { caps: lv.caps.slice(), capT: 0, msg: null, old: [], ball: null, falls: 0, ri: 0, shots: 0, typed: "" });
+  if (lv.kind === "shoot") { G.mode = "aim"; G.aim = rad(lv.aim); } else { round(); if (G.lv === 2) SND.glitch(); }
+}
+function round() {   // une nouvelle balle, un nouveau nombre (après une cage ratée, la règle doit resservir, pas la réponse d'avant)
+  const lv = lvNow(), a = lv.as[G.ri % lv.as.length], u = [-lv.ex * Math.cos(rad(a)), Math.sin(rad(a))];
+  G.a = a; G.E = [lv.P[0] + u[0] * lv.d, lv.P[1] + u[1] * lv.d]; G.eye = Math.round(deg(Math.atan2(u[1], (u[0] + lv.K * u[1]) * -lv.ex)));   // ce que l'œil croit voir
+  G.mode = "set"; G.th = null; G.given = false; G.ball = null; G.ft = 0; G.typed = "";
+  if (G.falls >= 3) { G.given = true; G.th = a; msg("PAS GRAVE : ELLE REPART À " + a + "°", C.yel, 99); }
+}
+function cast(p, d, lv) {   // jusqu'où va la balle en ligne droite, et sur quoi elle tape
+  let best = { t: 1e9, n: [0, 0], q: p };
+  const tryHit = (t, n, chk) => { if (t > 1e-4 && t < best.t) { const q = [p[0] + d[0] * t, p[1] + d[1] * t]; if (!chk || chk(q)) best = { t, n, q }; } };
+  if (d[0] > 0) tryHit((AR - p[0]) / d[0], [-1, 0]); if (d[0] < 0) tryHit(-p[0] / d[0], [1, 0]);
+  if (d[1] > 0) tryHit((AR - p[1]) / d[1], [0, -1]); if (d[1] < 0) tryHit(-p[1] / d[1], [0, 1]);
+  if (lv.block) { const [bx, by, bw, bh] = lv.block, inY = q => q[1] >= by && q[1] <= by + bh, inX = q => q[0] >= bx && q[0] <= bx + bw;
+    if (d[0] > 0) tryHit((bx - p[0]) / d[0], [-1, 0], inY); if (d[0] < 0) tryHit((bx + bw - p[0]) / d[0], [1, 0], inY);
+    if (d[1] > 0) tryHit((by - p[1]) / d[1], [0, -1], inX); if (d[1] < 0) tryHit((by + bh - p[1]) / d[1], [0, 1], inX); }
+  best.goal = !!lv.cage && best.n[0] === -1 && Math.abs(best.q[0] - AR) < 1e-6 && best.q[1] >= lv.cage[0] && best.q[1] <= lv.cage[1];
+  return best;
+}
+function fire() {   // TIRE (c'est toi) ou PRÊT (la balle arrive)
+  const lv = lvNow();
+  if (lv.kind === "shoot") { if (G.mode !== "aim") return; const d = [Math.cos(G.aim), Math.sin(G.aim)]; G.ball = { p: lv.C.slice(), d, seg: cast(lv.C, d, lv), path: [lv.C.slice()], bn: [], t: 0 }; G.mode = "fly"; G.shots++; G.msg = null; SND.boost(); return; }
+  if (G.mode !== "set") return;
+  if (G.th === null) { msg("RÈGLE D'ABORD TA CAGE", C.wht, 1.8); return; }
+  G.mode = "fire"; G.ft = 0; G.ball = null; if (!G.given) G.msg = null; G.caps = G.caps.slice(-1); SND.clack();
+}
+function stepBall(dt) {
+  const b = G.ball, lv = lvNow(); let ds = 560 * dt; b.t += dt;
+  while (ds > 0) {
+    const left = b.seg.t - (b.s || 0);
+    if (ds < left) { b.s = (b.s || 0) + ds; b.p = [b.p[0] + b.d[0] * ds, b.p[1] + b.d[1] * ds]; return; }
+    ds -= left; b.p = b.seg.q.slice(); b.path.push(b.p.slice());
+    if (b.seg.goal) return goal();
+    const n = b.seg.n, dot = b.d[0] * n[0] + b.d[1] * n[1], din = b.d; b.d = [b.d[0] - 2 * dot * n[0], b.d[1] - 2 * dot * n[1]];
+    b.bn.push({ q: b.p.slice(), n, u1: [-din[0], -din[1]], u2: b.d.slice(), ang: Math.round(deg(Math.asin(Math.min(1, Math.abs(dot))))) });   // l'angle avec le mur : le même à l'arrivée et au départ
+    SND.clack(); burst(w2s(b.p), [C.rail, C.wht], 6, 90);
+    if (b.bn.length > 4) { G.old.push(b.path); if (G.old.length > 3) G.old.shift(); G.last = b; G.ball = null; G.mode = "aim"; SND.drop();
+      if (G.lv === 1 && G.caps.length === 1) G.caps = [G.shots >= 4 ? "VISE LE ROND SUR LE MUR DU HAUT" : G.shots >= 2 ? "REGARDE LES 2 NOMBRES AU REBOND" : G.caps[0]]; return; }
+    b.seg = cast(b.p, b.d, lv); b.s = 0;
+  }
+}
+function goal() {
+  const b = G.ball; G.last = b; G.mode = "goal"; G.gt = 0; SND.win(); G.shake = calm() ? 0 : 0.3; burst(w2s(b.p), [C.grn, C.yel, C.wht], 26, 240);
+  const k = b.bn[b.bn.length - 1];
+  if (G.lv === 1 && k) { G.caps = [["ELLE ARRIVE À " + k.ang + "°, ELLE REPART À " + k.ang + "°", 3], ["UN REBOND GARDE SON ANGLE", 2.4]]; G.capT = 0; G.gd = 5.6; }
+  else { G.caps = ["DEDANS !"]; G.capT = 0; G.gd = 1.3; }
+}
+function next() { G.lv++; if (G.lv >= LV.length) { G.ph = "end"; G.et = 0; G.k = 0; SND.card(); return; } setup(); }
+function whyG(lv, th) {   // le pourquoi d'une cage ratée, lié à ce qui a été répondu
+  const a = G.a, d = Math.abs(th - a);
+  if (lv.norm && th === 90 - a) return (90 - a) + "°, C'EST AVEC LE POINTILLÉ, PAS AVEC LE MUR";
+  if (d <= 4) return "PRESQUE ! À " + d + "° PRÈS";
+  if (Math.abs(th - G.eye) <= 8) return "TES YEUX MENTENT : SERS-TOI DU NOMBRE";
+  return lv.norm ? "AVEC LE MUR : 90 − " + (90 - a) + " = " + a + "°, DES 2 CÔTÉS" : "ELLE ARRIVE À " + a + "°, ELLE REPART À " + a + "°";
+}
+function update(dt) {
+  G.t += dt; layout();
+  if (G.msg) { G.msg.t += dt; if (G.msg.t > G.msg.dur) G.msg = null; }
+  if (G.caps.length > 1) { G.capT += dt; const c = G.caps[0], dur = Array.isArray(c) ? c[1] : 2.2; if (G.capT > dur) { G.caps.shift(); G.capT = 0; } }
+  G.parts.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; }); G.parts = G.parts.filter(p => p.t < p.life);
+  G.shake = Math.max(0, G.shake - dt);
+  if (G.typedT) { G.typedT -= dt; if (G.typedT <= 0) { G.typedT = 0; G.typed = ""; } }
+  if (G.ph === "end") { G.et += dt; return; }
+  if (G.ph !== "play") return;
+  const lv = lvNow(), kT = lv.kind === "guess" && G.mode === "set" ? lv.K : 0;
+  G.k += (kT - G.k) * (1 - Math.exp(-dt * 7)); if (Math.abs(G.k - kT) < 0.004) G.k = kT;
+  if (lv.kind === "shoot") {
+    if (G.mode === "fly") stepBall(dt);
+    else if (G.mode === "goal") { G.gt += dt; if (G.gt > G.gd) next(); }
+    return;
+  }
+  if (G.mode === "fire") {   // l'écran se redresse, puis la balle part : elle tape le mur et repart avec le même angle
+    G.ft += dt; const t = G.ft - 0.7, v = 430, a = rad(G.a), ex = [lv.ex * Math.cos(a), Math.sin(a)], t1 = lv.d / v, ok = G.th === G.a, reach = (dialR() + 20) / S.sc;
+    if (t < 0) return;
+    if (!G.ball) { G.ball = { p: G.E.slice(), path: [G.E.slice()], hit: false }; SND.boost(); }
+    const b = G.ball;
+    if (t < t1) b.p = [lerp(G.E[0], lv.P[0], t / t1), lerp(G.E[1], lv.P[1], t / t1)];
+    else {
+      if (!b.hit) { b.hit = true; b.path.push(lv.P.slice()); SND.clack(); burst(w2s(lv.P), [C.rail, C.wht], 8, 100); }
+      let s = (t - t1) * v; const far = Math.min(ex[0] > 0 ? (AR - lv.P[0]) / ex[0] : lv.P[0] / -ex[0], AR / ex[1]) - 4;
+      if (ok && s >= reach) { b.p = [lv.P[0] + ex[0] * reach, lv.P[1] + ex[1] * reach]; b.path[2] = b.p; G.mode = "hit"; G.gt = 0; G.gd = 1.5; SND.win(); G.shake = calm() ? 0 : 0.3; burst(w2s(b.p), [C.grn, C.yel, C.wht], 26, 240); G.caps = ["DEDANS !"]; G.msg = null; return; }
+      if (!ok && s >= far) { s = far; G.mode = "miss"; G.gt = 0; SND.drop(); msg(whyG(lv, G.th), C.ora, 99); }
+      b.p = [lv.P[0] + ex[0] * s, lv.P[1] + ex[1] * s]; b.path[2] = b.p;
+    }
+  } else if (G.mode === "hit") { G.gt += dt; if (G.gt > G.gd) next(); }
+  else if (G.mode === "miss") { G.gt += dt; if (G.gt > 3.4) { G.falls++; G.ri++; G.msg = null; round(); } }
+}
+
+/* ================= LE DESSIN ================= */
+function para(s, cx, y, maxw, col, maxLines = 2) {   // une phrase, sur 1 à 3 lignes
+  let z = 19, lines;
+  for (; z >= 16; z--) { lines = []; let cur = ""; s.split(" ").forEach(w => { const t = cur ? cur + " " + w : w; if (cur && tw(t, z, 900) > maxw) { lines.push(cur); cur = w; } else cur = t; }); lines.push(cur); if (lines.length <= maxLines) break; }
+  z = Math.max(16, z); const lh = z * 1.36, bw = Math.max(...lines.map(l => tw(l, z, 900))) + 20;
+  rr(cx - bw / 2, y - lh * 0.62, bw, lh * lines.length + 8, 10); ctx.fillStyle = "rgba(16,19,42,.9)"; ctx.fill();
+  lines.forEach((l, i) => text(l, cx, y + i * lh, { size: z, wt: 900, col }));
+}
+function wedge(q, v1, v2, r, col, al, line) { const a1 = Math.atan2(v1[1], v1[0]), a2 = Math.atan2(v2[1], v2[0]), ccw = wrap(a2 - a1) < 0;
+  if (al) { ctx.globalAlpha = al; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.arc(q[0], q[1], r, a1, a2, ccw); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+  if (line) { ctx.strokeStyle = col; ctx.lineWidth = line; ctx.beginPath(); ctx.arc(q[0], q[1], r * 0.8, a1, a2, ccw); ctx.stroke(); } }
+const LAB = [];   // les nombres : posés droits, par-dessus la salle (même déformée)
+function lab(s, p, col) { LAB.push({ s, p, col }); }
+function mid(v1, v2, r) { const m = [v1[0] + v2[0], v1[1] + v2[1]], l = Math.hypot(m[0], m[1]) || 1; return [m[0] / l * r, m[1] / l * r]; }
+function bounceMark(k, al, pulse) {   // au rebond : les 2 angles avec le mur, et leur nombre (le même)
+  const t = [-k.n[1], k.n[0]], s1 = Math.sign(k.u1[0] * t[0] + k.u1[1] * t[1]) || 1, w1 = [t[0] * s1, t[1] * s1], w2 = [-w1[0], -w1[1]], r = 44 * (pulse || 1);
+  wedge(k.q, w1, k.u1, r, C.pink, 0.3 * al, 3); wedge(k.q, w2, k.u2, r, C.yel, 0.3 * al, 3);
+  if (al > 0.5) { const m1 = mid(w1, k.u1, 62), m2 = mid(w2, k.u2, 62); lab(k.ang + "°", [k.q[0] + m1[0], k.q[1] + m1[1]], C.pink); lab(k.ang + "°", [k.q[0] + m2[0], k.q[1] + m2[1]], C.yel); }
+}
+function drawArena(now) {
+  const lv = lvNow(), guess = lv.kind === "guess", U = 1 / S.sc, side = guess ? clamp(1 - Math.abs(G.k) / lv.K, 0, 1) : 1;
+  worldT(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.globalAlpha = side; ctx.fillStyle = "rgba(62,232,255,.05)"; ctx.fillRect(0, 0, AR, AR); ctx.globalAlpha = 1;
+  const wall = (x0, y0, x1, y1, al = 1) => { ctx.globalAlpha = al; ctx.strokeStyle = "rgba(62,232,255,.28)"; ctx.lineWidth = 9 * U; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.strokeStyle = C.rail; ctx.lineWidth = 3.5 * U; ctx.stroke(); ctx.globalAlpha = 1; };
+  wall(0, 0, AR, 0); wall(0, 0, 0, AR, side); wall(0, AR, AR, AR, side);
+  if (lv.cage) { wall(AR, 0, AR, lv.cage[0]); wall(AR, lv.cage[1], AR, AR);   // la cage : un trou dans le mur, et son filet
+    ctx.strokeStyle = C.grn; ctx.lineWidth = 3 * U; ctx.beginPath(); ctx.moveTo(AR, lv.cage[0]); ctx.lineTo(AR + 28, lv.cage[0]); ctx.lineTo(AR + 28, lv.cage[1]); ctx.lineTo(AR, lv.cage[1]); ctx.stroke();
+    ctx.lineWidth = 1.2 * U; ctx.globalAlpha = 0.6; for (let y = lv.cage[0] + 10; y < lv.cage[1]; y += 10) { ctx.beginPath(); ctx.moveTo(AR, y); ctx.lineTo(AR + 28, y); ctx.stroke(); } for (let x = AR + 9; x < AR + 28; x += 9) { ctx.beginPath(); ctx.moveTo(x, lv.cage[0]); ctx.lineTo(x, lv.cage[1]); ctx.stroke(); } ctx.globalAlpha = 1;
+  } else wall(AR, 0, AR, AR, side);
+  if (lv.block) { const [x, y, w, h] = lv.block; ctx.fillStyle = "rgba(255,154,60,.22)"; ctx.fillRect(x, y, w, h); ctx.strokeStyle = C.ora; ctx.lineWidth = 3 * U; ctx.strokeRect(x, y, w, h); }
+  const line = (pts, col, lw, dash) => { if (pts.length < 2) return; ctx.strokeStyle = col; ctx.lineWidth = lw * U; ctx.setLineDash(dash ? [7 * U, 8 * U] : []); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); ctx.setLineDash([]); };
+  if (!guess) {
+    G.old.forEach(p => line(p, "rgba(244,241,255,.16)", 2));
+    const b = G.ball || (G.mode === "goal" || G.old.length ? G.last : null);
+    if (b) { line(G.ball ? b.path.concat([b.p]) : b.path, "rgba(62,232,255,.7)", 3); const k = G.mode === "goal" ? b.bn[b.bn.length - 1] : b.bn[0];
+      if (k && G.lv >= 1) bounceMark(k, 1, G.mode === "goal" && !calm() ? 1 + 0.12 * Math.sin(now / 160) : 1); }
+    if (lv.tip && G.shots >= 4 && G.mode === "aim") { ctx.strokeStyle = C.grn; ctx.lineWidth = 4 * U; ctx.beginPath(); ctx.arc(lv.tip[0], lv.tip[1], (13 + (calm() ? 0 : 3 * Math.sin(now / 200))) * U, 0, TAU); ctx.stroke(); }   // jamais bloqué : après 4 tirs, un rond montre où viser
+    if (G.mode === "aim") { const d = [Math.cos(G.aim), Math.sin(G.aim)], h = cast(lv.C, d, lv); line([lv.C, h.q], "rgba(244,241,255,.75)", 2.5, true); ctx.fillStyle = C.wht; ctx.beginPath(); ctx.arc(h.q[0], h.q[1], 4 * U, 0, TAU); ctx.fill(); }   // la visée s'arrête au premier mur : la suite, c'est la règle
+    ctx.save(); ctx.translate(lv.C[0], lv.C[1]); ctx.rotate(G.aim); ctx.fillStyle = C.yel; rr(0, -6, 30, 12, 4); ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, 14, 0, TAU); ctx.fill(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(0, 0, 6, 0, TAU); ctx.fill(); ctx.restore();
+  } else {
+    const P = lv.P, a = rad(G.a), u = [-lv.ex * Math.cos(a), Math.sin(a)], wIn = [-lv.ex, 0], wOut = [lv.ex, 0], exv = [lv.ex * Math.cos(a), Math.sin(a)], shown = G.mode === "miss" || G.mode === "hit" || (G.mode === "fire" && G.ball && G.ball.hit);
+    line([G.E, P], C.pink, 2.5, true);
+    if (lv.norm) { line([P, [P[0], P[1] + 150]], "rgba(244,241,255,.8)", 2.5, true); const q = 20; ctx.strokeStyle = C.yel; ctx.lineWidth = 3.5 * U; ctx.beginPath(); ctx.moveTo(P[0] - lv.ex * q, P[1]); ctx.lineTo(P[0] - lv.ex * q, P[1] + q); ctx.lineTo(P[0], P[1] + q); ctx.stroke();   // le petit carré : le pointillé est d'équerre avec le mur
+      wedge(P, [0, 1], u, 70, C.pink, 0, 3); const m = mid([0, 1], u, 84); lab((90 - G.a) + "°", [P[0] + m[0], P[1] + m[1]], C.pink);
+      if (G.falls >= 2 || shown) { wedge(P, wIn, u, 52, C.pink, 0.28, 0); if (shown) { const m2 = mid(wIn, u, 74); lab(G.a + "°", [P[0] + m2[0], P[1] + m2[1]], C.wht); } }
+    } else { wedge(P, wIn, u, 52, C.pink, G.falls >= 2 || shown ? 0.28 : 0, 3); const m = mid(wIn, u, 68); lab(G.a + "°", [P[0] + m[0], P[1] + m[1]], C.pink); }
+    if (G.falls >= 2 && !shown) wedge(P, wOut, exv, 52, C.yel, 0.12, 0);   // 2e cage ratée : la peinture montre les 2 angles du rebond
+    if (shown) { wedge(P, wOut, exv, 52, C.yel, 0.3, 3); const m = mid(wOut, exv, 68); lab(G.a + "°", [P[0] + m[0], P[1] + m[1]], C.yel); }
+    if (G.ball) line(G.ball.path.concat([G.ball.p]), "rgba(62,232,255,.7)", 3);
+    const an = Math.atan2(P[1] - G.E[1], P[0] - G.E[0]); ctx.save(); ctx.translate(G.E[0], G.E[1]); ctx.rotate(an); ctx.fillStyle = C.pink; rr(0, -6, 30, 12, 4); ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, 14, 0, TAU); ctx.fill(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(0, 0, 6, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  if (G.ball) { const p = G.ball.p; ctx.fillStyle = "rgba(62,232,255,.3)"; ctx.beginPath(); ctx.arc(p[0], p[1], 15 * U, 0, TAU); ctx.fill(); ctx.fillStyle = C.wht; ctx.beginPath(); ctx.arc(p[0], p[1], 8 * U, 0, TAU); ctx.fill(); }
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+function drawDial(now) {   // ta cage tourne autour du point de rebond ; son zéro est sur le mur, du côté où la balle repart
+  const lv = lvNow(), J = w2s(lv.P), Rw = dialR(), ex = lv.ex, dir = t => [ex * Math.cos(rad(t)), Math.sin(rad(t))], live = G.mode === "set";
+  ctx.save(); ctx.globalAlpha = live ? 1 : 0.55;
+  ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.arc(J[0], J[1], Rw, 0, Math.PI); ctx.closePath(); ctx.fillStyle = "rgba(244,241,255,.07)"; ctx.fill();
+  ctx.strokeStyle = "rgba(244,241,255,.7)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(J[0], J[1], Rw, 0, Math.PI); ctx.stroke();
+  for (let t = 0; t <= 180; t += 10) { const d = dir(t), q = t % 90 === 0 ? 14 : t % 30 === 0 ? 10 : 6; ctx.lineWidth = t % 90 === 0 ? 3 : 1.5; ctx.beginPath(); ctx.moveTo(J[0] + d[0] * (Rw - q), J[1] + d[1] * (Rw - q)); ctx.lineTo(J[0] + d[0] * Rw, J[1] + d[1] * Rw); ctx.stroke(); }
+  ctx.restore();
+  if (live) text("0°", J[0] + ex * (Rw + 20), J[1] + 15, { size: 16, wt: 800, col: C.dim });   // le zéro : sur le mur, du côté où la balle repart
+  const th = G.th === null ? 90 : G.th, d = dir(th), tip = [J[0] + d[0] * (Rw + 20), J[1] + d[1] * (Rw + 20)], col = G.th === null ? "rgba(255,210,63,.5)" : G.mode === "hit" ? C.grn : C.yel, pz = G.th === null && !calm() ? 1 + 0.12 * Math.sin(now / 200) : 1;
+  ctx.lineCap = "round"; ctx.strokeStyle = C.ink; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(J[0], J[1]); ctx.lineTo(tip[0], tip[1]); ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.setLineDash([2, 9]); ctx.stroke(); ctx.setLineDash([]);
+  const n = [-d[1], d[0]], g = 17 * pz, back = 16;   // la cage : ouverte vers le point de rebond
+  ctx.lineJoin = "round"; ctx.lineWidth = 5; ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(tip[0] - d[0] * 6 + n[0] * g, tip[1] - d[1] * 6 + n[1] * g); ctx.lineTo(tip[0] + d[0] * back + n[0] * g, tip[1] + d[1] * back + n[1] * g); ctx.lineTo(tip[0] + d[0] * back - n[0] * g, tip[1] + d[1] * back - n[1] * g); ctx.lineTo(tip[0] - d[0] * 6 - n[0] * g, tip[1] - d[1] * 6 - n[1] * g); ctx.stroke();
+}
+function drawCtl(now) {
+  const lv = lvNow(), U = ui(), guess = lv.kind === "guess";
+  if (guess) { const s0 = G.th === null ? "…" : G.th + "°", s = U.land ? s0 : "TA CAGE : " + s0;
+    if (U.lab) text("TA CAGE", U.lab[0], U.lab[1], { size: 16, wt: 800, col: C.wht });
+    text(s, U.read[0], U.read[1], { size: fitSize(s, U.read[2], 22, 16, 900), wt: 900, col: C.wht });
+    if (G.mode === "set") { const o = { fill: "rgba(244,241,255,.18)", col: C.wht, size: 30 }; btn("minus", "−", ...U.minus, o); btn("plus", "+", ...U.plus, o); } }
+  const can = guess ? G.mode === "set" : G.mode === "aim";
+  if (can) { ctx.save(); ctx.globalAlpha = guess && G.th === null ? 0.45 : G.lv === 0 && !G.shots && !calm() ? 0.8 + 0.2 * Math.abs(Math.sin(now / 300)) : 1; btn("go", guess ? "PRÊT" : "TIRE", ...U.go, { size: 22 }); ctx.restore(); }
+}
+function muteBtn() { const x = W - 30, y = 30; ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.fillStyle = "rgba(244,241,255,.18)"; ctx.fill(); ctx.fillStyle = C.wht; ctx.beginPath(); ctx.moveTo(x - 10, y - 4); ctx.lineTo(x - 5, y - 4); ctx.lineTo(x + 1, y - 9); ctx.lineTo(x + 1, y + 9); ctx.lineTo(x - 5, y + 4); ctx.lineTo(x - 10, y + 4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.wht; ctx.lineWidth = 2.5; if (SAVE.mute) { ctx.beginPath(); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x + 13, y + 5); ctx.moveTo(x + 13, y - 5); ctx.lineTo(x + 5, y + 5); ctx.stroke(); } else { ctx.beginPath(); ctx.arc(x + 3, y, 8, -0.7, 0.7); ctx.stroke(); } hit("mute", W - 54, 6, 48, 48); }
+function draw(now) {
+  HITS = []; TXT = []; LAB.length = 0; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, C.bg); g.addColorStop(1, C.bg2); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (G.ph === "play") {
+    ctx.save(); if (G.shake > 0 && !calm()) ctx.translate((Math.random() - 0.5) * 14 * G.shake, (Math.random() - 0.5) * 14 * G.shake);
+    drawArena(now); if (lvNow().kind === "guess") drawDial(now);
+    LAB.forEach(l => { const q = w2s(l.p); text(l.s, q[0], q[1], { size: 17, wt: 900, col: l.col, bg: "rgba(16,19,42,.88)", pad: 5 }); });
+    G.parts.forEach(q => { ctx.globalAlpha = 1 - q.t / q.life; ctx.fillStyle = q.col; ctx.fillRect(q.x - 3, q.y - 3, 6, 6); }); ctx.globalAlpha = 1; ctx.restore();
+    if (Math.abs(G.k) > 0.05 && !calm()) for (let i = 0; i < 5; i++) { const y = ((i * 131 + Math.floor(now / 70) * 37) % Math.max(1, H)); ctx.fillStyle = i % 2 ? "rgba(255,47,208,.1)" : "rgba(47,255,224,.09)"; ctx.fillRect(0, y, W, 3); }
+    const U = ui(), c = G.msg ? [G.msg.s, G.msg.col] : G.caps.length ? [Array.isArray(G.caps[0]) ? G.caps[0][0] : G.caps[0], G.mode === "goal" || G.mode === "hit" ? C.grn : C.wht] : null;
+    if (c) para(c[0], U.cap[0], U.cap[1] + 10, U.cap[2], c[1], U.land ? 4 : 2);
+    drawCtl(now);
+    const dots = LV.length, dx = 16, x0 = U.land ? W - U.pw + 16 : 22;   // où on en est : 4 tirs (écran couché : dans la colonne, pas sur la salle)
+    for (let i = 0; i < dots; i++) { ctx.beginPath(); ctx.arc(x0 + i * dx, 30, 5, 0, TAU); if (i < G.lv) { ctx.fillStyle = C.grn; ctx.fill(); } else { ctx.lineWidth = 2; ctx.strokeStyle = i === G.lv ? C.wht : "rgba(244,241,255,.4)"; ctx.stroke(); } }
+  } else if (G.ph === "title") {
+    const big = clamp(Math.min(W * 0.17, H * 0.2), 44, 110), cy = H * 0.3;
+    ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-0.05); text("REBONDS", 0, 0, { size: big, wt: 900, col: C.rail, glow: C.rail }); ctx.restore();
+    text("ESSAI : 4 TIRS", W / 2, cy + big * 0.62 + 26, { size: clamp(W * 0.055, 18, 26), wt: 900, col: C.yel });
+    text("TOUCHE POUR JOUER", W / 2, H * 0.68, { size: 20, wt: 900, col: C.wht, a: calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 500)) });
+    hit("start", 0, TOP, W, H * 0.68 + 30 - TOP);
+    const lb = "MOINS D'EFFETS", lw = tw(lb, 16, 700), bx = W / 2 - (lw + 34) / 2, by = H - 44;
+    rr(bx, by - 11, 22, 22, 5); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke();
+    if (calm()) { ctx.strokeStyle = C.grn; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(bx + 5, by); ctx.lineTo(bx + 10, by + 6); ctx.lineTo(bx + 18, by - 6); ctx.stroke(); }
+    text(lb, bx + 34, by, { size: 16, wt: 700, col: C.wht, al: "left" }); hit("calm", bx - 12, by - 24, lw + 58, 48);
+    text("essai " + VERSION, 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
+  } else {
+    const A = t => calm() ? 1 : clamp((G.et - t) / 0.4, 0, 1), z = clamp(W * 0.05, 17, 26), L = [["UN REBOND GARDE SON ANGLE.", C.yel], ["AU BILLARD, AU FOOT, AU HOCKEY :", C.wht], ["C'EST LA MÊME RÈGLE.", C.wht]], zz = Math.min(...L.map(([s]) => fitSize(s, W - 28, z, 16, 900))), y0 = H * 0.32;
+    L.forEach(([s, col], i) => { if (A(0.2 + i * 0.7) > 0) text(s, W / 2, y0 + i * zz * 1.7, { size: zz, wt: 900, col, a: A(0.2 + i * 0.7) }); });
+    if (G.et > 2.4 || calm()) { const gw = Math.min(W - 40, 300); btn("again", "REJOUER", W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20 }); }
+  }
+  muteBtn();
+}
+
+/* ================= LES GESTES ================= */
+let PD = false;
+function setTh(v) { if (G.mode !== "set" || G.given) return; v = clamp(Math.round(v), 0, 180); if (v !== G.th) { G.th = v; if (v % 5 === 0) SND.tick(); } }
+function point(p) {   // le doigt : il vise (tes tirs) ou il tourne la cage (de 5 en 5 ; − et + au degré)
+  const lv = lvNow();
+  if (lv.kind === "shoot") { if (G.mode !== "aim") return; const c = w2s(lv.C); if (Math.hypot(p[0] - c[0], p[1] - c[1]) > 12) G.aim = Math.atan2(p[1] - c[1], p[0] - c[0]); return; }
+  const J = w2s(lv.P); if (Math.hypot(p[0] - J[0], p[1] - J[1]) < 14) return;
+  setTh(5 * Math.round(deg(Math.atan2(Math.max(0, p[1] - J[1]), (p[0] - J[0]) * lv.ex)) / 5));
+}
+function press(id) {
+  audioOn();
+  if (id === "mute") return setMute(!SAVE.mute);
+  if (id === "calm") { SAVE.calm = !calm(); save(); return; }
+  if (id === "start") return start();
+  if (id === "again") { reset(); return start(); }
+  if (id === "go") return fire();
+  if (id === "minus" || id === "plus") setTh((G.th === null ? 90 : G.th) + (id === "plus" ? 1 : -1));
+}
+cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p); if (id) return press(id); if (G.ph !== "play") return; PD = true; point(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } });
+cv.addEventListener("pointermove", e => { if (PD) point(ptr(e)); });
+const release = () => { PD = false; }; cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
+addEventListener("keydown", e => {
+  const k = e.key;
+  if (k === "m" || k === "M") { SAVE.calm = !calm(); save(); return; }
+  if (k === "Enter" || k === " ") { e.preventDefault(); if (G.ph === "title") start(); else if (G.ph === "end") press("again"); else fire(); return; }
+  if (G.ph !== "play") return; const lv = lvNow(), up = k === "ArrowUp" || k === "ArrowRight", dn = k === "ArrowDown" || k === "ArrowLeft";
+  if (lv.kind === "shoot") { if (G.mode === "aim" && (up || dn)) { e.preventDefault(); G.aim += rad(up ? 2 : -2); } return; }
+  if (up || dn) { e.preventDefault(); setTh((G.th === null ? 90 : G.th) + (up ? 1 : -1) * (k === "ArrowUp" || k === "ArrowDown" ? 5 : 1)); }
+  if (/^\d$/.test(k)) { G.typed = (G.typedT > 0 ? G.typed : "") + k; G.typedT = 1.6; if (+G.typed > 180) G.typed = k; setTh(+G.typed); }
+});
+window.api = {
+  st: () => ({ ph: G.ph, lv: G.lv, mode: G.mode, a: G.a, eye: G.eye, th: G.th, falls: G.falls, given: G.given, msg: G.msg && G.msg.s, cap: G.caps.length ? (Array.isArray(G.caps[0]) ? G.caps[0][0] : G.caps[0]) : null, k: Math.round(G.k * 100) / 100, shots: G.shots, tag: G.ph === "play" && lvNow().norm ? 90 - G.a : G.a }),
+  tip: () => lvNow().tip && G.shots >= 4, xy: p => w2s(p), cannon: () => w2s(lvNow().C), txt: () => TXT, hits: () => HITS, press,
+};
+let last = performance.now();
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000) * SPD; last = now; if (!api.hold) update(dt); draw(now); requestAnimationFrame(frame); }   // (api.hold : le robot fige le jeu le temps d'une photo)
+resize(); reset(); layout(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
