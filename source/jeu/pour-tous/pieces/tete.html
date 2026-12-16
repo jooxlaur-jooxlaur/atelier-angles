@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d1a">
+<title>@@TITRE@@</title>
+<!--LEXEND-->
+<style>
+html,body{margin:0;height:100%;background:#0b0d1a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="@@ARIA@@"></canvas>
+<script>
+"use strict";
+/*@@ENTETE@@*/
+const VITE = /[?&]vite/.test(location.search);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
+const KEY = "@@CLE@@";
+const VERSION = "@@VERSION@@";
+const JNAME = "@@NOM@@";
+const FONT = "Lexend, system-ui, sans-serif";
+const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const TAU = Math.PI * 2;
+const wrap = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };   // un angle entre -π et π
+let SAVE = { mute: false };
+try { SAVE = { ...SAVE, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { } };
+const calm = () => SAVE.calm ?? RM;

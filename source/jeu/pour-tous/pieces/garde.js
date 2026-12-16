@@ -1,0 +1,10 @@
+/* ================= LE GARDE-FOU (16 décembre 2026) =================
+   Né de l'avis de l'adulte sur la course 0.3 : « pourquoi il y a marqué 35 ici ? pourquoi une sorte de demi-cercle ? pourquoi un petit carré ? »
+   3 règles que le jeu déclare lui-même, et que le robot vérifie à chaque photo (tests/commun.js) :
+   1. rien n'apparaît à l'écran avant d'avoir été présenté : intro(objet, moment) le présente, use(objet) dit qu'on le dessine ;
+   2. une seule chose nouvelle par moment (INTROS : jamais 2 objets au même moment) ;
+   3. chaque nombre d'angle dit à quel point de la figure il appartient : anchor(boîte du texte, x, y, distance maxi). */
+const KNOWN = new Set(), USED = new Set(), INTROS = []; let ANC = [];
+function intro(id, ou) { if (KNOWN.has(id)) return; KNOWN.add(id); INTROS.push({ id, ou }); if (typeof jlog === "function") jlog("nouveau à l'écran", { quoi: id, moment: ou }); }
+function use(id) { USED.add(id); }
+function anchor(box, ax, ay, max) { if (box) ANC.push({ s: box.s, x: box.x + box.w / 2, y: box.y + box.h / 2, ax, ay, max }); return box; }

@@ -43,6 +43,10 @@ open('../../jeu/angles-180-course.html', 'w', encoding='utf-8', newline='\n').wr
 src = open('pour-tous/rebonds-essai.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src
 open('../../jeu/angles-rebonds.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
+# « le début » (16 décembre, soir : le vrai début, pour quelqu'un qui ne connaît rien aux angles) : assemblé par pour-tous/assembler.py
+src = open('pour-tous/debut-180.html', encoding='utf-8').read()
+assert '<!--LEXEND-->' in src
+open('../../jeu/angles-180-debut.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
 # la 7.x (les aiguillages en 6 quartiers) reste jouable à côté, pour comparer
 src = open('pour-tous/jeu180.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src

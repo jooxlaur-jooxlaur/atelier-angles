@@ -8,7 +8,38 @@
 ## 0. REPRENDRE ICI (mis à jour après la 9.0 : l'essai 10.0, le Coin seul, en ligne à côté de la 9.0)
 > Pour un autre compte Claude : lis cette section, puis `audit-180.md`, puis les sections 1 à 11. Ce fichier commande le jeu ; `jeu.md` (vitrail) ne sert plus que pour l'étape 1 (le joueur, les erreurs fréquentes).
 
-**AVIS DE L'ADULTE SUR LA COURSE 0.3 ET REBONDS 0.2 (16 décembre, soir, avec ses 2 journaux) : REJETÉES COMME DÉBUT DU JEU. RIEN N'EST CONSTRUIT DEPUIS : ATTENDRE SON ACCORD.**
+**NOUVEAU (16 décembre, nuit) : « LE DÉBUT » 0.1 (le vrai début) ET LES OUTILS MIS À NIVEAU. À LIRE EN PREMIER. Il attend l'avis de l'adulte.**
+- **Pourquoi** : l'avis ci-dessous (la course rejetée comme début), puis ses mots : « oui, vas-y, et vérifie s'il y a autre chose à créer et à mettre à niveau […] anticipe et vois plus loin dans le jeu » ; « c'est toi le chef d'orchestre » ; « comme si j'achetais sur l'App Store […] j'ai des attentes envers elle. Ce n'est pas juste un gadget » ; « passer de incompétence totale à maîtrise, voire expert » ; « les angles sont utiles dans la vie. À toi de le lui montrer » ; « plaisir et apprentissage », les deux ; « carte blanche […] mais pas pour faire des erreurs (à moins que ça serve le jeu) ».
+- **Le fichier** : `pour-tous/debut-180.html` → `jeu/angles-180-debut.html` (`VERSION` 0.1, sauvegarde `angles-180-debut` : seulement le son, « moins d'effets », le journal). Il est **assemblé** : `python3 assembler.py debut` (depuis `pour-tous/`) colle les pièces communes `pieces/` et `debut/debut.js`. On modifie les pièces ou `debut/debut.js`, jamais le fichier assemblé.
+- **Ce que vit le joueur (9 plateaux, 2 à 3 minutes)** : le rider roule jusqu'à un plateau rond et s'y arrête ; le joueur le fait tourner au doigt (le phare suit le doigt), puis ROULE. Le virage se compte depuis « tout droit » (un pointillé), à droite ou à gauche.
+  1. `geste` : tourner vers le rail, ROULE (la main montre). La trace jaune du virage naît du geste.
+  2. `choix` : 2 rails, l'un fermé par une barrière.
+  3. `figures` : un compteur ramassé sur le rail compte le virage. « FAIS DEMI-TOUR » → le compteur dit 180 ; « FAIS UN TOUR COMPLET » → 360 ; « FAIS UN QUART DE TOUR » → 90, et le petit carré apparaît. Chaque nom attend SUITE. Puis un rail se construit là où il regarde.
+  4. `bulle` : un rider tombé dit le virage (une flèche de sens et un nombre) ; les rails se voient encore : l'œil vérifie. Le rider relevé suit (la bande).
+  5. `brouillard1`, 6. `brouillard2` : plus de rails visibles : seul le nombre fait passer.
+  7. `carre` : la bulle montre le petit carré : il faut se souvenir que c'est 90.
+  8. `coin` : un autre rider peint sa part (35) depuis le mur, sous les yeux du joueur ; « TOURNE JUSQU'À LA PEINTURE » ; le compteur dit 55 ; « 55 + 35 = 90 » avec le petit carré, qui attend SUITE.
+  9. `defi` : dans le brouillard, un croquis (pas à l'échelle) : le coin, la part peinte 25, « ? ». Il faut 65.
+- **Les chutes** : le pourquoi lié à la réponse (« IL A DIT 70. TON COMPTEUR DISAIT 65. », « 70, OUI. MAIS DANS L'AUTRE SENS. », « 25, C'EST LA PART PEINTE… », « 60 + 25 = 85. LE COIN FAIT 90. ») et il reste affiché ; 2e chute : les nombres sur le bord du plateau (ou le brouillard se lève au défi) ; 3e : « PAS GRAVE », le phare se pose sur la réponse.
+- **Les outils mis à niveau (à réutiliser pour tout morceau)** :
+  - `pieces/` : les pièces communes, enfin dans le dépôt (elles étaient dans un dossier temporaire) : `tete.html`, `son.js`, `base.js`, `texte.js`, `rider.js`, `journal.js`, **`garde.js`** (le garde-fou : `intro` / `use` / `anchor`), **`geo.js`** (le fabricant de figures de la v11, copié tel quel ; il a besoin de `rad` et `deg` de `tete.html`).
+  - `assembler.py` : un jeu = une entrée dans `JEUX` + son fichier.
+  - `tests/commun.js` : les contrôles de chaque photo (textes, boutons, garde-fou), `reste()` (une phrase ne part pas toute seule), la planche.
+  - `tests/debut.js` : le robot **débutant** puis « celui qui a compris », puis le journal. → « DÉBUT : TOUT VA BIEN » aux 6 tailles (72 photos chacune).
+  - `tests/fabricant.js` : le fabricant seul (`node pour-tous/tests/fabricant.js 300` → 4 198 énigmes, toutes trouvables, aucune mesure en trop ; le « mélange » demande les réglages d'un chapitre, pas testé là).
+  - `avant-de-livrer.md` (dans `source/jeu/`) : la liste à cocher, chaque erreur déjà vue = un contrôle.
+  - Le journal note en plus : les arrêts du phare avant ROULE, l'attente avant le 1er geste, le temps passé devant chaque phrase, les touchers sans effet.
+- **Ce qui reste faible (dit à l'adulte)** : pas joué sur un vrai téléphone ni entendu ; le plaisir du geste n'est jugé que par moi ; le Coin n'est montré qu'une fois et demandé qu'une fois (la maîtrise n'est pas là : c'est le travail des morceaux suivants) ; la ville est simple à l'œil ; les contrôles du garde-fou valent ce que le jeu déclare (un objet dessiné sans `use` passe à travers).
+- **Le chemin complet, de zéro à expert (ma proposition, à valider morceau par morceau sur du jouable)** :
+  1. Le début (ce morceau) : un nombre = de combien on tourne ; 90, 180, 360 ; 2 parts font le coin.
+  2. Le Coin en entier, sur le squelette validé de la 10.1 (avec aide → sans aide → preuve → feuille), figures du fabricant, croquis pas à l'échelle au lieu de la « vue tordue ».
+  3. Puis une règle à la fois, chacune née d'un geste du début : la Ligne (demi-tour), la Part, la Croix, le F, le Z (déjà dans la v11), puis triangle, triangle rectangle, isocèle, équilatéral, polygones (à faire).
+  4. La maîtrise, d'un bout à l'autre : les règles reviennent mélangées et combinées (le mécanisme de la course 0.2 : par règle, réussie seule, avec piège, dans 3 villes).
+  5. La vraie vie, une situation par règle (les figures de skate, le rebond d'une balle, une rampe, un toit…), où les règles déjà gagnées resservent.
+  6. Justifier (JE SAIS QUE / OR / DONC) par des gestes, puis la feuille comme en contrôle.
+  À décider avec l'adulte après son essai : brancher ce début à la place du départ de la v11, ou tout reconstruire avec les pièces.
+
+**AVIS DE L'ADULTE SUR LA COURSE 0.3 ET REBONDS 0.2 (16 décembre, soir, avec ses 2 journaux) : REJETÉES COMME DÉBUT DU JEU (suite donnée : « le début » ci-dessus).**
 - Il a joué « dans la tête du joueur », qui ne connaît rien aux angles. Ses mots :
   - au 1er carrefour tordu : « je pensais qu'il fallait continuer de glisser sur les rails le curseur. j'ai donc chuté. et après je n'ai pas compris pourquoi il fallait déplacer le curseur là où la Main disait » ;
   - « pourquoi est-ce qu'il y a marqué 35 ici ? pourquoi il y a une sorte de demi-cercle. pourquoi il y a un petit carré. […] c'est absolument la première fois que je rencontre tout ça » ; « je n'ai pas compris pourquoi il fallait déplacer encore un autre curseur, ni même d'où il venait » ;
