@@ -31,7 +31,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
 const KEY = "angles-180-debut";
-const VERSION = "0.1";
+const VERSION = "0.2";
 const JNAME = "LE DÉBUT";
 const FONT = "Lexend, system-ui, sans-serif";
 const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
@@ -76,12 +76,15 @@ function vib(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (
 /* ================= L'ÉCRAN, LES PETITS OUTILS ================= */
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
 let W = 0, H = 0, DPR = 1; const TOP = 64;
-function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
-addEventListener("resize", resize);
+function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }   // la taille est celle de la toile telle qu'elle est posée à l'écran (pas celle de la fenêtre : sur un téléphone, les deux peuvent différer quand la barre d'adresse bouge)
+addEventListener("resize", resize); if (window.visualViewport) visualViewport.addEventListener("resize", resize);
+function fit() {   // à chaque image : si la toile a changé de taille sans prévenir, on redessine à la bonne taille (sinon le dessin est étiré et les boutons ne sont plus sous le doigt)
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || (w === W && h === H)) return; const de = W + "×" + H; resize(); if (typeof jlog === "function") jlog("l'écran a changé de taille", { de, a: W + "×" + H });
+}
 function setMute(m) { SAVE.mute = m; save(); if (master) master.gain.value = m ? 0 : 0.8; }
 function fitSize(s, maxw, big, small = 16, wt = 800) { let z = big; while (z > small && tw(s, z, wt) > maxw) z--; return z; }
 function hitAt(p) { for (let i = HITS.length - 1; i >= 0; i--) { const h = HITS[i]; if (p[0] >= h.x && p[0] <= h.x + h.w && p[1] >= h.y && p[1] <= h.y + h.h) return h.id; } return null; }
-function ptr(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function ptr(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * (r.width ? W / r.width : 1), (e.clientY - r.top) * (r.height ? H / r.height : 1)]; }   // le doigt, dans les mesures du dessin (même si la toile est étirée)
 function wrapT(s, w, z, wt = 900) { const out = []; let cur = ""; s.split(" ").forEach(wd => { const t = cur ? cur + " " + wd : wd; if (tw(t, z, wt) > w && cur) { out.push(cur); cur = wd; } else cur = t; }); if (cur) out.push(cur); return out; }
 function para(s, cx, y0, w, y1, col, big = 19) {   // un texte sur plusieurs lignes, dans sa zone (il rétrécit jusqu'à 16 px, jamais moins)
   let z = big, L; for (;;) { L = wrapT(s, w, z); if (L.length * z * 1.3 <= y1 - y0 || z <= 16) break; z--; }
@@ -239,7 +242,7 @@ function reset() {
   PL.forEach(p => { p.exitNow = p.exit; p.seenBar = false; });
   R.x = 0; R.y = LEG; R.a = -Math.PI / 2; CAM.x = 0; CAM.y = LEG;
 }
-function start() { audioOn(); G.ph = "play"; G.mode = "ride"; G.u = 0; jlog("DÉPART", { heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) }); }
+function start() { audioOn(); G.ph = "play"; G.mode = "ride"; G.u = 0; jlog("DÉPART", { ecran: W + "×" + H, heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) }); }
 function posAt(s) { const n = G.path.length - 1; s = clamp(s, 0, n * LEG); const i = Math.min(n - 1, Math.floor(s / LEG)), f = s / LEG - i, A = G.path[i], B = G.path[i + 1]; return [lerp(A[0], B[0], f), lerp(A[1], B[1], f), Math.atan2(B[1] - A[1], B[0] - A[0])]; }
 function arrive() {
   const pl = PL[G.k]; Object.assign(G, { mode: "turn", raw: 0, turn: 0, falls: 0, given: false, grad: false, lift: false, msg: null, still: 0, idle: 0, how: [], tries: [], first: null, fa: null, t0: performance.now(), st0: performance.now(), step: pl.tricks ? "demi" : null, build: 0 });
@@ -420,16 +423,21 @@ function drawPlate(now, pl) {
   // le compteur : le nombre du virage, posé au milieu de son arc
   if (KNOWN.has("compteur") && (G.mode === "turn" || G.mode === "go")) { use("compteur"); const am = h0 + rad(t / 2), lp = pol(c, Rp + 24, am), rim = pol(c, Rp, am); anchor(text(String(Math.abs(t)), lp[0], lp[1], { size: 22, wt: 900, col: C.yel, bg: "rgba(16,19,42,.92)", pad: 5 }), rim[0], rim[1], 34); }
   // la main qui montre le geste (au 1er plateau, puis seulement si on ne fait rien depuis longtemps)
-  const idleMax = pl.hand && !G.ever ? 0.6 : 8;
-  if (G.mode === "turn" && !G.wait && !G.given && G.idle > idleMax) { const dest = pl.tricks ? { demi: 180, tour: 350, quart: 90 }[G.step] || 60 : pl.fog ? 60 : e, u = (now / 2200) % 1, a = ha + rad((dest - (pl.fog || pl.tricks ? 0 : t)) * ease(Math.min(1, u * 1.4))), p = pol(c, Rp * 0.8, a); handShape(p[0] + 6, p[1] + 22, u < 0.9 ? 0.95 : 0.3, true); G.handOn = true; }
+  const idleMax = pl.hand && !G.ever ? 0.6 : 8;   // jamais dans le brouillard : la main y montrait un geste « pour l'exemple », du mauvais côté (l'adulte, 16 décembre)
+  if (G.mode === "turn" && !G.wait && !G.given && !pl.fog && G.idle > idleMax) { const dest = pl.tricks ? { demi: 180, tour: 350, quart: 90 }[G.step] || 60 : e, u = (now / 2200) % 1, a = ha + rad((dest - (pl.tricks ? 0 : t)) * ease(Math.min(1, u * 1.4))), p = pol(c, Rp * 0.8, a); handShape(p[0] + 6, p[1] + 22, u < 0.9 ? 0.95 : 0.3, true); G.handOn = true; }
 }
 function arrowIcon(x, y, s, col) { ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3.5; ctx.lineCap = "round"; const a0 = -Math.PI * 0.5 - s * 2.1, a1 = -Math.PI * 0.5 + s * 2.1; ctx.beginPath(); ctx.arc(x, y, 12, a0, a1, s < 0); ctx.stroke(); const p = [x + 12 * Math.cos(a1), y + 12 * Math.sin(a1)], d = a1 + s * Math.PI / 2; ctx.beginPath(); ctx.moveTo(p[0] + 9 * Math.cos(d), p[1] + 9 * Math.sin(d)); ctx.lineTo(p[0] + 7 * Math.cos(d + 2.4), p[1] + 7 * Math.sin(d + 2.4)); ctx.lineTo(p[0] + 7 * Math.cos(d - 2.4), p[1] + 7 * Math.sin(d - 2.4)); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function nudge(pl, x, y, w, h, r) {   // dans le brouillard, si on ne fait rien depuis longtemps : ce qu'il faut lire bat doucement (jamais une main : elle montrerait un côté)
+  if (!pl.fog || G.mode !== "turn" || G.wait || G.given || G.idle <= 8) return; const u = calm() ? 0.4 : (performance.now() / 1100) % 1;
+  ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 3; ctx.globalAlpha = 1 - u * 0.8; rr(x - 4 - u * 8, y - 4 - u * 8, w + 8 + u * 16, h + 8 + u * 16, r + 2 + u * 6); ctx.stroke(); ctx.restore(); G.nudge = true;
+}
 function bubble(c, Rp, pl, h0) {   // ce que dit le rider tombé : le sens du virage, et son nombre (ou le petit carré). Posée près de lui, dans le plateau.
   use("bulle"); const sd = sg(pl.exitNow), bc = pol(c, Rp * 0.6, h0 + Math.PI + sd * 1.66), w = 84, h = 42, x = bc[0] - w / 2, y = bc[1] - h / 2, f = S2(fallen(G.k)), d = Math.atan2(f[1] - bc[1], f[0] - bc[0]), L = Math.hypot(f[0] - bc[0], f[1] - bc[1]) * 0.72;
   ctx.fillStyle = C.wht; ctx.beginPath(); ctx.moveTo(bc[0] + Math.cos(d + 1.57) * 9, bc[1] + Math.sin(d + 1.57) * 9); ctx.lineTo(bc[0] + Math.cos(d) * L, bc[1] + Math.sin(d) * L); ctx.lineTo(bc[0] + Math.cos(d - 1.57) * 9, bc[1] + Math.sin(d - 1.57) * 9); ctx.closePath(); ctx.fill();
   rr(x, y, w, h, 13); ctx.fill(); arrowIcon(x + 23, y + 22, sd, C.ink);
   if (pl.say === "sq") { use("carre"); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.strokeRect(x + 46, y + 11, 20, 20); }
   else text(String(Math.abs(pl.say)), x + 58, y + 21, { size: 20, wt: 900, col: C.ink });
+  nudge(pl, x, y, w, h, 13);
 }
 function sketch(U, pl) {   // le croquis du rider : un coin, la part peinte et son nombre, et « ? » pour ton virage. Pas à l'échelle : il faut calculer.
   use("croquis"); const [x, y, w, h] = U.sk, s = sg(pl.exitNow), a = G.hd[G.k], u = [Math.cos(a), Math.sin(a)], v = [Math.cos(a + s * Math.PI / 2), Math.sin(a + s * Math.PI / 2)], L = Math.min(w, h) * 0.6;
@@ -442,6 +450,7 @@ function sketch(U, pl) {   // le croquis du rider : un coin, la part peinte et s
   squareAt(O, a, s, 10, C.ink);
   const p1 = pol(O, L * 0.66, a + s * rad(67.5)), p2 = pol(O, L * 0.66, a + s * rad(22.5));
   anchor(text(String(pl.coin), p1[0], p1[1], { size: 16, wt: 900, col: C.ink }), p1[0], p1[1], 6); anchor(text("?", p2[0], p2[1], { size: 18, wt: 900, col: C.ink }), p2[0], p2[1], 6);
+  nudge(pl, x, y, w, h, 12);
 }
 function capNow() {
   const pl = at(); if (!pl) return null;
@@ -464,12 +473,12 @@ function hud(U, now) {
     let x = U.cap[0] - tot / 2; const y = U.cap[1] + 22; parts.forEach((q, i) => { text(q[0], x, y, { size: z, wt: 900, col: q[1], al: "left" }); x += ws[i] + gap; }); use("carre"); ctx.strokeStyle = C.wht; ctx.lineWidth = 2.5; ctx.strokeRect(x + 2, y - 9, 18, 18);
   }
   if (G.mode === "turn") {
-    if (G.wait) { if (G.wait.t > 0.4) btn("go", "SUITE", ...U.go, { size: 22, fill: C.grn }); }
-    else if (!(pl.tricks && G.step !== "exit")) { const on = same(G.turn, pl.exitNow) && (!pl.fog || G.given); ctx.save(); ctx.globalAlpha = on && !calm() ? 0.82 + 0.18 * Math.abs(Math.sin(now / 260)) : 1; btn("go", "ROULE", ...U.go, { size: 22 }); ctx.restore(); }
+    if (G.wait) { if (G.wait.t > 0.4) btn("go", "SUITE", ...U.go, { size: 22, fill: C.grn }); hit("go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }
+    else if (!(pl.tricks && G.step !== "exit")) { const on = same(G.turn, pl.exitNow) && (!pl.fog || G.given); ctx.save(); ctx.globalAlpha = on && !calm() ? 0.82 + 0.18 * Math.abs(Math.sin(now / 260)) : 1; btn("go", "ROULE", ...U.go, { size: 22 }); ctx.restore(); hit("go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }   // le bouton se touche aussi sur son bord
   }
 }
 function draw(now) {
-  HITS = []; TXT = []; ANC = []; USED.clear(); G.handOn = false; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  HITS = []; TXT = []; ANC = []; USED.clear(); G.handOn = false; G.nudge = false; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const U = ui(); VW = { cx: U.V.x + U.V.w / 2, cy: U.V.y + U.V.h / 2, w: U.V.w, h: U.V.h };
   bg(now);
   if (G.ph === "play") {
@@ -516,7 +525,8 @@ function press(id) {
   if (id === "again") { reset(); return start(); }
   if (id === "go") { if (!G.wait && at() && G.given && G.raw !== at().exitNow) jlog("ROULE touché trop tôt (sans effet)", { n: G.k + 1 }); return G.wait ? next() : go(); }
 }
-cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p); if (id) return press(id); if (G.ph !== "play") return; if (G.wait) return next(); if (G.mode === "ride") { if (!G.rt || G.rt !== G.k) { G.rt = G.k; jlog("touché pendant que ça roule (sans effet)", { vers: G.k + 1 }); } return; } PD = true; point(p, true); try { cv.setPointerCapture(e.pointerId); } catch (x) { } });
+cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p); if (id) return press(id); if (G.ph !== "play") return; if (G.wait) return next(); if (G.mode === "ride") { if (!G.rt || G.rt !== G.k) { G.rt = G.k; jlog("touché pendant que ça roule (sans effet)", { vers: G.k + 1 }); } return; } { const U = ui(); if (U.land ? p[0] > U.colx : p[1] > U.go[1] - 14) { if (G.side !== G.k) { G.side = G.k; jlog("touché à côté du bouton (sans effet)", { n: G.k + 1 }); } return; } }   // un toucher du côté du bouton ne fait jamais tourner le phare (l'adulte, 16 décembre : « quand j'appuyais sur rouler, ça faisait tourner le curseur vers cet endroit »)
+  PD = true; point(p, true); try { cv.setPointerCapture(e.pointerId); } catch (x) { } });
 cv.addEventListener("pointermove", e => { if (PD) point(ptr(e), false); });
 const release = () => { PD = false; G.fa = null; }; cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
 addEventListener("keydown", e => {
@@ -529,11 +539,11 @@ addEventListener("keydown", e => {
   if (k === "ArrowLeft" || k === "ArrowUp") { e.preventDefault(); how("flèches"); addTurn(-PAS); }
 });
 window.api = {
-  st: () => { const pl = at(), c = pl ? S2(cen(G.k)) : [0, 0]; return { ph: G.ph, k: G.k, id: pl ? pl.id : null, mode: G.mode, step: G.step, turn: G.turn, exit: pl ? pl.exitNow : null, say: pl ? pl.say : null, coin: pl ? pl.coin : null, fog: !!(pl && pl.fog), falls: G.falls, given: G.given, grad: G.grad, lift: G.lift, msg: G.msg ? G.msg.s : null, wait: G.wait ? (G.wait.eq ? "eq" : G.wait.s) : null, waitT: G.wait ? G.wait.t : 0, cap: (capNow() || [null])[0], crew: G.crew.length, hand: !!G.handOn, known: [...KNOWN], used: [...USED], intros: INTROS.slice(), anc: ANC.slice(), h0: pl ? deg(G.hd[G.k]) : 0, cx: c[0], cy: c[1], r: R0 * CAM.z, n: PL.length }; },
+  st: () => { const pl = at(), c = pl ? S2(cen(G.k)) : [0, 0]; return { ph: G.ph, k: G.k, id: pl ? pl.id : null, mode: G.mode, step: G.step, turn: G.turn, exit: pl ? pl.exitNow : null, say: pl ? pl.say : null, coin: pl ? pl.coin : null, fog: !!(pl && pl.fog), falls: G.falls, given: G.given, grad: G.grad, lift: G.lift, msg: G.msg ? G.msg.s : null, wait: G.wait ? (G.wait.eq ? "eq" : G.wait.s) : null, waitT: G.wait ? G.wait.t : 0, cap: (capNow() || [null])[0], crew: G.crew.length, hand: !!G.handOn, nudge: !!G.nudge, known: [...KNOWN], used: [...USED], intros: INTROS.slice(), anc: ANC.slice(), h0: pl ? deg(G.hd[G.k]) : 0, cx: c[0], cy: c[1], r: R0 * CAM.z, n: PL.length }; },
   txt: () => TXT, hits: () => HITS, press, JL: () => JL,
 };
 let last = performance.now();
-function frame(now) { const dt = Math.min(0.05, (now - last) / 1000) * SPD; last = now; if (!api.hold && !JOPEN) update(dt); draw(now); requestAnimationFrame(frame); }   // (api.hold : le robot fige le jeu le temps d'une photo)
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000) * SPD; last = now; fit(); if (!api.hold && !JOPEN) update(dt); draw(now); requestAnimationFrame(frame); }   // (api.hold : le robot fige le jeu le temps d'une photo)
 resize(); reset(); requestAnimationFrame(frame);
 </script>
 </body>

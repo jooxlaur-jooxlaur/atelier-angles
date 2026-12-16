@@ -59,7 +59,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     s = await fall(-65, /PRESQUE. IL A DIT 70. TON COMPTEUR DISAIT 65/, "deb-brouillard-presque"); if (!s.grad) pbs.push("brouillard1 : 2e chute sans l'aide des nombres sur le bord");
     s = await fall(-120, /PAS GRAVE. 70, C'EST ICI/, "deb-brouillard-3e"); if (!s.given) pbs.push("brouillard1 : 3e chute sans la réponse");
     await until(s => s.turn === -70, "le phare se pose sur la réponse"); await pass(-70, "deb-brouillard-donnee");
-    s = await plate("brouillard2"); await wt(9500); s = await st(); if (!s.hand) pbs.push("brouillard2 : rien ne bouge après 8 s sans toucher"); await look("deb-brouillard2-attente");
+    s = await plate("brouillard2"); await wt(9500); s = await st(); if (!s.nudge) pbs.push("brouillard2 : rien ne bouge après 8 s sans toucher"); if (s.hand) pbs.push("brouillard2 : une main montre un côté dans le brouillard"); await look("deb-brouillard2-attente");
     for (const v of [40, 90, 160]) { await turnTo(v); await tap("go"); const q = await until(s => s.mode === "turn" && (s.falls > 0 || s.k > 5), "le tricheur"); if (q.k > 5) { pbs.push("brouillard2 : viser au hasard (" + v + ") fait passer"); break; } if (q.given) break; }   // le tricheur : sans le nombre, on ne passe pas
     s = await st(); if (s.id === "brouillard2") await pass(130, "deb-brouillard2");
     s = await plate("carre"); await look("deb-carre"); await fall(-45, /LE PETIT CARRÉ, C'EST LE QUART DE TOUR : 90/, "deb-carre-45"); await pass(-90, "deb-carre");
@@ -78,6 +78,20 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     await until(s => s.ph === "end", "la 2e fin"); await wt(2600); await look("bon-fin");
     /* ---------- le journal de l'adulte ---------- */
     if (await has("journal")) pbs.push("le bouton du journal est là sans ?journal");
+    /* ---------- 3. le bouton sous le doigt (l'adulte, 16 décembre : « quand j'appuyais sur rouler, ça faisait tourner le curseur vers cet endroit ») ---------- */
+    await p.goto(URL0); await p.waitForTimeout(400); await p.mouse.click(VP[0] / 2, VP[1] * 0.45); s = await plate("geste");
+    const goB = async () => (await p.evaluate(() => api.hits())).find(h => h.id === "go"), land = VP[0] > VP[1] * 1.2 && VP[1] < 600;
+    let g = await goB(); if (!g) pbs.push("bouton : pas de ROULE au 1er plateau");
+    else {
+      await p.mouse.click(...(land ? [g.x + g.w / 2, g.y - 60] : [1, VP[1] - 1])); await wt(300); s = await st();   // à côté du bouton : rien ne doit bouger
+      if (s.turn !== 0 || s.falls) pbs.push("bouton : un toucher à côté du bouton fait tourner le phare (" + s.turn + ") ou tomber");
+      await p.evaluate(() => { document.getElementById("c").style.height = "88%"; }); await p.waitForTimeout(300);   // la toile change de taille sans prévenir (comme une barre d'adresse qui bouge)
+      const h2 = await p.evaluate(() => document.getElementById("c").clientHeight), g2 = await goB();
+      if (!g2 || g2.y + g2.h > h2 || g2.y + g2.h < h2 - 40) pbs.push("bouton : après un changement de taille sans prévenir, ROULE n'est plus à sa place (bas du bouton " + (g2 && Math.round(g2.y + g2.h)) + ", toile " + h2 + ")");
+      await look("bouton-toile-changee"); await p.evaluate(() => { document.getElementById("c").style.height = ""; }); await p.waitForTimeout(300);
+      await want(60, "bouton"); g = await goB(); await p.mouse.click(g.x + g.w / 2, g.y - 6);   // sur le bord du bouton : ça compte comme le bouton, et le phare ne bouge pas
+      s = await until(s => s.k >= 1 || s.falls > 0, "le toucher sur le bord de ROULE"); if (s.falls) pbs.push("bouton : un toucher sur le bord de ROULE a fait tourner le phare, puis tomber");
+    }
     await p.goto(URL0 + (vite ? "&" : "?") + "journal"); await p.waitForTimeout(500); await look("journal-titre"); await p.mouse.click(VP[0] / 2, VP[1] * 0.45);
     await plate("geste"); await fall(120, /PAS DE RAIL/, "journal-chute"); await pass(60, "journal-geste"); await plate("choix"); await tap("journal"); await p.waitForTimeout(200);
     const jt = await p.evaluate(() => { const t = document.querySelector("#journal textarea"); return t ? t.value : ""; });

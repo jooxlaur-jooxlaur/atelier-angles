@@ -29,6 +29,7 @@ Un nouveau morceau = un robot qui commence par `require("./commun")` et un jeu a
 5. **Les planches regardées.** Lesquelles (320, 414, couché), et ce que j'y ai vu de mes yeux.
 6. **Ce qui ne va pas encore.** Au moins une chose. « Tout va bien » tout seul = je n'ai pas regardé.
 7. **La grille « Envie »** (`CLAUDE.md`).
+8. **Présenté n'est pas compris** (l'adulte sur le début 0.1 : le petit carré, la peinture, « 55 + 35 = 90 », le croquis : vus, pas compris). Pour chaque objet et chaque nombre : quel geste du joueur lui donne son **sens**, et à quel moment le joueur en a **besoin** ? Si la réponse est « le jeu l'affiche », c'est une citation : à refaire.
 
 ## C. Après l'essai de l'adulte
 

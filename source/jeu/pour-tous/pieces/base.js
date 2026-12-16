@@ -1,12 +1,15 @@
 /* ================= L'ÉCRAN, LES PETITS OUTILS ================= */
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
 let W = 0, H = 0, DPR = 1; const TOP = 64;
-function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
-addEventListener("resize", resize);
+function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }   // la taille est celle de la toile telle qu'elle est posée à l'écran (pas celle de la fenêtre : sur un téléphone, les deux peuvent différer quand la barre d'adresse bouge)
+addEventListener("resize", resize); if (window.visualViewport) visualViewport.addEventListener("resize", resize);
+function fit() {   // à chaque image : si la toile a changé de taille sans prévenir, on redessine à la bonne taille (sinon le dessin est étiré et les boutons ne sont plus sous le doigt)
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || (w === W && h === H)) return; const de = W + "×" + H; resize(); if (typeof jlog === "function") jlog("l'écran a changé de taille", { de, a: W + "×" + H });
+}
 function setMute(m) { SAVE.mute = m; save(); if (master) master.gain.value = m ? 0 : 0.8; }
 function fitSize(s, maxw, big, small = 16, wt = 800) { let z = big; while (z > small && tw(s, z, wt) > maxw) z--; return z; }
 function hitAt(p) { for (let i = HITS.length - 1; i >= 0; i--) { const h = HITS[i]; if (p[0] >= h.x && p[0] <= h.x + h.w && p[1] >= h.y && p[1] <= h.y + h.h) return h.id; } return null; }
-function ptr(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function ptr(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * (r.width ? W / r.width : 1), (e.clientY - r.top) * (r.height ? H / r.height : 1)]; }   // le doigt, dans les mesures du dessin (même si la toile est étirée)
 function wrapT(s, w, z, wt = 900) { const out = []; let cur = ""; s.split(" ").forEach(wd => { const t = cur ? cur + " " + wd : wd; if (tw(t, z, wt) > w && cur) { out.push(cur); cur = wd; } else cur = t; }); if (cur) out.push(cur); return out; }
 function para(s, cx, y0, w, y1, col, big = 19) {   // un texte sur plusieurs lignes, dans sa zone (il rétrécit jusqu'à 16 px, jamais moins)
   let z = big, L; for (;;) { L = wrapT(s, w, z); if (L.length * z * 1.3 <= y1 - y0 || z <= 16) break; z--; }
