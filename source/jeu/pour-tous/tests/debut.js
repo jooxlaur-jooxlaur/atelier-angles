@@ -1,12 +1,15 @@
-/* Le robot du « début » (180 · le début, 0.3 : les commandes, puis l'angle droit). Il joue plusieurs fois :
+/* Le robot du « début » (180 · le début, 0.4 : les commandes, l'angle droit, puis le 2e quartier : la ligne droite). Il joue plusieurs fois :
    1. LE DÉBUTANT : il ne sait rien. Il attend, il appuie sur ROULE sans tourner, il prend le cul-de-sac, il vise au hasard dans le
       brouillard, il vise le trait d'un dessin tordu, il recopie le nombre donné (le tricheur : il doit tomber). Le jeu doit dire le bon
       pourquoi à chaque chute, aider plus ensuite (le calcul à trous), donner la réponse à la 3e (jamais bloqué), ne jamais faire partir
       une phrase toute seule, et ne donner une case de la carte que pour une réussite du premier coup, sans aide.
-   2. « CONTINUER » : on reprend à l'angle droit, les commandes ne sont pas à refaire.
-   3. CELUI QUI A COMPRIS : tout du premier coup, depuis le début, en tournant de l'autre côté quand c'est permis.
+      Au milieu, il recharge la page : « CONTINUER » doit reprendre à l'angle droit, sans refaire les commandes.
+   2. LE 2e QUARTIER, en débutant : le demi-tour qui reste dessiné, les 2 parts de la ligne droite, l'aide en 2 marches, puis le MÉLANGE
+      (angle droit ou ligne droite : il se trompe de règle exprès, le jeu doit dire laquelle), la carte ANGLE PLAT.
+   3. CELUI QUI A COMPRIS : tout du premier coup, depuis le début, en tournant de l'autre côté quand c'est permis, puis le 2e quartier.
    4. LE BOUTON SOUS LE DOIGT, puis LE JOURNAL (?journal).
-   5. UN AUTRE JOUR (?demain) : la carte se confirme (2 figures sans aide), ou pas encore.
+   5. UN AUTRE JOUR (?demain) : les 2 cartes se confirment ensemble (4 figures mélangées) ; une chute sur une ligne droite : seule la carte
+      ANGLE DROIT est confirmée ; l'autre se confirme à la partie suivante.
    À chaque photo, tests/commun.js vérifie les textes, les boutons et le garde-fou (rien avant d'être présenté, une nouveauté par
    moment, chaque nombre près de son angle).
    NODE_PATH=… node pour-tous/tests/debut.js <dossier> [414|320|896couche|360|1280|568couche] [vite] */
@@ -74,6 +77,38 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     s = await until(s => !!s.wait && /LES PARTS D'UN ANGLE DROIT FONT 90° ENSEMBLE/.test(s.wait), "la règle, après les 2 mesures"); await wt(500); await look(nm + "-parts-regle"); if (nm === "deb") await reste("wait", 12, "parts (la règle)"); await tap("go");
     s = await until(s => s.step === "exit", "le rail après les parts"); await wt(700); await pass(90, nm + "-parts-sortie");
   };
+  const ligne = async nm => {   // le 2e quartier : la ligne droite, puis le mélange
+    const deb = nm === "deb", d = deb ? 180 : -180; let s = await plate("demi"); await look(nm + "-demi-arrivee");
+    if (s.run !== "ligne" || s.k !== 0) pbs.push("le 2e quartier ne commence pas au demi-tour"); if (!/REFAIS UN DEMI-TOUR/.test(s.cap || "")) pbs.push("demi : la consigne est « " + s.cap + " »"); if (await has("go")) pbs.push("demi : ROULE est là avant le dessin");
+    if (s.known.includes("plat")) pbs.push("demi : la ligne droite est déjà « présentée » avant le geste"); if (deb) await reste("cap", 12, "demi (la consigne)"); await turnTo(d);
+    const steps = [/TON DEMI-TOUR LAISSE UN DESSIN : UNE LIGNE DROITE/, /UN ANGLE DE 180°, C'EST UN ANGLE PLAT/];
+    for (let i = 0; i < 2; i++) { s = await until(s => !!s.wait && steps[i].test(s.wait), "demi, étape " + (i + 1)); await wt(500); await look(nm + "-demi-" + (i + 1)); if (!s.known.includes("plat")) pbs.push("demi : la ligne droite n'est pas présentée"); if (deb) await reste("wait", 12, "demi, étape " + (i + 1)); await tap("go"); }
+    s = await until(s => s.step === "exit", "le rail après le demi-tour"); await wt(700); await look(nm + "-demi-sortie"); if (Math.abs(s.exit) !== 65) pbs.push("demi : la sortie est à " + s.exit);
+    if (deb) await fall(180, /TU VIENS DE LÀ/, "deb-demi-reste-a-180"); await pass(s.exit, nm + "-demi-sortie");
+    s = await plate("parts2"); await look(nm + "-parts2-arrivee"); const m = s.mes; if (!/TRAIT ROSE/.test(s.cap || "") || m.tot !== 180) pbs.push("parts2 : la consigne est « " + s.cap + " »"); if (await has("go")) pbs.push("parts2 : ROULE est là avant les 2 mesures");
+    await turnTo(m.s * m.cut); s = await until(s => s.m1, "la 1re part de la ligne"); await wt(400); await look(nm + "-parts2-1"); if (!/BOUT DE LA LIGNE/.test(s.cap || "")) pbs.push("parts2 : après la 1re part, la consigne est « " + s.cap + " »");
+    await turnTo(m.s * 180); s = await until(s => s.wait === "eq", "le calcul des 2 parts de la ligne"); await wt(500); await look(nm + "-parts2-calcul"); if (deb) await reste("wait", 12, "parts2 (le calcul)"); await tap("go");
+    s = await until(s => !!s.wait && /SUR UNE LIGNE DROITE, LES PARTS FONT 180° ENSEMBLE/.test(s.wait), "la règle de la ligne droite"); await wt(500); await look(nm + "-parts2-regle"); if (deb) await reste("wait", 12, "parts2 (la règle)"); await tap("go");
+    s = await until(s => s.step === "exit", "le rail après les parts de la ligne"); await wt(700); if (s.exit !== m.s * m.cut) pbs.push("parts2 : le rail ne part pas du trait rose (" + s.exit + ")"); await pass(s.exit, nm + "-parts2-sortie");
+    s = await plate("laide1"); await look(nm + "-laide1"); if (!s.skel || s.fig.dr !== null || s.fig.tot !== 180 || s.lock) pbs.push("laide1 : il faut le dessin vrai d'une ligne droite et le calcul à trous");
+    if (deb) { await fall(70, /70°, C'EST L'AUTRE PART/, "deb-laide1-recopie"); await fall(20, /PAS DE PETIT CARRÉ ICI\. LA LIGNE DROITE FAIT 180°/, "deb-laide1-comme-un-angle-droit"); } await pass(110, nm + "-laide1", true);
+    s = await plate("laide2"); await look(nm + "-laide2"); if (s.skel || s.fig.dr !== 75) pbs.push("laide2 : il faut le dessin tordu, sans calcul à trous avant une chute");
+    if (deb) { s = await fall(-75, /LE DESSIN EST TORDU/, "deb-laide2-vise-le-trait"); if (!s.skel) pbs.push("laide2 : pas de calcul à trous après la 1re chute"); await fall(-180, /180°, C'EST TOUTE LA LIGNE DROITE/, "deb-laide2-180"); s = await fall(50, /PAS GRAVE\. 50° \+ 130° = 180°/, "deb-laide2-3e"); if (!s.given) pbs.push("laide2 : 3e chute sans la réponse"); }
+    await pass(-50, nm + "-laide2", true);
+    /* le mélange : angle droit ou ligne droite */
+    s = await hello("mix1", /SANS AIDE\. ANGLE DROIT OU LIGNE DROITE \? À TOI DE VOIR/, nm); if (s.fig.tot !== 90 || s.skel || s.fig.dr === null) pbs.push("mix1 : il faut un angle droit tordu, sans calcul à trous");
+    if (deb) await fall(Math.sign(s.exit) * (180 - s.fig.g), /LE PETIT CARRÉ : ICI C'EST 90°, PAS 180°/, "deb-mix1-comme-une-ligne"); await pass(s.exit, nm + "-mix1", true);
+    s = await st(); if (deb && s.cases2 !== 0) pbs.push("mix1 : un angle droit remplit une case de la carte ANGLE PLAT");
+    let c2 = 0, firstL = true, nC = 1, nL = 0;
+    for (let i = 2; i <= 8; i++) {
+      s = await until(s => s.ph !== "play" || (s.mode === "turn" && s.id === "mix" + i), "arriver à mix" + i); if (s.ph !== "play") break; await wt(900); s = await st();
+      const L = s.fig.tot === 180, sd = Math.sign(s.exit), g = s.fig.g; if (L) nL++; else nC++; if (s.fig.dr === null || s.skel) pbs.push("mix" + i + " : il faut un dessin tordu, sans aide");
+      if (deb && L && firstL) { firstL = false; await look("deb-mix-ligne"); if (g < 90 && g !== 45) await fall(sd * (90 - g), /PAS DE PETIT CARRÉ ICI/, "deb-mix-ligne-comme-un-angle-droit"); else await fall(sd * g, /C'EST L'AUTRE PART/, "deb-mix-ligne-recopie"); await pass(s.exit, "deb-mix" + i, true); }
+      else { if (i === 3) await look(nm + "-mix3"); await pass(s.exit, nm + "-mix" + i, true); if (L) c2++; }
+      s = await st(); if (deb && s.cases2 !== c2) pbs.push("mix" + i + " : " + s.cases2 + " cases au lieu de " + c2);
+    }
+    if (deb && (c2 !== 3 || nC < 2)) pbs.push("mélange : la carte doit venir de 3 lignes droites réussies du premier coup, au milieu d'angles droits (" + c2 + " lignes, " + nC + " angles droits)");
+  };
   try {
     await p.goto(URL0); await p.waitForTimeout(400); await look("titre"); await p.mouse.click(VP[0] / 2, VP[1] * 0.45);
     /* ---------- 1. le débutant ---------- */
@@ -92,6 +127,8 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     s = await plate("brouillard2"); await wt(9500); s = await st(); if (!s.nudge) pbs.push("brouillard2 : rien ne bouge après 8 s sans toucher"); if (s.hand) pbs.push("brouillard2 : une main montre un côté dans le brouillard"); await look("deb-brouillard2-attente");
     for (const v of [40, 90, 160]) { await turnTo(v); await tap("go"); const q = await until(s => s.mode === "turn" && (s.falls > 0 || s.k > 5), "le tricheur"); if (q.k > 5) { pbs.push("brouillard2 : viser au hasard (" + v + ") fait passer"); break; } if (q.given) break; }   // le tricheur : sans le nombre, on ne passe pas
     s = await st(); if (s.id === "brouillard2") await pass(130, "deb-brouillard2");
+    s = await plate("dessin"); await p.goto(URL0); await p.waitForTimeout(400); await look("titre-continuer"); if (!await has("start0")) pbs.push("titre : pas de bouton DEPUIS LE DÉBUT"); if ((await st()).canConf) pbs.push("titre : une carte se confirme alors qu'aucune n'est gagnée");
+    await tap("start"); s = await plate("dessin"); if (s.run !== "coin" || !s.known.includes("compteur") || s.k !== 0) pbs.push("CONTINUER ne reprend pas à l'angle droit");
     await angleDroit("deb");
     /* les 3 marches d'aide */
     s = await hello("aide1", /UNE PART MESURE 40°\. L'AUTRE : \?/, "deb"); if (!s.skel || s.fig.dr !== null) pbs.push("aide1 : il faut le dessin vrai et le calcul à trous");
@@ -110,10 +147,12 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     s = await fall(sd * 90, /C'EST TOUT L'ANGLE DROIT/, "deb-sans2-90"); if (!s.skel) pbs.push("sans2 : 2e chute sans le calcul à trous"); await pass(s.exit, "deb-sans2", true);
     for (let i = 3; i <= 5; i++) { s = await plate("sans" + i); if (i === 3) await look("deb-sans3"); await pass(s.exit, "deb-sans" + i, true); s = await st(); if (s.cases !== i - 2) pbs.push("sans" + i + " : " + s.cases + " cases au lieu de " + (i - 2)); }
     s = await until(s => s.ph === "card", "la carte"); await wt(2400); await look("deb-carte"); s = await st(); if (!s.card || s.card.ok) pbs.push("carte : elle doit être réussie, pas encore confirmée");
-    await tap("next"); s = await until(s => s.ph === "end", "la fin"); await wt(2800); await look("deb-fin"); s = await st(); if (s.crew !== 12) pbs.push("fin : " + s.crew + " riders au lieu de 12");
-    /* ---------- 2. « continuer » : on reprend à l'angle droit ---------- */
-    await tap("again"); await until(s => s.ph === "title", "le retour au titre"); await wt(300); await look("titre-continuer"); if (!await has("start0")) pbs.push("titre : pas de bouton DEPUIS LE DÉBUT"); if ((await st()).canConf) pbs.push("titre : la carte se confirme le jour même");
-    await tap("start"); s = await plate("dessin"); if (s.run !== "coin" || !s.known.includes("compteur") || s.k !== 0) pbs.push("CONTINUER ne reprend pas à l'angle droit"); await look("continuer-dessin");
+    await tap("next"); s = await until(s => s.ph === "end", "la fin"); await wt(2800); await look("deb-fin"); s = await st(); if (s.crew !== 9) pbs.push("fin : " + s.crew + " riders au lieu de 9");
+    if (s.next !== "ligne" || !await has("suite") || await has("again")) pbs.push("fin : le quartier suivant n'est pas proposé (un seul bouton : QUARTIER SUIVANT)");
+    /* ---------- 2. le 2e quartier, en débutant ---------- */
+    await tap("suite"); await ligne("deb");
+    s = await until(s => s.ph === "card", "la carte ANGLE PLAT"); await wt(2400); await look("deb-carte-plat"); s = await st(); if (!s.card2 || s.card2.ok || s.show.join() !== "2") pbs.push("carte ANGLE PLAT : elle doit être réussie, pas encore confirmée");
+    await tap("next"); s = await until(s => s.ph === "end", "la fin du 2e quartier"); await wt(2800); await look("deb-fin-2"); if (s.next || !await has("again")) pbs.push("fin du 2e quartier : il ne doit rester que REJOUER"); s = await st(); if (s.band !== 9 + s.crew || s.crew < 6) pbs.push("fin du 2e quartier : la bande ne garde pas les riders du 1er quartier (" + s.band + " pour " + s.crew + " relevés ici)");
     /* ---------- 3. celui qui a compris ---------- */
     await p.goto(URL0); await p.waitForTimeout(400); await tap("start0"); s = await plate("geste"); if (s.known.length || s.crew) pbs.push("DEPUIS LE DÉBUT ne repart pas de zéro");
     await turnTo(200); await turnTo(380); s = await st(); if (Math.abs(s.turn) >= 360) pbs.push("geste : après un tour complet le virage ne revient pas à 0 (" + s.turn + ")"); await pass(60, "bon-geste");
@@ -124,6 +163,8 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     s = await plate("aide3"); await pass(s.exit, "bon-aide3", true);
     for (let i = 1; i <= 3; i++) { s = i === 1 ? await hello("sans1", /SANS AIDE/, "bon") : await plate("sans" + i); await pass(s.exit, "bon-sans" + i, true); }
     s = await until(s => s.ph !== "play", "la 2e fin"); if (s.ph !== "end") pbs.push("2e partie : la carte est rejouée alors qu'elle est déjà réussie"); await wt(2800); await look("bon-fin");
+    await tap("again"); await until(s => s.ph === "title", "le retour au titre"); await wt(200); await tap("start"); await ligne("bon");
+    s = await until(s => s.ph !== "play", "la fin du 2e quartier rejoué"); if (s.ph !== "end") pbs.push("2e quartier rejoué : la carte ANGLE PLAT est redonnée"); await wt(2800); await look("bon-fin-2");
     /* ---------- le journal de l'adulte ---------- */
     if (await has("journal")) pbs.push("le bouton du journal est là sans ?journal");
     /* ---------- 3. le bouton sous le doigt (l'adulte, 16 décembre : « quand j'appuyais sur rouler, ça faisait tourner le curseur vers cet endroit ») ---------- */
@@ -145,14 +186,17 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     const jt = await p.evaluate(() => { const t = document.querySelector("#journal textarea"); return t ? t.value : ""; });
     if (!/DÉPART/.test(jt) || !/chute · n : 1 · nom : geste · attendu : 60 · reponse : 120 .*par : doigt/.test(jt) || !/passé · n : 1/.test(jt) || !/nouveau à l'écran · quoi : trace/.test(jt)) pbs.push("journal : le texte ne dit pas ce qui a été joué (" + jt.slice(0, 500) + ")");
     await p.screenshot({ path: `${out}/zy-journal.png` }); await p.click('#journal button[data-k="f"]'); if (await p.$("#journal")) pbs.push("journal : Fermer ne ferme pas");
-    /* ---------- 5. un autre jour : la carte se confirme (ou pas encore) ---------- */
-    await p.goto(URL0 + (vite ? "&" : "?") + "demain"); await p.waitForTimeout(400); s = await st(); if (!s.canConf) pbs.push("demain : la carte ne peut pas être confirmée"); await look("demain-titre");
-    await tap("start"); s = await hello("conf1", /CONFIRME TA CARTE : 2 FIGURES SANS AIDE/, "demain"); if (s.run !== "conf" || s.n !== 2 || s.skel) pbs.push("demain : il faut 2 figures sans aide");
-    await pass(s.exit, "demain-conf1", true); s = await plate("conf2"); await fall(Math.sign(s.exit) * s.fig.g, /C'EST L'AUTRE PART/, "demain-conf2-recopie"); await pass(s.exit, "demain-conf2", true);
-    s = await until(s => s.ph !== "play", "la fin de la confirmation ratée"); if (s.ph !== "end" || s.card.ok) pbs.push("demain : la carte est confirmée malgré une chute"); await wt(2800); await look("demain-pas-encore");
-    await tap("again"); await until(s => s.ph === "title", "le retour au titre"); await wt(200); await tap("start"); s = await hello("conf1", /CONFIRME/, "demain2"); await pass(s.exit, "demain2-conf1", true); s = await plate("conf2"); await pass(s.exit, "demain2-conf2", true);
-    s = await until(s => s.ph !== "play", "la carte confirmée"); if (s.ph !== "card" || !s.card.ok) pbs.push("demain : 2 réussites du premier coup ne confirment pas la carte"); await wt(2400); await look("demain-carte-confirmee");
-    await tap("next"); await until(s => s.ph === "end", "la fin après la carte confirmée"); await wt(2800); await look("demain-fin");
+    /* ---------- 5. un autre jour : les cartes se confirment (ou pas encore) ---------- */
+    await p.goto(URL0 + (vite ? "&" : "?") + "demain"); await p.waitForTimeout(400); s = await st(); if (!s.canConf) pbs.push("demain : les cartes ne peuvent pas être confirmées"); await look("demain-titre");
+    await tap("start"); s = await hello("conf1", /CONFIRME TES 2 CARTES : 4 FIGURES SANS AIDE/, "demain"); if (s.run !== "conf" || s.n !== 4 || s.skel || s.fig.tot !== 90) pbs.push("demain : il faut 4 figures sans aide, mélangées, en commençant par un angle droit");
+    await pass(s.exit, "demain-conf1", true); s = await plate("conf2"); if (s.fig.tot !== 180) pbs.push("demain : la 2e figure doit être une ligne droite"); await fall(Math.sign(s.exit) * s.fig.g, /C'EST L'AUTRE PART/, "demain-conf2-recopie"); await pass(s.exit, "demain-conf2", true);
+    s = await plate("conf3"); await pass(s.exit, "demain-conf3", true); s = await plate("conf4"); await pass(s.exit, "demain-conf4", true);
+    s = await until(s => s.ph !== "play", "la fin de la 1re confirmation"); if (s.ph !== "card" || !s.card.ok || s.card2.ok || s.show.join() !== "1") pbs.push("demain : seule la carte ANGLE DROIT doit être confirmée (une chute sur une ligne droite)"); await wt(2400); await look("demain-carte-droit-confirmee");
+    await tap("next"); await until(s => s.ph === "end", "la fin après la 1re confirmation"); await wt(2800); await look("demain-fin-1");
+    await tap("again"); await until(s => s.ph === "title", "le retour au titre"); await wt(200); await look("demain-titre-2"); await tap("start"); s = await hello("conf1", /CONFIRME TA CARTE : 2 FIGURES SANS AIDE/, "demain2"); if (s.n !== 2 || s.fig.tot !== 180) pbs.push("demain : il reste 2 lignes droites à confirmer");
+    await pass(s.exit, "demain2-conf1", true); s = await plate("conf2"); await pass(s.exit, "demain2-conf2", true);
+    s = await until(s => s.ph !== "play", "la carte ANGLE PLAT confirmée"); if (s.ph !== "card" || !s.card2.ok || s.show.join() !== "2") pbs.push("demain : 2 réussites du premier coup ne confirment pas la carte ANGLE PLAT"); await wt(2400); await look("demain-carte-plat-confirmee");
+    await tap("next"); await until(s => s.ph === "end", "la fin après les cartes confirmées"); await wt(2800); await look("demain-fin");
   } catch (e) { pbs.push(String(e.message || e).slice(0, 900)); await p.screenshot({ path: `${out}/zz-bloque.png` }); }
   errs.forEach(e => pbs.push("erreur : " + e));
   await T.planche(b, 8, 2, 200);

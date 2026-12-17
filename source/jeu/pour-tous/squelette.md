@@ -8,7 +8,35 @@
 ## 0. REPRENDRE ICI (mis à jour après la 9.0 : l'essai 10.0, le Coin seul, en ligne à côté de la 9.0)
 > Pour un autre compte Claude : lis cette section, puis `audit-180.md`, puis les sections 1 à 11. Ce fichier commande le jeu ; `jeu.md` (vitrail) ne sert plus que pour l'étape 1 (le joueur, les erreurs fréquentes).
 
-**AVIS DE L'ADULTE SUR « LE DÉBUT » 0.3 (17 décembre) : VALIDÉ. À LIRE EN PREMIER.**
+**LA STRATÉGIE DE LA SUITE, RELUE À FROID (17 décembre, à la demande de l'adulte : « si le squelette et la stratégie pour la suite sont bien solides, tu peux y aller »). À LIRE EN PREMIER.**
+- **Ce qui tient (vérifié règle par règle)** : le seul geste du début, « tourner de tant de degrés depuis tout droit, sur un plateau », porte toutes les règles du chapitre. C'est l'idée de départ de la section 2 (« faire un 180 »).
+
+| Quartier | La règle naît de quel geste du joueur | Ce que montre le plateau | Ce qui est nouveau pour le joueur |
+|---|---|---|---|
+| 1. Angle droit (fait, 0.3) | son quart de tour reste dessiné | le coin et son petit carré, une part donnée | le dessin tordu : calculer |
+| 2. Ligne droite (fait, 0.4) | son demi-tour reste dessiné | le rail d'où il vient + tout droit = la ligne ; une part donnée | **choisir la règle** : petit carré ou ligne droite |
+| 3. Angles voisins (la Part) | 2 virages l'un après l'autre s'ajoutent sur son compteur | plusieurs traits depuis le plateau | coller 2 parts, ou enlever une part d'un grand angle (ni 90 ni 180) |
+| 4. La croix (opposés) | un demi-tour sur un croisement : la croix retombe sur elle-même | 2 rails qui se croisent, le nombre est en face | **aucun calcul** : le même nombre (un piège pour qui soustrait par habitude) |
+| 5. Les parallèles (F, Z) | il tourne pareil à 2 croisements de suite | **2 plateaux** sur le même rail, le nombre est sur l'autre | un nombre qui vient d'un autre plateau |
+| 6. Le triangle | il fait le tour d'un triangle : 3 virages = un tour complet | 3 plateaux | enchaîner 3 virages ; puis rectangle, isocèle, équilatéral |
+
+- **Ce qui n'était pas solide dans ce que j'ai dit à l'adulte, et la correction** :
+  - « Un geste nouveau par quartier » : faux pour la Ligne (il aurait fallu inventer un geste pour faire nouveau). Corrigé : chaque quartier apporte **une chose nouvelle qui sert la règle** (colonne de droite) ; le geste des mains ne change vraiment qu'aux quartiers 5 et 6.
+  - La même recette 6 fois lasserait. Corrigé : la présentation **raccourcit** à chaque quartier (le joueur connaît la marche : 2 phrases au lieu de 5, 2 marches d'aide au lieu de 3), et le temps gagné va au **mélange**.
+  - La maîtrise : dès le quartier 2, la fin d'un quartier est un mélange de toutes les règles déjà gagnées (Rohrer : pratique mélangée), et la confirmation « un autre jour » mélange aussi les cartes.
+  - Les séances : une partie = un quartier (3 à 5 minutes), elle finit sur la ville, avec un seul bouton (« QUARTIER SUIVANT » ou « REJOUER »).
+- **Ce qui reste un risque (à dire, pas à cacher)** : les quartiers 5 et 6 demandent une caméra qui montre 2 ou 3 plateaux : pas encore essayé. Le mur de preuve, la feuille et la vraie vie ne sont toujours pas dans ce jeu-ci. Aucun de ces quartiers n'est validé avant d'être joué par l'adulte.
+
+**« LE DÉBUT » 0.4 (17 décembre) : LE 2e QUARTIER, LA LIGNE DROITE, ET LE MÉLANGE. Son avis n'est PAS encore donné.**
+- **Les plateaux** (`debut/debut.js`, en tête) : `demi` (« REFAIS UN DEMI-TOUR » : son virage reste dessiné, une ligne droite qui dépasse le plateau ; « 180°, un angle plat » : 2 phrases) ; `parts2` (un trait rose coupe le demi-tour : « 130° + 50° = 180° » fait de ses 2 virages, puis la règle en mots ; le rail part du trait rose) ; `laide1` (dessin vrai + calcul à trous) ; `laide2` (dessin tordu, calcul à trous après une chute) ; `mix1…` : **sans aide et mélangé**, angle droit (petit carré) ou ligne droite, 8 plateaux au plus, le 1er est un angle droit.
+- **La carte ANGLE PLAT** : 3 lignes droites réussies du premier coup dans le mélange (les angles droits du mélange ne remplissent pas de case : une petite ligne droite est dessinée dans les cases vides pour le dire). En 2 temps, comme l'autre.
+- **Un autre jour** : « CONFIRMER MES CARTES » = 4 figures mélangées (2 par carte) ; chaque carte se confirme par ses 2 figures.
+- **Les pourquoi nouveaux** : « 180°, C'EST TOUTE LA LIGNE DROITE » ; « LE TRAIT EST DE L'AUTRE CÔTÉ » ; se tromper de règle : « PAS DE PETIT CARRÉ ICI. LA LIGNE DROITE FAIT 180°. » et « LE PETIT CARRÉ : ICI C'EST 90°, PAS 180°. ».
+- **Les parties** : `tout` (commandes + angle droit), `coin`, `ligne`, `conf`. « CONTINUER » va au 1er quartier pas fini ; la fin propose « QUARTIER SUIVANT » quand il est ouvert (la carte d'avant réussie, même pas encore confirmée).
+- **Pas touché** : « le curseur un peu sensible » (question posée 2 fois, pas de réponse : ne pas deviner).
+- **Questions à lui poser** : 1. As-tu envie de voir le quartier d'après ? 2. Dans le mélange, comment as-tu su quel calcul faire ? 3. La ligne droite : d'où vient le 180, pour toi ? 4. Trop long, trop court, ou juste ?
+
+**AVIS DE L'ADULTE SUR « LE DÉBUT » 0.3 (17 décembre) : VALIDÉ. (la suite : blocs ci-dessus)**
 - **Ses mots** : « c'est très bien. Des fois le curseur est un peu sensible. » Les 5 phrases du quart de tour dessiné : « ça passe. tu vois comment optimiser ça ? si non laisse comme ça ». Sur « rien ne prouve que le virage dessiné et le dessin tordu se comprennent » : « oui c'était compréhensible ». Le petit carré : « C'est clair pour le petit carré ». Le dessin tordu : « Les mesures ne sont pas respectées, donc je calcule sans me fier au curseur ». Un moment où il ne savait pas quoi faire : « non ». Et : « Pour la suite il va falloir être à la hauteur, voire même surpasser ce début de jeu. »
 - **Ce que ça dit (faits, pas plus)** : les 3 choses pas comprises en 0.1 (le petit carré, le calcul, le dessin à lire) sont dites claires en 0.3. Il n'a pas répondu mot pour mot à « as-tu envie de voir la suite ? », mais il parle de « la suite » de lui-même.
 - **Décisions** : les 5 phrases restent comme elles sont (les fusionner mettrait 2 nouveautés au même moment ; ne pas toucher ce qui vient d'être compris). « Le curseur un peu sensible » : PAS retouché, question posée d'abord (quand : en posant le doigt, près du milieu du rond, ou en le levant ?).
