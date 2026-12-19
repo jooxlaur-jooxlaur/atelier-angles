@@ -5,7 +5,7 @@
 import sys, io
 JEUX = {
     "debut": dict(
-        source="debut/debut.js", sortie="debut-180.html", titre="180 · le début (essai)", cle="angles-180-debut", version="0.5", nom="LE DÉBUT",
+        source="debut/debut.js", avant=["miroirs/bande.js"], sortie="debut-180.html", titre="180 · le début (essai)", cle="angles-180-debut", version="0.6", nom="LE DÉBUT",
         aria="180, le début : ton rider s'arrête sur un plateau. Fais-le tourner (au doigt, à la souris, ou avec les flèches du clavier), puis ROULE (touche Entrée).",
         entete="""/* ================= 180 · LE DÉBUT (essai, 16 décembre 2026) =================
    Pourquoi : l'adulte a joué la course 0.3 « dans la tête du joueur » qui ne connaît rien aux angles : « pourquoi il y a marqué 35 ici ?
@@ -25,7 +25,7 @@ lire = lambda f: io.open(f, encoding="utf-8").read()
 tete = lire("pieces/tete.html")
 for k, v in [("@@TITRE@@", J["titre"]), ("@@ARIA@@", J["aria"]), ("@@CLE@@", J["cle"]), ("@@VERSION@@", J["version"]), ("@@NOM@@", J["nom"]), ("/*@@ENTETE@@*/", J["entete"])]:
     assert tete.count(k) == 1, k; tete = tete.replace(k, v)
-corps = "\n".join(lire("pieces/" + f) for f in ["son.js", "base.js", "garde.js", "texte.js", "rider.js", "journal.js"]) + "\n" + lire(J["source"])
+corps = "\n".join(lire("pieces/" + f) for f in ["son.js", "base.js", "garde.js", "texte.js", "rider.js", "journal.js"]) + "\n" + "".join(lire(f) + "\n" for f in J.get("avant", [])) + lire(J["source"])
 page = tete.rstrip("\n") + "\n" + corps.rstrip("\n") + "\n</script>\n</body>\n</html>\n"
 assert "\r" not in page and "<!--LEXEND-->" in page
 io.open(J["sortie"], "w", encoding="utf-8", newline="\n").write(page)

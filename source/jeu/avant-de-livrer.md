@@ -31,6 +31,8 @@ Un nouveau morceau = un robot qui commence par `require("./commun")` et un jeu a
 7. **La grille « Envie »** (`CLAUDE.md`).
 8. **Présenté n'est pas compris** (l'adulte sur le début 0.1 : le petit carré, la peinture, « 55 + 35 = 90 », le croquis : vus, pas compris). Pour chaque objet et chaque nombre : quel geste du joueur lui donne son **sens**, et à quel moment le joueur en a **besoin** ? Si la réponse est « le jeu l'affiche », c'est une citation : à refaire.
 
+9. **Rien n'a disparu** (19 décembre : en branchant le rebond, un remplacement de bloc a effacé l'écran de la piste libre ; la vérification de syntaxe n'a rien vu). Après tout changement dans un fichier commun (`debut.js`, `pieces/`), **tous** les robots qui jouent ce fichier sont relancés, pas seulement celui du morceau nouveau.
+
 ## C. Après l'essai de l'adulte
 
 - D'abord **lui poser des questions** (ce qu'il a compris, fait, ressenti), courtes, une idée par question. Le journal dit ce qui a été validé, pas ce qu'il a pensé.

@@ -173,7 +173,8 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     s = await plate("aide3"); await pass(s.exit, "bon-aide3", true);
     for (let i = 1; i <= 3; i++) { s = i === 1 ? await hello("sans1", /SANS AIDE/, "bon") : await plate("sans" + i); await pass(s.exit, "bon-sans" + i, true); }
     s = await until(s => s.ph !== "play", "la 2e fin"); if (s.ph !== "end") pbs.push("2e partie : la carte est rejouée alors qu'elle est déjà réussie"); await wt(2800); await look("bon-fin");
-    await ville("again"); await tap("start"); await ligne("bon");
+    await ville("again"); await tap("start"); await until(s => s.ph === "bande", "les 2 cartes des Rails en poche : CONTINUER mène aux Miroirs"); await p.waitForTimeout(90); await look("miroirs-ouverts");   // (la suite est jouée par tests/bande.js)
+    await tap("b:quit"); await until(s => s.ph === "city", "VILLE ramène à la ville"); await p.waitForTimeout(90); await tap("m0"); await ligne("bon");   // LES RAILS, touché dans la ville : on rejoue le quartier
     s = await until(s => s.ph !== "play", "la fin du 2e quartier rejoué"); if (s.ph !== "end") pbs.push("2e quartier rejoué : la carte ANGLE PLAT est redonnée"); await wt(2800); await look("bon-fin-2");
     /* ---------- le journal de l'adulte ---------- */
     if (await has("journal")) pbs.push("le bouton du journal est là sans ?journal");
