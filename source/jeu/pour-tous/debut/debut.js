@@ -26,11 +26,13 @@
      vaide1  : 2 angles collés, dessin vrai, « 35° + 70° = ? » ;  vaide2 : le tout est écrit (140°), une part manque : « ? + 60° = 140° »
      vaide3  : 2 angles collés, dessin tordu, le calcul à trous après une chute
      vmix1…  : SANS AIDE, 4 SORTES MÉLANGÉES (angle droit, ligne droite, coller, enlever) ; 3 figures de voisins du premier coup = la carte VOISINS.
-   Une partie (« run ») = tout (commandes + angle droit), coin (angle droit seul), ligne (2e quartier), voisins (3e quartier), conf (confirmer ses cartes), train (la piste libre). */
+   Une partie (« run ») = tout (commandes + angle droit), coin (angle droit seul), ligne (2e quartier), voisins (3e quartier), conf (confirmer ses cartes), train (la piste libre).
+   Les scènes (un autre style de jeu, un fichier chacune, collé avant celui-ci) : BANDE (les Miroirs, `miroirs/bande.js`, G.ph « bande », boutons b:…)
+   et PLAN (la croix, 4e quartier des Rails, et le grand plan de la piste libre : `plan/plan.js`, G.ph « plan », boutons p:…). `SC()` rend la scène qui a la main. */
 const R0 = 120, LEG = 560, PAS = 5, GAD = 2, DEMAIN = /[?&]demain/.test(location.search), VOISINS0 = /[?&]voisins/.test(location.search), VIO = "#b9a4ff";   // ?voisins : l'adulte entre droit au 3e quartier des Rails, sans avoir les cartes d'avant
 const LOOKS = [{ body: "#ff9a3c", cap: "#3ee8ff" }, { body: "#7dff9a", cap: "#ffd23f" }, { body: "#ff4fa3", cap: "#f4f1ff" }, { body: "#3ee8ff", cap: "#ff9a3c" }, { body: "#ffd23f", cap: "#6a4cff" }, { body: "#c08bff", cap: "#7dff9a" }];
 const MONDES = ["LES RAILS", "LES TOITS", "L'ATELIER", "LES MIROIRS", "LE LARGE", "LES HAUTEURS", "LE CERCLE"];   // la ville entière (jeu-entier.md) : un style de jeu par monde ; seul le 1er est ouvert pour l'instant
-const litQ = () => RC.filter(n => SAVE[CK(n)]).length;   // les quartiers des Rails déjà allumés (une carte réussie = un quartier)
+const litQ = () => RC.filter(n => SAVE[CK(n)]).length + PLAN.etat().lit;   // les quartiers des Rails déjà allumés (une carte réussie = un quartier)
 const CMD = [
   { id: "geste", exit: 60, cap: "TOURNE VERS LE RAIL, PUIS ROULE", hand: true },
   { id: "choix", exit: -110, dead: [40] },
@@ -90,7 +92,7 @@ const CK = n => n === 1 ? "card" : "card" + n, SK = n => n === 1 ? "cases" : "c"
 const confList = () => RC.filter(n => SAVE[CK(n)] && !SAVE[CK(n)].ok && SAVE[CK(n)].day !== today());   // une carte se confirme un autre jour que celui où elle a été réussie
 const canConf = () => confList().length > 0;
 const defRun = () => canConf() ? "conf" : !SAVE.cmd ? "tout" : !SAVE.card ? "coin" : !SAVE.card2 ? "ligne" : "voisins";
-const band = () => ["b1", "b2", "b3"].reduce((a, q) => a + (BQ[G.run] === q ? Math.max(SAVE[q] || 0, G.crew.length) : SAVE[q] || 0), 0) + ((SAVE.m4 && SAVE.m4.b) || 0);   // toute ta bande, tous quartiers réunis
+const band = () => ["b1", "b2", "b3"].reduce((a, q) => a + (BQ[G.run] === q ? Math.max(SAVE[q] || 0, G.crew.length) : SAVE[q] || 0), 0) + ((SAVE.m4 && SAVE.m4.b) || 0) + ((SAVE.pl && SAVE.pl.b) || 0);   // toute ta bande, tous quartiers réunis
 const nextRun = () => SAVE.card && !SAVE.card2 ? "ligne" : null;   // le quartier suivant, s'il est ouvert
 const D = n => n + (KNOWN.has("degre") ? "°" : "");   // le signe ° ne s'écrit qu'après avoir été présenté
 function build(run) {
@@ -297,7 +299,8 @@ function update(dt) {
   G.t += dt; music();
   G.parts = G.parts.filter(q => (q.t += dt) < q.life); G.parts.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; });
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 3);
-  if (G.ph === "bande") return BANDE.update(dt);   // une autre scène (un autre style de jeu) : elle se met à jour elle-même
+  if (G.ph === "bande") return BANDE.update(dt);
+  if (G.ph === "plan") return PLAN.update(dt);   // le grand plan : une autre scène encore   // une autre scène (un autre style de jeu) : elle se met à jour elle-même
   if (G.ph === "end" || G.ph === "card" || G.ph === "tend") { G.et += dt; return; }
   if (G.ph !== "play") return;
   if (G.wait) G.wait.t += dt;
@@ -613,9 +616,9 @@ function mIcon(i, x, y, q) {   // un dessin par monde (le chemin seulement : cel
 }
 function cityScreen() {   // la ville : les 7 mondes (un seul ouvert), un seul gros bouton (la suite), et ce qui est à toi
   const land = W > H * 1.2 && H < 600, m = 12, lit = litQ(), cw = Math.min(W, 560), done = !!(SAVE.card && SAVE.card2), conf = canConf();
-  const E4 = BANDE.etat(), next4 = done && !conf && !E4.card, conf4 = !conf && E4.conf, next3 = done && !conf && !conf4 && !next4 && !SAVE.card3, wait1 = RC.some(n => SAVE[CK(n)] && !SAVE[CK(n)].ok) || (E4.card && !E4.card.ok);
-  const l1 = conf || conf4 ? "CONFIRMER" : done && !next4 && !next3 ? "REJOUER" : "CONTINUER";   // (des mots courts : la ligne du dessus dit quoi)
-  const info = G.cmsg || (conf ? (confList().length > 1 ? "AUJOURD'HUI : CONFIRME TES " + confList().length + " CARTES" : "AUJOURD'HUI : CONFIRME TA CARTE") : conf4 ? "AUJOURD'HUI : CONFIRME TA CARTE" : next4 ? "LA SUITE : LES MIROIRS" : next3 ? "LA SUITE : LES ANGLES VOISINS" : done ? (wait1 ? "TES CARTES SE CONFIRMENT UN AUTRE JOUR" : "LA SUITE ARRIVE BIENTÔT") : !SAVE.card ? "LA SUITE : L'ANGLE DROIT" : "LA SUITE : LA LIGNE DROITE");
+  const E4 = BANDE.etat(), next4 = done && !conf && !E4.card, conf4 = !conf && E4.conf, next3 = done && !conf && !conf4 && !next4 && !SAVE.card3, E5 = PLAN.etat(), conf5 = !conf && !conf4 && E5.conf, next5 = done && !conf && !conf4 && !next4 && !!SAVE.card3 && !E5.card, wait1 = RC.some(n => SAVE[CK(n)] && !SAVE[CK(n)].ok) || (E4.card && !E4.card.ok) || (E5.card && !E5.card.ok);
+  const l1 = conf || conf4 || conf5 ? "CONFIRMER" : done && !next4 && !next3 && !next5 ? "REJOUER" : "CONTINUER";   // (des mots courts : la ligne du dessus dit quoi)
+  const info = G.cmsg || (conf ? (confList().length > 1 ? "AUJOURD'HUI : CONFIRME TES " + confList().length + " CARTES" : "AUJOURD'HUI : CONFIRME TA CARTE") : conf4 || conf5 ? "AUJOURD'HUI : CONFIRME TA CARTE" : next4 ? "LA SUITE : LES MIROIRS" : next3 ? "LA SUITE : LES ANGLES VOISINS" : next5 ? "LA SUITE : LA CROIX" : done ? (wait1 ? "TES CARTES SE CONFIRMENT UN AUTRE JOUR" : "LA SUITE ARRIVE BIENTÔT") : !SAVE.card ? "LA SUITE : L'ANGLE DROIT" : "LA SUITE : LA LIGNE DROITE");
   const o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim }; let ax, ay, aw, ah;   // (ax… : la zone de la carte)
   if (land) {   // couché : la carte sur 2 colonnes, puis une ligne, puis les 3 boutons côte à côte
     const w = W - 2 * m, b1 = 200, b2 = (w - b1 - 20) / 2, yb = H - 8 - 48; ax = m; ay = 54; aw = w; ah = yb - 32 - ay; text("LA VILLE", m + 2, 32, { size: 22, wt: 900, col: C.yel, al: "left" });
@@ -644,7 +647,7 @@ function cityScreen() {   // la ville : les 7 mondes (un seul ouvert), un seul g
   ctx.restore();
 }
 const QN = ["L'ANGLE DROIT", "LA LIGNE DROITE", "LES ANGLES VOISINS", "LA CROIX", "LE TOUR COMPLET"];
-const qOpen = n => n === 1 || (n <= 3 && (!!SAVE[CK(n - 1)] || (n === 3 && VOISINS0)));   // un quartier s'ouvre quand la carte d'avant est réussie
+const qOpen = n => n === 1 || (n <= 3 && (!!SAVE[CK(n - 1)] || (n === 3 && VOISINS0))) || (n === 4 && PLAN.etat().open);   // un quartier s'ouvre quand la carte d'avant est réussie
 function railsScreen() {   // LES RAILS : ses 5 quartiers ; ceux qui sont ouverts se jouent et se rejouent, les autres attendent dans le noir
   const land = W > H * 1.2 && H < 600, m = 12, cw = Math.min(W, 560), x0 = land ? m : (W - cw) / 2 + m, w0 = land ? W - 2 * m : cw - 2 * m, yb = H - (land ? 8 : m) - 48, info = G.cmsg || "CHOISIS UN QUARTIER";
   text("LES RAILS", x0 + 2, 32, { size: 22, wt: 900, col: C.yel, al: "left" });
@@ -653,8 +656,8 @@ function railsScreen() {   // LES RAILS : ses 5 quartiers ; ceux qui sont ouvert
   const ay = 56, ah = (land ? yb - 8 : yb - 58) - ay, cols = land ? 2 : 1, rows = Math.ceil(5 / cols), rh = clamp(ah / rows, 48, 84), colw = w0 / cols, y0 = ay + (ah - rh * rows) / 2 + rh / 2, r = Math.min(22, rh * 0.4);
   ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
   for (let i = 0; i < 5; i++) {
-    const n = i + 1, c = Math.floor(i / rows), x = x0 + c * colw + r + 4, y = y0 + (i % rows) * rh, open = qOpen(n), card = n <= 3 ? SAVE[CK(n)] : null, lx = x + r + 14, lw = colw - (2 * r + 22), nm = open ? QN[i] : "QUARTIER " + n;
-    const stt = !open ? "DANS LE NOIR" : card ? (card.ok ? "CARTE CONFIRMÉE" : "CARTE RÉUSSIE") : n <= 3 && CS(n) ? CS(n) + " CASE" + (CS(n) > 1 ? "S" : "") + " SUR 3" : "À JOUER";
+    const n = i + 1, c = Math.floor(i / rows), x = x0 + c * colw + r + 4, y = y0 + (i % rows) * rh, open = qOpen(n), E5 = PLAN.etat(), card = n <= 3 ? SAVE[CK(n)] : n === 4 ? E5.card : null, qc = n <= 3 ? CS(n) : n === 4 ? E5.c : 0, lx = x + r + 14, lw = colw - (2 * r + 22), nm = open ? QN[i] : "QUARTIER " + n;
+    const stt = !open ? "DANS LE NOIR" : card ? (card.ok ? "CARTE CONFIRMÉE" : "CARTE RÉUSSIE") : qc ? qc + " CASE" + (qc > 1 ? "S" : "") + " SUR 3" : "À JOUER";
     if (open) { ctx.save(); ctx.globalAlpha = 0.2; ctx.fillStyle = C.rail; ctx.beginPath(); ctx.arc(x, y, r + 6, 0, TAU); ctx.fill(); ctx.restore(); }
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = open ? C.ink : "rgba(22,26,54,.96)"; ctx.fill(); ctx.lineWidth = open ? 3.5 : 2; ctx.strokeStyle = card ? C.grn : open ? C.rail : C.dim; ctx.stroke();
     ctx.strokeStyle = open ? C.yel : C.dim; ctx.lineWidth = 2.5; ctx.beginPath(); if (open) qIcon(i, x, y, r * 0.45); else { ctx.moveTo(x - 4, y - 5); ctx.arc(x, y - 5, 4, Math.PI, Math.PI / 2); ctx.lineTo(x, y + 3); ctx.moveTo(x, y + 8); ctx.lineTo(x, y + 8.5); } ctx.stroke();
@@ -665,18 +668,19 @@ function railsScreen() {   // LES RAILS : ses 5 quartiers ; ceux qui sont ouvert
   ctx.restore();
 }
 function carnetScreen() {   // ce qui est à toi : tes cartes (gagnées en 2 temps) et ta bande ; les pages « dans ta vie » viendront s'y ajouter
-  const short = H < 420, E4 = BANDE.etat(), cof = c => c === "R" ? E4.card : SAVE[CK(c)], L = [1, 2, 3, "R"].filter(cof), k = L.length, z = clamp(W * 0.06, 20, 28), n = band(), s1 = "CE QUI EST À TOI", gw = Math.min(W - 40, 300), NM = { ...NMK, R: "REBOND" };
+  const short = H < 420, E4 = BANDE.etat(), E5 = PLAN.etat(), cof = c => c === "R" ? E4.card : c === "X" ? E5.card : SAVE[CK(c)], L = [1, 2, 3, "X", "R"].filter(cof), k = L.length, z = clamp(W * 0.06, 20, 28), n = band(), s1 = "CE QUI EST À TOI", gw = Math.min(W - 40, 300), NM = { ...NMK, X: "CROIX", R: "REBOND" };
   let y = short ? 34 : Math.max(76, H * 0.11); text(s1, W / 2, y, { size: fitSize(s1, W - 230, z, 18, 900), wt: 900, col: C.yel }); y += z * 0.6 + 12;
-  const two = short && k === 4 && (W - 176 - 36) / 4 - 12 < 104, cardsW = short ? (two ? Math.min(W - 176, 300) : k >= 3 ? W - 176 : W * 0.48) : W, tx = short && k ? cardsW + (W - cardsW) / 2 - 6 : W / 2, w = short && k ? W - cardsW - 20 : Math.min(W - 28, 520); let ty = y + 10;
+  const two = short && k >= 4 && (W - 176 - 36) / k - 12 < 104, cardsW = short ? (two ? Math.min(W - (k > 4 ? 150 : 176), k > 4 ? 418 : 300) : k >= 3 ? W - 176 : W * 0.48) : W, tx = short && k ? cardsW + (W - cardsW) / 2 - 6 : W / 2, w = short && k ? W - cardsW - 20 : Math.min(W - 28, 520); let ty = y + 10;
   if (k) {
-    const per = short ? (two ? 2 : k) : (k >= 3 && W < 480 ? 2 : k), rows = Math.ceil(k / per), ch = short ? clamp((H - y - 32 - (rows - 1) * 12) / rows, rows > 1 ? 96 : 112, 230) : clamp((H - y - 270 - (rows - 1) * 12) / rows, 112, 230), cw = Math.min(Math.max(short ? (rows > 1 ? 118 : 84) : 150, ch * 0.74), (cardsW - 36) / per - 12);   // 4 cartes : 2 rangées sur un écran étroit
-    L.forEach((c, i) => { const r = Math.floor(i / per), inRow = Math.min(per, k - r * per), x0 = cardsW / 2 - (inRow * cw + (inRow - 1) * 14) / 2, x = x0 + (i % per) * (cw + 14), yy = y + r * (ch + 12), ok = !!cof(c).ok; if (c === "R") BANDE.card(x, yy, cw, ch, ok); else cardDraw(x, yy, cw, ch, ok, c); });
-    if (!short) ty = y + rows * (ch + 12) + 12;
+    const per = short ? (two ? Math.ceil(k / 2) : k) : (k >= 3 && W < 480 ? 2 : k), rows = Math.ceil(k / per), ch = short ? clamp((H - y - 32 - (rows - 1) * 12) / rows, rows > 1 ? 96 : 112, 230) : clamp((H - y - (rows > 2 ? 170 : 270) - (rows - 1) * 12) / rows, rows > 2 ? 92 : 112, rows > 2 ? 150 : 230), cw = Math.min(Math.max(short ? (rows > 1 ? 118 : 84) : 150, ch * 0.74), (cardsW - 36) / per - 12);   // 4 cartes : 2 rangées sur un écran étroit
+    L.forEach((c, i) => { const r = Math.floor(i / per), inRow = Math.min(per, k - r * per), x0 = cardsW / 2 - (inRow * cw + (inRow - 1) * 14) / 2, x = x0 + (i % per) * (cw + 14), yy = y + r * (ch + 12), ok = !!cof(c).ok; if (c === "R") BANDE.card(x, yy, cw, ch, ok); else if (c === "X") PLAN.card(x, yy, cw, ch, ok); else cardDraw(x, yy, cw, ch, ok, c); });
+    if (!short) ty = y + rows * (ch + 12) + (rows > 2 ? 6 : 12);
     const a = L.map(c => cof(c).ok ? "CONFIRMÉE" : "À CONFIRMER UN AUTRE JOUR");
-    (k > 1 && a.every(v => v === a[0]) ? ["TES " + k + " CARTES : " + (a[0] === "CONFIRMÉE" ? "CONFIRMÉES" : a[0])] : L.map((c, i) => NM[c] + " : " + a[i])).forEach(st => { ty = lines(st, tx, ty, w, 16, C.grn) + 6; });
+    (k > 1 && a.every(v => v === a[0]) ? ["TES " + k + " CARTES : " + (a[0] === "CONFIRMÉE" ? "CONFIRMÉES" : a[0])] : k > 3 ? ["CONFIRMÉES : " + a.filter(v => v === "CONFIRMÉE").length + " SUR " + k, "LES AUTRES : UN AUTRE JOUR"] : L.map((c, i) => NM[c] + " : " + a[i])).forEach(st => { ty = lines(st, tx, ty, w, 16, C.grn) + 6; });
     if (!SAVE.card2 && CS(2)) ty = lines("ANGLE PLAT : " + CS(2) + " CASE" + (CS(2) > 1 ? "S" : "") + " SUR 3", tx, ty, w, 16, C.wht) + 6;   // une carte en route : ses cases sont gardées
     if (SAVE.card2 && !SAVE.card3 && CS(3)) ty = lines("VOISINS : " + CS(3) + " CASE" + (CS(3) > 1 ? "S" : "") + " SUR 3", tx, ty, w, 16, C.wht) + 6;
-    if (E4.open && !E4.card && E4.c) ty = lines("REBOND : " + E4.c + " CASE" + (E4.c > 1 ? "S" : "") + " SUR 3", tx, ty, w, 16, C.wht) + 6;
+    if (E5.open && !E5.card && E5.c && k < 4) ty = lines("CROIX : " + E5.c + " CASE" + (E5.c > 1 ? "S" : "") + " SUR 3", tx, ty, w, 16, C.wht) + 6;
+    if (E4.open && !E4.card && E4.c && k < 4) ty = lines("REBOND : " + E4.c + " CASE" + (E4.c > 1 ? "S" : "") + " SUR 3", tx, ty, w, 16, C.wht) + 6;
   } else { ty = lines("TA PREMIÈRE CARTE SE GAGNE AUX RAILS", tx, ty + 14, w, 16, C.wht) + 6; if (CS(1)) ty = lines("ANGLE DROIT : " + CS(1) + " CASE" + (CS(1) > 1 ? "S" : "") + " SUR 3", tx, ty, w, 16, C.grn) + 6; }
   if (n && ty + 22 < H - 96) {
     ty = lines("TA BANDE : " + n + " RIDER" + (n > 1 ? "S" : ""), tx, ty, w, 16, C.wht);
@@ -701,7 +705,7 @@ function lvBtn(id, name, desc, plus, x, y, w, h, on) {   // un niveau de la pist
   hit(id, x, y, w, h); HITS[HITS.length - 1].btn = true;
 }
 function pisteScreen() {   // LA PISTE LIBRE : jouer autant qu'on veut, avec les règles déjà gagnées, à 3 niveaux ; rien ne s'y perd
-  const land = W > H * 1.2 && H < 600, m = 12, cw = Math.min(W, 560), open = !!SAVE.card, lum = SAVE.lum || 0, rec = SAVE.rec || 0, o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim };
+  const land = W > H * 1.2 && H < 600, m = 12, cw = Math.min(W, 560), open = !!SAVE.card, gp = PLAN.etat().libre, lum = SAVE.lum || 0, rec = SAVE.rec || 0, o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim };
   const sub = open ? "TES RÈGLES : ANGLE DROIT" + (SAVE.card2 ? ", LIGNE DROITE" : "") + (SAVE.card3 ? ", VOISINS" : "") : "ELLE S'OUVRE AVEC TA 1re CARTE";
   const LV = [["lv1", "ÉCHAUFFEMENT", "DESSIN VRAI, CALCUL AFFICHÉ", 1], ["lv2", "TORDU", "DESSIN TORDU, PEU D'AIDE", 2], ["lv3", "SANS FILET", rec ? "AUCUNE AIDE. RECORD : " + rec : "AUCUNE AIDE, EN SÉRIE", 3]];
   const x0 = land ? m : (W - cw) / 2 + m, w0 = land ? W - 2 * m : cw - 2 * m, yb = H - (land ? 8 : m) - 48, bw = (w0 - 10) / 2, lt = { size: 16, wt: 900, col: C.yel };
@@ -709,10 +713,10 @@ function pisteScreen() {   // LA PISTE LIBRE : jouer autant qu'on veut, avec les
   btn("start0", "TOUT REJOUER", x0, yb, bw, 48, o2); btn("back", "RETOUR", x0 + bw + 10, yb, bw, 48, o2);
   if (land) {
     const lw = w0 * 0.54, bh = Math.min(60, (yb - 12 - 56 - 16) / 3), rx = x0 + lw + 16, rw = w0 - lw - 16; LV.forEach((l, i) => lvBtn(l[0], l[1], l[2], l[3], x0, 56 + i * (bh + 8), lw, bh, open));
-    const y = 62 + para(sub, rx + rw / 2, 62, rw, 106, C.wht, 16) + 16; text("LUMIÈRES : " + lum, rx + rw / 2, y, lt); if (yb - 12 - (y + 16) > 36) skyline(rx, y + 16, rw, yb - 12 - (y + 16), lum);
+    let y = 62 + para(sub, rx + rw / 2, 62, rw, 106, C.wht, 16) + 16; text("LUMIÈRES : " + lum, rx + rw / 2, y, lt); if (gp) { btn("gplan", "LE GRAND PLAN", rx, y + 16, rw, 48, { size: 18 }); y += 56; } if (yb - 12 - (y + 16) > 36) skyline(rx, y + 16, rw, yb - 12 - (y + 16), lum);
   } else {
-    let y = 60 + para(sub, W / 2, 60, w0, 102, C.wht, 16) + 10; const bh = clamp((yb - 12 - 130 - y - 16) / 3, 56, 68); LV.forEach((l, i) => lvBtn(l[0], l[1], l[2], l[3], x0, y + i * (bh + 8), w0, bh, open));
-    y += 3 * (bh + 8) + 16; text("LUMIÈRES : " + lum, W / 2, y, lt); if (yb - 12 - (y + 16) > 36) skyline(x0, y + 16, w0, Math.min(120, yb - 12 - (y + 16)), lum);
+    let y = 60 + para(sub, W / 2, 60, w0, 102, C.wht, 16) + 10; const nb = gp ? 4 : 3, bh = clamp((yb - 12 - (gp ? 96 : 130) - y - 16) / nb, 56, 68); LV.forEach((l, i) => lvBtn(l[0], l[1], l[2], l[3], x0, y + i * (bh + 8), w0, bh, open)); if (gp) lvBtn("gplan", "LE GRAND PLAN", "DES RAILS QUI SE CROISENT", 1, x0, y + 3 * (bh + 8), w0, bh, true);
+    y += nb * (bh + 8) + 16; text("LUMIÈRES : " + lum, W / 2, y, lt); if (yb - 12 - (y + 16) > 36) skyline(x0, y + 16, w0, Math.min(120, yb - 12 - (y + 16)), lum);
   }
 }
 function pisteEnd() {   // la fin d'une série de 8 (ou quand on touche FIN) : ce qui s'est allumé, et encore si on veut
@@ -737,6 +741,7 @@ function draw(now) {
   else if (G.ph === "card") cardScreen();
   else if (G.ph === "city") cityScreen();
   else if (G.ph === "bande") BANDE.draw(now);
+  else if (G.ph === "plan") PLAN.draw(now);
   else if (G.ph === "carnet") carnetScreen();
   else if (G.ph === "piste") pisteScreen();
   else if (G.ph === "rails") railsScreen();
@@ -745,7 +750,7 @@ function draw(now) {
   muteBtn(); journalBtn(W - 82);
 }
 /* ================= LES GESTES ================= */
-let PD = false;
+let PD = false; const SC = () => G.ph === "bande" ? BANDE : G.ph === "plan" ? PLAN : null;   // la scène qui a la main (un autre style de jeu que les plateaux)
 function point(p, down) {   // le phare suit le doigt ; le virage s'ajoute au fur et à mesure (on peut faire un tour complet)
   const pl = at(); if (!pl || G.mode !== "turn" || G.wait || G.given || G.lock) return;
   const c = S2(cen(G.k)), dx = p[0] - c[0], dy = p[1] - c[1]; if (Math.hypot(dx, dy) < Math.max(18, R0 * CAM.z * 0.25)) { G.fa = null; return; }   // tout près du centre, un millimètre de doigt ferait un grand virage : on n'écoute pas
@@ -757,20 +762,24 @@ function press(id) {
   audioOn();
   if (id === "journal") return openJournal();
   if (id.slice(0, 2) === "b:") return BANDE.press(id.slice(2));   // un bouton de la scène des Miroirs
+  if (id.slice(0, 2) === "p:") return PLAN.press(id.slice(2));   // un bouton du grand plan
   if (id === "mute") return setMute(!SAVE.mute);
   if (id === "calm") { SAVE.calm = !calm(); save(); return; }
   if (id === "start" && G.ph === "title" && VOISINS0) return start("voisins");   // ?voisins : l'adulte entre droit au 3e quartier
   if (id === "start" && G.ph === "city" && !canConf() && (BANDE.etat().conf || (SAVE.card && SAVE.card2 && !BANDE.etat().card))) return press("m3");   // la suite est aux Miroirs
   if (id === "start" && G.ph === "title" && SAVE.card && SAVE.card2 && !canConf()) return press("city");   // les 2 cartes des Rails en poche : la suite se choisit dans la ville
+  if (id === "start" && G.ph === "title" && PLAN.direct) return press("q4");   // ?plan : l'adulte entre droit au 4e quartier (la croix, le grand plan)
+  if (id === "start" && G.ph === "city" && !canConf() && SAVE.card3 && (PLAN.etat().conf || !PLAN.etat().card)) return press("q4");   // la suite est à la croix
   if (id === "start" && G.ph === "title" && BANDE.direct) return press("m3");   // ?miroirs : l'adulte entre droit dans les Miroirs
   if (id === "start") return start();
   if (id === "start0") return start("tout");
   if (id === "again" || id === "city" || id === "back") { reset(); G.ph = "city"; return; }   // la ville : on y choisit de continuer, de confirmer ses cartes, de tout rejouer, ou de voir ce qui est à soi
   if (id === "carnet") { G.ph = "carnet"; G.cmsg = null; if (SAVE.card) KNOWN.add("carre"); jlog("mes cartes ouvertes"); return; }   // (le petit carré de la carte a été présenté le jour où elle a été gagnée)
   if (id === "m0") { G.ph = "rails"; G.cmsg = null; jlog("les Rails ouverts (choix du quartier)"); return; }   // LES RAILS : on y choisit son quartier (jouer la suite, ou en rejouer un)
-  if (/^q[1-5]$/.test(id)) { const n = +id[1]; if (!qOpen(n)) { G.cmsg = "ENCORE DANS LE NOIR. LE QUARTIER D'AVANT D'ABORD."; jlog("quartier pas encore ouvert touché", { quartier: n }); return; } reset(); return start(n === 1 ? (SAVE.cmd ? "coin" : "tout") : n === 2 ? "ligne" : "voisins"); }
+  if (/^q[1-5]$/.test(id)) { const n = +id[1]; if (!qOpen(n)) { G.cmsg = "ENCORE DANS LE NOIR. LE QUARTIER D'AVANT D'ABORD."; jlog("quartier pas encore ouvert touché", { quartier: n }); return; } reset(); if (n === 4) { G.ph = "plan"; return PLAN.enter("histoire"); } return start(n === 1 ? (SAVE.cmd ? "coin" : "tout") : n === 2 ? "ligne" : "voisins"); }
   if (id === "m3" && BANDE.etat().open) { reset(); G.ph = "bande"; return BANDE.enter(); }   // LES MIROIRS : ouverts dès la carte ANGLE PLAT
   if (id === "piste") { G.ph = "piste"; jlog("piste libre ouverte"); return; }
+  if (id === "gplan") { if (!PLAN.etat().libre) return; reset(); G.ph = "plan"; return PLAN.enter("menu"); }   // LE GRAND PLAN : ouvert par la carte CROIX
   if (/^lv[123]$/.test(id)) { if (!SAVE.card) return jlog("piste libre : niveau touché avant la 1re carte"); reset(); G.lv = +id[2]; return start("train"); }
   if (id === "encore") { reset(); return start("train"); }
   if (id === "quit") return G.ph === "play" && G.run === "train" ? finish() : undefined;
@@ -779,22 +788,22 @@ function press(id) {
   if (id === "suite") { const nx = nextRun(); reset(); return nx ? start(nx) : undefined; }
   if (id === "go") { if (!G.wait && at() && G.given && G.raw !== at().exitNow) jlog("ROULE touché trop tôt (sans effet)", { n: G.k + 1 }); return G.wait ? next() : go(); }
 }
-cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p); if (id) return press(id); if (G.ph === "bande") { PD = true; BANDE.down(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } return; } if (G.ph !== "play") return; if (G.wait) return next(); if (G.mode === "ride") { if (!G.rt || G.rt !== G.k) { G.rt = G.k; jlog("touché pendant que ça roule (sans effet)", { vers: G.k + 1 }); } return; } { const U = ui(); if (U.land ? p[0] > U.colx : p[1] > U.go[1] - 14) { if (G.side !== G.k) { G.side = G.k; jlog("touché à côté du bouton (sans effet)", { n: G.k + 1 }); } return; } }   // un toucher du côté du bouton ne fait jamais tourner le phare (l'adulte, 16 décembre : « quand j'appuyais sur rouler, ça faisait tourner le curseur vers cet endroit »)
+cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p); if (id) return press(id); if (SC()) { PD = true; SC().down(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } return; } if (G.ph !== "play") return; if (G.wait) return next(); if (G.mode === "ride") { if (!G.rt || G.rt !== G.k) { G.rt = G.k; jlog("touché pendant que ça roule (sans effet)", { vers: G.k + 1 }); } return; } { const U = ui(); if (U.land ? p[0] > U.colx : p[1] > U.go[1] - 14) { if (G.side !== G.k) { G.side = G.k; jlog("touché à côté du bouton (sans effet)", { n: G.k + 1 }); } return; } }   // un toucher du côté du bouton ne fait jamais tourner le phare (l'adulte, 16 décembre : « quand j'appuyais sur rouler, ça faisait tourner le curseur vers cet endroit »)
   PD = true; point(p, true); try { cv.setPointerCapture(e.pointerId); } catch (x) { } });
-cv.addEventListener("pointermove", e => { if (PD) { if (G.ph === "bande") BANDE.move(ptr(e)); else point(ptr(e), false); } });
-const release = () => { PD = false; G.fa = null; }; cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
+cv.addEventListener("pointermove", e => { if (PD) { if (SC()) SC().move(ptr(e)); else point(ptr(e), false); } });
+const release = () => { if (PD && SC()) SC().up(); PD = false; G.fa = null; }; cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
 addEventListener("keydown", e => {
   const k = e.key; if (JOPEN) return;
   if ((k === "j" || k === "J") && JOURNAL0) return openJournal();
   if (k === "m" || k === "M") { SAVE.calm = !calm(); save(); return; }
-  if (G.ph === "bande") { if (["Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(k)) e.preventDefault(); return BANDE.key(k); }
+  if (SC()) { if (["Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Tab", "Backspace"].includes(k)) e.preventDefault(); return SC().key(k); }
   if (k === "Enter" || k === " ") { e.preventDefault(); if (G.ph === "title") start(); else if (G.ph === "city") press("start"); else if (G.ph === "carnet" || G.ph === "rails") press("back"); else if (G.ph === "tend") press("encore"); else if (G.ph === "end") press(nextRun() ? "suite" : "again"); else if (G.ph === "card") press("next"); else press("go"); return; }
   if (G.ph !== "play") return;
   if (k === "ArrowRight" || k === "ArrowDown") { e.preventDefault(); how("flèches"); addTurn(PAS); }
   if (k === "ArrowLeft" || k === "ArrowUp") { e.preventDefault(); how("flèches"); addTurn(-PAS); }
 });
 window.api = {
-  st: () => { const pl = at(), c = pl ? S2(cen(G.k)) : [0, 0]; return { ph: G.ph, k: G.k, id: pl ? pl.id : null, mode: G.mode, step: G.step, turn: G.turn, exit: pl ? pl.exitNow : null, say: pl ? pl.say : null, fig: pl && pl.fig ? { g: pl.fig.g, dr: pl.fig.dr, tot: pl.fig.tot, sum: !!pl.fig.sum, p: pl.fig.p || 0, w: !!pl.fig.w } : null, cases3: CS(3), card3: SAVE.card3 || null, m2: !!G.m2, mes: pl && pl.mes ? { s: pl.s, cut: pl.cut, tot: TOT(pl) } : null, pcard: pl ? pl.card || 0 : 0, lit: litQ(), cmsg: G.cmsg || null, bande: G.ph === "bande" ? BANDE.st() : null, bandeWait: G.ph === "bande" ? BANDE.st().wait : null, bandeMsg: G.ph === "bande" ? BANDE.st().msg : null, m4: BANDE.etat(), lv: G.lv || 0, lum: SAVE.lum || 0, serie: SERIE, rec: SAVE.rec || 0, gain: G.gain || 0, tr: pl ? pl.tr || 0 : 0, cases2: CS(2), card2: SAVE.card2 || null, band: band(), confL: G.confL, next: nextRun(), show: G.show, draw: !!(pl && pl.draw), sans: !!(pl && pl.sans), fog: !!(pl && pl.fog), falls: G.falls, given: G.given, grad: G.grad, eqOn: !!G.eqOn, skel: !!(pl && pl.fig && (pl.eqHelp || G.eqOn) && !G.lock && !G.unGo && !G.wait), lock: !!G.lock, dz: G.dz, m1: !!G.m1, tw: G.tw, un: G.un, run: G.run, cases: SAVE.cases || 0, card: SAVE.card || null, cmd: !!SAVE.cmd, canConf: canConf(), et: G.et, msg: G.msg ? G.msg.s : null, wait: G.wait ? (G.wait.eq ? "eq" : G.wait.s) : null, waitT: G.wait ? G.wait.t : 0, cap: (capNow() || [null])[0], crew: G.crew.length, hand: !!G.handOn, nudge: !!G.nudge, known: [...KNOWN], used: [...USED], intros: INTROS.slice(), anc: ANC.slice(), h0: pl ? deg(G.hd[G.k]) : 0, cx: c[0], cy: c[1], r: R0 * CAM.z, n: PL.length }; },
+  st: () => { const pl = at(), c = pl ? S2(cen(G.k)) : [0, 0]; return { ph: G.ph, k: G.k, id: pl ? pl.id : null, mode: G.mode, step: G.step, turn: G.turn, exit: pl ? pl.exitNow : null, say: pl ? pl.say : null, fig: pl && pl.fig ? { g: pl.fig.g, dr: pl.fig.dr, tot: pl.fig.tot, sum: !!pl.fig.sum, p: pl.fig.p || 0, w: !!pl.fig.w } : null, cases3: CS(3), card3: SAVE.card3 || null, m2: !!G.m2, mes: pl && pl.mes ? { s: pl.s, cut: pl.cut, tot: TOT(pl) } : null, pcard: pl ? pl.card || 0 : 0, lit: litQ(), cmsg: G.cmsg || null, bande: G.ph === "bande" ? BANDE.st() : null, bandeWait: G.ph === "bande" ? BANDE.st().wait : null, bandeMsg: G.ph === "bande" ? BANDE.st().msg : null, m4: BANDE.etat(), plan: G.ph === "plan" ? PLAN.st() : null, planWait: G.ph === "plan" ? PLAN.st().wait : null, pl: PLAN.etat(), lv: G.lv || 0, lum: SAVE.lum || 0, serie: SERIE, rec: SAVE.rec || 0, gain: G.gain || 0, tr: pl ? pl.tr || 0 : 0, cases2: CS(2), card2: SAVE.card2 || null, band: band(), confL: G.confL, next: nextRun(), show: G.show, draw: !!(pl && pl.draw), sans: !!(pl && pl.sans), fog: !!(pl && pl.fog), falls: G.falls, given: G.given, grad: G.grad, eqOn: !!G.eqOn, skel: !!(pl && pl.fig && (pl.eqHelp || G.eqOn) && !G.lock && !G.unGo && !G.wait), lock: !!G.lock, dz: G.dz, m1: !!G.m1, tw: G.tw, un: G.un, run: G.run, cases: SAVE.cases || 0, card: SAVE.card || null, cmd: !!SAVE.cmd, canConf: canConf(), et: G.et, msg: G.msg ? G.msg.s : null, wait: G.wait ? (G.wait.eq ? "eq" : G.wait.s) : null, waitT: G.wait ? G.wait.t : 0, cap: (capNow() || [null])[0], crew: G.crew.length, hand: !!G.handOn, nudge: !!G.nudge, known: [...KNOWN], used: [...USED], intros: INTROS.slice(), anc: ANC.slice(), h0: pl ? deg(G.hd[G.k]) : 0, cx: c[0], cy: c[1], r: R0 * CAM.z, n: PL.length }; },
   txt: () => TXT, hits: () => HITS, press, JL: () => JL,
   essai(kind, vrai, fini) {   // pour le robot seulement : pose une figure de voisins au hasard sur le plateau où l'on est (il vérifie que ses nombres ne se touchent jamais)
     const pl = PL[G.k], [p, g, dr] = rndV(kind, []), q = figV(pl.id, Math.random() < 0.5 ? -1 : 1, kind, p, g, vrai ? null : dr); Object.assign(pl, q, { exitNow: q.exit, tot: undefined }); KNOWN.add("arc");

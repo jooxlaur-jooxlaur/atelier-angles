@@ -95,7 +95,8 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     await tap("carnet"); await until(s => s.ph === "carnet", "mes cartes"); await p.waitForTimeout(90); await look("mes-cartes-4"); await ville("back");
     await tap("m0"); await until(s => s.ph === "rails", "LES RAILS"); await p.waitForTimeout(90); await look("rails-3-cartes"); await ville("back");
     /* ---------- 2. celui qui a compris : le quartier rejoué ne redonne pas la carte ---------- */
-    await tap("start"); await colle("bon", false);
+    if (!/LA SUITE : LA CROIX/.test(await ecrit())) pbs.push("ville : après la carte VOISINS, la suite annoncée doit être la croix");   // (depuis la 0.8 : le gros bouton mène à la croix ; le 3e quartier se rejoue par LES RAILS)
+    await tap("m0"); await until(s => s.ph === "rails", "LES RAILS"); await p.waitForTimeout(90); await tap("q3"); await colle("bon", false);
     for (const id of ["vaide1", "vaide2"]) { s = await hello(id, /./, "bon"); await pass(s.exit, "bon-" + id, true, false); } s = await plate("vaide3"); await pass(s.exit, "bon-vaide3", true, false);
     s = await hello("vmix1", /SANS AIDE/, "bon"); await pass(s.exit, "bon-vmix1", true, false); for (let i = 2; i <= 4; i++) { s = await plate("vmix" + i); await pass(s.exit, "bon-vmix" + i, true, false); }
     s = await until(s => s.ph !== "play", "la fin du quartier rejoué"); if (s.ph !== "end") pbs.push("quartier rejoué : la carte VOISINS est redonnée"); await wt(2800); await look("bon-fin-3");
