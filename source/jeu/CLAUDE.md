@@ -1,7 +1,8 @@
 # Le jeu des angles (5e) : consignes pour Claude
 
 > Ce fichier commande le travail sur le jeu. Court exprès (allégé le 13 décembre 2026) : les consignes d'avant « 180 » (le quartier, l'atelier, le chantier, leurs commandes de test) sont dans `archives/consignes-avant-180.md`.
-> **Reprendre** : `pour-tous/squelette.md`, section 0 « REPRENDRE ICI », puis section 11 (le plan de la suite, lots A à E).
+> **Reprendre (depuis le 19 décembre 2026)** : **`pour-tous/jeu-entier.md`**, section 10 « Où j'en suis » : il commande la suite (le jeu entier, 7 mondes, bien au-delà de la 5e). `pour-tous/squelette.md` section 0 garde le détail de ce qui est construit et les avis de l'adulte.
+> **19 décembre : carte blanche totale, en boucle** (ses mots dans `fiches/porte-7.md`). Je ne demande plus d'accord pour construire, modifier ni publier le jeu ; je n'attends plus son avis pour avancer (je le lui demande quand même, par questions courtes). Gardé : rien d'un élève ni d'un prof dans le dépôt, pas de dépense sans demander, jamais nul, jamais une étape qui manque. Les règles « un élève de 5e » et « le chapitre de 5e » ci-dessous sont remplacées par `jeu-entier.md` sections 1 et 4.
 > Pour tout **autre** jeu : la Boîte à jeux (`SKILL.md`, https://raw.githubusercontent.com/jooxlaur-jooxlaur/boite-a-jeux/main/SKILL.md). Les leçons ci-dessous y sont aussi (famille 0 de `lecons.md`).
 
 ## Ce qui a bloqué du 11 au 13 décembre : à ne jamais refaire (vaut pour tout jeu, tout compte)

@@ -8,6 +8,8 @@
 ## 0. REPRENDRE ICI (mis à jour après la 9.0 : l'essai 10.0, le Coin seul, en ligne à côté de la 9.0)
 > Pour un autre compte Claude : lis cette section, puis `audit-180.md`, puis les sections 1 à 11. Ce fichier commande le jeu ; `jeu.md` (vitrail) ne sert plus que pour l'étape 1 (le joueur, les erreurs fréquentes).
 
+**19 DÉCEMBRE 2026 : LA SUITE EST COMMANDÉE PAR `jeu-entier.md`** (l'adulte : carte blanche totale, en boucle, un jeu qui va bien au-delà de la 5e et jusqu'à la vie de tous les jours). Le jeu devient une ville de 7 mondes, chacun avec son style de jeu ; les 2 quartiers du « début » 0.4 sont le commencement du monde 1. La stratégie ci-dessous (6 quartiers sur le plateau) est gardée pour le monde 1 seulement. Où j'en suis : `jeu-entier.md` section 10.
+
 **LA STRATÉGIE DE LA SUITE, RELUE À FROID (17 décembre, à la demande de l'adulte : « si le squelette et la stratégie pour la suite sont bien solides, tu peux y aller »). À LIRE EN PREMIER.**
 - **Ce qui tient (vérifié règle par règle)** : le seul geste du début, « tourner de tant de degrés depuis tout droit, sur un plateau », porte toutes les règles du chapitre. C'est l'idée de départ de la section 2 (« faire un 180 »).
 
