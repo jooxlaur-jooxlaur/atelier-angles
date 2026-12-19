@@ -31,7 +31,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
 const KEY = "angles-180-debut";
-const VERSION = "0.4";
+const VERSION = "0.5";
 const JNAME = "LE DÉBUT";
 const FONT = "Lexend, system-ui, sans-serif";
 const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
@@ -204,6 +204,8 @@ const secSince = t0 => Math.round((performance.now() - (t0 || performance.now())
    Une partie (« run ») = tout (commandes + angle droit), coin (angle droit seul), ligne (2e quartier), conf (confirmer ses cartes). */
 const R0 = 120, LEG = 560, PAS = 5, GAD = 2, DEMAIN = /[?&]demain/.test(location.search);
 const LOOKS = [{ body: "#ff9a3c", cap: "#3ee8ff" }, { body: "#7dff9a", cap: "#ffd23f" }, { body: "#ff4fa3", cap: "#f4f1ff" }, { body: "#3ee8ff", cap: "#ff9a3c" }, { body: "#ffd23f", cap: "#6a4cff" }, { body: "#c08bff", cap: "#7dff9a" }];
+const MONDES = ["LES RAILS", "LES TOITS", "L'ATELIER", "LES MIROIRS", "LE LARGE", "LES HAUTEURS", "LE CERCLE"];   // la ville entière (jeu-entier.md) : un style de jeu par monde ; seul le 1er est ouvert pour l'instant
+const litQ = () => (SAVE.card ? 1 : 0) + (SAVE.card2 ? 1 : 0);   // les quartiers des Rails déjà allumés (une carte réussie = un quartier)
 const CMD = [
   { id: "geste", exit: 60, cap: "TOURNE VERS LE RAIL, PUIS ROULE", hand: true },
   { id: "choix", exit: -110, dead: [40] },
@@ -237,24 +239,28 @@ function freeP(pat, pre, o) {   // des plateaux sans aide, d'après un motif («
   const used = { 90: [40, 25, 60], 180: [70, 130] };
   return [...pat].map((ch, i) => { const tot = ch === "C" ? 90 : 180, [g, dr] = rndFig(tot, used[tot]); return figP(pre + (i + 1), Math.random() < 0.5 ? -1 : 1, g, dr, { tot, eqAfter: 2, ...o(ch) }); });
 }
-let PL = [];
+let PL = [], SERIE = 0;   // (SERIE : les réussites du premier coup d'affilée, au niveau SANS FILET de la piste libre)
 const today = () => { const d = new Date(Date.now() + (DEMAIN ? 864e5 : 0)); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
 const CK = n => n === 2 ? "card2" : "card", SK = n => n === 2 ? "c2" : "cases", CS = n => SAVE[SK(n)] || 0;   // la carte n (1 : angle droit, 2 : angle plat) et ses 3 cases
 const confList = () => [1, 2].filter(n => SAVE[CK(n)] && !SAVE[CK(n)].ok && SAVE[CK(n)].day !== today());   // une carte se confirme un autre jour que celui où elle a été réussie
 const canConf = () => confList().length > 0;
 const defRun = () => canConf() ? "conf" : !SAVE.cmd ? "tout" : !SAVE.card ? "coin" : "ligne";
-const band = () => G.run === "conf" ? (SAVE.b1 || 0) + (SAVE.b2 || 0) : G.run === "ligne" ? (SAVE.b1 || 0) + Math.max(SAVE.b2 || 0, G.crew.length) : Math.max(SAVE.b1 || 0, G.crew.length) + (SAVE.b2 || 0);   // toute ta bande, tous quartiers réunis
+const band = () => G.run === "conf" || G.run === "train" ? (SAVE.b1 || 0) + (SAVE.b2 || 0) : G.run === "ligne" ? (SAVE.b1 || 0) + Math.max(SAVE.b2 || 0, G.crew.length) : Math.max(SAVE.b1 || 0, G.crew.length) + (SAVE.b2 || 0);   // toute ta bande, tous quartiers réunis
 const nextRun = () => SAVE.card && !SAVE.card2 ? "ligne" : null;   // le quartier suivant, s'il est ouvert
 const D = n => n + (KNOWN.has("degre") ? "°" : "");   // le signe ° ne s'écrit qu'après avoir été présenté
 function build(run) {
   G.run = run; G.cardN = run === "ligne" ? 2 : 1; G.confL = run === "conf" ? confList() : []; G.confOk = { 1: 0, 2: 0 };
   const coin = () => COIN0.concat(AIDE(), freeP("C".repeat(SAVE.card ? 3 : 6), "sans", () => ({ sans: true, card: 1 })));
   const ligne = () => { const m = freeP(SAVE.card2 ? "CLCL" : MIXES[Math.floor(Math.random() * MIXES.length)], "mix", ch => ({ sans: true, card: ch === "L" ? 2 : 0 })); m[0].hello = "mix"; return LIGNE0.concat(LAIDE(), m); };
+  const train = () => {   // LA PISTE LIBRE : 8 figures au hasard, parmi les règles déjà gagnées ; 3 niveaux (1 : dessin vrai et calcul affiché ; 2 : tordu, le calcul à trous après 2 chutes ; 3 : tordu, aucune aide)
+    const two = !!SAVE.card2; let pat = ""; while (pat.length < 8) { const ch = two && Math.random() < 0.5 ? "L" : "C"; if (two && pat.slice(-2) === ch + ch) continue; pat += ch; }
+    return freeP(pat, "piste", () => ({ tr: G.lv, eqAfter: G.lv === 3 ? 99 : 2, eqHelp: G.lv === 1 })).map(q => { if (G.lv === 1) q.fig.dr = null; return q; });
+  };
   const conf = () => freeP(G.confL.length === 2 ? "CLCL" : G.confL[0] === 1 ? "CC" : "LL", "conf", ch => ({ conf: ch === "C" ? 1 : 2 }));
-  PL = (run === "conf" ? conf() : run === "ligne" ? ligne() : (run === "tout" ? CMD : []).concat(coin())).map(q => ({ ...q, exitNow: q.exit, seenBar: false }));
+  PL = (run === "conf" ? conf() : run === "train" ? train() : run === "ligne" ? ligne() : (run === "tout" ? CMD : []).concat(coin())).map(q => ({ ...q, exitNow: q.exit, seenBar: false }));
   if (run !== "tout") { ["trace", "barriere", "compteur", "bulle", "brouillard"].forEach(x => KNOWN.add(x)); G.gad = true; }   // déjà appris dans une partie d'avant
-  if (run === "conf" || run === "ligne") ["angle", "carre", "degre", "calcul", "question", "tordu", "cases"].forEach(x => KNOWN.add(x));
-  if (run === "conf" && G.confL.includes(2)) KNOWN.add("plat");
+  if (run === "conf" || run === "ligne" || run === "train") ["angle", "carre", "degre", "calcul", "question", "tordu", "cases"].forEach(x => KNOWN.add(x));
+  if ((run === "conf" && G.confL.includes(2)) || (run === "train" && SAVE.card2)) KNOWN.add("plat");
 }
 const TRICK = { demi: ["FAIS DEMI-TOUR", "DEMI-TOUR : 180", "tour"], tour: ["FAIS UN TOUR COMPLET", "TOUR COMPLET : 360", "quart"], quart: ["FAIS UN QUART DE TOUR", "QUART DE TOUR : 90", "exit"] };
 const G = { ph: "title" }, CAM = { x: 0, y: 0, z: 1 }, R = { x: 0, y: 0, a: 0 };
@@ -272,7 +278,7 @@ function ui() {
   return { land, V: { x: 0, y: top, w: W, h: H - top - 80 }, go: [m, H - m - 56, W - 2 * m, 56], cap: [W / 2, 66, W - 24, big ? 126 : 128], eqY: 148, top };
 }
 function music() {
-  if (!AC || SAVE.mute || G.ph === "title") return;
+  if (!AC || SAVE.mute || G.ph === "title" || G.ph === "city" || G.ph === "carnet" || G.ph === "piste") return;
   const fog = at() && at().fog, bass = fog ? [46.25, 43.65, 41.2, 38.89] : [55, 49, 41.2, 61.74], spb = 60 / 112 / 4, fast = G.mode === "ride";
   while (nextBeat < AC.currentTime + 0.25) {
     const t = nextBeat, s = step % 16, bar = Math.floor(step / 16) % 4;
@@ -289,7 +295,7 @@ function how(m) { G.how = G.how || []; if (!G.how.includes(m)) G.how.push(m); }
 /* ================= LE DÉROULEMENT ================= */
 function reset() {
   KNOWN.clear(); INTROS.length = 0; PL = [];
-  Object.assign(G, { ph: "title", run: null, k: 0, mode: "ride", u: 0, s: 0, t: 0, parts: [], msg: null, wait: null, crew: [], path: [[0, LEG], [0, 0]], hd: [-Math.PI / 2], raw: 0, turn: 0, falls: 0, given: false, grad: false, step: null, still: 0, idle: 0, go: null, shake: 0, gad: false, gapB: 0, paint: 1, fa: null, how: [], et: 0, build: 0, ever: false, dz: 0, cs: 1, m1: false, eqOn: false, un: 0, unGo: false, tw: 1, lock: false, hello: null, confOk: { 1: 0, 2: 0 }, confL: [], cardN: 1, casesOn: false, show: [] });
+  Object.assign(G, { ph: "title", run: null, k: 0, mode: "ride", u: 0, s: 0, t: 0, parts: [], msg: null, wait: null, crew: [], path: [[0, LEG], [0, 0]], hd: [-Math.PI / 2], raw: 0, turn: 0, falls: 0, given: false, grad: false, step: null, still: 0, idle: 0, go: null, shake: 0, gad: false, gapB: 0, paint: 1, fa: null, how: [], et: 0, build: 0, ever: false, dz: 0, cs: 1, m1: false, eqOn: false, un: 0, unGo: false, tw: 1, lock: false, hello: null, confOk: { 1: 0, 2: 0 }, confL: [], cardN: 1, casesOn: false, show: [], cmsg: null, gain: 0, pop: null });
   R.x = 0; R.y = LEG; R.a = -Math.PI / 2; CAM.x = 0; CAM.y = LEG;
 }
 function start(run) { audioOn(); run = run || defRun(); build(run); G.ph = "play"; G.mode = "ride"; G.u = 0; jlog("DÉPART", { partie: run, ecran: W + "×" + H, heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) }); }
@@ -332,7 +338,8 @@ function measured() {   // les 2 parts sont mesurées par les 2 virages du joueu
   G.wait = { eq: [pl.cut, tt - pl.cut], tot: tt, t: 0, then() { G.wait = { s: tt === 180 ? "SUR UNE LIGNE DROITE, LES PARTS FONT 180° ENSEMBLE" : "LES PARTS D'UN ANGLE DROIT FONT 90° ENSEMBLE", col: C.wht, t: 0, then: tt === 180 ? () => fixExit(pl.s * pl.cut) : freeExit }; } };
 }
 function setT() {
-  const pl = at(), t = PAS * Math.round(G.raw / PAS); if (t === G.turn) return;
+  const pl = at(); if (Math.abs(G.raw - G.turn) < PAS * 0.7) return;   // le nombre ne saute pas pour un doigt qui tremble : il faut vraiment bouger pour passer au cran suivant
+  const t = PAS * Math.round(G.raw / PAS); if (t === G.turn) return;
   if (!KNOWN.has("trace")) intro("trace", pl.id); G.ever = true;
   G.turn = t; G.still = 0; if (t % 10 === 0) SND.tick();   // (aucun son ni aucune marque à 90 : dans le brouillard, ce serait la réponse trouvée « par essais et erreurs »)
 }
@@ -383,6 +390,7 @@ function go() {
       SND.win(); burst(S2(cen(G.k)), [C.yel, C.pink, C.wht], 24, 210); G.msg = null; G.unGo = true;
       if (pl.card && G.falls === 0 && CS(pl.card) < 3) { SAVE[SK(pl.card)] = CS(pl.card) + 1; save(); SND.card(); jlog("case gagnée", { carte: pl.card === 2 ? "angle plat" : "angle droit", cases: CS(pl.card) }); }   // une case = une réussite du premier coup, sans aide ; elle est gardée
       if (pl.conf && G.falls === 0) G.confOk[pl.conf]++;
+      if (pl.tr && G.falls === 0) { G.gain += pl.tr; G.pop = { at: performance.now(), n: pl.tr }; SAVE.lum = (SAVE.lum || 0) + pl.tr; if (pl.tr === 3 && ++SERIE > (SAVE.rec || 0)) SAVE.rec = SERIE; save(); jlog("lumières gagnées", { plus: pl.tr, en_tout: SAVE.lum, serie: pl.tr === 3 ? SERIE : "" }); }   // piste libre : une réussite du premier coup allume des fenêtres (1, 2 ou 3 selon le niveau) ; elles restent
       G.wait = { eq: [Math.abs(e), pl.fig.g], tot: pl.fig.tot, t: 0, then: leave };
     } else leave();
     return;
@@ -399,12 +407,14 @@ function leave() {
 function fail(kind) {
   const pl = PL[G.k], s = why(pl, G.turn, kind); G.mode = "turn"; G.go = null; jPlate(false, s); G.falls++; G.msg = { s, col: C.ora }; G.idle = 0; G.still = 0;
   if (kind === "dead") pl.seenBar = true;
+  if (pl.tr === 3) SERIE = 0;   // la série repart (le record, lui, reste)
   if (pl.fig) { if (G.falls >= (pl.eqAfter || 2)) G.eqOn = true; }   // l'aide graduée : le calcul à trous
   else if (G.falls === 2 && pl.fog) G.grad = true;   // ou les nombres sur le bord
   if (G.falls >= 3) { G.given = true; const m = Math.abs(pl.exitNow); G.msg = { s: pl.fig ? "PAS GRAVE. " + m + "° + " + pl.fig.g + "° = " + pl.fig.tot + "°." : pl.say !== undefined ? "PAS GRAVE. " + D(m) + ", C'EST ICI." : "PAS GRAVE. LE RAIL EST ICI.", col: C.yel }; jlog("réponse donnée (3e chute)", { n: G.k + 1 }); }
   G.t0 = performance.now(); G.how = []; G.tries = []; G.first = null;
 }
 function finish() {
+  if (G.run === "train") { G.et = 0; SND.card(); G.ph = "tend"; jlog("FIN", { partie: "piste libre", niveau: G.lv, lumieres_gagnees: G.gain, lumieres_en_tout: SAVE.lum || 0 }); return; }
   G.et = 0; SND.card(); G.ph = "end"; G.show = [];
   if (G.run !== "conf") { const q = G.run === "ligne" ? "b2" : "b1"; if (G.crew.length > (SAVE[q] || 0)) { SAVE[q] = G.crew.length; save(); } }   // la bande : les riders relevés dans chaque quartier, gardés
   if (G.run === "conf") { G.confL.forEach(n => { if (G.confOk[n] >= 2) { SAVE[CK(n)].ok = true; G.show.push(n); } }); jlog(G.show.length ? "carte confirmée" : "carte pas encore confirmée", { cartes: G.confL, reussies_du_premier_coup: G.confOk }); }
@@ -419,7 +429,7 @@ function update(dt) {
   G.t += dt; music();
   G.parts = G.parts.filter(q => (q.t += dt) < q.life); G.parts.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; });
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 3);
-  if (G.ph === "end" || G.ph === "card") { G.et += dt; return; }
+  if (G.ph === "end" || G.ph === "card" || G.ph === "tend") { G.et += dt; return; }
   if (G.ph !== "play") return;
   if (G.wait) G.wait.t += dt;
   if (G.paint < 1 && G.mode !== "ride") { const a = Math.floor(G.paint * 7); G.paint = Math.min(1, G.paint + dt / 1.4); if (Math.floor(G.paint * 7) !== a) SND.tick(); if (G.paint >= 1) SND.spray(); }
@@ -598,18 +608,17 @@ function cardDraw(x, y, w, h, ok, n = 1) {   // la carte ANGLE DROIT (l'angle, s
   text(n === 2 ? "ANGLE PLAT" : "ANGLE DROIT", x + w / 2, y + h - 19, { size: 16, wt: 900, col: C.ink });
   if (ok) { const b = [x + w - 8, y + 8]; ctx.beginPath(); ctx.arc(b[0], b[1], 16, 0, TAU); ctx.fillStyle = C.grn; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.ink; ctx.stroke(); ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(b[0] - 7, b[1]); ctx.lineTo(b[0] - 2, b[1] + 6); ctx.lineTo(b[0] + 8, b[1] - 6); ctx.stroke(); }
 }
-function mapStrip(cx, y, w, lit = 1) {   // la ville vue de loin : ton quartier allumé, puis 5 quartiers encore dans le noir (une forme par quartier : la suite du jeu)
-  const n = 6, gap = w / (n - 1), x0 = cx - w / 2, r0 = Math.min(24, gap * 0.42), q = r0 * 0.45; ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+function mapStrip(cx, y, w, lit = 1) {   // les 5 quartiers des Rails : ceux qui sont allumés, puis ceux encore dans le noir (une forme par quartier : angle droit, ligne droite, voisins, croix, tour complet)
+  const n = 5, gap = w / (n - 1), x0 = cx - w / 2, r0 = Math.min(24, gap * 0.42), q = r0 * 0.45; ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
   seg([x0, y], [x0 + w, y], "rgba(138,144,189,.55)", 3, [4, 8]); if (lit > 1) seg([x0, y], [x0 + gap * (lit - 1), y], C.rail, 3.5);
   for (let i = 0; i < n; i++) {
     const x = x0 + gap * i; ctx.beginPath(); const on = i < lit; ctx.beginPath(); ctx.arc(x, y, on ? r0 : r0 * 0.86, 0, TAU); ctx.fillStyle = on ? C.ink : "rgba(22,26,54,.96)"; ctx.fill(); ctx.lineWidth = on ? 3.5 : 2; ctx.strokeStyle = on ? C.rail : C.dim; ctx.stroke();
     ctx.strokeStyle = on ? C.yel : C.dim; ctx.lineWidth = 2.5; ctx.beginPath();
     if (i === 0) { ctx.moveTo(x - q, y - q); ctx.lineTo(x - q, y + q); ctx.lineTo(x + q, y + q); ctx.moveTo(x - q, y + 2); ctx.lineTo(x - 2, y + 2); ctx.lineTo(x - 2, y + q); }
     if (i === 1) { ctx.moveTo(x - q - 1, y + 4); ctx.lineTo(x + q + 1, y + 4); ctx.moveTo(x, y + 4); ctx.lineTo(x + 5, y - q); }
-    if (i === 2) { ctx.moveTo(x - q, y - q + 2); ctx.lineTo(x + q, y + q - 2); ctx.moveTo(x - q, y + q - 2); ctx.lineTo(x + q, y - q + 2); }
-    if (i === 3) { ctx.moveTo(x - q, y - 5); ctx.lineTo(x + q, y - 5); ctx.moveTo(x - q, y + 5); ctx.lineTo(x + q, y + 5); ctx.moveTo(x - 4, y + q + 1); ctx.lineTo(x + 4, y - q - 1); }
-    if (i === 4) { ctx.moveTo(x - q, y - 5); ctx.lineTo(x + q, y - 5); ctx.lineTo(x - q, y + 5); ctx.lineTo(x + q, y + 5); }
-    if (i === 5) { ctx.moveTo(x, y - q); ctx.lineTo(x + q, y + q - 1); ctx.lineTo(x - q, y + q - 1); ctx.closePath(); }
+    if (i === 2) { ctx.moveTo(x + q, y + q - 1); ctx.lineTo(x - q, y + q - 1); ctx.lineTo(x + q * 0.7, y - q * 0.5); ctx.moveTo(x - q, y + q - 1); ctx.lineTo(x - q * 0.2, y - q); }
+    if (i === 3) { ctx.moveTo(x - q, y - q + 2); ctx.lineTo(x + q, y + q - 2); ctx.moveTo(x - q, y + q - 2); ctx.lineTo(x + q, y - q + 2); }
+    if (i === 4) { ctx.moveTo(x + q * 0.9, y); ctx.arc(x, y, q * 0.9, 0, TAU); ctx.moveTo(x, y); ctx.lineTo(x, y - q * 0.9); }
     ctx.stroke();
   }
   ctx.restore();
@@ -632,6 +641,11 @@ function hud(U, now) {
   else { let g = ctx.createLinearGradient(0, U.top - 6, 0, U.top + 22); g.addColorStop(0, "rgba(9,11,24,.94)"); g.addColorStop(1, "rgba(9,11,24,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, U.top + 22); g = ctx.createLinearGradient(0, H - 106, 0, H - 78); g.addColorStop(0, "rgba(9,11,24,0)"); g.addColorStop(1, "rgba(9,11,24,.94)"); ctx.fillStyle = g; ctx.fillRect(0, H - 106, W, 106); }
   // les 3 cases de la carte (une case = une réussite du premier coup, sans aide)
   if (G.casesOn && KNOWN.has("cases") && G.run !== "conf") { use("cases"); for (let i = 0; i < 3; i++) { const x = 12 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < CS(G.cardN)) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); if (G.cardN === 2) { ctx.lineWidth = 2; ctx.strokeStyle = C.dim; ctx.beginPath(); ctx.moveTo(x + 4, y + 18); ctx.lineTo(x + 17, y + 18); ctx.moveTo(x + 10, y + 18); ctx.lineTo(x + 14, y + 9); ctx.stroke(); } } } }   // (2e carte : une petite ligne droite dans la case vide, pour dire quelles figures la remplissent)
+  if (G.run === "train") {   // la piste libre : on sort quand on veut ; ce qu'on y gagne se voit
+    btn("quit", "FIN", 10, 8, 64, 44, { size: 16, fill: C.bg2, col: C.wht, bd: C.dim });
+    const sl = G.lv === 3 ? "SÉRIE " + SERIE : String(SAVE.lum || 0), lx = G.lv === 3 ? 86 : 108; if (G.lv !== 3) lamp(94, 30, 7); text(sl, lx, 30, { size: 17, wt: 900, col: C.yel, al: "left" });
+    if (G.pop && now - G.pop.at < 1600) text("+" + G.pop.n, lx + tw(sl, 17, 900) + 10, 30, { size: 17, wt: 900, col: C.grn, al: "left" });   // ce qui vient de s'allumer (un instant)
+  }
   if (!pl) return;
   const cp = capNow(); if (cp) para(cp[0], U.cap[0], U.cap[1], U.cap[2], U.cap[3], cp[1]);
   if (G.wait && G.wait.eq) eqLine([[G.wait.eq[0] + "°", C.yel], ["+", C.wht], [G.wait.eq[1] + "°", C.pink], ["= " + (G.wait.tot || 90) + "°", C.wht]], U.cap[0], U.eqY, U.cap[2], G.wait.tot || 90);   // le calcul fait
@@ -644,12 +658,12 @@ function hud(U, now) {
 function titleScreen(now) {
   const short = H < 420, big = clamp(Math.min(W * 0.3, H * 0.26), 70, 170), cy = short ? H * 0.24 : H * 0.3, ys = cy + big * 0.66 + 30;
   ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-0.05); text("180", 0, 0, { size: big, wt: 900, col: C.rail, glow: C.rail }); ctx.restore();
-  text("LE DÉBUT", W / 2, ys, { size: clamp(W * 0.06, 20, 28), wt: 900, col: C.yel });
+  { const sl = "LES RIDERS TOMBENT. PAS TOI."; text(sl, W / 2, ys, { size: fitSize(sl, W - 24, clamp(W * 0.06, 18, 26), 16, 900), wt: 900, col: C.yel }); }
   if (!SAVE.cmd) { text("TOUCHE POUR JOUER", W / 2, H * 0.68, { size: 20, wt: 900, col: C.wht, a: calm() ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(now / 500)) }); hit("start", 0, TOP, W, H * 0.68 + 30 - TOP); }
   else {   // on a déjà appris les commandes : reprendre à l'angle droit (ou confirmer sa carte, un autre jour), ou tout rejouer
-    const l1 = canConf() ? (confList().length === 2 ? "CONFIRMER MES CARTES" : "CONFIRMER MA CARTE") : "CONTINUER", l2 = "DEPUIS LE DÉBUT", o2 = { size: 18, fill: C.bg2, col: C.wht, bd: C.dim };
-    if (short) { const bw = (Math.min(W, 620) - 52) / 2, x = W / 2 - bw - 6, y = ys + 26; btn("start", l1, x, y, bw, 48, { size: 18 }); btn("start0", l2, x + bw + 12, y, bw, 48, o2); }
-    else { const bw = Math.min(W - 40, 320), x = W / 2 - bw / 2, y = Math.max(H * 0.54, ys + 36); btn("start", l1, x, y, bw, 56, { size: 20 }); btn("start0", l2, x, y + 68, bw, 56, o2); }
+    const l1 = canConf() ? (confList().length === 2 ? "CONFIRMER MES CARTES" : "CONFIRMER MA CARTE") : "CONTINUER", l2 = "LA VILLE", o2 = { size: 18, fill: C.bg2, col: C.wht, bd: C.dim };
+    if (short) { const bw = (Math.min(W, 620) - 52) / 2, x = W / 2 - bw - 6, y = ys + 26; btn("start", l1, x, y, bw, 48, { size: 18 }); btn("city", l2, x + bw + 12, y, bw, 48, o2); }
+    else { const bw = Math.min(W - 40, 320), x = W / 2 - bw / 2, y = Math.max(H * 0.54, ys + 36); btn("start", l1, x, y, bw, 56, { size: 20 }); btn("city", l2, x, y + 68, bw, 56, o2); }
   }
   const lb = "MOINS D'EFFETS", lw = tw(lb, 16, 700), bx = W / 2 - (lw + 34) / 2, by = H - 44;
   rr(bx, by - 11, 22, 22, 5); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke();
@@ -669,7 +683,7 @@ function endScreen() {   // une fin qui ouvre : la ville continue, ce qui est ga
   const A = t => calm() ? 1 : clamp((G.et - t) / 0.4, 0, 1), short = H < 420, z = clamp(W * 0.06, 20, 28), n = band(), w = Math.min(W - 28, 520), s1 = "LA VILLE CONTINUE", lit = SAVE.card2 ? 2 : 1, nx = nextRun();
   let y = short ? 34 : Math.max(76, H * 0.11); text(s1, W / 2, y, { size: fitSize(s1, W - 230, z, 18, 900), wt: 900, col: C.yel, a: A(0.1) });
   y += z * 0.6 + (short ? 34 : 56); ctx.save(); ctx.globalAlpha = A(0.5); mapStrip(W / 2, y, Math.min(W - 64, 420), lit); ctx.restore();
-  y += short ? 44 : 58; if (A(0.9) > 0) y = lines((6 - lit) + " QUARTIERS ENCORE DANS LE NOIR", W / 2, y, w, 16, C.wht, A(0.9)); else y += 21;
+  y += short ? 44 : 58; if (A(0.9) > 0) y = lines((5 - lit) + " QUARTIERS ENCORE DANS LE NOIR", W / 2, y, w, 16, C.wht, A(0.9)); else y += 21;
   const stt = k => { const c = SAVE[CK(k)]; return !c ? "" : c.ok ? "CONFIRMÉE" : G.run === "conf" && G.confL.includes(k) ? "PAS ENCORE CONFIRMÉE" : "À CONFIRMER UN AUTRE JOUR"; }, a1 = stt(1), a2 = stt(2), cas = k => CS(k) ? CS(k) + " CASE" + (CS(k) > 1 ? "S" : "") + " SUR 3, GARDÉE" + (CS(k) > 1 ? "S" : "") : "";
   const sts = a1 && a1 === a2 ? ["TES 2 CARTES : " + (a1 === "CONFIRMÉE" ? "CONFIRMÉES" : a1)] : [a1 ? "ANGLE DROIT : " + a1 : cas(1), a2 ? "ANGLE PLAT : " + a2 : SAVE.card ? cas(2) : ""].filter(Boolean);
   sts.forEach((st, i) => { if (A(1.2 + i * 0.2) > 0) y = lines(st, W / 2, y + 5, w, 16, C.grn, A(1.2 + i * 0.2)); else y += 26; });
@@ -677,7 +691,105 @@ function endScreen() {   // une fin qui ouvre : la ville continue, ce qui est ga
     if (A(1.6) > 0) y = lines("TA BANDE : " + n + " RIDER" + (n > 1 ? "S" : ""), W / 2, y + 5, w, 16, C.wht, A(1.6)); else y += 26;
     if (!short && H - 84 - y > 96) { const gap = Math.min(46, (W - 40) / (n + 1)), ry = Math.min(y + 78, H - 84 - 30); ctx.save(); ctx.beginPath(); ctx.rect(0, y - 4, W, H); ctx.clip(); ctx.globalAlpha = A(1.6); rider(W / 2 - gap * n / 2, ry, -Math.PI / 2, 1.1); for (let i = 0; i < n; i++) rider(W / 2 - gap * n / 2 + gap * (i + 1), ry, -Math.PI / 2, 0.95, LOOKS[i % LOOKS.length]); ctx.restore(); }
   }
-  if (G.et > 1.9 || calm()) { const gw = Math.min(W - 40, 300); if (nx) btn("suite", "QUARTIER SUIVANT", W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20, fill: C.grn }); else btn("again", "REJOUER", W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20 }); }
+  if (G.et > 1.9 || calm()) { const gw = Math.min(W - 40, 300); if (nx) btn("suite", "QUARTIER SUIVANT", W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20, fill: C.grn }); else btn("again", "LA VILLE", W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20 }); }
+}
+function mIcon(i, x, y, q) {   // un dessin par monde (le chemin seulement : celui qui appelle trace le trait)
+  if (i === 0) { ctx.moveTo(x - q * 0.45, y - q); ctx.lineTo(x - q * 0.45, y + q); ctx.moveTo(x + q * 0.45, y - q); ctx.lineTo(x + q * 0.45, y + q); [-0.6, 0, 0.6].forEach(f => { ctx.moveTo(x - q * 0.8, y + q * f); ctx.lineTo(x + q * 0.8, y + q * f); }); }
+  if (i === 1) { ctx.moveTo(x - q, y + q * 0.2); ctx.lineTo(x, y - q * 0.9); ctx.lineTo(x + q, y + q * 0.2); ctx.moveTo(x - q * 0.7, y + q * 0.2); ctx.lineTo(x - q * 0.7, y + q * 0.9); ctx.lineTo(x + q * 0.7, y + q * 0.9); ctx.lineTo(x + q * 0.7, y + q * 0.2); }
+  if (i === 2) { ctx.moveTo(x - q * 0.8, y - q); ctx.lineTo(x - q * 0.8, y + q * 0.8); ctx.lineTo(x + q, y + q * 0.8); ctx.closePath(); ctx.moveTo(x - q * 0.8, y + q * 0.3); ctx.lineTo(x - q * 0.3, y + q * 0.3); ctx.lineTo(x - q * 0.3, y + q * 0.8); }
+  if (i === 3) { ctx.moveTo(x - q, y + q * 0.7); ctx.lineTo(x + q, y + q * 0.7); ctx.moveTo(x - q * 0.9, y - q * 0.8); ctx.lineTo(x, y + q * 0.7); ctx.lineTo(x + q * 0.9, y - q * 0.8); }
+  if (i === 4) { ctx.moveTo(x + q, y); ctx.arc(x, y, q, 0, TAU); ctx.moveTo(x - q * 0.45, y + q * 0.45); ctx.lineTo(x + q * 0.45, y - q * 0.45); ctx.moveTo(x, y - q * 0.45); ctx.lineTo(x + q * 0.45, y - q * 0.45); ctx.lineTo(x + q * 0.45, y); }
+  if (i === 5) { ctx.moveTo(x - q, y + q * 0.7); ctx.lineTo(x + q, y + q * 0.7); ctx.lineTo(x + q, y - q * 0.7); ctx.closePath(); }
+  if (i === 6) { ctx.moveTo(x + q, y); ctx.arc(x, y, q, 0, TAU); ctx.moveTo(x + q, y); ctx.lineTo(x, y); ctx.lineTo(x + q * 0.5, y - q * 0.87); }
+}
+function cityScreen() {   // la ville : les 7 mondes (un seul ouvert), un seul gros bouton (la suite), et ce qui est à toi
+  const land = W > H * 1.2 && H < 600, m = 12, lit = litQ(), cw = Math.min(W, 560), done = !!(SAVE.card && SAVE.card2), conf = canConf();
+  const l1 = conf ? "CONFIRMER" : done ? "REJOUER" : "CONTINUER";   // (des mots courts : la ligne du dessus dit quoi)
+  const info = G.cmsg || (conf ? (confList().length === 2 ? "AUJOURD'HUI : CONFIRME TES 2 CARTES" : "AUJOURD'HUI : CONFIRME TA CARTE") : done ? ([1, 2].some(n => !SAVE[CK(n)].ok) ? "TES CARTES SE CONFIRMENT UN AUTRE JOUR" : "LE 3e QUARTIER ARRIVE BIENTÔT") : !SAVE.card ? "LA SUITE : L'ANGLE DROIT" : "LA SUITE : LA LIGNE DROITE");
+  const o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim }; let ax, ay, aw, ah;   // (ax… : la zone de la carte)
+  if (land) {   // couché : la carte sur 2 colonnes, puis une ligne, puis les 3 boutons côte à côte
+    const w = W - 2 * m, b1 = 200, b2 = (w - b1 - 20) / 2, yb = H - 8 - 48; ax = m; ay = 54; aw = w; ah = yb - 32 - ay; text("LA VILLE", m + 2, 32, { size: 22, wt: 900, col: C.yel, al: "left" });
+    btn("carnet", "MES CARTES", m, yb, b2, 48, o2); btn("piste", "PISTE LIBRE", m + b2 + 10, yb, b2, 48, o2); btn("start", l1, m + 2 * b2 + 20, yb, b1, 48, { size: 18 });
+    if (info) para(info, W / 2, yb - 28, w, yb - 6, C.wht, 16);
+  } else {
+    const x = (W - cw) / 2 + m, w = cw - 2 * m, bw = (w - 10) / 2, yb = H - m - 48, ym = yb - 66; text("LA VILLE", x + 2, 32, { size: 22, wt: 900, col: C.yel, al: "left" });
+    btn("start", l1, x, ym, w, 56, { size: 20 }); btn("carnet", "MES CARTES", x, yb, bw, 48, o2); btn("piste", "PISTE LIBRE", x + bw + 10, yb, bw, 48, o2);
+    if (info) para(info, W / 2, ym - 50, w, ym - 6, C.wht, 17);
+    ax = x; ay = 60; aw = w; ah = ym - 56 - ay;
+  }
+  const cols = land ? 2 : 1, rows = Math.ceil(7 / cols), rh = clamp(ah / rows, 44, 76), colw = aw / cols, y0 = ay + (ah - rh * rows) / 2 + rh / 2, r = Math.min(22, rh * 0.42);
+  const P = i => { const c = Math.floor(i / rows), k = i % rows; return [ax + c * colw + r + 4 + (k % 2 ? 12 : 0), y0 + k * rh]; };
+  ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (let i = 0; i < 6; i++) if (Math.floor(i / rows) === Math.floor((i + 1) / rows)) seg(P(i), P(i + 1), "rgba(138,144,189,.55)", 3, [4, 8]);   // le chemin d'un monde au suivant
+  for (let i = 0; i < 7; i++) {
+    const [x, y] = P(i), open = i === 0, lx = ax + Math.floor(i / rows) * colw + 2 * r + 28, lw = colw - (2 * r + 28) - 4, nm = MONDES[i];
+    if (open) { ctx.save(); ctx.globalAlpha = 0.2; ctx.fillStyle = C.rail; ctx.beginPath(); ctx.arc(x, y, r + 7, 0, TAU); ctx.fill(); ctx.restore(); }   // le monde ouvert brille
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = open ? C.ink : "rgba(22,26,54,.96)"; ctx.fill(); ctx.lineWidth = open ? 3.5 : 2; ctx.strokeStyle = open ? C.rail : C.dim; ctx.stroke();
+    if (open && lit) { ctx.strokeStyle = C.grn; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * lit / 5); ctx.stroke(); }   // la part du tour déjà allumée (2 quartiers sur 5 = 2 cinquièmes du tour)
+    ctx.strokeStyle = open ? C.yel : C.dim; ctx.lineWidth = 2.5; ctx.beginPath(); mIcon(i, x, y, r * 0.48); ctx.stroke();
+    text(nm, lx, open ? y - 11 : y, { size: fitSize(nm, lw, 18, 16, 900), wt: 900, col: open ? C.wht : C.dim, al: "left" });
+    if (open) text("QUARTIERS : " + lit + " SUR 5", lx, y + 11, { size: 16, wt: 700, col: lit ? C.grn : C.wht, al: "left" });
+    hit("m" + i, ax + Math.floor(i / rows) * colw, y - rh / 2, colw, rh);
+  }
+  ctx.restore();
+}
+function carnetScreen() {   // ce qui est à toi : tes cartes (gagnées en 2 temps) et ta bande ; les pages « dans ta vie » viendront s'y ajouter
+  const short = H < 420, L = [1, 2].filter(n => SAVE[CK(n)]), k = L.length, z = clamp(W * 0.06, 20, 28), n = band(), s1 = "CE QUI EST À TOI", gw = Math.min(W - 40, 300);
+  let y = short ? 34 : Math.max(76, H * 0.11); text(s1, W / 2, y, { size: fitSize(s1, W - 230, z, 18, 900), wt: 900, col: C.yel }); y += z * 0.6 + 12;
+  const tx = short && k ? W * 0.72 : W / 2, w = short && k ? W * 0.5 - 24 : Math.min(W - 28, 520); let ty = y + 10;
+  if (k) {
+    const ch = short ? clamp(H - y - 32, 112, 230) : clamp(H - y - 270, 112, 230), cw = Math.min(Math.max(short ? 84 : 150, ch * 0.74), ((short ? W * 0.48 : W) - 36) / k - 12), x0 = (short ? W * 0.25 : W / 2) - (k * cw + (k - 1) * 14) / 2;
+    L.forEach((c, i) => cardDraw(x0 + i * (cw + 14), y, cw, ch, !!SAVE[CK(c)].ok, c)); if (!short) ty = y + ch + 24;
+    const a = L.map(c => SAVE[CK(c)].ok ? "CONFIRMÉE" : "À CONFIRMER UN AUTRE JOUR");
+    (k === 2 && a[0] === a[1] ? ["TES 2 CARTES : " + (a[0] === "CONFIRMÉE" ? "CONFIRMÉES" : a[0])] : L.map((c, i) => (c === 1 ? "ANGLE DROIT : " : "ANGLE PLAT : ") + a[i])).forEach(st => { ty = lines(st, tx, ty, w, 16, C.grn) + 6; });
+    if (!SAVE.card2 && CS(2)) ty = lines("ANGLE PLAT : " + CS(2) + " CASE" + (CS(2) > 1 ? "S" : "") + " SUR 3", tx, ty, w, 16, C.wht) + 6;   // une carte en route : ses cases sont gardées
+  } else { ty = lines("TA PREMIÈRE CARTE SE GAGNE AUX RAILS", tx, ty + 14, w, 16, C.wht) + 6; if (CS(1)) ty = lines("ANGLE DROIT : " + CS(1) + " CASE" + (CS(1) > 1 ? "S" : "") + " SUR 3", tx, ty, w, 16, C.grn) + 6; }
+  if (n && ty + 22 < H - 96) {
+    ty = lines("TA BANDE : " + n + " RIDER" + (n > 1 ? "S" : ""), tx, ty, w, 16, C.wht);
+    if (!short && H - 84 - ty > 96) { const gap = Math.min(46, (W - 40) / (n + 1)), ry = Math.min(ty + 78, H - 84 - 30); ctx.save(); ctx.beginPath(); ctx.rect(0, ty - 4, W, H); ctx.clip(); rider(W / 2 - gap * n / 2, ry, -Math.PI / 2, 1.1); for (let i = 0; i < n; i++) rider(W / 2 - gap * n / 2 + gap * (i + 1), ry, -Math.PI / 2, 0.95, LOOKS[i % LOOKS.length]); ctx.restore(); }
+  }
+  btn("back", "RETOUR", (short && k ? tx : W / 2) - Math.min(gw, w) / 2, H - 56 - 28, Math.min(gw, w), 56, { size: 20 });
+}
+function lamp(x, y, r) { ctx.save(); ctx.fillStyle = C.yel; ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.arc(x, y, r * 1.8, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.restore(); }
+function skyline(x, y, w, h, n) {   // les immeubles de la ville : chaque lumière gagnée sur la piste libre allume une fenêtre (elles restent)
+  const cell = 9, bw = 4 * cell + 6, nb = Math.max(3, Math.floor((w + 6) / (bw + 6))), x0 = x + (w - nb * (bw + 6) + 6) / 2, cells = [];
+  for (let b = 0; b < nb; b++) {
+    const rows = Math.max(2, Math.floor(h * (0.5 + 0.125 * ((b * 7 + 3) % 5)) / (cell + 2)) - 1), bh = rows * (cell + 2) + 8, bx = x0 + b * (bw + 6), by = y + h - bh;
+    ctx.fillStyle = "rgba(22,26,54,.96)"; ctx.fillRect(bx, by, bw, bh); ctx.strokeStyle = C.dim; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, bh);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < 4; c++) cells.push([bx + 5 + c * cell, by + bh - 4 - (r + 1) * (cell + 2) + 2]);
+  }
+  cells.map((c, i) => [c, (i * 2654435761) >>> 0]).sort((a, b) => a[1] - b[1]).forEach(([c], i) => { ctx.fillStyle = i < n ? C.yel : "rgba(138,144,189,.2)"; ctx.fillRect(c[0], c[1], cell - 3, cell - 1); });   // les fenêtres s'allument un peu partout, toujours dans le même ordre
+}
+function lvBtn(id, name, desc, plus, x, y, w, h, on) {   // un niveau de la piste libre : son nom, ce qui change, et ce qu'une réussite du premier coup allume
+  rr(x, y, w, h, 14); ctx.fillStyle = on ? C.yel : C.bg2; ctx.fill(); if (!on) { ctx.lineWidth = 2.5; ctx.strokeStyle = C.dim; ctx.stroke(); }
+  const col = on ? C.ink : C.dim; text(name, x + 14, y + h / 2 - 11, { size: 18, wt: 900, col, al: "left" }); text(desc, x + 14, y + h / 2 + 11, { size: 16, wt: 700, col, al: "left" });
+  text("+" + plus, x + w - 14, y + h / 2 - 11, { size: 18, wt: 900, col, al: "right" }); ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + w - 14 - tw("+" + plus, 18, 900) - 12, y + h / 2 - 11, 6, 0, TAU); ctx.fill(); ctx.restore();
+  hit(id, x, y, w, h); HITS[HITS.length - 1].btn = true;
+}
+function pisteScreen() {   // LA PISTE LIBRE : jouer autant qu'on veut, avec les règles déjà gagnées, à 3 niveaux ; rien ne s'y perd
+  const land = W > H * 1.2 && H < 600, m = 12, cw = Math.min(W, 560), open = !!SAVE.card, lum = SAVE.lum || 0, rec = SAVE.rec || 0, o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim };
+  const sub = open ? "TES RÈGLES : ANGLE DROIT" + (SAVE.card2 ? ", LIGNE DROITE" : "") : "ELLE S'OUVRE AVEC TA 1re CARTE";
+  const LV = [["lv1", "ÉCHAUFFEMENT", "DESSIN VRAI, CALCUL AFFICHÉ", 1], ["lv2", "TORDU", "DESSIN TORDU, PEU D'AIDE", 2], ["lv3", "SANS FILET", rec ? "AUCUNE AIDE. RECORD : " + rec : "AUCUNE AIDE, EN SÉRIE", 3]];
+  const x0 = land ? m : (W - cw) / 2 + m, w0 = land ? W - 2 * m : cw - 2 * m, yb = H - (land ? 8 : m) - 48, bw = (w0 - 10) / 2, lt = { size: 16, wt: 900, col: C.yel };
+  text("PISTE LIBRE", x0 + 2, 32, { size: 22, wt: 900, col: C.yel, al: "left" });
+  btn("start0", "TOUT REJOUER", x0, yb, bw, 48, o2); btn("back", "RETOUR", x0 + bw + 10, yb, bw, 48, o2);
+  if (land) {
+    const lw = w0 * 0.54, bh = Math.min(60, (yb - 12 - 56 - 16) / 3), rx = x0 + lw + 16, rw = w0 - lw - 16; LV.forEach((l, i) => lvBtn(l[0], l[1], l[2], l[3], x0, 56 + i * (bh + 8), lw, bh, open));
+    const y = 62 + para(sub, rx + rw / 2, 62, rw, 106, C.wht, 16) + 16; text("LUMIÈRES : " + lum, rx + rw / 2, y, lt); if (yb - 12 - (y + 16) > 36) skyline(rx, y + 16, rw, yb - 12 - (y + 16), lum);
+  } else {
+    let y = 60 + para(sub, W / 2, 60, w0, 102, C.wht, 16) + 10; const bh = clamp((yb - 12 - 130 - y - 16) / 3, 56, 68); LV.forEach((l, i) => lvBtn(l[0], l[1], l[2], l[3], x0, y + i * (bh + 8), w0, bh, open));
+    y += 3 * (bh + 8) + 16; text("LUMIÈRES : " + lum, W / 2, y, lt); if (yb - 12 - (y + 16) > 36) skyline(x0, y + 16, w0, Math.min(120, yb - 12 - (y + 16)), lum);
+  }
+}
+function pisteEnd() {   // la fin d'une série de 8 (ou quand on touche FIN) : ce qui s'est allumé, et encore si on veut
+  const short = H < 420, z = clamp(W * 0.06, 20, 28), g = G.gain || 0, lum = SAVE.lum || 0, w = Math.min(W - 28, 520), gw = Math.min(W - 40, 300), o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim }, s1 = "PISTE LIBRE";
+  let y = short ? 34 : Math.max(76, H * 0.11); text(s1, W / 2, y, { size: fitSize(s1, W - 230, z, 18, 900), wt: 900, col: C.yel }); y += z * 0.6 + (short ? 18 : 30);
+  if (g) y = lines("+ " + g + " LUMIÈRE" + (g > 1 ? "S" : ""), W / 2, y, w, 22, C.grn) + 2;
+  y = lines("TES LUMIÈRES : " + lum, W / 2, y, w, 16, C.wht) + 2;
+  if (G.lv === 3) y = lines("SÉRIE : " + SERIE + " · RECORD : " + (SAVE.rec || 0), W / 2, y, w, 16, C.wht) + 2;
+  const by = short ? H - 8 - 48 : H - 28 - 48 - 66; if (by - 14 - y > 40) skyline((W - w) / 2, y, w, Math.min(by - 14 - y, 130), lum);
+  if (short) { const bw = (Math.min(W, 620) - 52) / 2, x = W / 2 - bw - 6; btn("encore", "ENCORE", x, by, bw, 48, { size: 18, fill: C.grn }); btn("again", "LA VILLE", x + bw + 12, by, bw, 48, o2); }
+  else { btn("encore", "ENCORE", W / 2 - gw / 2, by, gw, 56, { size: 20, fill: C.grn }); btn("again", "LA VILLE", W / 2 - gw / 2, by + 66, gw, 48, o2); }
 }
 function draw(now) {
   HITS = []; TXT = []; ANC = []; USED.clear(); G.handOn = false; G.nudge = false; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -689,6 +801,10 @@ function draw(now) {
     hud(U, now);
   } else if (G.ph === "title") titleScreen(now);
   else if (G.ph === "card") cardScreen();
+  else if (G.ph === "city") cityScreen();
+  else if (G.ph === "carnet") carnetScreen();
+  else if (G.ph === "piste") pisteScreen();
+  else if (G.ph === "tend") pisteEnd();
   else endScreen();
   muteBtn(); journalBtn(W - 82);
 }
@@ -696,7 +812,7 @@ function draw(now) {
 let PD = false;
 function point(p, down) {   // le phare suit le doigt ; le virage s'ajoute au fur et à mesure (on peut faire un tour complet)
   const pl = at(); if (!pl || G.mode !== "turn" || G.wait || G.given || G.lock) return;
-  const c = S2(cen(G.k)), dx = p[0] - c[0], dy = p[1] - c[1]; if (Math.hypot(dx, dy) < 16) { G.fa = null; return; }
+  const c = S2(cen(G.k)), dx = p[0] - c[0], dy = p[1] - c[1]; if (Math.hypot(dx, dy) < Math.max(18, R0 * CAM.z * 0.25)) { G.fa = null; return; }   // tout près du centre, un millimètre de doigt ferait un grand virage : on n'écoute pas
   const fa = Math.atan2(dy, dx); how("doigt"); if (G.first === null) G.first = secSince(G.t0);
   addTurn(deg(wrap(fa - (down || G.fa === null ? G.hd[G.k] + rad(G.raw) : G.fa)))); G.fa = fa;
 }
@@ -708,7 +824,14 @@ function press(id) {
   if (id === "calm") { SAVE.calm = !calm(); save(); return; }
   if (id === "start") return start();
   if (id === "start0") return start("tout");
-  if (id === "again") return reset();   // retour au titre : on y choisit de continuer, de confirmer sa carte ou de tout rejouer
+  if (id === "again" || id === "city" || id === "back") { reset(); G.ph = "city"; return; }   // la ville : on y choisit de continuer, de confirmer ses cartes, de tout rejouer, ou de voir ce qui est à soi
+  if (id === "carnet") { G.ph = "carnet"; G.cmsg = null; if (SAVE.card) KNOWN.add("carre"); jlog("mes cartes ouvertes"); return; }   // (le petit carré de la carte a été présenté le jour où elle a été gagnée)
+  if (id === "m0") return start();
+  if (id === "piste") { G.ph = "piste"; jlog("piste libre ouverte"); return; }
+  if (/^lv[123]$/.test(id)) { if (!SAVE.card) return jlog("piste libre : niveau touché avant la 1re carte"); reset(); G.lv = +id[2]; return start("train"); }
+  if (id === "encore") { reset(); return start("train"); }
+  if (id === "quit") return G.ph === "play" && G.run === "train" ? finish() : undefined;
+  if (/^m[1-6]$/.test(id)) { G.cmsg = "ENCORE DANS LE NOIR. LES RAILS D'ABORD."; jlog("monde pas encore ouvert touché", { monde: MONDES[+id[1]] }); return; }
   if (id === "next") { G.ph = "end"; G.et = 0; return; }
   if (id === "suite") { const nx = nextRun(); reset(); return nx ? start(nx) : undefined; }
   if (id === "go") { if (!G.wait && at() && G.given && G.raw !== at().exitNow) jlog("ROULE touché trop tôt (sans effet)", { n: G.k + 1 }); return G.wait ? next() : go(); }
@@ -721,13 +844,13 @@ addEventListener("keydown", e => {
   const k = e.key; if (JOPEN) return;
   if ((k === "j" || k === "J") && JOURNAL0) return openJournal();
   if (k === "m" || k === "M") { SAVE.calm = !calm(); save(); return; }
-  if (k === "Enter" || k === " ") { e.preventDefault(); if (G.ph === "title") start(); else if (G.ph === "end") press(nextRun() ? "suite" : "again"); else if (G.ph === "card") press("next"); else press("go"); return; }
+  if (k === "Enter" || k === " ") { e.preventDefault(); if (G.ph === "title" || G.ph === "city") start(); else if (G.ph === "carnet") press("back"); else if (G.ph === "tend") press("encore"); else if (G.ph === "end") press(nextRun() ? "suite" : "again"); else if (G.ph === "card") press("next"); else press("go"); return; }
   if (G.ph !== "play") return;
   if (k === "ArrowRight" || k === "ArrowDown") { e.preventDefault(); how("flèches"); addTurn(PAS); }
   if (k === "ArrowLeft" || k === "ArrowUp") { e.preventDefault(); how("flèches"); addTurn(-PAS); }
 });
 window.api = {
-  st: () => { const pl = at(), c = pl ? S2(cen(G.k)) : [0, 0]; return { ph: G.ph, k: G.k, id: pl ? pl.id : null, mode: G.mode, step: G.step, turn: G.turn, exit: pl ? pl.exitNow : null, say: pl ? pl.say : null, fig: pl && pl.fig ? { g: pl.fig.g, dr: pl.fig.dr, tot: pl.fig.tot } : null, mes: pl && pl.mes ? { s: pl.s, cut: pl.cut, tot: TOT(pl) } : null, pcard: pl ? pl.card || 0 : 0, cases2: CS(2), card2: SAVE.card2 || null, band: band(), confL: G.confL, next: nextRun(), show: G.show, draw: !!(pl && pl.draw), sans: !!(pl && pl.sans), fog: !!(pl && pl.fog), falls: G.falls, given: G.given, grad: G.grad, eqOn: !!G.eqOn, skel: !!(pl && pl.fig && (pl.eqHelp || G.eqOn) && !G.lock && !G.unGo && !G.wait), lock: !!G.lock, dz: G.dz, m1: !!G.m1, tw: G.tw, un: G.un, run: G.run, cases: SAVE.cases || 0, card: SAVE.card || null, cmd: !!SAVE.cmd, canConf: canConf(), et: G.et, msg: G.msg ? G.msg.s : null, wait: G.wait ? (G.wait.eq ? "eq" : G.wait.s) : null, waitT: G.wait ? G.wait.t : 0, cap: (capNow() || [null])[0], crew: G.crew.length, hand: !!G.handOn, nudge: !!G.nudge, known: [...KNOWN], used: [...USED], intros: INTROS.slice(), anc: ANC.slice(), h0: pl ? deg(G.hd[G.k]) : 0, cx: c[0], cy: c[1], r: R0 * CAM.z, n: PL.length }; },
+  st: () => { const pl = at(), c = pl ? S2(cen(G.k)) : [0, 0]; return { ph: G.ph, k: G.k, id: pl ? pl.id : null, mode: G.mode, step: G.step, turn: G.turn, exit: pl ? pl.exitNow : null, say: pl ? pl.say : null, fig: pl && pl.fig ? { g: pl.fig.g, dr: pl.fig.dr, tot: pl.fig.tot } : null, mes: pl && pl.mes ? { s: pl.s, cut: pl.cut, tot: TOT(pl) } : null, pcard: pl ? pl.card || 0 : 0, lit: litQ(), cmsg: G.cmsg || null, lv: G.lv || 0, lum: SAVE.lum || 0, serie: SERIE, rec: SAVE.rec || 0, gain: G.gain || 0, tr: pl ? pl.tr || 0 : 0, cases2: CS(2), card2: SAVE.card2 || null, band: band(), confL: G.confL, next: nextRun(), show: G.show, draw: !!(pl && pl.draw), sans: !!(pl && pl.sans), fog: !!(pl && pl.fog), falls: G.falls, given: G.given, grad: G.grad, eqOn: !!G.eqOn, skel: !!(pl && pl.fig && (pl.eqHelp || G.eqOn) && !G.lock && !G.unGo && !G.wait), lock: !!G.lock, dz: G.dz, m1: !!G.m1, tw: G.tw, un: G.un, run: G.run, cases: SAVE.cases || 0, card: SAVE.card || null, cmd: !!SAVE.cmd, canConf: canConf(), et: G.et, msg: G.msg ? G.msg.s : null, wait: G.wait ? (G.wait.eq ? "eq" : G.wait.s) : null, waitT: G.wait ? G.wait.t : 0, cap: (capNow() || [null])[0], crew: G.crew.length, hand: !!G.handOn, nudge: !!G.nudge, known: [...KNOWN], used: [...USED], intros: INTROS.slice(), anc: ANC.slice(), h0: pl ? deg(G.hd[G.k]) : 0, cx: c[0], cy: c[1], r: R0 * CAM.z, n: PL.length }; },
   txt: () => TXT, hits: () => HITS, press, JL: () => JL,
 };
 let last = performance.now();

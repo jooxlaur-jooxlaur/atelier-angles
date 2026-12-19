@@ -109,6 +109,10 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     }
     if (deb && (c2 !== 3 || nC < 2)) pbs.push("mélange : la carte doit venir de 3 lignes droites réussies du premier coup, au milieu d'angles droits (" + c2 + " lignes, " + nC + " angles droits)");
   };
+  const ville = async (par = "city") => { await tap(par); const q = await until(s => s.ph === "city", "la ville"); await p.waitForTimeout(90); return q; };   // la ville (depuis le titre, la fin, ou « mes cartes »)
+  const piste = async () => { await tap("piste"); await until(s => s.ph === "piste", "la piste libre"); await p.waitForTimeout(90); };
+  const pq = async (t, nm) => { const s0 = await st(); if (s0.given) await until(s => s.turn === t, "le phare se pose sur la réponse (" + nm + ")"); else await turnTo(t); await tap("go"); await until(s => s.wait === "eq", "le calcul affiché " + nm); await wt(600); await tap("go"); return until(s => s.k > s0.k || s.ph !== "play", "passer " + nm); };   // passer vite (piste libre)
+  const cartes = async nm => { await tap("carnet"); await until(s => s.ph === "carnet", "mes cartes"); await p.waitForTimeout(90); await look(nm); await ville("back"); };
   try {
     await p.goto(URL0); await p.waitForTimeout(400); await look("titre"); await p.mouse.click(VP[0] / 2, VP[1] * 0.45);
     /* ---------- 1. le débutant ---------- */
@@ -127,7 +131,12 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     s = await plate("brouillard2"); await wt(9500); s = await st(); if (!s.nudge) pbs.push("brouillard2 : rien ne bouge après 8 s sans toucher"); if (s.hand) pbs.push("brouillard2 : une main montre un côté dans le brouillard"); await look("deb-brouillard2-attente");
     for (const v of [40, 90, 160]) { await turnTo(v); await tap("go"); const q = await until(s => s.mode === "turn" && (s.falls > 0 || s.k > 5), "le tricheur"); if (q.k > 5) { pbs.push("brouillard2 : viser au hasard (" + v + ") fait passer"); break; } if (q.given) break; }   // le tricheur : sans le nombre, on ne passe pas
     s = await st(); if (s.id === "brouillard2") await pass(130, "deb-brouillard2");
-    s = await plate("dessin"); await p.goto(URL0); await p.waitForTimeout(400); await look("titre-continuer"); if (!await has("start0")) pbs.push("titre : pas de bouton DEPUIS LE DÉBUT"); if ((await st()).canConf) pbs.push("titre : une carte se confirme alors qu'aucune n'est gagnée");
+    s = await plate("dessin"); await p.goto(URL0); await p.waitForTimeout(400); await look("titre-continuer"); if (!await has("city")) pbs.push("titre : pas de bouton LA VILLE"); if ((await st()).canConf) pbs.push("titre : une carte se confirme alors qu'aucune n'est gagnée");
+    s = await ville(); await look("ville-0-quartier"); if (s.lit !== 0) pbs.push("ville : un quartier est allumé alors qu'aucune carte n'est gagnée");
+    for (const id of ["start", "carnet", "piste", "m0", "m6"]) if (!await has(id)) pbs.push("ville : il manque " + id);
+    await tap("m3"); await p.waitForTimeout(90); s = await st(); if (s.ph !== "city" || !/ENCORE DANS LE NOIR/.test(s.cmsg || "")) pbs.push("ville : toucher un monde pas encore ouvert doit dire pourquoi, sans rien lancer"); await look("ville-monde-noir");
+    await cartes("mes-cartes-aucune");
+    await piste(); await look("piste-fermee"); if (!await has("start0")) pbs.push("piste libre : pas de bouton TOUT REJOUER"); await tap("lv1"); await p.waitForTimeout(120); if ((await st()).ph !== "piste") pbs.push("piste libre : un niveau se lance avant la 1re carte"); await ville("back");
     await tap("start"); s = await plate("dessin"); if (s.run !== "coin" || !s.known.includes("compteur") || s.k !== 0) pbs.push("CONTINUER ne reprend pas à l'angle droit");
     await angleDroit("deb");
     /* les 3 marches d'aide */
@@ -152,9 +161,10 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     /* ---------- 2. le 2e quartier, en débutant ---------- */
     await tap("suite"); await ligne("deb");
     s = await until(s => s.ph === "card", "la carte ANGLE PLAT"); await wt(2400); await look("deb-carte-plat"); s = await st(); if (!s.card2 || s.card2.ok || s.show.join() !== "2") pbs.push("carte ANGLE PLAT : elle doit être réussie, pas encore confirmée");
-    await tap("next"); s = await until(s => s.ph === "end", "la fin du 2e quartier"); await wt(2800); await look("deb-fin-2"); if (s.next || !await has("again")) pbs.push("fin du 2e quartier : il ne doit rester que REJOUER"); s = await st(); if (s.band !== 9 + s.crew || s.crew < 6) pbs.push("fin du 2e quartier : la bande ne garde pas les riders du 1er quartier (" + s.band + " pour " + s.crew + " relevés ici)");
+    await tap("next"); s = await until(s => s.ph === "end", "la fin du 2e quartier"); await wt(2800); await look("deb-fin-2"); if (s.next || !await has("again")) pbs.push("fin du 2e quartier : il ne doit rester que LA VILLE"); s = await st(); if (s.band !== 9 + s.crew || s.crew < 6) pbs.push("fin du 2e quartier : la bande ne garde pas les riders du 1er quartier (" + s.band + " pour " + s.crew + " relevés ici)");
+    s = await ville("again"); await look("ville-2-quartiers"); if (s.lit !== 2) pbs.push("ville : 2 quartiers doivent être allumés (" + s.lit + ")"); await cartes("mes-cartes-2");
     /* ---------- 3. celui qui a compris ---------- */
-    await p.goto(URL0); await p.waitForTimeout(400); await tap("start0"); s = await plate("geste"); if (s.known.length || s.crew) pbs.push("DEPUIS LE DÉBUT ne repart pas de zéro");
+    await p.goto(URL0); await p.waitForTimeout(400); await ville(); await piste(); await tap("start0"); s = await plate("geste"); if (s.known.length || s.crew) pbs.push("DEPUIS LE DÉBUT ne repart pas de zéro");
     await turnTo(200); await turnTo(380); s = await st(); if (Math.abs(s.turn) >= 360) pbs.push("geste : après un tour complet le virage ne revient pas à 0 (" + s.turn + ")"); await pass(60, "bon-geste");
     await plate("choix"); await pass(-110, "bon-choix"); await figures(-90, "bon");
     await plate("bulle"); await pass(40, "bon-bulle"); await plate("brouillard1"); await pass(-70, "bon-brouillard1"); await plate("brouillard2"); await pass(130, "bon-brouillard2");
@@ -163,12 +173,12 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     s = await plate("aide3"); await pass(s.exit, "bon-aide3", true);
     for (let i = 1; i <= 3; i++) { s = i === 1 ? await hello("sans1", /SANS AIDE/, "bon") : await plate("sans" + i); await pass(s.exit, "bon-sans" + i, true); }
     s = await until(s => s.ph !== "play", "la 2e fin"); if (s.ph !== "end") pbs.push("2e partie : la carte est rejouée alors qu'elle est déjà réussie"); await wt(2800); await look("bon-fin");
-    await tap("again"); await until(s => s.ph === "title", "le retour au titre"); await wt(200); await tap("start"); await ligne("bon");
+    await ville("again"); await tap("start"); await ligne("bon");
     s = await until(s => s.ph !== "play", "la fin du 2e quartier rejoué"); if (s.ph !== "end") pbs.push("2e quartier rejoué : la carte ANGLE PLAT est redonnée"); await wt(2800); await look("bon-fin-2");
     /* ---------- le journal de l'adulte ---------- */
     if (await has("journal")) pbs.push("le bouton du journal est là sans ?journal");
     /* ---------- 3. le bouton sous le doigt (l'adulte, 16 décembre : « quand j'appuyais sur rouler, ça faisait tourner le curseur vers cet endroit ») ---------- */
-    await p.goto(URL0); await p.waitForTimeout(400); await tap("start0"); s = await plate("geste");
+    await p.goto(URL0); await p.waitForTimeout(400); await ville(); await piste(); await tap("start0"); s = await plate("geste");
     const goB = async () => (await p.evaluate(() => api.hits())).find(h => h.id === "go"), land = VP[0] > VP[1] * 1.2 && VP[1] < 600;
     let g = await goB(); if (!g) pbs.push("bouton : pas de ROULE au 1er plateau");
     else {
@@ -181,7 +191,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
       await want(60, "bouton"); g = await goB(); await p.mouse.click(g.x + g.w / 2, g.y - 6);   // sur le bord du bouton : ça compte comme le bouton, et le phare ne bouge pas
       s = await until(s => s.k >= 1 || s.falls > 0, "le toucher sur le bord de ROULE"); if (s.falls) pbs.push("bouton : un toucher sur le bord de ROULE a fait tourner le phare, puis tomber");
     }
-    await p.goto(URL0 + (vite ? "&" : "?") + "journal"); await p.waitForTimeout(500); await look("journal-titre"); await tap("start0");
+    await p.goto(URL0 + (vite ? "&" : "?") + "journal"); await p.waitForTimeout(500); await look("journal-titre"); await ville(); await look("journal-ville"); await piste(); await tap("start0");
     await plate("geste"); await fall(120, /PAS DE RAIL/, "journal-chute"); await pass(60, "journal-geste"); await plate("choix"); await tap("journal"); await p.waitForTimeout(200);
     const jt = await p.evaluate(() => { const t = document.querySelector("#journal textarea"); return t ? t.value : ""; });
     if (!/DÉPART/.test(jt) || !/chute · n : 1 · nom : geste · attendu : 60 · reponse : 120 .*par : doigt/.test(jt) || !/passé · n : 1/.test(jt) || !/nouveau à l'écran · quoi : trace/.test(jt)) pbs.push("journal : le texte ne dit pas ce qui a été joué (" + jt.slice(0, 500) + ")");
@@ -193,10 +203,25 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     s = await plate("conf3"); await pass(s.exit, "demain-conf3", true); s = await plate("conf4"); await pass(s.exit, "demain-conf4", true);
     s = await until(s => s.ph !== "play", "la fin de la 1re confirmation"); if (s.ph !== "card" || !s.card.ok || s.card2.ok || s.show.join() !== "1") pbs.push("demain : seule la carte ANGLE DROIT doit être confirmée (une chute sur une ligne droite)"); await wt(2400); await look("demain-carte-droit-confirmee");
     await tap("next"); await until(s => s.ph === "end", "la fin après la 1re confirmation"); await wt(2800); await look("demain-fin-1");
-    await tap("again"); await until(s => s.ph === "title", "le retour au titre"); await wt(200); await look("demain-titre-2"); await tap("start"); s = await hello("conf1", /CONFIRME TA CARTE : 2 FIGURES SANS AIDE/, "demain2"); if (s.n !== 2 || s.fig.tot !== 180) pbs.push("demain : il reste 2 lignes droites à confirmer");
+    await ville("again"); await look("demain-ville-1-confirmee"); await cartes("mes-cartes-1-confirmee"); await tap("start"); s = await hello("conf1", /CONFIRME TA CARTE : 2 FIGURES SANS AIDE/, "demain2"); if (s.n !== 2 || s.fig.tot !== 180) pbs.push("demain : il reste 2 lignes droites à confirmer");
     await pass(s.exit, "demain2-conf1", true); s = await plate("conf2"); await pass(s.exit, "demain2-conf2", true);
     s = await until(s => s.ph !== "play", "la carte ANGLE PLAT confirmée"); if (s.ph !== "card" || !s.card2.ok || s.show.join() !== "2") pbs.push("demain : 2 réussites du premier coup ne confirment pas la carte ANGLE PLAT"); await wt(2400); await look("demain-carte-plat-confirmee");
     await tap("next"); await until(s => s.ph === "end", "la fin après les cartes confirmées"); await wt(2800); await look("demain-fin");
+    await ville("again"); await look("demain-ville-fin"); await cartes("mes-cartes-confirmees");
+    /* ---------- 6. la piste libre : jouer autant qu'on veut, 3 niveaux, rien ne s'y perd ---------- */
+    await piste(); await look("piste-menu"); const l0 = (await st()).lum;
+    await tap("lv1"); s = await plate("piste1"); if (s.run !== "train" || s.lv !== 1 || !s.skel || s.fig.dr !== null || s.n !== 8) pbs.push("piste 1 : il faut 8 figures, dessin vrai, calcul à trous affiché"); await look("piste1-figure"); if (!await has("quit")) pbs.push("piste : pas de bouton FIN");
+    await pass(s.exit, "piste1-1", true); s = await plate("piste2"); if (s.lum !== l0 + 1) pbs.push("piste 1 : une réussite du premier coup doit allumer 1 lumière (" + (s.lum - l0) + ")");
+    await fall(Math.sign(s.exit) * s.fig.g, /C'EST L'AUTRE PART/, "piste1-recopie"); await pq(s.exit, "piste1-2"); s = await plate("piste3"); if (s.lum !== l0 + 1) pbs.push("piste 1 : une lumière est donnée après une chute");
+    await tap("quit"); s = await until(s => s.ph === "tend", "la fin de la piste (FIN)"); await wt(300); await look("piste1-fin"); if (s.gain !== 1 || !await has("encore") || !await has("again")) pbs.push("piste 1, fin : 1 lumière gagnée, ENCORE et LA VILLE");
+    await tap("encore"); s = await plate("piste1"); if (s.lv !== 1 || s.gain !== 0) pbs.push("piste : ENCORE ne relance pas le même niveau"); await tap("quit"); await until(s => s.ph === "tend", "la fin de la piste"); await p.waitForTimeout(90); await ville("again"); await piste();
+    await tap("lv2"); s = await plate("piste1"); if (s.lv !== 2 || s.skel || s.fig.dr === null) pbs.push("piste 2 : il faut un dessin tordu, sans calcul à trous"); await look("piste2-figure"); let seen = "";
+    for (let i = 1; i <= 8; i++) { s = await plate("piste" + i); seen += s.fig.tot === 180 ? "L" : "C"; await pq(s.exit, "piste2-" + i); }
+    s = await until(s => s.ph === "tend", "la fin des 8 figures"); await wt(300); await look("piste2-fin"); if (s.gain !== 16 || s.lum !== l0 + 17) pbs.push("piste 2 : 8 réussites du premier coup = 16 lumières (" + s.gain + ")"); if (!/C/.test(seen) || !/L/.test(seen) || /CCC|LLL/.test(seen)) pbs.push("piste 2 : les 2 règles doivent être mélangées (" + seen + ")");
+    await ville("again"); await piste(); await tap("lv3"); s = await plate("piste1"); await pq(s.exit, "piste3-1"); s = await plate("piste2"); await pq(s.exit, "piste3-2"); s = await plate("piste3"); if (s.serie !== 2 || s.lum !== l0 + 23) pbs.push("piste 3 : 2 réussites = série de 2 et 6 lumières (série " + s.serie + ")"); await look("piste3-serie");
+    const sd3 = Math.sign(s.exit); await fall(sd3 * s.fig.g, /C'EST L'AUTRE PART/, "piste3-chute-1"); s = await fall(sd3 * s.fig.tot, /./, "piste3-chute-2"); if (s.skel) pbs.push("piste 3 : le calcul à trous ne doit jamais venir"); s = await fall(sd3 * s.fig.g, /PAS GRAVE/, "piste3-chute-3"); if (!s.given) pbs.push("piste 3 : 3e chute sans la réponse (jamais bloqué)");
+    await pq(s.exit, "piste3-3"); s = await plate("piste4"); if (s.serie !== 0 || s.rec < 2) pbs.push("piste 3 : après une chute la série repart, le record reste (série " + s.serie + ", record " + s.rec + ")");
+    await tap("quit"); await until(s => s.ph === "tend", "la fin du niveau 3"); await wt(300); await look("piste3-fin"); await ville("again"); await piste(); await look("piste-menu-record");
   } catch (e) { pbs.push(String(e.message || e).slice(0, 900)); await p.screenshot({ path: `${out}/zz-bloque.png` }); }
   errs.forEach(e => pbs.push("erreur : " + e));
   await T.planche(b, 8, 2, 200);

@@ -70,6 +70,16 @@ Chaque monde : **1 geste nouveau sans maths** (30 secondes de plaisir), puis 3 �
 - **À toi** : ta bande (gardée), tes cartes (en 2 temps), **ton carnet « dans ta vie »** (une page par scène réelle réussie : la pente d'une rampe, la part de pizza, l'échelle contre le mur…), tes tracés lumineux sur la ville, les couleurs de ta planche.
 - **Revenir** : à chaque retour, la ville propose une chose courte : confirmer une carte, une scène de la vie, ou le quartier suivant.
 
+## 6 bis. La piste libre : jouer et s'entraîner sans fin (demande de l'adulte, 19 décembre)
+> Ses mots : « permettre des modes et/ou des mondes (peut-être hors du jeu linéaire) où les joueurs pourraient jouer et s'entraîner de façon quasi infinie, sur différents niveaux de difficulté ».
+- **À côté de l'histoire**, depuis la ville : « PISTE LIBRE ». Des séries de 8 figures fabriquées au hasard (jamais 2 fois la même), puis « ENCORE » : on s'arrête quand on veut (bouton FIN), on continue tant qu'on veut.
+- **Elle ne propose que les règles déjà gagnées** dans l'histoire (une carte = une règle de plus dans le mélange). Chaque monde y ajoutera son style (le rebond aura ses tirs libres).
+- **3 niveaux, au choix du joueur, sans mot qui juge** : ÉCHAUFFEMENT (dessin vrai, calcul à trous affiché, +1), TORDU (dessin tordu, le calcul à trous après 2 chutes, +2), SANS FILET (tordu, aucune aide, +3, et une série à tenir : le record reste). Partout : la réponse à la 3e chute (jamais bloqué) et le pourquoi lié à la réponse.
+- **Rien ne s'y perd** : chaque réussite du premier coup allume des fenêtres dans les immeubles de la ville (« LUMIÈRES »), qui ne s'éteignent jamais. Pas de score qui retombe. La série du niveau 3 repart après une chute, mais on la choisit en entrant, et le record est gardé.
+- **Elle ne remplace pas l'histoire** : on n'y gagne pas de carte, on n'y apprend pas de règle nouvelle. C'est l'endroit où une règle « sue » devient un réflexe (états 4 et 5 de la section 6).
+- **Le grand plan** (idée de l'adulte, 19 décembre : « l'écran s'adapte au nombre d'angles à calculer (peu ou beaucoup). Ça peut être même quelque chose où on se déplace sur l'écran en faisant glisser avec le doigt ») : une grande carte de rails qui se croisent, avec peu ou beaucoup d'angles à trouver (le niveau = la taille du plan). Petit, il tient à l'écran ; grand, on s'y promène en glissant le doigt, et un angle trouvé en débloque d'autres (un nombre connu en donne plusieurs). **À construire à l'étape C**, dès que les voisins et la croix existent : avec 2 règles seulement, les angles d'un grand plan n'auraient aucun lien entre eux. Il servira aussi de base à la caméra des mondes 2 et suivants (plusieurs plateaux à l'écran).
+- **Plus tard** : des figures à 2 étapes au niveau 3 (quand les voisins et la croix existent), un défi du jour (la même série pour tous ceux qui jouent ce jour-là, sans rien mettre en ligne), le « fais-moi un tracé » à 2 sur le même appareil.
+
 ## 7. Les motivateurs humains (ce qui donne envie de continuer)
 | Envie | Dans le jeu |
 |---|---|
@@ -98,12 +108,35 @@ Chaque monde : **1 geste nouveau sans maths** (30 secondes de plaisir), puis 3 �
 ## 10. Où j'en suis (la boucle lit ici)
 - [x] Monde 1, quartiers 1 et 2 : angle droit, ligne droite, mélange, cartes en 2 temps (début 0.4, en ligne).
 - [x] Le jeu entier conçu (ce fichier).
-- [ ] **Étape A : la ville.** Les scènes (`APP.scene`), le plan de la ville comme accueil (7 mondes, les quartiers qui s'allument), le carnet vide, la sauvegarde par monde. Le monde 1 marche comme avant derrière sa scène. Robot + planches.
+- [x] **Étape A : la ville** (début 0.5, 19 décembre). Fait : l'écran « LA VILLE » (les 7 mondes ; LES RAILS ouvert avec « QUARTIERS : n SUR 5 » et la part du tour allumée ; les 6 autres dans le noir : les toucher dit « ENCORE DANS LE NOIR. LES RAILS D'ABORD. ») ; un seul gros bouton (CONTINUER / CONFIRMER / REJOUER) et une ligne qui dit quoi ; « MES CARTES » (« CE QUI EST À TOI » : les cartes, leur état, les cases en route, la bande) ; « TOUT REJOUER ». Le titre d'un joueur qui revient : CONTINUER ou LA VILLE ; la fin d'un quartier fini mène à la ville. La bande des quartiers de la fin compte maintenant les 5 quartiers des Rails.
+  - **Le curseur** (son retour du 17 décembre, cause pas confirmée par lui) : 2 causes probables corrigées. Le nombre ne saute plus pour un doigt qui tremble (il faut bouger de 3,5° pour changer de cran, au lieu de 2,5°) ; tout près du centre du plateau, le doigt n'est plus écouté (là, 1 mm de doigt faisait un grand virage).
+  - **Remis à l'étape B, exprès** : les « scènes » (`APP.scene`). Les écrire sans 2e style de jeu à brancher, c'était deviner. Elles naîtront avec le rebond. La sauvegarde reste à plat pour le monde 1 (ne pas casser la partie déjà sur son téléphone) ; chaque nouveau monde aura son objet (`SAVE.m4`…).
+  - **Faible** : la ville est une liste claire, pas encore une ville qui fait envie (pas de vue du ciel, pas de tracés). À refaire quand 2 mondes existent. Les 6 mondes dans le noir ne sont pas construits : la carte promet plus que le jeu ne donne aujourd'hui.
+- [x] **Étape A bis : la piste libre** (début 0.5, 19 décembre, demandée par l'adulte le jour même). Fait : section 6 bis en entier, pour les 2 règles des Rails. « TOUT REJOUER » a déménagé de la ville vers la piste libre (c'est l'endroit où l'on rejoue). Le robot (`tests/debut.js`, partie 6) joue les 3 niveaux : les lumières, la série, le record, l'aide qui ne vient jamais au niveau 3, la réponse à la 3e chute.
+  - **Faible** : les niveaux 2 et 3 se ressemblent encore (seule l'aide change) ; le niveau 3 deviendra vraiment plus dur avec les figures à 2 étapes. Les lumières ne servent qu'à être regardées. Pas encore de bouton pour quitter un quartier de l'histoire en cours de route.
 - [ ] **Étape B : le premier changement de style.** Monde 4 en petit, « la bande » : 1 quartier de rebond (viser, tirer), où la ligne droite ressert (ce qui arrive d'un côté de la bande repart pareil de l'autre : les 3 parts font 180). C'est la preuve que le jeu peut changer de style ; il vient tôt exprès.
-- [ ] **Étape C : finir le monde 1** : voisins, croix, tour complet, aigu / obtus, le rapporteur (pouvoir), le boss « gare de triage », 3 scènes de la vie (pizza, porte, carrefour).
+- [ ] **Étape C : finir le monde 1** (et **le grand plan** de la piste libre, section 6 bis, dès que voisins et croix sont là) : voisins, croix, tour complet, aigu / obtus, le rapporteur (pouvoir), le boss « gare de triage », 3 scènes de la vie (pizza, porte, carrefour).
 - [ ] **Étape D : monde 2, le tracé** (parallèles, triangle, polygones), le mur de preuve.
 - [ ] **Étape E : monde 3, l'atelier.** Puis F : monde 4 entier. G : monde 5. H : monde 6. I : monde 7.
 - [ ] Entre deux étapes : relire ses retours s'il en a donné, corriger d'abord.
+
+## 10 bis. L'étape B, dessinée avant de coder (19 décembre) : « LA BANDE », le rebond
+- **Où** : le monde LES MIROIRS s'ouvre dans la ville dès que la carte ANGLE PLAT est réussie (les 2 règles des Rails y resservent). Un seul quartier pour l'instant.
+- **Le style** : plus de trajet, plus de plateau. Une salle vue de dessus, un mur-miroir (une ligne droite), une balle de lumière, une lampe à allumer. On **vise** (le lanceur tourne autour du point du mur, au doigt, comme le phare : le geste est déjà connu) puis **TIRE**. Ce qui est nouveau : le rebond, et un nombre lu **depuis le mur** (un arc entre le mur et le tir).
+- **Pourquoi ce geste** : c'est le coup par la bande du billard, le rayon dans un miroir. Sans les maths, viser et voir rebondir amuse ; sans le calcul, on ne peut pas gagner dès que le dessin est tordu.
+- **Les tirs** (la recette du début, en plus court) :
+  1. `geste` : une grosse lampe, tout le chemin en pointillé (rebond compris) : on allume à l'œil. « VISE LE MUR, PUIS TIRE ».
+  2. `geste2` : la lampe ailleurs, le pointillé s'arrête au mur : on devine le rebond ; un tir raté laisse sa trace pour corriger.
+  3. `mesure` : la trace de SON tir reste : « ELLE ARRIVE À 40° », SUITE, « ELLE REPART À 40° ». Il choisit un autre angle et retire : encore pareil, avec ses nombres. Puis seulement la règle : « UN REBOND : ELLE REPART COMME ELLE ARRIVE ».
+  4. `aide1` : dessin vrai ; le chemin vers la lampe porte son angle (35°), l'arrivée « ? » ; il faut régler 35 juste.
+  5. `tordu` : le dessin est tordu (déjà connu des Rails) : seul le nombre fait gagner ; au tir, le dessin se remet droit.
+  6. `ligne` : le mur est une ligne droite. Le chemin de la lampe est donné par l'angle de l'autre côté (145°) : 145 + ? = 180, donc 35, donc j'arrive à 35. Aide après une chute : le calcul à trous.
+  7. `droit` : un trait perpendiculaire au mur (petit carré) ; le chemin fait 55° avec lui : 55 + ? = 90, donc 35.
+  8. `mix` : sans aide, les 3 façons mélangées ; 3 réussites du premier coup = la carte REBOND (en 2 temps, comme les autres).
+- **Les pourquoi** (liés à la réponse) : recopier 145 → « 145°, C'EST DE L'AUTRE CÔTÉ DU MUR » ; viser la lampe tordue → « LE DESSIN EST TORDU » ; 180 − au lieu de 90 − → dire laquelle des 2 règles.
+- **La technique** : c'est ici que naissent les scènes. `debut.js` reçoit les crochets (mise à jour, dessin, doigt, clavier passent à la scène active) ; le rebond est un fichier à lui (`miroirs/bande.js`), sa sauvegarde dans `SAVE.m4`, son robot `tests/bande.js`. La ville et « mes cartes » demandent à chaque monde son état.
+- **Dans la vie** (carnet, plus tard dans ce monde) : le billard, le rétroviseur, la balle contre un mur.
+- **La leçon de « Rebonds » 0.2** (joué par l'adulte le 16 décembre, `squelette.md` section 0) : « j'ai essayé le nombre affiché mais je ne savais pas trop pourquoi », « je n'ai toujours pas compris comment j'ai fait pour passer ». Le nombre y était affiché, pas né de son geste. Donc ici : le tir 3 (`mesure`) ne s'enlève jamais, et le robot vérifie qu'aucun nombre de rebond n'est à l'écran avant lui (garde-fou). Après l'essai de l'adulte, lui demander : « d'où vient le nombre que tu as réglé ? ».
 
 ## 11. Ce qui est fragile (à dire, pas à cacher)
 - Tout ce plan est **le mien** : seuls les 2 premiers quartiers ont été joués ou vus par l'adulte, et seul le 1er est validé. Un monde n'est « bon » qu'une fois joué.
