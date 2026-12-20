@@ -40,9 +40,9 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
   const RD = { vu: true, hello: true, c: 3, card: { day: jour(), ok: false }, b: 6 };
   const ang = (O, q) => Math.atan2(q.y - O.y, q.x - O.x), ecart = (a, b) => { let d = Math.abs(a - b) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
   const pose = async () => { let s = await ps(); for (let i = 0; i < 14 && s.pv && !s.pv.pts.every(q => q.vis); i++) { await p.waitForTimeout(130); s = await ps(); } await p.waitForTimeout(vite ? 200 : 500); return ps(); };   // la vue a fini de glisser (ou 2 secondes ont passé)
-  const surNombre = (s, nm) => { const z = Math.min(1, s.z || 1); s.pv.pts.forEach(q => { if (!q.vis) return; s.nodes.forEach(N => N.sec.forEach(c => { if (c.val === undefined || c.val === null || !(c.g || c.lit)) return; if (Math.hypot(Math.max(0, Math.abs(q.x - c.lx) - 20 * z), Math.max(0, Math.abs(q.y - c.ly) - 9 * z)) < 12) pbs.push(nm + " : la lettre " + q.l + " est posée sur le nombre " + c.val + "° (zoom " + (s.z || 1).toFixed(2) + ")"); })); }); };
+  const surNombre = (s, nm) => { const z = Math.min(1, s.z || 1); s.pv.pts.forEach(q => { if (!q.vis) return; s.nodes.forEach(N => N.sec.forEach(c => { if (c.val === undefined || c.val === null || !(c.g || c.lit)) return; if (Math.hypot(Math.max(0, Math.abs(q.x - c.lx) - 20 * z), Math.max(0, Math.abs(q.y - c.ly) - 9 * z)) < 12) pbs.push(nm + " : la lettre " + q.l + " est posée sur le nombre " + c.val + "° (zoom " + (s.z || 1).toFixed(2) + " ; point " + q.k + ", à " + q.d + " du sommet ; les points : " + s.pv.pts.map(o => o.l + " " + o.k + " " + o.d).join(", ") + ")"); })); }); };
   let GROS = [];   // les mots interdits, lus dans la page une fois ouverte
-  let faites = 0, horsVue = 0, coupes = 0; const chemins = {}, mots = {};
+  let faites = 0, horsVue = 0, coupes = 0, DV = false, deuxDroites = 0;   /* DV : les droites sont vues à la radio (0.18) */ const chemins = {}, mots = {};
   const preuve = async (nm, photo) => {   // une preuve entière, du premier coup, avec les noms
     let s = await up(q => q.pv && q.pv.point && q.pv.step === 1 && !q.wait, nm + " : la question"); s = await pose();
     const g = (s.cap || "").match(/^\^([A-Z]{3}) = (\d+)° : COMMENT TU LE SAIS \? TOUCHE L'ANGLE QUI TE L'A DIT\.$/), nd = s.nodes[s.pv.n], t = nd.sec[s.pv.k];
@@ -56,7 +56,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     P3.forEach(q => { if (!q.vis) { horsVue++; pbs.push(nm + " : le point " + q.l + " du nom " + g[1] + " n'est pas à l'écran (" + Math.round(q.x) + ", " + Math.round(q.y) + " ; vue " + s.view.map(Math.round).join(" ") + " ; zoom " + s.z + " ; promène " + s.pan + ")"); } });
     for (let i = 0; i < s.pv.pts.length; i++) for (let j = i + 1; j < s.pv.pts.length; j++) if (Math.hypot(s.pv.pts[i].x - s.pv.pts[j].x, s.pv.pts[i].y - s.pv.pts[j].y) < 26) pbs.push(nm + " : les points " + s.pv.pts[i].l + " et " + s.pv.pts[j].l + " se touchent");
     surNombre(s, nm); if (photo) await look(nm + "-question");
-    const a = s.pv.src[0]; if (!a) { pbs.push(nm + " : aucun angle ne peut dire ce nombre"); return false; }
+    const a = (DV && s.pv.src.find(x => x[0] !== s.pv.n)) || s.pv.src[0]; if (!a) { pbs.push(nm + " : aucun angle ne peut dire ce nombre"); return false; }
     await touche(a[0], a[1]); s = await up(q => q.pv && q.pv.step === 2, nm + " : la règle"); s = await pose();
     if (s.pv.sn.length === 1) { const h = (s.cap || "").match(/^\^([A-Z]{3}) ET \^([A-Z]{3}) : QUELLE RÈGLE \?$/); if (!h || h[1] !== s.pv.sn[0] || h[2] !== s.pv.tn) pbs.push(nm + " : la question de la règle doit nommer les 2 angles (« " + s.cap + " »)"); }
     else if (!/^CES ANGLES-LÀ : QUELLE RÈGLE \?$/.test(s.cap || "")) pbs.push(nm + " : à 3 angles, la question reste « CES ANGLES-LÀ » (« " + s.cap + " »)");
@@ -66,13 +66,17 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     surNombre(s, nm + "-regle"); if (photo || s.pv.at[0][0] !== s.pv.n) await look(nm + "-regle" + (s.pv.at[0][0] !== s.pv.n ? "-2-croisements" : ""));
     const i = s.pv.keys.indexOf(s.pv.path), chemin = s.pv.path, tn = s.pv.tn, sn = s.pv.sn.slice(); chemins[chemin] = (chemins[chemin] || 0) + 1; await tap("p:o" + i); await p.waitForTimeout(90); s = await ps();
     if (!s.wait || !/DONC/.test(s.wait)) { pbs.push(nm + " : la preuve finie devrait écrire son DONC (« " + s.wait + " » / « " + s.msg + " »)"); return false; }
-    const w = s.wait, f = w.match(/^ON SAIT : \^([A-Z]{3}) = (\d+)°(?: ET \^([A-Z]{3}) = (\d+)°)?(, ET LES RAILS ROSES SONT PARALLÈLES)?\. ¶ (?:\^([A-Z]{3}) ET \^([A-Z]{3}) ((?:SONT|FONT) [A-ZÀÉÈÊ' -]+)|AVEC \^([A-Z]{3}), ILS FONT UNE LIGNE DROITE)\. ¶ DONC \^([A-Z]{3}) = (?:180° − (\d+)°(?: − (\d+)°)? = )?(\d+)°\.$/);
+    const w = s.wait, f = w.match(/^ON SAIT : \^([A-Z]{3}) = (\d+)°(?: ET \^([A-Z]{3}) = (\d+)°)?(, ET LES RAILS ROSES SONT PARALLÈLES| ET \([A-Z]{2}\) \/\/ \([A-Z]{2}\))?\. ¶ (?:\^([A-Z]{3}) ET \^([A-Z]{3}) ((?:SONT|FONT) [A-ZÀÉÈÊ' -]+)|AVEC \^([A-Z]{3}), ILS FONT UNE LIGNE DROITE)\. ¶ DONC \^([A-Z]{3}) = (?:180° − (\d+)°(?: − (\d+)°)? = )?(\d+)°\.$/);
     if (!f) pbs.push(nm + " : la phrase finale n'a pas la forme du cahier avec les noms (« " + w + " »)");
     else {
       if (f[10] !== tn || +f[13] !== +g[2]) pbs.push(nm + " : le DONC ne donne pas l'angle demandé (« " + w + " »)"); if (f[1] !== sn[0] || (f[3] || "") !== (sn[1] || "")) pbs.push(nm + " : ON SAIT ne nomme pas l'angle montré (« " + w + " »)");
       if (f[6] !== undefined && (f[6] !== sn[0] || f[7] !== tn)) pbs.push(nm + " : le couple ne nomme pas les 2 bons angles (« " + w + " »)"); if (f[9] !== undefined && f[9] !== tn) pbs.push(nm + " : « AVEC » ne nomme pas l'angle demandé (« " + w + " »)");
       if (f[11] !== undefined && (180 - f[11] - (f[12] || 0) !== +f[13] || f[11] !== f[2] || (f[12] || "") !== (f[4] || ""))) pbs.push(nm + " : le calcul écrit est faux (« " + w + " »)"); if (f[11] === undefined && f[2] !== f[13]) pbs.push(nm + " : sans calcul, le nombre doit être le même (« " + w + " »)");
       if ((chemin === "line") !== (f[11] !== undefined)) pbs.push(nm + " : la soustraction ne va qu'avec la ligne droite (« " + w + " »)"); if (!!f[5] !== (chemin === "corr" || chemin === "zed")) pbs.push(nm + " : « rails roses parallèles » ne va qu'avec 2 croisements (« " + w + " »)");
+      if (f[5]) { const d = f[5].match(/^ ET \(([A-Z]{2})\) \/\/ \(([A-Z]{2})\)$/); if (!!d !== DV) pbs.push(nm + " : " + (DV ? "une fois les droites vues, les rails roses s'écrivent « (AB) // (CD) »" : "sans les droites vues, pas de signe //") + " (« " + w + " »)");   /* 0.18 : les 2 droites écrites sont bien les 2 rails roses */
+        if (d) { deuxDroites++; const pt = L => s.pv.pts.find(q => q.l === L), dr = n2 => { const a = pt(n2[0]), c = pt(n2[1]), l = Math.hypot(c.x - a.x, c.y - a.y) || 1; return [(c.x - a.x) / l, (c.y - a.y) / l]; }, cr = (u, v) => Math.abs(u[0] * v[1] - u[1] * v[0]);
+          if ([...d[1], ...d[2]].some(L => !pt(L))) pbs.push(nm + " : une lettre d'une droite n'est pas un point du plan (« " + w + " »)");
+          else { if (![...d[1]].every(L => sn[0].includes(L)) || ![...d[2]].every(L => tn.includes(L))) pbs.push(nm + " : chaque droite doit s'écrire avec 2 points de son angle (« " + w + " »)"); if (cr(dr(d[1]), dr(d[2])) > 0.03) pbs.push(nm + " : les 2 droites écrites ne sont pas parallèles à l'écran (« " + w + " »)"); if (cr(dr(d[1]), dr(sn[0][1] + tn[1])) < 0.1) pbs.push(nm + " : la droite écrite est le rail commun aux 2 croisements, pas un rail rose (« " + w + " »)"); } } }
       if (f[8]) { mots[f[8]] = true; const ok = { line: /^(SONT SUPPLÉMENTAIRES|FONT UNE LIGNE DROITE)$/, face: /^(SONT OPPOSÉS PAR LE SOMMET|SONT EN FACE)$/, corr: /^(SONT CORRESPONDANTS|SONT À LA MÊME PLACE)$/, zed: /^(SONT ALTERNES-INTERNES|FONT UN Z)$/ }[chemin], lv = (s.nm[chemin] || 0) >= 2; if (!ok.test(f[8])) pbs.push(nm + " : le couple écrit n'est pas celui de la règle choisie (« " + f[8] + " » pour " + chemin + ")"); }
     }
     s = await pose(); [tn].concat(sn).forEach(n3 => [...n3].forEach(L => { const q = s.pv && s.pv.pts.find(x => x.l === L); if (q && !q.vis && s.z <= 0.56) coupes++; else if (!q || !q.vis) { horsVue++; pbs.push(nm + "-donc : le point " + L + " du nom " + n3 + " n'est pas à l'écran pendant la phrase (" + (s.pv ? s.pv.pts.map(o => o.l + " " + Math.round(o.x) + "," + Math.round(o.y)).join(" ; ") : "") + " ; vue " + s.view.map(Math.round).join(" ") + " ; zoom " + s.z + ")"); } }));
@@ -82,7 +86,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
   };
   const partie = async (bouton, id, nmax, pre) => {   // des plans de LA PREUVE, jusqu'à nmax preuves
     await tap("piste"); await ph("piste"); await wt(150); await tap("gpreuve"); await up(q => q.mode === "menu" && q.pm, "le choix de LA PREUVE"); await p.waitForTimeout(90); await tap(bouton); let n = 0;
-    for (let plan = 0; plan < 6 && n < nmax; plan++) {
+    for (let plan = 0; plan < Math.max(6, nmax / 3) && n < nmax; plan++) {
       await up(q => q.mode === "play" && q.id === id && (q.pv || q.wait), "un plan à prouver");
       for (let tour = 0; tour < 12 && n < nmax; tour++) { const s = await ps(); if (!s || s.mode !== "play" || (s.wait && /TOUT EST PROUVÉ/.test(s.wait))) break; if (!(await preuve(pre + "-" + (n + 1), n < 2))) break; n++; }
       let s = await ps(); if (s.mode === "play" && !(s.wait && /TOUT EST PROUVÉ/.test(s.wait))) break; await lire(/TOUT EST PROUVÉ/, pre + "-fin"); await up(q => q.mode === "end", "la fin du plan"); await wt(1300); if (n < nmax) { await tap("p:encore"); await p.waitForTimeout(120); }
@@ -97,6 +101,8 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     if (!/^TON \d+° : COMMENT TU LE SAIS \?/.test(s.cap || "") || s.pv.abc || s.pv.pts.length) pbs.push("sans la carte LE NOM : ni nom ni lettres attendus (« " + s.cap + " »)"); await tap("p:quit"); await ph("city");
     GROS = await p.evaluate(() => GROS.slice()); if (GROS.length < 20) pbs.push("la liste des mots interdits est vide ou trop courte");
     { const r = await p.evaluate(() => [motOk("NUL"), motOk("CUL"), motOk("AOB"), motOk("LUN")]); if (r[0] || r[1] || !r[2] || !r[3]) pbs.push("les mots interdits : NUL et CUL doivent être refusés, AOB et LUN acceptés (" + r.join(" ") + ")"); }
+    if (process.env.NOMS_SEUL) {   /* pour chercher un défaut rare : NOMS_SEUL=v2:prouve2:40 ne joue que des preuves à noms d'une taille de plan */
+      const [bt, id, nb] = process.env.NOMS_SEUL.split(":"); DV = true; await sauve({ pl: { ...PL({ line: 6, face: 6, corr: 6, zed: 6 }), abc: true }, rd: { ...RD, dv: true } }); await p.reload(); await p.waitForTimeout(400); await ouvrir(); const n = await partie("p:" + bt, id, +nb, "seul"); console.log("preuves jouées : " + n); throw new Error("fin de NOMS_SEUL"); }
     /* ---------- avec la carte : la phrase de la 1re fois, puis des preuves à noms (les mots de la rue) ---------- */
     await sauve({ pl: PL({ line: 0, face: 0, corr: 0, zed: 0 }), rd: RD }); await p.reload(); await p.waitForTimeout(400); await ouvrir();
     await tap("piste"); await ph("piste"); await wt(150); await tap("gpreuve"); await up(q => q.mode === "menu" && q.pm, "le choix de LA PREUVE"); await p.waitForTimeout(90); await tap("p:v1");
@@ -104,11 +110,11 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     await preuve("rue-1", true); await preuve("rue-2", true); s = await ps(); if (s.wait && /LES POINTS ONT LEURS LETTRES/.test(s.wait)) pbs.push("la phrase de la 1re fois est redite");
     await p.evaluate(() => api.press("p:quit")); await ph("city"); await p.waitForTimeout(140);
     /* ---------- les mots du cahier, sur les 3 tailles de plan ---------- */
-    await sauve({ pl: { ...PL({ line: 6, face: 6, corr: 6, zed: 6 }), abc: true }, rd: RD }); await p.reload(); await p.waitForTimeout(400); await ouvrir();
+    DV = true; await sauve({ pl: { ...PL({ line: 6, face: 6, corr: 6, zed: 6 }), abc: true }, rd: { ...RD, dv: true } }); await p.reload(); await p.waitForTimeout(400); await ouvrir();
     const n1 = await partie("p:v1", "prouve1", 6, "petit"), n2 = await partie("p:v2", "prouve2", 7, "moyen"), n3 = await partie("p:v3", "prouve3", 6, "grand");
     if (n1 + n2 + n3 < 12) pbs.push("trop peu de preuves jouées avec les noms (" + (n1 + n2 + n3) + ")");
     if (!Object.keys(mots).some(m => /SUPPLÉMENTAIRES|OPPOSÉS|CORRESPONDANTS|ALTERNES/.test(m))) pbs.push("aucun couple n'a été écrit avec son vrai nom");
-    console.log("preuves à noms : " + faites + " ; chemins " + JSON.stringify(chemins) + " ; couples écrits : " + Object.keys(mots).join(" | ") + " ; points hors de l'écran : " + horsVue + " ; lettres coupées quand 2 croisements sont plus loin que l'écran : " + coupes);
+    console.log("preuves à noms : " + faites + " ; avec 2 droites // : " + deuxDroites + " ; chemins " + JSON.stringify(chemins) + " ; couples écrits : " + Object.keys(mots).join(" | ") + " ; points hors de l'écran : " + horsVue + " ; lettres coupées quand 2 croisements sont plus loin que l'écran : " + coupes);
   } catch (e) { pbs.push(String(e.message || e).slice(0, 900)); await p.screenshot({ path: `${out}/zz-bloque.png` }); }
   errs.forEach(e => pbs.push("erreur : " + e));
   await T.planche(b, 8, 2, 200);
