@@ -764,7 +764,7 @@ function lvBtn(id, name, desc, plus, x, y, w, h, on) {   // un niveau de la pist
   hit(id, x, y, w, h); HITS[HITS.length - 1].btn = true;
 }
 function pisteScreen() {   // LA PISTE LIBRE : jouer autant qu'on veut, avec les règles déjà gagnées, à 3 niveaux ; rien ne s'y perd
-  const land = W > H * 1.2 && H < 600, m = 12, cw = Math.min(W, 560), open = !!SAVE.card, gp = PLAN.etat().libre, lum = SAVE.lum || 0, rec = SAVE.rec || 0, o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim };
+  const land = W > H * 1.2 && H < 600, m = 12, cw = Math.min(W, 560), open = !!SAVE.card, gp = PLAN.etat().libre, pvm = PLAN.etat().pv || !!SAVE.dev, lum = SAVE.lum || 0, rec = SAVE.rec || 0, o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim };
   const sub = open ? "TES RÈGLES : ANGLE DROIT" + (SAVE.card2 ? ", LIGNE DROITE" : "") + (SAVE.card3 ? ", VOISINS" : "") : "ELLE S'OUVRE AVEC TA 1re CARTE";
   const LV = [["lv1", "ÉCHAUFFEMENT", "DESSIN VRAI, CALCUL AFFICHÉ", 1], ["lv2", "TORDU", "DESSIN TORDU, PEU D'AIDE", 2], ["lv3", "SANS FILET", rec ? "AUCUNE AIDE. RECORD : " + rec : "AUCUNE AIDE, EN SÉRIE", 3]];
   const x0 = land ? m : (W - cw) / 2 + m, w0 = land ? W - 2 * m : cw - 2 * m, yb = H - (land ? 8 : m) - 48, bw = (w0 - 10) / 2, lt = { size: 16, wt: 900, col: C.yel };
@@ -772,9 +772,9 @@ function pisteScreen() {   // LA PISTE LIBRE : jouer autant qu'on veut, avec les
   btn("start0", "TOUT REJOUER", x0, yb, bw, 48, o2); btn("back", "RETOUR", x0 + bw + 10, yb, bw, 48, o2);
   if (land) {
     const lw = w0 * 0.54, bh = Math.min(60, (yb - 12 - 56 - 16) / 3), rx = x0 + lw + 16, rw = w0 - lw - 16; LV.forEach((l, i) => lvBtn(l[0], l[1], l[2], l[3], x0, 56 + i * (bh + 8), lw, bh, open));
-    let y = 62 + para(sub, rx + rw / 2, 62, rw, 106, C.wht, 16) + 16; text("LUMIÈRES : " + lum, rx + rw / 2, y, lt); if (gp) { btn("gplan", "LE GRAND PLAN", rx, y + 16, rw, 48, { size: 18 }); y += 56; } if (yb - 12 - (y + 16) > 36) skyline(rx, y + 16, rw, yb - 12 - (y + 16), lum);
+    let y = 62 + para(sub, rx + rw / 2, 62, rw, 106, C.wht, 16) + 16; text("LUMIÈRES : " + lum, rx + rw / 2, y, lt); { const bh = pvm && gp ? 44 : 48; if (gp) { btn("gplan", "LE GRAND PLAN", rx, y + 16, rw, bh, { size: 18 }); y += bh + 6; } if (pvm) { btn("gpreuve", "LA PREUVE", rx, y + 16, rw, bh, { size: 18 }); y += bh + 6; } }   /* (0.14 : ne faire que prouver, sans fin) */ if (yb - 12 - (y + 16) > 36) skyline(rx, y + 16, rw, yb - 12 - (y + 16), lum);
   } else {
-    let y = 60 + para(sub, W / 2, 60, w0, 102, C.wht, 16) + 10; const nb = gp ? 4 : 3, bh = clamp((yb - 12 - (gp ? 96 : 130) - y - 16) / nb, 56, 68); LV.forEach((l, i) => lvBtn(l[0], l[1], l[2], l[3], x0, y + i * (bh + 8), w0, bh, open)); if (gp) lvBtn("gplan", "LE GRAND PLAN", "DES RAILS QUI SE CROISENT", 1, x0, y + 3 * (bh + 8), w0, bh, true);
+    let y = 60 + para(sub, W / 2, 60, w0, 102, C.wht, 16) + 10; const nb = 3 + (gp ? 1 : 0) + (pvm ? 1 : 0), bh = clamp((yb - 12 - (nb > 4 ? 56 : gp ? 96 : 130) - y - 16) / nb, 56, 68); LV.forEach((l, i) => lvBtn(l[0], l[1], l[2], l[3], x0, y + i * (bh + 8), w0, bh, open)); if (gp) lvBtn("gplan", "LE GRAND PLAN", "DES RAILS QUI SE CROISENT", 1, x0, y + 3 * (bh + 8), w0, bh, true); if (pvm) lvBtn("gpreuve", "LA PREUVE", "SANS CALCUL : TU PROUVES", 1, x0, y + (gp ? 4 : 3) * (bh + 8), w0, bh, true);
     y += nb * (bh + 8) + 16; text("LUMIÈRES : " + lum, W / 2, y, lt); if (yb - 12 - (y + 16) > 36) skyline(x0, y + 16, w0, Math.min(120, yb - 12 - (y + 16)), lum);
   }
 }
@@ -846,6 +846,7 @@ function press(id) {
   if (/^q[1-6]$/.test(id)) { const n = +id[1]; if (!qOpen(n)) { G.cmsg = "ENCORE DANS LE NOIR. LE QUARTIER D'AVANT D'ABORD."; jlog("quartier pas encore ouvert touché", { quartier: n }); return; } reset(); if (n === 4 || n === 5) { G.ph = "plan"; return PLAN.enter(n === 4 ? "histoire" : "paral"); } return start(n === 1 ? (SAVE.cmd ? "coin" : "tout") : n === 2 ? "ligne" : "voisins"); }
   if (id === "m3" && (BANDE.etat().open || SAVE.dev)) { reset(); G.ph = "bande"; return BANDE.enter(); }   // LES MIROIRS : ouverts dès la carte ANGLE PLAT
   if (id === "piste") { G.ph = "piste"; jlog("piste libre ouverte"); return; }
+  if (id === "gpreuve") { if (!(PLAN.etat().pv || SAVE.dev)) return; reset(); G.ph = "plan"; return PLAN.enter("pmenu"); }   // LA PREUVE : ouverte par le pouvoir (0.14)
   if (id === "gplan") { if (!PLAN.etat().libre) return; reset(); G.ph = "plan"; return PLAN.enter("menu"); }   // LE GRAND PLAN : ouvert par la carte CROIX
   if (/^lv[123]$/.test(id)) { if (!SAVE.card) return jlog("piste libre : niveau touché avant la 1re carte"); reset(); G.lv = +id[2]; return start("train"); }
   if (id === "encore") { reset(); return start("train"); }

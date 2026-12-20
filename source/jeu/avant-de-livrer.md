@@ -36,6 +36,7 @@ Un nouveau morceau = un robot qui commence par `require("./commun")` et un jeu a
 - **Les tailles d'écran** : les robots jouent aussi à 393 × 695 (le téléphone de l'adulte, pris dans son journal du 20 décembre). Un journal qui montre une taille pas encore essayée = l'ajouter à `tests/commun.js`.
 - **Ce qui est hors de l'écran** (journal du 20 décembre : 12 angles allumés pour 4, la 4e cible était ailleurs) : si le but du moment peut être hors de la vue, quelque chose à l'écran dit **qu'il en reste** et **où**.
 - **Chaque toucher se voit** (ses mots : « je ne savais pas si le clic précédent avait été pris en compte ») : un bouton touché change à l'œil, sans compter sur le son.
+- **Ce qui revient souvent ne se lit pas** (ses mots, 20 décembre : « ça devenait lassant quand ça apparaissait à chaque étape, donc moins envie de lire ») : une question posée à chaque pas avec des boutons à lire finit par ne plus être lue. Ce qui doit devenir un réflexe se fait par un geste sur le dessin, et ne revient pas à chaque fois. La question posée ne souffle pas sa réponse (le robot `reflexe.js` le contrôle pour la règle).
 
 ## C. Après l'essai de l'adulte
 
