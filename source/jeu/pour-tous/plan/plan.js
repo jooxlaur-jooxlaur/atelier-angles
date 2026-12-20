@@ -409,6 +409,7 @@ const PLAN = (() => {
   const tapW = () => { const w = P.wait; if (!w || w.t < 0.4) return; jlog("phrase lue", { texte: w.s, secondes: Math.round(w.t * 10) / 10 }); P.wait = null; SND.tick(); if (w.then) w.then(); };
   const digit = d => { if (!P.sel || P.wait || P.lock || P.pv || P.cq) return; const s = P.nodes[P.sel.n].sec[P.sel.k]; if (s.given) return; if (P.typed.length >= 3) return; P.typed = P.typed === "0" ? d : P.typed + d; P.idle = 0; SND.tick(); };
   P.dev = d => { if (P.mode !== "play") return; P.k = clamp(P.k + d, 0, P.list.length - 1); P.wait = null; P.msg = null; jlog("adulte : moment " + (P.k + 1) + " sur " + P.list.length, { plan: cur().id }); arrive(); };
+  P.nlev = o => nlev(o);   /* (la radio écrit ses preuves avec les mots que le joueur a déjà) */
   P.fams = () => { const F = FAMS(); return { croix: F.croix.map(q => q.id), preuve: F.preuve.map(q => q.id), paral: F.paral.map(q => q.id) }; };
   P.press = id => {
     if (id === "dv0" || id === "dv1") return P.dev(id === "dv1" ? 1 : -1);
