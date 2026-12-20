@@ -61,7 +61,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     /* ---------- la ville propose les voisins ; l'écran LES RAILS ---------- */
     await p.goto(URL0); await sauve(false); await p.reload(); await p.waitForTimeout(400);
     let s = await ville(); await look("ville-suite-voisins"); if (s.lit !== 2) pbs.push("ville : 2 quartiers allumés attendus (" + s.lit + ")"); if (!/LA SUITE : LES ANGLES VOISINS/.test(await ecrit())) pbs.push("ville : la suite annoncée n'est pas les angles voisins (« " + await ecrit() + " »)");
-    await tap("m0"); await until(s => s.ph === "rails", "l'écran LES RAILS"); await p.waitForTimeout(90); await look("rails"); for (const id of ["q1", "q2", "q3", "q4", "q5", "back"]) if (!await has(id)) pbs.push("LES RAILS : il manque " + id);
+    await tap("m0"); await until(s => s.ph === "rails", "l'écran LES RAILS"); await p.waitForTimeout(90); await look("rails"); for (const id of ["q1", "q2", "q3", "q4", "q5", "q6", "back"]) if (!await has(id)) pbs.push("LES RAILS : il manque " + id);
     let t = await ecrit(); if (!/LES ANGLES VOISINS/.test(t) || /LA CROIX|LE TOUR COMPLET/.test(t)) pbs.push("LES RAILS : le 3e quartier doit être nommé, pas les 2 suivants (« " + t + " »)");
     await tap("q4"); await p.waitForTimeout(90); s = await st(); if (s.ph !== "rails" || !/ENCORE DANS LE NOIR/.test(s.cmsg || "")) pbs.push("LES RAILS : un quartier dans le noir doit dire pourquoi, sans rien lancer"); await look("rails-quartier-noir");
     await tap("q2"); s = await plate("demi"); if (s.run !== "ligne") pbs.push("LES RAILS : le 2e quartier ne se rejoue pas"); await p.goto(URL0); await p.waitForTimeout(400); await ville();
