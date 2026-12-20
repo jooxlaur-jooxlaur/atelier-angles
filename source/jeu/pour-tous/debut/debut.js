@@ -562,6 +562,7 @@ function hud(U, now) {
   }
 }
 function titleScreen(now) {
+  hit("ver", 0, H - 44, 110, 44);   // (posé en premier : si un vrai bouton passe dessus, c'est lui qui gagne)
   const short = H < 420, big = clamp(Math.min(W * 0.3, H * 0.26), 70, 170), cy = short ? H * 0.24 : H * 0.3, ys = cy + big * 0.66 + 30;
   ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-0.05); text("180", 0, 0, { size: big, wt: 900, col: C.rail, glow: C.rail }); ctx.restore();
   { const sl = "LES RIDERS TOMBENT. PAS TOI."; text(sl, W / 2, ys, { size: fitSize(sl, W - 24, clamp(W * 0.06, 18, 26), 16, 900), wt: 900, col: C.yel }); }
@@ -575,7 +576,7 @@ function titleScreen(now) {
   rr(bx, by - 11, 22, 22, 5); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke();
   if (calm()) { ctx.strokeStyle = C.grn; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(bx + 5, by); ctx.lineTo(bx + 10, by + 6); ctx.lineTo(bx + 18, by - 6); ctx.stroke(); }
   text(lb, bx + 34, by, { size: 16, wt: 700, col: C.wht, al: "left" }); hit("calm", bx - 12, by - 24, lw + 58, 48);
-  text("essai " + VERSION + (JOURNAL0 ? " · journal" : "") + (DEMAIN ? " · demain" : ""), 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
+  text("essai " + VERSION + (JOURNAL0 ? " · journal" : "") + (DEMAIN ? " · demain" : "") + (SAVE.dev ? " · adulte" : ""), 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
 }
 function cardScreen() {   // la carte : réussie aujourd'hui, à confirmer un autre jour (se tester de mémoire, plus tard : c'est là qu'on sait si on sait)
   const A = t => calm() ? 1 : clamp((G.et - t) / 0.4, 0, 1), short = H < 420, L = G.show, k = L.length, ok = !!SAVE[CK(L[0])].ok, z = clamp(W * 0.06, 20, 28), y0 = short ? 34 : Math.max(76, H * 0.13), s1 = ok ? (k > 1 ? "CARTES CONFIRMÉES" : "CARTE CONFIRMÉE") : "CARTE RÉUSSIE";
@@ -618,7 +619,60 @@ function mIcon(i, x, y, q) {   // un dessin par monde (le chemin seulement : cel
   if (i === 5) { ctx.moveTo(x - q, y + q * 0.7); ctx.lineTo(x + q, y + q * 0.7); ctx.lineTo(x + q, y - q * 0.7); ctx.closePath(); }
   if (i === 6) { ctx.moveTo(x + q, y); ctx.arc(x, y, q, 0, TAU); ctx.moveTo(x + q, y); ctx.lineTo(x, y); ctx.lineTo(x + q * 0.5, y - q * 0.87); }
 }
+/* ---------- l'accès adulte (0.12, 20 décembre : demandé par l'adulte, comme dans la v11) : pour celui qui essaie le jeu, pas pour le joueur.
+   Entrée : 5 touchers sur « essai 0.x » de l'écran titre, ou ?adulte dans l'adresse ; un mot à écrire (seule son empreinte est ici, jamais le mot).
+   Ce qu'il donne : tout est ouvert ; aller droit à un moment ; dans les plans, 2 flèches (le moment d'avant, le moment d'après) ; recevoir les cartes ; passer à demain. */
+const DEVH = "ltlhtjt932", ADULTE0 = /[?&]adulte/.test(location.search);
+function h53(str, seed = 180) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+const DVS = `position:fixed;inset:0;z-index:8;touch-action:auto;background:rgba(11,13,26,.97);color:#f4f1ff;font:16px ${FONT};overflow-y:auto;padding:16px;box-sizing:border-box`, DBT = (bg, fg) => `min-height:48px;min-width:48px;padding:0 14px;margin:4px 6px 4px 0;border:0;border-radius:12px;font:800 16px ${FONT};background:${bg};color:${fg};cursor:pointer`;
+function devClose() { const d = document.getElementById("dev"); if (d) d.remove(); cv.focus(); }
+function devAsk() {
+  if (SAVE.dev) return devPanel();
+  devClose(); const d = document.createElement("div"); d.id = "dev"; d.style.cssText = DVS;
+  d.innerHTML = `<div style="max-width:420px;margin:8vh auto 0"><div style="font-weight:900;font-size:22px;margin-bottom:12px">Accès adulte</div>
+    <input type="password" autocomplete="off" style="width:100%;box-sizing:border-box;min-height:48px;font:18px ${FONT};padding:0 12px;border-radius:12px;border:2px solid #5b6290;background:#161a36;color:#f4f1ff" aria-label="Mot de passe">
+    <div data-m style="min-height:26px;margin:8px 0;color:#ff9a3c"></div>
+    <button data-k="ok" style="${DBT("#ffd23f", "#10132a")}">Entrer</button><button data-k="no" style="${DBT("#2a2f5a", "#f4f1ff")}">Fermer</button></div>`;
+  const inp = d.querySelector("input"), ok = () => {
+    if (h53("180:" + inp.value.trim().toLowerCase()) === DEVH) { SAVE.dev = true; save(); jlog("accès adulte ouvert"); devPanel(); }
+    else { d.querySelector("[data-m]").textContent = "Ce n'est pas ce mot-là."; inp.value = ""; inp.focus(); }
+  };
+  d.addEventListener("click", e => { const k = e.target.dataset && e.target.dataset.k; if (k === "ok") ok(); if (k === "no") devClose(); });
+  inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") ok(); if (e.key === "Escape") devClose(); });
+  document.body.appendChild(d); setTimeout(() => inp.focus(), 30);
+}
+const DEVN = { touche: "le 1er croisement", predis: "prédire", trois: "3 rails", mix1: "au hasard", jum: "le calque", jum2: "tordu", zed: "le Z", zed2: "le Z tordu", jpv: "la preuve", pasp: "pas parallèles", mixp1: "au hasard", pv1: "la 1re preuve", pv2: "tordu", tordu: "tordu", pv3: "3 rails", pvm1: "au hasard" };
+function devPanel() {
+  devClose(); const d = document.createElement("div"); d.id = "dev"; d.style.cssText = DVS;
+  const F = PLAN.fams(), b = (k, t, bg, fg) => `<button data-k="${k}" style="${DBT(bg || "#2a2f5a", fg || "#f4f1ff")}">${t}</button>`, h3 = t => `<div style="font-weight:800;margin:14px 0 4px;color:#ffd23f">${t}</div>`;
+  const fam = (f, ids) => ids.filter(id => !/^(mixp?[23]|pvm2)$/.test(id)).map(id => b("f:" + f + ":" + ids.indexOf(id), (ids.indexOf(id) + 1) + (DEVN[id] ? " · " + DEVN[id] : ""))).join("");
+  d.innerHTML = `<div style="max-width:760px;margin:0 auto"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div style="font-weight:900;font-size:22px;flex:1">Accès adulte</div>${b("x", "Fermer", "#ffd23f", "#10132a")}</div>
+    <div style="margin:6px 0 2px">Tout est ouvert dans la ville. Dans un plan, les 2 flèches jaunes en haut passent au moment d'avant ou d'après.</div>
+    ${h3("Les Rails : un quartier depuis son début")}${b("q:1", "1 · L'angle droit")}${b("q:2", "2 · La ligne droite")}${b("q:3", "3 · Les angles voisins")}
+    ${h3("La croix : un moment")}${fam("croix", F.croix)}
+    ${h3("La preuve : un moment")}${fam("preuve", F.preuve)}
+    ${h3("Les parallèles : un moment")}${fam("paral", F.paral)}
+    ${h3("Ailleurs")}${b("m3", "Les Miroirs")}${b("piste", "La piste libre")}
+    ${h3("Ma partie")}${b("cartes", "Recevoir toutes les cartes")}${b("demain", "Passer à demain (confirmer les cartes)")}${b("efface", "Tout effacer", "#2a2f5a", "#ff9a3c")}${b("sortir", "Quitter l'accès adulte")}
+    <div data-m style="min-height:26px;margin:10px 0;color:#7dff9b"></div></div>`;
+  const say = t => { d.querySelector("[data-m]").textContent = t; };
+  d.addEventListener("click", e => { const t = e.target, k = t.dataset && t.dataset.k; if (!k) return;
+    if (k === "x") return devClose();
+    if (/^q:\d$/.test(k)) { devClose(); return press("q" + k[2]); }
+    if (k[0] === "f") { const [, f, i] = k.split(":"); devClose(); reset(); G.ph = "plan"; jlog("adulte : aller à", { histoire: f, moment: +i + 1 }); return PLAN.enter("adulte", { fam: f, k: +i }); }
+    if (k === "m3" || k === "piste") { devClose(); return press(k); }
+    if (k === "cartes") { const c = () => ({ day: today(), ok: false }), pl = SAVE.pl || (SAVE.pl = {}), m4 = SAVE.m4 || (SAVE.m4 = {});
+      Object.assign(SAVE, { cmd: true, card: SAVE.card || c(), card2: SAVE.card2 || c(), card3: SAVE.card3 || c(), cases: 3, c2: 3, c3: 3 }); Object.assign(m4, { vu: true, hello: true, c: 3, card: m4.card || c() });
+      Object.assign(pl, { vu: true, hello: true, c: 3, card: pl.card || c(), pvu: true, pc: 3, pv: true, jv: true, zv: true, jhello: true, jc: 3, jcard: pl.jcard || c() }); save(); jlog("adulte : toutes les cartes"); return say("C'est fait : toutes les cartes sont à toi (à confirmer un autre jour)."); }
+    if (k === "demain") { const old = c => { if (c && !c.ok) c.day = "2000-1-1"; }; [SAVE.card, SAVE.card2, SAVE.card3, SAVE.m4 && SAVE.m4.card, SAVE.pl && SAVE.pl.card, SAVE.pl && SAVE.pl.jcard].forEach(old); save(); jlog("adulte : demain"); return say("C'est fait : les cartes réussies peuvent se confirmer maintenant."); }
+    if (k === "efface") { if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "Sûr ? Tout effacer"; return; } Object.keys(SAVE).forEach(x => { if (!["dev", "mute", "calm"].includes(x)) delete SAVE[x]; }); save(); return location.reload(); }
+    if (k === "sortir") { SAVE.dev = false; save(); jlog("accès adulte fermé"); return devClose(); }
+  });
+  document.body.appendChild(d);
+}
+if (ADULTE0) setTimeout(devAsk, 400);
 function cityScreen() {   // la ville : les 7 mondes (un seul ouvert), un seul gros bouton (la suite), et ce qui est à toi
+  if (SAVE.dev) btn("dev", "ADULTE", W - (JOURNAL0 ? 112 : 60) - 92, 8, 92, 44, { size: 16, fill: C.bg2, col: C.yel, bd: C.yel });   // l'accès adulte, une fois ouvert sur cet appareil
   const land = W > H * 1.2 && H < 600, m = 12, lit = litQ(), cw = Math.min(W, 560), done = !!(SAVE.card && SAVE.card2), conf = canConf();
   const E4 = BANDE.etat(), next4 = done && !conf && !E4.card, conf4 = !conf && E4.conf, next3 = done && !conf && !conf4 && !next4 && !SAVE.card3, E5 = PLAN.etat(), conf5 = !conf && !conf4 && E5.conf, next5 = done && !conf && !conf4 && !next4 && !!SAVE.card3 && !E5.card, conf6 = !conf && !conf4 && !conf5 && E5.confJ, next6 = done && !conf && !conf4 && !conf5 && !conf6 && !next4 && !!SAVE.card3 && !!E5.card && !E5.pv, next7 = done && !conf && !conf4 && !conf5 && !conf6 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !E5.jcard, wait1 = RC.some(n => SAVE[CK(n)] && !SAVE[CK(n)].ok) || (E4.card && !E4.card.ok) || (E5.card && !E5.card.ok) || (E5.jcard && !E5.jcard.ok);
   const l1 = conf || conf4 || conf5 || conf6 ? "CONFIRMER" : done && !next4 && !next3 && !next5 && !next6 && !next7 ? "REJOUER" : "CONTINUER";   // (des mots courts : la ligne du dessus dit quoi)
@@ -639,7 +693,7 @@ function cityScreen() {   // la ville : les 7 mondes (un seul ouvert), un seul g
   ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
   for (let i = 0; i < 6; i++) if (Math.floor(i / rows) === Math.floor((i + 1) / rows)) seg(P(i), P(i + 1), "rgba(138,144,189,.55)", 3, [4, 8]);   // le chemin d'un monde au suivant
   for (let i = 0; i < 7; i++) {
-    const [x, y] = P(i), open = i === 0 || (i === 3 && E4.open), nl = i === 0 ? lit : E4.lit, nq = i === 0 ? 6 : 1, lx = ax + Math.floor(i / rows) * colw + 2 * r + 28, lw = colw - (2 * r + 28) - 4, nm = MONDES[i];
+    const [x, y] = P(i), open = i === 0 || (i === 3 && (E4.open || !!SAVE.dev)), nl = i === 0 ? lit : E4.lit, nq = i === 0 ? 6 : 1, lx = ax + Math.floor(i / rows) * colw + 2 * r + 28, lw = colw - (2 * r + 28) - 4, nm = MONDES[i];
     if (open) { ctx.save(); ctx.globalAlpha = 0.2; ctx.fillStyle = C.rail; ctx.beginPath(); ctx.arc(x, y, r + 7, 0, TAU); ctx.fill(); ctx.restore(); }   // le monde ouvert brille
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = open ? C.ink : "rgba(22,26,54,.96)"; ctx.fill(); ctx.lineWidth = open ? 3.5 : 2; ctx.strokeStyle = open ? C.rail : C.dim; ctx.stroke();
     if (open && nl) { ctx.strokeStyle = C.grn; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * nl / nq); ctx.stroke(); }   // la part du tour déjà allumée (2 quartiers sur 5 = 2 cinquièmes du tour)
@@ -651,7 +705,7 @@ function cityScreen() {   // la ville : les 7 mondes (un seul ouvert), un seul g
   ctx.restore();
 }
 const QN = ["L'ANGLE DROIT", "LA LIGNE DROITE", "LES ANGLES VOISINS", "LA CROIX", "LES PARALLÈLES", "LE TOUR COMPLET"];   // (6 quartiers depuis la 0.10 : les parallèles sont venues avant le tour complet)
-const qOpen = n => n === 1 || (n <= 3 && (!!SAVE[CK(n - 1)] || (n === 3 && VOISINS0))) || (n === 4 && PLAN.etat().open) || (n === 5 && PLAN.etat().jopen);   // un quartier s'ouvre quand la carte d'avant est réussie
+const qOpen = n => n === 1 || !!SAVE.dev || (n <= 3 && (!!SAVE[CK(n - 1)] || (n === 3 && VOISINS0))) || (n === 4 && PLAN.etat().open) || (n === 5 && PLAN.etat().jopen);   // un quartier s'ouvre quand la carte d'avant est réussie
 function railsScreen() {   // LES RAILS : ses 6 quartiers ; ceux qui sont ouverts se jouent et se rejouent, les autres attendent dans le noir
   const land = W > H * 1.2 && H < 600, m = 12, cw = Math.min(W, 560), x0 = land ? m : (W - cw) / 2 + m, w0 = land ? W - 2 * m : cw - 2 * m, yb = H - (land ? 8 : m) - 48, info = G.cmsg || "CHOISIS UN QUARTIER";
   text("LES RAILS", x0 + 2, 32, { size: 22, wt: 900, col: C.yel, al: "left" });
@@ -766,6 +820,8 @@ function next() { const w = G.wait; if (!w || w.t < 0.4) return; jlog("phrase lu
 function press(id) {
   audioOn();
   if (id === "journal") return openJournal();
+  if (id === "dev") return devAsk();
+  if (id === "ver") { const t = performance.now(); G.vn = t - (G.vt || 0) < 3000 ? (G.vn || 0) + 1 : 1; G.vt = t; if (G.vn >= 5) { G.vn = 0; devAsk(); } return; }   // 5 touchers sur le numéro de version : l'accès adulte
   if (id.slice(0, 2) === "b:") return BANDE.press(id.slice(2));   // un bouton de la scène des Miroirs
   if (id.slice(0, 2) === "p:") return PLAN.press(id.slice(2));   // un bouton du grand plan
   if (id === "mute") return setMute(!SAVE.mute);
@@ -787,7 +843,7 @@ function press(id) {
   if (id === "carnet") { G.ph = "carnet"; G.cmsg = null; if (SAVE.card) KNOWN.add("carre"); jlog("mes cartes ouvertes"); return; }   // (le petit carré de la carte a été présenté le jour où elle a été gagnée)
   if (id === "m0") { G.ph = "rails"; G.cmsg = null; jlog("les Rails ouverts (choix du quartier)"); return; }   // LES RAILS : on y choisit son quartier (jouer la suite, ou en rejouer un)
   if (/^q[1-6]$/.test(id)) { const n = +id[1]; if (!qOpen(n)) { G.cmsg = "ENCORE DANS LE NOIR. LE QUARTIER D'AVANT D'ABORD."; jlog("quartier pas encore ouvert touché", { quartier: n }); return; } reset(); if (n === 4 || n === 5) { G.ph = "plan"; return PLAN.enter(n === 4 ? "histoire" : "paral"); } return start(n === 1 ? (SAVE.cmd ? "coin" : "tout") : n === 2 ? "ligne" : "voisins"); }
-  if (id === "m3" && BANDE.etat().open) { reset(); G.ph = "bande"; return BANDE.enter(); }   // LES MIROIRS : ouverts dès la carte ANGLE PLAT
+  if (id === "m3" && (BANDE.etat().open || SAVE.dev)) { reset(); G.ph = "bande"; return BANDE.enter(); }   // LES MIROIRS : ouverts dès la carte ANGLE PLAT
   if (id === "piste") { G.ph = "piste"; jlog("piste libre ouverte"); return; }
   if (id === "gplan") { if (!PLAN.etat().libre) return; reset(); G.ph = "plan"; return PLAN.enter("menu"); }   // LE GRAND PLAN : ouvert par la carte CROIX
   if (/^lv[123]$/.test(id)) { if (!SAVE.card) return jlog("piste libre : niveau touché avant la 1re carte"); reset(); G.lv = +id[2]; return start("train"); }
@@ -803,7 +859,7 @@ cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioO
 cv.addEventListener("pointermove", e => { if (PD) { if (SC()) SC().move(ptr(e)); else point(ptr(e), false); } });
 const release = () => { if (PD && SC()) SC().up(); PD = false; G.fa = null; }; cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
 addEventListener("keydown", e => {
-  const k = e.key; if (JOPEN) return;
+  const k = e.key; if (JOPEN || document.getElementById("dev")) return;
   if ((k === "j" || k === "J") && JOURNAL0) return openJournal();
   if (k === "m" || k === "M") { SAVE.calm = !calm(); save(); return; }
   if (SC()) { if (["Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Tab", "Backspace"].includes(k)) e.preventDefault(); return SC().key(k); }

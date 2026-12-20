@@ -31,7 +31,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
 const KEY = "angles-180-debut";
-const VERSION = "0.11";
+const VERSION = "0.12";
 const JNAME = "LE DÉBUT";
 const FONT = "Lexend, system-ui, sans-serif";
 const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
@@ -540,6 +540,7 @@ const PLAN = (() => {
   ];
   const MIXP = () => [{ id: "mixp1", mk: () => makeP(1), free: true, card: true, cib: true, hello: ["SANS AIDE : LES ANGLES ENTOURÉS.", "3 CROISEMENTS SANS NOMBRE DU PREMIER COUP : TA CARTE."] }, { id: "mixp2", mk: () => makeP(2), free: true, card: true, cib: true }, { id: "mixp3", mk: () => makeP(2), free: true, card: true, cib: true }];
   const isJ = () => /^j/.test(P.run), canConfJ = () => { const m = SAVE.pl; return !!(m && m.jcard && !m.jcard.ok && m.jcard.day !== today()); };
+  const FAMS = () => ({ croix: STORY().concat(MIX()), preuve: PREUVE(), paral: PARAL().concat(MIXP()) });   // (l'accès adulte : tous les moments de chaque histoire)
   const canConf = () => { const m = SAVE.pl; return !!(m && m.card && !m.card.ok && m.card.day !== today()); };
   const cur = () => P.list[P.k], ask = () => { const st = cur(); return st && st.asks && P.ai < st.asks.length ? st.asks[P.ai] : null; };
   const left = () => P.nodes.reduce((a, n) => a + n.sec.filter(need).length, 0);
@@ -581,8 +582,9 @@ const PLAN = (() => {
     else if (P.run === "preuve") P.list = PREUVE().slice(m.pvu ? 1 : 0);
     else if (P.run === "jconf") P.list = [{ id: "jconf", mk: () => makeP(2), free: true, conf: true, cib: true }];
     else if (P.run === "jencore") P.list = [{ id: "jencore1", mk: () => makeP(1), free: true, cib: true, pvAll: !!(m.pv && m.pvOn) }, { id: "jencore2", mk: () => makeP(2), free: true, cib: true, pvAll: !!(m.pv && m.pvOn) }];
-    else if (isJ()) P.list = PARAL().filter(q => (q.id !== "jpv" || m.pvu) && (P.run === "jtout" || (q.id !== "jum" && (q.id !== "zed" || !m.zv)))).concat(MIXP());
+    else if (isJ()) P.list = PARAL().filter(q => (q.id !== "jpv" || m.pvu || SAVE.dev) && (P.run === "jtout" || (q.id !== "jum" && (q.id !== "zed" || !m.zv)))).concat(MIXP());
     else P.list = P.run === "conf" ? [{ id: "conf", mk: () => make(1), free: true, conf: true }] : P.run === "encore" ? [{ id: "encore1", mk: () => make(1), free: true, pvAll: !!m.pv }, { id: "encore2", mk: () => make(2, { conc: true, kmin: 4, kmax: 4 }), free: true, pvAll: !!m.pv }] : (P.run === "tout" ? STORY().slice(0, 2) : []).concat(STORY().slice(2), MIX());
+    if (o.fam) { P.run = o.fam === "croix" ? "tout" : o.fam === "preuve" ? "preuve" : "jtout"; P.list = FAMS()[o.fam]; P.k = clamp(o.k || 0, 0, P.list.length - 1); ["croisement", "pave", "trois"].forEach(x => KNOWN.add(x)); }   // l'adulte entre à un moment précis
     jlog("DÉPART", { partie: "le grand plan (" + P.run + ")", ecran: W + "×" + H, avec_preuve: P.list.some(l => l.pvAll || l.pvk) ? "oui" : "non" }); arrive();
   };
   function rels(nd, k) {   // d'où ce nombre peut venir, en un seul pas, avec ce qui est déjà connu à ce croisement : les 2 chemins (la ligne droite, l'angle en face)
@@ -687,9 +689,12 @@ const PLAN = (() => {
     const n = P.sel.n, k = P.sel.k, nd = P.nodes[n]; P.guess = v; P.sel = null; P.typed = ""; P.msg = null; P.idle = 0; SND.tick(); jlog("pari", { plan: cur().id, attendu: nd.sec[k].val, pense: v });
     P.wait = { s: "TU PENSES " + v + "°. ON VÉRIFIE.", col: C.wht, t: 0, then: () => { P.cq = { a: P.nodes.indexOf(nd.tw), b: n, k, u: 0, done: false, rot: !!cur().betRot }; P.idle = 0; } };
   }
-  function cqStep() { const q = P.cq; if (!q || q.done) return; q.u = Math.min(1, q.u + 0.34); P.idle = 0; SND.tick(); if (q.u >= 0.97) landed(); }   // (au clavier, ou avec le bouton qui vient si rien ne bouge)
+  function cqStep(d = 1) {   // au clavier (les flèches, dans les 2 sens), ou avec le bouton qui vient si rien ne bouge ; une fois posé, il se rejoue autant qu'on veut
+    const q = P.cq; if (!q) return; q.u = clamp(q.u + 0.34 * d, 0, 1); if (q.u > 0.97) q.u = 1; if (q.u < 0.03) q.u = 0; P.idle = 0; SND.tick();
+    if (q.u >= 0.97) { if (!q.seen) landed(); else q.done = true; } else q.done = false;
+  }
   function landed() {   // le calque est arrivé : il se pose pile sur l'autre croisement (les rails sont parallèles)
-    const q = P.cq, s = P.nodes[q.b].sec[q.k], ok = P.guess === s.val; q.u = 1; q.done = true; P.betDone = true; P.drag = null; SND.clack(); jlog("calque posé", { pari_juste: ok ? "oui" : "non" });
+    const q = P.cq, s = P.nodes[q.b].sec[q.k], ok = P.guess === s.val; q.u = 1; q.done = true; q.seen = true; P.betDone = true; P.drag = null; SND.clack(); jlog("calque posé", { pari_juste: ok ? "oui" : "non" });
     chain([q.rot ? (ok ? "UN DEMI-TOUR, ET PILE DESSUS. TU AVAIS VU JUSTE : " + s.val + "°." : "UN DEMI-TOUR, ET PILE DESSUS : " + s.val + "°.") : ok ? "PILE DESSUS. TU AVAIS VU JUSTE : " + s.val + "° À LA MÊME PLACE." : "PILE DESSUS. À LA MÊME PLACE : " + s.val + "°."], () => { P.cq = null; if (ok) { P.sel = { n: q.b, k: q.k }; light(); } else select(q.b, q.k, true); });
   }
   function done() {   // le but du moment est atteint : ses phrases (elles attendent), puis la suite
@@ -722,7 +727,10 @@ const PLAN = (() => {
   }
   const tapW = () => { const w = P.wait; if (!w || w.t < 0.4) return; jlog("phrase lue", { texte: w.s, secondes: Math.round(w.t * 10) / 10 }); P.wait = null; SND.tick(); if (w.then) w.then(); };
   const digit = d => { if (!P.sel || P.wait || P.lock || P.pv || P.cq) return; const s = P.nodes[P.sel.n].sec[P.sel.k]; if (s.given) return; if (P.typed.length >= 3) return; P.typed = P.typed === "0" ? d : P.typed + d; P.idle = 0; SND.tick(); };
+  P.dev = d => { if (P.mode !== "play") return; P.k = clamp(P.k + d, 0, P.list.length - 1); P.wait = null; P.msg = null; jlog("adulte : moment " + (P.k + 1) + " sur " + P.list.length, { plan: cur().id }); arrive(); };
+  P.fams = () => { const F = FAMS(); return { croix: F.croix.map(q => q.id), preuve: F.preuve.map(q => q.id), paral: F.paral.map(q => q.id) }; };
   P.press = id => {
+    if (id === "dv0" || id === "dv1") return P.dev(id === "dv1" ? 1 : -1);
     if (id === "go") return go();
     if (/^d\d$/.test(id)) return digit(id[1]);
     if (id === "del") { if (P.sel && !P.nodes[P.sel.n].sec[P.sel.k].given) { P.typed = P.typed.slice(0, -1); SND.tick(); } return; }
@@ -740,16 +748,16 @@ const PLAN = (() => {
     P.nodes.forEach((nd, n) => { const d = Math.hypot(q[0] - nd.x, q[1] - nd.y); if (d < bd) { bd = d; best = n; } });
     if (best === null || bd < 8) return; const nd = P.nodes[best], ang = (deg(Math.atan2(q[1] - nd.y, q[0] - nd.x)) + 360) % 360, k = nd.sec.findIndex(s => ((ang - s.a0 + 360) % 360) < s.w); if (k >= 0) select(best, k);
   }
-  P.down = p => { if (P.mode !== "play" || P.wait) return; const U = bui(), V = U.V; if (p[0] < V.x || p[0] > V.x + V.w || p[1] < U.vt || p[1] > V.y + V.h) return; P.drag = P.cq ? (P.cq.done ? null : { cq: true, p0: p, u0: P.cq.u, p }) : { p0: p, c0: P.cam.slice(), mv: false, p }; };
+  P.down = p => { if (P.mode !== "play" || (P.wait && !(P.cq && P.cq.seen))) return;   /* (pendant la phrase « PILE DESSUS », le calque reste à lui : il peut le ramener et le refaire glisser) */ const U = bui(), V = U.V; if (p[0] < V.x || p[0] > V.x + V.w || p[1] < U.vt || p[1] > V.y + V.h) return; P.drag = P.cq ? { cq: true, p0: p, u0: P.cq.u, p } : { p0: p, c0: P.cam.slice(), mv: false, p }; };
   P.move = p => { const d = P.drag; if (!d) return; d.p = p;
-    if (d.cq) { const q = P.cq; if (!q || q.done) return; const A = P.nodes[q.a], B = P.nodes[q.b], ab = [B.x - A.x, B.y - A.y]; q.u = clamp(d.u0 + ((p[0] - d.p0[0]) * ab[0] + (p[1] - d.p0[1]) * ab[1]) / (ab[0] * ab[0] + ab[1] * ab[1]), 0, 1); P.idle = 0; if (q.u >= 0.97) landed(); return; }   // le calque suit le doigt le long du rail ; presque arrivé : il se pose (aimanté)
+    if (d.cq) { const q = P.cq; if (!q) return; const A = P.nodes[q.a], B = P.nodes[q.b], ab = [B.x - A.x, B.y - A.y]; q.u = clamp(d.u0 + ((p[0] - d.p0[0]) * ab[0] + (p[1] - d.p0[1]) * ab[1]) / (ab[0] * ab[0] + ab[1] * ab[1]), 0, 1); P.idle = 0; if (q.u >= 0.97) { q.u = 1; if (!q.seen) landed(); else if (!q.done) { q.done = true; SND.clack(); jlog("calque rejoué"); } } else q.done = false; return; }   // le calque suit le doigt le long du rail ; presque arrivé : il se pose (aimanté)
     if (!d.mv && Math.hypot(p[0] - d.p0[0], p[1] - d.p0[1]) > 9) d.mv = true; if (d.mv && P.pan) { P.cam = clampCam([d.c0[0] - (p[0] - d.p0[0]), d.c0[1] - (p[1] - d.p0[1])]); P.ct = P.cam.slice(); if (!P.panned && Math.hypot(P.cam[0] - d.c0[0], P.cam[1] - d.c0[1]) > 30) { P.panned = true; jlog("il se promène sur le plan (glisser)"); } } };
-  P.up = () => { const d = P.drag; P.drag = null; if (d && d.cq) { if (P.cq && !P.cq.done) jlog("calque lâché en route", { chemin: Math.round(P.cq.u * 100) + " %" }); return; } if (d && !d.mv) touch(d.p0); };
+  P.up = () => { const d = P.drag; P.drag = null; if (d && d.cq) { if (P.cq && !P.cq.done && !P.cq.seen) jlog("calque lâché en route", { chemin: Math.round(P.cq.u * 100) + " %" }); return; } if (d && !d.mv) touch(d.p0); };
   P.key = k => {
     if (P.mode === "end") { if (k === "Enter" || k === " ") press(P.run === "libre" ? "p:encore" : "again"); return; }
     if (P.mode === "menu") { if (k === "Enter" || k === " ") P.press("t1"); return; }
     if (k === "Enter" || k === " ") return go();
-    if (P.cq) { if (/^Arrow/.test(k)) cqStep(); return; }   // le calque au clavier : les flèches
+    if (P.cq) { if (/^Arrow/.test(k)) cqStep(k === "ArrowLeft" || k === "ArrowUp" ? -1 : 1); return; }   // le calque au clavier : les flèches, dans les 2 sens
     if (P.pv) { if (/^[123]$/.test(k)) pick(+k - 1); return; }   // la preuve au clavier : 1, 2 ou 3
     if (/^\d$/.test(k)) return digit(k); if (k === "Backspace") return P.press("del");
     if (k === "ArrowRight" || k === "ArrowLeft" || k === "Tab") {   // au clavier : passer d'un angle éteint au suivant
@@ -914,7 +922,7 @@ const PLAN = (() => {
       A.sec.forEach(s => wedge(O, 38, rad(s.a0) + ph, rad(s.a0 + s.w) + ph, FILL[ci(s)].replace(/[\d.]+\)$/, ".82)")));
       A.L.forEach(l => { const an = rad(l.d) + ph; seg(pol(O, 66, an), pol(O, 66, an + Math.PI), C.wht, 3); });
       if (q.done) A.sec.filter(kn).forEach(s => { const c = CHIP[ci(s)], d = tr(s.lx - A.x, s.ly - A.y); chip(s.val + "°", [O[0] + d[0], O[1] + d[1]], c[1], c[0]); });   // (seulement les nombres déjà connus)
-      else if (P.idle > 1.2 && !P.drag && !P.wait) { const u = (now / 1700) % 1, h = S([lerp(g[0], B.x, u), lerp(g[1], B.y, u)]); handShape(h[0] + 8, h[1] + 24, 0.95, true); P.handOn = true; }
+      if (!P.drag && (q.seen ? P.idle > 2.4 : P.idle > 1.2 && !P.wait)) { const u = (now / 1700) % 1, T = q.done ? A : B, h = S([lerp(g[0], T.x, u), lerp(g[1], T.y, u)]);   /* la main : vers l'autre croisement ; une fois posé, elle montre le retour (on peut le refaire) */ handShape(h[0] + 8, h[1] + 24, 0.95, true); P.handOn = true; }
     }
     ctx.restore();
     // les textes et les boutons
@@ -922,6 +930,8 @@ const PLAN = (() => {
     if ((st.card && P.run !== "conf") || st.pcase) { use("cases"); const nc = st.pcase ? m.pc || 0 : (isJ() ? m.jc : m.c) || 0; for (let i = 0; i < 3; i++) { const x = 100 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < nc) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); } } }
     if (U.side) { ctx.fillStyle = "rgba(9,11,24,.6)"; rr(4, 4, 90, 52, 14); ctx.fill(); }
     btn("p:quit", "VILLE", 10, 8, 78, 44, { size: 16, fill: C.bg2, col: C.wht, bd: C.dim });
+    if (SAVE.dev && P.mode === "play") { const x = W - (JOURNAL0 ? 112 : 60) - 92, o = { size: 20, fill: C.bg2, col: C.yel, bd: C.yel }; btn("p:dv0", "<", x, 8, 44, 44, o); btn("p:dv1", ">", x + 48, 8, 44, 44, o); }   // l'accès adulte : le moment d'avant, le moment d'après
+    if (P.cq && P.cq.seen && P.wait) text("TU PEUX LE REFAIRE GLISSER.", U.eq[0], U.eq[1], { size: 16, wt: 700, col: C.yel });   // le calque posé se rejoue, autant qu'on veut, avant SUITE
     const cp = P.cap(); if (cp) para(cp[0], U.cap[0], U.cap[1], U.cap[2], P.wait ? U.go[1] - 10 : P.pv && U.side ? pvBox(U).y - 4 : U.cap[3], cp[1]);
     if (eq) { if (U.side) { ctx.fillStyle = "rgba(9,11,24,.96)"; rr(U.eq[0] - U.eq[2] / 2, U.eq[1] - 22, U.eq[2], 44, 12); ctx.fill(); } eqLine(eq, U.eq[0], U.eq[1], U.eq[2] - 16, 180); }
     if (P.wait) { if (P.wait.t > 0.4) btn("p:go", "SUITE", ...U.go, { size: 22, fill: C.grn }); else hit("p:go", ...U.go); }
@@ -932,7 +942,7 @@ const PLAN = (() => {
   P.etat = () => { const m = SAVE.pl || {}; return { jopen: !!m.card || P.jdir, jcard: m.jcard || null, jc: m.jc || 0, confJ: canConfJ(), jv: !!m.jv, zv: !!m.zv, jdir: P.jdir, open: !!SAVE.card3 || P.direct, lit: (m.card ? 1 : 0) + (m.jcard ? 1 : 0), card: m.card || null, c: m.c || 0, b: m.b || 0, conf: canConf(), libre: !!m.card || P.direct, vu: !!m.vu, pv: !!m.pv, pvOn: !!m.pvOn, pc: m.pc || 0, pvu: !!m.pvu, pdir: P.pdir }; };
   P.st = () => {
     const st = cur(), U = bui(), V = U.V, c0 = U.c0, S = p => [c0[0] + p[0] - P.cam[0], c0[1] + p[1] - P.cam[1]], m = S5(), top = U.vt, inV = q => q[0] > V.x + 6 && q[0] < V.x + V.w - 6 && q[1] > top + 6 && q[1] < U.vb - 6, a = ask(), eq = eqParts();
-    return { mode: P.mode, run: P.run, k: P.k, n: P.list.length, id: st ? st.id : null, cib: !!P.cib, taille: P.taille || 0, pan: !!P.pan, panned: !!P.panned, lock: !!P.lock, sel: P.sel ? [P.sel.n, P.sel.k] : null, typed: P.typed, ask: a, msg: P.msg ? P.msg.s : null, wait: P.wait ? P.wait.s : null, cap: (P.cap() || [null])[0], eq: eq ? eq.map(q => q[0]).join(" ") : null, left: P.mode === "play" ? left() : 0, crew: P.crew, gain: P.gain, gainP: P.gainP || 0, pvn: P.pvn || 0, pc: m.pc || 0, pouvoir: !!m.pv, pvOn: !!m.pvOn, pv: P.pv ? { n: P.pv.n, k: P.pv.k, step: P.pv.step, path: P.pv.path, off: P.pv.off.slice(), miss: P.pv.miss, line: !!P.pv.R.line, face: !!P.pv.R.face, labs: pvLab(P.pv), opts: P.pv.opts.slice(), bon: P.pv.opts.map(o => pvOk(P.pv.R, o)), tw: !!P.pv.tw, ord: P.pv.ord.slice() } : null, cases: m.c, card: m.card || null, jc: m.jc || 0, jcard: m.jcard || null, jv: !!m.jv, zv: !!m.zv, eqOn: !!P.eqOn, zs: !!P.zs, guess: P.guess, bet: !!(st && st.bet === P.ai && !P.betDone && a), cq: P.cq ? (() => { const A = P.nodes[P.cq.a], B = P.nodes[P.cq.b], g = S([lerp(A.x, B.x, P.cq.u), lerp(A.y, B.y, P.cq.u)]), e = S([B.x, B.y]); return { u: P.cq.u, done: P.cq.done, rot: !!P.cq.rot, x: g[0], y: g[1], bx: e[0], by: e[1] }; })() : null, par: P.lines.filter(l => l.par).length, vu: !!m.vu, show: P.show, hand: !!P.handOn, view: [V.x, top, V.w, U.vb - top],
+    return { mode: P.mode, run: P.run, k: P.k, n: P.list.length, id: st ? st.id : null, cib: !!P.cib, taille: P.taille || 0, pan: !!P.pan, panned: !!P.panned, lock: !!P.lock, sel: P.sel ? [P.sel.n, P.sel.k] : null, typed: P.typed, ask: a, msg: P.msg ? P.msg.s : null, wait: P.wait ? P.wait.s : null, cap: (P.cap() || [null])[0], eq: eq ? eq.map(q => q[0]).join(" ") : null, left: P.mode === "play" ? left() : 0, crew: P.crew, gain: P.gain, gainP: P.gainP || 0, pvn: P.pvn || 0, pc: m.pc || 0, pouvoir: !!m.pv, pvOn: !!m.pvOn, pv: P.pv ? { n: P.pv.n, k: P.pv.k, step: P.pv.step, path: P.pv.path, off: P.pv.off.slice(), miss: P.pv.miss, line: !!P.pv.R.line, face: !!P.pv.R.face, labs: pvLab(P.pv), opts: P.pv.opts.slice(), bon: P.pv.opts.map(o => pvOk(P.pv.R, o)), tw: !!P.pv.tw, ord: P.pv.ord.slice() } : null, cases: m.c, card: m.card || null, jc: m.jc || 0, jcard: m.jcard || null, jv: !!m.jv, zv: !!m.zv, eqOn: !!P.eqOn, zs: !!P.zs, guess: P.guess, bet: !!(st && st.bet === P.ai && !P.betDone && a), cq: P.cq ? (() => { const A = P.nodes[P.cq.a], B = P.nodes[P.cq.b], g = S([lerp(A.x, B.x, P.cq.u), lerp(A.y, B.y, P.cq.u)]), e = S([B.x, B.y]); return { u: P.cq.u, done: P.cq.done, seen: !!P.cq.seen, rot: !!P.cq.rot, x: g[0], y: g[1], bx: e[0], by: e[1] }; })() : null, par: P.lines.filter(l => l.par).length, vu: !!m.vu, show: P.show, hand: !!P.handOn, view: [V.x, top, V.w, U.vb - top],
       nodes: P.mode === "play" ? P.nodes.map(nd => { const O = S([nd.x, nd.y]); return { x: O[0], y: O[1], done: nd.done, miss: nd.miss, m: nd.sec.length, dep: !!nd.dep, tw: nd.tw ? P.nodes.indexOf(nd.tw) : -1, sec: nd.sec.map(s => { const q = S([s.tx, s.ty]), lp = S([s.lx, s.ly]); return { x: q[0], y: q[1], lx: lp[0], ly: lp[1], val: s.val, w: s.w, inn: !!(nd.tw && inner(nd, nd.sec.indexOf(s))), g: !!s.g, sq: !!s.sq, lit: !!s.lit, tg: !!s.tg, miss: s.miss, given: !!s.given, vis: inV(q) }; }) }; }) : [] };
   };
   P.essai = (t, o) => { const pl = o && o.par ? makeP(t) : make(t, o || {}); P.lines = pl.lines; P.nodes = pl.nodes; link(P.nodes); P.cq = null; P.zs = null; P.box = [0, 0, pl.bw || 300, pl.bh || 300]; P.pan = true; P.sel = null; P.pv = null; P.msg = null; P.wait = null; P.lock = false; P.cam = P.ct = clampCam([P.nodes[0].x, P.nodes[0].y]); return P.nodes.length; };   // pour le robot : un plan au hasard, posé là
@@ -1504,6 +1514,7 @@ function hud(U, now) {
   }
 }
 function titleScreen(now) {
+  hit("ver", 0, H - 44, 110, 44);   // (posé en premier : si un vrai bouton passe dessus, c'est lui qui gagne)
   const short = H < 420, big = clamp(Math.min(W * 0.3, H * 0.26), 70, 170), cy = short ? H * 0.24 : H * 0.3, ys = cy + big * 0.66 + 30;
   ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-0.05); text("180", 0, 0, { size: big, wt: 900, col: C.rail, glow: C.rail }); ctx.restore();
   { const sl = "LES RIDERS TOMBENT. PAS TOI."; text(sl, W / 2, ys, { size: fitSize(sl, W - 24, clamp(W * 0.06, 18, 26), 16, 900), wt: 900, col: C.yel }); }
@@ -1517,7 +1528,7 @@ function titleScreen(now) {
   rr(bx, by - 11, 22, 22, 5); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke();
   if (calm()) { ctx.strokeStyle = C.grn; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(bx + 5, by); ctx.lineTo(bx + 10, by + 6); ctx.lineTo(bx + 18, by - 6); ctx.stroke(); }
   text(lb, bx + 34, by, { size: 16, wt: 700, col: C.wht, al: "left" }); hit("calm", bx - 12, by - 24, lw + 58, 48);
-  text("essai " + VERSION + (JOURNAL0 ? " · journal" : "") + (DEMAIN ? " · demain" : ""), 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
+  text("essai " + VERSION + (JOURNAL0 ? " · journal" : "") + (DEMAIN ? " · demain" : "") + (SAVE.dev ? " · adulte" : ""), 8, H - 14, { size: 16, wt: 400, col: C.dim, al: "left", noTxt: true });
 }
 function cardScreen() {   // la carte : réussie aujourd'hui, à confirmer un autre jour (se tester de mémoire, plus tard : c'est là qu'on sait si on sait)
   const A = t => calm() ? 1 : clamp((G.et - t) / 0.4, 0, 1), short = H < 420, L = G.show, k = L.length, ok = !!SAVE[CK(L[0])].ok, z = clamp(W * 0.06, 20, 28), y0 = short ? 34 : Math.max(76, H * 0.13), s1 = ok ? (k > 1 ? "CARTES CONFIRMÉES" : "CARTE CONFIRMÉE") : "CARTE RÉUSSIE";
@@ -1560,7 +1571,60 @@ function mIcon(i, x, y, q) {   // un dessin par monde (le chemin seulement : cel
   if (i === 5) { ctx.moveTo(x - q, y + q * 0.7); ctx.lineTo(x + q, y + q * 0.7); ctx.lineTo(x + q, y - q * 0.7); ctx.closePath(); }
   if (i === 6) { ctx.moveTo(x + q, y); ctx.arc(x, y, q, 0, TAU); ctx.moveTo(x + q, y); ctx.lineTo(x, y); ctx.lineTo(x + q * 0.5, y - q * 0.87); }
 }
+/* ---------- l'accès adulte (0.12, 20 décembre : demandé par l'adulte, comme dans la v11) : pour celui qui essaie le jeu, pas pour le joueur.
+   Entrée : 5 touchers sur « essai 0.x » de l'écran titre, ou ?adulte dans l'adresse ; un mot à écrire (seule son empreinte est ici, jamais le mot).
+   Ce qu'il donne : tout est ouvert ; aller droit à un moment ; dans les plans, 2 flèches (le moment d'avant, le moment d'après) ; recevoir les cartes ; passer à demain. */
+const DEVH = "ltlhtjt932", ADULTE0 = /[?&]adulte/.test(location.search);
+function h53(str, seed = 180) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+const DVS = `position:fixed;inset:0;z-index:8;touch-action:auto;background:rgba(11,13,26,.97);color:#f4f1ff;font:16px ${FONT};overflow-y:auto;padding:16px;box-sizing:border-box`, DBT = (bg, fg) => `min-height:48px;min-width:48px;padding:0 14px;margin:4px 6px 4px 0;border:0;border-radius:12px;font:800 16px ${FONT};background:${bg};color:${fg};cursor:pointer`;
+function devClose() { const d = document.getElementById("dev"); if (d) d.remove(); cv.focus(); }
+function devAsk() {
+  if (SAVE.dev) return devPanel();
+  devClose(); const d = document.createElement("div"); d.id = "dev"; d.style.cssText = DVS;
+  d.innerHTML = `<div style="max-width:420px;margin:8vh auto 0"><div style="font-weight:900;font-size:22px;margin-bottom:12px">Accès adulte</div>
+    <input type="password" autocomplete="off" style="width:100%;box-sizing:border-box;min-height:48px;font:18px ${FONT};padding:0 12px;border-radius:12px;border:2px solid #5b6290;background:#161a36;color:#f4f1ff" aria-label="Mot de passe">
+    <div data-m style="min-height:26px;margin:8px 0;color:#ff9a3c"></div>
+    <button data-k="ok" style="${DBT("#ffd23f", "#10132a")}">Entrer</button><button data-k="no" style="${DBT("#2a2f5a", "#f4f1ff")}">Fermer</button></div>`;
+  const inp = d.querySelector("input"), ok = () => {
+    if (h53("180:" + inp.value.trim().toLowerCase()) === DEVH) { SAVE.dev = true; save(); jlog("accès adulte ouvert"); devPanel(); }
+    else { d.querySelector("[data-m]").textContent = "Ce n'est pas ce mot-là."; inp.value = ""; inp.focus(); }
+  };
+  d.addEventListener("click", e => { const k = e.target.dataset && e.target.dataset.k; if (k === "ok") ok(); if (k === "no") devClose(); });
+  inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") ok(); if (e.key === "Escape") devClose(); });
+  document.body.appendChild(d); setTimeout(() => inp.focus(), 30);
+}
+const DEVN = { touche: "le 1er croisement", predis: "prédire", trois: "3 rails", mix1: "au hasard", jum: "le calque", jum2: "tordu", zed: "le Z", zed2: "le Z tordu", jpv: "la preuve", pasp: "pas parallèles", mixp1: "au hasard", pv1: "la 1re preuve", pv2: "tordu", tordu: "tordu", pv3: "3 rails", pvm1: "au hasard" };
+function devPanel() {
+  devClose(); const d = document.createElement("div"); d.id = "dev"; d.style.cssText = DVS;
+  const F = PLAN.fams(), b = (k, t, bg, fg) => `<button data-k="${k}" style="${DBT(bg || "#2a2f5a", fg || "#f4f1ff")}">${t}</button>`, h3 = t => `<div style="font-weight:800;margin:14px 0 4px;color:#ffd23f">${t}</div>`;
+  const fam = (f, ids) => ids.filter(id => !/^(mixp?[23]|pvm2)$/.test(id)).map(id => b("f:" + f + ":" + ids.indexOf(id), (ids.indexOf(id) + 1) + (DEVN[id] ? " · " + DEVN[id] : ""))).join("");
+  d.innerHTML = `<div style="max-width:760px;margin:0 auto"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div style="font-weight:900;font-size:22px;flex:1">Accès adulte</div>${b("x", "Fermer", "#ffd23f", "#10132a")}</div>
+    <div style="margin:6px 0 2px">Tout est ouvert dans la ville. Dans un plan, les 2 flèches jaunes en haut passent au moment d'avant ou d'après.</div>
+    ${h3("Les Rails : un quartier depuis son début")}${b("q:1", "1 · L'angle droit")}${b("q:2", "2 · La ligne droite")}${b("q:3", "3 · Les angles voisins")}
+    ${h3("La croix : un moment")}${fam("croix", F.croix)}
+    ${h3("La preuve : un moment")}${fam("preuve", F.preuve)}
+    ${h3("Les parallèles : un moment")}${fam("paral", F.paral)}
+    ${h3("Ailleurs")}${b("m3", "Les Miroirs")}${b("piste", "La piste libre")}
+    ${h3("Ma partie")}${b("cartes", "Recevoir toutes les cartes")}${b("demain", "Passer à demain (confirmer les cartes)")}${b("efface", "Tout effacer", "#2a2f5a", "#ff9a3c")}${b("sortir", "Quitter l'accès adulte")}
+    <div data-m style="min-height:26px;margin:10px 0;color:#7dff9b"></div></div>`;
+  const say = t => { d.querySelector("[data-m]").textContent = t; };
+  d.addEventListener("click", e => { const t = e.target, k = t.dataset && t.dataset.k; if (!k) return;
+    if (k === "x") return devClose();
+    if (/^q:\d$/.test(k)) { devClose(); return press("q" + k[2]); }
+    if (k[0] === "f") { const [, f, i] = k.split(":"); devClose(); reset(); G.ph = "plan"; jlog("adulte : aller à", { histoire: f, moment: +i + 1 }); return PLAN.enter("adulte", { fam: f, k: +i }); }
+    if (k === "m3" || k === "piste") { devClose(); return press(k); }
+    if (k === "cartes") { const c = () => ({ day: today(), ok: false }), pl = SAVE.pl || (SAVE.pl = {}), m4 = SAVE.m4 || (SAVE.m4 = {});
+      Object.assign(SAVE, { cmd: true, card: SAVE.card || c(), card2: SAVE.card2 || c(), card3: SAVE.card3 || c(), cases: 3, c2: 3, c3: 3 }); Object.assign(m4, { vu: true, hello: true, c: 3, card: m4.card || c() });
+      Object.assign(pl, { vu: true, hello: true, c: 3, card: pl.card || c(), pvu: true, pc: 3, pv: true, jv: true, zv: true, jhello: true, jc: 3, jcard: pl.jcard || c() }); save(); jlog("adulte : toutes les cartes"); return say("C'est fait : toutes les cartes sont à toi (à confirmer un autre jour)."); }
+    if (k === "demain") { const old = c => { if (c && !c.ok) c.day = "2000-1-1"; }; [SAVE.card, SAVE.card2, SAVE.card3, SAVE.m4 && SAVE.m4.card, SAVE.pl && SAVE.pl.card, SAVE.pl && SAVE.pl.jcard].forEach(old); save(); jlog("adulte : demain"); return say("C'est fait : les cartes réussies peuvent se confirmer maintenant."); }
+    if (k === "efface") { if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "Sûr ? Tout effacer"; return; } Object.keys(SAVE).forEach(x => { if (!["dev", "mute", "calm"].includes(x)) delete SAVE[x]; }); save(); return location.reload(); }
+    if (k === "sortir") { SAVE.dev = false; save(); jlog("accès adulte fermé"); return devClose(); }
+  });
+  document.body.appendChild(d);
+}
+if (ADULTE0) setTimeout(devAsk, 400);
 function cityScreen() {   // la ville : les 7 mondes (un seul ouvert), un seul gros bouton (la suite), et ce qui est à toi
+  if (SAVE.dev) btn("dev", "ADULTE", W - (JOURNAL0 ? 112 : 60) - 92, 8, 92, 44, { size: 16, fill: C.bg2, col: C.yel, bd: C.yel });   // l'accès adulte, une fois ouvert sur cet appareil
   const land = W > H * 1.2 && H < 600, m = 12, lit = litQ(), cw = Math.min(W, 560), done = !!(SAVE.card && SAVE.card2), conf = canConf();
   const E4 = BANDE.etat(), next4 = done && !conf && !E4.card, conf4 = !conf && E4.conf, next3 = done && !conf && !conf4 && !next4 && !SAVE.card3, E5 = PLAN.etat(), conf5 = !conf && !conf4 && E5.conf, next5 = done && !conf && !conf4 && !next4 && !!SAVE.card3 && !E5.card, conf6 = !conf && !conf4 && !conf5 && E5.confJ, next6 = done && !conf && !conf4 && !conf5 && !conf6 && !next4 && !!SAVE.card3 && !!E5.card && !E5.pv, next7 = done && !conf && !conf4 && !conf5 && !conf6 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !E5.jcard, wait1 = RC.some(n => SAVE[CK(n)] && !SAVE[CK(n)].ok) || (E4.card && !E4.card.ok) || (E5.card && !E5.card.ok) || (E5.jcard && !E5.jcard.ok);
   const l1 = conf || conf4 || conf5 || conf6 ? "CONFIRMER" : done && !next4 && !next3 && !next5 && !next6 && !next7 ? "REJOUER" : "CONTINUER";   // (des mots courts : la ligne du dessus dit quoi)
@@ -1581,7 +1645,7 @@ function cityScreen() {   // la ville : les 7 mondes (un seul ouvert), un seul g
   ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
   for (let i = 0; i < 6; i++) if (Math.floor(i / rows) === Math.floor((i + 1) / rows)) seg(P(i), P(i + 1), "rgba(138,144,189,.55)", 3, [4, 8]);   // le chemin d'un monde au suivant
   for (let i = 0; i < 7; i++) {
-    const [x, y] = P(i), open = i === 0 || (i === 3 && E4.open), nl = i === 0 ? lit : E4.lit, nq = i === 0 ? 6 : 1, lx = ax + Math.floor(i / rows) * colw + 2 * r + 28, lw = colw - (2 * r + 28) - 4, nm = MONDES[i];
+    const [x, y] = P(i), open = i === 0 || (i === 3 && (E4.open || !!SAVE.dev)), nl = i === 0 ? lit : E4.lit, nq = i === 0 ? 6 : 1, lx = ax + Math.floor(i / rows) * colw + 2 * r + 28, lw = colw - (2 * r + 28) - 4, nm = MONDES[i];
     if (open) { ctx.save(); ctx.globalAlpha = 0.2; ctx.fillStyle = C.rail; ctx.beginPath(); ctx.arc(x, y, r + 7, 0, TAU); ctx.fill(); ctx.restore(); }   // le monde ouvert brille
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = open ? C.ink : "rgba(22,26,54,.96)"; ctx.fill(); ctx.lineWidth = open ? 3.5 : 2; ctx.strokeStyle = open ? C.rail : C.dim; ctx.stroke();
     if (open && nl) { ctx.strokeStyle = C.grn; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * nl / nq); ctx.stroke(); }   // la part du tour déjà allumée (2 quartiers sur 5 = 2 cinquièmes du tour)
@@ -1593,7 +1657,7 @@ function cityScreen() {   // la ville : les 7 mondes (un seul ouvert), un seul g
   ctx.restore();
 }
 const QN = ["L'ANGLE DROIT", "LA LIGNE DROITE", "LES ANGLES VOISINS", "LA CROIX", "LES PARALLÈLES", "LE TOUR COMPLET"];   // (6 quartiers depuis la 0.10 : les parallèles sont venues avant le tour complet)
-const qOpen = n => n === 1 || (n <= 3 && (!!SAVE[CK(n - 1)] || (n === 3 && VOISINS0))) || (n === 4 && PLAN.etat().open) || (n === 5 && PLAN.etat().jopen);   // un quartier s'ouvre quand la carte d'avant est réussie
+const qOpen = n => n === 1 || !!SAVE.dev || (n <= 3 && (!!SAVE[CK(n - 1)] || (n === 3 && VOISINS0))) || (n === 4 && PLAN.etat().open) || (n === 5 && PLAN.etat().jopen);   // un quartier s'ouvre quand la carte d'avant est réussie
 function railsScreen() {   // LES RAILS : ses 6 quartiers ; ceux qui sont ouverts se jouent et se rejouent, les autres attendent dans le noir
   const land = W > H * 1.2 && H < 600, m = 12, cw = Math.min(W, 560), x0 = land ? m : (W - cw) / 2 + m, w0 = land ? W - 2 * m : cw - 2 * m, yb = H - (land ? 8 : m) - 48, info = G.cmsg || "CHOISIS UN QUARTIER";
   text("LES RAILS", x0 + 2, 32, { size: 22, wt: 900, col: C.yel, al: "left" });
@@ -1708,6 +1772,8 @@ function next() { const w = G.wait; if (!w || w.t < 0.4) return; jlog("phrase lu
 function press(id) {
   audioOn();
   if (id === "journal") return openJournal();
+  if (id === "dev") return devAsk();
+  if (id === "ver") { const t = performance.now(); G.vn = t - (G.vt || 0) < 3000 ? (G.vn || 0) + 1 : 1; G.vt = t; if (G.vn >= 5) { G.vn = 0; devAsk(); } return; }   // 5 touchers sur le numéro de version : l'accès adulte
   if (id.slice(0, 2) === "b:") return BANDE.press(id.slice(2));   // un bouton de la scène des Miroirs
   if (id.slice(0, 2) === "p:") return PLAN.press(id.slice(2));   // un bouton du grand plan
   if (id === "mute") return setMute(!SAVE.mute);
@@ -1729,7 +1795,7 @@ function press(id) {
   if (id === "carnet") { G.ph = "carnet"; G.cmsg = null; if (SAVE.card) KNOWN.add("carre"); jlog("mes cartes ouvertes"); return; }   // (le petit carré de la carte a été présenté le jour où elle a été gagnée)
   if (id === "m0") { G.ph = "rails"; G.cmsg = null; jlog("les Rails ouverts (choix du quartier)"); return; }   // LES RAILS : on y choisit son quartier (jouer la suite, ou en rejouer un)
   if (/^q[1-6]$/.test(id)) { const n = +id[1]; if (!qOpen(n)) { G.cmsg = "ENCORE DANS LE NOIR. LE QUARTIER D'AVANT D'ABORD."; jlog("quartier pas encore ouvert touché", { quartier: n }); return; } reset(); if (n === 4 || n === 5) { G.ph = "plan"; return PLAN.enter(n === 4 ? "histoire" : "paral"); } return start(n === 1 ? (SAVE.cmd ? "coin" : "tout") : n === 2 ? "ligne" : "voisins"); }
-  if (id === "m3" && BANDE.etat().open) { reset(); G.ph = "bande"; return BANDE.enter(); }   // LES MIROIRS : ouverts dès la carte ANGLE PLAT
+  if (id === "m3" && (BANDE.etat().open || SAVE.dev)) { reset(); G.ph = "bande"; return BANDE.enter(); }   // LES MIROIRS : ouverts dès la carte ANGLE PLAT
   if (id === "piste") { G.ph = "piste"; jlog("piste libre ouverte"); return; }
   if (id === "gplan") { if (!PLAN.etat().libre) return; reset(); G.ph = "plan"; return PLAN.enter("menu"); }   // LE GRAND PLAN : ouvert par la carte CROIX
   if (/^lv[123]$/.test(id)) { if (!SAVE.card) return jlog("piste libre : niveau touché avant la 1re carte"); reset(); G.lv = +id[2]; return start("train"); }
@@ -1745,7 +1811,7 @@ cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioO
 cv.addEventListener("pointermove", e => { if (PD) { if (SC()) SC().move(ptr(e)); else point(ptr(e), false); } });
 const release = () => { if (PD && SC()) SC().up(); PD = false; G.fa = null; }; cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
 addEventListener("keydown", e => {
-  const k = e.key; if (JOPEN) return;
+  const k = e.key; if (JOPEN || document.getElementById("dev")) return;
   if ((k === "j" || k === "J") && JOURNAL0) return openJournal();
   if (k === "m" || k === "M") { SAVE.calm = !calm(); save(); return; }
   if (SC()) { if (["Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Tab", "Backspace"].includes(k)) e.preventDefault(); return SC().key(k); }

@@ -43,4 +43,4 @@ module.exports = function ({ p, out, VP, pbs, vite, vitesse = 4 }) {
   };
   return { st, wt, look, until, tap, has, reste, planche, count: () => n };
 };
-module.exports.TAILLES = { "414": [414, 896], "320": [320, 568], "896couche": [896, 414], "360": [360, 640], "1280": [1280, 720], "568couche": [568, 320] };
+module.exports.TAILLES = { "414": [414, 896], "320": [320, 568], "896couche": [896, 414], "360": [360, 640], "1280": [1280, 720], "568couche": [568, 320], "393": [393, 695] };   // 393 : l'écran du téléphone de l'adulte (son journal du 20 décembre)
