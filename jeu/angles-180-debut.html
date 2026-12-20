@@ -31,7 +31,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
 const KEY = "angles-180-debut";
-const VERSION = "0.12";
+const VERSION = "0.13";
 const JNAME = "LE DÉBUT";
 const FONT = "Lexend, system-ui, sans-serif";
 const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
@@ -131,9 +131,12 @@ function tw(s, size, wt = 800) { ctx.font = `${wt} ${size}px ${FONT}`; return ct
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function hit(id, x, y, w, h) { HITS.push({ id, x, y, w, h }); }
 /* le chapeau sur tout le nom de l'angle (^AOB) */
+const PRESSED = { id: null, t: 0 };   // le dernier bouton touché : il s'éclaire un instant (l'adulte, 20 décembre : « je ne savais pas si le clic précédent avait été pris en compte »)
+function flash(id, x, y, w, h) { if (PRESSED.id !== id) return; const k = 1 - (performance.now() - PRESSED.t) / 260; if (k <= 0) return; rr(x, y, w, h, 14); ctx.fillStyle = "rgba(255,255,255," + (0.5 * k).toFixed(2) + ")"; ctx.fill(); }
 function btn(id, label, x, y, w, h, o = {}) {
   rr(x, y, w, h, 14); ctx.fillStyle = o.fill || C.yel; ctx.fill();
   if (o.bd) { ctx.lineWidth = 2.5; ctx.strokeStyle = o.bd; ctx.stroke(); }
+  flash(id, x, y, w, h);
   const z = fitSize(label, w - 20, o.size || 18, 16, 900);
   text(label, x + w / 2, y + h / 2, { size: z, wt: 900, col: o.col || C.ink });
   hit(id, x, y, w, h); HITS[HITS.length - 1].btn = true;   // un vrai bouton : le robot vérifie qu'aucun texte ne passe dessous
@@ -551,19 +554,20 @@ const PLAN = (() => {
     const w = Math.min(W - 2 * m, 480), x = (W - w) / 2, kh = 46, y0 = H - m - 52 - 2 * (kh + 6); return { side, V: { x: 0, y: 158, w: W, h: y0 - 10 - 158 }, vt: 158, vb: y0 - 10, c0: [W / 2, 158 + (y0 - 10 - 158) / 2], pad: { x, y: y0, w, kh, cols: 5 }, go: [x, H - m - 56, w, 56], cap: [W / 2, 58, W - 24, 122], eq: [W / 2, 141, W - 24] };
   }
   const vh = U => U.vb - U.vt;   // la hauteur de plan vraiment visible (couché : le bas est gardé pour le calcul à trous)
-  function clampCam(c) {   // la vue ne sort pas du plan (si le plan est plus petit que la vue : il est au milieu)
-    const U = bui(), V = U.V, b = P.box, hw = V.w / 2, hh = vh(U) / 2, f = (v, lo, hi, h) => hi - lo <= 2 * h ? (lo + hi) / 2 : clamp(v, lo + h - 24, hi - h + 24);
-    return [f(c[0], b[0], b[2], hw), f(c[1], b[1], b[3], hh)];
+  function clampCam(c, z = P.z || 1) {   // la vue ne sort pas du plan (si le plan est plus petit que la vue : il est au milieu)
+    const U = bui(), V = U.V, b = P.box, hw = V.w / 2 / z, hh = vh(U) / 2 / z, g = 24 / z, f = (v, lo, hi, h, e) => hi - lo <= 2 * h ? (lo + hi) / 2 : clamp(v, lo + h - g - e, hi - h + g);
+    return [f(c[0], b[0], b[2], hw, P.pan ? 60 / z : 0), f(c[1], b[1], b[3], hh, 0)];   // (à gauche, la vue peut aller 60 px plus loin : la place des 2 boutons du zoom)
   }
-  const loin = nd => { const U = bui(); return Math.abs(nd.x - P.cam[0]) > U.V.w / 2 - 60 || Math.abs(nd.y - P.cam[1]) > vh(U) / 2 - 60; };   // ce croisement n'est pas à l'écran
+  const loin = nd => { const U = bui(), z = P.z || 1; return Math.abs(nd.x - P.cam[0]) > (U.V.w / 2 - 60) / z || Math.abs(nd.y - P.cam[1]) > (vh(U) / 2 - 60) / z; };   // ce croisement n'est pas à l'écran
   function see(nd) {   // la vue glisse vers un croisement s'il n'est pas en entier à l'écran
-    if (cur().fix) return; const U = bui(), dx = Math.abs(nd.x - P.cam[0]), dy = Math.abs(nd.y - P.cam[1]); if (dx > U.V.w / 2 - 112 || dy > vh(U) / 2 - 104) P.ct = clampCam([nd.x, nd.y]);
+    if (cur().fix) return; const U = bui(), dx = Math.abs(nd.x - P.cam[0]), dy = Math.abs(nd.y - P.cam[1]); const z = P.z || 1; if (dx > (U.V.w / 2 - 112) / z || dy > (vh(U) / 2 - 104) / z) P.ct = clampCam([nd.x, nd.y]);
+    if (P.pan) { const c = P.ct; let sh = 0; nd.sec.forEach(s => { const lx = U.c0[0] + (s.lx - c[0]) * z, ly = U.c0[1] + (s.ly - c[1]) * z; if (ly > U.vb - 126 && lx < U.V.x + 88) sh = Math.max(sh, U.V.x + 88 - lx); }); if (sh) P.ct = clampCam([c[0] - sh / z, c[1]]); }   // aucun de ses nombres ne reste sous les boutons du zoom
   }
   function arrive() {
-    const st = cur(), pl = st.mk(), n0 = st.keep ? P.nodes.length : 0; Object.assign(P, { mode: "play", sel: null, typed: "", msg: null, wait: null, ai: 0, eqOn: false, idle: 0, drag: null, lock: true, pv: null, cq: null, betDone: false, guess: null, zs: null });
+    const st = cur(), pl = st.mk(), n0 = st.keep ? P.nodes.length : 0; Object.assign(P, { z: 1, zt: 1, fl: [], mode: "play", sel: null, typed: "", msg: null, wait: null, ai: 0, eqOn: false, idle: 0, drag: null, lock: true, pv: null, cq: null, betDone: false, guess: null, zs: null });
     if (st.keep) { P.lines.push(...pl.lines); P.nodes.push(...pl.nodes); } else { P.lines = pl.lines; P.nodes = pl.nodes; }
     const xs = P.nodes.map(n => n.x), ys = P.nodes.map(n => n.y); P.box = pl.bw ? [0, 0, pl.bw, pl.bh] : [Math.min(...xs) - 150, Math.min(...ys) - 140, Math.max(...xs) + 150, Math.max(...ys) + 140];
-    link(P.nodes); P.cib = !!st.cib; { const U = bui(); P.pan = !st.fix && (P.box[2] - P.box[0] > U.V.w || P.box[3] - P.box[1] > vh(U)); }   // (fix : les 2 croisements tiennent à l'écran, la vue reste au milieu)
+    link(P.nodes); P.cib = !!st.cib; { const U = bui(); P.pan = !st.fix && (P.box[2] - P.box[0] > U.V.w || P.box[3] - P.box[1] > vh(U)); P.zmin = P.pan ? clamp(Math.min(U.V.w / (P.box[2] - P.box[0]), vh(U) / (P.box[3] - P.box[1])), 0.3, 1) : 1; }   // (fix : les 2 croisements tiennent à l'écran, la vue reste au milieu)
     const mid = [(P.box[0] + P.box[2]) / 2, (P.box[1] + P.box[3]) / 2], f = pl.bw ? P.nodes.slice().sort((a, b) => Math.hypot(a.x - mid[0], a.y - mid[1]) - Math.hypot(b.x - mid[0], b.y - mid[1]))[0] : P.nodes[n0];
     P.ct = clampCam(P.pan ? [f.x, f.y] : mid); if (!st.keep) P.cam = P.ct.slice();
     if (st.id === "touche") intro("croisement", "touche"); if (st.id === "trois") intro("trois", "trois"); if (P.nodes.some(n => n.sec.some(s => s.sq))) KNOWN.add("carre");
@@ -574,7 +578,7 @@ const PLAN = (() => {
   }
   P.enter = (run, o = {}) => {
     const m = S5(); KNOWN.clear(); INTROS.length = 0; ["angle", "carre", "plat", "degre", "calcul", "question", "tordu", "cases"].forEach(x => KNOWN.add(x));
-    P.crew = 0; P.gain = 0; P.gainP = 0; P.pvn = 0; P.pv = null; P.confOk = 0; P.show = false; P.k = 0; P.t = 0; P.panned = false;
+    P.crew = 0; P.gain = 0; P.gainP = 0; P.pvn = 0; P.pv = null; P.confOk = 0; P.show = false; P.k = 0; P.t = 0; P.panned = false; P.zoomed = false;
     if (run === "menu") { P.mode = "menu"; P.run = "libre"; P.cib = !!m.cib; return jlog("le grand plan ouvert (choix)"); }
     P.run = run === "libre" ? "libre" : run === "preuve" ? "preuve" : run === "paral" ? (canConfJ() ? "jconf" : m.jcard ? "jencore" : m.jv ? "jfig" : "jtout") : canConf() ? "conf" : m.card ? "encore" : m.vu ? "figures" : "tout";
     if (P.run !== "tout") ["croisement", "pave", "trois"].forEach(x => KNOWN.add(x));
@@ -723,6 +727,7 @@ const PLAN = (() => {
     if (!P.sel) { P.msg = { s: "TOUCHE D'ABORD UN ANGLE ÉTEINT.", col: C.wht }; return; }
     if (P.typed === "") { P.msg = { s: "ÉCRIS SON NOMBRE AVEC LES TOUCHES.", col: C.wht }; return; }
     const st = cur(), s = P.nodes[P.sel.n].sec[P.sel.k], v = +P.typed; if (st.bet === P.ai && !P.betDone && ask() && P.nodes[P.sel.n].tw) return bet(v);   // le pari : pas de juste ni de faux, on vérifie
+    if (v < 10) { P.msg = { s: v + "° ? ÉCRIS TOUT LE NOMBRE, PUIS ALLUME.", col: C.wht }; SND.tick(); return jlog("un seul chiffre écrit (pas jugé)", { reponse: v }); }   // aucun angle du jeu n'a un seul chiffre : c'est une touche qui n'est pas partie
     if (v === s.val) light(); else miss(v);
   }
   const tapW = () => { const w = P.wait; if (!w || w.t < 0.4) return; jlog("phrase lue", { texte: w.s, secondes: Math.round(w.t * 10) / 10 }); P.wait = null; SND.tick(); if (w.then) w.then(); };
@@ -732,6 +737,8 @@ const PLAN = (() => {
   P.press = id => {
     if (id === "dv0" || id === "dv1") return P.dev(id === "dv1" ? 1 : -1);
     if (id === "go") return go();
+    if (id === "zp" || id === "zm") { if (P.mode === "play" && P.pan) { let z = zlim(P.zt * (id === "zp" ? 1.35 : 1 / 1.35)); if (Math.abs(z - 1) < 0.12) z = 1; P.zt = z; SND.tick(); zlog(); } return; }
+    if (/^n\d+$/.test(id)) { const nd = P.nodes[+id.slice(1)]; if (nd && P.mode === "play") { P.ct = clampCam([nd.x, nd.y]); SND.tick(); jlog("flèche suivie vers un croisement", { croisement: +id.slice(1) + 1 }); } return; }
     if (/^d\d$/.test(id)) return digit(id[1]);
     if (id === "del") { if (P.sel && !P.nodes[P.sel.n].sec[P.sel.k].given) { P.typed = P.typed.slice(0, -1); SND.tick(); } return; }
     if (id === "quit") { const m = S5(); if (P.run !== "libre" && P.crew > (m.b || 0)) m.b = P.crew; jlog("retour à la ville", { plan: P.k + 1 }); save(); return press("again"); }
@@ -742,23 +749,35 @@ const PLAN = (() => {
     if (id === "pvt") { const m = S5(); if (!m.pv) return; m.pvOn = !m.pvOn; save(); SND.tick(); return jlog("le réglage AVEC PREUVE", { mis: m.pvOn ? "oui" : "non" }); }
   };
   /* ---------- le doigt : glisser = se promener ; toucher = choisir un angle ---------- */
-  const W2 = p => { const c = bui().c0; return [p[0] - c[0] + P.cam[0], p[1] - c[1] + P.cam[1]]; };
+  const W2 = p => { const c = bui().c0, z = P.z || 1; return [(p[0] - c[0]) / z + P.cam[0], (p[1] - c[1]) / z + P.cam[1]]; };
   function touch(p) {
-    const q = W2(p); let best = null, bd = 124, lab = null, ld = 24; P.nodes.forEach((nd, n) => nd.sec.forEach((s, k) => { const d = Math.hypot(q[0] - s.lx, q[1] - s.ly); if (d < ld && !kn(s)) { ld = d; lab = [n, k]; } })); if (lab) return select(lab[0], lab[1]);   // toucher le « ? » lui-même, c'est toucher son angle
+    const q = W2(p);
+    if (P.z < 0.6) { let bn = null, d0 = 1e9; P.nodes.forEach(nd => { const d = Math.hypot(q[0] - nd.x, q[1] - nd.y); if (d < d0) { d0 = d; bn = nd; } }); P.zt = 1; P.ct = clampCam(bn && d0 < 220 ? [bn.x, bn.y] : q, 1); SND.tick(); return jlog("vue d'ensemble : un endroit touché, la vue y revient"); }   // de loin, les nombres ne se lisent plus : toucher un endroit, c'est y revenir
+    let best = null, bd = 124, lab = null, ld = 24; P.nodes.forEach((nd, n) => nd.sec.forEach((s, k) => { const d = Math.hypot(q[0] - s.lx, q[1] - s.ly); if (d < ld && !kn(s)) { ld = d; lab = [n, k]; } })); if (lab) return select(lab[0], lab[1]);   // toucher le « ? » lui-même, c'est toucher son angle
     P.nodes.forEach((nd, n) => { const d = Math.hypot(q[0] - nd.x, q[1] - nd.y); if (d < bd) { bd = d; best = n; } });
     if (best === null || bd < 8) return; const nd = P.nodes[best], ang = (deg(Math.atan2(q[1] - nd.y, q[0] - nd.x)) + 360) % 360, k = nd.sec.findIndex(s => ((ang - s.a0 + 360) % 360) < s.w); if (k >= 0) select(best, k);
   }
   P.down = p => { if (P.mode !== "play" || (P.wait && !(P.cq && P.cq.seen))) return;   /* (pendant la phrase « PILE DESSUS », le calque reste à lui : il peut le ramener et le refaire glisser) */ const U = bui(), V = U.V; if (p[0] < V.x || p[0] > V.x + V.w || p[1] < U.vt || p[1] > V.y + V.h) return; P.drag = P.cq ? { cq: true, p0: p, u0: P.cq.u, p } : { p0: p, c0: P.cam.slice(), mv: false, p }; };
   P.move = p => { const d = P.drag; if (!d) return; d.p = p;
-    if (d.cq) { const q = P.cq; if (!q) return; const A = P.nodes[q.a], B = P.nodes[q.b], ab = [B.x - A.x, B.y - A.y]; q.u = clamp(d.u0 + ((p[0] - d.p0[0]) * ab[0] + (p[1] - d.p0[1]) * ab[1]) / (ab[0] * ab[0] + ab[1] * ab[1]), 0, 1); P.idle = 0; if (q.u >= 0.97) { q.u = 1; if (!q.seen) landed(); else if (!q.done) { q.done = true; SND.clack(); jlog("calque rejoué"); } } else q.done = false; return; }   // le calque suit le doigt le long du rail ; presque arrivé : il se pose (aimanté)
-    if (!d.mv && Math.hypot(p[0] - d.p0[0], p[1] - d.p0[1]) > 9) d.mv = true; if (d.mv && P.pan) { P.cam = clampCam([d.c0[0] - (p[0] - d.p0[0]), d.c0[1] - (p[1] - d.p0[1])]); P.ct = P.cam.slice(); if (!P.panned && Math.hypot(P.cam[0] - d.c0[0], P.cam[1] - d.c0[1]) > 30) { P.panned = true; jlog("il se promène sur le plan (glisser)"); } } };
+    if (d.cq) { const q = P.cq; if (!q) return; const A = P.nodes[q.a], B = P.nodes[q.b], ab = [B.x - A.x, B.y - A.y]; q.u = clamp(d.u0 + ((p[0] - d.p0[0]) * ab[0] + (p[1] - d.p0[1]) * ab[1]) / ((ab[0] * ab[0] + ab[1] * ab[1]) * (P.z || 1)), 0, 1); P.idle = 0; if (q.u >= 0.97) { q.u = 1; if (!q.seen) landed(); else if (!q.done) { q.done = true; SND.clack(); jlog("calque rejoué"); } } else q.done = false; return; }   // le calque suit le doigt le long du rail ; presque arrivé : il se pose (aimanté)
+    if (!d.mv && Math.hypot(p[0] - d.p0[0], p[1] - d.p0[1]) > 9) d.mv = true; if (d.mv && P.pan) { P.cam = clampCam([d.c0[0] - (p[0] - d.p0[0]) / (P.z || 1), d.c0[1] - (p[1] - d.p0[1]) / (P.z || 1)]); P.ct = P.cam.slice(); if (!P.panned && Math.hypot(P.cam[0] - d.c0[0], P.cam[1] - d.c0[1]) > 30) { P.panned = true; jlog("il se promène sur le plan (glisser)"); } } };
   P.up = () => { const d = P.drag; P.drag = null; if (d && d.cq) { if (P.cq && !P.cq.done && !P.cq.seen) jlog("calque lâché en route", { chemin: Math.round(P.cq.u * 100) + " %" }); return; } if (d && !d.mv) touch(d.p0); };
+  /* ---------- zoomer, dézoomer (0.13, l'adulte le 20 décembre : « voir une plus grande partie de la figure en même temps ») : 2 boutons, pincer à 2 doigts, la molette, les touches + et - ---------- */
+  const zlim = v => clamp(v, P.zmin || 1, 1.5);
+  function zoomAt(z1, piv) {   // le point sous le doigt (ou le milieu de la vue) ne bouge pas
+    const c0 = bui().c0, z0 = P.z || 1, p = piv || c0, w = [P.cam[0] + (p[0] - c0[0]) / z0, P.cam[1] + (p[1] - c0[1]) / z0]; P.z = P.zt = zlim(z1); P.cam = P.ct = clampCam([w[0] - (p[0] - c0[0]) / P.z, w[1] - (p[1] - c0[1]) / P.z]); zlog();
+  }
+  const zlog = () => { if (!P.zoomed && Math.abs(P.zt - 1) > 0.08) { P.zoomed = true; jlog("il zoome sur le plan", { zoom: Math.round(P.zt * 100) + " %" }); } };
+  P.pinch0 = () => { if (P.mode !== "play" || !P.pan) return false; P.drag = null; P.pz = P.z; return true; };   // un 2e doigt : le glisser s'arrête, le pincement commence
+  P.pinch = (k, mid) => zoomAt(P.pz * k, mid);
+  P.wheel = (p, dy) => { if (P.mode === "play" && P.pan) zoomAt(P.z * (dy < 0 ? 1.12 : 1 / 1.12), p); };
   P.key = k => {
     if (P.mode === "end") { if (k === "Enter" || k === " ") press(P.run === "libre" ? "p:encore" : "again"); return; }
     if (P.mode === "menu") { if (k === "Enter" || k === " ") P.press("t1"); return; }
     if (k === "Enter" || k === " ") return go();
     if (P.cq) { if (/^Arrow/.test(k)) cqStep(k === "ArrowLeft" || k === "ArrowUp" ? -1 : 1); return; }   // le calque au clavier : les flèches, dans les 2 sens
     if (P.pv) { if (/^[123]$/.test(k)) pick(+k - 1); return; }   // la preuve au clavier : 1, 2 ou 3
+    if (k === "+" || k === "=") return P.press("zp"); if (k === "-") return P.press("zm");
     if (/^\d$/.test(k)) return digit(k); if (k === "Backspace") return P.press("del");
     if (k === "ArrowRight" || k === "ArrowLeft" || k === "Tab") {   // au clavier : passer d'un angle éteint au suivant
       const all = []; P.nodes.forEach((nd, n) => nd.sec.forEach((s, i) => { if (!kn(s)) all.push([n, i]); })); if (!all.length || ask()) return ask() && !P.sel ? select(ask()[0], ask()[1]) : undefined;
@@ -767,7 +786,7 @@ const PLAN = (() => {
   };
   P.update = dt => {
     P.t += dt; P.idle += dt; if (P.wait) P.wait.t += dt; if (P.mode === "end") { P.et += dt; return; } if (P.mode !== "play") return;
-    if (!P.drag) { const f = Math.min(1, dt * 7); P.cam = [lerp(P.cam[0], P.ct[0], f), lerp(P.cam[1], P.ct[1], f)]; }
+    if (!P.drag) { const f = Math.min(1, dt * 7); if (Math.abs(P.zt - P.z) > 0.003) { P.z = lerp(P.z, P.zt, f); P.ct = clampCam(P.ct, P.zt); } else P.z = P.zt; P.cam = [lerp(P.cam[0], P.ct[0], f), lerp(P.cam[1], P.ct[1], f)]; }
   };
   /* ---------- le dessin ---------- */
   P.card = (x, y, w, h, ok) => {   // la carte CROIX : 2 rails qui se croisent, les angles en face de la même couleur
@@ -787,9 +806,9 @@ const PLAN = (() => {
     if (ok) { const c = [x + w - 8, y + 8]; ctx.beginPath(); ctx.arc(c[0], c[1], 16, 0, TAU); ctx.fillStyle = C.grn; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.ink; ctx.stroke(); ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(c[0] - 7, c[1]); ctx.lineTo(c[0] - 2, c[1] + 6); ctx.lineTo(c[0] + 8, c[1] - 6); ctx.stroke(); }
   };
   function zmark(nd, k, r, S) {   // l'aide qui se voit : les 2 angles qui vont ensemble (la même place, ou le Z avec son chemin)
-    const T = P.nodes[r.n], O = S([nd.x, nd.y]), Q = S([T.x, T.y]), arc = (c, q) => { ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(c[0], c[1], 45, rad(q.a0) + 0.07, rad(q.a0 + q.w) - 0.07); ctx.stroke(); ctx.restore(); };
+    const T = P.nodes[r.n], O = S([nd.x, nd.y]), Q = S([T.x, T.y]), arc = (c, q) => { ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(c[0], c[1], 45 * (P.z || 1), rad(q.a0) + 0.07, rad(q.a0 + q.w) - 0.07); ctx.stroke(); ctx.restore(); };
     if (r.type === "zed") { const far = (n, o, q) => { const a = [q.a0, q.a0 + q.w].map(rad), to = Math.atan2(o.y - n.y, o.x - n.x), d = a.map(x => Math.abs(Math.atan2(Math.sin(x - to), Math.cos(x - to)))); return a[d[0] > d[1] ? 0 : 1]; };   // (le côté de l'angle qui n'est pas le rail commun)
-      seg(pol(O, 84, far(nd, T, nd.sec[k])), O, C.yel, 6); seg(O, Q, C.yel, 6); seg(Q, pol(Q, 84, far(T, nd, T.sec[r.ko])), C.yel, 6); }
+      seg(pol(O, 84 * (P.z || 1), far(nd, T, nd.sec[k])), O, C.yel, 6); seg(O, Q, C.yel, 6); seg(Q, pol(Q, 84 * (P.z || 1), far(T, nd, T.sec[r.ko])), C.yel, 6); }
     arc(O, nd.sec[k]); arc(Q, T.sec[r.ko]);
   }
   function end() {
@@ -845,8 +864,8 @@ const PLAN = (() => {
   }
   function keypad(U) {
     const { x, y, w, kh, cols } = U.pad, o = { size: 22, fill: C.bg2, col: C.wht, bd: C.dim }; use("pave");
-    const del = (bx, by, bw, bh) => { rr(bx, by, bw, bh, 14); ctx.fillStyle = C.bg2; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.dim; ctx.stroke(); const cx = bx + bw / 2, cy = by + bh / 2; ctx.save(); ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(cx + 11, cy); ctx.lineTo(cx - 11, cy); ctx.moveTo(cx - 4, cy - 7); ctx.lineTo(cx - 11, cy); ctx.lineTo(cx - 4, cy + 7); ctx.stroke(); ctx.restore(); hit("p:del", bx, by, bw, bh); HITS[HITS.length - 1].btn = true; };
-    if (cols === 5) { const g = 6, kw = (w - 4 * g) / 5, yb = y + 2 * (kh + g), dw = Math.max(64, kw); for (let i = 0; i < 10; i++) { const d = (i + 1) % 10; btn("p:d" + d, "" + d, x + (i % 5) * (kw + g), y + Math.floor(i / 5) * (kh + g), kw, kh, o); } del(x, yb, dw, 52); btn("p:go", "ALLUME", x + dw + g, yb, w - dw - g, 52, { size: 22 }); }
+    const del = (bx, by, bw, bh) => { rr(bx, by, bw, bh, 14); ctx.fillStyle = C.bg2; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.dim; ctx.stroke(); const cx = bx + bw / 2, cy = by + bh / 2; ctx.save(); ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(cx + 11, cy); ctx.lineTo(cx - 11, cy); ctx.moveTo(cx - 4, cy - 7); ctx.lineTo(cx - 11, cy); ctx.lineTo(cx - 4, cy + 7); ctx.stroke(); ctx.restore(); flash("p:del", bx, by, bw, bh); hit("p:del", bx, by, bw, bh); HITS[HITS.length - 1].btn = true; };
+    if (cols === 5) { const g = 6, kw = (w - 4 * g) / 5, yb = y + 2 * (kh + g), dw = Math.max(64, kw); for (let i = 0; i < 10; i++) { const d = (i + 1) % 10; btn("p:d" + d, "" + d, x + (i % 5) * (kw + g), y + Math.floor(i / 5) * (kh + g), kw, kh, o); } del(x, yb, dw, 52); btn("p:go", P.sel && P.typed ? "ALLUME " + P.typed + "°" : "ALLUME", x + dw + g, yb, w - dw - g, 52, { size: 22 }); }   // (le bouton dit le nombre qu'il va allumer : on voit que la touche est prise)
     else { const g = 5, kw = (w - 2 * g) / 3, yb = y + 3 * (kh + g); for (let d = 1; d <= 9; d++) btn("p:d" + d, "" + d, x + ((d - 1) % 3) * (kw + g), y + Math.floor((d - 1) / 3) * (kh + g), kw, kh, o); del(x, yb, 46, kh); btn("p:d0", "0", x + 46 + g, yb, 46, kh, o); btn("p:go", "ALLUME", x + 2 * (46 + g), yb, w - 2 * (46 + g), kh, { size: 20 }); }
   }
   const pvBox = U => { const y1 = U.go[1] + U.go[3], bh = U.side ? Math.min(56, (y1 - U.pad.y - 12) / 3) : 48; return { y: y1 - 3 * bh - 12, bh }; };   // les 3 boutons de la preuve, à la place du pavé
@@ -864,7 +883,7 @@ const PLAN = (() => {
     const q = [s.given ? s.val + "°" : "?", C.yel]; return r.type === "l2" ? [[r.n + "°", C.wht], ["+", C.wht], q, ["= 180°", C.wht]] : [[r.a + "°", C.wht], ["+", C.wht], [r.b + "°", C.wht], ["+", C.wht], q, ["= 180°", C.wht]];
   };
   P.cap = () => {
-    if (P.wait) return [P.wait.s, P.wait.col]; if (P.msg) return [P.msg.s, P.msg.col]; if (P.lock) return null;
+    if (P.wait) return [P.wait.s, P.wait.col]; if (P.zt < 0.6 && !P.cq && !P.pv && !P.lock) return ["VUE D'ENSEMBLE. TOUCHE UN ENDROIT POUR Y ALLER.", C.wht]; if (P.msg) return [P.msg.s, P.msg.col]; if (P.lock) return null;
     if (P.cq) return [P.cq.rot ? "GLISSE CE CROISEMENT JUSQU'À L'AUTRE. IL FAIT UN DEMI-TOUR." : "GLISSE CE CROISEMENT LE LONG DU RAIL, JUSQU'À L'AUTRE.", C.wht];
     if (P.pv) return [P.pv.step === 1 ? "TON " + P.pv.val + "° : COMMENT TU LE SAIS ?" : (P.pv.path === "face" ? "LUI ET L'ANGLE EN FACE." : P.pv.path === "corr" ? "LUI ET L'ANGLE À LA MÊME PLACE." : P.pv.path === "zed" ? "LUI ET L'ANGLE DU Z." : (P.pv.m === 4 ? "SON VOISIN" : "SES VOISINS") + " ET LUI : UNE LIGNE DROITE.") + " LA RÈGLE ?", C.wht];
     const st = cur(), a = ask();
@@ -874,54 +893,59 @@ const PLAN = (() => {
   };
   P.draw = now => {
     if (P.mode === "end") return end(); if (P.mode === "menu") return menu();
-    const U = bui(), V = U.V, st = cur(), a = ask(), m = S5(), c0 = U.c0, S = p => [c0[0] + p[0] - P.cam[0], c0[1] + p[1] - P.cam[1]], pulse = calm() ? 0.3 : 0.22 + 0.14 * Math.abs(Math.sin(now / 260));
+    const U = bui(), V = U.V, st = cur(), a = ask(), m = S5(), c0 = U.c0, z = P.z || 1, S = p => [c0[0] + (p[0] - P.cam[0]) * z, c0[1] + (p[1] - P.cam[1]) * z], pulse = calm() ? 0.3 : 0.22 + 0.14 * Math.abs(Math.sin(now / 260));
     ctx.save(); ctx.beginPath(); ctx.rect(V.x, V.y, V.w, V.h); ctx.clip();
     { const b0 = S([P.box[0], P.box[1]]), b1 = S([P.box[2], P.box[3]]); ctx.fillStyle = "rgba(22,26,54,.55)"; ctx.fillRect(b0[0], b0[1], b1[0] - b0[0], b1[1] - b0[1]); ctx.strokeStyle = "rgba(244,241,255,.05)"; ctx.lineWidth = 1; for (let g = Math.ceil(P.box[0] / 44) * 44; g < P.box[2]; g += 44) { const q = S([g, 0]); if (q[0] > V.x && q[0] < V.x + V.w) { ctx.beginPath(); ctx.moveTo(q[0], Math.max(b0[1], V.y)); ctx.lineTo(q[0], Math.min(b1[1], V.y + V.h)); ctx.stroke(); } } for (let g = Math.ceil(P.box[1] / 44) * 44; g < P.box[3]; g += 44) { const q = S([0, g]); if (q[1] > V.y && q[1] < V.y + V.h) { ctx.beginPath(); ctx.moveTo(Math.max(b0[0], V.x), q[1]); ctx.lineTo(Math.min(b1[0], V.x + V.w), q[1]); ctx.stroke(); } } }   // le sol du plan, vu de haut
     const vis = (O, r) => O[0] > V.x - r && O[0] < V.x + V.w + r && O[1] > V.y - r && O[1] < V.y + V.h + r;
     use("croisement"); if (P.nodes.some(n => n.L.length === 3)) use("trois");
     P.nodes.forEach((nd, n) => {   // les parts allumées (sous les rails)
       const O = S([nd.x, nd.y]); if (!vis(O, 130)) return; const vals = []; nd.sec.forEach(s => { if (kn(s) && !vals.includes(s.val)) vals.push(s.val); }); nd.vals = vals;
-      nd.sec.forEach((s, k) => { const sel = P.sel && P.sel.n === n && P.sel.k === k; if (kn(s)) wedge(O, 38, rad(s.a0), rad(s.a0 + s.w), FILL[vals.indexOf(s.val) % 4]); else if (sel) wedge(O, 38, rad(s.a0), rad(s.a0 + s.w), "rgba(255,210,63," + pulse + ")"); });
+      nd.sec.forEach((s, k) => { const sel = P.sel && P.sel.n === n && P.sel.k === k; if (kn(s)) wedge(O, 38 * z, rad(s.a0), rad(s.a0 + s.w), FILL[vals.indexOf(s.val) % 4]); else if (sel) wedge(O, 38 * z, rad(s.a0), rad(s.a0 + s.w), "rgba(255,210,63," + pulse + ")"); });
     });
     P.lines.forEach(l => {
-      const u = [Math.cos(rad(l.d)), Math.sin(rad(l.d))], A = S([l.x + u[0] * l.e0, l.y + u[1] * l.e0]), B = S([l.x + u[0] * l.e1, l.y + u[1] * l.e1]); seg(A, B, l.par ? "rgba(255,79,163,.2)" : "rgba(62,232,255,.16)", 13); seg(A, B, l.par ? C.pink : C.rail, 4);
+      const u = [Math.cos(rad(l.d)), Math.sin(rad(l.d))], A = S([l.x + u[0] * l.e0, l.y + u[1] * l.e0]), B = S([l.x + u[0] * l.e1, l.y + u[1] * l.e1]); seg(A, B, l.par ? "rgba(255,79,163,.2)" : "rgba(62,232,255,.16)", 13 * z); seg(A, B, l.par ? C.pink : C.rail, Math.max(2, 4 * z));
       if (!l.par) return; const on = P.nodes.filter(n => n.L.includes(l)).map(n => (n.x - l.x) * u[0] + (n.y - l.y) * u[1]); let last = -1e9;   // un rail parallèle : rose, et marqué de chevrons (jamais la couleur seule)
-      for (let q = Math.ceil((l.e0 + 24) / 35) * 35; q < l.e1 - 24; q += 35) { if (q - last < 126 || on.some(o => Math.abs(o - q) < 88)) continue; last = q; const c = S([l.x + u[0] * q, l.y + u[1] * q]); if (!vis(c, 20)) continue; [-5, 5].forEach(o => { const t = [c[0] + u[0] * o, c[1] + u[1] * o]; seg([t[0] - u[0] * 7 - u[1] * 7, t[1] - u[1] * 7 + u[0] * 7], t, C.wht, 2.5); seg([t[0] - u[0] * 7 + u[1] * 7, t[1] - u[1] * 7 - u[0] * 7], t, C.wht, 2.5); }); }
+      for (let q = Math.ceil((l.e0 + 24) / 35) * 35; q < l.e1 - 24; q += 35) { if (q - last < 126 || on.some(o => Math.abs(o - q) < 88)) continue; last = q; const c = S([l.x + u[0] * q, l.y + u[1] * q]); if (!vis(c, 20)) continue; if (z < 0.5) continue; [-5 * z, 5 * z].forEach(o => { const t = [c[0] + u[0] * o, c[1] + u[1] * o], e = 7 * z; seg([t[0] - u[0] * e - u[1] * e, t[1] - u[1] * e + u[0] * e], t, C.wht, 2.5); seg([t[0] - u[0] * e + u[1] * e, t[1] - u[1] * e - u[0] * e], t, C.wht, 2.5); }); }
     });
-    const eq = eqParts(); if (eq && P.sel) { const nd = P.nodes[P.sel.n], r = rel(nd, P.sel.k), O = S([nd.x, nd.y]), a = rad(r.h0); seg(pol(O, 74, a), pol(O, 74, a + Math.PI), C.yel, 6); ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(O[0], O[1], 50, a, a + Math.PI); ctx.stroke(); ctx.restore(); }   // l'aide se voit avant le calcul : la ligne droite que ces angles remplissent
+    const eq = eqParts(); if (eq && P.sel) { const nd = P.nodes[P.sel.n], r = rel(nd, P.sel.k), O = S([nd.x, nd.y]), a = rad(r.h0); seg(pol(O, 74 * z, a), pol(O, 74 * z, a + Math.PI), C.yel, 6); ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(O[0], O[1], 50 * z, a, a + Math.PI); ctx.stroke(); ctx.restore(); }   // l'aide se voit avant le calcul : la ligne droite que ces angles remplissent
     if (P.sel && !P.wait && !P.lock) { const nd = P.nodes[P.sel.n], r = rel(nd, P.sel.k); if (st.bet === P.ai && !P.betDone && a && nd.tw) zmark(nd, P.sel.k, { type: "corr", n: P.nodes.indexOf(nd.tw), ko: st.betRot ? (P.sel.k + 2) % 4 : P.sel.k }, S); else if (P.eqOn && r && (r.type === "corr" || r.type === "zed")) zmark(nd, P.sel.k, r, S); }   // le pari : les 2 angles « à la même place » sont entourés ; après un raté : les 2 angles qui vont ensemble
     if (P.zs) { const nd = P.nodes[P.zs[0]]; zmark(nd, P.zs[1], { type: "zed", n: P.nodes.indexOf(nd.tw), ko: (P.zs[1] + 2) % 4 }, S); }   // le Z se montre après ses 2 nombres
     if (P.pv) {   // la preuve : l'angle à prouver est entouré ; ce qu'il a choisi de regarder s'allume en jaune (la ligne droite, ou l'angle en face)
-      const pv = P.pv, nd = P.nodes[pv.n], O = S([nd.x, nd.y]), arc = (q, lw) => { ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(O[0], O[1], 45, rad(q.a0) + 0.07, rad(q.a0 + q.w) - 0.07); ctx.stroke(); ctx.restore(); };
-      if (pv.path === "line") { const a = rad(pv.R.line.h0); seg(pol(O, 74, a), pol(O, 74, a + Math.PI), C.yel, 6); ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(O[0], O[1], 52, a, a + Math.PI); ctx.stroke(); ctx.restore(); }
+      const pv = P.pv, nd = P.nodes[pv.n], O = S([nd.x, nd.y]), arc = (q, lw) => { ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(O[0], O[1], 45 * z, rad(q.a0) + 0.07, rad(q.a0 + q.w) - 0.07); ctx.stroke(); ctx.restore(); };
+      if (pv.path === "line") { const a = rad(pv.R.line.h0); seg(pol(O, 74 * z, a), pol(O, 74 * z, a + Math.PI), C.yel, 6); ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(O[0], O[1], 52 * z, a, a + Math.PI); ctx.stroke(); ctx.restore(); }
       if (pv.path === "face") arc(nd.sec[pv.R.face.ko], 5);
       if (pv.path === "corr" || pv.path === "zed") zmark(nd, pv.k, pv.R[pv.path], S);   // les 2 angles qui vont ensemble, d'un croisement à l'autre
       if (pv.path !== "line") arc(nd.sec[pv.k], 5);   // (sur la ligne droite, le demi-tour jaune l'entoure déjà)
     }
-    const chip = (str, lp, col, bg, bd) => { const hw = tw(str, 17, 900) / 2 + 7, top = U.vt, bot = eq && U.side ? U.vb : V.y + V.h, ok = lp[0] - hw >= V.x && lp[0] + hw <= V.x + V.w && lp[1] - 17 >= top && lp[1] + 17 <= bot; if (!ok && (!vis(lp, 30) || lp[1] + 17 > bot)) return; const b = text(str, lp[0], lp[1], { size: 17, wt: 900, col, bg, pad: 4, bd, noTxt: !ok }); if (ok) anchor(b, lp[0], lp[1], 6); };
+    const zb = P.pan ? [V.x + 58, U.vb - 106] : null;   // le coin des 2 boutons du zoom
+    const chip = (str, lp, col, bg, bd) => {
+      const fs = 17 * z; if (fs < 10) { if (!vis(lp, 10)) return; ctx.beginPath(); ctx.arc(lp[0], lp[1], Math.max(3.5, 9 * z), 0, TAU); ctx.fillStyle = bg; ctx.fill(); if (bd) { ctx.lineWidth = 1.5; ctx.strokeStyle = bd; ctx.stroke(); } return; }   // de très loin : un point de la couleur de l'étiquette (les nombres ne se liraient plus)
+      const hw = tw(str, fs, 900) / 2 + 7, top = U.vt, bot = eq && U.side ? U.vb : V.y + V.h, under = zb && lp[0] - hw < zb[0] && lp[1] + fs > zb[1], ok = fs >= 16 && !under && lp[0] - hw >= V.x && lp[0] + hw <= V.x + V.w && lp[1] - fs >= top && lp[1] + fs <= bot; if (!ok && (!vis(lp, 30) || lp[1] + fs > bot)) return;
+      const b = text(str, lp[0], lp[1], { size: fs, wt: 900, col, bg, pad: 4 * Math.min(1, z), bd, noTxt: !ok }); if (ok) anchor(b, lp[0], lp[1], 6 * Math.max(1, z));
+    };
     P.nodes.forEach((nd, n) => {
       const O = S([nd.x, nd.y]); if (!vis(O, 130)) return;
       nd.sec.forEach((s, k) => {
         const sel = P.sel && P.sel.n === n && P.sel.k === k, isA = a && a[0] === n && a[1] === k, on = kn(s), lp = S([s.lx, s.ly]);
-        ctx.save(); ctx.strokeStyle = on ? C.wht : sel || isA ? C.yel : "rgba(244,241,255,.4)"; ctx.lineWidth = 2.5; if (!on && !sel) ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.arc(O[0], O[1], 38, rad(s.a0), rad(s.a0 + s.w)); ctx.stroke(); ctx.restore();
-        if (s.sq) return squareAt(O, rad(s.a0), 1, 14);
+        ctx.save(); ctx.strokeStyle = on ? C.wht : sel || isA ? C.yel : "rgba(244,241,255,.4)"; ctx.lineWidth = 2.5; if (!on && !sel) ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.arc(O[0], O[1], 38 * z, rad(s.a0), rad(s.a0 + s.w)); ctx.stroke(); ctx.restore();
+        if (s.sq) return squareAt(O, rad(s.a0), 1, 14 * z);
         if (P.cq && P.cq.done && n === P.cq.b) return;   // (le calque posé porte les nombres)
-        if (s.r > 58 && (on || sel || !P.cib || s.tg)) seg(pol(O, 41, rad(s.bis)), pol(O, s.r - 15, rad(s.bis)), "rgba(244,241,255,.5)", 1.5);   // un nombre loin de son angle (angle étroit) : un fil le relie
+        if (s.r > 58 && (on || sel || !P.cib || s.tg)) seg(pol(O, 41 * z, rad(s.bis)), pol(O, (s.r - 15) * z, rad(s.bis)), "rgba(244,241,255,.5)", 1.5);   // un nombre loin de son angle (angle étroit) : un fil le relie
         if (s.g) chip(s.val + "°", lp, C.ink, C.wht);
         else if (s.lit) { const c = CHIP[nd.vals.indexOf(s.val) % 4]; chip(s.val + "°", lp, c[1], c[0]); }
         else if (sel) chip(P.typed ? P.typed + "°" : "?", lp, C.ink, C.yel);
         else if (!P.cib || s.tg) { use("question"); const bl = isA && !calm() && Math.sin(now / 260) > 0; chip("?", lp, bl ? C.ink : C.wht, bl ? C.yel : "rgba(22,26,54,.94)", (s.tg && P.cib) || isA ? C.yel : C.dim); }
       });
-      if (nd.done) rider(O[0], O[1], -Math.PI / 2, 0.72, LOOKS[n % LOOKS.length]); else { ctx.beginPath(); ctx.arc(O[0], O[1], 5, 0, TAU); ctx.fillStyle = C.wht; ctx.fill(); }
+      if (nd.done) rider(O[0], O[1], -Math.PI / 2, 0.72 * z, LOOKS[n % LOOKS.length]); else { ctx.beginPath(); ctx.arc(O[0], O[1], Math.max(3, 5 * z), 0, TAU); ctx.fillStyle = C.wht; ctx.fill(); }
     });
     if (st.tap && a && !P.sel && !P.wait && !P.lock && P.idle > 1.2) { const s = P.nodes[a[0]].sec[a[1]], h = S([s.lx, s.ly]); handShape(h[0] + 10, h[1] + 26 + 4 * Math.sin(now / 300), 0.95, true); P.handOn = true; }
     else if (P.pan && !P.panned && !P.sel && !P.wait && !P.lock && !P.pv && P.idle > 2.2 && !a) { handShape(c0[0] + 46 * Math.sin(now / 520), c0[1] + V.h * 0.3, 0.9, true); P.handOn = true; } else P.handOn = false;
     if (P.cq) {   // le calque : une copie du 1er croisement (ses 4 parts, ses 2 rails) qu'il fait glisser le long du rail commun, jusqu'à l'autre
       const q = P.cq, A = P.nodes[q.a], B = P.nodes[q.b], g = [lerp(A.x, B.x, q.u), lerp(A.y, B.y, q.u)], O = S(g), vals = A.vals || [], ph = q.rot ? q.u * Math.PI : 0, all = vals.concat(A.sec.map(s => s.val).filter((v, i, L) => !vals.includes(v) && L.indexOf(v) === i)), ci = s => Math.max(0, all.indexOf(s.val)) % 4, tr = (x, y) => [x * Math.cos(ph) - y * Math.sin(ph), x * Math.sin(ph) + y * Math.cos(ph)];   // (rot : le calque tourne d'un demi-tour en glissant)
-      ctx.save(); ctx.globalAlpha = 0.14; ctx.fillStyle = C.wht; ctx.beginPath(); ctx.arc(O[0], O[1], 70, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = "rgba(244,241,255,.8)"; ctx.lineWidth = 2; ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.arc(O[0], O[1], 70, 0, TAU); ctx.stroke(); ctx.restore();
-      A.sec.forEach(s => wedge(O, 38, rad(s.a0) + ph, rad(s.a0 + s.w) + ph, FILL[ci(s)].replace(/[\d.]+\)$/, ".82)")));
-      A.L.forEach(l => { const an = rad(l.d) + ph; seg(pol(O, 66, an), pol(O, 66, an + Math.PI), C.wht, 3); });
-      if (q.done) A.sec.filter(kn).forEach(s => { const c = CHIP[ci(s)], d = tr(s.lx - A.x, s.ly - A.y); chip(s.val + "°", [O[0] + d[0], O[1] + d[1]], c[1], c[0]); });   // (seulement les nombres déjà connus)
+      ctx.save(); ctx.globalAlpha = 0.14; ctx.fillStyle = C.wht; ctx.beginPath(); ctx.arc(O[0], O[1], 70 * z, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = "rgba(244,241,255,.8)"; ctx.lineWidth = 2; ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.arc(O[0], O[1], 70 * z, 0, TAU); ctx.stroke(); ctx.restore();
+      A.sec.forEach(s => wedge(O, 38 * z, rad(s.a0) + ph, rad(s.a0 + s.w) + ph, FILL[ci(s)].replace(/[\d.]+\)$/, ".82)")));
+      A.L.forEach(l => { const an = rad(l.d) + ph; seg(pol(O, 66 * z, an), pol(O, 66 * z, an + Math.PI), C.wht, 3); });
+      if (q.done) A.sec.filter(kn).forEach(s => { const c = CHIP[ci(s)], d = tr(s.lx - A.x, s.ly - A.y); chip(s.val + "°", [O[0] + d[0] * z, O[1] + d[1] * z], c[1], c[0]); });   // (seulement les nombres déjà connus)
       if (!P.drag && (q.seen ? P.idle > 2.4 : P.idle > 1.2 && !P.wait)) { const u = (now / 1700) % 1, T = q.done ? A : B, h = S([lerp(g[0], T.x, u), lerp(g[1], T.y, u)]);   /* la main : vers l'autre croisement ; une fois posé, elle montre le retour (on peut le refaire) */ handShape(h[0] + 8, h[1] + 24, 0.95, true); P.handOn = true; }
     }
     ctx.restore();
@@ -931,6 +955,18 @@ const PLAN = (() => {
     if (U.side) { ctx.fillStyle = "rgba(9,11,24,.6)"; rr(4, 4, 90, 52, 14); ctx.fill(); }
     btn("p:quit", "VILLE", 10, 8, 78, 44, { size: 16, fill: C.bg2, col: C.wht, bd: C.dim });
     if (SAVE.dev && P.mode === "play") { const x = W - (JOURNAL0 ? 112 : 60) - 92, o = { size: 20, fill: C.bg2, col: C.yel, bd: C.yel }; btn("p:dv0", "<", x, 8, 44, 44, o); btn("p:dv1", ">", x + 48, 8, 44, 44, o); }   // l'accès adulte : le moment d'avant, le moment d'après
+    if (P.pan) { const o = on => ({ size: 24, fill: C.bg2, col: on ? C.wht : C.dim, bd: C.dim }), x = V.x + 8, y = U.vb - 100; btn("p:zp", "+", x, y, 44, 44, o(P.zt < 1.49)); btn("p:zm", "−", x, y + 48, 44, 44, o(P.zt > P.zmin + 0.01)); }
+    P.fl = [];
+    if (!P.cq && !P.lock) {   // tout ce qui se voit est allumé, mais il en reste ailleurs : une flèche au bord, qu'on peut toucher (son journal : il allumait tout, la 4e cible était hors de l'écran)
+      const x0 = V.x + 28, x1 = V.x + V.w - (U.side ? 46 : 28), y0 = U.vt + 28, y1 = U.vb - 28, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, out = []; let here = false;
+      const lab = q => { const lp = S([q.lx, q.ly]); return lp[0] > V.x + 24 && lp[0] < V.x + V.w - (U.side ? 40 : 24) && lp[1] > U.vt + 20 && lp[1] < U.vb - 20; };   /* l'étiquette « ? » de cet angle se voit en entier */
+      P.nodes.forEach((nd, n) => { const nds = nd.sec.filter(need); if (!nds.length) return; const O = S([nd.x, nd.y]); if (nds.some(lab) || (O[0] > x0 && O[0] < x1 && O[1] > y0 && O[1] < y1)) here = true; else out.push([n, O]); });   /* « à l'écran » : une étiquette à allumer s'y voit, ou le croisement est bien dedans */
+      if (!here) out.sort((a, b) => Math.hypot(a[1][0] - cx, a[1][1] - cy) - Math.hypot(b[1][0] - cx, b[1][1] - cy)).forEach(([n, O]) => {   // (le plus près d'abord ; 2 flèches ne se montent jamais dessus : la plus proche suffit)
+        const dx = O[0] - cx, dy = O[1] - cy, t = Math.min(dx ? (dx > 0 ? x1 - cx : x0 - cx) / dx : 1e9, dy ? (dy > 0 ? y1 - cy : y0 - cy) / dy : 1e9); let ax = cx + dx * t, ay = cy + dy * t; if (P.pan && ax < V.x + 82 && ay > U.vb - 130) ax = V.x + 82; if (P.fl.length >= 3 || P.fl.some(f => Math.hypot(f.x - ax, f.y - ay) < 50)) return;   /* 3 flèches au plus (les plus proches) : sur un petit écran, plus cacherait le plan */
+        const bob = calm() ? 0 : 3 * Math.sin(now / 240), an = Math.atan2(dy, dx); ctx.save(); ctx.translate(ax + Math.cos(an) * bob, ay + Math.sin(an) * bob); ctx.beginPath(); ctx.arc(0, 0, 20, 0, TAU); ctx.fillStyle = "rgba(16,19,42,.94)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.yel; ctx.stroke(); ctx.rotate(an); ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-8, -10); ctx.lineTo(-3, 0); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fillStyle = C.yel; ctx.fill(); ctx.restore();   /* un rond qui se touche, une flèche dedans */
+        hit("p:n" + n, ax - 22, ay - 22, 44, 44); P.fl.push({ n, x: ax, y: ay });
+      });
+    }
     if (P.cq && P.cq.seen && P.wait) text("TU PEUX LE REFAIRE GLISSER.", U.eq[0], U.eq[1], { size: 16, wt: 700, col: C.yel });   // le calque posé se rejoue, autant qu'on veut, avant SUITE
     const cp = P.cap(); if (cp) para(cp[0], U.cap[0], U.cap[1], U.cap[2], P.wait ? U.go[1] - 10 : P.pv && U.side ? pvBox(U).y - 4 : U.cap[3], cp[1]);
     if (eq) { if (U.side) { ctx.fillStyle = "rgba(9,11,24,.96)"; rr(U.eq[0] - U.eq[2] / 2, U.eq[1] - 22, U.eq[2], 44, 12); ctx.fill(); } eqLine(eq, U.eq[0], U.eq[1], U.eq[2] - 16, 180); }
@@ -941,11 +977,11 @@ const PLAN = (() => {
   };
   P.etat = () => { const m = SAVE.pl || {}; return { jopen: !!m.card || P.jdir, jcard: m.jcard || null, jc: m.jc || 0, confJ: canConfJ(), jv: !!m.jv, zv: !!m.zv, jdir: P.jdir, open: !!SAVE.card3 || P.direct, lit: (m.card ? 1 : 0) + (m.jcard ? 1 : 0), card: m.card || null, c: m.c || 0, b: m.b || 0, conf: canConf(), libre: !!m.card || P.direct, vu: !!m.vu, pv: !!m.pv, pvOn: !!m.pvOn, pc: m.pc || 0, pvu: !!m.pvu, pdir: P.pdir }; };
   P.st = () => {
-    const st = cur(), U = bui(), V = U.V, c0 = U.c0, S = p => [c0[0] + p[0] - P.cam[0], c0[1] + p[1] - P.cam[1]], m = S5(), top = U.vt, inV = q => q[0] > V.x + 6 && q[0] < V.x + V.w - 6 && q[1] > top + 6 && q[1] < U.vb - 6, a = ask(), eq = eqParts();
-    return { mode: P.mode, run: P.run, k: P.k, n: P.list.length, id: st ? st.id : null, cib: !!P.cib, taille: P.taille || 0, pan: !!P.pan, panned: !!P.panned, lock: !!P.lock, sel: P.sel ? [P.sel.n, P.sel.k] : null, typed: P.typed, ask: a, msg: P.msg ? P.msg.s : null, wait: P.wait ? P.wait.s : null, cap: (P.cap() || [null])[0], eq: eq ? eq.map(q => q[0]).join(" ") : null, left: P.mode === "play" ? left() : 0, crew: P.crew, gain: P.gain, gainP: P.gainP || 0, pvn: P.pvn || 0, pc: m.pc || 0, pouvoir: !!m.pv, pvOn: !!m.pvOn, pv: P.pv ? { n: P.pv.n, k: P.pv.k, step: P.pv.step, path: P.pv.path, off: P.pv.off.slice(), miss: P.pv.miss, line: !!P.pv.R.line, face: !!P.pv.R.face, labs: pvLab(P.pv), opts: P.pv.opts.slice(), bon: P.pv.opts.map(o => pvOk(P.pv.R, o)), tw: !!P.pv.tw, ord: P.pv.ord.slice() } : null, cases: m.c, card: m.card || null, jc: m.jc || 0, jcard: m.jcard || null, jv: !!m.jv, zv: !!m.zv, eqOn: !!P.eqOn, zs: !!P.zs, guess: P.guess, bet: !!(st && st.bet === P.ai && !P.betDone && a), cq: P.cq ? (() => { const A = P.nodes[P.cq.a], B = P.nodes[P.cq.b], g = S([lerp(A.x, B.x, P.cq.u), lerp(A.y, B.y, P.cq.u)]), e = S([B.x, B.y]); return { u: P.cq.u, done: P.cq.done, seen: !!P.cq.seen, rot: !!P.cq.rot, x: g[0], y: g[1], bx: e[0], by: e[1] }; })() : null, par: P.lines.filter(l => l.par).length, vu: !!m.vu, show: P.show, hand: !!P.handOn, view: [V.x, top, V.w, U.vb - top],
+    const st = cur(), U = bui(), V = U.V, c0 = U.c0, z = P.z || 1, S = p => [c0[0] + (p[0] - P.cam[0]) * z, c0[1] + (p[1] - P.cam[1]) * z], m = S5(), top = U.vt, inV = q => q[0] > V.x + 6 && q[0] < V.x + V.w - 6 && q[1] > top + 6 && q[1] < U.vb - 6, a = ask(), eq = eqParts();
+    return { mode: P.mode, run: P.run, k: P.k, n: P.list.length, id: st ? st.id : null, cib: !!P.cib, taille: P.taille || 0, pan: !!P.pan, panned: !!P.panned, lock: !!P.lock, sel: P.sel ? [P.sel.n, P.sel.k] : null, typed: P.typed, ask: a, msg: P.msg ? P.msg.s : null, wait: P.wait ? P.wait.s : null, cap: (P.cap() || [null])[0], eq: eq ? eq.map(q => q[0]).join(" ") : null, left: P.mode === "play" ? left() : 0, crew: P.crew, gain: P.gain, gainP: P.gainP || 0, pvn: P.pvn || 0, pc: m.pc || 0, pouvoir: !!m.pv, pvOn: !!m.pvOn, pv: P.pv ? { n: P.pv.n, k: P.pv.k, step: P.pv.step, path: P.pv.path, off: P.pv.off.slice(), miss: P.pv.miss, line: !!P.pv.R.line, face: !!P.pv.R.face, labs: pvLab(P.pv), opts: P.pv.opts.slice(), bon: P.pv.opts.map(o => pvOk(P.pv.R, o)), tw: !!P.pv.tw, ord: P.pv.ord.slice() } : null, cases: m.c, card: m.card || null, jc: m.jc || 0, jcard: m.jcard || null, jv: !!m.jv, zv: !!m.zv, eqOn: !!P.eqOn, zs: !!P.zs, guess: P.guess, bet: !!(st && st.bet === P.ai && !P.betDone && a), z: P.z || 1, zt: P.zt || 1, zmin: P.zmin || 1, fl: (P.fl || []).slice(), cq: P.cq ? (() => { const A = P.nodes[P.cq.a], B = P.nodes[P.cq.b], g = S([lerp(A.x, B.x, P.cq.u), lerp(A.y, B.y, P.cq.u)]), e = S([B.x, B.y]); return { u: P.cq.u, done: P.cq.done, seen: !!P.cq.seen, rot: !!P.cq.rot, x: g[0], y: g[1], bx: e[0], by: e[1] }; })() : null, par: P.lines.filter(l => l.par).length, vu: !!m.vu, show: P.show, hand: !!P.handOn, view: [V.x, top, V.w, U.vb - top],
       nodes: P.mode === "play" ? P.nodes.map(nd => { const O = S([nd.x, nd.y]); return { x: O[0], y: O[1], done: nd.done, miss: nd.miss, m: nd.sec.length, dep: !!nd.dep, tw: nd.tw ? P.nodes.indexOf(nd.tw) : -1, sec: nd.sec.map(s => { const q = S([s.tx, s.ty]), lp = S([s.lx, s.ly]); return { x: q[0], y: q[1], lx: lp[0], ly: lp[1], val: s.val, w: s.w, inn: !!(nd.tw && inner(nd, nd.sec.indexOf(s))), g: !!s.g, sq: !!s.sq, lit: !!s.lit, tg: !!s.tg, miss: s.miss, given: !!s.given, vis: inV(q) }; }) }; }) : [] };
   };
-  P.essai = (t, o) => { const pl = o && o.par ? makeP(t) : make(t, o || {}); P.lines = pl.lines; P.nodes = pl.nodes; link(P.nodes); P.cq = null; P.zs = null; P.box = [0, 0, pl.bw || 300, pl.bh || 300]; P.pan = true; P.sel = null; P.pv = null; P.msg = null; P.wait = null; P.lock = false; P.cam = P.ct = clampCam([P.nodes[0].x, P.nodes[0].y]); return P.nodes.length; };   // pour le robot : un plan au hasard, posé là
+  P.essai = (t, o) => { const pl = o && o.par ? makeP(t) : make(t, o || {}); P.lines = pl.lines; P.nodes = pl.nodes; link(P.nodes); P.cq = null; P.zs = null; P.box = [0, 0, pl.bw || 300, pl.bh || 300]; P.pan = true; P.z = P.zt = 1; P.zmin = 0.3; P.sel = null; P.pv = null; P.msg = null; P.wait = null; P.lock = false; P.cam = P.ct = clampCam([P.nodes[0].x, P.nodes[0].y]); return P.nodes.length; };   // pour le robot : un plan au hasard, posé là
   P.voir = n => { const nd = P.nodes[n]; P.cam = P.ct = clampCam([nd.x, nd.y]); };   // pour le robot : la vue sur un croisement
   return P;
 })();
@@ -1761,6 +1797,7 @@ function draw(now) {
   muteBtn(); journalBtn(W - 82);
 }
 /* ================= LES GESTES ================= */
+const PTS = new Map(); let PIN = 0;   // les doigts posés (pour pincer), et l'écart des 2 doigts au début du pincement
 let PD = false; const SC = () => G.ph === "bande" ? BANDE : G.ph === "plan" ? PLAN : null;   // la scène qui a la main (un autre style de jeu que les plateaux)
 function point(p, down) {   // le phare suit le doigt ; le virage s'ajoute au fur et à mesure (on peut faire un tour complet)
   const pl = at(); if (!pl || G.mode !== "turn" || G.wait || G.given || G.lock) return;
@@ -1806,10 +1843,14 @@ function press(id) {
   if (id === "suite") { const nx = nextRun(); reset(); return nx ? start(nx) : undefined; }
   if (id === "go") { if (!G.wait && at() && G.given && G.raw !== at().exitNow) jlog("ROULE touché trop tôt (sans effet)", { n: G.k + 1 }); return G.wait ? next() : go(); }
 }
-cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p); if (id) return press(id); if (SC()) { PD = true; SC().down(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } return; } if (G.ph !== "play") return; if (G.wait) return next(); if (G.mode === "ride") { if (!G.rt || G.rt !== G.k) { G.rt = G.k; jlog("touché pendant que ça roule (sans effet)", { vers: G.k + 1 }); } return; } { const U = ui(); if (U.land ? p[0] > U.colx : p[1] > U.go[1] - 14) { if (G.side !== G.k) { G.side = G.k; jlog("touché à côté du bouton (sans effet)", { n: G.k + 1 }); } return; } }   // un toucher du côté du bouton ne fait jamais tourner le phare (l'adulte, 16 décembre : « quand j'appuyais sur rouler, ça faisait tourner le curseur vers cet endroit »)
+cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p); if (e.isPrimary) PTS.clear(); if (!id) PTS.set(e.pointerId, p);
+  if (!id && PTS.size === 2 && SC() && SC().pinch0 && SC().pinch0()) { const [a, b] = [...PTS.values()]; PIN = Math.max(24, Math.hypot(a[0] - b[0], a[1] - b[1])); PD = false; try { cv.setPointerCapture(e.pointerId); } catch (x) { } return; }   // un 2e doigt dans un plan : pincer pour zoomer
+  if (id) { PRESSED.id = id; PRESSED.t = performance.now(); return press(id); } if (PIN) return; if (SC()) { PD = true; SC().down(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } return; } if (G.ph !== "play") return; if (G.wait) return next(); if (G.mode === "ride") { if (!G.rt || G.rt !== G.k) { G.rt = G.k; jlog("touché pendant que ça roule (sans effet)", { vers: G.k + 1 }); } return; } { const U = ui(); if (U.land ? p[0] > U.colx : p[1] > U.go[1] - 14) { if (G.side !== G.k) { G.side = G.k; jlog("touché à côté du bouton (sans effet)", { n: G.k + 1 }); } return; } }   // un toucher du côté du bouton ne fait jamais tourner le phare (l'adulte, 16 décembre : « quand j'appuyais sur rouler, ça faisait tourner le curseur vers cet endroit »)
   PD = true; point(p, true); try { cv.setPointerCapture(e.pointerId); } catch (x) { } });
-cv.addEventListener("pointermove", e => { if (PD) { if (SC()) SC().move(ptr(e)); else point(ptr(e), false); } });
-const release = () => { if (PD && SC()) SC().up(); PD = false; G.fa = null; }; cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
+cv.addEventListener("pointermove", e => { if (PTS.has(e.pointerId)) PTS.set(e.pointerId, ptr(e)); if (PIN) { if (PTS.size >= 2 && SC() && SC().pinch) { const [a, b] = [...PTS.values()]; SC().pinch(Math.hypot(a[0] - b[0], a[1] - b[1]) / PIN, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); } return; } if (PD) { if (SC()) SC().move(ptr(e)); else point(ptr(e), false); } });
+const release = e => { PTS.delete(e.pointerId); if (PIN) { if (PTS.size < 2) PIN = 0; PD = false; return; } if (PD && SC()) SC().up(); PD = false; G.fa = null; };
+cv.addEventListener("wheel", e => { if (SC() && SC().wheel) { e.preventDefault(); SC().wheel(ptr(e), e.deltaY); } }, { passive: false });   /* la molette : zoomer dans un plan */
+cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
 addEventListener("keydown", e => {
   const k = e.key; if (JOPEN || document.getElementById("dev")) return;
   if ((k === "j" || k === "J") && JOURNAL0) return openJournal();

@@ -28,7 +28,8 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
   const glisse = async (dx, dy) => { const s = await ps(), cx = s.view[0] + s.view[2] / 2, cy = s.view[1] + s.view[3] / 2; await p.mouse.move(cx, cy); await p.mouse.down(); for (let i = 1; i <= 6; i++) await p.mouse.move(cx + dx * i / 6, cy + dy * i / 6); await p.mouse.up(); await p.waitForTimeout(60); };
   const voir = async (n, k) => {   // se promener (au doigt) jusqu'à voir cet angle en entier
     for (let i = 0; i < 12; i++) {
-      const s = await ps(), q = s.nodes[n].sec[k], v = s.view, inn = (x, y) => x > v[0] + 34 && x < v[0] + v[2] - 34 && y > v[1] + 24 && y < v[1] + v[3] - 24; if (inn(q.x, q.y) && inn(q.lx, q.ly)) return true;
+      const s = await ps(), q = s.nodes[n].sec[k], v = s.view, inn = (x, y) => x > v[0] + 34 && x < v[0] + v[2] - 34 && y > v[1] + 24 && y < v[1] + v[3] - 24 && !(s.pan && x < v[0] + 70 && y > v[1] + v[3] - 116);   // (pas sous les 2 boutons du zoom)
+      if (inn(q.x, q.y) && inn(q.lx, q.ly)) return true;
       const mx = (q.x + q.lx) / 2, my = (q.y + q.ly) / 2, c = (a, m) => Math.max(-m, Math.min(m, a)), dx = c(v[0] + v[2] / 2 - mx, v[2] / 2 - 24), dy = c(v[1] + v[3] / 2 - my, v[3] / 2 - 24); if (Math.hypot(dx, dy) < 12) return true;
       await glisse(dx, dy);
     }
@@ -44,7 +45,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     for (let n = 0; n < s.nodes.length; n++) for (let k = 0; k < s.nodes[n].m; k++) {
       s = await ps(); if (!s || s.mode !== "play" || s.id !== id || s.wait) return; const q = s.nodes[n].sec[k]; if (q.g || q.sq || q.lit || (s.cib && !q.tg)) continue;
       if (s.eq && !q.miss && !o.aide) pbs.push(nm + " : un calcul à trous est affiché sans qu'il se soit trompé (« " + s.eq + " »)");
-      if (o.rate && n === 0 && !raté) { raté = true; await choisi(n, k, nm); await ecris(q.val === 7 ? 8 : 7); await tap("p:go"); await p.waitForTimeout(60); const r = await ps(); if (!r.msg) pbs.push(nm + " : un raté sans pourquoi"); await look(nm + "-rate"); }
+      if (o.rate && n === 0 && !raté) { raté = true; await choisi(n, k, nm); await ecris(q.val === 17 ? 18 : 17); await tap("p:go"); await p.waitForTimeout(60); const r = await ps(); if (!r.msg) pbs.push(nm + " : un raté sans pourquoi"); await look(nm + "-rate"); }
       await allume(n, k, nm + "-" + n + "-" + k, o.photo && n === 0 && k < 3);
     }
   };
@@ -128,7 +129,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     const regarde = (s, nm) => { const dep = s.nodes.filter(n => n.dep); if (s.par !== 2) pbs.push(nm + " : 2 rails parallèles attendus"); if (!dep.length) pbs.push(nm + " : aucun croisement sans nombre"); dep.forEach(n => { if (n.sec.some(q => q.g || q.sq)) pbs.push(nm + " : un croisement « sans nombre » a un nombre"); if (n.tw < 0) pbs.push(nm + " : un croisement sans nombre n'a pas de jumeau"); }); s.nodes.forEach(n => { if (n.sec.filter(q => q.tg).length !== 1) pbs.push(nm + " : une cible par croisement attendue"); }); if (!s.cib) pbs.push(nm + " : ce plan se joue aux cibles"); return dep.length; };
     if (regarde(s, "mixp1") !== 1 || s.nodes.length !== 2) pbs.push("mixp1 : 2 croisements dont 1 sans nombre attendus"); await tout("mixp1"); s = await lire(/TOUTES LES CIBLES SONT ALLUMÉES/, "mixp1-fin"); if (s.jc !== 1) pbs.push("mixp1 : 1 case attendue, " + s.jc + " trouvée(s)");
     s = await up(q => q.id === "mixp2" && !q.lock, "le 2e plan au hasard"); await wt(300); await look("mixp2"); if (regarde(s, "mixp2") !== 2) pbs.push("mixp2 : 2 croisements sans nombre attendus");
-    { const n = s.nodes.findIndex(q => q.dep), k = s.nodes[n].sec.findIndex(q => q.tg), r = await rate(n, k, 7, /./, "mixp2-rate"); if (!r.msg) pbs.push("mixp2 : un raté sans pourquoi"); }
+    { const n = s.nodes.findIndex(q => q.dep), k = s.nodes[n].sec.findIndex(q => q.tg), r = await rate(n, k, 17, /./, "mixp2-rate"); if (!r.msg) pbs.push("mixp2 : un raté sans pourquoi"); }
     await tout("mixp2"); s = await lire(/TOUTES LES CIBLES SONT ALLUMÉES/, "mixp2-fin"); if (s.jc !== 2) pbs.push("mixp2 : 2 cases attendues (un croisement sans nombre raté), " + s.jc + " trouvée(s)");
     s = await up(q => q.id === "mixp3" && !q.lock, "le 3e plan au hasard"); await wt(300); await look("mixp3"); regarde(s, "mixp3"); await tout("mixp3", { photo: true }); await lire(/TOUTES LES CIBLES SONT ALLUMÉES/, "mixp3-fin");
     s = await up(q => q.mode === "end", "la carte"); await wt(1600); await look("carte-reussie"); if (!s.show || !s.jcard || s.jcard.ok) pbs.push("fin : la carte PARALLÈLES doit être réussie, pas confirmée"); if (!(await txt(/CARTE RÉUSSIE/))) pbs.push("fin : l'écran ne dit pas CARTE RÉUSSIE");

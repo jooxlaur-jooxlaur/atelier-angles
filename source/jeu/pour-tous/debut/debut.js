@@ -809,6 +809,7 @@ function draw(now) {
   muteBtn(); journalBtn(W - 82);
 }
 /* ================= LES GESTES ================= */
+const PTS = new Map(); let PIN = 0;   // les doigts posés (pour pincer), et l'écart des 2 doigts au début du pincement
 let PD = false; const SC = () => G.ph === "bande" ? BANDE : G.ph === "plan" ? PLAN : null;   // la scène qui a la main (un autre style de jeu que les plateaux)
 function point(p, down) {   // le phare suit le doigt ; le virage s'ajoute au fur et à mesure (on peut faire un tour complet)
   const pl = at(); if (!pl || G.mode !== "turn" || G.wait || G.given || G.lock) return;
@@ -854,10 +855,14 @@ function press(id) {
   if (id === "suite") { const nx = nextRun(); reset(); return nx ? start(nx) : undefined; }
   if (id === "go") { if (!G.wait && at() && G.given && G.raw !== at().exitNow) jlog("ROULE touché trop tôt (sans effet)", { n: G.k + 1 }); return G.wait ? next() : go(); }
 }
-cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p); if (id) return press(id); if (SC()) { PD = true; SC().down(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } return; } if (G.ph !== "play") return; if (G.wait) return next(); if (G.mode === "ride") { if (!G.rt || G.rt !== G.k) { G.rt = G.k; jlog("touché pendant que ça roule (sans effet)", { vers: G.k + 1 }); } return; } { const U = ui(); if (U.land ? p[0] > U.colx : p[1] > U.go[1] - 14) { if (G.side !== G.k) { G.side = G.k; jlog("touché à côté du bouton (sans effet)", { n: G.k + 1 }); } return; } }   // un toucher du côté du bouton ne fait jamais tourner le phare (l'adulte, 16 décembre : « quand j'appuyais sur rouler, ça faisait tourner le curseur vers cet endroit »)
+cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p); if (e.isPrimary) PTS.clear(); if (!id) PTS.set(e.pointerId, p);
+  if (!id && PTS.size === 2 && SC() && SC().pinch0 && SC().pinch0()) { const [a, b] = [...PTS.values()]; PIN = Math.max(24, Math.hypot(a[0] - b[0], a[1] - b[1])); PD = false; try { cv.setPointerCapture(e.pointerId); } catch (x) { } return; }   // un 2e doigt dans un plan : pincer pour zoomer
+  if (id) { PRESSED.id = id; PRESSED.t = performance.now(); return press(id); } if (PIN) return; if (SC()) { PD = true; SC().down(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } return; } if (G.ph !== "play") return; if (G.wait) return next(); if (G.mode === "ride") { if (!G.rt || G.rt !== G.k) { G.rt = G.k; jlog("touché pendant que ça roule (sans effet)", { vers: G.k + 1 }); } return; } { const U = ui(); if (U.land ? p[0] > U.colx : p[1] > U.go[1] - 14) { if (G.side !== G.k) { G.side = G.k; jlog("touché à côté du bouton (sans effet)", { n: G.k + 1 }); } return; } }   // un toucher du côté du bouton ne fait jamais tourner le phare (l'adulte, 16 décembre : « quand j'appuyais sur rouler, ça faisait tourner le curseur vers cet endroit »)
   PD = true; point(p, true); try { cv.setPointerCapture(e.pointerId); } catch (x) { } });
-cv.addEventListener("pointermove", e => { if (PD) { if (SC()) SC().move(ptr(e)); else point(ptr(e), false); } });
-const release = () => { if (PD && SC()) SC().up(); PD = false; G.fa = null; }; cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
+cv.addEventListener("pointermove", e => { if (PTS.has(e.pointerId)) PTS.set(e.pointerId, ptr(e)); if (PIN) { if (PTS.size >= 2 && SC() && SC().pinch) { const [a, b] = [...PTS.values()]; SC().pinch(Math.hypot(a[0] - b[0], a[1] - b[1]) / PIN, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); } return; } if (PD) { if (SC()) SC().move(ptr(e)); else point(ptr(e), false); } });
+const release = e => { PTS.delete(e.pointerId); if (PIN) { if (PTS.size < 2) PIN = 0; PD = false; return; } if (PD && SC()) SC().up(); PD = false; G.fa = null; };
+cv.addEventListener("wheel", e => { if (SC() && SC().wheel) { e.preventDefault(); SC().wheel(ptr(e), e.deltaY); } }, { passive: false });   /* la molette : zoomer dans un plan */
+cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
 addEventListener("keydown", e => {
   const k = e.key; if (JOPEN || document.getElementById("dev")) return;
   if ((k === "j" || k === "J") && JOURNAL0) return openJournal();

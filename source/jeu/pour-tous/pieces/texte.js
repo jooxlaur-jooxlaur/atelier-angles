@@ -19,9 +19,12 @@ function tw(s, size, wt = 800) { ctx.font = `${wt} ${size}px ${FONT}`; return ct
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function hit(id, x, y, w, h) { HITS.push({ id, x, y, w, h }); }
 /* le chapeau sur tout le nom de l'angle (^AOB) */
+const PRESSED = { id: null, t: 0 };   // le dernier bouton touché : il s'éclaire un instant (l'adulte, 20 décembre : « je ne savais pas si le clic précédent avait été pris en compte »)
+function flash(id, x, y, w, h) { if (PRESSED.id !== id) return; const k = 1 - (performance.now() - PRESSED.t) / 260; if (k <= 0) return; rr(x, y, w, h, 14); ctx.fillStyle = "rgba(255,255,255," + (0.5 * k).toFixed(2) + ")"; ctx.fill(); }
 function btn(id, label, x, y, w, h, o = {}) {
   rr(x, y, w, h, 14); ctx.fillStyle = o.fill || C.yel; ctx.fill();
   if (o.bd) { ctx.lineWidth = 2.5; ctx.strokeStyle = o.bd; ctx.stroke(); }
+  flash(id, x, y, w, h);
   const z = fitSize(label, w - 20, o.size || 18, 16, 900);
   text(label, x + w / 2, y + h / 2, { size: z, wt: 900, col: o.col || C.ink });
   hit(id, x, y, w, h); HITS[HITS.length - 1].btn = true;   // un vrai bouton : le robot vérifie qu'aucun texte ne passe dessous
