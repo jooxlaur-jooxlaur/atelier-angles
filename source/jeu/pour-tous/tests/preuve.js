@@ -4,7 +4,7 @@
    - avant une preuve, le jeu ne dit pas d'où vient le nombre ; les 3 boutons remplacent le pavé ; toucher le plan ne choisit rien ;
    - chaque choix refusé dit son pourquoi (à l'œil, un nombre qui manque, la mauvaise règle) et s'éteint ; le raté n'allume ni n'éteint rien ;
    - les 2 chemins justes sont acceptés quand les 2 sont connus (« ÇA MARCHE AUSSI ») ; le mot « preuve » ne vient qu'après la 1re ;
-   - le DONC est écrit avec les nombres du joueur ; au clavier : 1, 2, 3 ;
+   - le DONC est écrit avec les nombres du joueur, en 3 lignes comme dans un cahier (0.15 : ON SAIT … / le couple / DONC …) ; au clavier : 1, 2, 3 ;
    - une preuve du premier coup = une case ; 3 cases = le pouvoir (pas une carte) ; moins de 3 : les cases sont gardées ;
    - le grand plan : la case à cocher PREUVE PARTOUT (0.14 : décochée d'office = « de temps en temps », voir tests/reflexe.js), une lumière de plus par preuve du premier coup ;
    - hors de l'histoire, la preuve se montre du doigt (prouveD) ;
@@ -63,8 +63,8 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     let s = await ps(); for (const id of ["p:o0", "p:d1"]) if (await has(id)) pbs.push(nm + " : au 1er pas (du doigt), le bouton " + id + " ne doit pas être là"); if (o.photo) await look(nm + "-question");
     if (o.rate) { await touche(s.pv.n, s.pv.k); const r = await ps(); await look(nm + "-lui"); if (!/C'EST LUI QU'ON PROUVE/.test(r.msg || "")) pbs.push(nm + " : toucher l'angle à prouver doit dire pourquoi ça ne va pas (« " + r.msg + " »)"); }
     s = await ps(); const a = s.pv.src[0]; if (!a) { pbs.push(nm + " : aucun angle ne peut dire ce nombre"); return s; } await touche(a[0], a[1]); s = await ps(); if (!s.pv || s.pv.step !== 2) { pbs.push(nm + " : le bon angle touché ne mène pas à la règle"); return s; } if (o.photo) await look(nm + "-regle");
-    const re = s.pv.path === "line" ? /^LIGNE DROITE : 180° ENSEMBLE$/ : s.pv.path === "face" ? /^EN FACE : ÉGAUX$/ : /^RAILS PARALLÈLES : ÉGAUX$/; await tap("p:o" + ou(s, re)); await p.waitForTimeout(70); s = await ps(); if (s.pv && s.pv.step === 2) pbs.push(nm + " : la bonne règle ne finit pas la preuve");
-    if (s.wait && /DONC/.test(s.wait)) { if (o.photo) await look(nm + "-donc"); await wt(450); await tap("p:go"); await p.waitForTimeout(110); s = await ps(); } else if (!/PROUVÉ\./.test(s.msg || "")) pbs.push(nm + " : la preuve finie ne dit rien (« " + s.msg + " » / « " + s.wait + " »)");
+    await tap("p:o" + s.pv.keys.indexOf(s.pv.path)); await p.waitForTimeout(70); s = await ps(); if (s.pv && s.pv.step === 2) pbs.push(nm + " : la bonne règle ne finit pas la preuve");
+    if (s.wait && /DONC/.test(s.wait)) { if (o.photo) await look(nm + "-donc"); await wt(450); await tap("p:go"); await p.waitForTimeout(110); s = await ps(); while (s.wait && /ON ÉCRIT :|S'APPELLE LE SOMMET|^ALTERNES :/.test(s.wait)) { await look(nm + "-vrai-nom"); await wt(450); await tap("p:go"); await p.waitForTimeout(110); s = await ps(); } } else if (!/PROUVÉ\./.test(s.msg || "")) pbs.push(nm + " : la preuve finie ne dit rien (« " + s.msg + " » / « " + s.wait + " »)");
     return s;
   };
   const prouve = async (nm, o = {}) => {   // une preuve (o.rate : un choix refusé d'abord) ; rend l'état après le dernier choix
@@ -100,24 +100,24 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     await tap("p:o0"); await p.waitForTimeout(70); s = await ps(); await look("pv1-regle"); if (!s.pv || s.pv.step !== 2 || s.pv.path !== "line") pbs.push("pv1 : « SON VOISIN » devrait mener à la règle"); if (!/SON VOISIN ET LUI : UNE LIGNE DROITE\. LA RÈGLE \?/.test(s.cap || "")) pbs.push("pv1 : la 2e question ne rappelle pas le choix (« " + s.cap + " »)");
     for (const i of [0, 1, 2]) if (!(await has("p:o" + i))) pbs.push("pv1 : à la règle, les 3 choix doivent être de nouveau là");
     await refuse(REG, /ÉGAUX : C'EST POUR LES ANGLES EN FACE/, "pv1-egaux"); await refuse(R90, /IL FAUT UN PETIT CARRÉ/, "pv1-90");
-    await regle(R180); await lire(/LIGNE DROITE : ENSEMBLE, 180°\. DONC 50° \+ 130° = 180°\./, "pv1-donc", true); await lire(/ÇA, C'EST UNE PREUVE/, "pv1-le-mot", true);
+    await regle(R180); await lire(/^ON SAIT : 50°\. ¶ LIGNE DROITE : 180° ENSEMBLE\. ¶ DONC 180° − 50° = 130°\.$/, "pv1-donc", true); await lire(/ÇA, C'EST UNE PREUVE/, "pv1-le-mot", true);
     s = await up(q => q.sel && q.sel[1] === 2 && !q.pv, "l'angle d'en face choisi tout seul"); if (await has("p:o0")) pbs.push("pv1 : les choix restent après la preuve"); if (!(await has("p:d1"))) pbs.push("pv1 : le pavé ne revient pas après la preuve");
     await allume(0, 2, "pv1-face"); v = await pv(); await look("pv1-2-chemins"); if (!v.line || !v.face) pbs.push("pv1 : pour l'angle d'en face, les 2 chemins sont connus"); s = await ps(); if (s.wait) pbs.push("pv1 : le rider ne se présente qu'une fois");
     await p.keyboard.press("2"); await p.waitForTimeout(70); s = await ps(); await look("pv1-face-regle"); if (!s.pv || s.pv.path !== "face") pbs.push("clavier : la touche 2 ne choisit pas « L'ANGLE EN FACE »"); if (!/LUI ET L'ANGLE EN FACE\. LA RÈGLE \?/.test(s.cap || "")) pbs.push("pv1 : la 2e question (en face) n'est pas posée (« " + s.cap + " »)");
     await p.keyboard.press(String(ou(s, R180) + 1)); await p.waitForTimeout(70); s = await ps(); if (!/180° ENSEMBLE : C'EST POUR LA LIGNE DROITE/.test(s.msg || "")) pbs.push("pv1 : « ensemble 180° » pour 2 angles en face doit dire son pourquoi (« " + s.msg + " »)"); await look("pv1-180-refuse");
-    await p.keyboard.press(String(ou(s, REG) + 1)); await lire(/EN FACE : ÉGAUX\. DONC 50° AUSSI\./, "pv1-donc-face"); await lire(/ÇA MARCHE AUSSI PAR LA LIGNE DROITE/, "pv1-aussi", true);
+    await p.keyboard.press(String(ou(s, REG) + 1)); await lire(/^ON SAIT : 50°\. ¶ EN FACE : ÉGAUX\. ¶ DONC 50° AUSSI\.$/, "pv1-donc-face"); await lire(/ÇA MARCHE AUSSI PAR LA LIGNE DROITE/, "pv1-aussi", true);
     await up(q => q.sel && q.sel[1] === 3 && !q.wait && !q.pv, "le dernier angle choisi tout seul"); s = await allume(0, 3, "pv1-dernier"); if (s.pv) pbs.push("pv1 : le dernier angle ne demande pas de preuve"); await lire(/CROISEMENT ALLUMÉ/, "pv1-fin");
     /* ---------- pv2 : le plan tordu ; seul l'angle d'en face a son nombre ---------- */
     await lire(/CE PLAN EST TORDU/, "pv2-bonjour"); s = await up(q => q.id === "pv2" && !q.lock && q.sel, "le plan tordu"); if (!(await st()).pl.pvu) pbs.push("pv2 : la 1re preuve devrait être notée faite");
     await allume(0, 2, "pv2-face"); v = await pv(); await look("pv2-question"); if (v.line || !v.face) pbs.push("pv2 : seul le chemin « en face » est connu"); s = await ps(); if (s.wait) pbs.push("pv2 : le rider ne se présente qu'une fois");
     await refuse(2, /CE PLAN EST TORDU : L'ŒIL NE PROUVE RIEN/, "pv2-a-l-oeil"); await refuse(0, /SES VOISINS N'ONT PAS ENCORE LEUR NOMBRE/, "pv2-voisins-inconnus"); if (!(await has("p:o1"))) pbs.push("pv2 : le bon choix doit rester");
-    await tap("p:o1"); await p.waitForTimeout(70); await regle(REG); await lire(/EN FACE : ÉGAUX\. DONC 65° AUSSI\./, "pv2-donc"); s = await ps(); if (s.wait && /AUSSI PAR/.test(s.wait)) pbs.push("pv2 : « ça marche aussi » alors qu'un seul chemin était connu");
+    await tap("p:o1"); await p.waitForTimeout(70); await regle(REG); await lire(/^ON SAIT : 65°\. ¶ EN FACE : ÉGAUX\. ¶ DONC 65° AUSSI\.$/, "pv2-donc"); s = await ps(); if (s.wait && /AUSSI PAR/.test(s.wait)) pbs.push("pv2 : « ça marche aussi » alors qu'un seul chemin était connu");
     if ((await toutP("pv2")) !== 0) pbs.push("pv2 : une seule preuve à ce croisement"); await lire(/CROISEMENT ALLUMÉ/, "pv2-fin");
     /* ---------- pv3 : 3 rails ---------- */
     await lire(/3 RAILS SE CROISENT AU MÊME ENDROIT/, "pv3-bonjour"); s = await up(q => q.id === "pv3" && !q.lock && q.sel, "les 3 rails");
     await allume(0, 2, "pv3-3e"); v = await pv(); await look("pv3-question"); if (!/^SES VOISINS : UNE LIGNE DROITE$/.test(v.labs[0])) pbs.push("pv3 : à 3 rails, le 1er choix parle de ses voisins (« " + v.labs[0] + " »)");
     await refuse(1, /L'ANGLE EN FACE N'A PAS ENCORE SON NOMBRE/, "pv3-en-face-inconnu"); await tap("p:o0"); await p.waitForTimeout(70); s = await ps(); await look("pv3-regle"); if (!/SES VOISINS ET LUI : UNE LIGNE DROITE/.test(s.cap || "")) pbs.push("pv3 : la 2e question ne rappelle pas le choix (« " + s.cap + " »)");
-    await regle(R180); await lire(/DONC 40° \+ 60° \+ 80° = 180°\./, "pv3-donc"); await toutP("pv3"); await lire(/CROISEMENT ALLUMÉ/, "pv3-fin");
+    await regle(R180); await lire(/^ON SAIT : 40° ET 60°\. ¶ LIGNE DROITE : 180° ENSEMBLE\. ¶ DONC 180° − 40° − 60° = 80°\.$/, "pv3-donc"); await toutP("pv3"); await lire(/CROISEMENT ALLUMÉ/, "pv3-fin");
     /* ---------- les plans au hasard : une preuve par croisement ; une preuve ratée au 1er croisement ---------- */
     await lire(/À CHAQUE CROISEMENT : UNE PREUVE/, "pvm-bonjour"); await lire(/3 PREUVES DU PREMIER COUP : UN POUVOIR/, "pvm-bonjour-2", true); s = await up(q => q.id === "pvm1" && !q.lock, "le 1er plan au hasard"); await wt(300); await look("pvm1");
     let np = await toutP("pvm1", { rate: n => n === 0, photo: true }); if (np !== s.nodes.length) pbs.push("pvm1 : une preuve par croisement attendue (" + np + " pour " + s.nodes.length + ")"); s = await lire(/TOUT LE PLAN EST ALLUMÉ/, "pvm1-fin"); if (s.pc !== 2) pbs.push("pvm1 : 2 cases attendues (une preuve ratée sur 3), " + s.pc + " trouvées");

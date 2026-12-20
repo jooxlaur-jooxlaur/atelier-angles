@@ -8,6 +8,8 @@
    - au clavier : les flèches passent d'un nombre à l'autre, Entrée le montre, 1 2 3 pour la règle ;
    - seule une preuve du premier coup allume une lumière ; ENCORE redonne un plan, sans redire les phrases du début ;
    - dans le grand plan, réglage d'office « de temps en temps » : la preuve vient, jamais 2 angles de suite.
+   0.15, la rédaction du cahier : la phrase finale a 3 lignes (ON SAIT … / le couple / DONC …, le calcul en soustraction, juste) ; la règle se choisit parmi 3 couples tirés de 4 ;
+   les vrais noms arrivent peu à peu : à la 2e preuve du premier coup d'une règle, une phrase présente le nom et attend ; ensuite le bouton dit les 2 ; à partir de 5, le vrai nom seul.
    NODE_PATH=… node pour-tous/tests/reflexe.js <dossier> [414|320|896couche|360|1280|568couche|393] [vite] */
 const { chromium } = require("playwright"); const path = require("path"), commun = require("./commun");
 const out = process.argv[2] || "captures-reflexe", size = process.argv[3] || "414", vite = process.argv.includes("vite"), VP = commun.TAILLES[size];
@@ -38,7 +40,8 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
   const touche = async (n, k) => { await voir(n, k); const s = await ps(), q = s.nodes[n].sec[k]; await p.mouse.click(q.x, q.y); await p.waitForTimeout(60); return ps(); };
   const ecris = async v => { for (const d of String(v)) await tap("p:d" + d); await p.waitForTimeout(30); };
   const txt = re => p.evaluate(r => api.txt().some(t => new RegExp(r).test(t.s)), re.source);
-  const bonne = s => s.pv.path === "line" ? /^LIGNE DROITE : 180° ENSEMBLE$/ : s.pv.path === "face" ? /^EN FACE : ÉGAUX$/ : /^RAILS PARALLÈLES : ÉGAUX$/;
+  const RN = { line: ["LIGNE DROITE : 180° ENSEMBLE", "LIGNE DROITE = SUPPLÉMENTAIRES", "SUPPLÉMENTAIRES : 180° ENSEMBLE"], face: ["EN FACE : ÉGAUX", "EN FACE = OPPOSÉS PAR LE SOMMET", "OPPOSÉS PAR LE SOMMET : ÉGAUX"], corr: ["MÊME PLACE : ÉGAUX", "MÊME PLACE = CORRESPONDANTS", "CORRESPONDANTS : ÉGAUX"], zed: ["LE Z : ÉGAUX", "LE Z = ALTERNES-INTERNES", "ALTERNES-INTERNES : ÉGAUX"], sq: ["PETIT CARRÉ : 90° ENSEMBLE", "PETIT CARRÉ = COMPLÉMENTAIRES", "COMPLÉMENTAIRES : 90° ENSEMBLE"] };
+  const nom = (s, o) => { const c = s.nm[o === "sq" ? "line" : o] || 0, m = s.nodes[s.pv.n].m; return o === "line" && m !== 4 ? RN.line[0] : RN[o][c < 2 ? 0 : c < 5 ? 1 : 2]; }; let noms = 0, niv = {};
   const question = async nm => {   // le 1er pas d'une preuve qui se montre du doigt : rien à lire en bas, pas de pavé
     const s = await up(q => q.pv && q.pv.point && q.pv.step === 1 && !q.wait, nm + " : la question"); const t = s.nodes[s.pv.n].sec[s.pv.k];
     if (!/^TON \d+° : COMMENT TU LE SAIS \? TOUCHE L'ANGLE QUI TE L'A DIT\.$/.test(s.cap || "")) pbs.push(nm + " : la question attendue n'est pas posée (« " + s.cap + " »)");
@@ -50,15 +53,20 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
   const regle = async (nm, o = {}) => {   // le 2e pas : les 3 règles ; o.rate : une mauvaise d'abord ; o.clavier : au clavier
     let s = await ps(); if (!s.pv || s.pv.step !== 2) { pbs.push(nm + " : on devrait en être à la règle"); return s; } for (const i of [0, 1, 2]) if (!(await has("p:o" + i))) pbs.push(nm + " : il manque une des 3 règles");
     if (!/RÈGLE \?/.test((s.msg || "") + " " + (s.cap || ""))) pbs.push(nm + " : la question de la règle n'est pas posée (« " + s.cap + " »)"); if (/LIGNE DROITE|EN FACE|MÊME PLACE|LE Z/.test(s.cap || "")) pbs.push(nm + " : la question souffle la règle (« " + s.cap + " »)");
-    const re = bonne(s), i = s.pv.labs.findIndex(l => re.test(l)); if (i < 0) { pbs.push(nm + " : la bonne règle n'est pas proposée (" + s.pv.labs.join(" | ") + ") pour " + s.pv.path); return s; }
+    const i = s.pv.keys.indexOf(s.pv.path); if (i < 0 || s.pv.keys.length !== 3 || new Set(s.pv.keys).size !== 3) { pbs.push(nm + " : il faut 3 couples différents, dont le bon (" + s.pv.keys.join(" | ") + ") pour " + s.pv.path); return s; }
+    s.pv.keys.forEach((o, j) => { if (s.pv.labs[j] !== nom(s, o)) pbs.push(nm + " : le bouton « " + s.pv.labs[j] + " » devrait dire « " + nom(s, o) + " »"); niv[s.pv.labs[j].includes(" = ") ? 1 : /SUPPLÉMENTAIRES|OPPOSÉS|CORRESPONDANTS|ALTERNES|COMPLÉMENTAIRES/.test(s.pv.labs[j]) ? 2 : 0] = true; });
     if (s.pv.at[0] && s.pv.at[0][0] !== s.pv.n) { await p.waitForTimeout(700); s = await ps(); const v = s.view, A = s.nodes[s.pv.n], B = s.nodes[s.pv.at[0][0]].sec[s.pv.at[0][1]], mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2; if (s.pan && (Math.abs(mx - (v[0] + v[2] / 2)) > v[2] / 2 - 20 || Math.abs(my - (v[1] + v[3] / 2)) > v[3] / 2 - 20)) pbs.push(nm + " : l'angle montré à l'autre croisement et l'angle à prouver ne sont pas ensemble à l'écran"); }
     if (o.photo || (s.pv.at[0] && s.pv.at[0][0] !== s.pv.n)) await look(nm + "-regle" + (s.pv.at[0][0] !== s.pv.n ? "-2-croisements" : "")); if (!s.pv.nu || !s.pv.at.length) pbs.push(nm + " : avant la règle, seuls les 2 angles doivent être entourés (pas le trait qui dit la règle)");
     if (o.rate) { const j = (i + 1) % 3, w0 = s.pw[s.pv.path] || 0; await tap("p:o" + j); await p.waitForTimeout(70); s = await ps(); await look(nm + "-regle-refusee"); if (!s.msg) pbs.push(nm + " : une règle refusée sans pourquoi"); if (!s.pv || s.pv.step !== 2) pbs.push(nm + " : une règle refusée ne doit pas finir la preuve"); if (s.pv && s.pv.nu) pbs.push(nm + " : après une règle refusée, le dessin devrait montrer ce qui relie les 2 angles"); if ((s.pw[s.pv.path] || 0) !== Math.min(3, w0 + 1)) pbs.push(nm + " : la règle ratée n'est pas retenue (" + JSON.stringify(s.pw) + ")"); }
     if (o.clavier) await p.keyboard.press(String(i + 1)); else await tap("p:o" + i); await p.waitForTimeout(80); s = await ps();
     if (s.pv && s.pv.step === 2) pbs.push(nm + " : la bonne règle ne finit pas la preuve"); return s;
   };
-  const donc = async nm => { let s = await ps(); if (s.wait && /DONC/.test(s.wait)) { await wt(450); await look(nm + "-donc"); await tap("p:go"); await p.waitForTimeout(110); s = await ps(); } else if (!/PROUVÉ\./.test(s.msg || "")) pbs.push(nm + " : la preuve finie ne dit rien (« " + s.msg + " » / « " + s.wait + " »)"); return s; };
-  const PL = { vu: true, hello: true, c: 3, card: { day: jour(), ok: false }, b: 5, pvu: true, pc: 3, pv: true, pvOn: false, jv: true, zv: true, jhello: true, jc: 3, jcard: { day: jour(), ok: false } };
+  const donc = async nm => { let s = await ps(); if (s.wait && /DONC/.test(s.wait)) {
+      const t = s.wait, g = t.match(/^ON SAIT : (\d+)°(?: ET (\d+)°)?(, ET LES RAILS ROSES SONT PARALLÈLES)?\. ¶ ([^¶]+)\. ¶ DONC (?:180° − (\d+)°(?: − (\d+)°)? = (\d+)°|(\d+)° AUSSI)\.$/);
+      if (!g) pbs.push(nm + " : la phrase finale n'a pas ses 3 lignes (« " + t + " »)"); else if (g[5] !== undefined && (180 - g[5] - (g[6] || 0) !== +g[7] || g[5] !== g[1] || (g[6] || "") !== (g[2] || ""))) pbs.push(nm + " : le calcul écrit est faux (« " + t + " »)"); else if (g[8] !== undefined && g[8] !== g[1]) pbs.push(nm + " : « aussi » ne reprend pas le nombre connu (« " + t + " »)");
+      await wt(450); await look(nm + "-donc"); await reste("planWait", 6, nm + "-donc"); await tap("p:go"); await p.waitForTimeout(110); s = await ps();
+      while (s.wait && /ON ÉCRIT :|S'APPELLE LE SOMMET|^ALTERNES :/.test(s.wait)) { noms++; if (s.wait.length > 72) pbs.push(nm + " : la phrase du vrai nom est trop longue pour un petit écran (« " + s.wait + " »)"); await wt(450); await look(nm + "-vrai-nom-" + noms); await reste("planWait", 6, nm + "-vrai-nom"); await tap("p:go"); await p.waitForTimeout(110); s = await ps(); } } else if (!/PROUVÉ\./.test(s.msg || "")) pbs.push(nm + " : la preuve finie ne dit rien (« " + s.msg + " » / « " + s.wait + " »)"); return s; };
+  const PL = { vu: true, hello: true, c: 3, card: { day: jour(), ok: false }, b: 5, pvu: true, pc: 3, pv: true, pvOn: false, jv: true, zv: true, jhello: true, jc: 3, jcard: { day: jour(), ok: false }, nm: { line: 1, face: 1, corr: 1, zed: 1 } };   // (une preuve du premier coup déjà faite par règle : la suivante présente le vrai nom)
   try {
     await p.goto(URL0); await sauve({ pl: PL }); await p.reload(); await p.waitForTimeout(400); await ouvrir();
     /* ---------- la piste libre : le bouton, le choix ---------- */
@@ -127,6 +135,10 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
       await lire(/TOUT LE PLAN EST ALLUMÉ/, "surprise-fin"); await up(q => q.mode === "end", "la fin du grand plan"); await wt(1300); await look("surprise-ecran"); await tap("again"); await ph("city");
     }
     await tap("piste"); await ph("piste"); await tap("gplan"); await up(q => q.mode === "menu", "le choix"); await p.waitForTimeout(90); await tap("p:pvt"); await p.waitForTimeout(90); await look("grand-plan-preuve-partout"); if (!(await st()).pl.pvOn) pbs.push("grand plan : la case PREUVE PARTOUT ne se coche pas"); await tap("p:pvt"); await p.waitForTimeout(60); if ((await st()).pl.pvOn) pbs.push("grand plan : la case PREUVE PARTOUT ne se décoche pas");
+    if (!noms) pbs.push("aucun vrai nom n'a été présenté (« ON ÉCRIT … ») alors qu'il était dû à la 2e preuve du premier coup"); console.log("vrais noms présentés : " + noms);
+    /* ---------- plus tard (5 preuves du premier coup par règle) : les vrais noms seuls ---------- */
+    await sauve({ pl: { ...PL, prh: true, ptv: true, nm: { line: 5, face: 5, corr: 5, zed: 5 } } }); await p.reload(); await p.waitForTimeout(400); await ouvrir(); await tap("piste"); await ph("piste"); await tap("gpreuve"); await up(q => q.mode === "menu" && q.pm, "le choix"); await p.waitForTimeout(90); await tap("p:v1");
+    { niv = {}; let s = await question("vrais-noms"), a = s.pv.src[0]; await touche(a[0], a[1]); await p.waitForTimeout(300); await look("vrais-noms-regle"); await regle("vrais-noms"); await donc("vrais-noms"); if (!niv[2] && !niv[0]) pbs.push("vrais noms : aucun bouton lu"); if (niv[1]) pbs.push("vrais noms : à 5 preuves, le bouton ne doit plus dire les 2 mots"); await tap("p:quit"); await ph("city"); }
     /* ---------- sans le pouvoir : pas de bouton ---------- */
     await sauve({ pl: { vu: true, hello: true, c: 3, card: { day: jour(), ok: false }, b: 5 } }); await p.reload(); await p.waitForTimeout(400); await ouvrir(); await tap("piste"); await ph("piste"); await wt(150); await look("piste-sans-pouvoir"); if (await has("gpreuve")) pbs.push("piste libre : LA PREUVE est là sans le pouvoir");
   } catch (e) { pbs.push(String(e.message || e).slice(0, 900)); await p.screenshot({ path: `${out}/zz-bloque.png` }); }

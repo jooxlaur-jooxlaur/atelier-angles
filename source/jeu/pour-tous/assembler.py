@@ -5,7 +5,7 @@
 import sys, io
 JEUX = {
     "debut": dict(
-        source="debut/debut.js", avant=["miroirs/bande.js", "plan/plan.js"], sortie="debut-180.html", titre="180 · le début (essai)", cle="angles-180-debut", version="0.14", nom="LE DÉBUT",
+        source="debut/debut.js", avant=["miroirs/bande.js", "plan/plan.js"], sortie="debut-180.html", titre="180 · le début (essai)", cle="angles-180-debut", version="0.15", nom="LE DÉBUT",
         aria="180, le début : ton rider s'arrête sur un plateau. Fais-le tourner (au doigt, à la souris, ou avec les flèches du clavier), puis ROULE (touche Entrée).",
         entete="""/* ================= 180 · LE DÉBUT (essai, 16 décembre 2026) =================
    Pourquoi : l'adulte a joué la course 0.3 « dans la tête du joueur » qui ne connaît rien aux angles : « pourquoi il y a marqué 35 ici ?
