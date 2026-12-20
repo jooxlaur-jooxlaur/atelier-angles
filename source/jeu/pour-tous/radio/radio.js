@@ -26,6 +26,12 @@
      fab3-4  : 2 rails roses : le couple ne suffit pas, il faut toucher aussi les rails roses (« ET (CD) // (EF) »)
      fab5    : 2 nombres, 2 chemins justes ; fab6 : 2 nombres, un seul va au rider en 1 couple
      (SAVE.rd.fb = vu ; ensuite « F » se mêle aux autres moments de la piste libre)
+   0.20, LE VRAI NOM DU COUPLE (20 décembre, l'adulte a lu « ^KOT ET ^EOB SONT EN FACE. » et demandé si c'était juste en maths : non) :
+     dans une preuve ÉCRITE (trou, ptrou, fab), le couple porte toujours son nom du cahier : OPPOSÉS PAR LE SOMMET, SUPPLÉMENTAIRES,
+     CORRESPONDANTS, ALTERNES-INTERNES. Si le joueur ne l'a pas encore vu (PLAN.nlev = 0), le jeu le présente d'abord, une phrase à la fois
+     (les phrases de RINTRO, plan.js) : avant la preuve à trou (elle est déjà écrite) ; dans la preuve à fabriquer, APRÈS son choix
+     (il choisit avec le mot qu'il a, « SONT EN FACE » ; le présenter avant, ce serait souffler la réponse). Puis SAVE.pl.nv[couple] le note :
+     1 = présenté (le bouton porte les 2 mots, « EN FACE = OPPOSÉS PAR LE SOMMET ») ; 4 = 3 réussites du premier coup depuis (le vrai nom seul).
    L'aide vient par marches : le pourquoi du raté ; au 2e, le sommet bat (ou la route demandée se dessine) ; au 3e, la réponse est donnée.
    La sauvegarde : SAVE.rd = { vu (l'histoire a été vue), c (cases), card { day, ok }, b (riders), hello }.
    La scène : enter, update, draw, down, move, up, key, press, st, etat, card ; ses boutons s'appellent r:… ; G.ph « radio ». */
@@ -66,8 +72,12 @@ const RADIO = (() => {
   const rfig = two => { for (let i = 0; ; i++) { const F = rfig0(two); if (i > 40 || !(F.secs || []).some(q => names(q).some(n => !motOk(n.join(""))))) return F; } };   /* 0.17 : des lettres au hasard ne doivent jamais écrire « NUL » (ni un autre mot de la liste GROS de base.js) */
   const rfigP = () => { for (let i = 0; ; i++) { const F = pinkF(pickN(POOL, 8), 5 * (rnd(7) - 3), [60, 65, 70, 75, 105, 110, 115, 120][rnd(8)]); if (i > 40 || !F.secs.some(q => names(q).some(n => !motOk(n.join(""))))) return F; } };
   /* ---------- les mots du couple : ceux que le joueur a déjà (plan.js les amène peu à peu) ---------- */
-  const lv = o => (typeof PLAN !== "undefined" && PLAN.nlev ? PLAN.nlev(o) : 0), couple = rel => rel === "face" ? (lv("face") ? "SONT OPPOSÉS PAR LE SOMMET" : "SONT EN FACE") : (lv("line") ? "SONT SUPPLÉMENTAIRES" : "FONT UNE LIGNE DROITE");
-  const couple2 = rel => rel === "corr" ? (lv("corr") ? "SONT CORRESPONDANTS" : "SONT À LA MÊME PLACE") : (lv("zed") ? "SONT ALTERNES-INTERNES" : "FONT UN Z");
+  const hasP = () => typeof PLAN !== "undefined" && !!PLAN.nlev, lv = o => (hasP() ? PLAN.nlev(o) : 0), rl = o => (hasP() && PLAN.nv(o) >= 4 ? 2 : lv(o));   /* le niveau du nom : 0 = pas encore vu, 1 = présenté (récent), 2 = su */
+  const VRAI = { face: "SONT OPPOSÉS PAR LE SOMMET", line: "SONT SUPPLÉMENTAIRES", corr: "SONT CORRESPONDANTS", zed: "SONT ALTERNES-INTERNES" }, RUE = { face: "SONT EN FACE", line: "FONT UNE LIGNE DROITE", corr: "SONT À LA MÊME PLACE", zed: "FONT UN Z" };
+  const couple = rel => VRAI[rel], couple2 = couple;   /* 0.20 : dans une preuve écrite, toujours le nom du cahier */
+  const bLab = o => (rl(o) === 0 ? RUE[o] : rl(o) === 1 ? PLAN.rn2(o) : VRAI[o]);   /* le bouton : le mot que le joueur a déjà ; puis les 2 (« EN FACE = OPPOSÉS PAR LE SOMMET ») tant que le nom est récent ; puis le vrai nom seul */
+  const nomIntro = o => { const A = hasP() ? PLAN.rintro(o) : []; return o === "face" ? A.slice(-1) : A; };   /* les phrases qui présentent le nom (celles des plans ; « sommet » est déjà dit à la radio : sa phrase ne revient pas) */
+  const nomVu = (o, how, pres) => { if (hasP()) { const n = PLAN.nvu(o); jlog(pres ? "vrai nom présenté (radio)" : "vrai nom : une réussite de plus", { regle: o, compte: n, ou: how }); } };
   const ptrouTxt = (t, n) => { const g = nm3(cn(t.g)), x = nm3(cn(t.x)); return "ON SAIT : " + g + " = " + t.g.deg + "° ET " + nm2(endsN(t.F, t.gi)) + " // " + (n ? nm2(n) : "?") + ". ¶ " + g + " ET " + x + " " + couple2(t.rel) + ". ¶ DONC " + x + " = " + t.val + "°."; };
   const trouTxt = (t, n) => { const g = nm3(cn(t.g)), x = n ? nm3(n) : "?"; return "ON SAIT : " + g + " = " + t.g.deg + "°. ¶ " + g + " ET " + x + " " + couple(t.rel) + ". ¶ DONC " + x + " = " + (t.rel === "line" ? "180° − " + t.g.deg + "° = " : "") + t.val + "°."; };
   /* ---------- les moments ---------- */
@@ -75,7 +85,7 @@ const RADIO = (() => {
     lire: (F, o = {}) => { const q = o.ask ? sk(F, keyOf(F, o.ask)) : F.secs[rnd(F.secs.length)], N = names(q); return { kind: "lire", F, tgt: [q.key], ask: N[rnd(N.length)], rider: true, ...o }; },
     ecrire: (F, o = {}) => { const q = o.at ? sk(F, keyOf(F, o.at)) : F.secs[rnd(F.secs.length)]; return { kind: "ecrire", F, tgt: [q.key], ring: q.key, rider: true, ...o }; },
     trou: (F, o = {}) => { const g = o.at ? sk(F, keyOf(F, o.at)) : F.secs[rnd(F.secs.length)], rel = o.rel || (Math.random() < 0.5 ? "face" : "line"), S = F.secs.filter(q => q.v === g.v && q !== g), opp = S.find(q => q.A1 !== g.A1 && q.A1 !== g.A2 && q.A2 !== g.A1 && q.A2 !== g.A2);
-      return { kind: "trou", F, g, rel, tgt: rel === "face" ? [opp.key] : S.filter(q => q !== opp).map(q => q.key), val: rel === "face" ? g.deg : 180 - g.deg, ...o }; },
+      return { kind: "trou", F, g, rel, tgt: rel === "face" ? [opp.key] : S.filter(q => q !== opp || g.deg === 90).map(q => q.key),   /* 0.20 : « supplémentaires » parle d'une somme, pas d'une place : à 90°, l'angle d'en face l'est aussi (jamais refusé) */ val: rel === "face" ? g.deg : 180 - g.deg, ...o }; },
   };
   T.rail = (F, o = {}) => ({ kind: "rail", F, tgt: rnd(F.rails.length), rider: true, ...o });
   T.para = (F, o = {}) => ({ kind: "para", F, ...o });
@@ -114,7 +124,7 @@ const RADIO = (() => {
   const fabWhy = (t, g, o, R) => { const a = nm3(cn(g)), b = nm3(cn(t.x)), tr = nm2(endsN(t.F, 0)), same = g.v === t.x.v;
     if (!same && (o === "face" || o === "line")) return a + " EST EN " + g.v + ", " + b + " EN " + t.x.v + " : PAS LE MÊME CROISEMENT.";
     if (same && (o === "corr" || o === "zed")) return "MÊME CROISEMENT, " + g.v + ". " + (o === "corr" ? (lv("corr") ? "CORRESPONDANTS" : "LA MÊME PLACE") : (lv("zed") ? "ALTERNES-INTERNES" : "LE Z")) + " : D'UN CROISEMENT À L'AUTRE.";
-    if (o === "face") return "ILS SONT CÔTE À CÔTE, PAS EN FACE."; if (o === "line") return "ILS SONT EN FACE, PAS CÔTE À CÔTE.";
+    if (o === "face") return "ILS SONT CÔTE À CÔTE, PAS EN FACE."; if (o === "line") return rl("line") ? "ILS SONT EN FACE : ÉGAUX, PAS 180° ENSEMBLE." : "ILS SONT EN FACE, PAS CÔTE À CÔTE.";   /* (le pourquoi suit le mot du bouton : une ligne droite est une place, « supplémentaires » est une somme) */
     return o === "corr" ? "ILS SONT DE CHAQUE CÔTÉ DE " + tr + " : PAS À LA MÊME PLACE." : "ILS SONT DU MÊME CÔTÉ DE " + tr + " : PAS UN Z."; };
   const STORY3 = () => { const F1 = croix(["E", "O", "K", "B", "T"], 15, 65), F2 = croix(["A", "S", "D", "R", "N"], -20, 120), F3 = pinkF(["A", "G", "H", "B", "C", "D", "E", "F"], -5, 70), F4 = pinkF(["K", "R", "S", "N", "T", "I", "L", "P"], 8, 115), F5 = pinkF(["N", "V", "O", "P", "K", "E", "D", "B"], -8, 65);
     return [
@@ -160,8 +170,9 @@ const RADIO = (() => {
   function arrive() {
     const t = cur(), m = M6(); Object.assign(B, { mode: "pick", nm: [], falls: 0, given: null, help: false, msg: null, wait: null, fly: null, bad: null, lit: null, litR: null, okNm: null, idle: 0, lt: 0, exp: t.exp || null, kb: false, curS: 0, moved: false, tries: 0, gv: null, gave: false, fs: t.kind === "fab" ? { g: null, par: false, c: null, step: 1, opts: [], nums: [], off: [], offN: [], need: false, told: false } : null });
     if (t.id === "route") intro("lettres", "route");
-    const first = t.card && !m.hello, Hs = t.hello ? t.hello.slice() : first ? ["SANS AIDE. 3 RÉUSSITES DU PREMIER COUP : TA CARTE."] : B.run === "conf" && B.k === 0 ? ["CONFIRME TA CARTE : 2 ANGLES SANS AIDE."] : null;
-    if (Hs) { B.lock = true; chain(Hs, () => { B.lock = false; B.idle = 0; if (first) { m.hello = true; save(); } }); } else B.lock = false;
+    const first = t.card && !m.hello, NI = (t.kind === "trou" || t.kind === "ptrou") && !lv(t.rel) ? nomIntro(t.rel) : null; let Hs = t.hello ? t.hello.slice() : first ? ["SANS AIDE. 3 RÉUSSITES DU PREMIER COUP : TA CARTE."] : B.run === "conf" && B.k === 0 ? ["CONFIRME TA CARTE : 2 ANGLES SANS AIDE."] : null;
+    if (NI && NI.length) { Hs = Hs ? [Hs[0], ...NI, ...Hs.slice(1)] : NI; B.ni = true; } else B.ni = false;   /* 0.20 : la preuve à trou est déjà écrite : le vrai nom du couple est présenté juste avant (après « une preuve du cahier », avant « il y manque… ») */
+    if (Hs) { B.lock = true; chain(Hs, () => { B.lock = false; B.idle = 0; if (B.ni) nomVu(t.rel, t.id, true); if (first) { m.hello = true; save(); } }); } else B.lock = false;
     jlog("radio", { n: B.k + 1, nom: t.id, quoi: t.kind, demande: t.kind === "lire" ? t.ask.join("") : t.kind === "trou" ? cn(t.g).join("") + " = " + t.g.deg + " (" + t.rel + ")" : t.kind === "fab" ? cn(t.x).join("") + " ? on sait " + t.gs.map(q => cn(q).join("") + " = " + q.deg + " (" + (relOf(t.F, q, t.x) || "aucun couple") + ")").join(", ") : t.ring ? cn(sk(t.F, t.ring)).join("") : "" });
   }
   B.enter = (o = {}) => {
@@ -197,6 +208,7 @@ const RADIO = (() => {
     if (t.rider) { B.crew++; SND.card(); }
     if (t.card && B.falls === 0 && m.c < 3) { m.c++; save(); jlog("case gagnée", { carte: "le nom", cases: m.c }); }
     if (t.conf && B.falls === 0) B.confOk++;
+    if (t.kind === "trou" && B.falls === 0 && !B.ni) nomVu(t.rel, t.id); if (t.kind === "fab" && B.fs.c && !B.fs.cbad && !B.fs.ni) nomVu(B.fs.c, t.id);   /* (trouver l'angle d'après le nom du couple, ou choisir le bon couple du premier coup : le nom devient moins récent) */
     if (B.run === "encore" && B.falls === 0) { SAVE.lum = (SAVE.lum || 0) + 1; B.gain++; save(); }   // la piste libre : une réussite du premier coup allume une lumière de la ville
     jlog(t.kind === "lire" ? "angle allumé par son nom" : t.kind === "fab" ? "preuve écrite" : "angle nommé", { n: B.k + 1, nom: t.id, ecrit: t.kind === "fab" ? fabTxt(t, B.fs, true) : n.join(""), rates: B.falls, donne: B.given || B.gave ? "oui" : "non" });
     const A = after(t, n); if (A.length) chain(A, next);
@@ -205,7 +217,7 @@ const RADIO = (() => {
     const t = cur(); B.falls++; B.idle = 0; B.msg = { s, col: C.ora }; if (B.falls === 2) B.help = true; jlog("raté", { n: B.k + 1, nom: t.id, dit: s });
     if (B.falls < 3) return;
     if (t.kind === "fab") { const f = B.fs, R = relOf(t.F, f.g, t.x); B.given = true; B.gave = true; B.bad = null; B.gv = !f.g ? "g" : f.need ? "par" : f.step === 2 ? "c" : "n";   /* (la réponse de l'étape où il est, pas toute la preuve) */
-      B.msg = { s: "PAS GRAVE. " + (B.gv === "g" ? "TOUCHE LE " + t.gs.find(q => relOf(t.F, q, t.x)).deg + "°." : B.gv === "par" ? "TOUCHE UN RAIL ROSE." : B.gv === "c" ? "ILS " + cLab(R) + "." : (R === "line" ? "180° − " + f.g.deg + "° = " : "ILS SONT ÉGAUX : ") + t.val + "°."), col: C.yel }; return jlog("réponse donnée (3e raté)", { n: B.k + 1, etape: B.gv }); }
+      B.msg = { s: "PAS GRAVE. " + (B.gv === "g" ? "TOUCHE LE " + t.gs.find(q => relOf(t.F, q, t.x)).deg + "°." : B.gv === "par" ? "TOUCHE UN RAIL ROSE." : B.gv === "c" ? "ILS " + (rl(R) ? VRAI : RUE)[R] + "." : (R === "line" ? "180° − " + f.g.deg + "° = " : "ILS SONT ÉGAUX : ") + t.val + "°."), col: C.yel }; return jlog("réponse donnée (3e raté)", { n: B.k + 1, etape: B.gv }); }
     if (K2(t)) { const F = t.F, o = t.kind === "para" ? F.par.find(i => !B.nm.length || i !== railOf(F, B.nm[0], B.nm[1])) : -1, rest = t.kind === "para" ? (B.nm.length ? endsN(F, o) : [...endsN(F, F.par[0]), ...endsN(F, F.par[1])]) : endsN(F, t.kind === "ptrou" ? t.ti : t.tgt);
       B.given = B.nm.concat(rest); B.bad = null; B.msg = { s: "PAS GRAVE. TOUCHE " + rest.join(", PUIS ") + ".", col: C.yel }; return jlog("réponse donnée (3e raté)", { n: B.k + 1 }); }
     const q = sk(t.F, t.tgt[0]);
@@ -241,7 +253,7 @@ const RADIO = (() => {
     B.bad = { n, res }; SND.no();
     if (t.kind === "libre") { B.tries++; const e = cn(F.secs.find(q => q.key !== t.first)); B.msg = { s: B.tries >= 3 ? (s || n.join(", ") + " : LE MÊME ANGLE.") + " ESSAIE " + e.join(", ") + "." : s || n.join(", ") + " : LE MÊME ANGLE. CHERCHE UNE AUTRE ROUTE.", col: C.ora }; return jlog("route essayée", { route: n.join(""), dit: B.msg.s }); }   // (on essaie : rien n'est compté ; au 3e essai, le jeu propose une route : jamais bloqué)
     if (!s) { const q = sk(F, res.key), tv = sk(F, t.tgt[0]).v;
-      if (t.kind === "trou") s = res.key === t.g.key ? nm3(n) + " : CELUI-LÀ, ON LE SAIT DÉJÀ." : q.v !== t.g.v ? nm3(n) + " EST EN " + m + ". ICI, TOUT SE PASSE EN " + t.g.v + "." : t.rel === "face" ? nm3(n) + " N'EST PAS EN FACE DE " + nm3(cn(t.g)) + "." : nm3(n) + " EST EN FACE DE " + nm3(cn(t.g)) + ", PAS À CÔTÉ.";
+      if (t.kind === "trou") s = res.key === t.g.key ? nm3(n) + " : CELUI-LÀ, ON LE SAIT DÉJÀ." : q.v !== t.g.v ? nm3(n) + " EST EN " + m + ". ICI, TOUT SE PASSE EN " + t.g.v + "." : t.rel === "face" ? nm3(n) + " N'EST PAS EN FACE DE " + nm3(cn(t.g)) + "." : nm3(n) + " EST EN FACE DE " + nm3(cn(t.g)) + " : ÉGAUX, PAS 180° ENSEMBLE.";
       else s = q.v !== tv ? nm3(n) + " EST EN " + m + ". " + (t.rider ? "LE RIDER" : "L'ANGLE ENTOURÉ") + " EST EN " + tv + "." : "ÇA, C'EST " + nm3(n) + ". " + (t.rider ? "LE RIDER" : "L'ANGLE ENTOURÉ") + " EST À CÔTÉ."; }
     fail(s);
   }
@@ -266,15 +278,20 @@ const RADIO = (() => {
   }
   function fabC(i) {   // un couple choisi
     const t = cur(), f = B.fs; if (!fabLive() || !f.g || f.step !== 2 || f.need) return; const o = f.opts[i], R = relOf(t.F, f.g, t.x); if (!o || f.off.includes(o) || (B.given && !(B.gv === "c" && o === R))) return; B.idle = 0;
-    if (o !== R) { f.off.push(o); SND.no(); return fail(fabWhy(t, f.g, o, R)); }
+    if (o !== R) { f.off.push(o); f.cbad = true; SND.no(); return fail(fabWhy(t, f.g, o, R)); }
     ungive("c"); f.c = R; B.msg = null; B.bad = null; SND.tick(); jlog("couple choisi", { couple: R });
+    if (!lv(R) && nomIntro(R).length) { f.ni = true; return chain(nomIntro(R), () => { nomVu(R, t.id, true); B.idle = 0; fabC2(); }); }   /* 0.20 : il a choisi avec le mot qu'il a ; le nom du cahier vient maintenant (chaque phrase attend), et la ligne s'écrit avec lui */
+    fabC2();
+  }
+  function fabC2() {   // le couple est écrit : il manque peut-être un indice, sinon le DONC
+    const t = cur(), f = B.fs, R = f.c;
     if ((R === "corr" || R === "zed") && !f.par) { f.need = true; if (t.disc && !f.told) { f.told = true; B.msg = { s: "OUI. MAIS POURQUOI ÉGAUX ? IL MANQUE UN INDICE : TOUCHE-LE.", col: C.wht }; return jlog("indice manquant (découverte, pas compté)"); } return fail("IL MANQUE UN INDICE. POURQUOI SERAIENT-ILS ÉGAUX ? TOUCHE-LE."); }   /* (la 1re fois, c'est la découverte : rien n'est compté) */
     if ((R === "face" || R === "line") && f.par) { f.par = false; B.msg = { s: parNm(t.F) + " NE SERT PAS ICI : LES 2 ANGLES ONT LE MÊME SOMMET.", col: C.wht }; }
     fabStep3();
   }
   function fabN(i) {   // le nombre du DONC
     const t = cur(), f = B.fs; if (!fabLive() || f.step !== 3) return; const v = f.nums[i]; if (v === undefined || f.offN.includes(v) || (B.given && v !== t.val)) return; B.idle = 0;
-    if (v !== t.val) { f.offN.push(v); SND.no(); return fail(f.c !== "line" ? "ICI, LES 2 ANGLES SONT ÉGAUX." + (v === 180 - f.g.deg ? " PAS 180° À EUX 2." : "") : v === f.g.deg ? "UNE LIGNE DROITE : 180° À EUX 2. PAS ÉGAUX." : "UNE LIGNE DROITE, C'EST 180°. PAS 90°."); }
+    if (v !== t.val) { f.offN.push(v); SND.no(); return fail(f.c !== "line" ? "ICI, LES 2 ANGLES SONT ÉGAUX." + (v === 180 - f.g.deg ? " PAS 180° À EUX 2." : "") : v === f.g.deg ? "SUPPLÉMENTAIRES : 180° À EUX 2. PAS ÉGAUX." : "SUPPLÉMENTAIRES : 180° À EUX 2. PAS 90°."); }
     ok(cn(t.x));
   }
   function next() {
@@ -365,7 +382,7 @@ const RADIO = (() => {
       rr(bx, by, bw, bh, 14); ctx.fillStyle = off ? "rgba(22,26,54,.5)" : hot ? "rgba(255,210,63," + (0.18 + 0.3 * pulse).toFixed(2) + ")" : C.bg2; ctx.fill(); ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = off ? C.dim : C.yel; if (off) ctx.setLineDash([4, 6]); ctx.stroke(); ctx.restore();
       if (!off) flash(id, bx, by, bw, bh); L.forEach((l, j) => text(l, bx + bw / 2, by + bh / 2 + (j - (L.length - 1) / 2) * lh, { size: z, wt: 900, col: off ? C.dim : C.wht }));
       if (!off) { hit(id, bx, by, bw, bh); HITS[HITS.length - 1].btn = true; } };
-    if (f.step === 2 && f.g && !f.need) f.opts.forEach((o, i) => one("r:c" + i, cLab(o), x, y1 - (3 - i) * U.fbh - (2 - i) * 6, w, U.fbh, f.off.includes(o), B.given && B.gv === "c" && o === R));
+    if (f.step === 2 && f.g && !f.need) f.opts.forEach((o, i) => one("r:c" + i, bLab(o), x, y1 - (3 - i) * U.fbh - (2 - i) * 6, w, U.fbh, f.off.includes(o), B.given && B.gv === "c" && o === R));
     if (f.step === 3) f.nums.forEach((v, i) => { const bw = (w - 16) / 3; one("r:n" + i, v + "°", x + i * (bw + 8), y1 - 52, bw, 52, f.offN.includes(v), B.given && v === t.val, 20); });
   }
   B.draw = now => {
@@ -456,7 +473,7 @@ const RADIO = (() => {
   B.etat = () => { const m = SAVE.rd || {}; return { open: !!(typeof PLAN !== "undefined" && PLAN.etat().jcard) || B.direct, card: m.card || null, c: m.c || 0, b: m.b || 0, vu: !!m.vu, dv: !!m.dv, fb: !!m.fb, conf: canConf() }; };
   B.st = () => { const t = cur(), g = B.geo, m = M6(), F = t && t.F, P = {}, Sx = []; if (g && F && B.mode !== "end") { Object.keys(F.pts).forEach(L => { P[L] = g.S(F.pts[L]); }); F.secs.forEach(q => { const O = g.S(F.pts[q.v]), a = q.a1 + q.da / 2, r = g.rs[q.v] * 0.7; Sx.push({ key: q.key, v: q.v, nm: cn(q).join(""), deg: q.deg, x: O[0] + r * Math.cos(a), y: O[1] + r * Math.sin(a) }); }); }
     let fab = null; if (t && t.kind === "fab" && B.fs && g && B.mode !== "end") { const f = B.fs, chips = t.gs.concat([t.x]).map(q => midG(g, F, q, g.rs[q.v] + 24)); let pk = null, bd = -1; if (F.par) F.par.forEach(i => [0, 1].forEach(e => { const r = F.rails[i], c = g.S(F.pts[r[e ? r.length - 1 : 0]]), d = Math.min(...chips.map(k => Math.hypot(k[0] - c[0], k[1] - c[1]))); if (d > bd) { bd = d; pk = c; } }));
-      fab = { step: f.step, g: f.g ? f.g.key : null, par: f.par, c: f.c, need: f.need, opts: f.opts.slice(), labs: f.opts.map(cLab), off: f.off.slice(), nums: f.nums.slice(), offN: f.offN.slice(), gs: t.gs.map(q => ({ key: q.key, nm: cn(q).join(""), deg: q.deg, rel: relOf(F, q, t.x) })), x: t.x.key, xn: cn(t.x).join(""), val: t.val, pk, gv: B.gv, two: t.two === undefined ? null : t.two, txt: fabTxt(t, f), fin: f.c ? fabTxt(t, f, true) : null }; }
-    return { fab, fb: !!m.fb, run: B.run, k: B.k, n: B.list.length, id: t ? t.id : null, kind: t ? t.kind : null, mode: B.mode, nm: B.nm.join(""), ask: t && t.ask ? t.ask.join("") : null, need: t ? need(t) : 3, par: F && F.par ? F.par.slice() : [], rtgt: !t || !K2(t) ? [] : t.kind === "para" ? F.par.slice() : [t.kind === "ptrou" ? t.ti : t.tgt], gi: t && t.kind === "ptrou" ? t.gi : null, x: t && t.x ? { key: t.x.key, nm: cn(t.x).join("") } : null, litR: B.litR ? B.litR.slice() : null, free: !!(t && t.free), dv: !!m.dv, tgt: t && Array.isArray(t.tgt) ? t.tgt.slice() : [], oks: t && Array.isArray(t.tgt) && F ? [].concat(...t.tgt.map(k => names(sk(F, k)).map(n => n.join("")))) : [], g: t && t.g ? { key: t.g.key, v: t.g.v, nm: cn(t.g).join(""), deg: t.g.deg } : null, rel: t ? t.rel || null : null, val: t ? t.val || null : null, prev: B.prev ? B.prev.join("") : null, exp: B.exp ? B.exp.join("") : null, given: Array.isArray(B.given) ? B.given.join("") : !!B.given, help: !!B.help, falls: B.falls, msg: B.msg ? B.msg.s : null, wait: B.wait ? B.wait.s : null, cap: (B.cap() || [null])[0], lock: !!B.lock, lit: B.lit, okNm: B.okNm ? B.okNm.join("") : null, bad: !!B.bad, pts: P, secs: Sx, vs: F ? F.vs.slice() : [], rails: F ? F.rails.map(r => r.join("")) : [], hand: !!B.handOn, kb: !!B.kb, curS: B.curS, cases: m.c, card: m.card || null, vu: !!m.vu, crew: B.crew, show: B.show }; };
+      fab = { step: f.step, g: f.g ? f.g.key : null, par: f.par, c: f.c, need: f.need, opts: f.opts.slice(), labs: f.opts.map(bLab), lvs: f.opts.map(rl), ni: !!f.ni, off: f.off.slice(), nums: f.nums.slice(), offN: f.offN.slice(), gs: t.gs.map(q => ({ key: q.key, nm: cn(q).join(""), deg: q.deg, rel: relOf(F, q, t.x) })), x: t.x.key, xn: cn(t.x).join(""), val: t.val, pk, gv: B.gv, two: t.two === undefined ? null : t.two, txt: fabTxt(t, f), fin: f.c ? fabTxt(t, f, true) : null }; }
+    return { fab, ni: !!B.ni, nv: hasP() ? { face: PLAN.nv("face"), line: PLAN.nv("line"), corr: PLAN.nv("corr"), zed: PLAN.nv("zed") } : {}, fb: !!m.fb, run: B.run, k: B.k, n: B.list.length, id: t ? t.id : null, kind: t ? t.kind : null, mode: B.mode, nm: B.nm.join(""), ask: t && t.ask ? t.ask.join("") : null, need: t ? need(t) : 3, par: F && F.par ? F.par.slice() : [], rtgt: !t || !K2(t) ? [] : t.kind === "para" ? F.par.slice() : [t.kind === "ptrou" ? t.ti : t.tgt], gi: t && t.kind === "ptrou" ? t.gi : null, x: t && t.x ? { key: t.x.key, nm: cn(t.x).join("") } : null, litR: B.litR ? B.litR.slice() : null, free: !!(t && t.free), dv: !!m.dv, tgt: t && Array.isArray(t.tgt) ? t.tgt.slice() : [], oks: t && Array.isArray(t.tgt) && F ? [].concat(...t.tgt.map(k => names(sk(F, k)).map(n => n.join("")))) : [], g: t && t.g ? { key: t.g.key, v: t.g.v, nm: cn(t.g).join(""), deg: t.g.deg } : null, rel: t ? t.rel || null : null, val: t ? t.val || null : null, prev: B.prev ? B.prev.join("") : null, exp: B.exp ? B.exp.join("") : null, given: Array.isArray(B.given) ? B.given.join("") : !!B.given, help: !!B.help, falls: B.falls, msg: B.msg ? B.msg.s : null, wait: B.wait ? B.wait.s : null, cap: (B.cap() || [null])[0], lock: !!B.lock, lit: B.lit, okNm: B.okNm ? B.okNm.join("") : null, bad: !!B.bad, pts: P, secs: Sx, vs: F ? F.vs.slice() : [], rails: F ? F.rails.map(r => r.join("")) : [], hand: !!B.handOn, kb: !!B.kb, curS: B.curS, cases: m.c, card: m.card || null, vu: !!m.vu, crew: B.crew, show: B.show }; };
   return B;
 })();

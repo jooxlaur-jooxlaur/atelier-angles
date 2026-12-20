@@ -6,7 +6,8 @@
      le sommet au milieu, et l'angle entouré est bien entre les 2 autres points ; aucune lettre en double ;
    - après l'angle montré : « ^AOB ET ^COD : QUELLE RÈGLE ? » (la question ne souffle toujours pas la règle) ;
    - la phrase finale a ses 3 lignes avec les noms (ON SAIT : ^AOB = 65°. / ^AOB ET ^COD … / DONC ^COD = 65°.), le calcul est juste, elle attend ;
-   - le couple s'écrit avec le mot que le joueur a déjà (de la rue, puis du cahier).
+   - le couple s'écrit avec le mot que le joueur a déjà (de la rue, puis du cahier) ;
+   - 0.20 : un vrai nom déjà présenté à la radio (SAVE.pl.nv) s'écrit tout de suite dans le plan, et n'y est pas présenté une 2e fois.
    NODE_PATH=… node pour-tous/tests/noms.js <dossier> [414|320|896couche|360|1280|568couche|393] [vite] */
 const { chromium } = require("playwright"); const path = require("path"), commun = require("./commun");
 const out = process.argv[2] || "captures-noms", size = process.argv[3] || "414", vite = process.argv.includes("vite"), VP = commun.TAILLES[size];
@@ -42,7 +43,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
   const pose = async () => { let s = await ps(); for (let i = 0; i < 14 && s.pv && !s.pv.pts.every(q => q.vis); i++) { await p.waitForTimeout(130); s = await ps(); } await p.waitForTimeout(vite ? 200 : 500); return ps(); };   // la vue a fini de glisser (ou 2 secondes ont passé)
   const surNombre = (s, nm) => { const z = Math.min(1, s.z || 1); s.pv.pts.forEach(q => { if (!q.vis) return; s.nodes.forEach(N => N.sec.forEach(c => { if (c.val === undefined || c.val === null || !(c.g || c.lit)) return; if (Math.hypot(Math.max(0, Math.abs(q.x - c.lx) - 20 * z), Math.max(0, Math.abs(q.y - c.ly) - 9 * z)) < 12) pbs.push(nm + " : la lettre " + q.l + " est posée sur le nombre " + c.val + "° (zoom " + (s.z || 1).toFixed(2) + " ; point " + q.k + ", à " + q.d + " du sommet ; les points : " + s.pv.pts.map(o => o.l + " " + o.k + " " + o.d).join(", ") + ")"); })); }); };
   let GROS = [];   // les mots interdits, lus dans la page une fois ouverte
-  let faites = 0, horsVue = 0, coupes = 0, DV = false, deuxDroites = 0;   /* DV : les droites sont vues à la radio (0.18) */ const chemins = {}, mots = {};
+  let faites = 0, horsVue = 0, coupes = 0, DV = false, deuxDroites = 0, NV = false, redits = 0;   /* DV : les droites sont vues à la radio (0.18) */ const chemins = {}, mots = {};
   const preuve = async (nm, photo) => {   // une preuve entière, du premier coup, avec les noms
     let s = await up(q => q.pv && q.pv.point && q.pv.step === 1 && !q.wait, nm + " : la question"); s = await pose();
     const g = (s.cap || "").match(/^\^([A-Z]{3}) = (\d+)° : COMMENT TU LE SAIS \? TOUCHE L'ANGLE QUI TE L'A DIT\.$/), nd = s.nodes[s.pv.n], t = nd.sec[s.pv.k];
@@ -77,11 +78,11 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
         if (d) { deuxDroites++; const pt = L => s.pv.pts.find(q => q.l === L), dr = n2 => { const a = pt(n2[0]), c = pt(n2[1]), l = Math.hypot(c.x - a.x, c.y - a.y) || 1; return [(c.x - a.x) / l, (c.y - a.y) / l]; }, cr = (u, v) => Math.abs(u[0] * v[1] - u[1] * v[0]);
           if ([...d[1], ...d[2]].some(L => !pt(L))) pbs.push(nm + " : une lettre d'une droite n'est pas un point du plan (« " + w + " »)");
           else { if (![...d[1]].every(L => sn[0].includes(L)) || ![...d[2]].every(L => tn.includes(L))) pbs.push(nm + " : chaque droite doit s'écrire avec 2 points de son angle (« " + w + " »)"); if (cr(dr(d[1]), dr(d[2])) > 0.03) pbs.push(nm + " : les 2 droites écrites ne sont pas parallèles à l'écran (« " + w + " »)"); if (cr(dr(d[1]), dr(sn[0][1] + tn[1])) < 0.1) pbs.push(nm + " : la droite écrite est le rail commun aux 2 croisements, pas un rail rose (« " + w + " »)"); } } }
-      if (f[8]) { mots[f[8]] = true; const ok = { line: /^(SONT SUPPLÉMENTAIRES|FONT UNE LIGNE DROITE)$/, face: /^(SONT OPPOSÉS PAR LE SOMMET|SONT EN FACE)$/, corr: /^(SONT CORRESPONDANTS|SONT À LA MÊME PLACE)$/, zed: /^(SONT ALTERNES-INTERNES|FONT UN Z)$/ }[chemin], lv = (s.nm[chemin] || 0) >= 2; if (!ok.test(f[8])) pbs.push(nm + " : le couple écrit n'est pas celui de la règle choisie (« " + f[8] + " » pour " + chemin + ")"); }
+      if (f[8]) { mots[f[8]] = true; const ok = { line: /^(SONT SUPPLÉMENTAIRES|FONT UNE LIGNE DROITE)$/, face: /^(SONT OPPOSÉS PAR LE SOMMET|SONT EN FACE)$/, corr: /^(SONT CORRESPONDANTS|SONT À LA MÊME PLACE)$/, zed: /^(SONT ALTERNES-INTERNES|FONT UN Z)$/ }[chemin], lv = (s.nm[chemin] || 0) >= 2; if (!ok.test(f[8])) pbs.push(nm + " : le couple écrit n'est pas celui de la règle choisie (« " + f[8] + " » pour " + chemin + ")"); if (NV && !/SUPPLÉMENTAIRES|OPPOSÉS PAR LE SOMMET|CORRESPONDANTS|ALTERNES-INTERNES/.test(f[8])) pbs.push(nm + " : le vrai nom a été présenté à la radio : le plan doit l'écrire (« " + f[8] + " »)"); }
     }
     s = await pose(); [tn].concat(sn).forEach(n3 => [...n3].forEach(L => { const q = s.pv && s.pv.pts.find(x => x.l === L); if (q && !q.vis && s.z <= 0.56) coupes++; else if (!q || !q.vis) { horsVue++; pbs.push(nm + "-donc : le point " + L + " du nom " + n3 + " n'est pas à l'écran pendant la phrase (" + (s.pv ? s.pv.pts.map(o => o.l + " " + Math.round(o.x) + "," + Math.round(o.y)).join(" ; ") : "") + " ; vue " + s.view.map(Math.round).join(" ") + " ; zoom " + s.z + ")"); } }));
     if (s.pv) surNombre(s, nm + "-donc"); await wt(300); if (photo || chemin === "corr" || chemin === "zed" || sn.length > 1) await look(nm + "-donc-" + chemin); await reste("planWait", 6, nm + "-donc"); await tap("p:go"); await p.waitForTimeout(120); s = await ps();
-    while (s && s.wait && /ON ÉCRIT :|S'APPELLE LE SOMMET|^ALTERNES :/.test(s.wait)) { await wt(450); await tap("p:go"); await p.waitForTimeout(120); s = await ps(); }
+    while (s && s.wait && /ON ÉCRIT :|S'APPELLE LE SOMMET|^ALTERNES :/.test(s.wait)) { if (NV) { redits++; pbs.push(nm + " : un vrai nom déjà présenté à la radio est présenté une 2e fois dans le plan (« " + s.wait + " »)"); } await wt(450); await tap("p:go"); await p.waitForTimeout(120); s = await ps(); }
     faites++; return true;
   };
   const partie = async (bouton, id, nmax, pre) => {   // des plans de LA PREUVE, jusqu'à nmax preuves
@@ -109,6 +110,9 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     await lire(/TA CARTE LE NOM SERT ICI AUSSI : LES POINTS ONT LEURS LETTRES/, "premiere-fois", true); if (!(await st()).pl.prh) pbs.push("les phrases du début devraient rester notées lues");
     await preuve("rue-1", true); await preuve("rue-2", true); s = await ps(); if (s.wait && /LES POINTS ONT LEURS LETTRES/.test(s.wait)) pbs.push("la phrase de la 1re fois est redite");
     await p.evaluate(() => api.press("p:quit")); await ph("city"); await p.waitForTimeout(140);
+    /* ---------- 0.20 : les 4 vrais noms ont été présentés à la radio (une preuve écrite les porte toujours) : le plan les écrit, sans les présenter une 2e fois ---------- */
+    NV = true; await sauve({ pl: { ...PL({ line: 1, face: 1, corr: 1, zed: 1 }), abc: true, nv: { line: 1, face: 1, corr: 1, zed: 1 } }, rd: RD }); await p.reload(); await p.waitForTimeout(400); await ouvrir();
+    { const n0 = await partie("p:v2", "prouve2", 6, "radio"); if (n0 < 4) pbs.push("trop peu de preuves jouées après la radio (" + n0 + ")"); } NV = false;
     /* ---------- les mots du cahier, sur les 3 tailles de plan ---------- */
     DV = true; await sauve({ pl: { ...PL({ line: 6, face: 6, corr: 6, zed: 6 }), abc: true }, rd: { ...RD, dv: true } }); await p.reload(); await p.waitForTimeout(400); await ouvrir();
     const n1 = await partie("p:v1", "prouve1", 6, "petit"), n2 = await partie("p:v2", "prouve2", 7, "moyen"), n3 = await partie("p:v3", "prouve3", 6, "grand");

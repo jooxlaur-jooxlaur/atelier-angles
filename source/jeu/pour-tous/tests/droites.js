@@ -24,7 +24,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
   const lire = async (re, nm, garde) => { const s = await ur(q => q.wait && re.test(q.wait), "la phrase " + nm + " (" + re + ")"); await wt(500); await look(nm); if (garde) await reste("radioWait", 8, nm); await tap("r:go"); return s; };
   const point = async L => { const s = await rs(), q = s.pts[L]; if (!q) throw new Error("pas de point " + L); await p.mouse.click(q[0], q[1]); await p.waitForTimeout(50); };
   const nomme = async n => { for (const L of n) await point(L); await p.waitForTimeout(60); return rs(); };
-  const cartes = plus => { const d = new Date(), t = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(), c = () => ({ day: t, ok: false }); return { cmd: true, card: c(), card2: c(), card3: c(), cases: 3, c2: 3, c3: 3, b1: 9, b2: 8, m4: { vu: true, hello: true, c: 3, card: c() }, pl: { vu: true, hello: true, c: 3, card: c(), pvu: true, pc: 3, pv: true, jv: true, zv: true, jhello: true, jc: 3, jcard: c(), nm: { line: 6, face: 6, corr: 6, zed: 6 } }, rd: { vu: true, hello: true, c: 3, card: c(), b: 6, ...plus } }; };
+  const cartes = (plus, nm) => { const d = new Date(), t = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(), c = () => ({ day: t, ok: false }); return { cmd: true, card: c(), card2: c(), card3: c(), cases: 3, c2: 3, c3: 3, b1: 9, b2: 8, m4: { vu: true, hello: true, c: 3, card: c() }, pl: { vu: true, hello: true, c: 3, card: c(), pvu: true, pc: 3, pv: true, jv: true, zv: true, jhello: true, jc: 3, jcard: c(), nm: nm || { line: 6, face: 6, corr: 6, zed: 6 } }, rd: { vu: true, hello: true, c: 3, card: c(), b: 6, ...plus } }; };   /* (nm : les vrais noms déjà sus dans les plans ; l'histoire se joue avec CORRESPONDANTS et ALTERNES-INTERNES jamais vus) */
   const ouvrir = async () => { for (let i = 0; i < 40 && !(await has("city")); i++) await p.waitForTimeout(100); await tap("city"); await until(s => s.ph === "city", "la ville"); await p.waitForTimeout(90); };
   const pair = (s, i, autre) => { const r = [...s.rails[i]]; if (!autre) return r[0] + r[r.length - 1]; const j = Math.floor(Math.random() * (r.length - 1)); return Math.random() < 0.5 ? r[j] + r[j + 1] : r[j + 1] + r[j]; };   // 2 points d'un rail : ses bouts, ou 2 voisins au hasard, dans un sens ou l'autre
   const horsRail = s => { const L = Object.keys(s.pts); for (const a of L) for (const c of L) if (a !== c && !s.rails.some(r => r.includes(a) && r.includes(c))) return a + c; return null; };
@@ -36,7 +36,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     if (s.par.length !== 2) return pbs.push(nm + " : il faut 2 rails roses (" + s.par.length + ")"); if (!paralleles(s, pair(s, s.par[0]), pair(s, s.par[1]))) pbs.push(nm + " : les 2 rails roses ne sont pas parallèles à l'écran");
     s.rails.forEach((r, i) => { if (!s.par.includes(i) && s.par.some(j => paralleles(s, pair(s, i), pair(s, j)))) pbs.push(nm + " : un rail qui n'est pas rose est parallèle à un rose"); });
   };
-  const PREUVE = /^ON SAIT : \^([A-Z]{3}) = (\d+)° ET \(([A-Z]{2})\) \/\/ (\?|\(([A-Z]{2})\))\. ¶ \^([A-Z]{3}) ET \^([A-Z]{3}) (SONT CORRESPONDANTS|SONT À LA MÊME PLACE|SONT ALTERNES-INTERNES|FONT UN Z)\. ¶ DONC \^([A-Z]{3}) = (\d+)°\.$/;
+  const PREUVE = /^ON SAIT : \^([A-Z]{3}) = (\d+)° ET \(([A-Z]{2})\) \/\/ (\?|\(([A-Z]{2})\))\. ¶ \^([A-Z]{3}) ET \^([A-Z]{3}) (SONT CORRESPONDANTS|SONT ALTERNES-INTERNES)\. ¶ DONC \^([A-Z]{3}) = (\d+)°\.$/;
   const preuve = (s, t, nm, finie) => {   // la preuve écrite : la forme du cahier, les bons angles, la bonne droite, 2 droites vraiment parallèles
     const f = (t || "").match(PREUVE); if (!f) return pbs.push(nm + " : la preuve n'a pas la forme du cahier (« " + t + " »)");
     if (f[1] !== s.g.nm && f[1] !== [...s.g.nm].reverse().join("")) pbs.push(nm + " : ON SAIT ne nomme pas l'angle au nombre (« " + t + " »)"); if (+f[2] !== s.g.deg || f[2] !== f[10]) pbs.push(nm + " : le nombre n'est pas le même au début et à la fin (« " + t + " »)");
@@ -45,7 +45,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     if (![...f[3]].some(L => f[1].includes(L))) pbs.push(nm + " : la droite écrite ne porte aucun point de l'angle connu (« " + t + " »)");
     if (finie ? !f[5] : f[4] !== "?") pbs.push(nm + " : " + (finie ? "la preuve finie doit écrire la 2e droite" : "avant la réponse, la 2e droite doit être un « ? »") + " (« " + t + " »)");
     if (f[5] && !paralleles(s, f[3], f[5])) pbs.push(nm + " : les 2 droites écrites ne sont pas parallèles à l'écran (« " + t + " »)");
-    if ((s.rel === "corr") !== /CORRESPONDANTS|MÊME PLACE/.test(f[8])) pbs.push(nm + " : le couple écrit n'est pas celui de la figure (" + s.rel + " : « " + f[8] + " »)");
+    if ((s.rel === "corr") !== /CORRESPONDANTS/.test(f[8])) pbs.push(nm + " : le couple écrit n'est pas celui de la figure (" + s.rel + " : « " + f[8] + " »)");
   };
   const passe = async (s, nm) => until(x => !x.radio || x.radio.k !== s.k || x.radio.mode === "end", "passer " + nm);
   const juste = async (nm, photo) => {   // un moment des droites réussi du premier coup (au hasard parmi les noms justes)
@@ -63,7 +63,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     await p.goto(URL0); await p.evaluate(c => { const o = JSON.parse(c); delete o.rd; localStorage.setItem("angles-180-debut", JSON.stringify(o)); }, JSON.stringify(cartes()));
     await p.reload(); await p.waitForTimeout(400); await ouvrir(); if (await txt(/LE NOM DES RAILS/)) pbs.push("ville : « LE NOM DES RAILS » est annoncé avant la carte LE NOM");
     /* ---------- la ville annonce la suite ---------- */
-    await p.evaluate(c => localStorage.setItem("angles-180-debut", c), JSON.stringify(cartes())); await p.reload(); await p.waitForTimeout(400); await ouvrir(); await look("ville-la-suite");
+    await p.evaluate(c => localStorage.setItem("angles-180-debut", c), JSON.stringify(cartes(undefined, { line: 6, face: 6 }))); await p.reload(); await p.waitForTimeout(400); await ouvrir(); await look("ville-la-suite");
     if (!(await txt(/LA SUITE : LE NOM DES RAILS/))) pbs.push("ville : « LA SUITE : LE NOM DES RAILS » n'est pas annoncé"); if (!(await txt(/^CONTINUER$/))) pbs.push("ville : le gros bouton devrait dire CONTINUER");
     await tap("start"); await lire(/LES RAILS AUSSI ONT UN NOM/, "histoire", true); let g = await st(); if (g.ph !== "radio" || g.radio.run !== "droites") pbs.push("ville : CONTINUER ne mène pas aux droites");
     if (g.known.includes("parenth") || g.known.includes("parsign")) pbs.push("début : ni les parenthèses ni le signe // ne sont présentés avant le geste");
@@ -97,13 +97,16 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     await lire(/^ENTRE LES 2 NOMS, ON ÉCRIT \/\/ : 2 TRAITS QUI NE SE CROISENT PAS, COMME CES RAILS\.$/, "para1-signe", true); g = await st(); if (!g.known.includes("parsign")) pbs.push("para1 : le signe // doit être présenté à ce moment-là");
     { const w = await lire(/^\([A-Z]{2}\) \/\/ \([A-Z]{2}\) SE LIT : \([A-Z]{2}\) EST PARALLÈLE À \([A-Z]{2}\)\.$/, "para1-se-lit", true), f = w.wait.match(/^\(([A-Z]{2})\) \/\/ \(([A-Z]{2})\) SE LIT : \(([A-Z]{2})\) EST PARALLÈLE À \(([A-Z]{2})\)\.$/); if (f[1] !== f[3] || f[2] !== f[4]) pbs.push("para1 : la phrase « se lit » ne reprend pas les 2 mêmes noms (« " + w.wait + " »)"); if (!paralleles(w, f[1], f[2])) pbs.push("para1 : les 2 droites dites parallèles ne le sont pas à l'écran"); }
     /* ---------- la preuve du cahier, avec une droite qui manque ---------- */
-    await lire(/^UNE PREUVE DU CAHIER, AVEC DES PARALLÈLES\.$/, "ptrou1-histoire"); await lire(/^IL Y MANQUE UNE DROITE\. TROUVE-LA\.$/, "ptrou1-manque", true);
-    s = await moment("ptrou1"); await look("ptrou1"); preuve(s, s.cap, "ptrou1", false); if (s.rel !== "corr") pbs.push("ptrou1 : la 1re preuve est celle des angles à la même place");
+    /* 0.20 : la preuve est déjà écrite, avec le vrai nom du couple ; ce joueur ne l'a jamais vu : une phrase le présente juste avant, et attend */
+    await lire(/^UNE PREUVE DU CAHIER, AVEC DES PARALLÈLES\.$/, "ptrou1-histoire"); s = await rs(); if (s.nv.corr || !s.ni) pbs.push("ptrou1 : CORRESPONDANTS doit être présenté avant la preuve, et noté vu seulement après sa phrase (" + JSON.stringify(s.nv) + ")");
+    await lire(/^À LA MÊME PLACE, D'UN CROISEMENT À L'AUTRE\. ON ÉCRIT : CORRESPONDANTS\.$/, "ptrou1-le-vrai-nom", true); await lire(/^IL Y MANQUE UNE DROITE\. TROUVE-LA\.$/, "ptrou1-manque", true);
+    s = await moment("ptrou1"); await look("ptrou1"); preuve(s, s.cap, "ptrou1", false); if (s.nv.corr !== 1) pbs.push("ptrou1 : CORRESPONDANTS doit être noté vu (" + JSON.stringify(s.nv) + ")"); if (s.rel !== "corr") pbs.push("ptrou1 : la 1re preuve est celle des angles à la même place");
     { const n = pair(s, s.gi); await rate(n, new RegExp("^\\(" + n + "\\) EST DÉJÀ ÉCRIT\\. CHERCHE L'AUTRE RAIL ROSE\\.$"), "ptrou1-deja-ecrit"); const gris = s.rails.findIndex((r, i) => !s.par.includes(i)), m = pair(s, gris); await rate(m, new RegExp("^\\(" + m + "\\) COUPE LES 2 RAILS ROSES\\. IL N'EST PARALLÈLE À AUCUN\\.$"), "ptrou1-coupe"); s = await rs(); if (!s.help) pbs.push("ptrou1 : au 2e raté, le rail cherché doit battre"); await look("ptrou1-aide"); }
-    await juste("ptrou1-juste", true); s = await moment("ptrou2"); if (s.rel !== "zed") pbs.push("ptrou2 : la 2e preuve est celle du Z"); if (s.dv) pbs.push("les droites ne sont « vues » qu'après la 2e preuve"); await juste("ptrou2", true);
+    await juste("ptrou1-juste", true); await lire(/^LES 2 ANGLES DU Z\. DANS UN CAHIER, ON ÉCRIT : ALTERNES-INTERNES\.$/, "ptrou2-le-vrai-nom", true); await lire(/^ALTERNES : DE CHAQUE CÔTÉ DU 3e RAIL\. ¶ INTERNES : ENTRE LES 2 AUTRES\.$/, "ptrou2-les-2-mots", true);
+    s = await moment("ptrou2"); if (s.nv.zed !== 1) pbs.push("ptrou2 : ALTERNES-INTERNES doit être noté vu (" + JSON.stringify(s.nv) + ")"); if (s.rel !== "zed") pbs.push("ptrou2 : la 2e preuve est celle du Z"); if (s.dv) pbs.push("les droites ne sont « vues » qu'après la 2e preuve"); await juste("ptrou2", true);
     g = await st(); if (!g.rd.dv) pbs.push("après la 2e preuve, les droites doivent être notées vues (sauvegarde)");
     /* ---------- le mélange : les 3 gestes sur des figures au hasard ---------- */
-    for (let i = 0; i < 3; i++) { s = await moment(/^dmix/); await juste("melange-" + (i + 1) + "-" + s.kind, true); }
+    for (let i = 0; i < 3; i++) { s = await moment(/^dmix/); if (s.ni) pbs.push("mélange : un vrai nom déjà présenté est présenté une 2e fois"); await juste("melange-" + (i + 1) + "-" + s.kind, true); }
     await until(x => x.radio && x.radio.mode === "end", "la fin des droites"); await wt(1500); await look("fin"); if (!(await txt(/TU SAIS ÉCRIRE/))) pbs.push("fin : ce qui est acquis n'est pas dit"); await tap("again"); await until(x => x.ph === "city", "retour à la ville"); await p.waitForTimeout(140);
     if (await txt(/LE NOM DES RAILS/)) pbs.push("ville : « LE NOM DES RAILS » est encore annoncé après"); await look("ville-apres");
     /* ---------- avant d'avoir vu les droites, la piste libre de la radio ne les demande pas ---------- */
