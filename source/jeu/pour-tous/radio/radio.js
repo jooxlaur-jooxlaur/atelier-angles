@@ -49,7 +49,8 @@ const RADIO = (() => {
   const cn = q => [q.A1.pts[0], q.v, q.A2.pts[0]], names = q => { const o = []; q.A1.pts.forEach(a => q.A2.pts.forEach(b => { o.push([a, q.v, b], [b, q.v, a]); })); return o; };
   const nm3 = n => "^" + n.join(""), sk = (F, k) => F.secs.find(q => q.key === k), keyOf = (F, n) => judge(F, n).key;
   const POOL = "ABCDEFGHIKLNOPRSTUV", WS = [50, 55, 60, 65, 70, 75, 105, 110, 115, 120, 125, 130];   // (ni J ni M : au clavier, ces 2 touches ouvrent le journal et « moins d'effets »)
-  const rfig = two => { if (!two) return croix(pickN(POOL, 5), 5 * rnd(36), WS[rnd(WS.length)]); const w = 60 + 5 * rnd(13); return deux(pickN(POOL, 8), 5 * (rnd(7) - 3), w, clamp(w + 5 * (rnd(7) - 3), 60, 120)); };
+  const rfig0 = two => { if (!two) return croix(pickN(POOL, 5), 5 * rnd(36), WS[rnd(WS.length)]); const w = 60 + 5 * rnd(13); return deux(pickN(POOL, 8), 5 * (rnd(7) - 3), w, clamp(w + 5 * (rnd(7) - 3), 60, 120)); };
+  const rfig = two => { for (let i = 0; ; i++) { const F = rfig0(two); if (i > 40 || !(F.secs || []).some(q => names(q).some(n => !motOk(n.join(""))))) return F; } };   /* 0.17 : des lettres au hasard ne doivent jamais écrire « NUL » (ni un autre mot de la liste GROS de base.js) */
   /* ---------- les mots du couple : ceux que le joueur a déjà (plan.js les amène peu à peu) ---------- */
   const lv = o => (typeof PLAN !== "undefined" && PLAN.nlev ? PLAN.nlev(o) : 0), couple = rel => rel === "face" ? (lv("face") ? "SONT OPPOSÉS PAR LE SOMMET" : "SONT EN FACE") : (lv("line") ? "SONT SUPPLÉMENTAIRES" : "FONT UNE LIGNE DROITE");
   const trouTxt = (t, n) => { const g = nm3(cn(t.g)), x = n ? nm3(n) : "?"; return "ON SAIT : " + g + " = " + t.g.deg + "°. ¶ " + g + " ET " + x + " " + couple(t.rel) + ". ¶ DONC " + x + " = " + (t.rel === "line" ? "180° − " + t.g.deg + "° = " : "") + t.val + "°."; };
@@ -188,14 +189,6 @@ const RADIO = (() => {
     const L = k.length === 1 ? k.toUpperCase() : ""; if (t.F.pts[L]) pt(L);
   };
   /* ---------- le dessin ---------- */
-  const hat = (x0, x1, y, col, h = 6, lw = 2.2) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo((x0 + x1) / 2, y - h); ctx.lineTo(x1, y); ctx.stroke(); ctx.restore(); };
-  function paraH(s, cx, y0, w, y1, col, big = 19) {   // un texte où « ^AOB » s'écrit AOB sous son chapeau ; « ¶ » : à la ligne
-    let z = big, L; for (;;) { L = wrapT(s, w, z); if (L.length * z * 1.42 <= y1 - y0 || z <= 16) break; z--; }
-    const lh = z * 1.42, sp = tw(" ", z, 900);
-    L.forEach((l, i) => { const y = y0 + lh / 2 + i * lh + 3, plain = l.replace(/\^/g, ""); text(plain, cx, y, { size: z, wt: 900, col }); let x = cx - tw(plain, z, 900) / 2;
-      l.split(" ").forEach(wd => { const pw = wd.replace(/\^/g, ""); if (wd[0] === "^") { use("chapeau"); hat(x + 1, x + tw(pw.slice(0, 3), z, 900) - 1, y - z * 0.5, col); } x += tw(pw, z, 900) + sp; }); });
-    return L.length * lh;
-  }
   B.card = (x, y, w, h, ok) => {   // la carte LE NOM : un angle, ses 3 lettres, et le nom sous son chapeau
     rr(x, y, w, h, 14); ctx.fillStyle = C.wht; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = C.yel; ctx.stroke();
     const q = Math.min(w * 0.3, (h - 84) * 0.55), O = [x + w / 2 - q * 0.75, y + (h - 34) / 2 + q * 0.8 + 10], a = -rad(55), P1 = [O[0] + q * 1.6, O[1]], P2 = [O[0] + q * 1.6 * Math.cos(a), O[1] + q * 1.6 * Math.sin(a)];
@@ -271,7 +264,7 @@ const RADIO = (() => {
     else { ctx.fillStyle = "rgba(9,11,24,.9)"; ctx.fillRect(0, 0, W, V.y - 2); }
     if (t.card && B.run !== "conf") { use("cases"); for (let i = 0; i < 3; i++) { const x = 100 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < m.c) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); } } }
     btn("r:quit", "VILLE", 10, 8, 78, 44, { size: 16, fill: C.bg2, col: C.wht, bd: C.dim });
-    const cp = B.cap(); if (cp) paraH(cp[0], U.cap[0], U.cap[1], U.cap[2], U.cap[1] + U.cap[3], cp[1]);
+    const cp = B.cap(); if (cp) para(cp[0], U.cap[0], U.cap[1], U.cap[2], U.cap[1] + U.cap[3], cp[1]);
     if (!B.lock) strip(U, t);
     if (B.wait) { if (B.wait.t > 0.4) btn("r:go", "SUITE", ...U.go, { size: 22, fill: C.grn }); hit("r:go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }
   };
