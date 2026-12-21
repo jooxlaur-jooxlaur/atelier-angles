@@ -164,7 +164,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
       const faux = s.fab.opts.find(o => o !== bon.rel); s = await couple(faux); await look("fab6-donne-couple"); if (s.given !== true || s.fab.gv !== "c" || !/^PAS GRAVE\. ILS SONT CORRESPONDANTS\.$/.test(s.msg || "")) pbs.push("fab6 : après 3 ratés, un mauvais couple reçoit le bon (« " + s.msg + " »)");
       { const reste2 = s.fab.opts.find(o => o !== bon.rel && o !== faux); await tap("r:c" + s.fab.opts.indexOf(reste2)); s = await rs(); if (s.fab.c || s.falls !== 4) pbs.push("fab6 : une fois le couple donné, un autre bouton ne répond plus"); }
       s = await couple(bon.rel); if (!s.fab.need || s.fab.gv !== "par") pbs.push("fab6 : sans le //, l'indice qui manque est demandé, puis donné"); s = await rose(); await nombre(s.fab.val); }
-    await fini(s, "fab6", [/^L'AUTRE NOMBRE MÈNE AUSSI AU RIDER, MAIS EN 2 COUPLES\. C'EST POUR BIENTÔT\.$/]);
+    await fini(s, "fab6", [/^L'AUTRE NOMBRE MÈNE AUSSI AU RIDER, MAIS EN 2 COUPLES\. C'EST LA SUITE\.$/]);
     await moment(/^fmix/); g = await st(); if (!g.rd.fb) pbs.push("après le 6e moment, la preuve à fabriquer doit être notée vue (sauvegarde)");
     /* ---------- le mélange : 3 preuves sur des figures au hasard, du premier coup (la 3e au clavier) ---------- */
     for (let i = 0; i < 3; i++) { s = await moment(/^fmix/); if (s.kind !== "fab") pbs.push("mélange : ce sont des preuves à fabriquer"); await juste("melange-" + (i + 1), true, i === 2); } if (presentes !== 4) pbs.push("mélange : aucun vrai nom ne doit être présenté une 2e fois (" + presentes + " présentations)");
