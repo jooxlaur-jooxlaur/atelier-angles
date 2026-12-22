@@ -200,8 +200,8 @@ const BANDE = (() => {
     if (B.fly && (B.mode === "fly")) { const f = B.fly, u = f.t < 0.4 ? f.t / 0.4 : (f.t - 0.4) / 0.4, p = f.t < 0.4 ? [lerp(A[0], M[0], u), lerp(A[1], M[1], u)] : P(out(f.a), R * Math.min(u, f.hit ? 1 : 1.9), s); ctx.save(); ctx.globalAlpha = f.hit || u < 1.3 ? 1 : Math.max(0, 1 - (u - 1.3) / 0.6); ctx.fillStyle = C.wht; ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, TAU); ctx.fill(); ctx.globalAlpha *= 0.3; ctx.fillStyle = C.yel; ctx.beginPath(); ctx.arc(p[0], p[1], 16, 0, TAU); ctx.fill(); ctx.restore(); }
     // les textes et les boutons
     if (U.land) { const g = ctx.createLinearGradient(U.go[0] - 42, 0, U.go[0] - 2, 0); g.addColorStop(0, "rgba(9,11,24,0)"); g.addColorStop(1, "rgba(9,11,24,.94)"); ctx.fillStyle = g; ctx.fillRect(U.go[0] - 42, 0, W, H); }
-    if (sh.card && KNOWN.has("cases") && B.run !== "conf") { use("cases"); for (let i = 0; i < 3; i++) { const x = 100 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < m.c) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); } } }
-    btn("b:quit", "VILLE", 10, 8, 78, 44, { size: 16, fill: C.bg2, col: C.wht, bd: C.dim });
+    const cb = consBtn(B.msg && B.msg.col !== C.grn && !B.wait && B.mode === "aim" && base() ? B.msg : null), cx0 = casesX(cb);
+    if (sh.card && KNOWN.has("cases") && B.run !== "conf" && cx0 >= 0) { use("cases"); for (let i = 0; i < 3; i++) { const x = cx0 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < m.c) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); } } }
     const cp = B.cap(); if (cp) para(cp[0], U.cap[0], U.cap[1], U.cap[2], U.cap[3], cp[1]);
     if (B.wait && B.wait.eq) eqLine([[B.wait.eq[0] + "°", C.wht], ["+", C.wht], [B.wait.eq[1] + "°", C.pink], ["= " + B.wait.eq[2] + "°", C.wht]], U.cap[0], U.eqY, U.cap[2], B.wait.eq[2]);
     else if (B.skel()) eqLine([[sh.x + "°", C.wht], ["+", C.wht], [B.given ? sh.e + "°" : "?", C.pink], ["= " + sh.tot + "°", C.wht]], U.cap[0], U.eqY, U.cap[2], sh.tot);
@@ -212,7 +212,12 @@ const BANDE = (() => {
   B.cap = () => {
     const sh = cur(); if (!sh) return null;
     if (B.wait) return B.wait.eq ? null : [B.wait.s, B.wait.col];
-    if (B.msg) return [B.msg.s, B.msg.col];
+    if (B.msg && !seeCons(B.msg)) return [B.msg.s, B.msg.col];   /* 0.23 : le message reste tant qu'on veut ; le bouton CONSIGNE montre la consigne à sa place */
+    return base();
+  };
+  B.menu = () => { const sh = cur(), play = !!sh && B.mode !== "end", b = !play ? null : B.wait ? (B.wait.eq ? null : [B.wait.s]) : base(); return { ou: "LES MIROIRS" + (play ? " · " + (B.k + 1) + " SUR " + B.list.length : ""), cons: b ? b[0] : null, conf: B.run === "conf", jeu: play, carte: "R" }; };   /* (pour le MENU : où on est, la consigne du moment) */
+  function base() {   // la consigne du moment, sans le message qui la cache
+    const sh = cur(); if (!sh) return null;
     if (B.mode !== "aim") return null;
     if (sh.mes) return [B.pm ? "ELLE REPART OÙ ? MONTRE-LE, PUIS TIRE" : B.m1 === null ? "TIRE OÙ TU VEUX" : "CHOISIS UN AUTRE ANGLE, ET TIRE", C.wht];
     if (sh.free) return [sh.id === "geste" ? "TOURNE, PUIS TIRE" : "ALLUME LA LAMPE", C.wht];

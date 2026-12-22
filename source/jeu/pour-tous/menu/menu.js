@@ -1,0 +1,130 @@
+/* ================= LE MENU (21 décembre 2026, début 0.23) =================
+   L'adulte, après avoir joué la 0.21 sur son téléphone : « je suis obligé à chaque fois de rafraîchir la page pour retourner à la fenêtre
+   principale du jeu », « il n'y a pas de pause », « revoir nos cartes avec les noms mathématiques sans quitter le jeu », et surtout :
+   « de quoi est-ce que l'utilisateur aurait besoin ici ? ». Un seul bouton, toujours au même endroit (en haut à gauche, là où était
+   « VILLE »), sur tous les écrans. Il répond à 6 besoins :
+     1. m'arrêter sans rien perdre : le jeu est figé (ni temps, ni musique, ni aide qui avance) ; REPRENDRE remet exactement où j'étais.
+        Ouvrir le menu n'est jamais un choix dans le jeu : rien n'est compté, rien n'est touché sur la figure.
+     2. savoir où je suis : le monde, le quartier, le moment (« LA RADIO · 3 SUR 11 »).
+     3. revoir ce que je sais : L'ANTISÈCHE, mes cartes gagnées, chacune avec son dessin et sa règle en une phrase, dans les mots que j'ai
+        déjà (le nom du cahier seulement s'il a été présenté). Elle donne la règle, jamais le nombre. Fermée le temps de confirmer une carte :
+        ce moment-là se joue de mémoire.
+     4. revoir la consigne du moment (aussi, sans menu : le bouton CONSIGNE qui apparaît quand un message a pris sa place).
+     5. partir : la ville, ou l'accueil. Ce qui est gagné est gardé.
+     6. régler : le son, moins d'effets.
+   Tout en bas, pour l'adulte : le numéro de version et l'accès adulte (plus besoin de l'adresse ni de l'écran titre : marche hors ligne).
+   Une scène dit où on est par sa fonction menu() : { ou, cons, conf }. Les boutons s'appellent mn:… ; le clavier : Échap ouvre et ferme,
+   les flèches passent d'un bouton à l'autre, Entrée appuie. */
+const MENU = { open: false, page: "main", ci: -1, f: 0, kb: false, ids: [] };
+const seeCons = m => !!m && G.cv === m;   // ce message-là est rangé pour l'instant : on revoit la consigne (le même bouton le ramène)
+function consBtn(m, x = 96, y = 8) {   // après une erreur, le message reste tant qu'on veut ; ce bouton montre la consigne à sa place, sans rien jouer (l'adulte, 21 décembre : « je ne peux pas revoir la consigne sans toucher un point »)
+  G.cm = m || null; if (!m) return false;
+  btn("cons", seeCons(m) ? "MESSAGE" : "CONSIGNE", x, y, 108, 44, { size: 16, fill: C.bg2, col: C.yel, bd: C.yel }); return true;
+}
+const casesX = cb => (!cb ? 100 : W >= 352 + (JOURNAL0 ? 52 : 0) ? 212 : -1);   // les 3 cases d'une carte : à droite du MENU, puis du bouton CONSIGNE quand il est là (sur un écran étroit, elles lui laissent la place un instant : -1)
+function menuBtn() { btn("menu", "MENU", 10, 8, 78, 44, { size: 16, fill: C.bg2, col: C.wht, bd: C.dim }); }
+function menuInfo() {   // où est le joueur, et ce qu'on lui demande en ce moment
+  const sc = SC(); if (sc) return sc.menu();
+  if (G.ph === "play") { const b = G.wait ? (G.wait.eq ? null : [G.wait.s]) : capBase(); return { ou: (G.run === "train" ? "LA PISTE LIBRE" : G.run === "conf" ? "CONFIRMER MES CARTES" : "LES RAILS · " + QN[G.cardN - 1]) + (PL.length ? " · " + Math.min(G.k + 1, PL.length) + " SUR " + PL.length : ""), cons: b ? b[0] : null, conf: G.run === "conf", jeu: true, fin: G.run === "train", carte: G.run === "train" || G.run === "conf" ? 0 : G.cardN }; }
+  return { ou: { title: "L'ACCUEIL", city: "LA VILLE", carnet: "MES CARTES", rails: "LES RAILS", end: "LES RAILS", piste: "LA PISTE LIBRE", tend: "LA PISTE LIBRE" }[G.ph] || "LA VILLE", cons: null, conf: false, jeu: false };
+}
+function menuOpen() {
+  if (MENU.open || JOPEN || document.getElementById("dev")) return;
+  Object.assign(MENU, { open: true, page: "main", f: 0, kb: false, ci: -1 }); PD = false; PIN = 0; PTS.clear(); jlog("menu ouvert", { ou: menuInfo().ou });
+}
+function menuClose() { if (!MENU.open) return; MENU.open = false; jlog("menu fermé"); }
+function sheetList() { const E4 = BANDE.etat(), E5 = PLAN.etat(), cof = c => c === "N" ? RADIO.etat().card : c === "R" ? E4.card : c === "X" ? E5.card : c === "J" ? E5.jcard : SAVE[CK(c)]; return [1, 2, 3, "X", "J", "N", "R"].filter(cof).concat(E5.pv || RADIO.etat().fb ? ["P"] : []); }   // les cartes gagnées, dans l'ordre de MES CARTES ; puis le pouvoir (la preuve), s'il est gagné
+function sheet(c) {   // ce que dit une carte de l'antisèche : sa règle, avec les mots du jeu ; le nom du cahier seulement s'il a été présenté (PLAN.nlev)
+  const nl = o => PLAN.nlev(o) > 0, rd = RADIO.etat(), Y = C.yel, Wh = C.wht;
+  if (c === 1) return [["LE PETIT CARRÉ : UN ANGLE DROIT, 90°.", Y], ["LES PARTS D'UN ANGLE DROIT FONT 90° ENSEMBLE.", Wh]].concat(nl("sq") ? [["2 ANGLES QUI FONT 90° ENSEMBLE, ON ÉCRIT : COMPLÉMENTAIRES.", Wh]] : []);   /* (ce mot arrive dans les preuves des plans avec « supplémentaires » : PLAN.nlev("sq")) */
+  if (c === 2) return [["UNE LIGNE DROITE : UN ANGLE PLAT, 180°.", Y], ["SUR UNE LIGNE DROITE, LES PARTS FONT 180° ENSEMBLE.", Wh]].concat(nl("line") ? [["2 ANGLES QUI FONT 180° ENSEMBLE, ON ÉCRIT : SUPPLÉMENTAIRES.", Wh]] : []);
+  if (c === 3) return [["2 ANGLES COLLÉS : LEURS NOMBRES S'AJOUTENT.", Y], ["LE TOUT, MOINS UNE PART : L'AUTRE PART.", Wh]];
+  if (c === "X") return [["2 RAILS SE CROISENT : 2 ANGLES EN FACE L'UN DE L'AUTRE SONT ÉGAUX.", Y]].concat(nl("face") ? [["EN FACE, ON ÉCRIT : OPPOSÉS PAR LE SOMMET.", Wh]] : []);
+  if (c === "J") return [["2 RAILS PARALLÈLES, COUPÉS PAR UN 3e RAIL :", Wh], ["LES ANGLES À LA MÊME PLACE SONT ÉGAUX." + (nl("corr") ? " ON ÉCRIT : CORRESPONDANTS." : ""), Y]].concat(PLAN.etat().zv ? [["LES 2 ANGLES DU Z SONT ÉGAUX." + (nl("zed") ? " ON ÉCRIT : ALTERNES-INTERNES." : ""), Y]] : []);
+  if (c === "N") return [["^AOB : LA ROUTE A, O, B. L'ANGLE EST DANS LE PLI, EN O.", Y], ["LA LETTRE DU MILIEU, C'EST LE SOMMET.", Wh]].concat(rd.dv ? [["(AB) : UNE DROITE, UN RAIL QUI NE S'ARRÊTE PAS. ¶ (AB) // (CD) SE LIT : (AB) EST PARALLÈLE À (CD).", Wh]] : []);
+  if (c === "P") return [["UNE PREUVE S'ÉCRIT EN 3 LIGNES.", Y], ["ON SAIT : UN ANGLE ET SON NOMBRE. ¶ PUIS LA RÈGLE QUI RELIE LES 2 ANGLES. ¶ DONC : LE NOMBRE CHERCHÉ.", Wh]];   /* (le pouvoir : la forme d'une preuve, dans les mots des plans) */
+  return [["UN REBOND : ELLE REPART COMME ELLE ARRIVE.", Y]];
+}
+function menuDo(id) {
+  const c = menuInfo(), sc = SC(), M = MENU;
+  if (id === "mn:panel") return;   /* (toucher le panneau entre 2 boutons ne fait rien ; à côté du panneau : on reprend) */
+  if (id === "mn:go" || id === "mn:veil") return menuClose();
+  if (id === "mn:back") { M.page = "main"; M.f = 0; return; }
+  if (id === "mn:cons") { M.page = "cons"; M.f = 0; return jlog("menu : la consigne revue"); }
+  if (id === "mn:cartes") { const L = sheetList(), n = L.length; M.page = "cartes"; M.f = 0; if (M.ci < 0 || M.ci >= n) M.ci = Math.max(0, L.indexOf(c.carte));   /* (elle s'ouvre sur la carte de l'endroit où l'on joue, si elle est gagnée ; sinon sur la 1re) */ return jlog("menu : l'antisèche ouverte", { cartes: n, fermee: c.conf ? "oui (une carte se confirme)" : "non" }); }
+  if (id === "mn:prev" || id === "mn:next") { const n = sheetList().length; if (n) M.ci = (M.ci + (id === "mn:next" ? 1 : n - 1)) % n; return; }
+  if (id === "mn:son") return setMute(!SAVE.mute);
+  if (id === "mn:calm") { SAVE.calm = !calm(); save(); return; }
+  if (id === "mn:adulte") { menuClose(); return devAsk(); }
+  if (id === "mn:ville" || id === "mn:accueil") {
+    const home = id === "mn:accueil"; menuClose(); jlog(home ? "menu : retour à l'accueil" : c.fin ? "menu : fin de la série" : "menu : retour à la ville");
+    if (sc) sc.press("quit");   /* (la scène garde ce qui est gagné, puis rend la main : on est dans la ville) */
+    else if (G.ph === "play") { if (c.fin) { finish(); if (!home) return; } else if (G.run !== "conf") { const q = BQ[G.run]; if (q && G.crew.length > (SAVE[q] || 0)) { SAVE[q] = G.crew.length; save(); } } }   /* (les riders déjà relevés restent dans ta bande) */
+    reset(); if (!home) G.ph = "city"; return;
+  }
+}
+function menuKey(k) {
+  const M = MENU, n = M.ids.length;
+  if (k === "Escape") return M.page === "main" ? menuClose() : menuDo("mn:back");
+  if (k === "Enter" || k === " ") return menuDo(M.kb && M.ids[M.f] ? M.ids[M.f] : "mn:go");
+  const d = k === "ArrowDown" || k === "ArrowRight" ? 1 : k === "ArrowUp" || k === "ArrowLeft" ? n - 1 : 0;
+  if (d && n) { M.f = M.kb ? (M.f + d) % n : 0; M.kb = true; SND.tick(); }
+}
+function menuDraw() {
+  const M = MENU, c = menuInfo(), land = W > H * 1.2 && H < 600, ids = [], o2 = { size: 18, fill: C.bg2, col: C.wht, bd: C.dim };
+  ctx.fillStyle = "rgba(9,11,24,.975)"; ctx.fillRect(0, 0, W, H); hit("mn:veil", 0, 0, W, H);   /* (le jeu se devine à peine dessous : il est là, en pause, sans gêner la lecture) */
+  const ring = (id, x, y, w, h) => { if (ids.push(id) - 1 === M.f && M.kb) { ctx.save(); ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.setLineDash([5, 6]); rr(x - 4, y - 4, w + 8, h + 8, 17); ctx.stroke(); ctx.restore(); } };
+  const B = (id, label, x, y, w, h, o) => { btn(id, label, x, y, w, h, o || o2); ring(id, x, y, w, h); };
+  const T = (id, label, on, x, y, w, h) => {   // un réglage : une case (cochée ou non) et son nom : jamais la couleur seule
+    rr(x, y, w, h, 14); ctx.fillStyle = C.bg2; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.dim; ctx.stroke(); flash(id, x, y, w, h);
+    const z = fitSize(label, w - 64, 18, 16, 900), lw = tw(label, z, 900), bx = x + (w - lw - 34) / 2, cy = y + h / 2;
+    rr(bx, cy - 11, 22, 22, 5); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke();
+    if (on) { ctx.save(); ctx.strokeStyle = C.grn; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(bx + 5, cy); ctx.lineTo(bx + 10, cy + 6); ctx.lineTo(bx + 18, cy - 6); ctx.stroke(); ctx.restore(); }
+    text(label, bx + 34, cy, { size: z, wt: 900, col: C.wht, al: "left" }); hit(id, x, y, w, h); HITS[HITS.length - 1].btn = true; ring(id, x, y, w, h);
+  };
+  const head = (s, sub) => { text(s, W / 2, land ? 22 : 30, { size: 22, wt: 900, col: C.yel }); return sub ? lines(sub, W / 2, land ? 46 : 58, W - 24, 16, C.dim) : land ? 40 : 50; };
+  const foot = (y, x, w, h) => { B("mn:back", "RETOUR", x, y, (w - 10) / 2, h); B("mn:go", c.jeu ? "REPRENDRE" : "FERMER", x + (w + 10) / 2, y, (w - 10) / 2, h, { size: 18 }); };
+  if (M.page === "cons" && !c.cons) M.page = "main";
+  if (M.page === "cons") {   // la consigne du moment, en grand
+    const cw = Math.min(W - 28, 520), x = (W - cw) / 2, y0 = head("LA CONSIGNE", c.ou) + 8, bh = land ? 46 : 54, by = H - 12 - bh;
+    hit("mn:panel", x, y0 - 4, cw, by - y0); const F = paraFit(c.cons, cw, by - y0 - 16, 20); para(c.cons, W / 2, y0 + Math.max(0, (by - y0 - 16 - F.h) / 2.6), cw, by - 12, C.wht, 20);
+    foot(by, x, cw, bh);
+  } else if (M.page === "cartes") {   // l'antisèche : une carte à la fois, son dessin et sa règle
+    const L = sheetList(), n = L.length, cw = Math.min(W - 28, land ? 760 : 460), x = (W - cw) / 2, y0 = head("L'ANTISÈCHE", n && !c.conf ? (L[clamp(M.ci, 0, n - 1)] === "P" ? "TON POUVOIR · " : "CARTE ") + (clamp(M.ci, 0, n - 1) + 1) + " SUR " + n : null) + (land ? 4 : 8), bh = land ? 46 : 52, by = H - 12 - bh;
+    hit("mn:panel", x, y0 - 4, cw, by - y0);
+    if (c.conf || !n) { const s = c.conf ? "TU CONFIRMES UNE CARTE : CE MOMENT SE JOUE DE MÉMOIRE. ¶ L'ANTISÈCHE REVIENT JUSTE APRÈS." : "TA PREMIÈRE CARTE SE GAGNE AUX RAILS. ¶ CHAQUE CARTE GAGNÉE VIENT SE RANGER ICI, AVEC SA RÈGLE."; para(s, W / 2, y0 + 18, cw, by - 12, C.wht, 19); foot(by, x, cw, bh); }
+    else {
+      const ci = clamp(M.ci, 0, n - 1), k = L[ci], S = sheet(k), pic = k !== "P", nav = n > 1, navH = nav && !land ? 52 : 0, zy1 = by - 10 - navH, tall = z => S.map(q => paraFit(q[0], land && pic ? cw - 26 - clamp(zy1 - y0 - 4, 110, 210) * 0.74 : cw, 400, z).h).reduce((a, b) => a + b, 0) + (S.length - 1) * 10;
+      let zt = 19; while (!land && pic && zt > 16 && zy1 - y0 - 14 - tall(zt) < 150) zt--;   /* (debout : le dessin de la carte prend la place que le texte laisse, jamais moins de 110 px) */
+      const ch = !pic ? 0 : land ? clamp(zy1 - y0 - 4, 110, 210) : clamp(zy1 - y0 - 14 - tall(zt), 110, 210), cwd = ch * 0.74, cx = land ? x + 8 : W / 2 - cwd / 2, tx = land && pic ? cx + cwd + 18 : x, twd = x + cw - tx, ty0 = land || !pic ? y0 + 2 : y0 + ch + 14;
+      if (k === 1) KNOWN.add("carre"); if (k === "N") KNOWN.add("chapeau");   /* (le petit carré, le chapeau : présentés avant que leur carte soit gagnée) */
+      const ok = pic && !!(k === "N" ? RADIO.etat().card : k === "R" ? BANDE.etat().card : k === "X" ? PLAN.etat().card : k === "J" ? PLAN.etat().jcard : SAVE[CK(k)]).ok;
+      if (!pic) { } else if (k === "N") RADIO.card(cx, y0, cwd, ch, ok); else if (k === "R") BANDE.card(cx, y0, cwd, ch, ok); else if (k === "X") PLAN.card(cx, y0, cwd, ch, ok); else if (k === "J") PLAN.cardJ(cx, y0, cwd, ch, ok); else cardDraw(cx, y0, cwd, ch, ok, k);
+      let z = pic ? zt : 20, hs; for (;;) { hs = S.map(q => paraFit(q[0], twd, 400, z).h); if (hs.reduce((a, b) => a + b, 0) + (S.length - 1) * 10 <= zy1 - ty0 || z <= 16) break; z--; }   /* (toutes les phrases de la carte à la même taille, la plus grande qui tient) */
+      let ty = ty0 + (land || !pic ? Math.max(0, (zy1 - ty0 - hs.reduce((a, b) => a + b, 0) - (S.length - 1) * 10) / 2.4) : 0); S.forEach((q, i) => { para(q[0], tx + twd / 2, ty, twd, ty + hs[i] + 2, q[1], z); ty += hs[i] + 10; });
+      if (nav && !land) { const aw = 64; B("mn:prev", "<", x, zy1 + 4, aw, 46, { ...o2, size: 24 }); B("mn:next", ">", x + cw - aw, zy1 + 4, aw, 46, { ...o2, size: 24 }); text("UNE AUTRE CARTE", W / 2, zy1 + 27, { size: 16, wt: 900, col: C.dim }); }
+      if (nav && land) { const aw = 56, bw = (cw - 2 * aw - 30) / 2; B("mn:prev", "<", x, by, aw, bh, { ...o2, size: 24 }); B("mn:next", ">", x + aw + 10, by, aw, bh, { ...o2, size: 24 }); B("mn:back", "RETOUR", x + 2 * aw + 20, by, bw, bh); B("mn:go", c.jeu ? "REPRENDRE" : "FERMER", x + 2 * aw + 30 + bw, by, bw, bh, { size: 18 }); }
+      else foot(by, x, cw, bh);
+    }
+  } else {   // la page principale
+    const ville = G.ph !== "city" && !(G.ph === "title" && !SAVE.cmd), home = G.ph !== "title";
+    const I = [["mn:go", c.jeu ? "REPRENDRE" : "FERMER LE MENU", 1]]; if (c.cons) I.push(["mn:cons", "LA CONSIGNE"]); I.push(["mn:cartes", "L'ANTISÈCHE"]);
+    const J = []; if (ville) J.push(["mn:ville", c.fin ? "FIN DE LA SÉRIE" : "LA VILLE"]); if (home) J.push(["mn:accueil", "L'ACCUEIL"]);
+    const R = [["mn:son", "LE SON", !SAVE.mute], ["mn:calm", "MOINS D'EFFETS", calm()]], vs = "essai " + VERSION, y0 = head(c.jeu ? "PAUSE" : "MENU", c.ou) + (land ? 6 : 10);
+    const put = (q, x, y, w, h) => { if (q.length === 3 && typeof q[2] === "boolean") T(q[0], q[1], q[2], x, y, w, h); else B(q[0], q[1], x, y, w, h, q[2] === 1 ? { size: 20 } : o2); };
+    const bot = (x, y, w, h) => { text(vs, x + 2, y + h / 2, { size: 16, wt: 400, col: C.dim, al: "left" }); B("mn:adulte", "ADULTE", x + w - 104, y, 104, h, SAVE.dev ? { size: 16, fill: C.bg2, col: C.yel, bd: C.yel } : { size: 16, fill: C.bg2, col: C.dim, bd: "rgba(138,144,189,.5)" });   /* (jaune : l'accès est ouvert, le bouton mène droit au panneau) */ };
+    if (land) {
+      const cw = Math.min((W - 44) / 2, 320), xl = W / 2 - cw - 7, xr = W / 2 + 7, A = I.concat([["bot"]]), Bc = J.concat(R), rows = Math.max(A.length, Bc.length), g = 6, h = clamp((H - y0 - 10 - (rows - 1) * g) / rows, 44, 54);
+      hit("mn:panel", xl - 8, y0 - 6, 2 * cw + 30, rows * (h + g) + 6);
+      A.forEach((q, i) => { const y = y0 + i * (h + g); if (q[0] === "bot") bot(xl, y, cw, h); else put(q, xl, y, cw, h); }); Bc.forEach((q, i) => put(q, xr, y0 + i * (h + g), cw, h));
+    } else {
+      const cw = Math.min(W - 32, 360), x = (W - cw) / 2, stack = J.length > 1 && J.some(q => tw(q[1], 18, 900) > (cw - 10) / 2 - 20), nr = I.length + (J.length ? (stack ? J.length : 1) : 0) + R.length + 1,   /* (« FIN DE LA SÉRIE » ne tient pas dans un demi-bouton à 320 px avec la vraie police : alors chaque bouton prend sa ligne) */ g = clamp((H - y0 - 10 - nr * 50 - 6) / (nr - 1), 5, 12), h = clamp((H - y0 - 10 - (nr - 1) * g - 6) / nr, 44, 54); let y = y0;
+      hit("mn:panel", x - 8, y0 - 6, cw + 16, nr * (h + g) + 6);
+      I.forEach(q => { put(q, x, y, cw, q[2] === 1 ? h + 6 : h); y += (q[2] === 1 ? h + 6 : h) + g; });
+      if (stack) J.forEach(q => { put(q, x, y, cw, h); y += h + g; });
+      else if (J.length) { const w = (cw - (J.length - 1) * 10) / J.length; J.forEach((q, i) => put(q, x + i * (w + 10), y, w, h)); y += h + g; }
+      R.forEach(q => { put(q, x, y, cw, h); y += h + g; }); bot(x, y, cw, h);
+    }
+  }
+  M.ids = ids; if (M.f >= ids.length) M.f = 0;
+}

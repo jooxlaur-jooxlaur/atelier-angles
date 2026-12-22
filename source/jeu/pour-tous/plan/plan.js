@@ -318,6 +318,7 @@ const PLAN = (() => {
   function select(n, k, auto) {
     const st = cur(), nd = P.nodes[n], s = nd.sec[k], a = ask(); if (kn(s) || P.lock || P.wait || P.pv || P.cq) return;
     if (a && (a[0] !== n || a[1] !== k)) { P.msg = { s: "PAS ENCORE CELUI-LÀ : CELUI QUI CLIGNOTE.", col: C.wht }; return jlog("un autre angle touché (sans effet)"); }
+    if (!auto && P.sel && P.sel.n === n && P.sel.k === k && !s.given) { P.sel = null; P.typed = ""; P.eqOn = false; P.idle = 0; P.msg = null; SND.tick(); return jlog("angle retiré (retouché)"); }   /* 0.23 : retoucher l'angle choisi le retire (l'adulte, 21 décembre : « désélectionner ») ; ce qui était écrit s'efface, rien n'est compté */
     P.sel = { n, k }; P.typed = s.given ? String(s.val) : ""; P.eqOn = s.miss >= (st.eqAfter || 1); P.idle = 0; if (!auto) { P.msg = null; SND.tick(); } intro("pave", st.id + "-pave"); see(nd);
   }
   function light() {
@@ -572,7 +573,7 @@ const PLAN = (() => {
   function menu() {   // le grand plan : sa taille, et le jeu (tout allumer, ou seulement les cibles)
     const land = W > H * 1.2 && H < 600, m = 12, cw = Math.min(W, 560), x0 = land ? m : (W - cw) / 2 + m, w0 = land ? W - 2 * m : cw - 2 * m, yb = H - (land ? 8 : m) - 48, o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim };
     const pre = P.pm ? "p:v" : "p:t", SZ = [[pre + "1", "PETIT", "3 RAILS"], [pre + "2", "MOYEN", "4 RAILS"], [pre + "3", "GRAND", "5 RAILS : ON S'Y PROMÈNE"]], sub = P.pm ? "LES NOMBRES SONT DÉJÀ LÀ. TU NE CALCULES PAS : TU PROUVES." : P.cib ? "LES CIBLES : SEULEMENT LES ANGLES ENTOURÉS" : "TOUT ALLUMER : TOUS LES ANGLES DU PLAN", lj = P.cib ? "AUTRE JEU : TOUT ALLUMER" : "AUTRE JEU : LES CIBLES";
-    text(P.pm ? "LA PREUVE" : "LE GRAND PLAN", x0 + 2, 32, { size: 22, wt: 900, col: C.yel, al: "left" });
+    text(P.pm ? "LA PREUVE" : "LE GRAND PLAN", Math.max(x0 + 2, 100), 32, { size: 22, wt: 900, col: C.yel, al: "left" });
     const btn2 = (id, lab, x, y, w, h, o) => {   // un bouton dont le texte passe sur 2 lignes quand il est trop long (la vraie police est plus large que celle de secours)
       if (tw(lab, 16, 900) <= w - 20) return btn(id, lab, x, y, w, h, o); rr(x, y, w, h, 14); ctx.fillStyle = o.fill; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = o.bd; ctx.stroke();
       const T = wrapT(lab, w - 20, 16); T.forEach((l, j) => text(l, x + w / 2, y + h / 2 + (j - (T.length - 1) / 2) * 19.5, { size: 16, wt: 900, col: o.col })); hit(id, x, y, w, h); HITS[HITS.length - 1].btn = true;
@@ -612,7 +613,13 @@ const PLAN = (() => {
     const q = [s.given ? s.val + "°" : "?", C.yel]; return r.type === "l2" ? [[r.n + "°", C.wht], ["+", C.wht], q, ["= 180°", C.wht]] : [[r.a + "°", C.wht], ["+", C.wht], [r.b + "°", C.wht], ["+", C.wht], q, ["= 180°", C.wht]];
   };
   P.cap = () => {
-    if (P.wait) return [P.wait.s, P.wait.col]; if (P.zt < 0.6 && !P.cq && !P.pv && !P.lock) return ["VUE D'ENSEMBLE. TOUCHE UN ENDROIT POUR Y ALLER.", C.wht]; if (P.msg) return [P.msg.s, P.msg.col]; if (P.lock) return null;
+    if (P.wait) return [P.wait.s, P.wait.col]; if (P.zt < 0.6 && !P.cq && !P.pv && !P.lock) return ["VUE D'ENSEMBLE. TOUCHE UN ENDROIT POUR Y ALLER.", C.wht]; if (P.msg && !seeCons(P.msg)) return [P.msg.s, P.msg.col];   /* 0.23 : le message reste tant qu'on veut ; le bouton CONSIGNE montre la consigne à sa place */
+    return base();
+  };
+  P.menu = () => { const play = P.mode === "play", b = !play ? null : P.wait ? [P.wait.s] : base(), n = P.list ? P.list.length : 0;   /* (pour le MENU : où on est, la consigne du moment) */
+    return { ou: (P.run === "libre" || P.run === "prouve" ? "LE GRAND PLAN" : P.run === "preuve" ? "LA PREUVE" : isJ() ? "LES PARALLÈLES" : "LA CROIX") + (play && n > 1 ? " · " + (P.k + 1) + " SUR " + n : ""), cons: b ? b[0] : null, conf: P.run === "conf" || P.run === "jconf", jeu: play, carte: isJ() ? "J" : "X" }; };
+  function base() {   // la consigne du moment, sans le message qui la cache
+    if (P.lock) return null;
     if (P.cq) return [P.cq.rot ? "GLISSE CE CROISEMENT JUSQU'À L'AUTRE. IL FAIT UN DEMI-TOUR." : "GLISSE CE CROISEMENT LE LONG DU RAIL, JUSQU'À L'AUTRE.", C.wht];
     if (P.pv) return [P.pv.step === 1 ? (P.pv.abc ? "^" + P.pv.tn.s + " = " + P.pv.val + "°" : "TON " + P.pv.val + "°") + " : COMMENT TU LE SAIS ?" + (P.pv.point ? " TOUCHE L'ANGLE QUI TE L'A DIT." : "") : P.pv.point ? (P.pv.abc && P.pv.sn && P.pv.sn.length === 1 ? "^" + P.pv.sn[0].s + " ET ^" + P.pv.tn.s : "CES ANGLES-LÀ") + " : QUELLE RÈGLE ?" : (P.pv.path === "face" ? "LUI ET L'ANGLE EN FACE." : P.pv.path === "corr" ? "LUI ET L'ANGLE À LA MÊME PLACE." : P.pv.path === "zed" ? "LUI ET L'ANGLE DU Z." : (P.pv.m === 4 ? "SON VOISIN" : "SES VOISINS") + " ET LUI : UNE LIGNE DROITE.") + " LA RÈGLE ?", C.wht];
     const st = cur(), a = ask();
@@ -691,10 +698,10 @@ const PLAN = (() => {
     ctx.restore();
     // les textes et les boutons
     if (U.side) { const g = ctx.createLinearGradient(V.w - 30, 0, V.w + 8, 0); g.addColorStop(0, "rgba(9,11,24,0)"); g.addColorStop(1, "rgba(9,11,24,.96)"); ctx.fillStyle = g; ctx.fillRect(V.w - 30, 0, W, H); ctx.fillStyle = "rgba(9,11,24,.96)"; ctx.fillRect(V.w + 8, 0, W, H); }
-    if ((st.card && P.run !== "conf") || st.pcase) { use("cases"); const nc = st.pcase ? m.pc || 0 : (isJ() ? m.jc : m.c) || 0; for (let i = 0; i < 3; i++) { const x = 100 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < nc) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); } } }
+    const cb = consBtn(P.msg && P.msg.col !== C.grn && !P.wait && !(P.zt < 0.6 && !P.cq && !P.pv && !P.lock) && base() ? P.msg : null), cx0 = casesX(cb);
+    if (((st.card && P.run !== "conf") || st.pcase) && cx0 >= 0) { use("cases"); const nc = st.pcase ? m.pc || 0 : (isJ() ? m.jc : m.c) || 0; for (let i = 0; i < 3; i++) { const x = cx0 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < nc) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); } } }
     if (U.side) { ctx.fillStyle = "rgba(9,11,24,.6)"; rr(4, 4, 90, 52, 14); ctx.fill(); }
-    btn("p:quit", "VILLE", 10, 8, 78, 44, { size: 16, fill: C.bg2, col: C.wht, bd: C.dim });
-    if (SAVE.dev && P.mode === "play") { const x = W - (JOURNAL0 ? 112 : 60) - 92, o = { size: 20, fill: C.bg2, col: C.yel, bd: C.yel }; btn("p:dv0", "<", x, 8, 44, 44, o); btn("p:dv1", ">", x + 48, 8, 44, 44, o); }   // l'accès adulte : le moment d'avant, le moment d'après
+    if (SAVE.dev && P.mode === "play" && !(cb && W < 520)) { const x = W - (JOURNAL0 ? 112 : 60) - 92, o = { size: 20, fill: C.bg2, col: C.yel, bd: C.yel }; btn("p:dv0", "<", x, 8, 44, 44, o); btn("p:dv1", ">", x + 48, 8, 44, 44, o); }   // l'accès adulte : le moment d'avant, le moment d'après
     if (P.pan && !(P.dy > 1) && !(P.pv && P.pv.pts && P.pv.pts.some(q => { const c = S([q.x, q.y]); return c[0] < V.x + 66 && c[1] > U.vb - 114 && c[1] < U.vb + 12; }))) { const o = on =>   /* 0.18 : si la vue n'a pas pu écarter une lettre des 2 boutons du zoom (petit écran), ce sont les boutons qui s'effacent le temps de la preuve (on peut toujours pincer) */ ({ size: 24, fill: C.bg2, col: on ? C.wht : C.dim, bd: C.dim }), x = V.x + 8, y = U.vb - 100; btn("p:zp", "+", x, y, 44, 44, o(P.zt < 1.49)); btn("p:zm", "−", x, y + 48, 44, 44, o(P.zt > P.zmin + 0.01)); }
     P.fl = [];
     if (!P.cq && !P.lock) {   // tout ce qui se voit est allumé, mais il en reste ailleurs : une flèche au bord, qu'on peut toucher (son journal : il allumait tout, la 4e cible était hors de l'écran)

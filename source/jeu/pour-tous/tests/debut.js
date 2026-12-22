@@ -211,7 +211,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     await ville("again"); await look("demain-ville-fin"); await cartes("mes-cartes-confirmees");
     /* ---------- 6. la piste libre : jouer autant qu'on veut, 3 niveaux, rien ne s'y perd ---------- */
     await piste(); await look("piste-menu"); const l0 = (await st()).lum;
-    await tap("lv1"); s = await plate("piste1"); if (s.run !== "train" || s.lv !== 1 || !s.skel || s.fig.dr !== null || s.n !== 8) pbs.push("piste 1 : il faut 8 figures, dessin vrai, calcul à trous affiché"); await look("piste1-figure"); if (!await has("quit")) pbs.push("piste : pas de bouton FIN");
+    await tap("lv1"); s = await plate("piste1"); if (s.run !== "train" || s.lv !== 1 || !s.skel || s.fig.dr !== null || s.n !== 8) pbs.push("piste 1 : il faut 8 figures, dessin vrai, calcul à trous affiché"); await look("piste1-figure"); if (await has("quit") || !await has("menu")) pbs.push("piste : « FIN » est dans le MENU depuis la 0.23 (FIN DE LA SÉRIE), plus en haut de l'écran");
     await pass(s.exit, "piste1-1", true); s = await plate("piste2"); if (s.lum !== l0 + 1) pbs.push("piste 1 : une réussite du premier coup doit allumer 1 lumière (" + (s.lum - l0) + ")");
     await fall(Math.sign(s.exit) * s.fig.g, /C'EST L'AUTRE PART/, "piste1-recopie"); await pq(s.exit, "piste1-2"); s = await plate("piste3"); if (s.lum !== l0 + 1) pbs.push("piste 1 : une lumière est donnée après une chute");
     await tap("quit"); s = await until(s => s.ph === "tend", "la fin de la piste (FIN)"); await wt(300); await look("piste1-fin"); if (s.gain !== 1 || !await has("encore") || !await has("again")) pbs.push("piste 1, fin : 1 lumière gagnée, ENCORE et LA VILLE");

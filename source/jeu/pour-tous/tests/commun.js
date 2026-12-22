@@ -26,12 +26,18 @@ module.exports = function ({ p, out, VP, pbs, vite, vitesse = 4 }) {
         s.used.filter(u => !s.known.includes(u)).forEach(u => o.push("garde-fou : « " + u + " » est à l'écran avant d'avoir été présenté"));
         const seen = {}; s.intros.forEach(i => { if (seen[i.ou]) o.push("garde-fou : 2 choses nouvelles au même moment (" + i.ou + " : " + seen[i.ou] + " et " + i.id + ")"); seen[i.ou] = i.id; });
         s.anc.forEach(a => { const d = Math.hypot(a.x - a.ax, a.y - a.ay); if (d > a.max + 0.5) o.push("garde-fou : le nombre « " + a.s + " » est à " + Math.round(d) + " px de son angle (maxi " + a.max + ")"); });
+        /* 0.23 : 2 repères d'angle voisins (même sommet, un côté commun), de même style et de même rayon, se lisent comme UN seul angle : refusé */
+        const A = api.arcs ? api.arcs() : [], near = (u, v) => { const d = Math.abs(((u - v) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI); return d < 0.03; };
+        for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const a = A[i], c = A[j]; if (Math.hypot(a.x - c.x, a.y - c.y) < 3 && Math.abs(a.r - c.r) < 7 && a.st === c.st && (near(a.a1, c.a0) || near(c.a1, a.a0))) o.push("garde-fou : 2 repères d'angle voisins de même style au même sommet (on lit un seul angle)"); }
       }
       api.hold = false; return o; }, VP);
     [...new Set(r)].forEach(s => pbs.push(nm + " : " + s));
   };
   const until = async (f, why, ms = 30000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const s = await st(); if (f(s)) return s; await p.waitForTimeout(30); } throw new Error("bloqué : " + why + " " + JSON.stringify(await st()).slice(0, 700)); };
-  const tap = async id => { const h = (await p.evaluate(() => api.hits())).find(h => h.id === id); if (!h) throw new Error("pas de bouton " + id); await p.mouse.click(h.x + h.w / 2, h.y + h.h / 2); };
+  const tap = async id => { let h = (await p.evaluate(() => api.hits())).find(h => h.id === id);
+    if (!h && /^(.:)?quit$/.test(id)) {   /* 0.23 : « VILLE » (et « FIN » de la piste libre) sont dans le MENU : le robot y passe, comme le joueur */
+      await tap("menu"); await p.waitForTimeout(80); const m = await p.evaluate(() => api.menu()); if (!m || !m.ids.includes("mn:ville")) throw new Error("le menu n'a pas de retour à la ville : " + JSON.stringify(m)); return tap("mn:ville"); }
+    if (!h) throw new Error("pas de bouton " + id); await p.mouse.click(h.x + h.w / 2, h.y + h.h / 2); };
   const has = async id => (await p.evaluate(() => api.hits())).some(h => h.id === id);
   const reste = async (champ, sec, nm) => { const a = (await st())[champ]; await wt(sec * 1000); await p.waitForTimeout(60); const b = (await st())[champ]; if (!a || a !== b) pbs.push(nm + " : la phrase n'attend pas le joueur (« " + a + " » est devenue « " + b + " » sans qu'il touche)"); };
   const planche = async (b, per = 6, rows = 2, w = 230) => {

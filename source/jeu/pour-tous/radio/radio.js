@@ -141,7 +141,7 @@ const RADIO = (() => {
     return [
       T.fab(F1, { id: "fab1", at: ["E", "O", "B"], rel: "face", two: "", hello: ["UN RIDER DEMANDE COMBIEN FAIT SON ANGLE.", "CETTE FOIS, LA PREUVE, C'EST TOI QUI L'ÉCRIS."] }),
       T.fab(F2, { id: "fab2", at: ["A", "S", "R"], rel: "line", two: "" }),
-      T.fab(F3, { id: "fab3", at: ["G", "H", "E"], rel: "corr", two: "", disc: true, hello: ["2 CROISEMENTS, ET 2 RAILS ROSES."] }),
+      T.fab(F3, { id: "fab3", at: ["G", "H", "E"], rel: "corr", two: "", disc: true, hello: ["2 CROISEMENTS, ET 2 RAILS PARALLÈLES."] }),
       T.fab(F4, { id: "fab4", at: ["R", "S", "L"], rel: "zed", two: "" }),
       T.fab(F5, { id: "fab5", at: ["V", "O", "D"], rel: "corr", two: "alt", hello: ["ICI, 2 ANGLES ONT LEUR NOMBRE. CHOISIS TON INDICE."] }),
       T.fab(F3, { id: "fab6", at: ["B", "H", "F"], rel: "corr", two: "decoy", hello: ["ENCORE 2 NOMBRES. UN SEUL VA DROIT AU RIDER."] }),
@@ -245,7 +245,7 @@ const RADIO = (() => {
     const t = cur(); B.falls++; B.idle = 0; B.msg = { s, col: C.ora }; if (B.falls === 2) B.help = true; jlog("raté", { n: B.k + 1, nom: t.id, dit: s });
     if (B.falls < 3) return;
     if (t.kind === "fab") { const f = B.fs, X = tgX(t, f), R = f.g ? relOf(t.F, f.g, X) : null; B.given = true; B.gave = true; B.bad = null; B.gv = !f.g ? "g" : f.rs ? "r" : f.need ? "par" : f.step === 2 ? "c" : "n"; if (B.gv === "r") f.rh = relais(t, f.g)[0];   /* (la réponse de l'étape où il est, pas toute la preuve) */
-      B.msg = { s: "PAS GRAVE. " + (B.gv === "g" ? "TOUCHE LE " + gHint(t, f).deg + "°." : B.gv === "r" ? "PASSE PAR " + nm3(cn(f.rh)) + "." : B.gv === "par" ? "TOUCHE UN RAIL ROSE." : B.gv === "c" ? "ILS " + (rl(R) ? VRAI : RUE)[R] + "." : (R === "line" ? "180° − " + f.g.deg + "° = " : "ILS SONT ÉGAUX : ") + X.deg + "°."), col: C.yel }; return jlog("réponse donnée (3e raté)", { n: B.k + 1, etape: B.gv }); }
+      B.msg = { s: "PAS GRAVE. " + (B.gv === "g" ? "TOUCHE LE " + gHint(t, f).deg + "°." : B.gv === "r" ? "PASSE PAR " + nm3(cn(f.rh)) + "." : B.gv === "par" ? "TOUCHE UN DES 2 RAILS PARALLÈLES." : B.gv === "c" ? "ILS " + (rl(R) ? VRAI : RUE)[R] + "." : (R === "line" ? "180° − " + f.g.deg + "° = " : "ILS SONT ÉGAUX : ") + X.deg + "°."), col: C.yel }; return jlog("réponse donnée (3e raté)", { n: B.k + 1, etape: B.gv }); }
     if (K2(t)) { const F = t.F, o = t.kind === "para" ? F.par.find(i => !B.nm.length || i !== railOf(F, B.nm[0], B.nm[1])) : -1, rest = t.kind === "para" ? (B.nm.length ? endsN(F, o) : [...endsN(F, F.par[0]), ...endsN(F, F.par[1])]) : endsN(F, t.kind === "ptrou" ? t.ti : t.tgt);
       B.given = B.nm.concat(rest); B.bad = null; B.msg = { s: "PAS GRAVE. TOUCHE " + rest.join(", PUIS ") + ".", col: C.yel }; return jlog("réponse donnée (3e raté)", { n: B.k + 1 }); }
     const q = sk(t.F, t.tgt[0]);
@@ -256,9 +256,10 @@ const RADIO = (() => {
   function pt(L) {   // un point touché : sa lettre s'ajoute au nom ; à la 3e, la route part
     const t = cur(); if (!t || B.mode !== "pick" || B.wait || B.lock || t.kind === "lire" || t.kind === "fab") return; B.idle = 0; B.moved = true;
     const exp = Array.isArray(B.given) ? B.given : B.exp;
+    if (B.nm.includes(L)) { const i = B.nm.indexOf(L); B.nm = exp || K2(t) ? B.nm.slice(0, i) : B.nm.filter(x => x !== L); SND.tick(); return jlog("point retiré", { point: L, reste: B.nm.join("") }); }   /* 0.23 : retoucher un point choisi le retire (l'adulte, 21 décembre : « ce serait bien si on pouvait désélectionner des points ») ; pour une droite, ou une route guidée, ce qui venait après part avec lui */
     if (exp && L !== exp[B.nm.length]) { if (!B.given && !B.nm.includes(L)) B.msg = { s: (B.nm.length ? "MAINTENANT " : "D'ABORD ") + exp[B.nm.length] + ".", col: C.wht }; return; }
-    if (B.nm.includes(L)) return; if (!B.nm.length) { B.bad = null; if (!B.given) B.msg = null; } else if (!B.given) B.msg = null;
-    if (K2(t)) { if (t.kind === "para" && B.nm.length === 2 && !Array.isArray(B.given) && t.F.rails[railOf(t.F, B.nm[0], B.nm[1])].includes(L)) { B.msg = { s: nm2(B.nm) + " EST DIT. TOUCHE 2 POINTS DE L'AUTRE RAIL ROSE.", col: C.wht }; return; }   /* (un point du rail déjà dit : on ne reste pas sans réponse) */
+    if (!B.nm.length) { B.bad = null; if (!B.given) B.msg = null; } else if (!B.given) B.msg = null;
+    if (K2(t)) { if (t.kind === "para" && B.nm.length === 2 && !Array.isArray(B.given) && t.F.rails[railOf(t.F, B.nm[0], B.nm[1])].includes(L)) { B.msg = { s: nm2(B.nm) + " EST DIT. TOUCHE 2 POINTS DE L'AUTRE RAIL PARALLÈLE.", col: C.wht }; return; }   /* (un point du rail déjà dit : on ne reste pas sans réponse) */
       B.nm.push(L); SND.tick(); if (B.nm.length % 2 === 0) land2(); return; }
     B.nm.push(L); SND.tick(); if (B.nm.length === 3) { const n = B.nm.slice(); B.fly = { n, res: judge(t.F, n), t: 0 }; B.mode = "fly"; SND.clack(); }
   }
@@ -267,9 +268,9 @@ const RADIO = (() => {
     const miss = s => { B.bad = { a, b, rail: i }; B.nm = t.kind === "para" && n.length === 4 ? n.slice(0, 2) : []; SND.no(); if (t.free) { B.tries++; const e = endsN(F, 1); B.msg = { s: B.tries >= 3 ? s + " ESSAIE " + e[0] + ", PUIS " + e[1] + "." : s, col: C.ora }; return jlog("droite essayée", { points: a + b, dit: B.msg.s }); } fail(s); };   /* (on essaie : rien n'est compté ; au 3e essai, le jeu propose 2 points : jamais bloqué) */
     if (i < 0) return miss("PAS DE RAIL DE " + a + " À " + b + ".");
     if (t.kind === "rail") return t.free || i === t.tgt ? ok(n) : miss(nm + ", C'EST UN AUTRE RAIL. LE RIDER N'EST PAS DESSUS.");
-    if (t.kind === "para") { if (!F.par.includes(i)) return miss(nm + " N'EST PAS ROSE."); if (n.length === 2) { B.msg = null; B.bad = null; SND.clack(); return; } return i === railOf(F, n[0], n[1]) ? miss("C'EST LE MÊME RAIL. DIS L'AUTRE RAIL ROSE.") : ok(n); }
-    if (i === t.gi) return miss(nm === nm2(endsN(F, t.gi)) ? nm + " EST DÉJÀ ÉCRIT. CHERCHE L'AUTRE RAIL ROSE." : nm + ", C'EST LE MÊME RAIL QUE " + nm2(endsN(F, t.gi)) + ".");
-    if (!F.par.includes(i)) return miss(nm + " COUPE LES 2 RAILS ROSES. IL N'EST PARALLÈLE À AUCUN.");
+    if (t.kind === "para") { if (!F.par.includes(i)) return miss(nm + " N'EST PAS UN DES 2 RAILS PARALLÈLES."); if (n.length === 2) { B.msg = null; B.bad = null; SND.clack(); return; } return i === railOf(F, n[0], n[1]) ? miss("C'EST LE MÊME RAIL. DIS L'AUTRE RAIL PARALLÈLE.") : ok(n); }
+    if (i === t.gi) return miss(nm === nm2(endsN(F, t.gi)) ? nm + " EST DÉJÀ ÉCRIT. CHERCHE L'AUTRE RAIL PARALLÈLE." : nm + ", C'EST LE MÊME RAIL QUE " + nm2(endsN(F, t.gi)) + ".");
+    if (!F.par.includes(i)) return miss(nm + " COUPE LES 2 RAILS PARALLÈLES. IL N'EST PARALLÈLE À AUCUN.");
     ok(n);
   }
   function land() {
@@ -291,9 +292,10 @@ const RADIO = (() => {
     B.bad = { sec: q.key }; SND.no(); fail("ÇA, C'EST " + nm3(cn(q)) + ".");
   }
   const fabLive = () => { const t = cur(); return !!t && t.kind === "fab" && B.mode === "pick" && !B.wait && !B.lock; }, ungive = k => { if (B.gv === k) { B.given = null; B.gv = null; } };
+  const fabUn = q => { const f = B.fs; Object.assign(f, { g: null, c: null, need: false, off: [], opts: [], nums: [], offN: [], step: 1, rs: false, to: null }); B.msg = null; B.bad = null; SND.tick(); jlog("indice retiré", { angle: cn(q).join("") }); };   /* 0.23 : retoucher l'indice choisi le retire (la preuve repart de « ON SAIT » ; les rails cités restent) */
   const gHint = (t, f) => f.K.find(q => relOf(t.F, q, t.x)) || f.K[0], relais = (t, g) => t.F.secs.filter(q => q !== t.x && !B.fs.K.includes(q) && relOf(t.F, g, q) && relOf(t.F, q, t.x));   /* (le nombre à toucher quand le jeu le donne ; les angles qui peuvent faire le relais de g au rider) */
   function fabSec(q) {   // un angle touché : est-ce un indice ? (0.21 : ou un relais ?)
-    const t = cur(), f = B.fs; if (!fabLive() || f.step === 3) return; const R = relOf(t.F, q, t.x), known = f.K.includes(q), okG = known && (!!R || !!t.relay);
+    const t = cur(), f = B.fs; if (!fabLive() || (f.step === 3 && q !== f.g && !(f.to && f.to !== t.x && q === f.to))) return; const R = relOf(t.F, q, t.x), known = f.K.includes(q), okG = known && (!!R || !!t.relay);
     if (B.given && !(B.gv === "g" && known && q === gHint(t, f)) && !(B.gv === "r" && q === f.rh)) return; B.idle = 0; B.moved = true;
     if (f.need && !(okG && q !== f.g)) { B.msg = { s: "L'INDICE QUI MANQUE N'EST PAS UN ANGLE. REGARDE LES RAILS.", col: C.wht }; return; }   /* (une piste, pas un refus : rien n'est compté) */
     if (q === t.x) { B.msg = { s: nm3(cn(q)) + ", C'EST L'ANGLE DU RIDER : ON LE CHERCHE.", col: C.wht }; return; }
@@ -301,17 +303,23 @@ const RADIO = (() => {
     if (!R) {   /* un nombre sans couple direct avec le rider : refusé tant que le relais n'est pas appris (il y a alors un autre nombre) ; ensuite, il lance une preuve en 2 pas */
       const dej = f.K.find(k => f.found.includes(k) && relOf(t.F, k, t.x)); if (t.relay && dej) { B.msg = { s: "DE " + nm3(cn(q)) + " AU RIDER : PAS DE COUPLE DIRECT. PARS DE TON RELAIS, " + nm3(cn(dej)) + ".", col: C.wht }; return; }   /* (le relais est déjà trouvé : une piste, rien n'est compté) */
       if (!t.relay || !relais(t, q).length) { B.bad = { sec: q.key }; SND.no(); return fail("DE " + nm3(cn(q)) + " À " + nm3(cn(t.x)) + " : PAS DE COUPLE DIRECT. PRENDS L'AUTRE NOMBRE."); }
-      if (f.g === q && (f.rs || (f.to && f.to !== t.x))) return; ungive("g"); Object.assign(f, { g: q, c: null, need: false, off: [], opts: [], step: 1, rs: true, to: null, h1: false }); B.msg = null; B.bad = null; SND.tick(); return jlog("indice touché (il faudra un relais)", { angle: cn(q).join(""), nombre: q.deg }); }
-    if (f.g === q && f.to === t.x) return; ungive("g"); Object.assign(f, { g: q, c: null, need: false, off: [], opts: fabOpts(t, q, t.x), step: 2, rs: false, to: t.x }); B.msg = null; B.bad = null; SND.tick(); jlog("indice touché", { angle: cn(q).join(""), nombre: q.deg });
+      if (f.g === q && (f.rs || (f.to && f.to !== t.x))) return fabUn(q); ungive("g"); Object.assign(f, { g: q, c: null, need: false, off: [], opts: [], step: 1, rs: true, to: null, h1: false }); B.msg = null; B.bad = null; SND.tick(); return jlog("indice touché (il faudra un relais)", { angle: cn(q).join(""), nombre: q.deg }); }
+    if (f.g === q && f.to === t.x) return fabUn(q); ungive("g"); Object.assign(f, { g: q, c: null, need: false, off: [], opts: fabOpts(t, q, t.x), step: 2, rs: false, to: t.x }); B.msg = null; B.bad = null; SND.tick(); jlog("indice touché", { angle: cn(q).join(""), nombre: q.deg });
   }
   function fabRel(q) {   // 0.21 : un angle sans nombre touché quand il faut un relais : il doit faire un couple avec ce qu'on sait ET avec le rider
     const t = cur(), f = B.fs, a = relOf(t.F, f.g, q), b = relOf(t.F, q, t.x), G = nm3(cn(f.g)), Q = nm3(cn(q));
-    if (a && b) { if (f.to === q) return; ungive("r"); Object.assign(f, { to: q, rs: false, c: null, need: false, off: [], opts: fabOpts(t, f.g, q), step: 2 }); B.msg = null; B.bad = null; SND.tick(); return jlog("relais choisi", { angle: cn(q).join(""), depuis: cn(f.g).join("") }); }
+    if (f.to === q) { Object.assign(f, { to: null, rs: true, c: null, need: false, off: [], opts: [], nums: [], offN: [], step: 1 }); B.msg = null; B.bad = null; SND.tick(); return jlog("relais retiré", { angle: cn(q).join("") }); }   /* 0.23 : retoucher le relais choisi le retire */
+    if (a && b) { ungive("r"); Object.assign(f, { to: q, rs: false, c: null, need: false, off: [], opts: fabOpts(t, f.g, q), step: 2 }); B.msg = null; B.bad = null; SND.tick(); return jlog("relais choisi", { angle: cn(q).join(""), depuis: cn(f.g).join("") }); }
     B.bad = { sec: q.key }; SND.no(); fail(a ? Q + " SE TROUVE AVEC " + G + ". MAIS DE " + Q + " AU RIDER : PAS DE COUPLE DIRECT." : "DE " + G + " À " + Q + " : PAS DE COUPLE DIRECT NON PLUS.");
   }
   function fabStep3() { const f = B.fs, g = f.g.deg; f.step = 3; f.offN = []; f.nums = [g, 180 - g, g < 90 ? 90 - g : g - 90].sort((a, b) => a - b); }
   function fabPar() {   // un rail rose touché : « ET (CD) // (EF) »
-    const t = cur(), f = B.fs; if (!fabLive() || f.step === 3 || !t.F.par || f.par || (B.given && B.gv !== "par")) return; B.idle = 0; B.moved = true; ungive("par");
+    const t = cur(), f = B.fs; if (!fabLive() || !t.F.par || (B.given && B.gv !== "par")) return;
+    if (f.par) {   /* 0.23 : retoucher les rails cités les retire ; si le couple en avait besoin, l'indice manque de nouveau (rien n'est compté) */
+      if (B.given) return; B.idle = 0; f.par = false; B.bad = null; B.msg = null; SND.tick(); jlog("indice retiré", { droites: parNm(t.F) });
+      if (f.c === "corr" || f.c === "zed") { f.need = true; f.step = 2; f.nums = []; f.offN = []; B.msg = { s: "SANS " + parNm(t.F) + ", RIEN NE DIT QUE CES 2 ANGLES SONT ÉGAUX.", col: C.wht }; }
+      return; }
+    if (f.step === 3) return; B.idle = 0; B.moved = true; ungive("par");
     f.par = true; B.msg = null; B.bad = null; SND.clack(); jlog("indice touché", { droites: parNm(t.F) }); if (f.need) { f.need = false; fabStep3(); }
   }
   function fabC(i) {   // un couple choisi
@@ -351,7 +359,7 @@ const RADIO = (() => {
     B.t += dt; B.idle += dt; if (B.wait) B.wait.t += dt; if (B.mode === "end") { B.et += dt; return; }
     if (B.mode === "fly") { B.fly.t += dt; if (B.fly.t >= B.fly.res.legs * 0.42 + (B.fly.res.legs < 2 ? 0.5 : 0.12)) land(); }
     else if (B.mode === "lit") { B.lt += dt; if (!B.wait && B.lt > 1.1) next(); }
-    else if (B.fs && B.fs.need && !B.given && !B.fs.hint && B.idle > 12 && fabLive()) { B.fs.hint = true; B.msg = { s: "TOUCHE UN RAIL ROSE : LES 2 SONT PARALLÈLES.", col: C.wht }; jlog("piste donnée (rien ne bouge)", { n: B.k + 1 }); }
+    else if (B.fs && B.fs.need && !B.given && !B.fs.hint && B.idle > 12 && fabLive()) { B.fs.hint = true; B.msg = { s: "TOUCHE UN DES 2 RAILS PARALLÈLES : LES ROSES.", col: C.wht }; jlog("piste donnée (rien ne bouge)", { n: B.k + 1 }); }
     else if (B.fs && B.fs.rs && !B.given && fabLive() && B.idle > 20) { const f = B.fs, t = cur(); B.idle = 0;   /* 0.21 : le relais à choisir : une piste, puis (rien ne bouge toujours) un relais proposé */
       if (!f.h1) { f.h1 = true; B.msg = { s: "UN ANGLE SANS NOMBRE : IL FAIT UN COUPLE AVEC LE " + f.g.deg + "°, ET UN COUPLE AVEC LE RIDER.", col: C.wht }; jlog("piste donnée (rien ne bouge)", { n: B.k + 1, etape: "relais" }); }
       else { B.given = true; B.gave = true; B.gv = "r"; f.rh = relais(t, f.g)[0]; B.msg = { s: "ESSAIE PAR " + nm3(cn(f.rh)) + ".", col: C.yel }; jlog("relais proposé (rien ne bouge)", { n: B.k + 1 }); } }
@@ -367,11 +375,18 @@ const RADIO = (() => {
   const fabKb = t => B.fs.K.concat(t.relay ? t.F.secs.filter(q => q !== t.x && !B.fs.K.includes(q)) : [], t.F.par ? [null] : []);   // au clavier : les nombres, (0.21 : les angles sans nombre, pour le relais), puis les rails roses
   B.down = p => {
     if (B.mode !== "pick" || B.wait || B.lock) return; const t = cur(), g = B.geo; if (!g) return; const U = bui(); if (U.land ? p[0] > U.go[0] - 8 : p[1] < U.V.y - 10) return;
-    if (t.kind === "fab") { const F = t.F, SP = L => g.S(F.pts[L]); if (B.fs.step === 3) return;   /* dans l'ordre : un nombre (ou le rider), le creux d'un angle, un rail rose, puis tout l'angle */
-      for (const q of B.fs.K.concat([t.x], B.fs.to && B.fs.to !== t.x ? [B.fs.to] : [])) { const c = midG(g, F, q, g.rs[q.v] + (q === t.x ? 30 : 24)); if (Math.abs(p[0] - c[0]) < 26 && Math.abs(p[1] - c[1]) < 17) return fabSec(q); }
+    if (t.kind === "fab") { const F = t.F, SP = L => g.S(F.pts[L]), f = B.fs;
+      /* 0.23 (l'adulte, 21 décembre : « j'ai touché à plusieurs reprises les parallèles avant que ce ne soit pris en compte ») : un rail rose se touche sur TOUTE sa longueur dessinée
+         (la lueur va d'un bord à l'autre : la zone aussi, plus seulement entre ses 2 points du bout). Quand c'est lui qu'on attend (l'indice qui manque, ou le jeu le montre), sa bande est large
+         (30 px de chaque côté) et passe AVANT le creux des angles, sauf si le doigt vise le milieu d'un angle : posé sur le croisement ou le long du rail, le doigt touche le rail. Sinon, dans l'ordre : un nombre (ou le rider), le creux d'un angle,
+         un rail rose (28 px), puis tout l'angle. Des rails déjà cités se retirent d'un toucher net (14 px), hors du creux d'un angle : jamais par accident en visant un angle. */
+      for (const q of f.K.concat([t.x], f.to && f.to !== t.x ? [f.to] : [])) { const c = midG(g, F, q, g.rs[q.v] + (q === t.x ? 30 : 24)); if (Math.abs(p[0] - c[0]) < 26 && Math.abs(p[1] - c[1]) < 17) return fabSec(q); }
+      const dLn = (a, b) => Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1), dR = F.par ? Math.min(...F.par.map(i => { const r = F.rails[i]; return dLn(SP(r[0]), SP(r[r.length - 1])); })) : 1e9;
       const inV = lim => { let best = null; F.vs.forEach(v => { const O = SP(v), d = Math.hypot(p[0] - O[0], p[1] - O[1]); if (d < 9 || d > lim(v) || (best && best.d < d)) return; const a = Math.atan2(p[1] - O[1], p[0] - O[0]), q = F.secs.find(q => q.v === v && ((a - q.a1) % TAU + TAU) % TAU < q.da); if (q) best = { d, q }; }); return best; };
-      let b = inV(v => g.rs[v] + 12); if (b) return fabSec(b.q);
-      if (F.par && F.par.some(i => { const r = F.rails[i]; return dSeg(p, SP(r[0]), SP(r[r.length - 1])) < 18; })) return fabPar();
+      let b = inV(v => g.rs[v] + 12);
+      if (!f.par && (f.need || B.gv === "par") && dR < 30 && (!b || dR < 0.7 * b.d * Math.sin(Math.min(b.q.da, Math.PI) / 2))) return fabPar();   /* (dans le creux d'un angle, le rail attendu gagne tant que le doigt est plus près de lui que du milieu de l'angle : viser le milieu d'un angle reste « toucher cet angle », et reçoit sa piste) */
+      if (b) return fabSec(b.q);
+      if (dR < (f.par ? 14 : 28)) return fabPar();
       b = inV(v => g.rv[v]); if (b) fabSec(b.q); return; }
     if (t.kind === "lire") { let best = null; t.F.vs.forEach(v => { const O = g.S(t.F.pts[v]), d = Math.hypot(p[0] - O[0], p[1] - O[1]); if (d < 9 || d > g.rv[v] || (best && best.d < d)) return; const a = Math.atan2(p[1] - O[1], p[0] - O[0]), q = t.F.secs.find(q => q.v === v && ((a - q.a1) % TAU + TAU) % TAU < q.da); if (q) best = { d, q }; }); if (best) sect(best.q); return; }
     let L = null, bd = Math.max(27, g.s * 0.2); Object.keys(t.F.pts).forEach(k => { const q = g.S(t.F.pts[k]), d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; L = k; } }); if (L) pt(L);
@@ -443,17 +458,21 @@ const RADIO = (() => {
     if (K2(t)) { if (B.litR) B.litR.forEach(i => glow(i, C.yel, 0.55)); else if (B.mode === "pick") { if (t.kind === "para" && B.nm.length >= 2) glow(railOf(F, B.nm[0], B.nm[1]), C.yel, 0.55); if (B.bad && B.bad.rail >= 0) glow(B.bad.rail, C.ora, 0.5); else if (B.bad) seg(SP(B.bad.a), SP(B.bad.b), C.ora, 3, [3, 9]);
         if (B.help && !B.given) (t.kind === "para" ? F.par : [t.kind === "ptrou" ? t.ti : t.tgt]).forEach(i => glow(i, C.yel, 0.18 + 0.3 * pulse)); } }
     if (t.kind === "fab" && F.par) { const f = B.fs; if (f.par) F.par.forEach(i => glow(i, C.yel, 0.5)); else if (B.mode === "pick" && (f.need || B.gv === "par")) F.par.forEach(i => glow(i, C.yel, 0.14 + 0.36 * pulse)); }   /* (les rails roses cités dans la preuve restent allumés ; ceux qui manquent battent) */
-    const wedge = (q, col, rim, k = 1) => { const O = SP(q.v), r = g.rs[q.v]; ctx.save(); ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.arc(O[0], O[1], r, q.a1, q.a1 + q.da); ctx.closePath(); ctx.globalAlpha = k; ctx.fillStyle = col; ctx.fill(); if (rim) { ctx.beginPath(); ctx.arc(O[0], O[1], r + 5, q.a1, q.a1 + q.da); ctx.strokeStyle = rim; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.stroke(); } ctx.restore(); };
+    /* 0.23 (l'adulte, 21 décembre, la preuve en 2 pas : « le repère ne représente pas l'angle PSR ») : 2 angles voisins au même sommet portaient le même arc jaune au même rayon : on lisait un seul demi-cercle.
+       Maintenant : chaque arc s'arrête un peu avant ses 2 côtés (jamais 2 arcs qui se touchent) ; l'angle du rider qui ATTEND (le relais est cherché d'abord) n'a plus qu'un arc fin en pointillés ;
+       un angle que le jeu donne bat à un autre rayon. Chaque arc se déclare (arcMark) : le robot refuse 2 arcs voisins de même style. */
+    const wedge = (q, col, rim, k = 1, st = "plein", dr = 5) => { const O = SP(q.v), r = g.rs[q.v], e = 5 / (r + dr); ctx.save(); ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.arc(O[0], O[1], r, q.a1, q.a1 + q.da); ctx.closePath(); ctx.globalAlpha = k; ctx.fillStyle = col; ctx.fill(); if (rim) { ctx.beginPath(); ctx.arc(O[0], O[1], r + dr, q.a1 + e, q.a1 + q.da - e); ctx.strokeStyle = rim; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.stroke(); arcMark(O[0], O[1], r + dr, q.a1, q.a1 + q.da, st + rim); } ctx.restore(); };
+    const attend = q => { const O = SP(q.v), r = g.rs[q.v] + 5, e = 6 / r; ctx.save(); ctx.beginPath(); ctx.arc(O[0], O[1], r, q.a1 + e, q.a1 + q.da - e); ctx.strokeStyle = C.dim; ctx.lineWidth = 2.5; ctx.setLineDash([3, 7]); ctx.lineCap = "round"; ctx.stroke(); ctx.restore(); arcMark(O[0], O[1], r, q.a1, q.a1 + q.da, "attend"); };
     const mid = (q, r) => { const O = SP(q.v), a = q.a1 + q.da / 2; return [O[0] + r * Math.cos(a), O[1] + r * Math.sin(a)]; }, onRail = (a, b) => F.rails.some(r => r.includes(a) && r.includes(b));
     const route = (n, col, lw, dash) => { for (let i = 0; i + 1 < n.length; i++) if (onRail(n[i], n[i + 1])) seg(SP(n[i]), SP(n[i + 1]), col, lw, dash); };
     // ce qui est demandé
-    if (t.ring && B.mode !== "lit") { use("question"); wedge(sk(F, t.ring), "rgba(255,210,63,.16)", C.yel); }
+    if (t.ring && B.mode !== "lit") { use("question"); if (t.kind === "fab" && B.fs.to && B.fs.to !== t.x && !B.fs.K.includes(B.fs.to)) attend(sk(F, t.ring)); else wedge(sk(F, t.ring), "rgba(255,210,63,.16)", C.yel); }
     if (t.kind === "trou") wedge(t.g, "rgba(150,120,255,.5)");
     if (t.kind === "fab") { const f = B.fs, rel = f.to && f.to !== t.x && !f.K.includes(f.to) ? f.to : null; f.K.forEach(q => wedge(q, q === f.g ? "rgba(150,120,255,.62)" : f.found.includes(q) ? "rgba(255,79,163,.3)" : "rgba(150,120,255,.24)", q === f.g ? C.wht : null));
       if (rel) wedge(rel, "rgba(255,210,63,.16)", C.yel);   /* 0.21 : le relais choisi est entouré comme l'angle d'un rider : c'est lui qu'on cherche à ce pas */
-      if (B.mode === "pick" && B.given && B.gv === "g") wedge(gHint(t, f), "rgba(255,210,63,.5)", C.yel, 0.35 + 0.65 * pulse); if (B.mode === "pick" && B.given && B.gv === "r" && f.rh) wedge(f.rh, "rgba(255,210,63,.5)", C.yel, 0.35 + 0.65 * pulse); }
+      if (B.mode === "pick" && B.given && B.gv === "g") wedge(gHint(t, f), "rgba(255,210,63,.5)", C.yel, 0.35 + 0.65 * pulse, "donne", 12); if (B.mode === "pick" && B.given && B.gv === "r" && f.rh) wedge(f.rh, "rgba(255,210,63,.5)", C.yel, 0.35 + 0.65 * pulse, "donne", 12); }
     if (t.kind === "ptrou") { wedge(t.g, "rgba(150,120,255,.5)"); if (B.mode !== "lit") wedge(t.x, "rgba(255,210,63,.16)", C.yel); }
-    if (B.given === true && B.mode === "pick" && !K2(t) && t.kind !== "fab") wedge(sk(F, t.tgt[0]), "rgba(255,210,63,.5)", C.yel, 0.35 + 0.65 * pulse);
+    if (B.given === true && B.mode === "pick" && !K2(t) && t.kind !== "fab") wedge(sk(F, t.tgt[0]), "rgba(255,210,63,.5)", C.yel, 0.35 + 0.65 * pulse, "donne", 12);
     if (B.help && t.kind === "lire" && B.mode === "pick" && !B.given) route(t.ask, "rgba(255,210,63,.75)", 4, [4, 9]);
     // ce qui vient d'être essayé (en orange : il dit pourquoi)
     if (B.bad && B.mode === "pick" && !K2(t)) {
@@ -497,21 +516,26 @@ const RADIO = (() => {
     // les textes et les boutons
     if (U.land) { const gr = ctx.createLinearGradient(U.go[0] - 40, 0, U.go[0] - 4, 0); gr.addColorStop(0, "rgba(9,11,24,0)"); gr.addColorStop(1, "rgba(9,11,24,.94)"); ctx.fillStyle = gr; ctx.fillRect(U.go[0] - 40, 0, W, H); }
     else { ctx.fillStyle = "rgba(9,11,24,.9)"; ctx.fillRect(0, 0, W, V.y - 2); }
-    if (t.card && B.run !== "conf") { use("cases"); for (let i = 0; i < 3; i++) { const x = 100 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < m.c) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); } } }
-    btn("r:quit", "VILLE", 10, 8, 78, 44, { size: 16, fill: C.bg2, col: C.wht, bd: C.dim });
+    const cb = consBtn(B.msg && B.msg.col !== C.grn && !B.wait && B.mode === "pick" && base() ? B.msg : null), cx0 = casesX(cb);
+    if (t.card && B.run !== "conf" && cx0 >= 0) { use("cases"); for (let i = 0; i < 3; i++) { const x = cx0 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < m.c) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); } } }
     const cp = B.cap(); if (cp) para(cp[0], U.cap[0], U.cap[1], U.cap[2], U.cap[1] + U.cap[3], cp[1]);
     if (!B.lock) strip(U, t); if (fabLive()) fabBtns(U, t, pulse);
     if (B.wait) { if (B.wait.t > 0.4) btn("r:go", "SUITE", ...U.go, { size: 22, fill: C.grn }); hit("r:go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }
   };
   B.cap = () => {
     const t = cur(); if (!t) return null;
-    if (B.wait) return [B.wait.s, B.wait.col]; if (B.msg) return [B.msg.s, B.msg.col];
+    if (B.wait) return [B.wait.s, B.wait.col]; if (B.msg && !seeCons(B.msg)) return [B.msg.s, B.msg.col];   /* 0.23 : le message reste tant qu'on veut ; le bouton CONSIGNE montre la consigne à sa place */
+    return base();
+  };
+  B.menu = () => { const t = cur(), end = B.mode === "end" || !t, b = end ? null : B.wait ? [B.wait.s] : base(); return { ou: "LA RADIO" + (end ? "" : " · " + (B.k + 1) + " SUR " + B.list.length), cons: b ? b[0] : null, conf: B.run === "conf", jeu: !end, carte: "N" }; };   /* (pour le MENU : où on est, la consigne du moment) */
+  function base() {   // la consigne du moment, sans le message qui la cache
+    const t = cur(); if (!t) return null;
     if (t.kind === "fab") return B.mode === "lit" ? null : [fabTxt(t, B.fs), C.wht];
     if (t.kind === "trou") return [trouTxt(t, null), C.wht];
     if (t.kind === "ptrou") return [ptrouTxt(t, null), C.wht];
     if (K2(t) && B.mode === "lit") return null;
     if (t.kind === "rail") return [t.free ? "TOUCHE 2 POINTS DU MÊME RAIL" : "UN RIDER ROULE SUR UN RAIL. DIS LEQUEL : TOUCHE 2 DE SES POINTS.", C.wht];
-    if (t.kind === "para") return ["DIS LES 2 RAILS ROSES : 2 POINTS DE L'UN, PUIS 2 POINTS DE L'AUTRE.", C.wht];
+    if (t.kind === "para") return ["DIS LES 2 RAILS PARALLÈLES : 2 POINTS DE L'UN, PUIS 2 POINTS DE L'AUTRE.", C.wht];
     if (B.mode === "lit") return null;
     if (t.kind === "route") return ["TOUCHE " + t.exp[0] + ", PUIS " + t.exp[1] + ", PUIS " + t.exp[2], C.wht];
     if (t.kind === "libre") return ["TRACE UNE AUTRE ROUTE : TOUCHE 3 POINTS", C.wht];
