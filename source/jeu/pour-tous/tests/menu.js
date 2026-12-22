@@ -36,11 +36,20 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
   };
   const antiseche = async (nm, o = {}) => {   // toutes les pages de l'antisèche : une carte, sa règle ; les vrais noms seulement s'ils ont été présentés
     await tap("mn:cartes"); await pause(80); let m = await menu(); if (!m || m.page !== "cartes") { pbs.push(nm + " : l'antisèche ne s'ouvre pas"); return; }
-    const vus = []; if (!m.n) { vus.push(await tout()); await look(nm); } for (let i = 0; m.n && i < Math.max(1, m.n); i++) { await pause(60); const t = await tout(); vus.push(t); await look(nm + "-carte" + (i + 1)); if (m.n > 1) { if (!(await has("mn:next")) || !(await has("mn:prev"))) pbs.push(nm + " : plusieurs cartes, et pas de flèches pour passer de l'une à l'autre"); else await tap("mn:next"); } }
+    const vus = []; let films = 0; if (!m.n) { vus.push(await tout()); await look(nm); } for (let i = 0; m.n && i < Math.max(1, m.n); i++) { await pause(60); const t = await tout(); vus.push(t); await look(nm + "-carte" + (i + 1));
+      if (await has("mn:film")) {   /* 0.24 : EN IMAGES, seulement sur une carte dont le vrai nom est présenté : chaque geste se rejoue, avec sa phrase */
+        if (o.sansNoms) pbs.push(nm + " : EN IMAGES est proposé alors qu'aucun vrai nom n'est présenté (carte " + (i + 1) + ")");
+        await tap("mn:film"); await pause(120); let f = await menu(), g = 0; if (!f || f.page !== "film") pbs.push(nm + " : EN IMAGES n'ouvre pas les images (carte " + (i + 1) + ")");
+        while (f && f.page === "film" && g < 6) { g++; films++; await pause(900); const tf = await tout(); if (!/ON ÉCRIT :|S'APPELLE LE SOMMET|^ALTERNES :|ALTERNES :|INTERNES :|UN DEMI-TOUR|L'ANGLE GLISSE|LE Z SE VOIT/.test(tf)) pbs.push(nm + " : une image sans sa phrase (carte " + (i + 1) + ", image " + g + " : « " + tf.slice(0, 160) + " »)"); if (o.photoFilm) await look(nm + "-carte" + (i + 1) + "-image" + g);
+          if (!(await has("mn:fre")) || !(await has("mn:fnext")) || !(await has("mn:back"))) { pbs.push(nm + " : il manque REVOIR, SUITE ou RETOUR sous une image"); break; } if (g === 1) { await tap("mn:fre"); await pause(80); if (((await menu()) || {}).page !== "film") pbs.push(nm + " : REVOIR ne doit pas quitter l'image"); } await tap("mn:fnext"); await pause(80); f = await menu(); }
+        if (!f || f.page !== "cartes") pbs.push(nm + " : après la dernière image, on doit revenir à la carte (" + JSON.stringify(f) + ")"); }
+      if (m.n > 1) { if (!(await has("mn:next")) || !(await has("mn:prev"))) pbs.push(nm + " : plusieurs cartes, et pas de flèches pour passer de l'une à l'autre"); else await tap("mn:next"); } }
     const all = vus.join(" || "), noms = /OPPOSÉS PAR LE SOMMET|CORRESPONDANTS|ALTERNES|SUPPLÉMENTAIRES|COMPLÉMENTAIRES/;
     if (o.sansNoms && noms.test(all)) pbs.push(nm + " : un vrai nom est écrit dans l'antisèche avant d'avoir été présenté (« " + (all.match(noms) || [])[0] + " »)");
     if (o.avecNoms) ["OPPOSÉS PAR LE SOMMET", "CORRESPONDANTS", "ALTERNES-INTERNES", "SUPPLÉMENTAIRES", "COMPLÉMENTAIRES"].forEach(w => { if (!all.includes(w)) pbs.push(nm + " : le vrai nom « " + w + " », déjà présenté, manque dans l'antisèche"); });
-    if (o.n === 8 && !/UNE PREUVE S'ÉCRIT EN 3 LIGNES/.test(all)) pbs.push(nm + " : la page du pouvoir (la preuve en 3 lignes) manque");
+    if (o.avecNoms && films !== 11) pbs.push(nm + " : tous les vrais noms présentés, l'antisèche doit rejouer 11 images (2 pour la ligne droite, 3 pour en face, 2 pour la même place, 4 pour le Z) ; vu : " + films);
+    if (o.n >= 8 && !/LES 2 ANGLES DANS LES COINS DU Z SONT ÉGAUX/.test(all)) pbs.push(nm + " : la page du Z manque");
+    if (o.n >= 8 && !/UNE PREUVE S'ÉCRIT EN 3 LIGNES/.test(all)) pbs.push(nm + " : la page du pouvoir (la preuve en 3 lignes) manque");
     if (o.n !== undefined && m.n !== o.n) pbs.push(nm + " : " + m.n + " carte(s) dans l'antisèche au lieu de " + o.n);
     if (/\d+°/.test(all.replace(/90°|180°/g, ""))) pbs.push(nm + " : l'antisèche donne un nombre du plateau (elle donne la règle, jamais la réponse) : " + all.slice(0, 200));
     await tap("mn:back"); await pause(60); m = await menu(); if (!m || m.page !== "main") pbs.push(nm + " : RETOUR ne revient pas à la page du menu"); return all;
@@ -88,10 +97,10 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
       await tap("mn:accueil"); await pause(120); if ((await st()).ph !== "title" || await menu()) pbs.push("menu : L'ACCUEIL ne ramène pas à l'accueil"); }
     /* ---------- 3. avec des cartes, sans aucun vrai nom : l'antisèche ne dit que les mots du joueur ---------- */
     await poser(cartes({}, {})); await sansVille("ville"); m = await ouvre("ville"); if (m && (m.ou !== "LA VILLE" || m.ids.includes("mn:ville") || !m.ids.includes("mn:accueil"))) pbs.push("ville : le menu dit LA VILLE, propose l'accueil et pas la ville (" + JSON.stringify(m) + ")"); await look("ville-menu");
-    await antiseche("antiseche-ses-mots", { n: 8, sansNoms: true }); await ferme("ville");
+    await antiseche("antiseche-ses-mots", { n: 9, sansNoms: true }); await ferme("ville");
     for (const [id, ph] of [["carnet", "carnet"], ["m0", "rails"], ["piste", "piste"]]) { await p.evaluate(i => api.press(i), id); await pause(150); await look("menu-" + ph); await sansVille(ph); m = await ouvre(ph); if (m && !m.ids.includes("mn:ville")) pbs.push(ph + " : le menu doit mener à la ville"); if (m) { await tap("mn:ville"); await pause(120); if ((await st()).ph !== "city") pbs.push(ph + " : LA VILLE ne ramène pas à la ville"); } }
     /* ---------- 4. tous les vrais noms présentés : ils sont dans l'antisèche (la forme la plus longue de chaque carte) ---------- */
-    await poser(cartes({}, SU)); await ouvre("ville"); await antiseche("antiseche-vrais-noms", { n: 8, avecNoms: true }); await ferme("ville");
+    await poser(cartes({}, SU)); await ouvre("ville"); await antiseche("antiseche-vrais-noms", { n: 9, avecNoms: true, photoFilm: true }); await ferme("ville");
     /* ---------- 5. la piste libre : une erreur, le message reste, la consigne se revoit ; « FIN » est dans le menu ---------- */
     await p.evaluate(() => api.press("piste")); await pause(120); await tap("lv1"); s = await until(x => x.ph === "play" && x.mode === "turn" && x.run === "train" && !x.wait, "la piste libre"); await wt(900); s = await st(); await sansVille("piste"); await look("piste");
     { const tgt = s.exit + (s.exit > 100 ? -40 : 40), R = s.r * 0.8, pt = t => [s.cx + R * Math.cos((s.h0 + t) * Math.PI / 180), s.cy + R * Math.sin((s.h0 + t) * Math.PI / 180)], n = Math.max(2, Math.ceil(Math.abs(tgt - s.turn) / 12));
@@ -129,7 +138,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
       const arcs = (await p.evaluate(() => api.arcs())).filter(a => Math.hypot(a.x - s.pts[X.v][0], a.y - s.pts[X.v][1]) < 3); if (M.v === X.v && (arcs.length < 2 || new Set(arcs.map(a => a.st)).size < arcs.length)) pbs.push("rel3 : le relais et l'angle du rider, au même sommet, ont le même repère (" + JSON.stringify(arcs.map(a => a.st)) + ")");
       { const n0 = pbs.length; await p.evaluate(() => { api.arcs0 = api.arcs; api.arcs = () => [{ x: 50, y: 50, r: 40, a0: 0, a1: 1, st: "t" }, { x: 50, y: 50, r: 40, a0: 1, a1: 2, st: "t" }]; }); await look("temoin-reperes"); await p.evaluate(() => { api.arcs = api.arcs0; }); const vu = pbs.splice(n0).filter(x => /2 repères d'angle voisins/.test(x)).length; if (!vu) pbs.push("le témoin : 2 repères voisins de même style ne sont pas refusés par le contrôle"); }
       s = await sec(M.key); if (s.fab.to || !s.fab.rs || s.fab.g !== g.key || s.falls) pbs.push("rel3 : retoucher le relais choisi doit le retirer (" + JSON.stringify({ to: s.fab.to, rs: s.fab.rs, g: s.fab.g }) + ")"); await look("rel3-relais-retire"); s = await sec(M.key); if (s.fab.to !== M.key) pbs.push("rel3 : le relais ne se reprend pas");
-      m = await ouvre("rel3"); if (m) { await antiseche("radio-antiseche", { n: 8, avecNoms: true }); await tap("mn:ville"); await pause(150); if ((await st()).ph !== "city") pbs.push("radio : LA VILLE (menu) ne ramène pas à la ville"); } }
+      m = await ouvre("rel3"); if (m) { await antiseche("radio-antiseche", { n: 9, avecNoms: true }); await tap("mn:ville"); await pause(150); if ((await st()).ph !== "city") pbs.push("radio : LA VILLE (menu) ne ramène pas à la ville"); } }
     /* ---------- 10. un plan : retoucher l'angle choisi le retire ; le menu ; la pause ---------- */
     await p.evaluate(() => { reset(); G.ph = "plan"; PLAN.enter("encore"); });
     for (let i = 0; i < 40; i++) { await pause(160); const q = (await st()).plan; if (q.wait) { await pause(200); await tap("p:go"); } else if (q.mode === "play" && !q.lock) break; } await wt(500); await sansVille("plan");

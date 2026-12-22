@@ -84,7 +84,7 @@ const RADIO = (() => {
   const VRAI = { face: "SONT OPPOSÉS PAR LE SOMMET", line: "SONT SUPPLÉMENTAIRES", corr: "SONT CORRESPONDANTS", zed: "SONT ALTERNES-INTERNES" }, RUE = { face: "SONT EN FACE", line: "FONT UNE LIGNE DROITE", corr: "SONT À LA MÊME PLACE", zed: "FONT UN Z" };
   const couple = rel => VRAI[rel], couple2 = couple;   /* 0.20 : dans une preuve écrite, toujours le nom du cahier */
   const bLab = o => (rl(o) === 0 ? RUE[o] : rl(o) === 1 ? PLAN.rn2(o) : VRAI[o]);   /* le bouton : le mot que le joueur a déjà ; puis les 2 (« EN FACE = OPPOSÉS PAR LE SOMMET ») tant que le nom est récent ; puis le vrai nom seul */
-  const nomIntro = o => { const A = hasP() ? PLAN.rintro(o) : []; return o === "face" ? A.slice(-1) : A; };   /* les phrases qui présentent le nom (celles des plans ; « sommet » est déjà dit à la radio : sa phrase ne revient pas) */
+  const nomIntro = o => { const A = hasP() ? PLAN.rintro(o) : []; return o === "face" ? A.slice(1) : A; };   /* (0.24 : face garde le demi-tour et le nom) */   /* les phrases qui présentent le nom (celles des plans ; « sommet » est déjà dit à la radio : sa phrase ne revient pas) */
   const nomVu = (o, how, pres) => { if (hasP()) { const n = PLAN.nvu(o); jlog(pres ? "vrai nom présenté (radio)" : "vrai nom : une réussite de plus", { regle: o, compte: n, ou: how }); } };
   const ptrouTxt = (t, n) => { const g = nm3(cn(t.g)), x = nm3(cn(t.x)); return "ON SAIT : " + g + " = " + t.g.deg + "° ET " + nm2(endsN(t.F, t.gi)) + " // " + (n ? nm2(n) : "?") + ". ¶ " + g + " ET " + x + " " + couple2(t.rel) + ". ¶ DONC " + x + " = " + t.val + "°."; };
   const trouTxt = (t, n) => { const g = nm3(cn(t.g)), x = n ? nm3(n) : "?"; return "ON SAIT : " + g + " = " + t.g.deg + "°. ¶ " + g + " ET " + x + " " + couple(t.rel) + ". ¶ DONC " + x + " = " + (t.rel === "line" ? "180° − " + t.g.deg + "° = " : "") + t.val + "°."; };
@@ -134,7 +134,7 @@ const RADIO = (() => {
   const fabOpts = (t, g, X) => { const R = relOf(t.F, g, X || t.x), twin = { face: "line", line: "face", corr: "zed", zed: "corr" }[R], rest = ["face", "line", "corr", "zed"].filter(o => o !== R && o !== twin); return pickN([R, twin, rest[rnd(2)]], 3); };   // 3 couples : le bon, son faux ami, un de l'autre famille
   const fabWhy = (t, g, o, R, X) => { const a = nm3(cn(g)), b = nm3(cn(X)), tr = nm2(endsN(t.F, 0)), same = g.v === X.v;
     if (!same && (o === "face" || o === "line")) return a + " EST EN " + g.v + ", " + b + " EN " + X.v + " : PAS LE MÊME CROISEMENT.";
-    if (same && (o === "corr" || o === "zed")) return "MÊME CROISEMENT, " + g.v + ". " + (o === "corr" ? (lv("corr") ? "CORRESPONDANTS" : "LA MÊME PLACE") : (lv("zed") ? "ALTERNES-INTERNES" : "LE Z")) + " : D'UN CROISEMENT À L'AUTRE.";
+    if (same && (o === "corr" || o === "zed")) return "CES 2 ANGLES SONT AU MÊME CROISEMENT, " + g.v + ". " + (o === "corr" ? (lv("corr") ? "CORRESPONDANTS : IL FAUT 2 CROISEMENTS." : "LA MÊME PLACE, C'EST D'UN CROISEMENT À UN AUTRE.") : (lv("zed") ? "ALTERNES-INTERNES : IL FAUT 2 CROISEMENTS." : "LE Z VA D'UN CROISEMENT À UN AUTRE."));   /* 0.24 : la phrase en entier ; avec le vrai nom, 4 lignes au plus à 568 couché (5 lignes passaient sur le 1er bouton) */
     if (o === "face") return "ILS SONT CÔTE À CÔTE, PAS EN FACE."; if (o === "line") return rl("line") ? "ILS SONT EN FACE : ÉGAUX, PAS 180° ENSEMBLE." : "ILS SONT EN FACE, PAS CÔTE À CÔTE.";   /* (le pourquoi suit le mot du bouton : une ligne droite est une place, « supplémentaires » est une somme) */
     return o === "corr" ? "ILS SONT DE CHAQUE CÔTÉ DE " + tr + " : PAS À LA MÊME PLACE." : "ILS SONT DU MÊME CÔTÉ DE " + tr + " : PAS UN Z."; };
   const STORY3 = () => { const F1 = croix(["E", "O", "K", "B", "T"], 15, 65), F2 = croix(["A", "S", "D", "R", "N"], -20, 120), F3 = pinkF(["A", "G", "H", "B", "C", "D", "E", "F"], -5, 70), F4 = pinkF(["K", "R", "S", "N", "T", "I", "L", "P"], 8, 115), F5 = pinkF(["N", "V", "O", "P", "K", "E", "D", "B"], -8, 65);
@@ -364,7 +364,7 @@ const RADIO = (() => {
       if (!f.h1) { f.h1 = true; B.msg = { s: "UN ANGLE SANS NOMBRE : IL FAIT UN COUPLE AVEC LE " + f.g.deg + "°, ET UN COUPLE AVEC LE RIDER.", col: C.wht }; jlog("piste donnée (rien ne bouge)", { n: B.k + 1, etape: "relais" }); }
       else { B.given = true; B.gave = true; B.gv = "r"; f.rh = relais(t, f.g)[0]; B.msg = { s: "ESSAIE PAR " + nm3(cn(f.rh)) + ".", col: C.yel }; jlog("relais proposé (rien ne bouge)", { n: B.k + 1 }); } }
   };
-  const tap = () => { const w = B.wait; if (!w || w.t < 0.4) return; jlog("phrase lue", { texte: w.s, secondes: Math.round(w.t * 10) / 10 }); B.wait = null; SND.tick(); if (w.then) w.then(); };
+  const tap = () => { const w = B.wait; if (!w || w.t < FILM.need(w)) return; jlog("phrase lue", { texte: w.s, secondes: Math.round(w.t * 10) / 10 }); B.wait = null; SND.tick(); if (w.then) w.then(); };
   B.press = id => {
     if (id === "go") return tap(); if (/^c\d$/.test(id)) return fabC(+id[1]); if (/^n\d$/.test(id)) return fabN(+id[1]);
     if (id === "del") { if (B.mode === "pick" && !B.wait && B.nm.length) { B.nm.pop(); SND.tick(); } return; }
@@ -513,6 +513,16 @@ const RADIO = (() => {
     if (B.kb && t.kind === "lire" && B.mode === "pick") { const q = F.secs[B.curS], O = SP(q.v); ctx.save(); ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.arc(O[0], O[1], g.rs[q.v] + 11, q.a1, q.a1 + q.da); ctx.stroke(); ctx.restore(); }
     if (B.kb && t.kind === "fab" && fabLive() && B.fs.step < 3) { const L = fabKb(t), q = L[B.curS % L.length]; if (q) { const O = SP(q.v); ctx.save(); ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.arc(O[0], O[1], g.rs[q.v] + 11, q.a1, q.a1 + q.da); ctx.stroke(); ctx.restore(); } else F.par.forEach(i => { const [a, b] = rEnds(i); seg(a, b, C.wht, 3, [5, 6]); }); }
     B.handOn = false; if (t.id === "route" && nxt && !Array.isArray(B.given) && B.idle > 1.4) { const p = SP(nxt); handShape(p[0] + 10, p[1] + 26 + (calm() ? 0 : 4 * Math.sin(now / 300)), 0.92, true); B.handOn = true; }   // la main : seulement pour le 1er geste
+    if (t.kind === "fab" && B.fs && B.mode === "pick") {   /* 0.24 : le Z se voit dès qu'on en parle : le couple choisi est le Z (son chemin, de l'indice au rider), ou un message le cite (les Z de l'angle cherché ; s'il n'est dans aucun, ceux de la figure) */
+      const f = B.fs, x = tgX(t, f), cs = B.msg && !seeCons(B.msg) ? B.msg.s : "", far = (q, P0, P1) => { const to = Math.atan2(P1[1] - P0[1], P1[0] - P0[0]), c = [q.a1, q.a1 + q.da], d = c.map(a => Math.abs(Math.atan2(Math.sin(a - to), Math.cos(a - to)))); return c[d[0] > d[1] ? 0 : 1]; };
+      const zR = (a, b, al) => { ZED++; const O = SP(a.v), Q = SP(b.v); FILM.path([pol(O, 62, far(a, O, Q)), O, Q, pol(Q, 62, far(b, Q, O))], 1, C.yel, al < 1 ? 4 : 5, al); };
+      const z0 = ZED, cite = /(^|[^A-ZÀ-Ý])Z([^A-ZÀ-Ý]|$)/.test(cs);
+      if (!F.par) { }
+      else if (f.c === "zed" && f.g && !f.need) zR(f.g, x, 1);
+      else if (cite) { const mine = F.secs.filter(q => relOf(F, q, x) === "zed"); if (mine.length) mine.forEach(q => zR(q, x, 0.75)); else F.secs.forEach((a, i) => F.secs.slice(i + 1).forEach(b => { if (relOf(F, a, b) === "zed") zR(a, b, 0.5); })); }
+      if (cite && ZED === z0) {   /* le message cite le Z et la figure n'en a aucun (un seul croisement) : un petit schéma du Z, dans le coin le plus loin des points */
+        const mw = 138, mh = 94, sc = c => Math.min(...Object.keys(F.pts).map(L => { const p = SP(L); return Math.hypot(p[0] - c[0] - mw / 2, p[1] - c[1] - mh / 2); })), c = [[V.x + 6, V.y + 6], [V.x + V.w - mw - 6, V.y + 6], [V.x + 6, V.y + V.h - mh - 6], [V.x + V.w - mw - 6, V.y + V.h - mh - 6]].sort((a, b) => sc(b) - sc(a))[0];
+        ctx.save(); rr(c[0], c[1], mw, mh, 12); ctx.fillStyle = "rgba(9,11,24,.92)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.dim; ctx.stroke(); ctx.restore(); FILM.draw("zed", 0, 99, c[0] + 3, c[1] + 3, mw - 6, mh - 6); } }
     // les textes et les boutons
     if (U.land) { const gr = ctx.createLinearGradient(U.go[0] - 40, 0, U.go[0] - 4, 0); gr.addColorStop(0, "rgba(9,11,24,0)"); gr.addColorStop(1, "rgba(9,11,24,.94)"); ctx.fillStyle = gr; ctx.fillRect(U.go[0] - 40, 0, W, H); }
     else { ctx.fillStyle = "rgba(9,11,24,.9)"; ctx.fillRect(0, 0, W, V.y - 2); }
@@ -520,7 +530,8 @@ const RADIO = (() => {
     if (t.card && B.run !== "conf" && cx0 >= 0) { use("cases"); for (let i = 0; i < 3; i++) { const x = cx0 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < m.c) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); } } }
     const cp = B.cap(); if (cp) para(cp[0], U.cap[0], U.cap[1], U.cap[2], U.cap[1] + U.cap[3], cp[1]);
     if (!B.lock) strip(U, t); if (fabLive()) fabBtns(U, t, pulse);
-    if (B.wait) { if (B.wait.t > 0.4) btn("r:go", "SUITE", ...U.go, { size: 22, fill: C.grn }); hit("r:go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }
+    if (B.wait) { if (U.land) FILM.panel(B.wait, 8, V.y + 4, V.x + V.w - 4, H - 8); else FILM.panel(B.wait, 12, V.y + 2, W - 12, U.go[1] - 12); FILM.rem = Math.max(FILM.rem, FILM.need(B.wait) - B.wait.t, 0);
+      if (B.wait.t > FILM.need(B.wait)) btn("r:go", "SUITE", ...U.go, { size: 22, fill: C.grn }); hit("r:go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }
   };
   B.cap = () => {
     const t = cur(); if (!t) return null;

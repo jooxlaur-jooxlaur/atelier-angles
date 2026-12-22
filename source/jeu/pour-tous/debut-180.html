@@ -31,7 +31,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
 const KEY = "angles-180-debut";
-const VERSION = "0.23";
+const VERSION = "0.24";
 const JNAME = "LE DÉBUT";
 const FONT = "Lexend, system-ui, sans-serif";
 const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
@@ -110,6 +110,7 @@ function handShape(x, y, a, down) {   // la main qui montre le geste
    2. une seule chose nouvelle par moment (INTROS : jamais 2 objets au même moment) ;
    3. chaque nombre d'angle dit à quel point de la figure il appartient : anchor(boîte du texte, x, y, distance maxi). */
 const KNOWN = new Set(), USED = new Set(), INTROS = []; let ANC = [], ARCS = [];
+let ZED = 0;   /* 0.24 : combien de Z sont dessinés dans cette image (le robot refuse une phrase qui cite le Z sans le montrer) */
 function arcMark(x, y, r, a0, a1, st) { ARCS.push({ x, y, r, a0, a1, st }); }   /* 0.23 : chaque repère d'angle (un arc) se déclare : 2 arcs voisins au même sommet, de même style et de même rayon, se lisent comme UN seul angle (l'adulte, 21 décembre : « le repère ne représente pas l'angle PSR ») ; le robot les refuse */
 function intro(id, ou) { if (KNOWN.has(id)) return; KNOWN.add(id); INTROS.push({ id, ou }); if (typeof jlog === "function") jlog("nouveau à l'écran", { quoi: id, moment: ou }); }
 function use(id) { USED.add(id); }
@@ -185,6 +186,88 @@ function openJournal() {
 }
 function journalBtn(x) { if (!JOURNAL0) return; ctx.beginPath(); ctx.arc(x, 30, 22, 0, TAU); ctx.fillStyle = "rgba(255,210,63,.9)"; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.strokeRect(x - 8, 20, 16, 20); [26, 31, 36].forEach(y => { ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.stroke(); }); hit("journal", x - 24, 6, 48, 48); }
 const secSince = t0 => Math.round((performance.now() - (t0 || performance.now())) / 100) / 10;
+
+/* ================= LE FILM (22 décembre 2026, début 0.24) =================
+   L'adulte, après la 0.21 : « pour tes explications, par exemple pour alternes-internes mais aussi pour toute autre explication, mets les
+   animations qui expliquent chaque étape, et laisse le temps de les voir. Si nécessaire, fais une phrase résumée après l'explication, avec
+   toujours le visuel pour illustrer. » Et : « il ne me semble pas avoir vu d'animation pour les angles opposés par le sommet. »
+   Avant, un vrai nom arrivait par 1 ou 2 phrases à lire. Maintenant chaque phrase a son geste, montré sur un petit schéma posé sur la figure :
+   une phrase = un geste = une image qui bouge une fois, puis reste. Le bouton SUITE n'arrive qu'après le geste (le temps de le voir) ;
+   REVOIR le rejoue autant qu'on veut. Avec « moins d'effets », l'image finale est là tout de suite.
+   Les phrases sont ici (plan.js et radio.js les prennent ici : `FILM.S`), dans l'ordre où elles se lisent ; la dernière de chaque film
+   garde tout le dessin : c'est le résumé. Une scène n'a rien d'autre à faire qu'appeler FILM.panel(sa phrase qui attend, sa zone de figure) :
+   le film reconnaît ses phrases. L'antisèche du menu rejoue les mêmes films (FILM.draw). */
+const FILM = (() => {
+  const S = {
+    face: ["LE POINT OÙ 2 RAILS SE CROISENT S'APPELLE LE SOMMET.", "UN DEMI-TOUR AUTOUR DU SOMMET : L'ANGLE SE POSE SUR CELUI D'EN FACE.", "EN FACE. DANS UN CAHIER, ON ÉCRIT : OPPOSÉS PAR LE SOMMET."],
+    line: ["CÔTE À CÔTE SUR UNE LIGNE DROITE, ILS REMPLISSENT UN DEMI-TOUR : 180°.", "2 ANGLES QUI FONT 180° ENSEMBLE. ON ÉCRIT : SUPPLÉMENTAIRES."],
+    corr: ["L'ANGLE GLISSE LE LONG DU 3e RAIL : IL SE POSE SUR L'AUTRE, PILE.", "À LA MÊME PLACE, D'UN CROISEMENT À L'AUTRE. ON ÉCRIT : CORRESPONDANTS."],
+    zed: ["LES 2 ANGLES DU Z. DANS UN CAHIER, ON ÉCRIT : ALTERNES-INTERNES.", "INTERNES : LES 2 ANGLES SONT ENTRE LES 2 RAILS PARALLÈLES.", "ALTERNES : UN ANGLE DE CHAQUE CÔTÉ DU 3e RAIL.", "LE Z SE VOIT DANS LES 2 SENS : 2 AUTRES ANGLES ALTERNES-INTERNES."],
+  };
+  const D = { face: [1.5, 2.5, 1.2], line: [2.3, 1.0], corr: [2.4, 1.0], zed: [2.3, 1.6, 2.7, 2.3] };   // la durée de chaque geste, en secondes
+  const F = { S, rem: 0, w: null }, LIL = "#b9a4ff";
+  const of = s => { for (const k in S) { const i = S[k].indexOf(s); if (i >= 0) return { k, i, d: D[k][i] }; } return null; };
+  const need = w => { const f = w && of(w.s); return f && !calm() ? f.d + 0.3 : 0.4; };   // SUITE attend la fin du geste
+  const E = (t, t0, d) => { const k = clamp((t - t0) / d, 0, 1); return k * k * (3 - 2 * k); }, dg = a => a * Math.PI / 180;
+  let cx = 0, cy = 0, u = 1;
+  const Pt = (x, y) => [cx + x * u, cy + y * u], ray = (O, a, r) => [O[0] + r * u * Math.cos(dg(a)), O[1] + r * u * Math.sin(dg(a))], mix = (A, B, k) => [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k];
+  const wedge = (O, a0, a1, r, col, al, line) => { ctx.save(); ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.arc(O[0], O[1], r * u, dg(a0), dg(a1)); ctx.closePath(); ctx.globalAlpha = al; ctx.fillStyle = col; ctx.fill(); if (line) { ctx.globalAlpha = 1; ctx.strokeStyle = line; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.stroke(); } ctx.restore(); };
+  const path = (L, k, col, lw, al = 1) => {   // une ligne brisée, tracée jusqu'à la fraction k de sa longueur (le chemin qui se dessine)
+    if (k <= 0) return; const len = L.slice(1).map((p, i) => Math.hypot(p[0] - L[i][0], p[1] - L[i][1])); let rest = len.reduce((a, b) => a + b, 0) * Math.min(1, k);
+    ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]);
+    for (let i = 0; i < len.length && rest > 0; i++) { const q = Math.min(1, rest / (len[i] || 1)), p = mix(L[i], L[i + 1], q); ctx.lineTo(p[0], p[1]); rest -= len[i]; } ctx.stroke(); ctx.restore();
+  };
+  const dot = (O, al, ring) => { ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = C.yel; ctx.beginPath(); ctx.arc(O[0], O[1], 7, 0, TAU); ctx.fill(); if (ring) { ctx.strokeStyle = C.yel; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(O[0], O[1], ring, 0, TAU); ctx.stroke(); } ctx.restore(); };
+  const beat = t => (calm() || t > 90 ? 0 : 0.5 + 0.5 * Math.sin(t * 4.2));
+  function cross(k, i, t) {   // 2 rails qui se croisent : le sommet, le demi-tour, la ligne droite
+    const lin = k === "line", O = Pt(0, lin ? 34 : 6), aA = lin ? 0 : -12, aB = -64, g = k === "face" && i === 0 ? E(t, 0, 0.7) : 1;
+    const rails = () => { seg(ray(O, aA, -170 * g), ray(O, aA, 170 * g), C.rail, 5); seg(ray(O, aB, -170 * g), ray(O, aB, 170 * g), C.rail, 5); };
+    if (k === "face") {
+      if (i === 0) { rails(); const p = E(t, 0.7, 0.4); dot(O, p, 13 + 6 * beat(t)); return; }
+      if (i === 1) { const th = 180 * E(t, 0.5, 1.6), end = th >= 179.9;
+        wedge(O, aB, aA, 64, C.pink, 0.6); if (end) wedge(O, aB + 180, aA + 180, 64, C.pink, 0.6); rails();
+        if (!end) wedge(O, aB + th, aA + th, 64, C.pink, 0.35, C.yel); else wedge(O, aB + 180, aA + 180, 64, C.pink, 0, C.yel);
+        if (th > 2) { const m = (aA + aB) / 2; ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 3; ctx.setLineDash([5, 7]); ctx.beginPath(); ctx.arc(O[0], O[1], 82 * u, dg(m), dg(m + th)); ctx.stroke(); ctx.restore(); const h = ray(O, m + th, 82), a = dg(m + th) + Math.PI / 2; seg(h, [h[0] - 11 * Math.cos(a - 0.5), h[1] - 11 * Math.sin(a - 0.5)], C.yel, 3); seg(h, [h[0] - 11 * Math.cos(a + 0.5), h[1] - 11 * Math.sin(a + 0.5)], C.yel, 3); }
+        dot(O, 1, 0); return; }
+      const b = beat(t); wedge(O, aB, aA, 64, C.pink, 0.6, b > 0.5 || calm() || t > 90 ? C.yel : null); wedge(O, aB + 180, aA + 180, 64, C.pink, 0.6, b <= 0.5 || calm() || t > 90 ? C.yel : null); rails(); dot(O, 1, 13); return;
+    }
+    const a = E(t, 0, 0.4), sw = i === 0 ? 180 * E(t, 0.6, 1.3) : 180;   // la ligne droite : les 2 angles d'un même côté, puis l'arc qui fait le demi-tour au-dessus d'eux
+    wedge(O, aB, 0, 62, C.pink, 0.6 * (i ? 1 : a)); wedge(O, -180, aB, 62, LIL, 0.6 * (i ? 1 : a)); seg(ray(O, aA, -170), ray(O, aA, 170), C.yel, 8); rails();
+    if (sw > 1) { ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(O[0], O[1], 84 * u, 0, dg(-sw), true); ctx.stroke(); ctx.restore(); }
+    const la = i ? 1 : E(t, 1.9, 0.3); if (la > 0) text("180°", O[0], O[1] - 84 * u - 17, { size: 18, wt: 900, col: C.yel, a: la });
+  }
+  function par(k, i, t) {   // 2 rails parallèles (roses) coupés par un 3e : la même place, le Z dans ses 2 sens
+    const G1 = Pt(-56, 8), G2 = Pt(56, 8), aP = -58, r = 46;
+    const rails = hi => { if (hi > 0) { ctx.save(); ctx.globalAlpha = hi; seg(Pt(-170, 8), Pt(170, 8), C.yel, 11); ctx.restore(); } seg(Pt(-170, 8), Pt(170, 8), C.rail, 5); [G1, G2].forEach(G => seg(ray(G, aP, -130), ray(G, aP, 130), C.pink, 5)); };
+    const Z1 = [ray(G1, aP, 64), G1, G2, ray(G2, aP + 180, 64)], Z2 = [ray(G1, aP + 180, 64), G1, G2, ray(G2, aP, 64)];
+    if (k === "corr") { const p = i === 0 ? E(t, 0.5, 1.6) : 1, b = beat(t), all = calm() || t > 90;
+      wedge(G1, aP, 0, r, C.pink, 0.6, i && (all || b > 0.5) ? C.yel : null); if (p >= 0.999) wedge(G2, aP, 0, r, C.pink, 0.6, i === 0 || all || b <= 0.5 ? C.yel : null); rails(0);
+      if (p < 0.999) wedge(mix(G1, G2, p), aP, 0, r, C.pink, 0.35, C.yel); return; }
+    if (i === 0) { wedge(G1, aP, 0, r, C.pink, 0.6); wedge(G2, aP + 180, 180, r, C.pink, 0.6); rails(0); path(Z1, E(t, 0.4, 1.6), C.yel, 6); return; }
+    if (i === 1) { const a = E(t, 0.3, 1.0); ctx.save(); ctx.globalAlpha = 0.34 * a; ctx.fillStyle = LIL; ctx.beginPath(); [ray(G1, aP, -140), ray(G1, aP, 140), ray(G2, aP, 140), ray(G2, aP, -140)].forEach((p, j) => (j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fill(); ctx.restore();
+      wedge(G1, aP, 0, r, C.pink, 0.6, a >= 1 ? C.yel : null); wedge(G2, aP + 180, 180, r, C.pink, 0.6, a >= 1 ? C.yel : null); rails(0); path(Z1, 1, C.yel, 4, 0.3); return; }
+    if (i === 2) { const up = t > 0.7 && t <= 1.6, dn = t > 1.6 && t <= 2.5, end = t > 2.5, tint = y => { ctx.save(); ctx.globalAlpha = 0.13; ctx.fillStyle = C.wht; ctx.fillRect(cx - 200 * u, y < 0 ? cy - 200 * u : G1[1], 400 * u, y < 0 ? G1[1] - cy + 200 * u : 200 * u); ctx.restore(); };
+      if (up) tint(-1); if (dn) tint(1);
+      wedge(G1, aP, 0, r, C.pink, up || end ? 0.7 : 0.3, up || end ? C.yel : null); wedge(G2, aP + 180, 180, r, C.pink, dn || end ? 0.7 : 0.3, dn || end ? C.yel : null); rails(E(t, 0, 0.6) * 0.75); return; }
+    wedge(G1, aP, 0, r, C.pink, 0.22); wedge(G2, aP + 180, 180, r, C.pink, 0.22); wedge(G1, 0, aP + 180, r, LIL, 0.6); wedge(G2, 180, aP + 360, r, LIL, 0.6); rails(0); path(Z1, 1, C.yel, 4, 0.25); path(Z2, E(t, 0.4, 1.6), C.yel, 6);
+  }
+  function draw(k, i, t, x, y, w, h) {   // l'image i du film k, t secondes après son début, dans ce rectangle
+    if (calm()) t = 99; cx = x + w / 2; cy = y + h / 2; u = Math.min(w / 300, h / 196);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); if (k === "face" || k === "line") cross(k, i, t); else { par(k, i, t); if (k === "zed") ZED++; } ctx.restore();
+  }
+  function panel(w, x0, y0, x1, y1) {   // appelé par une scène pendant une phrase qui attend : si c'est une phrase de film, son image se pose sur la figure
+    const f = w && of(w.s); if (!f) return false;
+    const pw = Math.min(x1 - x0, 400), ph = Math.min(y1 - y0, 270), x = (x0 + x1 - pw) / 2, y = (y0 + y1 - ph) / 2, t = w.t - (w.f0 || 0);
+    TXT = TXT.filter(b => !(b.x + b.w / 2 > x && b.x + b.w / 2 < x + pw && b.y + b.h / 2 > y && b.y + b.h / 2 < y + ph));   /* (les nombres de la figure, dessous, ne se lisent plus : ils ne comptent plus) */
+    ctx.save(); rr(x, y, pw, ph, 16); ctx.fillStyle = "rgb(9,11,24)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.dim; ctx.stroke(); ctx.restore(); hit("fm:panel", x, y, pw, ph);
+    draw(f.k, f.i, t, x + 4, y + 4, pw - 8, ph - 8); F.rem = Math.max(0, need(w) - w.t); F.w = w;
+    if (!calm() && t > f.d) btn("fm:re", "REVOIR", x + pw - 104, y + ph - 52, 96, 44, { size: 16, fill: C.bg2, col: C.wht, bd: C.dim });
+    return true;
+  }
+  F.path = path; F.of = of; F.need = need; F.draw = draw; F.panel = panel; F.dur = (k, i) => D[k][i];
+  F.again = () => { if (F.w) { F.w.f0 = F.w.t; SND.tick(); jlog("film revu", { phrase: F.w.s }); } };
+  return F;
+})();
 
 /* ================= LES MIROIRS · LA BANDE : le rebond (19 décembre 2026) =================
    Le 1er changement de style du jeu (jeu-entier.md, section 10 bis) : plus de trajet, plus de plateau. Une salle vue de dessus,
@@ -557,7 +640,7 @@ const PLAN = (() => {
   /* ---------- les moments ---------- */
   const STORY = () => [
     { id: "touche", mk: () => stars([[0, 0, [[10, 10], [60, 60]], [0]]]), asks: [[0, 1], [0, 2], [0, 3]], tap: true, eqHelp: true, hello: ["2 RAILS SE CROISENT. UN SEUL ANGLE A SON NOMBRE."], end: ["CE CROISEMENT EST ALLUMÉ. REGARDE BIEN SES 4 NOMBRES."] },
-    { id: "predis", keep: true, mk: () => { const U = bui(), w = U.V.w > vh(U); return stars([[w ? 262 : 40, w ? 30 : 262, [[100, 100], [170, 170]], [0]]]); }, asks: [[1, 2], [1, 1], [1, 3]], pred: true, eqHelp: true, hello: ["UN AUTRE CROISEMENT. UN SEUL NOMBRE : 70°."], end: ["70° EN FACE DE 70°. 110° EN FACE DE 110°.", "2 RAILS SE CROISENT : LES ANGLES EN FACE SONT ÉGAUX"], vu: true },
+    { id: "predis", keep: true, mk: () => { const U = bui(), w = U.V.w > vh(U); return stars([[w ? 262 : 40, w ? 30 : 262, [[100, 100], [170, 170]], [0]]]); }, asks: [[1, 2], [1, 1], [1, 3]], pred: true, turn: 1, eqHelp: true, hello: ["UN AUTRE CROISEMENT. UN SEUL NOMBRE : 70°."], end: ["70° EN FACE DE 70°. 110° EN FACE DE 110°.", "2 RAILS SE CROISENT : LES ANGLES EN FACE SONT ÉGAUX"], vu: true },
     { id: "tordu", mk: () => stars([[0, 0, [[20, 20], [115, 85]], [0]]]), asks: [[0, 2]], free: true, hello: ["CE PLAN EST TORDU. SEULS LES NOMBRES SONT VRAIS."] },
     { id: "trois", mk: () => stars([[0, 0, [[15, 15], [55, 55], [115, 115]], [0, 1]]]), asks: [[0, 2]], free: true, eqHelp: true, hello: ["ICI, 3 RAILS SE CROISENT AU MÊME ENDROIT."] },
   ];
@@ -578,11 +661,11 @@ const PLAN = (() => {
      Sauvegarde : jv (la règle « même place » est vue), zv (le Z est vu), jc (cases), jcard { day, ok }, jhello. */
   const PARAL = () => [
     { id: "jum", mk: () => rails([[0, 0, 70, 70, 1], [160, 0, 70, 70, 1], [0, 0, 0, 0, 0]], [[0, 0]], { tg: [[0, 1], [0, 2], [0, 3], [1, 0]] }), asks: [[0, 2], [0, 1], [0, 3], [1, 0]], bet: 3, betHello: ["CE CROISEMENT EST ALLUMÉ. L'AUTRE N'A AUCUN NOMBRE."], cib: true, fix: true, hello: ["LES 2 RAILS ROSES SONT PARALLÈLES : ILS NE SE CROISENT JAMAIS.", "UN 3e RAIL LES COUPE. ALLUME D'ABORD CE CROISEMENT."], end: ["RAILS PARALLÈLES : À LA MÊME PLACE, LES ANGLES SONT ÉGAUX"], jv: true },
-    { id: "jum2", mk: () => rails([[0, 0, 70, 50, 1], [160, 0, 70, 50, 1], [0, 0, 0, 0, 0]], [[0, 1]], { tg: [[1, 1], [1, 0]] }), asks: [[1, 1], [1, 0]], cib: true, fix: true, hello: ["CE PLAN EST TORDU. LES RAILS ROSES RESTENT PARALLÈLES."], end: ["TORDU OU PAS : MÊME PLACE, MÊME NOMBRE."] },
-    { id: "zed", mk: () => rails([[0, 0, 60, 60, 1], [160, 0, 60, 60, 1], [0, 0, 0, 0, 0]], [[0, 0]], { tg: [[1, 2]] }), asks: [[1, 2]], bet: 0, betRot: true, cib: true, fix: true, hello: ["ENCORE 2 RAILS PARALLÈLES. UN SEUL ANGLE À TROUVER."], zshow: [1, 2], end: ["SUIS LE CHEMIN JAUNE : IL DESSINE UN Z.", "ENTRE LES 2 RAILS PARALLÈLES, DE CHAQUE CÔTÉ DU 3e : ÉGAUX. C'EST LE Z"], zv: true },   // (0.11 : le pari, puis le calque qui fait un demi-tour ; avant, le Z était seulement montré)
-    { id: "zed2", mk: () => rails([[0, 0, 65, 75, 1], [160, 0, 65, 75, 1], [0, 0, 0, 0, 0]], [[1, 2]], { tg: [[0, 0]] }), asks: [[0, 0]], cib: true, fix: true, hello: ["TORDU, ET UN SEUL ANGLE À TROUVER. EN UN COUP ?"], end: ["LE Z, EN UN SEUL COUP."] },
+    { id: "jum2", mk: () => rails([[0, 0, 70, 50, 1], [160, 0, 70, 50, 1], [0, 0, 0, 0, 0]], [[0, 1]], { tg: [[1, 1], [1, 0]] }), asks: [[1, 1], [1, 0]], cib: true, fix: true, hello: ["CE PLAN EST TORDU. LES RAILS ROSES RESTENT PARALLÈLES."], end: ["TORDU OU PAS : À LA MÊME PLACE, C'EST LE MÊME NOMBRE."] },
+    { id: "zed", mk: () => rails([[0, 0, 60, 60, 1], [160, 0, 60, 60, 1], [0, 0, 0, 0, 0]], [[0, 0]], { tg: [[1, 2]] }), asks: [[1, 2]], bet: 0, betRot: true, cib: true, fix: true, hello: ["ENCORE 2 RAILS PARALLÈLES. UN SEUL ANGLE À TROUVER."], zshow: [1, 2], end: ZEND, zv: true },   // (0.11 : le pari, puis le calque qui fait un demi-tour ; avant, le Z était seulement montré)
+    { id: "zed2", mk: () => rails([[0, 0, 65, 75, 1], [160, 0, 65, 75, 1], [0, 0, 0, 0, 0]], [[1, 2]], { tg: [[0, 0]] }), asks: [[0, 0]], cib: true, fix: true, hello: ["TORDU, ET UN SEUL ANGLE À TROUVER. EN UN COUP ?"], zshow: [0, 0], end: ["LE Z, EN UN SEUL COUP."] },
     { id: "jpv", mk: () => rails([[0, 0, 75, 55, 1], [160, 0, 75, 55, 1], [0, 0, 0, 0, 0]], [[0, 0]], { tg: [[1, 0], [1, 2]] }), asks: [[1, 0], [1, 2]], pvk: [[1, 0], [1, 2]], cib: true, fix: true, slow: true, tordu: true, hello: ["PLAN TORDU. ET UN RIDER DEMANDE ENCORE : COMMENT TU LE SAIS ?"], end: ["2 PREUVES AVEC DES RAILS PARALLÈLES."] },   // (seulement pour qui a déjà fait une preuve)
-    { id: "pasp", mk: () => rails([[0, 0, 80, 80, 0], [160, 0, 60, 60, 0], [0, 0, 0, 0, 0]], [[0, 0], [1, 1]], { tg: [[1, 0]], skip: [[0, 1]] }), asks: [[1, 0]], cib: true, fix: true, hello: ["ICI, LES 2 RAILS NE SONT PAS ROSES."], end: ["PAS PARALLÈLES : RIEN NE PASSE D'UN CROISEMENT À L'AUTRE."] },
+    { id: "pasp", mk: () => rails([[0, 0, 80, 80, 0], [160, 0, 60, 60, 0], [0, 0, 0, 0, 0]], [[0, 0], [1, 1]], { tg: [[1, 0]], skip: [[0, 1]] }), asks: [[1, 0]], cib: true, fix: true, hello: ["ICI, LES 2 RAILS NE SONT PAS ROSES."], end: ["CES 2 RAILS NE SONT PAS PARALLÈLES : AUCUN NOMBRE NE PASSE D'UN CROISEMENT À L'AUTRE."] },
   ];
   const MIXP = () => [{ id: "mixp1", mk: () => makeP(1), free: true, card: true, cib: true, hello: ["SANS AIDE : LES ANGLES ENTOURÉS.", "3 CROISEMENTS SANS NOMBRE DU PREMIER COUP : TA CARTE."] }, { id: "mixp2", mk: () => makeP(2), free: true, card: true, cib: true }, { id: "mixp3", mk: () => makeP(2), free: true, card: true, cib: true }];
   const isJ = () => /^j/.test(P.run), canConfJ = () => { const m = SAVE.pl; return !!(m && m.jcard && !m.jcard.ok && m.jcard.day !== today()); };
@@ -653,8 +736,8 @@ const PLAN = (() => {
       return pr ? { o: "line", at: pr.map(i => [n2, (((k + i) % m) + m) % m]), r: { type: "l3", a: S(pr[0]).val, b: S(pr[1]).val, h0: S(Math.min(0, pr[0])).a0 } } : { bad: "POUR UNE LIGNE DROITE, IL MANQUE ENCORE UN NOMBRE." };
     }
     if (k2 === k) return { o: "corr", at: [[n2, k2]], r: { type: "corr", o: s2.val, n: n2, ko: k2 } };
-    if (k2 === (k + 2) % 4) return !inner(nd, k) ? { bad: "LE Z, C'EST ENTRE LES 2 RAILS ROSES. PARS D'UN AUTRE ANGLE." } : zok() ? { o: "zed", at: [[n2, k2]], r: { type: "zed", o: s2.val, n: n2, ko: k2 } } : { bad: "PARS PLUTÔT DE L'ANGLE À LA MÊME PLACE." };
-    return { bad: "LÀ-BAS, IL N'EST NI À LA MÊME PLACE, NI DANS LE Z." };
+    if (k2 === (k + 2) % 4) return !inner(nd, k) ? { bad: "LE Z PASSE ENTRE LES 2 RAILS PARALLÈLES. CET ANGLE EST DEHORS : PARS D'UN AUTRE." } : zok() ? { o: "zed", at: [[n2, k2]], r: { type: "zed", o: s2.val, n: n2, ko: k2 } } : { bad: "PARS PLUTÔT DE L'ANGLE À LA MÊME PLACE." };
+    return { bad: "CET ANGLE, LÀ-BAS, N'EST NI À LA MÊME PLACE, NI À L'AUTRE BOUT DU Z." };
   }
   const srcs = pv => { const L = [], nd = P.nodes[pv.n]; P.nodes.forEach((N, n) => { if (N !== nd && N !== nd.tw) return; N.sec.forEach((s, k) => { const c = srcOf(pv, n, k); if (c.o) L.push([n, k, c.o]); }); }); return L; };
   function took(pv, c, given) {   // l'angle de départ est montré : la règle, maintenant (les 3 règles sont mêlées à chaque preuve)
@@ -662,7 +745,7 @@ const PLAN = (() => {
     { const pool = pv.tw ? ["line", "face", "corr"].concat(zok() ? ["zed"] : []) : ["line", "face", "sq"], mix = L => L.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(q => q[1]); pv.keys = mix([c.o].concat(mix(pool.filter(o => o !== c.o)).slice(0, 2))); }   /* avec des parallèles : la bonne, et 2 des 3 autres (dire « même place » ou « le Z », plus seulement « rails parallèles ») */
     if (P.pan && !cur().fix && pv.at[0] && pv.at[0][0] !== pv.n) { const A = P.nodes[pv.n], B = P.nodes[pv.at[0][0]]; P.ct = clampCam([(A.x + B.x) / 2, (A.y + B.y) / 2]); }   /* l'angle montré est à l'autre croisement : la vue se place entre les 2, pour les voir ensemble */
     if (pv.abc) seePts(pv);
-    P.msg = given ? { s: "PAS GRAVE. IL VIENT DE LÀ. ET LA RÈGLE ?", col: C.yel } : null; jlog("preuve : l'angle de départ montré", { chemin: c.o, donne: given ? "oui" : "non" });
+    P.msg = given ? { s: "PAS GRAVE. LE NOMBRE VIENT DE CET ANGLE. QUELLE RÈGLE LES RELIE ?", col: C.yel } : null; jlog("preuve : l'angle de départ montré", { chemin: c.o, donne: given ? "oui" : "non" });
   }
   function pointAt(n2, k2) {
     const pv = P.pv; if (!pv || !pv.point || pv.step !== 1 || P.wait || P.lock) return; const c = srcOf(pv, n2, k2); P.idle = 0;
@@ -677,7 +760,7 @@ const PLAN = (() => {
     const nd = P.nodes[best], ang = (deg(Math.atan2(q[1] - nd.y, q[0] - nd.x)) + 360) % 360, k = nd.sec.findIndex(s => ((ang - s.a0 + 360) % 360) < s.w); return k >= 0 ? [best, k] : null;
   };
   function arrive() {
-    const st = cur(), pl = st.mk(), n0 = st.keep ? P.nodes.length : 0; Object.assign(P, { z: 1, zt: 1, fl: [], mode: "play", sel: null, typed: "", msg: null, wait: null, ai: 0, eqOn: false, idle: 0, drag: null, lock: true, pv: null, cq: null, betDone: false, guess: null, zs: null, pq: null, abc: {}, pool: [...ABC].sort(() => Math.random() - 0.5), dyT: 0 });
+    const st = cur(), pl = st.mk(), n0 = st.keep ? P.nodes.length : 0; Object.assign(P, { z: 1, zt: 1, fl: [], mode: "play", sel: null, typed: "", msg: null, wait: null, ai: 0, eqOn: false, idle: 0, drag: null, lock: true, pv: null, cq: null, turned: false, betDone: false, guess: null, zs: null, pq: null, abc: {}, pool: [...ABC].sort(() => Math.random() - 0.5), dyT: 0 });
     if (st.keep) { P.lines.push(...pl.lines); P.nodes.push(...pl.nodes); } else { P.lines = pl.lines; P.nodes = pl.nodes; }
     const xs = P.nodes.map(n => n.x), ys = P.nodes.map(n => n.y); P.box = pl.bw ? [0, 0, pl.bw, pl.bh] : [Math.min(...xs) - 150, Math.min(...ys) - 140, Math.max(...xs) + 150, Math.max(...ys) + 140];
     link(P.nodes); P.cib = !!st.cib; { const U = bui(); P.pan = !st.fix && (P.box[2] - P.box[0] > U.V.w || P.box[3] - P.box[1] > vh(U)); P.zmin = P.pan ? clamp(Math.min(U.V.w / (P.box[2] - P.box[0]), vh(U) / (P.box[3] - P.box[1])), 0.3, 1) : 1; }   // (fix : les 2 croisements tiennent à l'écran, la vue reste au milieu)
@@ -723,15 +806,15 @@ const PLAN = (() => {
   function why(st, s, r, v) {
     if (st.pred && P.ai === 0) return s.miss === 1 ? (loin(P.nodes[0]) ? "GLISSE VERS L'AUTRE CROISEMENT : EN FACE DU 50° ?" : "REGARDE L'AUTRE CROISEMENT : EN FACE DU 50° ?") : "LÀ-BAS : 50° EN FACE DE 50°. ET ICI ?";
     const nd = P.nodes[P.sel.n];
-    if (!r) return nd.tw && nd.tw.sec.some(kn) ? "D'ABORD UN ANGLE À LA MÊME PLACE QU'UN NOMBRE." : "PAS TOUT DE SUITE : COMMENCE À CÔTÉ D'UN NOMBRE.";
+    if (!r) return nd.tw && nd.tw.sec.some(kn) ? "COMMENCE PAR UN ANGLE À LA MÊME PLACE QU'UN ANGLE QUI A SON NOMBRE." : "PAS TOUT DE SUITE : COMMENCE PAR UN ANGLE VOISIN D'UN NOMBRE.";
     if (r.type === "corr") return v === 180 - r.o ? "RAILS PARALLÈLES : À LA MÊME PLACE, C'EST LE MÊME NOMBRE." : "RAILS PARALLÈLES : REGARDE L'ANGLE À LA MÊME PLACE, LÀ-BAS.";
-    if (r.type === "zed") return S5().zv ? "ENTRE LES 2 RAILS ROSES, DE L'AUTRE CÔTÉ DU 3e : LE Z." : "LE CALQUE L'A MONTRÉ : UN DEMI-TOUR, ET LE MÊME NOMBRE.";   // (le mot « Z » ne vient qu'après)
+    if (r.type === "zed") return S5().zv ? "SUIS LE Z : À L'AUTRE BOUT DU CHEMIN, L'ANGLE A LE MÊME NOMBRE." : "LE CALQUE L'A MONTRÉ : UN DEMI-TOUR, ET LE MÊME NOMBRE.";   // (le mot « Z » ne vient qu'après)
     if (!nd.tw && nd.sec.length === 4 && !r.sq && !(r.type === "face" && v === 180 - r.o) && !(r.type === "l2" && v === r.n) && P.nodes.some(o => o !== nd && !o.tw && o.L.some(l => nd.L.includes(l)) && o.sec.some(q => kn(q) && q.val === v)) && (P.lines.some(l => l.par) || /^pasp/.test(st.id)))
       return "PAS DE RAILS ROSES ICI : PAS PARALLÈLES. SERS-TOI DU " + (r.type === "face" ? r.o : r.n) + "°.";   // il a recopié un nombre de l'autre croisement : la règle ne vaut que pour des parallèles
     if (r.type === "face") return v === 180 - r.o ? "IL EST EN FACE DU " + r.o + "°, PAS À CÔTÉ." : "REGARDE L'ANGLE EN FACE : " + r.o + "°.";
     if (r.type === "l3") return "3 ANGLES SUR UNE LIGNE DROITE : 180° À EUX 3.";
     if (r.sq) return "SON VOISIN A LE PETIT CARRÉ : 90° + ? = 180°.";
-    return v === r.n ? "TU AS RECOPIÉ SON VOISIN. À 2 : UNE LIGNE DROITE." : v === 90 - r.n ? "PAS DE PETIT CARRÉ ICI : UNE LIGNE DROITE, 180°." : "SON VOISIN ET LUI : UNE LIGNE DROITE, 180°.";
+    return v === r.n ? "TU AS RECOPIÉ LE NOMBRE DE SON VOISIN. À EUX 2, ILS FONT UNE LIGNE DROITE : 180°." : v === 90 - r.n ? "PAS DE PETIT CARRÉ ICI. SON VOISIN ET LUI FONT UNE LIGNE DROITE : 180°." : "SON VOISIN ET LUI FONT UNE LIGNE DROITE : 180° À EUX 2.";
   }
   function select(n, k, auto) {
     const st = cur(), nd = P.nodes[n], s = nd.sec[k], a = ask(); if (kn(s) || P.lock || P.wait || P.pv || P.cq) return;
@@ -773,7 +856,8 @@ const PLAN = (() => {
   /* 0.15 : la rédaction du cahier. Les vrais noms remplacent peu à peu les mots de la rue, règle par règle : SAVE.pl.nm[règle] compte les preuves du premier coup montrées du doigt ;
      moins de 2 : le mot de la rue ; à la 2e, une phrase présente le vrai nom (elle attend le toucher), puis les 2 ensemble ; à partir de 5 : le vrai nom seul. Le petit carré suit la ligne droite. */
   const RN = { line: ["LIGNE DROITE : 180° ENSEMBLE", "LIGNE DROITE = SUPPLÉMENTAIRES", "SUPPLÉMENTAIRES : 180° ENSEMBLE"], face: ["EN FACE : ÉGAUX", "EN FACE = OPPOSÉS PAR LE SOMMET", "OPPOSÉS PAR LE SOMMET : ÉGAUX"], corr: ["MÊME PLACE : ÉGAUX", "MÊME PLACE = CORRESPONDANTS", "CORRESPONDANTS : ÉGAUX"], zed: ["LE Z : ÉGAUX", "LE Z = ALTERNES-INTERNES", "ALTERNES-INTERNES : ÉGAUX"], sq: ["PETIT CARRÉ : 90° ENSEMBLE", "PETIT CARRÉ = COMPLÉMENTAIRES", "COMPLÉMENTAIRES : 90° ENSEMBLE"] };
-  const RINTRO = { line: ["2 ANGLES QUI FONT 180° ENSEMBLE. ON ÉCRIT : SUPPLÉMENTAIRES."], face: ["LE POINT OÙ 2 RAILS SE CROISENT S'APPELLE LE SOMMET.", "EN FACE. DANS UN CAHIER, ON ÉCRIT : OPPOSÉS PAR LE SOMMET."], corr: ["À LA MÊME PLACE, D'UN CROISEMENT À L'AUTRE. ON ÉCRIT : CORRESPONDANTS."], zed: ["LES 2 ANGLES DU Z. DANS UN CAHIER, ON ÉCRIT : ALTERNES-INTERNES.", "ALTERNES : DE CHAQUE CÔTÉ DU 3e RAIL. ¶ INTERNES : ENTRE LES 2 AUTRES."] };   /* (1 ou 2 phrases courtes, chacune attend le toucher ; sans guillemets : à 320 px et en couché, ils restaient seuls en bout de ligne ou touchaient le bord) */
+  const RINTRO = FILM.S;   /* 0.24 : chaque phrase qui présente un vrai nom a son geste, montré sur un schéma (film/film.js : les phrases y sont) */
+  const ZEND = ["SUIS LE CHEMIN JAUNE : IL DESSINE UN Z.", "LES 2 ANGLES DANS LES COINS DU Z SONT ÉGAUX.", "UN Z SE VOIT AUSSI DANS L'AUTRE SENS. LÀ AUSSI : 2 ANGLES ÉGAUX."], wneed = w => Math.max(FILM.need(w), !calm() && w && (w.s === ZEND[0] || w.s === ZEND[2]) ? 2.1 : 0), E01 = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };   /* (le Z de l'histoire se trace sur la vraie figure : SUITE attend la fin du tracé) */   /* (1 ou 2 phrases courtes, chacune attend le toucher ; sans guillemets : à 320 px et en couché, ils restaient seuls en bout de ligne ou touchaient le bord) */
   const NM = () => { const m = S5(); return (m.nm = m.nm || {}); }, NV = () => { const m = S5(); return (m.nv = m.nv || {}); }, nlev = o => { const c = NM()[o === "sq" ? "line" : o] || 0; return c < 2 ? (o !== "sq" && NV()[o] ? 1 : 0) : c < 5 ? 1 : 2; };   /* 0.20 : SAVE.pl.nv[règle] = le vrai nom a été présenté à la radio (dans une preuve écrite, il est toujours là) : ici on passe alors aux 2 mots, sans le présenter une 2e fois */
   const rname = (o, pv) => o === "line" && pv.m !== 4 ? RN.line[0] : RN[o][nlev(o)];   // (3 angles sur une ligne droite : « supplémentaires » ne se dit que de 2 angles)
   const pvLab = pv => pv.step === 1 ? pv.opts.map(o => o === "line" ? (pv.m === 4 ? "SON VOISIN" : "SES VOISINS") + " : UNE LIGNE DROITE" : PVN[o]) : pv.point ? pv.keys.map(o => rname(o, pv)) : pv.ord.map(r => (pv.tw ? ["ENSEMBLE : 180°", "EN FACE : ÉGAUX", "RAILS PARALLÈLES : ÉGAUX"] : ["ENSEMBLE : 180°", "ILS SONT ÉGAUX", "ENSEMBLE : 90°"])[r]);
@@ -794,16 +878,16 @@ const PLAN = (() => {
       else if (o === "line" && !R.line) bad = pv.m === 4 ? "SES VOISINS N'ONT PAS ENCORE LEUR NOMBRE." : "POUR LA LIGNE DROITE, IL MANQUE ENCORE UN NOMBRE.";
       else if (o === "face" && !R.face) bad = "L'ANGLE EN FACE N'A PAS ENCORE SON NOMBRE.";
       else if (o === "corr" && !R.corr) bad = "LÀ-BAS, CET ANGLE N'A PAS ENCORE SON NOMBRE.";
-      else if (o === "zed" && !R.zed) bad = inner(P.nodes[pv.n], pv.k) ? "LÀ-BAS, CET ANGLE N'A PAS ENCORE SON NOMBRE." : "LE Z, C'EST ENTRE LES 2 RAILS ROSES. PAS ICI.";
+      else if (o === "zed" && !R.zed) bad = inner(P.nodes[pv.n], pv.k) ? "LÀ-BAS, CET ANGLE N'A PAS ENCORE SON NOMBRE." : "LE Z PASSE ENTRE LES 2 RAILS PARALLÈLES. CET ANGLE EST DEHORS.";
       if (!bad) {   // les 3 règles changent de place à chaque preuve : la bonne n'est jamais sous le doigt qui vient de choisir (il faut la lire)
         const ok = o === "line" ? 0 : o === "face" ? 1 : 2; do { pv.ord = [0, 1, 2].sort(() => Math.random() - 0.5); } while (pv.ord[i] === ok);
         pv.path = o; pv.step = 2; P.msg = null; P.idle = 0; SND.tick(); return jlog("preuve : ce qu'il regarde", { choix: lab }); }
     } else if (pv.point) {
       const o = pv.keys[i], far = pv.path === "corr" || pv.path === "zed"; if (o === pv.path) return proved();
-      bad = o === "line" ? "180° ENSEMBLE : C'EST POUR LA LIGNE DROITE." : o === "sq" ? "90° ENSEMBLE : IL FAUT UN PETIT CARRÉ." : o === "face" ? (far ? "ÉGAUX, OUI. MAIS ILS NE SONT PAS EN FACE." : "ÉGAUX : C'EST POUR LES ANGLES EN FACE.") : !far ? "MÊME CROISEMENT : PAS BESOIN DES PARALLÈLES." : o === "corr" ? "ÉGAUX, OUI. MAIS ILS NE SONT PAS À LA MÊME PLACE." : "ÉGAUX, OUI. MAIS ILS SONT À LA MÊME PLACE : PAS UN Z.";
+      bad = o === "line" ? "180° ENSEMBLE : C'EST POUR LA LIGNE DROITE." : o === "sq" ? "90° ENSEMBLE : IL FAUT UN PETIT CARRÉ." : o === "face" ? (far ? "ÉGAUX, OUI. MAIS ILS NE SONT PAS EN FACE." : "ÉGAUX : C'EST POUR LES ANGLES EN FACE.") : !far ? "ILS SONT AU MÊME CROISEMENT : PAS BESOIN DES RAILS PARALLÈLES." : o === "corr" ? "ÉGAUX, OUI. MAIS ILS NE SONT PAS À LA MÊME PLACE." : "ÉGAUX, OUI. MAIS ILS SONT À LA MÊME PLACE : PAS UN Z.";
     } else {
       const r = pv.ord[i], far = pv.path === "corr" || pv.path === "zed"; if (r === (pv.path === "line" ? 0 : pv.path === "face" ? 1 : 2)) return proved();
-      bad = r === 2 ? (pv.tw ? "MÊME CROISEMENT : PAS BESOIN DES PARALLÈLES." : "90° ENSEMBLE : IL FAUT UN PETIT CARRÉ.") : r === 1 ? (far ? "ÉGAUX, OUI. MAIS ILS NE SONT PAS EN FACE." : "ÉGAUX : C'EST POUR LES ANGLES EN FACE.") : "180° ENSEMBLE : C'EST POUR LA LIGNE DROITE.";
+      bad = r === 2 ? (pv.tw ? "ILS SONT AU MÊME CROISEMENT : PAS BESOIN DES RAILS PARALLÈLES." : "90° ENSEMBLE : IL FAUT UN PETIT CARRÉ.") : r === 1 ? (far ? "ÉGAUX, OUI. MAIS ILS NE SONT PAS EN FACE." : "ÉGAUX : C'EST POUR LES ANGLES EN FACE.") : "180° ENSEMBLE : C'EST POUR LA LIGNE DROITE.";
     }
     pv.miss++; pv.off.push(pv.step * 10 + i); P.idle = 0; SND.no(); P.msg = { s: bad, col: C.ora }; if (pv.step === 2) pwUp(pv.path); jlog("preuve : choix refusé", { etape: pv.step, choix: lab, dit: bad });
   }
@@ -834,11 +918,13 @@ const PLAN = (() => {
     if (q.u >= 0.97) { if (!q.seen) landed(); else q.done = true; } else q.done = false;
   }
   function landed() {   // le calque est arrivé : il se pose pile sur l'autre croisement (les rails sont parallèles)
+    if (P.cq.turn) { const q = P.cq; q.u = 1; q.done = true; q.seen = true; P.drag = null; SND.clack(); jlog("demi-tour fait"); return chain(["UN DEMI-TOUR : CHAQUE ANGLE SE POSE PILE SUR CELUI D'EN FACE."], () => { P.cq = null; done(); }); }
     const q = P.cq, s = P.nodes[q.b].sec[q.k], ok = P.guess === s.val; q.u = 1; q.done = true; q.seen = true; P.betDone = true; P.drag = null; SND.clack(); jlog("calque posé", { pari_juste: ok ? "oui" : "non" });
     chain([q.rot ? (ok ? "UN DEMI-TOUR, ET PILE DESSUS. TU AVAIS VU JUSTE : " + s.val + "°." : "UN DEMI-TOUR, ET PILE DESSUS : " + s.val + "°.") : ok ? "PILE DESSUS. TU AVAIS VU JUSTE : " + s.val + "° À LA MÊME PLACE." : "PILE DESSUS. À LA MÊME PLACE : " + s.val + "°."], () => { P.cq = null; if (ok) { P.sel = { n: q.b, k: q.k }; light(); } else select(q.b, q.k, true); });
   }
   function done() {   // le but du moment est atteint : ses phrases (elles attendent), puis la suite
     const st = cur(), m = S5(); P.sel = null; P.lock = true; if (st.zshow) P.zs = st.zshow;
+    if (st.turn != null && !P.turned) { P.turned = true; P.msg = null; P.idle = 0; P.cq = { a: st.turn, b: st.turn, k: 0, u: 0, done: false, rot: true, turn: true, sg: 1 }; return jlog("demi-tour proposé", { plan: st.id }); }   /* 0.24 (l'adulte : « il ne me semble pas avoir vu d'animation pour les angles opposés par le sommet ») : avant la règle en mots, il fait tourner le croisement d'un demi-tour, de sa main : chaque angle se pose sur celui d'en face */
     const after = () => { if (st.vu) { m.vu = true; save(); } if (st.pvu) { m.pvu = true; save(); } if (st.jv) { m.jv = true; save(); } if (st.zv) { m.zv = true; save(); } next(); };
     if (st.end) chain(st.end, after); else P.wait = { s: st.pr ? "TOUT EST PROUVÉ" : P.cib && P.lines.some(l => l.par) ? "TOUTES LES CIBLES SONT ALLUMÉES" : P.nodes.length > 1 ? "TOUT LE PLAN EST ALLUMÉ" : "CROISEMENT ALLUMÉ", col: C.grn, t: 0, then: after };
   }
@@ -866,7 +952,7 @@ const PLAN = (() => {
     if (v < 10) { P.msg = { s: v + "° ? ÉCRIS TOUT LE NOMBRE, PUIS ALLUME.", col: C.wht }; SND.tick(); return jlog("un seul chiffre écrit (pas jugé)", { reponse: v }); }   // aucun angle du jeu n'a un seul chiffre : c'est une touche qui n'est pas partie
     if (v === s.val) light(); else miss(v);
   }
-  const tapW = () => { const w = P.wait; if (!w || w.t < 0.4) return; jlog("phrase lue", { texte: w.s, secondes: Math.round(w.t * 10) / 10 }); P.wait = null; SND.tick(); if (w.then) w.then(); };
+  const tapW = () => { const w = P.wait; if (!w || w.t < wneed(w)) return; jlog("phrase lue", { texte: w.s, secondes: Math.round(w.t * 10) / 10 }); P.wait = null; SND.tick(); if (w.then) w.then(); };
   const digit = d => { if (!P.sel || P.wait || P.lock || P.pv || P.cq) return; const s = P.nodes[P.sel.n].sec[P.sel.k]; if (s.given) return; if (P.typed.length >= 3) return; P.typed = P.typed === "0" ? d : P.typed + d; P.idle = 0; SND.tick(); };
   P.dev = d => { if (P.mode !== "play") return; P.k = clamp(P.k + d, 0, P.list.length - 1); P.wait = null; P.msg = null; jlog("adulte : moment " + (P.k + 1) + " sur " + P.list.length, { plan: cur().id }); arrive(); };
   P.nlev = o => nlev(o); P.nv = o => NV()[o] || 0; P.nvu = o => { const N = NV(); N[o] = (N[o] || 0) + 1; save(); return N[o]; }; P.rintro = o => RINTRO[o].slice(); P.rn2 = o => RN[o][1];   /* (la radio écrit ses preuves avec les mots que le joueur a déjà) */
@@ -897,8 +983,10 @@ const PLAN = (() => {
     P.nodes.forEach((nd, n) => { const d = Math.hypot(q[0] - nd.x, q[1] - nd.y); if (d < bd) { bd = d; best = n; } });
     if (best === null || bd < 8) return; const nd = P.nodes[best], ang = (deg(Math.atan2(q[1] - nd.y, q[0] - nd.x)) + 360) % 360, k = nd.sec.findIndex(s => ((ang - s.a0 + 360) % 360) < s.w); if (k >= 0) select(best, k);
   }
-  P.down = p => { if (P.mode !== "play" || (P.wait && !(P.cq && P.cq.seen))) return;   /* (pendant la phrase « PILE DESSUS », le calque reste à lui : il peut le ramener et le refaire glisser) */ const U = bui(), V = U.V; if (p[0] < V.x || p[0] > V.x + V.w || p[1] < U.vt || p[1] > V.y + V.h) return; P.drag = P.cq ? { cq: true, p0: p, u0: P.cq.u, p } : { p0: p, c0: P.cam.slice(), mv: false, p }; };
+  P.down = p => { if (P.mode !== "play" || (P.wait && !(P.cq && P.cq.seen))) return;   /* (pendant la phrase « PILE DESSUS », le calque reste à lui : il peut le ramener et le refaire glisser) */ const U = bui(), V = U.V; if (p[0] < V.x || p[0] > V.x + V.w || p[1] < U.vt || p[1] > V.y + V.h) return; P.drag = P.cq ? { cq: true, p0: p, u0: P.cq.u, p, acc: 0, pl: p } : { p0: p, c0: P.cam.slice(), mv: false, p }; };
   P.move = p => { const d = P.drag; if (!d) return; d.p = p;
+    if (d.cq && P.cq && P.cq.turn) { const q = P.cq, A = P.nodes[q.a], U = bui(), z = P.z || 1, O = [U.c0[0] + (A.x - P.cam[0]) * z, U.c0[1] + (A.y - P.cam[1]) * z], da = Math.atan2(p[1] - O[1], p[0] - O[0]) - Math.atan2(d.pl[1] - O[1], d.pl[0] - O[0]);   /* le demi-tour : le doigt tourne autour du sommet, dans le sens qu'il veut */
+      d.acc += Math.atan2(Math.sin(da), Math.cos(da)); d.pl = p; if (d.u0 < 0.03 && !d.sg && Math.abs(d.acc) > 0.1) { d.sg = true; q.sg = Math.sign(d.acc); } q.u = clamp(d.u0 + q.sg * d.acc / Math.PI, 0, 1); P.idle = 0; if (q.u >= 0.97) { q.u = 1; if (!q.seen) landed(); else if (!q.done) { q.done = true; SND.clack(); jlog("demi-tour rejoué"); } } else q.done = false; return; }
     if (d.cq) { const q = P.cq; if (!q) return; const A = P.nodes[q.a], B = P.nodes[q.b], ab = [B.x - A.x, B.y - A.y]; q.u = clamp(d.u0 + ((p[0] - d.p0[0]) * ab[0] + (p[1] - d.p0[1]) * ab[1]) / ((ab[0] * ab[0] + ab[1] * ab[1]) * (P.z || 1)), 0, 1); P.idle = 0; if (q.u >= 0.97) { q.u = 1; if (!q.seen) landed(); else if (!q.done) { q.done = true; SND.clack(); jlog("calque rejoué"); } } else q.done = false; return; }   // le calque suit le doigt le long du rail ; presque arrivé : il se pose (aimanté)
     if (!d.mv && Math.hypot(p[0] - d.p0[0], p[1] - d.p0[1]) > 9) d.mv = true; if (d.mv && P.pan) { P.cam = clampCam([d.c0[0] - (p[0] - d.p0[0]) / (P.z || 1), d.c0[1] - (p[1] - d.p0[1]) / (P.z || 1)]); P.ct = P.cam.slice(); if (!P.panned && Math.hypot(P.cam[0] - d.c0[0], P.cam[1] - d.c0[1]) > 30) { P.panned = true; jlog("il se promène sur le plan (glisser)"); } } };
   P.up = () => { const d = P.drag; P.drag = null; if (d && d.cq) { if (P.cq && !P.cq.done && !P.cq.seen) jlog("calque lâché en route", { chemin: Math.round(P.cq.u * 100) + " %" }); return; } if (d && !d.mv) touch(d.p0); };
@@ -952,11 +1040,11 @@ const PLAN = (() => {
     text("PARALLÈLES", x + w / 2, y + h - 19, { size: 16, wt: 900, col: C.ink });
     if (ok) { const c = [x + w - 8, y + 8]; ctx.beginPath(); ctx.arc(c[0], c[1], 16, 0, TAU); ctx.fillStyle = C.grn; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.ink; ctx.stroke(); ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(c[0] - 7, c[1]); ctx.lineTo(c[0] - 2, c[1] + 6); ctx.lineTo(c[0] + 8, c[1] - 6); ctx.stroke(); }
   };
-  function zmark(nd, k, r, S) {   // l'aide qui se voit : les 2 angles qui vont ensemble (la même place, ou le Z avec son chemin)
-    const T = P.nodes[r.n], O = S([nd.x, nd.y]), Q = S([T.x, T.y]), arc = (c, q) => { ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(c[0], c[1], 45 * (P.z || 1), rad(q.a0) + 0.07, rad(q.a0 + q.w) - 0.07); ctx.stroke(); ctx.restore(); };
+  function zmark(nd, k, r, S, o = {}) {   /* 0.24 : o.f = la part du chemin déjà tracée (il se dessine), o.al = plus pâle (l'autre Z, celui qu'on ne suit pas) */   // l'aide qui se voit : les 2 angles qui vont ensemble (la même place, ou le Z avec son chemin)
+    const T = P.nodes[r.n], O = S([nd.x, nd.y]), Q = S([T.x, T.y]), f = o.f == null ? 1 : o.f, al = o.al || 1, arc = (c, q) => { ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = C.yel; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(c[0], c[1], 45 * (P.z || 1), rad(q.a0) + 0.07, rad(q.a0 + q.w) - 0.07); ctx.stroke(); ctx.restore(); };
     if (r.type === "zed") { const far = (n, o, q) => { const a = [q.a0, q.a0 + q.w].map(rad), to = Math.atan2(o.y - n.y, o.x - n.x), d = a.map(x => Math.abs(Math.atan2(Math.sin(x - to), Math.cos(x - to)))); return a[d[0] > d[1] ? 0 : 1]; };   // (le côté de l'angle qui n'est pas le rail commun)
-      seg(pol(O, 84 * (P.z || 1), far(nd, T, nd.sec[k])), O, C.yel, 6); seg(O, Q, C.yel, 6); seg(Q, pol(Q, 84 * (P.z || 1), far(T, nd, T.sec[r.ko])), C.yel, 6); }
-    arc(O, nd.sec[k]); arc(Q, T.sec[r.ko]);
+      ZED++; FILM.path([pol(O, 84 * (P.z || 1), far(nd, T, nd.sec[k])), O, Q, pol(Q, 84 * (P.z || 1), far(T, nd, T.sec[r.ko]))], f, C.yel, al < 1 ? 4 : 6, al); }
+    if (f > 0.02) arc(O, nd.sec[k]); if (f >= 1) arc(Q, T.sec[r.ko]);
   }
   function end() {
     const m = S5(), J = isJ(), cd = J ? m.jcard : m.card, cc = (J ? m.jc : m.c) || 0, short = H < 420, lib = P.run === "libre" || P.run === "prouve", z = clamp(W * 0.06, 20, 28), w = Math.min(W - 28, 520), gw = Math.min(W - 40, 300), pr = P.run === "preuve", s1 = P.run === "prouve" ? "LA PREUVE" : lib ? "LE GRAND PLAN" : pr ? (P.show ? "POUVOIR GAGNÉ" : "COMMENT TU LE SAIS ?") : P.show ? (cd.ok ? "CARTE CONFIRMÉE" : "CARTE RÉUSSIE") : J ? "LES PARALLÈLES" : "LA CROIX", o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim };
@@ -981,8 +1069,10 @@ const PLAN = (() => {
       if (P.et > 1.2 || calm()) btn("again", "LA VILLE", tx - Math.min(gw, tw2) / 2, H - 56 - 28, Math.min(gw, tw2), 56, { size: 20 });
       return;
     }
-    const tx = short && cd ? W * 0.7 : W / 2, tw2 = short && cd ? W * 0.55 : w; let ty = y + 12;
-    if (cd) { const ch = short ? clamp(H - y - 32, 112, 220) : clamp(H - y - 320, 112, 220), cw = Math.max(110, ch * 0.74); (J ? P.cardJ : P.card)((short ? W * 0.25 : W / 2) - cw / 2, y, cw, ch, !!cd.ok); if (!short) ty = y + ch + 26; }
+    const zS = short && cd && J && P.show && !cd.ok, tw2 = zS ? W * 0.45 : short && cd ? W * 0.55 : w, tx = zS ? W - 12 - tw2 / 2 : short && cd ? W * 0.7 : W / 2; let ty = y + 12;   /* (0.24, couché, avec le schéma du Z : le texte se serre à droite pour lui laisser la place) */
+    if (cd) { const zz = J && P.show && !cd.ok; let ch = short ? clamp(H - y - 32, 112, 220) : clamp(H - y - 320, 112, 220); if (zz && short) ch = clamp(ch * 0.62, 112, 220);   /* 0.24 : la ligne « LE Z : … » a son dessin, à côté de la carte (couché : la carte se fait plus petite pour lui laisser la place) */
+      const cw = Math.max(110, ch * 0.74), zw = zz ? Math.min(Math.round(ch * 1.3), short ? tx - tw2 / 2 - 10 - 12 - cw - 10 : W - 28 - cw - 10) : 0, x0 = zS ? 12 : (short ? W * 0.25 : W / 2) - (cw + (zw ? zw + 10 : 0)) / 2;
+      (J ? P.cardJ : P.card)(x0, y, cw, ch, !!cd.ok); if (zw) FILM.draw("zed", 0, 99, x0 + cw + 10, y, zw, ch); if (!short) ty = y + ch + 26; }
     if (P.show && !cd.ok) (J ? ["MÊME PLACE : ANGLES CORRESPONDANTS", "LE Z : ANGLES ALTERNES-INTERNES"] : ["LEUR VRAI NOM : ANGLES OPPOSÉS PAR LE SOMMET"]).forEach(l => { ty = lines(l, tx, ty, tw2, 16, C.yel) + 6; });   // les vrais noms viennent après, une fois la règle gagnée
     ty = lines(cd ? (cd.ok ? "ELLE EST À TOI POUR DE BON" : /conf$/.test(P.run) ? "PAS ENCORE CONFIRMÉE" : "À CONFIRMER UN AUTRE JOUR") : (J ? "PARALLÈLES" : "CROIX") + " : " + cc + " CASE" + (cc > 1 ? "S" : "") + " SUR 3" + (cc ? ", GARDÉE" + (cc > 1 ? "S" : "") : ""), tx, ty, tw2, 16, C.grn) + 6;
     if (P.crew && ty + 44 < H - 90) ty = lines(P.crew + " RIDER" + (P.crew > 1 ? "S" : "") + " RETROUVÉ" + (P.crew > 1 ? "S" : "") + " AUX CROISEMENTS", tx, ty, tw2, 16, C.wht) + 6;
@@ -1030,14 +1120,28 @@ const PLAN = (() => {
     const st = cur(); if (!P.sel || P.wait || P.lock || (st.pred && P.ai === 0)) return null; const nd = P.nodes[P.sel.n], s = nd.sec[P.sel.k], r = rel(nd, P.sel.k); if (!r || /^(face|corr|zed)$/.test(r.type) || !(st.eqHelp && !P.cib || P.eqOn)) return null;
     const q = [s.given ? s.val + "°" : "?", C.yel]; return r.type === "l2" ? [[r.n + "°", C.wht], ["+", C.wht], q, ["= 180°", C.wht]] : [[r.a + "°", C.wht], ["+", C.wht], [r.b + "°", C.wht], ["+", C.wht], q, ["= 180°", C.wht]];
   };
+  const COURT = {   /* 0.24 : téléphone couché, la colonne de texte n'a que 3 lignes. Une phrase réécrite en long garde là sa forme courte, choisie au dessin si la longue ne tient pas (`cap`) */
+    "PAS GRAVE. LE NOMBRE VIENT DE CET ANGLE. QUELLE RÈGLE LES RELIE ?": "PAS GRAVE. IL VIENT DE LÀ. ET LA RÈGLE ?",
+    "COMMENCE PAR UN ANGLE À LA MÊME PLACE QU'UN ANGLE QUI A SON NOMBRE.": "D'ABORD UN ANGLE À LA MÊME PLACE QU'UN NOMBRE.",
+    "PAS TOUT DE SUITE : COMMENCE PAR UN ANGLE VOISIN D'UN NOMBRE.": "PAS TOUT DE SUITE : COMMENCE À CÔTÉ D'UN NOMBRE.",
+    "TU AS RECOPIÉ LE NOMBRE DE SON VOISIN. À EUX 2, ILS FONT UNE LIGNE DROITE : 180°.": "TU AS RECOPIÉ SON VOISIN. À 2 : UNE LIGNE DROITE.",
+    "SON VOISIN ET LUI FONT UNE LIGNE DROITE : 180° À EUX 2.": "SON VOISIN ET LUI : UNE LIGNE DROITE, 180°.",
+    "PAS DE PETIT CARRÉ ICI. SON VOISIN ET LUI FONT UNE LIGNE DROITE : 180°.": "PAS DE PETIT CARRÉ ICI : UNE LIGNE DROITE, 180°.",
+    "LE Z PASSE ENTRE LES 2 RAILS PARALLÈLES. CET ANGLE EST DEHORS : PARS D'UN AUTRE.": "CET ANGLE N'EST PAS ENTRE LES 2 RAILS ROSES : PAS DE Z.",
+    "LE Z PASSE ENTRE LES 2 RAILS PARALLÈLES. CET ANGLE EST DEHORS.": "CET ANGLE N'EST PAS ENTRE LES 2 RAILS ROSES : PAS DE Z.",
+    "CET ANGLE, LÀ-BAS, N'EST NI À LA MÊME PLACE, NI À L'AUTRE BOUT DU Z.": "LÀ-BAS, IL N'EST NI À LA MÊME PLACE, NI DANS LE Z.",
+    "ILS SONT AU MÊME CROISEMENT : PAS BESOIN DES RAILS PARALLÈLES.": "MÊME CROISEMENT : PAS BESOIN DES PARALLÈLES.",
+    "SUIS LE Z : À L'AUTRE BOUT DU CHEMIN, L'ANGLE A LE MÊME NOMBRE.": "SUIS LE Z : AU BOUT, LE MÊME NOMBRE.",
+  };
   P.cap = () => {
-    if (P.wait) return [P.wait.s, P.wait.col]; if (P.zt < 0.6 && !P.cq && !P.pv && !P.lock) return ["VUE D'ENSEMBLE. TOUCHE UN ENDROIT POUR Y ALLER.", C.wht]; if (P.msg && !seeCons(P.msg)) return [P.msg.s, P.msg.col];   /* 0.23 : le message reste tant qu'on veut ; le bouton CONSIGNE montre la consigne à sa place */
+    if (P.wait) return [P.wait.s, P.wait.col]; if (P.zt < 0.6 && !P.cq && !P.pv && !P.lock) return ["VUE D'ENSEMBLE. TOUCHE UN ENDROIT POUR Y ALLER.", C.wht]; if (P.msg && !seeCons(P.msg)) { const U = bui(), c = COURT[P.msg.s]; return [c && U.side && paraFit(P.msg.s, U.cap[2], 400, 16).h > (P.pv ? pvBox(U).y - 4 : U.cap[3]) - U.cap[1] + 1 ? c : P.msg.s, P.msg.col]; }   /* 0.23 : le message reste tant qu'on veut ; le bouton CONSIGNE montre la consigne à sa place */
     return base();
   };
   P.menu = () => { const play = P.mode === "play", b = !play ? null : P.wait ? [P.wait.s] : base(), n = P.list ? P.list.length : 0;   /* (pour le MENU : où on est, la consigne du moment) */
     return { ou: (P.run === "libre" || P.run === "prouve" ? "LE GRAND PLAN" : P.run === "preuve" ? "LA PREUVE" : isJ() ? "LES PARALLÈLES" : "LA CROIX") + (play && n > 1 ? " · " + (P.k + 1) + " SUR " + n : ""), cons: b ? b[0] : null, conf: P.run === "conf" || P.run === "jconf", jeu: play, carte: isJ() ? "J" : "X" }; };
   function base() {   // la consigne du moment, sans le message qui la cache
-    if (P.lock) return null;
+    if (P.cq && P.cq.turn) return ["FAIS TOURNER CE CROISEMENT AVEC TON DOIGT : UN DEMI-TOUR.", C.wht];
+    if (P.lock) return null;   /* (le demi-tour vient quand le croisement est fini, donc fermé : sa consigne passe avant) */
     if (P.cq) return [P.cq.rot ? "GLISSE CE CROISEMENT JUSQU'À L'AUTRE. IL FAIT UN DEMI-TOUR." : "GLISSE CE CROISEMENT LE LONG DU RAIL, JUSQU'À L'AUTRE.", C.wht];
     if (P.pv) return [P.pv.step === 1 ? (P.pv.abc ? "^" + P.pv.tn.s + " = " + P.pv.val + "°" : "TON " + P.pv.val + "°") + " : COMMENT TU LE SAIS ?" + (P.pv.point ? " TOUCHE L'ANGLE QUI TE L'A DIT." : "") : P.pv.point ? (P.pv.abc && P.pv.sn && P.pv.sn.length === 1 ? "^" + P.pv.sn[0].s + " ET ^" + P.pv.tn.s : "CES ANGLES-LÀ") + " : QUELLE RÈGLE ?" : (P.pv.path === "face" ? "LUI ET L'ANGLE EN FACE." : P.pv.path === "corr" ? "LUI ET L'ANGLE À LA MÊME PLACE." : P.pv.path === "zed" ? "LUI ET L'ANGLE DU Z." : (P.pv.m === 4 ? "SON VOISIN" : "SES VOISINS") + " ET LUI : UNE LIGNE DROITE.") + " LA RÈGLE ?", C.wht];
     const st = cur(), a = ask();
@@ -1064,7 +1168,12 @@ const PLAN = (() => {
     });
     const eq = eqParts(); if (eq && P.sel) { const nd = P.nodes[P.sel.n], r = rel(nd, P.sel.k), O = S([nd.x, nd.y]), a = rad(r.h0); seg(pol(O, 74 * z, a), pol(O, 74 * z, a + Math.PI), C.yel, 6); ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(O[0], O[1], 50 * z, a, a + Math.PI); ctx.stroke(); ctx.restore(); }   // l'aide se voit avant le calcul : la ligne droite que ces angles remplissent
     if (P.sel && !P.wait && !P.lock) { const nd = P.nodes[P.sel.n], r = rel(nd, P.sel.k); if (st.bet === P.ai && !P.betDone && a && nd.tw) zmark(nd, P.sel.k, { type: "corr", n: P.nodes.indexOf(nd.tw), ko: st.betRot ? (P.sel.k + 2) % 4 : P.sel.k }, S); else if (P.eqOn && r && (r.type === "corr" || r.type === "zed")) zmark(nd, P.sel.k, r, S); }   // le pari : les 2 angles « à la même place » sont entourés ; après un raté : les 2 angles qui vont ensemble
-    if (P.zs) { const nd = P.nodes[P.zs[0]]; zmark(nd, P.zs[1], { type: "zed", n: P.nodes.indexOf(nd.tw), ko: (P.zs[1] + 2) % 4 }, S); }   // le Z se montre après ses 2 nombres
+    const zOf = (nd, j, o) => zmark(nd, j, { type: "zed", n: P.nodes.indexOf(nd.tw), ko: (j + 2) % 4 }, S, o), zIn = nd => [0, 1, 2, 3].filter(j => inner(nd, j));
+    if (P.zs) { const nd = P.nodes[P.zs[0]], i = P.wait ? ZEND.indexOf(P.wait.s) : -1, tr = calm() ? 1 : E01(((P.wait ? P.wait.t : 9) - 0.25) / 1.6);   // le Z se montre après ses 2 nombres : il se trace (0.24), puis l'autre Z, dans l'autre sens
+      if (i === 2) { zOf(nd, P.zs[1], { al: 0.3 }); const j = zIn(nd).find(x => x !== P.zs[1]); if (j != null) zOf(nd, j, { f: tr }); } else zOf(nd, P.zs[1], { f: i === 0 ? tr : 1 }); }
+    else if (cp && /(^|[^A-ZÀ-Ý])Z([^A-ZÀ-Ý]|$)/.test(cp[0]) && !P.cq) {   /* 0.24 (l'adulte : « quand tu parles du Z, corrections ou consignes, montre-le ») : une phrase cite le Z : il est sur la figure. Celui de l'angle en jeu en clair, l'autre plus pâle ; si l'angle n'est dans aucun Z, les 2 Z de ces rails */
+      const ref = P.pv ? [P.pv.n, P.pv.k] : P.sel ? [P.sel.n, P.sel.k] : null, ok4 = n => !!n && !!n.tw && n.sec.length === 4 && n.tw.sec.length === 4; let nd = ref ? P.nodes[ref[0]] : null; if (!ok4(nd)) nd = P.nodes.find(ok4) || null;
+      if (nd) { const inn = zIn(nd), mine = ref && P.nodes[ref[0]] === nd && inn.includes(ref[1]) ? ref[1] : -1; inn.forEach(j => { if (j !== mine) zOf(nd, j, { al: mine >= 0 ? 0.3 : 0.62 }); }); if (mine >= 0) zOf(nd, mine); } }
     if (P.pv) {   // la preuve : l'angle à prouver est entouré ; ce qu'il a choisi de regarder s'allume en jaune (la ligne droite, ou l'angle en face)
       const pv = P.pv, nd = P.nodes[pv.n], O = S([nd.x, nd.y]), arc = (q, lw) => { ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(O[0], O[1], 45 * z, rad(q.a0) + 0.07, rad(q.a0 + q.w) - 0.07); ctx.stroke(); ctx.restore(); };
       const mark = (n2, k2, dash, col, r0) => { const N = P.nodes[n2], Q = S([N.x, N.y]), q = N.sec[k2]; ctx.save(); ctx.strokeStyle = col || C.yel; ctx.lineWidth = dash ? 4 : 5; ctx.lineCap = "round"; if (dash) ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(Q[0], Q[1], (r0 || 45) * z, rad(q.a0) + 0.07, rad(q.a0 + q.w) - 0.07); ctx.stroke(); ctx.restore(); };
@@ -1106,12 +1215,12 @@ const PLAN = (() => {
     else if (P.pv && P.pv.point && P.pv.step === 1 && !m.ptv && !P.wait && !P.msg && P.idle > 3) { const a = srcs(P.pv)[0]; if (a) { const s = P.nodes[a[0]].sec[a[1]], h = S([s.lx, s.ly]); handShape(h[0] + 10, h[1] + 26 + 4 * Math.sin(now / 300), 0.95, true); P.handOn = true; } }   /* la toute 1re fois : la main montre le geste */
     else P.handOn = false;
     if (P.cq) {   // le calque : une copie du 1er croisement (ses 4 parts, ses 2 rails) qu'il fait glisser le long du rail commun, jusqu'à l'autre
-      const q = P.cq, A = P.nodes[q.a], B = P.nodes[q.b], g = [lerp(A.x, B.x, q.u), lerp(A.y, B.y, q.u)], O = S(g), vals = A.vals || [], ph = q.rot ? q.u * Math.PI : 0, all = vals.concat(A.sec.map(s => s.val).filter((v, i, L) => !vals.includes(v) && L.indexOf(v) === i)), ci = s => Math.max(0, all.indexOf(s.val)) % 4, tr = (x, y) => [x * Math.cos(ph) - y * Math.sin(ph), x * Math.sin(ph) + y * Math.cos(ph)];   // (rot : le calque tourne d'un demi-tour en glissant)
+      const q = P.cq, A = P.nodes[q.a], B = P.nodes[q.b], g = [lerp(A.x, B.x, q.u), lerp(A.y, B.y, q.u)], O = S(g), vals = A.vals || [], ph = q.rot ? q.u * Math.PI * (q.sg || 1) : 0, all = vals.concat(A.sec.map(s => s.val).filter((v, i, L) => !vals.includes(v) && L.indexOf(v) === i)), ci = s => Math.max(0, all.indexOf(s.val)) % 4, tr = (x, y) => [x * Math.cos(ph) - y * Math.sin(ph), x * Math.sin(ph) + y * Math.cos(ph)];   // (rot : le calque tourne d'un demi-tour en glissant)
       ctx.save(); ctx.globalAlpha = 0.14; ctx.fillStyle = C.wht; ctx.beginPath(); ctx.arc(O[0], O[1], 70 * z, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = "rgba(244,241,255,.8)"; ctx.lineWidth = 2; ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.arc(O[0], O[1], 70 * z, 0, TAU); ctx.stroke(); ctx.restore();
       A.sec.forEach(s => wedge(O, 38 * z, rad(s.a0) + ph, rad(s.a0 + s.w) + ph, FILL[ci(s)].replace(/[\d.]+\)$/, ".82)")));
       A.L.forEach(l => { const an = rad(l.d) + ph; seg(pol(O, 66 * z, an), pol(O, 66 * z, an + Math.PI), C.wht, 3); });
       if (q.done) A.sec.filter(kn).forEach(s => { const c = CHIP[ci(s)], d = tr(s.lx - A.x, s.ly - A.y); chip(s.val + "°", [O[0] + d[0] * z, O[1] + d[1] * z], c[1], c[0]); });   // (seulement les nombres déjà connus)
-      if (!P.drag && (q.seen ? P.idle > 2.4 : P.idle > 1.2 && !P.wait)) { const u = (now / 1700) % 1, T = q.done ? A : B, h = S([lerp(g[0], T.x, u), lerp(g[1], T.y, u)]);   /* la main : vers l'autre croisement ; une fois posé, elle montre le retour (on peut le refaire) */ handShape(h[0] + 8, h[1] + 24, 0.95, true); P.handOn = true; }
+      if (!P.drag && (q.seen ? P.idle > 2.4 : P.idle > 1.2 && !P.wait)) { const u = (now / 1700) % 1, T = q.done ? A : B, h = q.turn ? pol(O, 58 * z, rad(A.L[0].d) + Math.PI * (q.sg || 1) * (q.done ? 1 - u : u)) : S([lerp(g[0], T.x, u), lerp(g[1], T.y, u)]);   /* la main : vers l'autre croisement ; une fois posé, elle montre le retour (on peut le refaire) */ handShape(h[0] + 8, h[1] + 24, 0.95, true); P.handOn = true; }
     }
     ctx.restore();
     // les textes et les boutons
@@ -1132,18 +1241,19 @@ const PLAN = (() => {
         hit("p:n" + n, ax - 22, ay - 22, 44, 44); P.fl.push({ n, x: ax, y: ay });
       });
     }
-    if (P.cq && P.cq.seen && P.wait) text("TU PEUX LE REFAIRE GLISSER.", U.eq[0], U.eq[1], { size: 16, wt: 700, col: C.yel });   // le calque posé se rejoue, autant qu'on veut, avant SUITE
+    if (P.cq && P.cq.seen && P.wait) text(P.cq.turn ? "TU PEUX LE REFAIRE TOURNER." : "TU PEUX LE REFAIRE GLISSER.", U.eq[0], U.eq[1], { size: 16, wt: 700, col: C.yel });   // le calque posé se rejoue, autant qu'on veut, avant SUITE
     if (cp) { if (capBot > U.vt) { ctx.fillStyle = "rgba(11,13,26,.95)"; ctx.fillRect(0, U.vt - 1, W, capBot - U.vt + 7); } para(cp[0], U.cap[0], U.cap[1], U.cap[2], cy1, cp[1]); }
     if (eq) { if (U.side) { ctx.fillStyle = "rgba(9,11,24,.96)"; rr(U.eq[0] - U.eq[2] / 2, U.eq[1] - 22, U.eq[2], 44, 12); ctx.fill(); } eqLine(eq, U.eq[0], U.eq[1], U.eq[2] - 16, 180); }
-    if (P.wait) { if (P.wait.t > 0.4) btn("p:go", "SUITE", ...U.go, { size: 22, fill: C.grn }); else hit("p:go", ...U.go); }
+    if (P.wait) { if (U.side) FILM.panel(P.wait, 8, U.vt, V.w - 8, U.vb); else FILM.panel(P.wait, 12, Math.max(U.vt, capBot + 8), W - 12, U.go[1] - 12); FILM.rem = Math.max(FILM.rem, wneed(P.wait) - P.wait.t, 0);
+      if (P.wait.t > wneed(P.wait)) btn("p:go", "SUITE", ...U.go, { size: 22, fill: C.grn }); else hit("p:go", ...U.go); }
     else if (P.pv) pvPad(U);
-    else if (P.cq) { if (!P.cq.done && P.idle > 8) btn("p:go", "GLISSE POUR MOI", ...U.go, { size: 18, fill: C.bg2, col: C.wht, bd: C.dim }); }   // (jamais bloqué : si rien ne bouge, un bouton le fait avancer)
+    else if (P.cq) { if (!P.cq.done && P.idle > 8) btn("p:go", P.cq.turn ? "TOURNE POUR MOI" : "GLISSE POUR MOI", ...U.go, { size: 18, fill: C.bg2, col: C.wht, bd: C.dim }); }   // (jamais bloqué : si rien ne bouge, un bouton le fait avancer)
     else if (KNOWN.has("pave")) keypad(U);
   };
   P.etat = () => { const m = SAVE.pl || {}; return { jopen: !!m.card || P.jdir, jcard: m.jcard || null, jc: m.jc || 0, confJ: canConfJ(), jv: !!m.jv, zv: !!m.zv, jdir: P.jdir, open: !!SAVE.card3 || P.direct, lit: (m.card ? 1 : 0) + (m.jcard ? 1 : 0), card: m.card || null, c: m.c || 0, b: m.b || 0, conf: canConf(), libre: !!m.card || P.direct, vu: !!m.vu, pv: !!m.pv, pvOn: !!m.pvOn, pc: m.pc || 0, pvu: !!m.pvu, pdir: P.pdir, prh: !!m.prh, ptv: !!m.ptv }; };
   P.st = () => {
     const st = cur(), U = bui(), V = U.V, c0 = U.c0, z = P.z || 1, S = p => [c0[0] + (p[0] - P.cam[0]) * z, c0[1] + (p[1] - P.cam[1]) * z], m = S5(), top = U.vt, inV = q => q[0] > V.x + 6 && q[0] < V.x + V.w - 6 && q[1] > top + 6 && q[1] < U.vb - 6, a = ask(), eq = eqParts();
-    return { mode: P.mode, run: P.run, k: P.k, n: P.list.length, id: st ? st.id : null, cib: !!P.cib, taille: P.taille || 0, pan: !!P.pan, panned: !!P.panned, lock: !!P.lock, sel: P.sel ? [P.sel.n, P.sel.k] : null, typed: P.typed, ask: a, msg: P.msg ? P.msg.s : null, wait: P.wait ? P.wait.s : null, cap: (P.cap() || [null])[0], eq: eq ? eq.map(q => q[0]).join(" ") : null, left: P.mode === "play" ? left() : 0, crew: P.crew, gain: P.gain, gainP: P.gainP || 0, pvn: P.pvn || 0, pc: m.pc || 0, pouvoir: !!m.pv, pvOn: !!m.pvOn, pv: P.pv ? { n: P.pv.n, k: P.pv.k, step: P.pv.step, path: P.pv.path, off: P.pv.off.slice(), miss: P.pv.miss, line: !!P.pv.R.line, face: !!P.pv.R.face, labs: pvLab(P.pv), opts: P.pv.opts.slice(), bon: P.pv.opts.map(o => pvOk(P.pv.R, o)), tw: !!P.pv.tw, ord: P.pv.ord.slice(), abc: !!P.pv.abc, rn: P.pv.rn || null, tn: P.pv.tn ? P.pv.tn.s : null, sn: (P.pv.sn || []).map(q => q.s), pts: (P.pv.pts || []).map(q => { const c = S([q.x, q.y]); return { l: lt(q.key), k: q.key, d: q.end ? Math.round(q.d) : 0, x: c[0], y: c[1], vis: c[0] - 12 >= V.x && c[0] + 12 <= V.x + V.w - (U.side ? 30 : 0) && c[1] - 12 >= top + Math.max(0, (P.dy || 0) - 8) && c[1] + 12 <= U.vb + Math.min(P.dy || 0, extB(U)) }; }), point: !!P.pv.point, nu: !!(P.pv.point && P.pv.step === 2 && !P.pv.off.some(v => v >= 20)), at: (P.pv.at || []).slice(), keys: (P.pv.keys || []).slice(), help: !!P.pv.help, bad: P.pv.bad || 0, cur: P.pv.cur || null, src: P.pv.point && P.pv.step === 1 ? srcs(P.pv) : [] } : null, pm: !!P.pm, pq: P.pq ? P.pq.length : 0, pvNext: P.pvNext || 0, pvE: P.pvE || 0, ptv: !!m.ptv, pw: { ...(m.pw || {}) }, nm: { ...(m.nm || {}) }, cases: m.c, card: m.card || null, jc: m.jc || 0, jcard: m.jcard || null, jv: !!m.jv, zv: !!m.zv, eqOn: !!P.eqOn, zs: !!P.zs, guess: P.guess, bet: !!(st && st.bet === P.ai && !P.betDone && a), z: P.z || 1, zt: P.zt || 1, zmin: P.zmin || 1, fl: (P.fl || []).slice(), cq: P.cq ? (() => { const A = P.nodes[P.cq.a], B = P.nodes[P.cq.b], g = S([lerp(A.x, B.x, P.cq.u), lerp(A.y, B.y, P.cq.u)]), e = S([B.x, B.y]); return { u: P.cq.u, done: P.cq.done, seen: !!P.cq.seen, rot: !!P.cq.rot, x: g[0], y: g[1], bx: e[0], by: e[1] }; })() : null, par: P.lines.filter(l => l.par).length, vu: !!m.vu, show: P.show, hand: !!P.handOn, view: [V.x, top, V.w, U.vb - top],
+    return { mode: P.mode, run: P.run, k: P.k, n: P.list.length, id: st ? st.id : null, cib: !!P.cib, taille: P.taille || 0, pan: !!P.pan, panned: !!P.panned, lock: !!P.lock, sel: P.sel ? [P.sel.n, P.sel.k] : null, typed: P.typed, ask: a, msg: P.msg ? P.msg.s : null, wait: P.wait ? P.wait.s : null, cap: (P.cap() || [null])[0], eq: eq ? eq.map(q => q[0]).join(" ") : null, left: P.mode === "play" ? left() : 0, crew: P.crew, gain: P.gain, gainP: P.gainP || 0, pvn: P.pvn || 0, pc: m.pc || 0, pouvoir: !!m.pv, pvOn: !!m.pvOn, pv: P.pv ? { n: P.pv.n, k: P.pv.k, step: P.pv.step, path: P.pv.path, off: P.pv.off.slice(), miss: P.pv.miss, line: !!P.pv.R.line, face: !!P.pv.R.face, labs: pvLab(P.pv), opts: P.pv.opts.slice(), bon: P.pv.opts.map(o => pvOk(P.pv.R, o)), tw: !!P.pv.tw, ord: P.pv.ord.slice(), abc: !!P.pv.abc, rn: P.pv.rn || null, tn: P.pv.tn ? P.pv.tn.s : null, sn: (P.pv.sn || []).map(q => q.s), pts: (P.pv.pts || []).map(q => { const c = S([q.x, q.y]); return { l: lt(q.key), k: q.key, d: q.end ? Math.round(q.d) : 0, x: c[0], y: c[1], vis: c[0] - 12 >= V.x && c[0] + 12 <= V.x + V.w - (U.side ? 30 : 0) && c[1] - 12 >= top + Math.max(0, (P.dy || 0) - 8) && c[1] + 12 <= U.vb + Math.min(P.dy || 0, extB(U)) }; }), point: !!P.pv.point, nu: !!(P.pv.point && P.pv.step === 2 && !P.pv.off.some(v => v >= 20)), at: (P.pv.at || []).slice(), keys: (P.pv.keys || []).slice(), help: !!P.pv.help, bad: P.pv.bad || 0, cur: P.pv.cur || null, src: P.pv.point && P.pv.step === 1 ? srcs(P.pv) : [] } : null, pm: !!P.pm, pq: P.pq ? P.pq.length : 0, pvNext: P.pvNext || 0, pvE: P.pvE || 0, ptv: !!m.ptv, pw: { ...(m.pw || {}) }, nm: { ...(m.nm || {}) }, cases: m.c, card: m.card || null, jc: m.jc || 0, jcard: m.jcard || null, jv: !!m.jv, zv: !!m.zv, eqOn: !!P.eqOn, zs: !!P.zs, guess: P.guess, bet: !!(st && st.bet === P.ai && !P.betDone && a), z: P.z || 1, zt: P.zt || 1, zmin: P.zmin || 1, fl: (P.fl || []).slice(), cq: P.cq ? (() => { const A = P.nodes[P.cq.a], B = P.nodes[P.cq.b], g = S([lerp(A.x, B.x, P.cq.u), lerp(A.y, B.y, P.cq.u)]), e = S([B.x, B.y]); return { u: P.cq.u, done: P.cq.done, seen: !!P.cq.seen, rot: !!P.cq.rot, turn: !!P.cq.turn, x: g[0], y: g[1], bx: e[0], by: e[1] }; })() : null, par: P.lines.filter(l => l.par).length, vu: !!m.vu, show: P.show, hand: !!P.handOn, view: [V.x, top, V.w, U.vb - top],
       nodes: P.mode === "play" ? P.nodes.map(nd => { const O = S([nd.x, nd.y]); return { x: O[0], y: O[1], done: nd.done, miss: nd.miss, m: nd.sec.length, dep: !!nd.dep, tw: nd.tw ? P.nodes.indexOf(nd.tw) : -1, sec: nd.sec.map(s => { const q = S([s.tx, s.ty]), lp = S([s.lx, s.ly]); return { x: q[0], y: q[1], lx: lp[0], ly: lp[1], val: s.val, w: s.w, inn: !!(nd.tw && inner(nd, nd.sec.indexOf(s))), g: !!s.g, sq: !!s.sq, lit: !!s.lit, tg: !!s.tg, miss: s.miss, given: !!s.given, vis: inV(q) }; }) }; }) : [] };
   };
   P.essai = (t, o) => { const pl = o && o.par ? makeP(t) : make(t, o || {}); P.lines = pl.lines; P.nodes = pl.nodes; link(P.nodes); P.cq = null; P.zs = null; P.box = [0, 0, pl.bw || 300, pl.bh || 300]; P.pan = true; P.z = P.zt = 1; P.zmin = 0.3; P.sel = null; P.pv = null; P.msg = null; P.wait = null; P.lock = false; P.cam = P.ct = clampCam([P.nodes[0].x, P.nodes[0].y]); return P.nodes.length; };   // pour le robot : un plan au hasard, posé là
@@ -1237,7 +1347,7 @@ const RADIO = (() => {
   const VRAI = { face: "SONT OPPOSÉS PAR LE SOMMET", line: "SONT SUPPLÉMENTAIRES", corr: "SONT CORRESPONDANTS", zed: "SONT ALTERNES-INTERNES" }, RUE = { face: "SONT EN FACE", line: "FONT UNE LIGNE DROITE", corr: "SONT À LA MÊME PLACE", zed: "FONT UN Z" };
   const couple = rel => VRAI[rel], couple2 = couple;   /* 0.20 : dans une preuve écrite, toujours le nom du cahier */
   const bLab = o => (rl(o) === 0 ? RUE[o] : rl(o) === 1 ? PLAN.rn2(o) : VRAI[o]);   /* le bouton : le mot que le joueur a déjà ; puis les 2 (« EN FACE = OPPOSÉS PAR LE SOMMET ») tant que le nom est récent ; puis le vrai nom seul */
-  const nomIntro = o => { const A = hasP() ? PLAN.rintro(o) : []; return o === "face" ? A.slice(-1) : A; };   /* les phrases qui présentent le nom (celles des plans ; « sommet » est déjà dit à la radio : sa phrase ne revient pas) */
+  const nomIntro = o => { const A = hasP() ? PLAN.rintro(o) : []; return o === "face" ? A.slice(1) : A; };   /* (0.24 : face garde le demi-tour et le nom) */   /* les phrases qui présentent le nom (celles des plans ; « sommet » est déjà dit à la radio : sa phrase ne revient pas) */
   const nomVu = (o, how, pres) => { if (hasP()) { const n = PLAN.nvu(o); jlog(pres ? "vrai nom présenté (radio)" : "vrai nom : une réussite de plus", { regle: o, compte: n, ou: how }); } };
   const ptrouTxt = (t, n) => { const g = nm3(cn(t.g)), x = nm3(cn(t.x)); return "ON SAIT : " + g + " = " + t.g.deg + "° ET " + nm2(endsN(t.F, t.gi)) + " // " + (n ? nm2(n) : "?") + ". ¶ " + g + " ET " + x + " " + couple2(t.rel) + ". ¶ DONC " + x + " = " + t.val + "°."; };
   const trouTxt = (t, n) => { const g = nm3(cn(t.g)), x = n ? nm3(n) : "?"; return "ON SAIT : " + g + " = " + t.g.deg + "°. ¶ " + g + " ET " + x + " " + couple(t.rel) + ". ¶ DONC " + x + " = " + (t.rel === "line" ? "180° − " + t.g.deg + "° = " : "") + t.val + "°."; };
@@ -1287,7 +1397,7 @@ const RADIO = (() => {
   const fabOpts = (t, g, X) => { const R = relOf(t.F, g, X || t.x), twin = { face: "line", line: "face", corr: "zed", zed: "corr" }[R], rest = ["face", "line", "corr", "zed"].filter(o => o !== R && o !== twin); return pickN([R, twin, rest[rnd(2)]], 3); };   // 3 couples : le bon, son faux ami, un de l'autre famille
   const fabWhy = (t, g, o, R, X) => { const a = nm3(cn(g)), b = nm3(cn(X)), tr = nm2(endsN(t.F, 0)), same = g.v === X.v;
     if (!same && (o === "face" || o === "line")) return a + " EST EN " + g.v + ", " + b + " EN " + X.v + " : PAS LE MÊME CROISEMENT.";
-    if (same && (o === "corr" || o === "zed")) return "MÊME CROISEMENT, " + g.v + ". " + (o === "corr" ? (lv("corr") ? "CORRESPONDANTS" : "LA MÊME PLACE") : (lv("zed") ? "ALTERNES-INTERNES" : "LE Z")) + " : D'UN CROISEMENT À L'AUTRE.";
+    if (same && (o === "corr" || o === "zed")) return "CES 2 ANGLES SONT AU MÊME CROISEMENT, " + g.v + ". " + (o === "corr" ? (lv("corr") ? "CORRESPONDANTS : IL FAUT 2 CROISEMENTS." : "LA MÊME PLACE, C'EST D'UN CROISEMENT À UN AUTRE.") : (lv("zed") ? "ALTERNES-INTERNES : IL FAUT 2 CROISEMENTS." : "LE Z VA D'UN CROISEMENT À UN AUTRE."));   /* 0.24 : la phrase en entier ; avec le vrai nom, 4 lignes au plus à 568 couché (5 lignes passaient sur le 1er bouton) */
     if (o === "face") return "ILS SONT CÔTE À CÔTE, PAS EN FACE."; if (o === "line") return rl("line") ? "ILS SONT EN FACE : ÉGAUX, PAS 180° ENSEMBLE." : "ILS SONT EN FACE, PAS CÔTE À CÔTE.";   /* (le pourquoi suit le mot du bouton : une ligne droite est une place, « supplémentaires » est une somme) */
     return o === "corr" ? "ILS SONT DE CHAQUE CÔTÉ DE " + tr + " : PAS À LA MÊME PLACE." : "ILS SONT DU MÊME CÔTÉ DE " + tr + " : PAS UN Z."; };
   const STORY3 = () => { const F1 = croix(["E", "O", "K", "B", "T"], 15, 65), F2 = croix(["A", "S", "D", "R", "N"], -20, 120), F3 = pinkF(["A", "G", "H", "B", "C", "D", "E", "F"], -5, 70), F4 = pinkF(["K", "R", "S", "N", "T", "I", "L", "P"], 8, 115), F5 = pinkF(["N", "V", "O", "P", "K", "E", "D", "B"], -8, 65);
@@ -1517,7 +1627,7 @@ const RADIO = (() => {
       if (!f.h1) { f.h1 = true; B.msg = { s: "UN ANGLE SANS NOMBRE : IL FAIT UN COUPLE AVEC LE " + f.g.deg + "°, ET UN COUPLE AVEC LE RIDER.", col: C.wht }; jlog("piste donnée (rien ne bouge)", { n: B.k + 1, etape: "relais" }); }
       else { B.given = true; B.gave = true; B.gv = "r"; f.rh = relais(t, f.g)[0]; B.msg = { s: "ESSAIE PAR " + nm3(cn(f.rh)) + ".", col: C.yel }; jlog("relais proposé (rien ne bouge)", { n: B.k + 1 }); } }
   };
-  const tap = () => { const w = B.wait; if (!w || w.t < 0.4) return; jlog("phrase lue", { texte: w.s, secondes: Math.round(w.t * 10) / 10 }); B.wait = null; SND.tick(); if (w.then) w.then(); };
+  const tap = () => { const w = B.wait; if (!w || w.t < FILM.need(w)) return; jlog("phrase lue", { texte: w.s, secondes: Math.round(w.t * 10) / 10 }); B.wait = null; SND.tick(); if (w.then) w.then(); };
   B.press = id => {
     if (id === "go") return tap(); if (/^c\d$/.test(id)) return fabC(+id[1]); if (/^n\d$/.test(id)) return fabN(+id[1]);
     if (id === "del") { if (B.mode === "pick" && !B.wait && B.nm.length) { B.nm.pop(); SND.tick(); } return; }
@@ -1666,6 +1776,16 @@ const RADIO = (() => {
     if (B.kb && t.kind === "lire" && B.mode === "pick") { const q = F.secs[B.curS], O = SP(q.v); ctx.save(); ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.arc(O[0], O[1], g.rs[q.v] + 11, q.a1, q.a1 + q.da); ctx.stroke(); ctx.restore(); }
     if (B.kb && t.kind === "fab" && fabLive() && B.fs.step < 3) { const L = fabKb(t), q = L[B.curS % L.length]; if (q) { const O = SP(q.v); ctx.save(); ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.arc(O[0], O[1], g.rs[q.v] + 11, q.a1, q.a1 + q.da); ctx.stroke(); ctx.restore(); } else F.par.forEach(i => { const [a, b] = rEnds(i); seg(a, b, C.wht, 3, [5, 6]); }); }
     B.handOn = false; if (t.id === "route" && nxt && !Array.isArray(B.given) && B.idle > 1.4) { const p = SP(nxt); handShape(p[0] + 10, p[1] + 26 + (calm() ? 0 : 4 * Math.sin(now / 300)), 0.92, true); B.handOn = true; }   // la main : seulement pour le 1er geste
+    if (t.kind === "fab" && B.fs && B.mode === "pick") {   /* 0.24 : le Z se voit dès qu'on en parle : le couple choisi est le Z (son chemin, de l'indice au rider), ou un message le cite (les Z de l'angle cherché ; s'il n'est dans aucun, ceux de la figure) */
+      const f = B.fs, x = tgX(t, f), cs = B.msg && !seeCons(B.msg) ? B.msg.s : "", far = (q, P0, P1) => { const to = Math.atan2(P1[1] - P0[1], P1[0] - P0[0]), c = [q.a1, q.a1 + q.da], d = c.map(a => Math.abs(Math.atan2(Math.sin(a - to), Math.cos(a - to)))); return c[d[0] > d[1] ? 0 : 1]; };
+      const zR = (a, b, al) => { ZED++; const O = SP(a.v), Q = SP(b.v); FILM.path([pol(O, 62, far(a, O, Q)), O, Q, pol(Q, 62, far(b, Q, O))], 1, C.yel, al < 1 ? 4 : 5, al); };
+      const z0 = ZED, cite = /(^|[^A-ZÀ-Ý])Z([^A-ZÀ-Ý]|$)/.test(cs);
+      if (!F.par) { }
+      else if (f.c === "zed" && f.g && !f.need) zR(f.g, x, 1);
+      else if (cite) { const mine = F.secs.filter(q => relOf(F, q, x) === "zed"); if (mine.length) mine.forEach(q => zR(q, x, 0.75)); else F.secs.forEach((a, i) => F.secs.slice(i + 1).forEach(b => { if (relOf(F, a, b) === "zed") zR(a, b, 0.5); })); }
+      if (cite && ZED === z0) {   /* le message cite le Z et la figure n'en a aucun (un seul croisement) : un petit schéma du Z, dans le coin le plus loin des points */
+        const mw = 138, mh = 94, sc = c => Math.min(...Object.keys(F.pts).map(L => { const p = SP(L); return Math.hypot(p[0] - c[0] - mw / 2, p[1] - c[1] - mh / 2); })), c = [[V.x + 6, V.y + 6], [V.x + V.w - mw - 6, V.y + 6], [V.x + 6, V.y + V.h - mh - 6], [V.x + V.w - mw - 6, V.y + V.h - mh - 6]].sort((a, b) => sc(b) - sc(a))[0];
+        ctx.save(); rr(c[0], c[1], mw, mh, 12); ctx.fillStyle = "rgba(9,11,24,.92)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.dim; ctx.stroke(); ctx.restore(); FILM.draw("zed", 0, 99, c[0] + 3, c[1] + 3, mw - 6, mh - 6); } }
     // les textes et les boutons
     if (U.land) { const gr = ctx.createLinearGradient(U.go[0] - 40, 0, U.go[0] - 4, 0); gr.addColorStop(0, "rgba(9,11,24,0)"); gr.addColorStop(1, "rgba(9,11,24,.94)"); ctx.fillStyle = gr; ctx.fillRect(U.go[0] - 40, 0, W, H); }
     else { ctx.fillStyle = "rgba(9,11,24,.9)"; ctx.fillRect(0, 0, W, V.y - 2); }
@@ -1673,7 +1793,8 @@ const RADIO = (() => {
     if (t.card && B.run !== "conf" && cx0 >= 0) { use("cases"); for (let i = 0; i < 3; i++) { const x = cx0 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < m.c) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); } } }
     const cp = B.cap(); if (cp) para(cp[0], U.cap[0], U.cap[1], U.cap[2], U.cap[1] + U.cap[3], cp[1]);
     if (!B.lock) strip(U, t); if (fabLive()) fabBtns(U, t, pulse);
-    if (B.wait) { if (B.wait.t > 0.4) btn("r:go", "SUITE", ...U.go, { size: 22, fill: C.grn }); hit("r:go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }
+    if (B.wait) { if (U.land) FILM.panel(B.wait, 8, V.y + 4, V.x + V.w - 4, H - 8); else FILM.panel(B.wait, 12, V.y + 2, W - 12, U.go[1] - 12); FILM.rem = Math.max(FILM.rem, FILM.need(B.wait) - B.wait.t, 0);
+      if (B.wait.t > FILM.need(B.wait)) btn("r:go", "SUITE", ...U.go, { size: 22, fill: C.grn }); hit("r:go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }
   };
   B.cap = () => {
     const t = cur(); if (!t) return null;
@@ -1722,7 +1843,7 @@ const RADIO = (() => {
    Tout en bas, pour l'adulte : le numéro de version et l'accès adulte (plus besoin de l'adresse ni de l'écran titre : marche hors ligne).
    Une scène dit où on est par sa fonction menu() : { ou, cons, conf }. Les boutons s'appellent mn:… ; le clavier : Échap ouvre et ferme,
    les flèches passent d'un bouton à l'autre, Entrée appuie. */
-const MENU = { open: false, page: "main", ci: -1, f: 0, kb: false, ids: [] };
+const MENU = { open: false, page: "main", ci: -1, f: 0, kb: false, ids: [], fl: [], fi: 0, f0: 0 };
 const seeCons = m => !!m && G.cv === m;   // ce message-là est rangé pour l'instant : on revoit la consigne (le même bouton le ramène)
 function consBtn(m, x = 96, y = 8) {   // après une erreur, le message reste tant qu'on veut ; ce bouton montre la consigne à sa place, sans rien jouer (l'adulte, 21 décembre : « je ne peux pas revoir la consigne sans toucher un point »)
   G.cm = m || null; if (!m) return false;
@@ -1740,14 +1861,19 @@ function menuOpen() {
   Object.assign(MENU, { open: true, page: "main", f: 0, kb: false, ci: -1 }); PD = false; PIN = 0; PTS.clear(); jlog("menu ouvert", { ou: menuInfo().ou });
 }
 function menuClose() { if (!MENU.open) return; MENU.open = false; jlog("menu fermé"); }
-function sheetList() { const E4 = BANDE.etat(), E5 = PLAN.etat(), cof = c => c === "N" ? RADIO.etat().card : c === "R" ? E4.card : c === "X" ? E5.card : c === "J" ? E5.jcard : SAVE[CK(c)]; return [1, 2, 3, "X", "J", "N", "R"].filter(cof).concat(E5.pv || RADIO.etat().fb ? ["P"] : []); }   // les cartes gagnées, dans l'ordre de MES CARTES ; puis le pouvoir (la preuve), s'il est gagné
+function sheetList() { const E4 = BANDE.etat(), E5 = PLAN.etat(), cof = c => c === "N" ? RADIO.etat().card : c === "R" ? E4.card : c === "X" ? E5.card : c === "J" ? E5.jcard : SAVE[CK(c)]; return [].concat(...[1, 2, 3, "X", "J", "N", "R"].filter(cof).map(c => (c === "J" && E5.zv ? ["J", "Z"] : [c]))).concat(E5.pv || RADIO.etat().fb ? ["P"] : []); }   /* (0.24 : le Z a sa page, juste après la carte PARALLÈLES : une idée par page, et son dessin à côté) */   // les cartes gagnées, dans l'ordre de MES CARTES ; puis le pouvoir (la preuve), s'il est gagné
+function sheetFilm(c) {   /* 0.24 : les images d'une carte (film/film.js), seulement pour un vrai nom déjà présenté : [film, image], dans l'ordre */
+  const nl = o => PLAN.nlev(o) > 0, L = c === 2 && nl("line") ? ["line"] : c === "X" && nl("face") ? ["face"] : c === "J" && nl("corr") ? ["corr"] : c === "Z" && nl("zed") ? ["zed"] : [];
+  return [].concat(...L.map(k => FILM.S[k].map((s, i) => [k, i])));
+}
 function sheet(c) {   // ce que dit une carte de l'antisèche : sa règle, avec les mots du jeu ; le nom du cahier seulement s'il a été présenté (PLAN.nlev)
   const nl = o => PLAN.nlev(o) > 0, rd = RADIO.etat(), Y = C.yel, Wh = C.wht;
   if (c === 1) return [["LE PETIT CARRÉ : UN ANGLE DROIT, 90°.", Y], ["LES PARTS D'UN ANGLE DROIT FONT 90° ENSEMBLE.", Wh]].concat(nl("sq") ? [["2 ANGLES QUI FONT 90° ENSEMBLE, ON ÉCRIT : COMPLÉMENTAIRES.", Wh]] : []);   /* (ce mot arrive dans les preuves des plans avec « supplémentaires » : PLAN.nlev("sq")) */
   if (c === 2) return [["UNE LIGNE DROITE : UN ANGLE PLAT, 180°.", Y], ["SUR UNE LIGNE DROITE, LES PARTS FONT 180° ENSEMBLE.", Wh]].concat(nl("line") ? [["2 ANGLES QUI FONT 180° ENSEMBLE, ON ÉCRIT : SUPPLÉMENTAIRES.", Wh]] : []);
   if (c === 3) return [["2 ANGLES COLLÉS : LEURS NOMBRES S'AJOUTENT.", Y], ["LE TOUT, MOINS UNE PART : L'AUTRE PART.", Wh]];
   if (c === "X") return [["2 RAILS SE CROISENT : 2 ANGLES EN FACE L'UN DE L'AUTRE SONT ÉGAUX.", Y]].concat(nl("face") ? [["EN FACE, ON ÉCRIT : OPPOSÉS PAR LE SOMMET.", Wh]] : []);
-  if (c === "J") return [["2 RAILS PARALLÈLES, COUPÉS PAR UN 3e RAIL :", Wh], ["LES ANGLES À LA MÊME PLACE SONT ÉGAUX." + (nl("corr") ? " ON ÉCRIT : CORRESPONDANTS." : ""), Y]].concat(PLAN.etat().zv ? [["LES 2 ANGLES DU Z SONT ÉGAUX." + (nl("zed") ? " ON ÉCRIT : ALTERNES-INTERNES." : ""), Y]] : []);
+  if (c === "J") return [["2 RAILS PARALLÈLES, COUPÉS PAR UN 3e RAIL :", Wh], ["LES ANGLES À LA MÊME PLACE SONT ÉGAUX." + (nl("corr") ? " ON ÉCRIT : CORRESPONDANTS." : ""), Y]];
+  if (c === "Z") return [["ENTRE LES 2 RAILS PARALLÈLES, LE CHEMIN JAUNE DESSINE UN Z :", Wh], ["LES 2 ANGLES DANS LES COINS DU Z SONT ÉGAUX." + (nl("zed") ? " ON ÉCRIT : ALTERNES-INTERNES." : ""), Y]];
   if (c === "N") return [["^AOB : LA ROUTE A, O, B. L'ANGLE EST DANS LE PLI, EN O.", Y], ["LA LETTRE DU MILIEU, C'EST LE SOMMET.", Wh]].concat(rd.dv ? [["(AB) : UNE DROITE, UN RAIL QUI NE S'ARRÊTE PAS. ¶ (AB) // (CD) SE LIT : (AB) EST PARALLÈLE À (CD).", Wh]] : []);
   if (c === "P") return [["UNE PREUVE S'ÉCRIT EN 3 LIGNES.", Y], ["ON SAIT : UN ANGLE ET SON NOMBRE. ¶ PUIS LA RÈGLE QUI RELIE LES 2 ANGLES. ¶ DONC : LE NOMBRE CHERCHÉ.", Wh]];   /* (le pouvoir : la forme d'une preuve, dans les mots des plans) */
   return [["UN REBOND : ELLE REPART COMME ELLE ARRIVE.", Y]];
@@ -1756,7 +1882,10 @@ function menuDo(id) {
   const c = menuInfo(), sc = SC(), M = MENU;
   if (id === "mn:panel") return;   /* (toucher le panneau entre 2 boutons ne fait rien ; à côté du panneau : on reprend) */
   if (id === "mn:go" || id === "mn:veil") return menuClose();
-  if (id === "mn:back") { M.page = "main"; M.f = 0; return; }
+  if (id === "mn:back") { M.page = M.page === "film" ? "cartes" : "main"; M.f = 0; return; }
+  if (id === "mn:film") { const L = sheetList(), k = L[clamp(M.ci, 0, L.length - 1)]; M.fl = sheetFilm(k); if (!M.fl.length) return; M.page = "film"; M.fi = 0; M.f0 = performance.now(); M.f = 0; return jlog("menu : une carte revue en images", { carte: String(k) }); }
+  if (id === "mn:fre") { M.f0 = performance.now(); return; }
+  if (id === "mn:fnext") { M.fi++; M.f0 = performance.now(); if (M.fi >= M.fl.length) { M.page = "cartes"; M.f = 0; } return; }
   if (id === "mn:cons") { M.page = "cons"; M.f = 0; return jlog("menu : la consigne revue"); }
   if (id === "mn:cartes") { const L = sheetList(), n = L.length; M.page = "cartes"; M.f = 0; if (M.ci < 0 || M.ci >= n) M.ci = Math.max(0, L.indexOf(c.carte));   /* (elle s'ouvre sur la carte de l'endroit où l'on joue, si elle est gagnée ; sinon sur la 1re) */ return jlog("menu : l'antisèche ouverte", { cartes: n, fermee: c.conf ? "oui (une carte se confirme)" : "non" }); }
   if (id === "mn:prev" || id === "mn:next") { const n = sheetList().length; if (n) M.ci = (M.ci + (id === "mn:next" ? 1 : n - 1)) % n; return; }
@@ -1796,21 +1925,30 @@ function menuDraw() {
     const cw = Math.min(W - 28, 520), x = (W - cw) / 2, y0 = head("LA CONSIGNE", c.ou) + 8, bh = land ? 46 : 54, by = H - 12 - bh;
     hit("mn:panel", x, y0 - 4, cw, by - y0); const F = paraFit(c.cons, cw, by - y0 - 16, 20); para(c.cons, W / 2, y0 + Math.max(0, (by - y0 - 16 - F.h) / 2.6), cw, by - 12, C.wht, 20);
     foot(by, x, cw, bh);
+  } else if (M.page === "film" && M.fl.length) {   // une carte revue en images : un geste, sa phrase ; SUITE passe au geste d'après
+    const n = M.fl.length, fi = clamp(M.fi, 0, n - 1), k = M.fl[fi][0], i = M.fl[fi][1], cw = Math.min(W - 28, land ? 760 : 460), x = (W - cw) / 2, y0 = head("L'ANTISÈCHE", "EN IMAGES · " + (fi + 1) + " SUR " + n) + (land ? 4 : 8), bh = land ? 46 : 52, by = H - 12 - bh;
+    hit("mn:panel", x, y0 - 4, cw, by - y0);
+    const pw = land ? Math.min(cw * 0.54, 340) : cw, ph = land ? by - y0 - 10 : clamp((by - y0) * 0.56, 130, 260);
+    ctx.save(); rr(x, y0, pw, ph, 14); ctx.fillStyle = C.bg; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.dim; ctx.stroke(); ctx.restore(); FILM.draw(k, i, (performance.now() - M.f0) / 1000, x + 4, y0 + 4, pw - 8, ph - 8);
+    if (land) { const tx = x + pw + 14, twd = x + cw - tx, F = paraFit(FILM.S[k][i], twd, by - y0 - 20, 19); para(FILM.S[k][i], tx + twd / 2, y0 + Math.max(0, (by - y0 - 20 - F.h) / 2.4), twd, by - 10, C.wht, 19); } else para(FILM.S[k][i], W / 2, y0 + ph + 12, cw, by - 10, C.wht, 19);
+    const w3 = (cw - 20) / 3, o3 = { ...o2, size: 16 }; B("mn:back", "RETOUR", x, by, w3, bh, o3); B("mn:fre", "REVOIR", x + w3 + 10, by, w3, bh, o3); B("mn:fnext", fi + 1 >= n ? "FINI" : "SUITE", x + 2 * (w3 + 10), by, w3, bh, { size: 18 });
   } else if (M.page === "cartes") {   // l'antisèche : une carte à la fois, son dessin et sa règle
-    const L = sheetList(), n = L.length, cw = Math.min(W - 28, land ? 760 : 460), x = (W - cw) / 2, y0 = head("L'ANTISÈCHE", n && !c.conf ? (L[clamp(M.ci, 0, n - 1)] === "P" ? "TON POUVOIR · " : "CARTE ") + (clamp(M.ci, 0, n - 1) + 1) + " SUR " + n : null) + (land ? 4 : 8), bh = land ? 46 : 52, by = H - 12 - bh;
+    const L = sheetList(), n = L.length, cw = Math.min(W - 28, land ? 760 : 460), x = (W - cw) / 2, y0 = head("L'ANTISÈCHE", n && !c.conf ? (L[clamp(M.ci, 0, n - 1)] === "P" ? "TON POUVOIR · " : L[clamp(M.ci, 0, n - 1)] === "Z" ? "LE Z · " : "CARTE ") + (clamp(M.ci, 0, n - 1) + 1) + " SUR " + n : null) + (land ? 4 : 8), bh = land ? 46 : 52, by = H - 12 - bh;
     hit("mn:panel", x, y0 - 4, cw, by - y0);
     if (c.conf || !n) { const s = c.conf ? "TU CONFIRMES UNE CARTE : CE MOMENT SE JOUE DE MÉMOIRE. ¶ L'ANTISÈCHE REVIENT JUSTE APRÈS." : "TA PREMIÈRE CARTE SE GAGNE AUX RAILS. ¶ CHAQUE CARTE GAGNÉE VIENT SE RANGER ICI, AVEC SA RÈGLE."; para(s, W / 2, y0 + 18, cw, by - 12, C.wht, 19); foot(by, x, cw, bh); }
     else {
-      const ci = clamp(M.ci, 0, n - 1), k = L[ci], S = sheet(k), pic = k !== "P", nav = n > 1, navH = nav && !land ? 52 : 0, zy1 = by - 10 - navH, tall = z => S.map(q => paraFit(q[0], land && pic ? cw - 26 - clamp(zy1 - y0 - 4, 110, 210) * 0.74 : cw, 400, z).h).reduce((a, b) => a + b, 0) + (S.length - 1) * 10;
+      const ci = clamp(M.ci, 0, n - 1), k = L[ci], S = sheet(k), pic = k !== "P", nav = n > 1, fm = sheetFilm(k).length > 0, oy = { size: 16, fill: C.bg2, col: C.yel, bd: C.yel }, navH = (nav || fm) && !land ? 52 : 0, zy1 = by - 10 - navH, tall = z => S.map(q => paraFit(q[0], land && pic ? cw - 26 - clamp(zy1 - y0 - 4, 110, 210) * 0.74 : cw, 400, z).h).reduce((a, b) => a + b, 0) + (S.length - 1) * 10;
       let zt = 19; while (!land && pic && zt > 16 && zy1 - y0 - 14 - tall(zt) < 150) zt--;   /* (debout : le dessin de la carte prend la place que le texte laisse, jamais moins de 110 px) */
-      const ch = !pic ? 0 : land ? clamp(zy1 - y0 - 4, 110, 210) : clamp(zy1 - y0 - 14 - tall(zt), 110, 210), cwd = ch * 0.74, cx = land ? x + 8 : W / 2 - cwd / 2, tx = land && pic ? cx + cwd + 18 : x, twd = x + cw - tx, ty0 = land || !pic ? y0 + 2 : y0 + ch + 14;
+      const ch = !pic ? 0 : land ? clamp(zy1 - y0 - 4, 110, 210) : clamp(zy1 - y0 - 14 - tall(zt), 110, 210), cwd = k === "Z" ? Math.min(ch * 1.5, land ? cw * 0.46 : cw) : ch * 0.74, cx = land ? x + 8 : W / 2 - cwd / 2, tx = land && pic ? cx + cwd + 18 : x, twd = x + cw - tx, ty0 = land || !pic ? y0 + 2 : y0 + ch + 14;
       if (k === 1) KNOWN.add("carre"); if (k === "N") KNOWN.add("chapeau");   /* (le petit carré, le chapeau : présentés avant que leur carte soit gagnée) */
-      const ok = pic && !!(k === "N" ? RADIO.etat().card : k === "R" ? BANDE.etat().card : k === "X" ? PLAN.etat().card : k === "J" ? PLAN.etat().jcard : SAVE[CK(k)]).ok;
-      if (!pic) { } else if (k === "N") RADIO.card(cx, y0, cwd, ch, ok); else if (k === "R") BANDE.card(cx, y0, cwd, ch, ok); else if (k === "X") PLAN.card(cx, y0, cwd, ch, ok); else if (k === "J") PLAN.cardJ(cx, y0, cwd, ch, ok); else cardDraw(cx, y0, cwd, ch, ok, k);
+      const ok = pic && k !== "Z" && !!(k === "N" ? RADIO.etat().card : k === "R" ? BANDE.etat().card : k === "X" ? PLAN.etat().card : k === "J" ? PLAN.etat().jcard : SAVE[CK(k)]).ok;
+      if (!pic) { } else if (k === "N") RADIO.card(cx, y0, cwd, ch, ok); else if (k === "R") BANDE.card(cx, y0, cwd, ch, ok); else if (k === "X") PLAN.card(cx, y0, cwd, ch, ok); else if (k === "J") PLAN.cardJ(cx, y0, cwd, ch, ok); else if (k === "Z") FILM.draw("zed", 0, 99, cx, y0, cwd, ch); else cardDraw(cx, y0, cwd, ch, ok, k);
       let z = pic ? zt : 20, hs; for (;;) { hs = S.map(q => paraFit(q[0], twd, 400, z).h); if (hs.reduce((a, b) => a + b, 0) + (S.length - 1) * 10 <= zy1 - ty0 || z <= 16) break; z--; }   /* (toutes les phrases de la carte à la même taille, la plus grande qui tient) */
       let ty = ty0 + (land || !pic ? Math.max(0, (zy1 - ty0 - hs.reduce((a, b) => a + b, 0) - (S.length - 1) * 10) / 2.4) : 0); S.forEach((q, i) => { para(q[0], tx + twd / 2, ty, twd, ty + hs[i] + 2, q[1], z); ty += hs[i] + 10; });
-      if (nav && !land) { const aw = 64; B("mn:prev", "<", x, zy1 + 4, aw, 46, { ...o2, size: 24 }); B("mn:next", ">", x + cw - aw, zy1 + 4, aw, 46, { ...o2, size: 24 }); text("UNE AUTRE CARTE", W / 2, zy1 + 27, { size: 16, wt: 900, col: C.dim }); }
-      if (nav && land) { const aw = 56, bw = (cw - 2 * aw - 30) / 2; B("mn:prev", "<", x, by, aw, bh, { ...o2, size: 24 }); B("mn:next", ">", x + aw + 10, by, aw, bh, { ...o2, size: 24 }); B("mn:back", "RETOUR", x + 2 * aw + 20, by, bw, bh); B("mn:go", c.jeu ? "REPRENDRE" : "FERMER", x + 2 * aw + 30 + bw, by, bw, bh, { size: 18 }); }
+      if (!land && (nav || fm)) { const aw = 64; if (nav) { B("mn:prev", "<", x, zy1 + 4, aw, 46, { ...o2, size: 24 }); B("mn:next", ">", x + cw - aw, zy1 + 4, aw, 46, { ...o2, size: 24 }); }
+        if (fm) B("mn:film", "EN IMAGES", x + (nav ? aw + 8 : 0), zy1 + 4, cw - (nav ? 2 * aw + 16 : 0), 46, oy); else text("UNE AUTRE CARTE", W / 2, zy1 + 27, { size: 16, wt: 900, col: C.dim }); }   /* (0.24 : EN IMAGES rejoue l'explication de cette carte, geste par geste) */
+      if (land && (nav || fm)) { const aw = 56; let bx = x; if (nav) { B("mn:prev", "<", bx, by, aw, bh, { ...o2, size: 24 }); B("mn:next", ">", bx + aw + 10, by, aw, bh, { ...o2, size: 24 }); bx += 2 * aw + 20; }
+        const m3 = fm ? 3 : 2, bw = (x + cw - bx - (m3 - 1) * 10) / m3; if (fm) { B("mn:film", "EN IMAGES", bx, by, bw, bh, oy); bx += bw + 10; } B("mn:back", "RETOUR", bx, by, bw, bh, fm ? { ...o2, size: 16 } : o2); B("mn:go", c.jeu ? "REPRENDRE" : "FERMER", bx + bw + 10, by, bw, bh, { size: fm ? 16 : 18 }); }
       else foot(by, x, cw, bh);
     }
   } else {   // la page principale
@@ -2637,7 +2775,7 @@ function pisteEnd() {   // la fin d'une série de 8 (ou quand on touche FIN) : c
   else { btn("encore", "ENCORE", W / 2 - gw / 2, by, gw, 56, { size: 20, fill: C.grn }); btn("again", "LA VILLE", W / 2 - gw / 2, by + 66, gw, 48, o2); }
 }
 function draw(now) {
-  HITS = []; TXT = []; ANC = []; ARCS = []; USED.clear(); G.handOn = false; G.nudge = false; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  HITS = []; TXT = []; ANC = []; ARCS = []; ZED = 0; FILM.rem = 0; USED.clear(); G.handOn = false; G.nudge = false; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const U = ui(); VW = { cx: U.V.x + U.V.w / 2, cy: U.V.y + U.V.h / 2, w: U.V.w, h: U.V.h };
   bg(now);
   if (G.ph === "play") {
@@ -2656,7 +2794,7 @@ function draw(now) {
   else if (G.ph === "tend") pisteEnd();
   else endScreen();
   menuBtn(); muteBtn(); journalBtn(W - 82);
-  if (MENU.open) { HITS = []; TXT = []; ANC = []; ARCS = []; menuDraw(now); }   /* 0.23 : le menu par-dessus : le jeu est figé dessous, plus aucun de ses boutons ne répond */
+  if (MENU.open) { HITS = []; TXT = []; ANC = []; ARCS = []; ZED = 0; menuDraw(now); }   /* 0.23 : le menu par-dessus : le jeu est figé dessous, plus aucun de ses boutons ne répond */
 }
 /* ================= LES GESTES ================= */
 const PTS = new Map(); let PIN = 0;   // les doigts posés (pour pincer), et l'écart des 2 doigts au début du pincement
@@ -2674,6 +2812,7 @@ function press(id) {
   if (id === "menu") return menuOpen();
   if (id.slice(0, 3) === "mn:") return menuDo(id);
   if (MENU.open) return;
+  if (id === "fm:panel") return; if (id === "fm:re") return FILM.again();   /* 0.24 : le film d'une explication (toucher l'image ne fait rien ; REVOIR la rejoue) */
   if (id === "cons") { G.cv = seeCons(G.cm) ? null : G.cm; return jlog(G.cv ? "consigne revue (le message attend)" : "message revu"); }   /* (rien n'est joué : ni point touché, ni choix) */
   if (id === "dev") return devAsk();
   if (id === "ver") { const t = performance.now(); G.vn = t - (G.vt || 0) < 3000 ? (G.vn || 0) + 1 : 1; G.vt = t; if (G.vn >= 5) { G.vn = 0; devAsk(); } return; }   // 5 touchers sur le numéro de version : l'accès adulte
@@ -2736,7 +2875,7 @@ addEventListener("keydown", e => {
 });
 window.api = {
   st: () => { const pl = at(), c = pl ? S2(cen(G.k)) : [0, 0]; return { ph: G.ph, k: G.k, id: pl ? pl.id : null, mode: G.mode, step: G.step, turn: G.turn, exit: pl ? pl.exitNow : null, say: pl ? pl.say : null, fig: pl && pl.fig ? { g: pl.fig.g, dr: pl.fig.dr, tot: pl.fig.tot, sum: !!pl.fig.sum, p: pl.fig.p || 0, w: !!pl.fig.w } : null, cases3: CS(3), card3: SAVE.card3 || null, m2: !!G.m2, mes: pl && pl.mes ? { s: pl.s, cut: pl.cut, tot: TOT(pl) } : null, pcard: pl ? pl.card || 0 : 0, lit: litQ(), cmsg: G.cmsg || null, radio: G.ph === "radio" ? RADIO.st() : null, radioWait: G.ph === "radio" ? RADIO.st().wait : null, radioMsg: G.ph === "radio" ? RADIO.st().msg : null, rd: RADIO.etat(), bande: G.ph === "bande" ? BANDE.st() : null, bandeWait: G.ph === "bande" ? BANDE.st().wait : null, bandeMsg: G.ph === "bande" ? BANDE.st().msg : null, m4: BANDE.etat(), plan: G.ph === "plan" ? PLAN.st() : null, planWait: G.ph === "plan" ? PLAN.st().wait : null, pl: PLAN.etat(), lv: G.lv || 0, lum: SAVE.lum || 0, serie: SERIE, rec: SAVE.rec || 0, gain: G.gain || 0, tr: pl ? pl.tr || 0 : 0, cases2: CS(2), card2: SAVE.card2 || null, band: band(), confL: G.confL, next: nextRun(), show: G.show, draw: !!(pl && pl.draw), sans: !!(pl && pl.sans), fog: !!(pl && pl.fog), falls: G.falls, given: G.given, grad: G.grad, eqOn: !!G.eqOn, skel: !!(pl && pl.fig && (pl.eqHelp || G.eqOn) && !G.lock && !G.unGo && !G.wait), lock: !!G.lock, dz: G.dz, m1: !!G.m1, tw: G.tw, un: G.un, run: G.run, cases: SAVE.cases || 0, card: SAVE.card || null, cmd: !!SAVE.cmd, canConf: canConf(), et: G.et, msg: G.msg ? G.msg.s : null, wait: G.wait ? (G.wait.eq ? "eq" : G.wait.s) : null, waitT: G.wait ? G.wait.t : 0, cap: (capNow() || [null])[0], crew: G.crew.length, hand: !!G.handOn, nudge: !!G.nudge, known: [...KNOWN], used: [...USED], intros: INTROS.slice(), anc: ANC.slice(), h0: pl ? deg(G.hd[G.k]) : 0, cx: c[0], cy: c[1], r: R0 * CAM.z, n: PL.length }; },
-  txt: () => TXT, hits: () => HITS, press, JL: () => JL, arcs: () => ARCS,
+  txt: () => TXT, hits: () => HITS, press, JL: () => JL, arcs: () => ARCS, film: () => FILM.rem, zed: () => ZED,
   menu: () => (MENU.open ? { page: MENU.page, ci: MENU.ci, ids: MENU.ids.slice(), kb: MENU.kb, f: MENU.f, n: sheetList().length, ...menuInfo() } : null), cv: () => !!(G.cm && seeCons(G.cm)), gt: () => G.t,
   essai(kind, vrai, fini) {   // pour le robot seulement : pose une figure de voisins au hasard sur le plateau où l'on est (il vérifie que ses nombres ne se touchent jamais)
     const pl = PL[G.k], [p, g, dr] = rndV(kind, []), q = figV(pl.id, Math.random() < 0.5 ? -1 : 1, kind, p, g, vrai ? null : dr); Object.assign(pl, q, { exitNow: q.exit, tot: undefined }); KNOWN.add("arc");

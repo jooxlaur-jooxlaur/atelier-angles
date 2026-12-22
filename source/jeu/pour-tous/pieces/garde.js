@@ -5,6 +5,7 @@
    2. une seule chose nouvelle par moment (INTROS : jamais 2 objets au même moment) ;
    3. chaque nombre d'angle dit à quel point de la figure il appartient : anchor(boîte du texte, x, y, distance maxi). */
 const KNOWN = new Set(), USED = new Set(), INTROS = []; let ANC = [], ARCS = [];
+let ZED = 0;   /* 0.24 : combien de Z sont dessinés dans cette image (le robot refuse une phrase qui cite le Z sans le montrer) */
 function arcMark(x, y, r, a0, a1, st) { ARCS.push({ x, y, r, a0, a1, st }); }   /* 0.23 : chaque repère d'angle (un arc) se déclare : 2 arcs voisins au même sommet, de même style et de même rayon, se lisent comme UN seul angle (l'adulte, 21 décembre : « le repère ne représente pas l'angle PSR ») ; le robot les refuse */
 function intro(id, ou) { if (KNOWN.has(id)) return; KNOWN.add(id); INTROS.push({ id, ou }); if (typeof jlog === "function") jlog("nouveau à l'écran", { quoi: id, moment: ou }); }
 function use(id) { USED.add(id); }

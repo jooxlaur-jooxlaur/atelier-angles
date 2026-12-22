@@ -22,6 +22,8 @@ module.exports = function ({ p, out, VP, pbs, vite, vitesse = 4 }) {
       const cut = (a, c) => Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x) > 4 && Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y) > 4;
       for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) if (cut(T[i], T[j])) o.push("l'un sur l'autre : " + T[i].s + " / " + T[j].s);
       T.forEach(t => B.forEach(h => { const inside = t.x >= h.x - 1 && t.x + t.w <= h.x + h.w + 1 && t.y >= h.y - 1 && t.y + t.h <= h.y + h.h + 1; if (!inside && cut(t, h)) o.push("l'un sur l'autre : " + t.s + " / bouton " + h.id); }));
+      /* 0.24 (l'adulte : « quand tu parles du Z, montre-le ») : une phrase hors d'un bouton cite le Z, et aucun Z n'est dessiné : refusé */
+      if (api.zed && !api.zed()) T.forEach(t => { if (t.s.length > 1 /* (un point peut s'appeler Z) */ && /(^|[^A-ZÀ-Ý])Z([^A-ZÀ-Ý]|$)/.test(t.s) && !/^(LE Z( =| = ALTERNES-INTERNES|, LÀ-BAS)?|FONT UN Z)$/.test(t.s) /* (un bouton éteint n'a plus de zone : son mot reste un mot de bouton) */ && !api.hits().some(h => t.x >= h.x - 1 && t.x + t.w <= h.x + h.w + 1 && t.y >= h.y - 1 && t.y + t.h <= h.y + h.h + 1)) o.push("le Z est cité sans être dessiné : " + t.s); });
       if (s.known) {
         s.used.filter(u => !s.known.includes(u)).forEach(u => o.push("garde-fou : « " + u + " » est à l'écran avant d'avoir été présenté"));
         const seen = {}; s.intros.forEach(i => { if (seen[i.ou]) o.push("garde-fou : 2 choses nouvelles au même moment (" + i.ou + " : " + seen[i.ou] + " et " + i.id + ")"); seen[i.ou] = i.id; });
@@ -34,7 +36,8 @@ module.exports = function ({ p, out, VP, pbs, vite, vitesse = 4 }) {
     [...new Set(r)].forEach(s => pbs.push(nm + " : " + s));
   };
   const until = async (f, why, ms = 30000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const s = await st(); if (f(s)) return s; await p.waitForTimeout(30); } throw new Error("bloqué : " + why + " " + JSON.stringify(await st()).slice(0, 700)); };
-  const tap = async id => { let h = (await p.evaluate(() => api.hits())).find(h => h.id === id);
+  const tap = async id => { if (/^.:go$/.test(id)) { const f = await p.evaluate(() => (api.film ? api.film() : 0)); if (f > 0) await p.waitForTimeout(Math.ceil(f * 1000) + 140); }   /* 0.24 : une phrase qui a son geste (le film, le Z qui se trace) : SUITE n'arrive qu'après le geste ; le robot attend, comme le joueur */
+    let h = (await p.evaluate(() => api.hits())).find(h => h.id === id);
     if (!h && /^(.:)?quit$/.test(id)) {   /* 0.23 : « VILLE » (et « FIN » de la piste libre) sont dans le MENU : le robot y passe, comme le joueur */
       await tap("menu"); await p.waitForTimeout(80); const m = await p.evaluate(() => api.menu()); if (!m || !m.ids.includes("mn:ville")) throw new Error("le menu n'a pas de retour à la ville : " + JSON.stringify(m)); return tap("mn:ville"); }
     if (!h) throw new Error("pas de bouton " + id); await p.mouse.click(h.x + h.w / 2, h.y + h.h / 2); };

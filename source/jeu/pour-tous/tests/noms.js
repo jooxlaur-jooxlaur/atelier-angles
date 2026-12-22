@@ -82,7 +82,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     }
     s = await pose(); [tn].concat(sn).forEach(n3 => [...n3].forEach(L => { const q = s.pv && s.pv.pts.find(x => x.l === L); if (q && !q.vis && s.z <= 0.56) coupes++; else if (!q || !q.vis) { horsVue++; pbs.push(nm + "-donc : le point " + L + " du nom " + n3 + " n'est pas à l'écran pendant la phrase (" + (s.pv ? s.pv.pts.map(o => o.l + " " + Math.round(o.x) + "," + Math.round(o.y)).join(" ; ") : "") + " ; vue " + s.view.map(Math.round).join(" ") + " ; zoom " + s.z + ")"); } }));
     if (s.pv) surNombre(s, nm + "-donc"); await wt(300); if (photo || chemin === "corr" || chemin === "zed" || sn.length > 1) await look(nm + "-donc-" + chemin); await reste("planWait", 6, nm + "-donc"); await tap("p:go"); await p.waitForTimeout(120); s = await ps();
-    while (s && s.wait && /ON ÉCRIT :|S'APPELLE LE SOMMET|^ALTERNES :/.test(s.wait)) { if (NV) { redits++; pbs.push(nm + " : un vrai nom déjà présenté à la radio est présenté une 2e fois dans le plan (« " + s.wait + " »)"); } await wt(450); await tap("p:go"); await p.waitForTimeout(120); s = await ps(); }
+    while (s && s.wait && /ON ÉCRIT :|S'APPELLE LE SOMMET|^ALTERNES :|^INTERNES :|^UN DEMI-TOUR AUTOUR|REMPLISSENT UN DEMI-TOUR|^L'ANGLE GLISSE|^LE Z SE VOIT DANS/.test(s.wait)) { if (NV) { redits++; pbs.push(nm + " : un vrai nom déjà présenté à la radio est présenté une 2e fois dans le plan (« " + s.wait + " »)"); } await wt(450); await tap("p:go"); await p.waitForTimeout(120); s = await ps(); }
     faites++; return true;
   };
   const partie = async (bouton, id, nmax, pre) => {   // des plans de LA PREUVE, jusqu'à nmax preuves
