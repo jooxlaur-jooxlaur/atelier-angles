@@ -23,7 +23,7 @@ module.exports = function ({ p, out, VP, pbs, vite, vitesse = 4 }) {
       for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) if (cut(T[i], T[j])) o.push("l'un sur l'autre : " + T[i].s + " / " + T[j].s);
       T.forEach(t => B.forEach(h => { const inside = t.x >= h.x - 1 && t.x + t.w <= h.x + h.w + 1 && t.y >= h.y - 1 && t.y + t.h <= h.y + h.h + 1; if (!inside && cut(t, h)) o.push("l'un sur l'autre : " + t.s + " / bouton " + h.id); }));
       /* 0.24 (l'adulte : « quand tu parles du Z, montre-le ») : une phrase hors d'un bouton cite le Z, et aucun Z n'est dessiné : refusé */
-      if (api.zed && !api.zed()) T.forEach(t => { if (t.s.length > 1 /* (un point peut s'appeler Z) */ && /(^|[^A-ZÀ-Ý])Z([^A-ZÀ-Ý]|$)/.test(t.s) && !/^(LE Z( =| = ALTERNES-INTERNES|, LÀ-BAS)?|FONT UN Z)$/.test(t.s) /* (un bouton éteint n'a plus de zone : son mot reste un mot de bouton) */ && !api.hits().some(h => t.x >= h.x - 1 && t.x + t.w <= h.x + h.w + 1 && t.y >= h.y - 1 && t.y + t.h <= h.y + h.h + 1)) o.push("le Z est cité sans être dessiné : " + t.s); });
+      if (api.zed && !api.zed()) T.forEach(t => { if (t.s.length > 1 /* (un point peut s'appeler Z) */ && /(^|[^A-ZÀ-Ý])Z([^A-ZÀ-Ý]|$)/.test(t.s) && !/^(LE Z( =| = ALTERNES-INTERNES|, LÀ-BAS| : ÉGAUX)?|FONT UN Z)$/.test(t.s) /* (un bouton éteint n'a plus de zone : son mot reste un mot de bouton) */ && !api.hits().some(h => t.x >= h.x - 1 && t.x + t.w <= h.x + h.w + 1 && t.y >= h.y - 1 && t.y + t.h <= h.y + h.h + 1)) o.push("le Z est cité sans être dessiné : " + t.s); });
       if (s.known) {
         s.used.filter(u => !s.known.includes(u)).forEach(u => o.push("garde-fou : « " + u + " » est à l'écran avant d'avoir été présenté"));
         const seen = {}; s.intros.forEach(i => { if (seen[i.ou]) o.push("garde-fou : 2 choses nouvelles au même moment (" + i.ou + " : " + seen[i.ou] + " et " + i.id + ")"); seen[i.ou] = i.id; });
@@ -38,6 +38,7 @@ module.exports = function ({ p, out, VP, pbs, vite, vitesse = 4 }) {
   const until = async (f, why, ms = 30000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const s = await st(); if (f(s)) return s; await p.waitForTimeout(30); } throw new Error("bloqué : " + why + " " + JSON.stringify(await st()).slice(0, 700)); };
   const tap = async id => { if (/^.:go$/.test(id)) { const f = await p.evaluate(() => (api.film ? api.film() : 0)); if (f > 0) await p.waitForTimeout(Math.ceil(f * 1000) + 140); }   /* 0.24 : une phrase qui a son geste (le film, le Z qui se trace) : SUITE n'arrive qu'après le geste ; le robot attend, comme le joueur */
     let h = (await p.evaluate(() => api.hits())).find(h => h.id === id);
+    for (let i = 0; i < 12 && !h && !/^(.:)?quit$/.test(id); i++) { await p.waitForTimeout(100); h = (await p.evaluate(() => api.hits())).find(h => h.id === id); }   /* (0.26 : 4 robots à la fois ralentissent l'ordinateur : un bouton qui arrive avec une image de retard n'est pas un bouton absent ; au-delà de 1,2 s, il l'est) */
     if (!h && /^(.:)?quit$/.test(id)) {   /* 0.23 : « VILLE » (et « FIN » de la piste libre) sont dans le MENU : le robot y passe, comme le joueur */
       await tap("menu"); await p.waitForTimeout(80); const m = await p.evaluate(() => api.menu()); if (!m || !m.ids.includes("mn:ville")) throw new Error("le menu n'a pas de retour à la ville : " + JSON.stringify(m)); return tap("mn:ville"); }
     if (!h) throw new Error("pas de bouton " + id); await p.mouse.click(h.x + h.w / 2, h.y + h.h / 2); };
@@ -50,6 +51,36 @@ module.exports = function ({ p, out, VP, pbs, vite, vitesse = 4 }) {
       const q = await b.newPage({ viewport: { width: per * (w + 4), height: 600 } }); fs.writeFileSync(path.join(out, "planche.html"), html); await q.goto("file:///" + path.join(path.resolve(out), "planche.html").replace(/\\/g, "/")); await q.waitForTimeout(400); await q.screenshot({ path: path.join(out, "planche-" + k + ".png"), fullPage: true }); await q.close();
     }
   };
-  return { st, wt, look, until, tap, has, reste, planche, count: () => n };
+  /* 0.26 (la note de l'adulte : « la preuve des droites parallèles a été omise ») : dans une preuve montrée du doigt qui passe d'un croisement à l'autre,
+     le joueur dit que les 2 rails sont parallèles : il en touche un. Le robot le fait comme lui (les phrases de la 1re fois, puis un rail rose ; au clavier si aucun point n'est libre).
+     RL.plan : ce qu'il essaie aux prochaines fois, en se trompant exprès : « decouverte » (un autre rail, un angle, puis le bon), « trois » (3 refus : le jeu le dit), « clavier ». RL.fait : ce qui a été essayé. */
+  const RL = { plan: [], fait: [] };
+  const calme = async ps => { let s = await ps(), a0 = null; for (let i = 0; i < 40 && s && s.nodes && s.nodes.length; i++) { const a = [s.nodes[0].x, s.nodes[0].y, s.z]; if (a0 && Math.hypot(a[0] - a0[0], a[1] - a0[1]) < 0.4 && Math.abs(a[2] - a0[2]) < 0.002 && Math.abs((s.zt || s.z) - s.z) < 0.004) break; a0 = a; await p.waitForTimeout(60); s = await ps(); } return s; };   /* la vue ne bouge plus (ni glissement, ni zoom en cours) */
+  const rails = async ps => {
+    let s = await ps(); if (!s || !s.pv || !s.pv.rw) return s;
+    const how = RL.plan.shift() || "", nm = "rails" + (how ? "-" + how : ""), neuf = !!s.wait, P1 = /^UN NOMBRE NE PASSE D'UN CROISEMENT À L'AUTRE QUE SI LES 2 RAILS SONT PARALLÈLES\.$/, P2 = /^DANS UNE PREUVE, ÇA SE DIT AUSSI\.$/;
+    if (s.wait) { if (!P1.test(s.wait)) pbs.push(nm + " : la 1re phrase attendue n'est pas là (« " + s.wait + " »)"); if (how) await look(nm + "-pourquoi"); await wt(450); await tap("p:go"); await p.waitForTimeout(90); s = await ps(); if (!P2.test(s.wait || "")) pbs.push(nm + " : la 2e phrase attendue n'est pas là (« " + s.wait + " »)"); if (how) await look(nm + "-pourquoi-2"); await wt(450); await tap("p:go"); await p.waitForTimeout(90); s = await ps(); }
+    if (await has("p:o0")) pbs.push(nm + " : les règles ne doivent pas être proposées avant que les rails parallèles soient dits");
+    if (!s.msg && !(neuf ? /^TOUCHE UN DES 2 RAILS PARALLÈLES\.$/ : /^QU'EST-CE QUI REND CES 2 ANGLES ÉGAUX \? TOUCHE-LE\.$/).test(s.cap || "")) pbs.push(nm + " : la consigne des rails n'est pas la bonne (« " + s.cap + " »)");
+    const clic = async q => { await p.mouse.click(q[0], q[1]); await p.waitForTimeout(70); return ps(); }, vu = (s, x, y) => { const v = s.view; return x > v[0] + 14 && x < v[0] + v[2] - 14 && y > v[1] + 14 && y < v[1] + v[3] - 14 && !(s.pan && x < v[0] + 70 && y > v[1] + v[3] - 116); },
+      angle = s => { const a = s.pv.at[0], L = [s.nodes[a[0]].sec[a[1]], s.nodes[s.pv.n].sec[s.pv.k]].concat(...s.nodes.map(N => N.sec)), q = L.find(q => vu(s, q.lx, q.ly)); if (!q) { pbs.push(nm + " : aucun angle n'est à l'écran pendant l'étape des rails"); return [s.view[0] + s.view[2] / 2, s.view[1] + s.view[3] / 2]; } return [q.lx, q.ly]; };   /* (l'étiquette d'un angle qui se voit : celui qui a dit le nombre, sinon celui qu'on prouve, sinon un autre) */
+    s = await calme(ps);   /* (la vue glisse entre les 2 croisements, et recule parfois : le robot attend qu'elle se pose, comme le joueur) */
+    if (how === "decouverte" || how === "trois") {
+      const m0 = s.pv.miss; await look(nm + "-question");
+      if (s.pv.opk) { s = await clic(s.pv.opk); if (!/^CE RAIL COUPE LES 2 AUTRES\. LESQUELS SONT PARALLÈLES \?$/.test(s.msg || "")) pbs.push(nm + " : un autre rail touché : le refus attendu n'est pas dit (« " + s.msg + " »)"); await look(nm + "-autre-rail"); if (!(await has("p:aide"))) pbs.push(nm + " : après un refus, MONTRE-MOI doit être proposé"); }
+      else s = await clic(angle(s));   // (aucun point libre sur un autre rail : un angle à la place)
+      if (!s.pv || !s.pv.rw) { pbs.push(nm + " : un refus ne doit pas finir l'étape des rails"); return s; }
+      s = await clic(angle(s)); if (!/^TU AS DÉJÀ L'ANGLE\. IL MANQUE CE QUI REND LES 2 ANGLES ÉGAUX\.$/.test(s.msg || "")) pbs.push(nm + " : un angle touché : le refus attendu n'est pas dit (« " + s.msg + " »)"); if (!s.pv.rh) pbs.push(nm + " : au 2e refus, les 2 rails doivent battre (l'aide)"); await look(nm + "-angle");
+      if (neuf ? s.pv.miss !== m0 : s.pv.miss !== m0 + 2) pbs.push(nm + " : " + (neuf ? "la 1re fois, rien ne doit être compté" : "2 refus doivent être comptés") + " (" + m0 + " → " + s.pv.miss + ")");
+      if (await has("p:o0")) pbs.push(nm + " : après 2 refus, toujours pas de règle à choisir");
+      if (how === "trois") { s = await clic(angle(s)); if (!s.pv || s.pv.rw || !/^PAS GRAVE : IL FALLAIT DIRE QUE LES 2 RAILS ROSES SONT PARALLÈLES\. ET LA RÈGLE \?$/.test(s.msg || "")) pbs.push(nm + " : au 3e refus, le jeu doit le dire sans juger (« " + s.msg + " »)"); await look(nm + "-pas-grave"); if (!(await has("p:o0"))) pbs.push(nm + " : après, les règles doivent être proposées"); RL.fait.push(how); return s; }
+    }
+    if (how === "clavier" || !s.pv.rpk) { let ok = false; for (let i = 0; i < 14 && !ok; i++) { await p.keyboard.press(i % 5 === 4 ? "ArrowLeft" : "Tab"); await p.waitForTimeout(40); s = await ps(); ok = s.pv.rp.includes(s.pv.rc); } if (!ok) pbs.push(nm + " : au clavier, on n'arrive pas sur un rail parallèle"); if (how) await look(nm + "-curseur"); await p.keyboard.press("Enter"); await p.waitForTimeout(70); s = await ps(); }
+    else s = await clic(s.pv.rpk);
+    if (!s.pv || s.pv.rw) pbs.push(nm + " : un rail parallèle touché n'est pas accepté");
+    else { if (!/^OUI : (LES 2 RAILS ROSES SONT PARALLÈLES|\([A-Z]{2}\) \/\/ \([A-Z]{2}\))\. ET LA RÈGLE \?$/.test(s.msg || "")) pbs.push(nm + " : après le rail, le jeu doit dire OUI et demander la règle (« " + s.msg + " »)"); if (!s.pv.rk) pbs.push(nm + " : les rails dits doivent rester soulignés"); if (!(await has("p:o0"))) pbs.push(nm + " : après le rail, les règles doivent être proposées"); if (how) await look(nm + "-oui"); }
+    if (how) RL.fait.push(how); return s;
+  };
+  return { st, wt, look, until, tap, has, reste, planche, rails, calme, RL, count: () => n };
 };
 module.exports.TAILLES = { "414": [414, 896], "320": [320, 568], "896couche": [896, 414], "360": [360, 640], "1280": [1280, 720], "568couche": [568, 320], "393": [393, 695] };   // 393 : l'écran du téléphone de l'adulte (son journal du 20 décembre)

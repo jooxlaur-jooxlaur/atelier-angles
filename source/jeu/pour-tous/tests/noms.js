@@ -33,9 +33,9 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
       const mx = (q.x + q.lx) / 2, my = (q.y + q.ly) / 2, c = (a, m) => Math.max(-m, Math.min(m, a)), dx = c(v[0] + v[2] / 2 - mx, v[2] / 2 - 24), dy = c(v[1] + v[3] / 2 - my, v[3] / 2 - 24); if (Math.hypot(dx, dy) < 12) return true;
       await glisse(dx, dy);
     }
-    pbs.push("se promener : l'angle " + n + "/" + k + " n'arrive jamais à l'écran"); return false;
+    { const s = await ps(), q = s.nodes[n].sec[k]; pbs.push("se promener : l'angle " + n + "/" + k + " n'arrive jamais à l'écran (" + JSON.stringify({ q: [q.x, q.y, q.lx, q.ly].map(Math.round), view: s.view.map(Math.round), z: s.z, zt: s.zt, pan: s.pan, id: s.id, wait: s.wait, msg: s.msg, pv: s.pv && { step: s.pv.step, rw: s.pv.rw }, nodes: s.nodes.map(N => [Math.round(N.x), Math.round(N.y)]) }) + ")"); } return false;   /* (l'état complet : ce raté est rare, il faut pouvoir le comprendre du premier coup) */
   };
-  const touche = async (n, k) => { await voir(n, k); const s = await ps(), q = s.nodes[n].sec[k]; await p.mouse.click(q.x, q.y); await p.waitForTimeout(60); return ps(); };
+  const touche = async (n, k) => { await T.calme(ps); await voir(n, k); const s = await ps(), q = s.nodes[n].sec[k]; await p.mouse.click(q.x, q.y); await p.waitForTimeout(60); return T.rails(ps); };   /* 0.26 : si la preuve passe d'un croisement à l'autre, le robot dit aussi les rails parallèles */
   const txt = re => p.evaluate(r => api.txt().some(t => new RegExp(r).test(t.s)), re.source);
   const PL = nm => ({ vu: true, hello: true, c: 3, card: { day: jour(), ok: false }, b: 5, pvu: true, pc: 3, pv: true, pvOn: false, prh: true, ptv: true, jv: true, zv: true, jhello: true, jc: 3, jcard: { day: jour(), ok: false }, nm });
   const RD = { vu: true, hello: true, c: 3, card: { day: jour(), ok: false }, b: 6 };
@@ -59,9 +59,10 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     surNombre(s, nm); if (photo) await look(nm + "-question");
     const a = (DV && s.pv.src.find(x => x[0] !== s.pv.n)) || s.pv.src[0]; if (!a) { pbs.push(nm + " : aucun angle ne peut dire ce nombre"); return false; }
     await touche(a[0], a[1]); s = await up(q => q.pv && q.pv.step === 2, nm + " : la règle"); s = await pose();
-    if (s.pv.sn.length === 1) { const h = (s.cap || "").match(/^\^([A-Z]{3}) ET \^([A-Z]{3}) : QUELLE RÈGLE \?$/); if (!h || h[1] !== s.pv.sn[0] || h[2] !== s.pv.tn) pbs.push(nm + " : la question de la règle doit nommer les 2 angles (« " + s.cap + " »)"); }
-    else if (!/^CES ANGLES-LÀ : QUELLE RÈGLE \?$/.test(s.cap || "")) pbs.push(nm + " : à 3 angles, la question reste « CES ANGLES-LÀ » (« " + s.cap + " »)");
-    if (/LIGNE DROITE|EN FACE|MÊME PLACE|LE Z|SUPPLÉMENTAIRES|OPPOSÉS|CORRESPONDANTS|ALTERNES/.test(s.cap || "")) pbs.push(nm + " : la question souffle la règle (« " + s.cap + " »)");
+    const q0 = /^OUI : /.test(s.msg || "") ? s.pv.cons : s.cap;   /* (0.26 : après les rails dits, « OUI : … ET LA RÈGLE ? » couvre la question : le robot la lit dessous) */
+    if (s.pv.sn.length === 1) { const h = (q0 || "").match(/^\^([A-Z]{3}) ET \^([A-Z]{3}) : QUELLE RÈGLE \?$/); if (!h || h[1] !== s.pv.sn[0] || h[2] !== s.pv.tn) pbs.push(nm + " : la question de la règle doit nommer les 2 angles (« " + q0 + " »)"); }
+    else if (!/^CES ANGLES-LÀ : QUELLE RÈGLE \?$/.test(q0 || "")) pbs.push(nm + " : à 3 angles, la question reste « CES ANGLES-LÀ » (« " + s.cap + " »)");
+    if (/LIGNE DROITE|EN FACE|MÊME PLACE|LE Z|SUPPLÉMENTAIRES|OPPOSÉS|CORRESPONDANTS|ALTERNES/.test(q0 || "")) pbs.push(nm + " : la question souffle la règle (« " + s.cap + " »)");
     s.pv.sn.forEach(n3 => [...n3].forEach(L => { const q = s.pv.pts.find(x => x.l === L); if (!q) pbs.push(nm + " : une lettre de " + n3 + " n'est pas un point du plan"); else if (!q.vis && s.z <= 0.56) coupes++; else if (!q.vis) { horsVue++; pbs.push(nm + " : le point " + L + " du nom " + n3 + " n'est pas à l'écran (" + s.pv.pts.map(o => o.l + " " + Math.round(o.x) + "," + Math.round(o.y)).join(" ; ") + " ; vue " + s.view.map(Math.round).join(" ") + " ; zoom " + s.z + " ; promène " + s.pan + ")"); } }));
     if (new Set(s.pv.pts.map(q => q.l)).size !== s.pv.pts.length) pbs.push(nm + " : 2 points portent la même lettre (" + s.pv.pts.map(q => q.l).join("") + ")");
     surNombre(s, nm + "-regle"); if (photo || s.pv.at[0][0] !== s.pv.n) await look(nm + "-regle" + (s.pv.at[0][0] !== s.pv.n ? "-2-croisements" : ""));
