@@ -47,6 +47,15 @@ open('../../jeu/angles-rebonds.html', 'w', encoding='utf-8', newline='\n').write
 src = open('pour-tous/debut-180.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src
 open('../../jeu/angles-180-debut.html', 'w', encoding='utf-8', newline='\n').write(src.replace('<!--LEXEND-->', lex, 1))
+# « le début » s'installe sur l'écran d'accueil et se joue sans internet (0.25, 22 décembre) : à côté de la page, son gardien (sw-180.js),
+# sa fiche d'installation (180.webmanifest) et ses 3 icônes. Le numéro de la réserve change dès que la page ou l'un de ces fichiers change.
+import hashlib, shutil
+d = 'pour-tous/hors-ligne/'; h = hashlib.sha256(); h.update(open('../../jeu/angles-180-debut.html', 'rb').read())
+for f in ('180.webmanifest', 'icone-180-192.png', 'icone-180-512.png', 'icone-180-apple.png'):
+    h.update(open(d + f, 'rb').read()); shutil.copyfile(d + f, '../../jeu/' + f)
+sw = open(d + 'sw-180.js', encoding='utf-8').read(); h.update(sw.encode('utf-8'))
+assert sw.count('@@V@@') == 1
+open('../../jeu/sw-180.js', 'w', encoding='utf-8', newline='\n').write(sw.replace('@@V@@', h.hexdigest()[:10]))
 # la 7.x (les aiguillages en 6 quartiers) reste jouable à côté, pour comparer
 src = open('pour-tous/jeu180.html', encoding='utf-8').read()
 assert '<!--LEXEND-->' in src

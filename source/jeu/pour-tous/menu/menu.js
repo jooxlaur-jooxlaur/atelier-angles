@@ -50,6 +50,17 @@ function sheet(c) {   // ce que dit une carte de l'antisèche : sa règle, avec 
   if (c === "P") return [["UNE PREUVE S'ÉCRIT EN 3 LIGNES.", Y], ["ON SAIT : UN ANGLE ET SON NOMBRE. ¶ PUIS LA RÈGLE QUI RELIE LES 2 ANGLES. ¶ DONC : LE NOMBRE CHERCHÉ.", Wh]];   /* (le pouvoir : la forme d'une preuve, dans les mots des plans) */
   return [["UN REBOND : ELLE REPART COMME ELLE ARRIVE.", Y]];
 }
+/* 0.25 (l'adulte, 21 décembre : « l'app devra pouvoir être installée hors ligne ») : le gardien `sw-180.js` (posé à côté de la page par publier.sh)
+   met le jeu en réserve sur l'appareil. HL passe à 1 quand la réserve est faite : le menu l'écrit (« prêt hors ligne »). Jamais depuis un fichier ouvert à la main (file:). */
+let HL = 0, INST = null;   /* INST : l'offre d'installation du navigateur (Chrome), gardée pour le bouton du panneau de l'adulte : elle ne s'affiche pas toute seule par-dessus le jeu */
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); INST = e; });
+window.addEventListener("appinstalled", () => { INST = null; });
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener("load", () => {
+  navigator.serviceWorker.register("sw-180.js", { scope: "./angles-180-debut.html" }).then(reg => {
+    const vu = w => { if (!w) return; if (w.state === "activated") HL = 1; else w.addEventListener("statechange", () => { if (w.state === "activated") HL = 1; }); };
+    vu(reg.active); vu(reg.installing || reg.waiting); reg.addEventListener("updatefound", () => vu(reg.installing));
+  }).catch(() => {});
+});
 function menuDo(id) {
   const c = menuInfo(), sc = SC(), M = MENU;
   if (id === "mn:panel") return;   /* (toucher le panneau entre 2 boutons ne fait rien ; à côté du panneau : on reprend) */
@@ -129,7 +140,7 @@ function menuDraw() {
     const J = []; if (ville) J.push(["mn:ville", c.fin ? "FIN DE LA SÉRIE" : "LA VILLE"]); if (home) J.push(["mn:accueil", "L'ACCUEIL"]);
     const R = [["mn:son", "LE SON", !SAVE.mute], ["mn:calm", "MOINS D'EFFETS", calm()]], vs = "essai " + VERSION, y0 = head(c.jeu ? "PAUSE" : "MENU", c.ou) + (land ? 6 : 10);
     const put = (q, x, y, w, h) => { if (q.length === 3 && typeof q[2] === "boolean") T(q[0], q[1], q[2], x, y, w, h); else B(q[0], q[1], x, y, w, h, q[2] === 1 ? { size: 20 } : o2); };
-    const bot = (x, y, w, h) => { text(vs, x + 2, y + h / 2, { size: 16, wt: 400, col: C.dim, al: "left" }); B("mn:adulte", "ADULTE", x + w - 104, y, 104, h, SAVE.dev ? { size: 16, fill: C.bg2, col: C.yel, bd: C.yel } : { size: 16, fill: C.bg2, col: C.dim, bd: "rgba(138,144,189,.5)" });   /* (jaune : l'accès est ouvert, le bouton mène droit au panneau) */ };
+    const bot = (x, y, w, h) => { text(vs, x + 2, y + h / 2 - (HL ? 10 : 0), { size: 16, wt: 400, col: C.dim, al: "left" }); if (HL) text("prêt hors ligne", x + 2, y + h / 2 + 10, { size: 16, wt: 400, col: C.grn, al: "left" });   /* (0.25 : le jeu est en réserve sur l'appareil) */ B("mn:adulte", "ADULTE", x + w - 104, y, 104, h, SAVE.dev ? { size: 16, fill: C.bg2, col: C.yel, bd: C.yel } : { size: 16, fill: C.bg2, col: C.dim, bd: "rgba(138,144,189,.5)" });   /* (jaune : l'accès est ouvert, le bouton mène droit au panneau) */ };
     if (land) {
       const cw = Math.min((W - 44) / 2, 320), xl = W / 2 - cw - 7, xr = W / 2 + 7, A = I.concat([["bot"]]), Bc = J.concat(R), rows = Math.max(A.length, Bc.length), g = 6, h = clamp((H - y0 - 10 - (rows - 1) * g) / rows, 44, 54);
       hit("mn:panel", xl - 8, y0 - 6, 2 * cw + 30, rows * (h + g) + 6);

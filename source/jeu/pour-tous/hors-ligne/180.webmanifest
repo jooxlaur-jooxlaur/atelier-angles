@@ -1,0 +1,18 @@
+{
+ "name": "180 · Le début",
+ "short_name": "180",
+ "description": "Un rider, des rails, la nuit : les angles se gagnent en jouant.",
+ "lang": "fr",
+ "id": "./angles-180-debut.html",
+ "start_url": "./angles-180-debut.html",
+ "scope": "./angles-180-debut.html",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0b0d1a",
+ "theme_color": "#0b0d1a",
+ "icons": [
+  { "src": "icone-180-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "icone-180-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "icone-180-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}

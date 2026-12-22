@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d1a">
+<link rel="manifest" href="180.webmanifest">
+<link rel="apple-touch-icon" href="icone-180-apple.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="180">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>180 · le début (essai)</title>
 <!--LEXEND-->
 <style>
@@ -31,7 +37,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
 const KEY = "angles-180-debut";
-const VERSION = "0.24";
+const VERSION = "0.25";
 const JNAME = "LE DÉBUT";
 const FONT = "Lexend, system-ui, sans-serif";
 const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
@@ -1878,6 +1884,17 @@ function sheet(c) {   // ce que dit une carte de l'antisèche : sa règle, avec 
   if (c === "P") return [["UNE PREUVE S'ÉCRIT EN 3 LIGNES.", Y], ["ON SAIT : UN ANGLE ET SON NOMBRE. ¶ PUIS LA RÈGLE QUI RELIE LES 2 ANGLES. ¶ DONC : LE NOMBRE CHERCHÉ.", Wh]];   /* (le pouvoir : la forme d'une preuve, dans les mots des plans) */
   return [["UN REBOND : ELLE REPART COMME ELLE ARRIVE.", Y]];
 }
+/* 0.25 (l'adulte, 21 décembre : « l'app devra pouvoir être installée hors ligne ») : le gardien `sw-180.js` (posé à côté de la page par publier.sh)
+   met le jeu en réserve sur l'appareil. HL passe à 1 quand la réserve est faite : le menu l'écrit (« prêt hors ligne »). Jamais depuis un fichier ouvert à la main (file:). */
+let HL = 0, INST = null;   /* INST : l'offre d'installation du navigateur (Chrome), gardée pour le bouton du panneau de l'adulte : elle ne s'affiche pas toute seule par-dessus le jeu */
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); INST = e; });
+window.addEventListener("appinstalled", () => { INST = null; });
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener("load", () => {
+  navigator.serviceWorker.register("sw-180.js", { scope: "./angles-180-debut.html" }).then(reg => {
+    const vu = w => { if (!w) return; if (w.state === "activated") HL = 1; else w.addEventListener("statechange", () => { if (w.state === "activated") HL = 1; }); };
+    vu(reg.active); vu(reg.installing || reg.waiting); reg.addEventListener("updatefound", () => vu(reg.installing));
+  }).catch(() => {});
+});
 function menuDo(id) {
   const c = menuInfo(), sc = SC(), M = MENU;
   if (id === "mn:panel") return;   /* (toucher le panneau entre 2 boutons ne fait rien ; à côté du panneau : on reprend) */
@@ -1957,7 +1974,7 @@ function menuDraw() {
     const J = []; if (ville) J.push(["mn:ville", c.fin ? "FIN DE LA SÉRIE" : "LA VILLE"]); if (home) J.push(["mn:accueil", "L'ACCUEIL"]);
     const R = [["mn:son", "LE SON", !SAVE.mute], ["mn:calm", "MOINS D'EFFETS", calm()]], vs = "essai " + VERSION, y0 = head(c.jeu ? "PAUSE" : "MENU", c.ou) + (land ? 6 : 10);
     const put = (q, x, y, w, h) => { if (q.length === 3 && typeof q[2] === "boolean") T(q[0], q[1], q[2], x, y, w, h); else B(q[0], q[1], x, y, w, h, q[2] === 1 ? { size: 20 } : o2); };
-    const bot = (x, y, w, h) => { text(vs, x + 2, y + h / 2, { size: 16, wt: 400, col: C.dim, al: "left" }); B("mn:adulte", "ADULTE", x + w - 104, y, 104, h, SAVE.dev ? { size: 16, fill: C.bg2, col: C.yel, bd: C.yel } : { size: 16, fill: C.bg2, col: C.dim, bd: "rgba(138,144,189,.5)" });   /* (jaune : l'accès est ouvert, le bouton mène droit au panneau) */ };
+    const bot = (x, y, w, h) => { text(vs, x + 2, y + h / 2 - (HL ? 10 : 0), { size: 16, wt: 400, col: C.dim, al: "left" }); if (HL) text("prêt hors ligne", x + 2, y + h / 2 + 10, { size: 16, wt: 400, col: C.grn, al: "left" });   /* (0.25 : le jeu est en réserve sur l'appareil) */ B("mn:adulte", "ADULTE", x + w - 104, y, 104, h, SAVE.dev ? { size: 16, fill: C.bg2, col: C.yel, bd: C.yel } : { size: 16, fill: C.bg2, col: C.dim, bd: "rgba(138,144,189,.5)" });   /* (jaune : l'accès est ouvert, le bouton mène droit au panneau) */ };
     if (land) {
       const cw = Math.min((W - 44) / 2, 320), xl = W / 2 - cw - 7, xr = W / 2 + 7, A = I.concat([["bot"]]), Bc = J.concat(R), rows = Math.max(A.length, Bc.length), g = 6, h = clamp((H - y0 - 10 - (rows - 1) * g) / rows, 44, 54);
       hit("mn:panel", xl - 8, y0 - 6, 2 * cw + 30, rows * (h + g) + 6);
@@ -2636,6 +2653,8 @@ function devPanel() {
     ${h3("Les parallèles : un moment")}${fam("paral", F.paral)}
     ${h3("La radio (les noms des angles) : un moment")}${RADIO.ids().map((id, i) => b("r:" + i, (i + 1) + " · " + id)).join("")}
     ${h3("Ailleurs")}${b("m3", "Les Miroirs")}${b("piste", "La piste libre")}
+    ${h3("Installer le jeu (pour jouer sans internet)")}<div data-hl style="margin:2px 0 6px">${(matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "Tu joues depuis l'icône de l'écran d'accueil : le jeu est installé. " : "") + (HL ? "Le jeu est gardé sur cet appareil : il s'ouvre sans internet." : "Le jeu n'est pas encore gardé sur cet appareil : laisse-le ouvert quelques secondes avec internet, puis rouvre ce panneau.")}</div>${INST ? b("inst", "Installer sur cet appareil") : ""}
+    <div style="margin:6px 0 2px">Téléphone Android (Chrome) : les 3 points en haut à droite, puis « Ajouter à l'écran d'accueil ». iPhone ou iPad (Safari) : le bouton Partager (un carré avec une flèche vers le haut), puis « Sur l'écran d'accueil ». Sur iPhone, l'icône garde sa propre partie, à part de celle de Safari.</div>
     ${h3("Ma partie")}${b("cartes", "Recevoir toutes les cartes")}${b("demain", "Passer à demain (confirmer les cartes)")}${b("efface", "Tout effacer", "#2a2f5a", "#ff9a3c")}${b("sortir", "Quitter l'accès adulte")}
     <div data-m style="min-height:26px;margin:10px 0;color:#7dff9b"></div></div>`;
   const say = t => { d.querySelector("[data-m]").textContent = t; };
@@ -2650,6 +2669,7 @@ function devPanel() {
       Object.assign(pl, { vu: true, hello: true, c: 3, card: pl.card || c(), pvu: true, pc: 3, pv: true, jv: true, zv: true, jhello: true, jc: 3, jcard: pl.jcard || c() }); { const rd = SAVE.rd || (SAVE.rd = {}); Object.assign(rd, { vu: true, hello: true, c: 3, card: rd.card || c() }); } save(); jlog("adulte : toutes les cartes"); return say("C'est fait : toutes les cartes sont à toi (à confirmer un autre jour)."); }
     if (k === "demain") { const old = c => { if (c && !c.ok) c.day = "2000-1-1"; }; [SAVE.card, SAVE.card2, SAVE.card3, SAVE.m4 && SAVE.m4.card, SAVE.pl && SAVE.pl.card, SAVE.pl && SAVE.pl.jcard, SAVE.rd && SAVE.rd.card].forEach(old); save(); jlog("adulte : demain"); return say("C'est fait : les cartes réussies peuvent se confirmer maintenant."); }
     if (k === "efface") { if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "Sûr ? Tout effacer"; return; } Object.keys(SAVE).forEach(x => { if (!["dev", "mute", "calm"].includes(x)) delete SAVE[x]; }); save(); return location.reload(); }
+    if (k === "inst") { if (INST) { INST.prompt(); INST = null; } t.remove(); return; }   /* 0.25 : l'offre d'installation du navigateur, demandée par l'adulte */
     if (k === "sortir") { SAVE.dev = false; save(); jlog("accès adulte fermé"); return devClose(); }
   });
   document.body.appendChild(d);
@@ -2875,7 +2895,7 @@ addEventListener("keydown", e => {
 });
 window.api = {
   st: () => { const pl = at(), c = pl ? S2(cen(G.k)) : [0, 0]; return { ph: G.ph, k: G.k, id: pl ? pl.id : null, mode: G.mode, step: G.step, turn: G.turn, exit: pl ? pl.exitNow : null, say: pl ? pl.say : null, fig: pl && pl.fig ? { g: pl.fig.g, dr: pl.fig.dr, tot: pl.fig.tot, sum: !!pl.fig.sum, p: pl.fig.p || 0, w: !!pl.fig.w } : null, cases3: CS(3), card3: SAVE.card3 || null, m2: !!G.m2, mes: pl && pl.mes ? { s: pl.s, cut: pl.cut, tot: TOT(pl) } : null, pcard: pl ? pl.card || 0 : 0, lit: litQ(), cmsg: G.cmsg || null, radio: G.ph === "radio" ? RADIO.st() : null, radioWait: G.ph === "radio" ? RADIO.st().wait : null, radioMsg: G.ph === "radio" ? RADIO.st().msg : null, rd: RADIO.etat(), bande: G.ph === "bande" ? BANDE.st() : null, bandeWait: G.ph === "bande" ? BANDE.st().wait : null, bandeMsg: G.ph === "bande" ? BANDE.st().msg : null, m4: BANDE.etat(), plan: G.ph === "plan" ? PLAN.st() : null, planWait: G.ph === "plan" ? PLAN.st().wait : null, pl: PLAN.etat(), lv: G.lv || 0, lum: SAVE.lum || 0, serie: SERIE, rec: SAVE.rec || 0, gain: G.gain || 0, tr: pl ? pl.tr || 0 : 0, cases2: CS(2), card2: SAVE.card2 || null, band: band(), confL: G.confL, next: nextRun(), show: G.show, draw: !!(pl && pl.draw), sans: !!(pl && pl.sans), fog: !!(pl && pl.fog), falls: G.falls, given: G.given, grad: G.grad, eqOn: !!G.eqOn, skel: !!(pl && pl.fig && (pl.eqHelp || G.eqOn) && !G.lock && !G.unGo && !G.wait), lock: !!G.lock, dz: G.dz, m1: !!G.m1, tw: G.tw, un: G.un, run: G.run, cases: SAVE.cases || 0, card: SAVE.card || null, cmd: !!SAVE.cmd, canConf: canConf(), et: G.et, msg: G.msg ? G.msg.s : null, wait: G.wait ? (G.wait.eq ? "eq" : G.wait.s) : null, waitT: G.wait ? G.wait.t : 0, cap: (capNow() || [null])[0], crew: G.crew.length, hand: !!G.handOn, nudge: !!G.nudge, known: [...KNOWN], used: [...USED], intros: INTROS.slice(), anc: ANC.slice(), h0: pl ? deg(G.hd[G.k]) : 0, cx: c[0], cy: c[1], r: R0 * CAM.z, n: PL.length }; },
-  txt: () => TXT, hits: () => HITS, press, JL: () => JL, arcs: () => ARCS, film: () => FILM.rem, zed: () => ZED,
+  txt: () => TXT, hits: () => HITS, press, JL: () => JL, arcs: () => ARCS, film: () => FILM.rem, zed: () => ZED, hl: () => HL,
   menu: () => (MENU.open ? { page: MENU.page, ci: MENU.ci, ids: MENU.ids.slice(), kb: MENU.kb, f: MENU.f, n: sheetList().length, ...menuInfo() } : null), cv: () => !!(G.cm && seeCons(G.cm)), gt: () => G.t,
   essai(kind, vrai, fini) {   // pour le robot seulement : pose une figure de voisins au hasard sur le plateau où l'on est (il vérifie que ses nombres ne se touchent jamais)
     const pl = PL[G.k], [p, g, dr] = rndV(kind, []), q = figV(pl.id, Math.random() < 0.5 ? -1 : 1, kind, p, g, vrai ? null : dr); Object.assign(pl, q, { exitNow: q.exit, tot: undefined }); KNOWN.add("arc");
