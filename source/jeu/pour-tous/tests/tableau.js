@@ -4,9 +4,9 @@
    - il change de page au mauvais moment (le message s'efface), fait le tour des pages ;
    - il entre dans une étape et ressort par le MENU (LA VILLE mène à la ville, pas au tableau).
    Ce qu'il vérifie en plus des contrôles communs (textes, boutons) :
-   - la ville compte les étapes (« ÉTAPES : n SUR 12 ») et LES RAILS s'y touche ;
+   - la ville compte les étapes (« ÉTAPES : n SUR 13 ») et LES RAILS s'y touche ;
    - le tableau s'ouvre à la page de la suite ; une étape dans le noir ne dit pas son nom (« ÉTAPE n ») ; le mot POUVOIR n'est écrit qu'une fois gagné ;
-   - chaque ligne ouverte lance SON étape (les 6 quartiers, la preuve, les 4 histoires de la radio, « parallèles ou pas ? »), et le menu y dit le même nom que le tableau ;
+   - chaque ligne ouverte lance SON étape (les 6 quartiers, la preuve, les 4 histoires de la radio, « parallèles ou pas ? », « du même côté »), et le menu y dit le même nom que le tableau ;
    - la fin d'une étape choisie dans le tableau y ramène, sur la même page, et son bouton le dit (LES RAILS) ; par la ville ou la piste libre, elle ramène à la ville.
    NODE_PATH=… node pour-tous/tests/tableau.js <dossier> [414|320|896couche|360|1280|568couche|393] [vite] */
 const { chromium } = require("playwright"); const path = require("path"), commun = require("./commun");
@@ -70,7 +70,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     t.L.forEach((e, i) => { if (!e.open && T2.some(x => x.includes(e.nm))) pbs.push(nm + " : le nom d'une étape encore dans le noir est écrit (« " + e.nm + " »)"); });
     for (const e of L) if (!(await has(e.id))) pbs.push(nm + " : la ligne " + e.id + " ne se touche pas");
     (attendu || []).forEach(a => { if (!T2.includes(a) && !T2.join(" ").includes(a)) pbs.push(nm + " : il manque « " + a + " » (" + T2.join(" | ") + ")"); });
-    if (!T2.includes("PAGE " + (t.pg + 1) + " SUR 2")) pbs.push(nm + " : le bouton des pages ne dit pas « PAGE " + (t.pg + 1) + " SUR 2 »"); if (!T2.includes("LES RAILS") || !T2.includes("RETOUR")) pbs.push(nm + " : le titre LES RAILS ou le bouton RETOUR manque");
+    if (!T2.includes("PAGE " + (t.pg + 1) + " SUR 3")) pbs.push(nm + " : le bouton des pages ne dit pas « PAGE " + (t.pg + 1) + " SUR 3 »"); if (!T2.includes("LES RAILS") || !T2.includes("RETOUR")) pbs.push(nm + " : le titre LES RAILS ou le bouton RETOUR manque");
     await look(nm); return t;
   };
   const noir = async (id, re, nm) => { await tap(id); await pause(90); const s = await st(); if (s.ph !== "rails") pbs.push(nm + " : toucher une étape dans le noir ne doit rien lancer (" + s.ph + ")"); if (!re.test(s.cmsg || "")) pbs.push(nm + " : le pourquoi attendu n'est pas dit (« " + s.cmsg + " »)"); if ((await tab()).from) pbs.push(nm + " : rien n'a été lancé, le retour ne doit pas être armé"); await look(nm); };
@@ -79,12 +79,12 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
   try {
     /* ================= A. tout au début : une seule carte ================= */
     await poser({ cmd: true, card: c0(), cases: 3, b1: 9 });
-    { const T2 = await textes(); await look("A-ville"); if (!T2.includes("ÉTAPES : 1 SUR 12")) pbs.push("A, ville : « ÉTAPES : 1 SUR 12 » attendu (" + T2.filter(x => /ÉTAPES|QUARTIERS/.test(x)).join(" | ") + ")"); if (T2.some(x => /QUARTIERS :/.test(x))) pbs.push("A, ville : le mot QUARTIERS reste dans la ville"); if (!(await has("m0"))) pbs.push("A, ville : LES RAILS ne se touche pas"); }
+    { const T2 = await textes(); await look("A-ville"); if (!T2.includes("ÉTAPES : 1 SUR 13")) pbs.push("A, ville : « ÉTAPES : 1 SUR 13 » attendu (" + T2.filter(x => /ÉTAPES|QUARTIERS/.test(x)).join(" | ") + ")"); if (T2.some(x => /QUARTIERS :/.test(x))) pbs.push("A, ville : le mot QUARTIERS reste dans la ville"); if (!(await has("m0"))) pbs.push("A, ville : LES RAILS ne se touche pas"); }
     await table("A"); let t = await lignes("A-page1", ["CARTE RÉUSSIE", "À DÉCOUVRIR", "DANS LE NOIR", "LA SUITE : L'ÉTAPE 2."]);
     if (t.pg !== 0 || t.si !== 1) pbs.push("A : le tableau s'ouvre à la page de la suite (page " + (t.pg + 1) + ", suite " + (t.si + 1) + ")"); if (t.L.filter(e => e.open).length !== 2) pbs.push("A : 2 étapes ouvertes attendues (" + t.L.filter(e => e.open).map(e => e.id) + ")");
     await noir("q4", /^ENCORE DANS LE NOIR\. ¶ L'ÉTAPE 2 D'ABORD\.$/, "A-noir-4");                       /* il touche une étape trop loin */
     await tap("tpage"); await pause(90); t = await lignes("A-page2", ["DANS LE NOIR", "LA SUITE : L'ÉTAPE 2. ELLE EST PAGE 1."]); if (t.pg !== 1) pbs.push("A : PAGE doit mener à la page 2"); if ((await st()).cmsg) pbs.push("A : changer de page doit effacer le message");
-    await noir("tinv", /^ENCORE DANS LE NOIR\. ¶ L'ÉTAPE 2 D'ABORD\.$/, "A-noir-11"); await noir("q6", /^ENCORE DANS LE NOIR\. ¶ L'ÉTAPE 2 D'ABORD\.$/, "A-noir-12");
+    await noir("tinv", /^ENCORE DANS LE NOIR\. ¶ L'ÉTAPE 2 D'ABORD\.$/, "A-noir-11"); await noir("q6", /^ENCORE DANS LE NOIR\. ¶ L'ÉTAPE 2 D'ABORD\.$/, "A-noir-13");
     await tap("tpage"); await pause(90); if ((await tab()).pg !== 0) pbs.push("A : après la dernière page, PAGE revient à la 1re");
     await tap("q2"); let s = await until(q => q.ph === "play", "A : l'étape 2 se lance"); if (s.run !== "ligne") pbs.push("A : l'étape 2 doit lancer la ligne droite (" + s.run + ")"); if (!(await tab()).from) pbs.push("A : une étape lancée du tableau doit y ramener");
     await menuDit("A-etape2", /^LES RAILS · LA LIGNE DROITE/); await tap("menu"); await pause(90); await tap("mn:ville"); s = await until(q => q.ph === "city", "A : LA VILLE du menu mène à la ville"); if ((await tab()).from) pbs.push("A : LA VILLE du menu doit oublier le tableau");
@@ -96,15 +96,15 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     await page(1); await lignes("B-page2", ["LA SUITE : L'ÉTAPE 5. ELLE EST PAGE 1."]); await noir("tnom", /^ENCORE DANS LE NOIR\. ¶ L'ÉTAPE 5 D'ABORD\.$/, "B-noir-7"); await page(0);
     await tap("tpv"); s = await until(q => q.ph === "plan" && q.plan, "B : l'étape 5 se lance"); if (s.plan.run !== "preuve") pbs.push("B : l'étape 5 doit lancer la preuve (" + s.plan.run + ")"); await pause(300); await menuDit("B-etape5", /^COMMENT TU LE SAIS \?/); await revenir("B-etape5", 0);
     /* ================= C. tout est vu : chaque ligne ramène au bon endroit, et on en revient ================= */
-    const TOUT = { cmd: true, card: c0(), card2: c0(), card3: c0(), cases: 3, c2: 3, c3: 3, b1: 9, b2: 8, b3: 13, m4: { vu: true, hello: true, c: 3, card: c0(), b: 4 }, pl: { vu: true, hello: true, c: 3, card: c0(), b: 5, pvu: true, pc: 3, pv: true, jv: true, zv: true, jhello: true, jc: 3, jcard: c0(), iv: true, nm: {} }, rd: { vu: true, hello: true, c: 3, card: c0(), b: 6, dv: true, fb: true, rl: true } };
-    await poser(TOUT); { const T2 = await textes(); await look("C-ville"); if (!T2.includes("ÉTAPES : 11 SUR 12")) pbs.push("C, ville : « ÉTAPES : 11 SUR 12 » attendu (" + T2.filter(x => /ÉTAPES/.test(x)).join(" | ") + ")"); }
+    const TOUT = { cmd: true, card: c0(), card2: c0(), card3: c0(), cases: 3, c2: 3, c3: 3, b1: 9, b2: 8, b3: 13, m4: { vu: true, hello: true, c: 3, card: c0(), b: 4 }, pl: { vu: true, hello: true, c: 3, card: c0(), b: 5, pvu: true, pc: 3, pv: true, jv: true, zv: true, jhello: true, jc: 3, jcard: c0(), iv: true, cv: true, nm: {} }, rd: { vu: true, hello: true, c: 3, card: c0(), b: 6, dv: true, fb: true, rl: true } };
+    await poser(TOUT); { const T2 = await textes(); await look("C-ville"); if (!T2.includes("ÉTAPES : 12 SUR 13")) pbs.push("C, ville : « ÉTAPES : 12 SUR 13 » attendu (" + T2.filter(x => /ÉTAPES/.test(x)).join(" | ") + ")"); }
     await table("C"); t = await lignes("C-page1", ["CARTE RÉUSSIE", "POUVOIR GAGNÉ", "REJOUE CE QUE TU VEUX."]); if (t.pg !== 0 || t.si !== -1) pbs.push("C : tout est vu, le tableau s'ouvre à la page 1 (" + JSON.stringify([t.pg, t.si]) + ")");
-    await page(1); await lignes("C-page2", ["LA RADIO", "CARTE RÉUSSIE", "LE NOM DES RAILS", "VU : LE SIGNE //", "ÉCRIS LA PREUVE", "VU : ON SAIT, DONC", "LA PREUVE EN 2 PAS", "VU : L'ANGLE RELAIS", "PARALLÈLES OU PAS ?", "VU : LES 2 SENS", "ÉTAPE 12", "DANS LE NOIR"]);
-    await noir("q6", /^ENCORE DANS LE NOIR\. ¶ ELLE ARRIVE BIENTÔT\.$/, "C-noir-12");
+    await page(1); await lignes("C-page2", ["LA RADIO", "CARTE RÉUSSIE", "LE NOM DES RAILS", "VU : LE SIGNE //", "ÉCRIS LA PREUVE", "VU : ON SAIT, DONC", "LA PREUVE EN 2 PAS", "VU : L'ANGLE RELAIS", "PARALLÈLES OU PAS ?", "VU : LES 2 SENS", "DU MÊME CÔTÉ", "VU : 180° À EUX 2"]); await page(2); await lignes("C-page3", ["ÉTAPE 13", "DANS LE NOIR"]);
+    await noir("q6", /^ENCORE DANS LE NOIR\. ¶ ELLE ARRIVE BIENTÔT\.$/, "C-noir-13");
     const OU = [["q1", 0, q => q.ph === "play", /^LES RAILS · L'ANGLE DROIT/], ["q2", 0, q => q.ph === "play" && q.run === "ligne", /^LES RAILS · LA LIGNE DROITE/], ["q3", 0, q => q.ph === "play" && q.run === "voisins", /^LES RAILS · LES ANGLES VOISINS/],
       ["q4", 0, q => q.ph === "plan" && q.plan && q.plan.run === "encore", /^LA CROIX/], ["tpv", 0, q => q.ph === "plan" && q.plan && q.plan.run === "preuve", /^COMMENT TU LE SAIS \?/], ["q5", 0, q => q.ph === "plan" && q.plan && q.plan.run === "jencore", /^LES PARALLÈLES/],
       ["tnom", 1, q => q.ph === "radio" && q.radio && q.radio.run === "encore", /^LA RADIO · 1 SUR 4$/], ["tdr", 1, q => q.ph === "radio" && q.radio && q.radio.run === "droites" && q.radio.k === 0, /^LE NOM DES RAILS · 1 SUR \d+$/], ["tfab", 1, q => q.ph === "radio" && q.radio && q.radio.run === "fab" && q.radio.k === 0, /^ÉCRIS LA PREUVE · 1 SUR \d+$/],
-      ["trel", 1, q => q.ph === "radio" && q.radio && q.radio.run === "rel" && q.radio.k === 0, /^LA PREUVE EN 2 PAS · 1 SUR \d+$/], ["tinv", 1, q => q.ph === "plan" && q.plan && q.plan.run === "inv" && q.plan.id === "inv1", /^PARALLÈLES OU PAS \?/]];
+      ["trel", 1, q => q.ph === "radio" && q.radio && q.radio.run === "rel" && q.radio.k === 0, /^LA PREUVE EN 2 PAS · 1 SUR \d+$/], ["tinv", 1, q => q.ph === "plan" && q.plan && q.plan.run === "inv" && q.plan.id === "inv1", /^PARALLÈLES OU PAS \?/], ["tcot", 1, q => q.ph === "plan" && q.plan && q.plan.run === "cote" && q.plan.id === "cot1", /^DU MÊME CÔTÉ/]];
     for (const [id, pg, f, re] of OU) {
       await page(pg); await tap(id); await until(f, "C : la ligne " + id + " lance son étape"); await pause(350); if (!(await tab()).from) pbs.push("C, " + id + " : le retour au tableau n'est pas armé");
       if (id === "tnom") { const k = await p.evaluate(() => RADIO.list.map(x => x.kind)); if (k.some(x => !["lire", "ecrire", "trou"].includes(x))) pbs.push("C, la radio : l'entraînement au NOM ne doit donner que des noms d'angles (" + k + ")"); }
@@ -120,7 +120,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     /* ---- par la ville (CONTINUER, PISTE LIBRE), la fin d'une étape ramène à la ville, et son bouton le dit ---- */
     await tap("piste"); await pause(120); await tap("gradio"); await until(q => q.ph === "radio", "C : la radio par la piste libre"); await pause(200); if ((await tab()).from) pbs.push("C : par la piste libre, le retour au tableau ne doit pas être armé"); await p.evaluate(() => api.press("again")); await pause(120); if ((await st()).ph !== "city") pbs.push("C : par la piste libre, la fin ramène à la ville");
     /* ================= D. la suite est sur la page 2 : le tableau s'y ouvre ================= */
-    { const v = JSON.parse(JSON.stringify(TOUT)); v.rd = { vu: true, hello: true, c: 3, card: c0(), b: 6, dv: true }; delete v.pl.iv; await poser(v); }
+    { const v = JSON.parse(JSON.stringify(TOUT)); v.rd = { vu: true, hello: true, c: 3, card: c0(), b: 6, dv: true }; delete v.pl.iv; delete v.pl.cv; await poser(v); }
     await table("D"); t = await lignes("D-page2", ["VU : LE SIGNE //", "À DÉCOUVRIR", "LA SUITE : L'ÉTAPE 9."]); if (t.pg !== 1 || t.si !== 8) pbs.push("D : le tableau doit s'ouvrir à la page 2, suite 9 (" + JSON.stringify([t.pg + 1, t.si + 1]) + ")");
     await noir("trel", /^ENCORE DANS LE NOIR\. ¶ L'ÉTAPE 9 D'ABORD\.$/, "D-noir-10");
     await tap("tfab"); s = await until(q => q.ph === "radio" && q.radio && q.radio.run === "fab", "D : l'étape 9 se lance (la même histoire que par CONTINUER)"); await pause(200); await revenir("D-etape9", 1);

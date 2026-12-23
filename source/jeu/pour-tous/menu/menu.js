@@ -45,7 +45,7 @@ function sheet(c) {   // ce que dit une carte de l'antisèche : sa règle, avec 
   if (c === 3) return [["2 ANGLES COLLÉS : LEURS NOMBRES S'AJOUTENT.", Y], ["LE TOUT, MOINS UNE PART : L'AUTRE PART.", Wh]];
   if (c === "X") return [["2 RAILS SE CROISENT : 2 ANGLES EN FACE L'UN DE L'AUTRE SONT ÉGAUX.", Y]].concat(nl("face") ? [["EN FACE, ON ÉCRIT : OPPOSÉS PAR LE SOMMET.", Wh]] : []);
   if (c === "J") return [["2 RAILS PARALLÈLES, COUPÉS PAR UN 3e RAIL :", Wh], ["LES ANGLES À LA MÊME PLACE SONT ÉGAUX." + (nl("corr") ? " ON ÉCRIT : CORRESPONDANTS." : ""), Y]];
-  if (c === "Z") return [["ENTRE LES 2 RAILS PARALLÈLES, LE CHEMIN JAUNE DESSINE UN Z :", Wh], ["LES 2 ANGLES DANS LES COINS DU Z SONT ÉGAUX." + (nl("zed") ? " ON ÉCRIT : ALTERNES-INTERNES." : ""), Y]];
+  if (c === "Z") return [["ENTRE LES 2 RAILS PARALLÈLES, LE CHEMIN JAUNE DESSINE UN Z :", Wh], ["LES 2 ANGLES DANS LES COINS DU Z SONT ÉGAUX." + (nl("zed") ? " ON ÉCRIT : ALTERNES-INTERNES." : ""), Y]].concat(PLAN.etat().cv ? [["ENTRE LES 2 RAILS, DU MÊME CÔTÉ : 180° À EUX 2.", Wh]] : []);   /* 0.29 */
   if (c === "N") return [["^AOB : LA ROUTE A, O, B. L'ANGLE EST DANS LE PLI, EN O.", Y], ["LA LETTRE DU MILIEU, C'EST LE SOMMET.", Wh]].concat(rd.dv ? [["(AB) : UNE DROITE, UN RAIL QUI NE S'ARRÊTE PAS. ¶ (AB) // (CD) SE LIT : (AB) EST PARALLÈLE À (CD).", Wh]] : []);
   if (c === "P") return [["UNE PREUVE S'ÉCRIT EN 3 LIGNES.", Y], ["ON SAIT : UN ANGLE ET SON NOMBRE. ¶ PUIS LA RÈGLE QUI RELIE LES 2 ANGLES. ¶ DONC : LE NOMBRE CHERCHÉ.", Wh]];   /* (le pouvoir : la forme d'une preuve, dans les mots des plans) */
   return [["UN REBOND : ELLE REPART COMME ELLE ARRIVE.", Y]];
