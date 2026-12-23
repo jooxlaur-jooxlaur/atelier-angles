@@ -41,7 +41,8 @@ module.exports = function ({ p, out, VP, pbs, vite, vitesse = 4 }) {
     for (let i = 0; i < 12 && !h && !/^(.:)?quit$/.test(id); i++) { await p.waitForTimeout(100); h = (await p.evaluate(() => api.hits())).find(h => h.id === id); }   /* (0.26 : 4 robots à la fois ralentissent l'ordinateur : un bouton qui arrive avec une image de retard n'est pas un bouton absent ; au-delà de 1,2 s, il l'est) */
     if (!h && /^(.:)?quit$/.test(id)) {   /* 0.23 : « VILLE » (et « FIN » de la piste libre) sont dans le MENU : le robot y passe, comme le joueur */
       await tap("menu"); await p.waitForTimeout(80); const m = await p.evaluate(() => api.menu()); if (!m || !m.ids.includes("mn:ville")) throw new Error("le menu n'a pas de retour à la ville : " + JSON.stringify(m)); return tap("mn:ville"); }
-    if (!h) throw new Error("pas de bouton " + id); await p.mouse.click(h.x + h.w / 2, h.y + h.h / 2); };
+    if (!h) throw new Error("pas de bouton " + id); await p.mouse.click(h.x + h.w / 2, h.y + h.h / 2);
+    await p.evaluate(() => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)))); };   /* 0.27 : 2 images passent après chaque toucher. Sans cela, 2 touchers collés lisaient la place du 2e bouton sur l'image d'avant (menu, 568 couché : RETOUR puis REPRENDRE, 1 passage sur 2 ; personne ne touche aussi vite) */
   const has = async id => (await p.evaluate(() => api.hits())).some(h => h.id === id);
   const reste = async (champ, sec, nm) => { const a = (await st())[champ]; await wt(sec * 1000); await p.waitForTimeout(60); const b = (await st())[champ]; if (!a || a !== b) pbs.push(nm + " : la phrase n'attend pas le joueur (« " + a + " » est devenue « " + b + " » sans qu'il touche)"); };
   const planche = async (b, per = 6, rows = 2, w = 230) => {
