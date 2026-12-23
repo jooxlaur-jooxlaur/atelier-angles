@@ -1,7 +1,7 @@
 /* 180 · LE DÉBUT : garde le jeu sur l'appareil, pour y jouer sans internet.
    Fichier source : source/jeu/pour-tous/hors-ligne/sw-180.js ; publier.sh le copie dans jeu/ et y écrit le numéro de la réserve.
    Il ne s'occupe que de la page du jeu et de ses 4 fichiers : tout le reste du site passe au réseau, comme avant (l'appli des angles a sa propre réserve, à la racine : « angles-… »). */
-const V = "jeu180-5da5c0a21f";
+const V = "jeu180-d932c46f68";
 const FILES = ["./angles-180-debut.html", "./180.webmanifest", "./icone-180-192.png", "./icone-180-512.png", "./icone-180-apple.png"];
 const OWN = new Set(FILES.map(f => new URL(f, location).pathname));
 self.addEventListener("install", e => {

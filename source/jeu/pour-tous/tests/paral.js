@@ -81,7 +81,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
   const PL = { vu: true, hello: true, c: 3, card: { day: jour(), ok: false }, b: 5, pvu: true, pc: 3, pv: true, pvOn: false };
   try {
     await p.goto(URL0); await sauve({ pl: PL }); await p.reload(); await p.waitForTimeout(400); await ouvrir(); let s = await st(); await look("ville-suite-paralleles");
-    if (!(await txt(/LES PARALL/))) pbs.push("ville : « LA SUITE : LES PARALLÈLES » n'est pas annoncé"); if (!(await txt(/^CONTINUER$/))) pbs.push("ville : le gros bouton devrait dire CONTINUER"); if (!(await txt(/^ÉTAPES : 5 SUR 13$/))) pbs.push("ville : LES RAILS devrait dire 5 étapes sur 12");
+    if (!(await txt(/LES PARALL/))) pbs.push("ville : « LA SUITE : LES PARALLÈLES » n'est pas annoncé"); if (!(await txt(/^CONTINUER$/))) pbs.push("ville : le gros bouton devrait dire CONTINUER"); if (!(await txt(/^ÉTAPES : 5 SUR 14$/))) pbs.push("ville : LES RAILS devrait dire 5 étapes sur 12");
     await tap("start"); await ph("plan");
     /* ---------- jum : le 1er croisement (règles connues), le pari, le calque (pari faux), puis la règle ---------- */
     await lire(/LES 2 RAILS ROSES SONT PARALLÈLES/, "jum-bonjour", true); await lire(/UN 3e RAIL LES COUPE/, "jum-bonjour-2", true); s = await up(q => q.id === "jum" && !q.lock && q.sel, "le 1er plan"); await look("jum");
@@ -144,7 +144,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     s = await up(q => q.mode === "end", "la carte"); await wt(1600); await look("carte-reussie"); if (!s.show || !s.jcard || s.jcard.ok) pbs.push("fin : la carte PARALLÈLES doit être réussie, pas confirmée"); if (!(await txt(/CARTE RÉUSSIE/))) pbs.push("fin : l'écran ne dit pas CARTE RÉUSSIE");
     if (!(await txt(/CORRESPONDANTS/)) || !(await txt(/ALTERNES-INTERNES/))) pbs.push("fin : les vrais noms ne sont pas donnés"); if (!(await txt(/^PARALLÈLES$/))) pbs.push("fin : la carte ne porte pas son nom");
     s = await st(); if (s.pl.card.ok || s.pl.c !== 3 || !s.pl.pv) pbs.push("fin : la carte CROIX et le pouvoir ne doivent pas changer");
-    await tap("again"); await ph("city"); await wt(200); await look("ville-apres-carte"); if (!(await txt(/^ÉTAPES : 6 SUR 13$/))) pbs.push("ville : LES RAILS devrait dire 6 étapes sur 12"); if (await txt(/LA SUITE : LES PARALL/)) pbs.push("ville : les parallèles sont encore annoncées après la carte");
+    await tap("again"); await ph("city"); await wt(200); await look("ville-apres-carte"); if (!(await txt(/^ÉTAPES : 6 SUR 14$/))) pbs.push("ville : LES RAILS devrait dire 6 étapes sur 12"); if (await txt(/LA SUITE : LES PARALL/)) pbs.push("ville : les parallèles sont encore annoncées après la carte");
     await tap("carnet"); await ph("carnet"); await wt(200); await look("mes-cartes-6"); if (!(await txt(/^PARALLÈLES$/))) pbs.push("mes cartes : la carte PARALLÈLES manque"); await tap("back"); await ph("city");
     /* ---------- LES RAILS : 6 quartiers ; rejouer les parallèles ---------- */
     await tap("m0"); await ph("rails"); await wt(120); await look("rails-6"); for (const id of ["tnom", "tdr", "tfab", "trel", "tinv", "tcot", "back", "tpage"]) if (!(await has(id))) pbs.push("LES RAILS, page 2 : il manque " + id);   /* (0.28 : le tableau s'ouvre à la page de la suite, la radio) */
