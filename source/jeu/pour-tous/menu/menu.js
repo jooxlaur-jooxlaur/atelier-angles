@@ -76,7 +76,7 @@ function menuDo(id) {
   if (id === "mn:calm") { SAVE.calm = !calm(); save(); return; }
   if (id === "mn:adulte") { menuClose(); return devAsk(); }
   if (id === "mn:ville" || id === "mn:accueil") {
-    const home = id === "mn:accueil"; menuClose(); jlog(home ? "menu : retour à l'accueil" : c.fin ? "menu : fin de la série" : "menu : retour à la ville");
+    const home = id === "mn:accueil"; menuClose(); TAB.from = false;   /* (0.28 : LA VILLE, c'est la ville, même si l'étape venait du tableau) */ jlog(home ? "menu : retour à l'accueil" : c.fin ? "menu : fin de la série" : "menu : retour à la ville");
     if (sc) sc.press("quit");   /* (la scène garde ce qui est gagné, puis rend la main : on est dans la ville) */
     else if (G.ph === "play") { if (c.fin) { finish(); if (!home) return; } else if (G.run !== "conf") { const q = BQ[G.run]; if (q && G.crew.length > (SAVE[q] || 0)) { SAVE[q] = G.crew.length; save(); } } }   /* (les riders déjà relevés restent dans ta bande) */
     reset(); if (!home) G.ph = "city"; return;

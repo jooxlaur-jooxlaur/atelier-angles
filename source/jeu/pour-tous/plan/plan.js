@@ -63,6 +63,7 @@ const PLAN = (() => {
     const clr = q => { let m = 1e9; P.nodes.forEach(N => N.sec.forEach(s => { m = Math.min(m, Math.hypot(Math.max(0, Math.abs(nd.x + q * cx - s.lx) - 26), Math.max(0, Math.abs(nd.y + q * cy - s.ly) - 13))); })); return m; }, loinDes = q => clr(q) >= 15 / zz, large = L => L.reduce((b, q) => b === null || clr(q) > clr(b) ? q : b, null);   /* (une lettre ne se pose jamais sur un nombre ; vu de loin, le nombre rétrécit, pas la lettre) */
     const eq = v => Math.abs((((v - A) % 360) + 540) % 360 - 180) < 0.5, wmin = Math.min(...nd.sec.filter(s => eq(s.a0) || eq(s.a0 + s.w)).map(s => s.w), 90), qmin = 15 / zz / Math.sin(rad(wmin / 2));   /* (2 points de 12 px de rayon sur 2 rails voisins : à 30 px l'un de l'autre au moins) */
     let vue = () => true; if (!P.pan && P.cam) { const U = bui(), z = P.z || 1, hw = (U.V.w / 2 - 16) / z, hh = (vh(U) / 2 - 16) / z; vue = q => Math.abs(nd.x + q * cx - P.cam[0]) <= hw && Math.abs(nd.y + q * cy - P.cam[1]) <= hh; }   /* (plan fixe : le point reste dans l'écran) */
+    else if (P.pan && P.box) { const m = 16 / (P.zmin || 1); vue = q => { const x = nd.x + q * cx, y = nd.y + q * cy; return x >= P.box[0] + m && x <= P.box[2] - m && y >= P.box[1] + m && y <= P.box[3] - m; }; }   /* 0.28 : plan où l'on se promène : le point reste dans le cadre du plan, pour être encore à l'écran quand la vue a reculé au plus loin (avant : une lettre posée hors du cadre sortait de l'écran de quelques pixels, téléphone couché) */
     const t0 = Math.max(40, 34 / zz), cand = (P.tight ? [t0, t0 + 8, t0 + 16, t0 + 26] : [66, 80, 54, 94, 108, 122, 42, 48, 36]).concat([80, 94, 108, 122, 136, 150].filter(q => q > t0), Array.from({ length: 30 }, (_, i) => 34 + 4 * i)), ok = q => q <= dmax && q >= qmin;   /* (vu de loin, les points s'écartent : à l'écran, 2 lettres ne se touchent jamais) */
     if (best && best.d <= 300 / zz && !cand.some(q => ok(q) && vue(q) && loinDes(q))) return best;   /* (pas de place libre dans cette moitié : le croisement voisin sert de point) */
     const d = cand.find(q => ok(q) && vue(q) && loinDes(q)) || large(cand.filter(q => ok(q) && vue(q))) || cand.find(q => ok(q) && loinDes(q)) || large(cand.filter(ok)) ||   /* (aucune place libre : le point le plus loin des nombres, pas le premier venu) */ Math.min(Math.max(cand[0], qmin), dmax);
@@ -663,7 +664,7 @@ const PLAN = (() => {
         ctx.strokeStyle = C.rail; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(tx - 140, cy); ctx.lineTo(tx + 140, cy); ctx.stroke();
         [-64, 64].forEach(dx => { const x = tx + dx; ctx.strokeStyle = C.pink; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - ux * L2, cy - uy * L2); ctx.lineTo(x + ux * L2, cy + uy * L2); ctx.stroke(); text("65°", x + 50, cy - 20, { size: 17, wt: 900, col: C.wht }); });
         ctx.restore(); }
-      if (P.et > 1.2 || calm()) { const bw = Math.min((W - 34) / 2, 220), by = H - 56 - (short ? 8 : 28), bh = short ? 48 : 56; btn("p:encore", "ENCORE", tx - bw - 5, by, bw, bh, { size: 18, fill: C.bg2, col: C.wht, bd: C.dim }); btn("again", "LA VILLE", tx + 5, by, bw, bh, { size: 18 }); }   /* ENCORE : 4 plans au hasard (la règle doit revenir pour être sue) */
+      if (P.et > 1.2 || calm()) { const bw = Math.min((W - 34) / 2, 220), by = H - 56 - (short ? 8 : 28), bh = short ? 48 : 56; btn("p:encore", "ENCORE", tx - bw - 5, by, bw, bh, { size: 18, fill: C.bg2, col: C.wht, bd: C.dim }); btn("again", retL(), tx + 5, by, bw, bh, { size: 18 }); }   /* ENCORE : 4 plans au hasard (la règle doit revenir pour être sue) */
       return;
     }
     if (lib) {
@@ -672,8 +673,8 @@ const PLAN = (() => {
       if (P.pvn) y = lines(P.pvn + " PREUVE" + (P.pvn > 1 ? "S" : "") + (P.gainP && P.run !== "prouve" ? " : + " + P.gainP + " LUMIÈRE" + (P.gainP > 1 ? "S" : "") : ""), W / 2, y, w, 16, C.wht) + 2;
       const by = short ? H - 8 - 48 : H - 28 - 48 - 66; if (by - 14 - y > 40) skyline((W - w) / 2, y, w, Math.min(by - 14 - y, 130), SAVE.lum || 0);
       if (P.et < 1 && !calm()) return;
-      if (short) { const bw = (Math.min(W, 620) - 52) / 2, x = W / 2 - bw - 6; btn("p:encore", "ENCORE", x, by, bw, 48, { size: 18, fill: C.grn }); btn("again", "LA VILLE", x + bw + 12, by, bw, 48, o2); }
-      else { btn("p:encore", "ENCORE", W / 2 - gw / 2, by, gw, 56, { size: 20, fill: C.grn }); btn("again", "LA VILLE", W / 2 - gw / 2, by + 66, gw, 48, o2); }
+      if (short) { const bw = (Math.min(W, 620) - 52) / 2, x = W / 2 - bw - 6; btn("p:encore", "ENCORE", x, by, bw, 48, { size: 18, fill: C.grn }); btn("again", retL(), x + bw + 12, by, bw, 48, o2); }
+      else { btn("p:encore", "ENCORE", W / 2 - gw / 2, by, gw, 56, { size: 20, fill: C.grn }); btn("again", retL(), W / 2 - gw / 2, by + 66, gw, 48, o2); }
       return;
     }
     if (pr) {   // la preuve : pas une carte, un pouvoir ; ses 3 morceaux, l'un sous l'autre
@@ -683,7 +684,7 @@ const PLAN = (() => {
       if (m.pv) ty = lines("TON POUVOIR : LA PREUVE", tx, ty, tw2, 18, C.yel) + 6;
       ty = lines(P.show ? "DANS LE GRAND PLAN, UN RIDER TE DEMANDERA PARFOIS TA PREUVE" : m.pv ? "IL EST À TOI POUR DE BON" : "PREUVE : " + pc + " CASE" + (pc > 1 ? "S" : "") + " SUR 3" + (pc ? ", GARDÉE" + (pc > 1 ? "S" : "") : ""), tx, ty, tw2, 16, P.show ? C.wht : C.grn) + 6;
       if (P.crew && ty + 44 < H - 90) ty = lines(P.crew + " RIDER" + (P.crew > 1 ? "S" : "") + " RETROUVÉ" + (P.crew > 1 ? "S" : "") + " AUX CROISEMENTS", tx, ty, tw2, 16, C.wht) + 6;
-      if (P.et > 1.2 || calm()) btn("again", "LA VILLE", tx - Math.min(gw, tw2) / 2, H - 56 - 28, Math.min(gw, tw2), 56, { size: 20 });
+      if (P.et > 1.2 || calm()) btn("again", retL(), tx - Math.min(gw, tw2) / 2, H - 56 - 28, Math.min(gw, tw2), 56, { size: 20 });
       return;
     }
     const zS = short && cd && J && P.show && !cd.ok, tw2 = zS ? W * 0.45 : short && cd ? W * 0.55 : w, tx = zS ? W - 12 - tw2 / 2 : short && cd ? W * 0.7 : W / 2; let ty = y + 12;   /* (0.24, couché, avec le schéma du Z : le texte se serre à droite pour lui laisser la place) */
@@ -693,7 +694,7 @@ const PLAN = (() => {
     if (P.show && !cd.ok) (J ? ["MÊME PLACE : ANGLES CORRESPONDANTS", "LE Z : ANGLES ALTERNES-INTERNES"] : ["LEUR VRAI NOM : ANGLES OPPOSÉS PAR LE SOMMET"]).forEach(l => { ty = lines(l, tx, ty, tw2, 16, C.yel) + 6; });   // les vrais noms viennent après, une fois la règle gagnée
     ty = lines(cd ? (cd.ok ? "ELLE EST À TOI POUR DE BON" : /conf$/.test(P.run) ? "PAS ENCORE CONFIRMÉE" : "À CONFIRMER UN AUTRE JOUR") : (J ? "PARALLÈLES" : "CROIX") + " : " + cc + " CASE" + (cc > 1 ? "S" : "") + " SUR 3" + (cc ? ", GARDÉE" + (cc > 1 ? "S" : "") : ""), tx, ty, tw2, 16, C.grn) + 6;
     if (P.crew && ty + 44 < H - 90) ty = lines(P.crew + " RIDER" + (P.crew > 1 ? "S" : "") + " RETROUVÉ" + (P.crew > 1 ? "S" : "") + " AUX CROISEMENTS", tx, ty, tw2, 16, C.wht) + 6;
-    if (P.et > 1.2 || calm()) btn("again", "LA VILLE", tx - Math.min(gw, tw2) / 2, H - 56 - 28, Math.min(gw, tw2), 56, { size: 20 });
+    if (P.et > 1.2 || calm()) btn("again", retL(), tx - Math.min(gw, tw2) / 2, H - 56 - 28, Math.min(gw, tw2), 56, { size: 20 });
   }
   function menu() {   // le grand plan : sa taille, et le jeu (tout allumer, ou seulement les cibles)
     const land = W > H * 1.2 && H < 600, m = 12, cw = Math.min(W, 560), x0 = land ? m : (W - cw) / 2 + m, w0 = land ? W - 2 * m : cw - 2 * m, yb = H - (land ? 8 : m) - 48, o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim };
@@ -768,7 +769,7 @@ const PLAN = (() => {
     return base();
   };
   P.menu = () => { const play = P.mode === "play", b = !play ? null : P.wait ? [P.wait.s] : base(), n = P.list ? P.list.length : 0;   /* (pour le MENU : où on est, la consigne du moment) */
-    return { ou: (P.run === "libre" || P.run === "prouve" ? "LE GRAND PLAN" : P.run === "preuve" ? "LA PREUVE" : P.run === "inv" ? "PARALLÈLES OU PAS ?" : isJ() ? "LES PARALLÈLES" : "LA CROIX") + (play && n > 1 ? " · " + (P.k + 1) + " SUR " + n : ""), cons: b ? b[0] : null, conf: P.run === "conf" || P.run === "jconf", jeu: play, carte: isJ() ? "J" : "X" }; };
+    return { ou: (P.run === "libre" || P.run === "prouve" ? "LE GRAND PLAN" : P.run === "preuve" ? "COMMENT TU LE SAIS ?" : P.run === "inv" ? "PARALLÈLES OU PAS ?" : isJ() ? "LES PARALLÈLES" : "LA CROIX") + (play && n > 1 ? " · " + (P.k + 1) + " SUR " + n : ""), cons: b ? b[0] : null, conf: P.run === "conf" || P.run === "jconf", jeu: play, carte: isJ() ? "J" : "X" }; };
   function base() {   // la consigne du moment, sans le message qui la cache
     if (P.cq && P.cq.turn) return ["FAIS TOURNER CE CROISEMENT AVEC TON DOIGT : UN DEMI-TOUR.", C.wht];
     if (P.iv && !P.iv.done) return [(P.iv.mode === "par" ? "UN SEUL DE CES " + P.iv.cand.length + " RAILS BLEUS EST PARALLÈLE AU ROSE." : "UN SEUL DE CES " + P.iv.cand.length + " RAILS N'EST PAS PARALLÈLE AU ROSE.") + " TOUCHE-LE.", C.wht];

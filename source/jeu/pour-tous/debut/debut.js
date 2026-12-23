@@ -608,7 +608,7 @@ function endScreen() {   // une fin qui ouvre : la ville continue, ce qui est ga
     if (A(1.6) > 0) y = lines("TA BANDE : " + n + " RIDER" + (n > 1 ? "S" : ""), W / 2, y + 5, w, 16, C.wht, A(1.6)); else y += 26;
     if (!short && H - 84 - y > 96) crowd(n, y, A(1.6));
   }
-  if (G.et > 1.9 || calm()) { const gw = Math.min(W - 40, 300); if (nx) btn("suite", "QUARTIER SUIVANT", W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20, fill: C.grn }); else btn("again", "LA VILLE", W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20 }); }
+  if (G.et > 1.9 || calm()) { const gw = Math.min(W - 40, 300); if (nx) btn("suite", "QUARTIER SUIVANT", W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20, fill: C.grn }); else btn("again", retL(), W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20 }); }
 }
 function crowd(n, ty, a = 1) {   // ta bande, dessinée : toi devant, les riders en rangs derrière (jamais serrés au point de ne plus se voir ; au-delà de 3 rangs, le nombre écrit suffit)
   const per = Math.max(4, Math.floor((W - 40) / 30)), all = n + 1, rows = Math.min(3, Math.ceil(all / per)), ry = Math.min(ty + 78, H - 84 - 30);
@@ -705,36 +705,61 @@ function cityScreen() {   // la ville : les 7 mondes (un seul ouvert), un seul g
   ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
   for (let i = 0; i < 6; i++) if (Math.floor(i / rows) === Math.floor((i + 1) / rows)) seg(P(i), P(i + 1), "rgba(138,144,189,.55)", 3, [4, 8]);   // le chemin d'un monde au suivant
   for (let i = 0; i < 7; i++) {
-    const [x, y] = P(i), open = i === 0 || (i === 3 && (E4.open || !!SAVE.dev)), nl = i === 0 ? lit : E4.lit, nq = i === 0 ? 6 : 1, lx = ax + Math.floor(i / rows) * colw + 2 * r + 28, lw = colw - (2 * r + 28) - 4, nm = MONDES[i];
+    const [x, y] = P(i), open = i === 0 || (i === 3 && (E4.open || !!SAVE.dev)), nl = i === 0 ? tabFait() : E4.lit, nq = i === 0 ? ETAPES().length : 1, lx = ax + Math.floor(i / rows) * colw + 2 * r + 28, lw = colw - (2 * r + 28) - 4 - (open ? 26 : 0), nm = MONDES[i];
+    if (open) { const bx = ax + Math.floor(i / rows) * colw, bh = Math.min(rh - 4, 68); rr(bx, y - bh / 2, colw - (cols > 1 ? 8 : 0), bh, 14); ctx.fillStyle = "rgba(124,196,255,.07)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.dim; ctx.stroke(); const fx = bx + colw - (cols > 1 ? 8 : 0) - 16; ctx.strokeStyle = C.wht; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(fx - 6, y - 8); ctx.lineTo(fx + 2, y); ctx.lineTo(fx - 6, y + 8); ctx.stroke(); }   /* 0.28 : un monde ouvert se touche : il a le cadre d'un bouton et un chevron (avant, rien ne disait que LES RAILS s'ouvrait) */
     if (open) { ctx.save(); ctx.globalAlpha = 0.2; ctx.fillStyle = C.rail; ctx.beginPath(); ctx.arc(x, y, r + 7, 0, TAU); ctx.fill(); ctx.restore(); }   // le monde ouvert brille
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = open ? C.ink : "rgba(22,26,54,.96)"; ctx.fill(); ctx.lineWidth = open ? 3.5 : 2; ctx.strokeStyle = open ? C.rail : C.dim; ctx.stroke();
     if (open && nl) { ctx.strokeStyle = C.grn; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * nl / nq); ctx.stroke(); }   // la part du tour déjà allumée (2 quartiers sur 5 = 2 cinquièmes du tour)
     ctx.strokeStyle = open ? C.yel : C.dim; ctx.lineWidth = 2.5; ctx.beginPath(); mIcon(i, x, y, r * 0.48); ctx.stroke();
     text(nm, lx, open ? y - 11 : y, { size: fitSize(nm, lw, 18, 16, 900), wt: 900, col: open ? C.wht : C.dim, al: "left" });
-    if (open) text("QUARTIERS : " + nl + " SUR " + nq, lx, y + 11, { size: 16, wt: 700, col: nl ? C.grn : C.wht, al: "left" });
+    if (open) text("ÉTAPES : " + nl + " SUR " + nq, lx, y + 11, { size: 16, wt: 700, col: nl ? C.grn : C.wht, al: "left" });
     hit("m" + i, ax + Math.floor(i / rows) * colw, y - rh / 2, colw, rh);
   }
   ctx.restore();
 }
 const QN = ["L'ANGLE DROIT", "LA LIGNE DROITE", "LES ANGLES VOISINS", "LA CROIX", "LES PARALLÈLES", "LE TOUR COMPLET"];   // (6 quartiers depuis la 0.10 : les parallèles sont venues avant le tour complet)
 const qOpen = n => n === 1 || !!SAVE.dev || (n <= 3 && (!!SAVE[CK(n - 1)] || (n === 3 && VOISINS0))) || (n === 4 && PLAN.etat().open) || (n === 5 && PLAN.etat().jopen);   // un quartier s'ouvre quand la carte d'avant est réussie
-function railsScreen() {   // LES RAILS : ses 6 quartiers ; ceux qui sont ouverts se jouent et se rejouent, les autres attendent dans le noir
-  const land = W > H * 1.2 && H < 600, m = 12, cw = Math.min(W, 560), x0 = land ? m : (W - cw) / 2 + m, w0 = land ? W - 2 * m : cw - 2 * m, yb = H - (land ? 8 : m) - 48, info = G.cmsg || "CHOISIS UN QUARTIER";
+/* 0.28 : LE TABLEAU DES ÉTAPES (la question de l'adulte du 23 décembre : « un tableau de niveaux bien structuré qui permettra au joueur de naviguer vers différents endroits »).
+   Tout endroit déjà vu s'y retrouve, dans l'ordre où il a été découvert : les 6 quartiers, la preuve, les 4 histoires de la radio, « parallèles ou pas ? ».
+   RÈGLE : aucune histoire n'est livrée sans sa ligne ici. Une étape encore dans le noir ne dit pas son nom (jamais un mot avant de l'avoir présenté). */
+const TAB = { from: false, pg: 0, per: 6 };   /* (from : l'étape jouée a été choisie dans le tableau : sa fin y ramène) */
+function ETAPES() {
+  const E5 = PLAN.etat(), E7 = RADIO.etat(), dv = !!SAVE.dev;
+  const Q = n => { const card = (n <= 3 ? SAVE[CK(n)] : n === 4 ? E5.card : E5.jcard) || null; return { id: "q" + n, nm: QN[n - 1], open: qOpen(n), card, vu: !!card, cases: n <= 3 ? CS(n) : n === 4 ? E5.c : E5.jc }; };
+  return [Q(1), Q(2), Q(3), Q(4),
+    { id: "tpv", nm: "COMMENT TU LE SAIS ?", open: !!E5.card || dv, vu: E5.pv, fait: "POUVOIR GAGNÉ", cases: E5.pc, part: E5.pvu ? "COMMENCÉE" : "" },   /* (le mot « pouvoir » n'est dit qu'une fois gagné) */
+    Q(5),
+    { id: "tnom", nm: "LA RADIO", open: E7.open || dv, card: E7.card, vu: !!E7.card, cases: E7.c },
+    { id: "tdr", nm: "LE NOM DES RAILS", open: !!E7.card || dv, vu: E7.dv, fait: "VU : LE SIGNE //" },
+    { id: "tfab", nm: "ÉCRIS LA PREUVE", open: E7.dv || dv, vu: E7.fb, fait: "VU : ON SAIT, DONC" },
+    { id: "trel", nm: "LA PREUVE EN 2 PAS", open: E7.fb || dv, vu: E7.rl, fait: "VU : L'ANGLE RELAIS" },
+    { id: "tinv", nm: "PARALLÈLES OU PAS ?", open: E7.rl || dv, vu: E5.iv, fait: "VU : LES 2 SENS" },
+    { id: "q6", nm: QN[5], open: false, vu: false, futur: true }];   /* (le tour complet : pas encore construit, il reste dans le noir même pour l'adulte) */
+}
+function retL() { return TAB.from ? "LES RAILS" : "LA VILLE"; }   /* le bouton de fin d'une étape dit où il ramène : au tableau si elle y a été choisie, sinon à la ville */
+const tabSuite = L => L.findIndex(e => !e.vu && !e.futur);   /* la prochaine étape à découvrir (-1 : tout est vu) */
+const tabFait = () => ETAPES().filter(e => e.vu).length;
+function tabOpen() { const si = tabSuite(ETAPES()); TAB.pg = si >= 0 ? Math.floor(si / TAB.per) : 0; G.ph = "rails"; G.cmsg = null; }
+function railsScreen() {   // LES RAILS : toutes ses étapes, 6 par page ; celles qui sont ouvertes se jouent et se rejouent, les autres attendent dans le noir
+  const land = W > H * 1.2 && H < 600, m = 12, cw = Math.min(W, 560), x0 = land ? m : (W - cw) / 2 + m, w0 = land ? W - 2 * m : cw - 2 * m, yb = H - (land ? 8 : m) - 48, L = ETAPES(), per = TAB.per, np = Math.ceil(L.length / per), si = tabSuite(L), o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim };
+  TAB.pg = clamp(TAB.pg, 0, np - 1); const pg = TAB.pg, sp = si >= 0 ? Math.floor(si / per) : -1;
+  const info = G.cmsg || (si < 0 ? "REJOUE CE QUE TU VEUX." : "LA SUITE : L'ÉTAPE " + (si + 1) + "." + (sp !== pg ? " ¶ ELLE EST PAGE " + (sp + 1) + "." : ""))   /* (des phrases courtes : une ligne à 320 de large, 2 au plus ; « ¶ » coupe là où ça se lit) */;
   text("LES RAILS", Math.max(x0 + 2, 100), 32, { size: 22, wt: 900, col: C.yel, al: "left" });
-  btn("back", "RETOUR", x0, yb, land ? 190 : w0, 48, { size: 16, fill: C.bg2, col: C.wht, bd: C.dim });
-  if (land) para(info, x0 + 200 + (w0 - 200) / 2, yb + 4, w0 - 210, yb + 44, C.wht, 16); else para(info, W / 2, yb - 50, w0, yb - 8, C.wht, 17);
-  const ay = 56, ah = (land ? yb - 8 : yb - 58) - ay, cols = land ? 2 : 1, rows = Math.ceil(6 / cols), rh = clamp(ah / rows, 48, 84), colw = w0 / cols, y0 = ay + (ah - rh * rows) / 2 + rh / 2, r = Math.min(22, rh * 0.4);
+  if (land) { btn("back", "RETOUR", x0, yb, 130, 48, o2); btn("tpage", "PAGE " + (pg + 1) + " SUR " + np, x0 + 138, yb, 148, 48, o2); para(info, x0 + 296 + (w0 - 296) / 2, yb + 4, w0 - 304, yb + 44, C.wht, 16); }
+  else { const bw = (w0 - 10) / 2; btn("back", "RETOUR", x0, yb, bw, 48, o2); btn("tpage", "PAGE " + (pg + 1) + " SUR " + np, x0 + bw + 10, yb, bw, 48, o2); para(info, W / 2, yb - 50, w0, yb - 8, C.wht, 17); }
+  const ay = 56, ah = (land ? yb - 8 : yb - 58) - ay, cols = land ? 2 : 1, rows = Math.ceil(per / cols), rh = clamp(ah / rows, 48, 84), colw = w0 / cols, y0 = ay + (ah - rh * rows) / 2 + rh / 2, r = Math.min(22, rh * 0.4);
   ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
-  for (let i = 0; i < 6; i++) {
-    const n = i + 1, c = Math.floor(i / rows), x = x0 + c * colw + r + 4, y = y0 + (i % rows) * rh, open = qOpen(n), E5 = PLAN.etat(), card = n <= 3 ? SAVE[CK(n)] : n === 4 ? E5.card : n === 5 ? E5.jcard : null, qc = n <= 3 ? CS(n) : n === 4 ? E5.c : n === 5 ? E5.jc : 0, lx = x + r + 14, lw = colw - (2 * r + 22), nm = open ? QN[i] : "QUARTIER " + n;
-    const stt = !open ? "DANS LE NOIR" : card ? (card.ok ? "CARTE CONFIRMÉE" : "CARTE RÉUSSIE") : qc ? qc + " CASE" + (qc > 1 ? "S" : "") + " SUR 3" : "À JOUER";
-    if (open) { ctx.save(); ctx.globalAlpha = 0.2; ctx.fillStyle = C.rail; ctx.beginPath(); ctx.arc(x, y, r + 6, 0, TAU); ctx.fill(); ctx.restore(); }
-    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = open ? C.ink : "rgba(22,26,54,.96)"; ctx.fill(); ctx.lineWidth = open ? 3.5 : 2; ctx.strokeStyle = card ? C.grn : open ? C.rail : C.dim; ctx.stroke();
-    ctx.strokeStyle = open ? C.yel : C.dim; ctx.lineWidth = 2.5; ctx.beginPath(); if (open) qIcon(i, x, y, r * 0.45); else { ctx.moveTo(x - 4, y - 5); ctx.arc(x, y - 5, 4, Math.PI, Math.PI / 2); ctx.lineTo(x, y + 3); ctx.moveTo(x, y + 8); ctx.lineTo(x, y + 8.5); } ctx.stroke();
+  { const V = L.slice(pg * per, pg * per + per), PT = j => [x0 + Math.floor(j / rows) * colw + r + 4, y0 + (j % rows) * rh]; for (let j = 1; j < V.length; j++) if (Math.floor(j / rows) === Math.floor((j - 1) / rows)) { const a = PT(j - 1), b = PT(j), ok = V[j - 1].vu && V[j].vu; if (b[1] - a[1] - 2 * r > 9) seg([a[0], a[1] + r + 4], [b[0], b[1] - r - 4], ok ? C.grn : "rgba(138,144,189,.55)", 3, ok ? null : [3, 7]); } }   /* le chemin d'une étape à la suivante : plein et vert entre 2 étapes vues */
+  L.slice(pg * per, pg * per + per).forEach((e, j) => {
+    const i = pg * per + j, c = Math.floor(j / rows), x = x0 + c * colw + r + 4, y = y0 + (j % rows) * rh, open = e.open, ici = i === si, lx = x + r + 14, lw = colw - (2 * r + 22), nm = open ? e.nm : "ÉTAPE " + (i + 1);
+    const stt = !open ? "DANS LE NOIR" : e.card ? (e.card.ok ? "CARTE CONFIRMÉE" : "CARTE RÉUSSIE") : e.vu ? e.fait : e.cases ? e.cases + " CASE" + (e.cases > 1 ? "S" : "") + " SUR 3" : e.part || "À DÉCOUVRIR";
+    if (open) { ctx.save(); ctx.globalAlpha = ici ? (calm() ? 0.34 : 0.26 + 0.12 * Math.sin(performance.now() / 380)) : 0.2; ctx.fillStyle = ici ? C.yel : C.rail; ctx.beginPath(); ctx.arc(x, y, r + (ici ? 8 : 6), 0, TAU); ctx.fill(); ctx.restore(); }   /* (la suite : un halo jaune qui respire) */
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = open ? C.ink : "rgba(22,26,54,.96)"; ctx.fill(); ctx.lineWidth = open ? 3.5 : 2; ctx.strokeStyle = e.vu ? C.grn : ici ? C.yel : open ? C.rail : C.dim; ctx.stroke();
+    text(String(i + 1), x, y + 1, { size: 18, wt: 900, col: open ? C.yel : C.dim });
     text(nm, lx, y - 11, { size: fitSize(nm, lw, 18, 16, 900), wt: 900, col: open ? C.wht : C.dim, al: "left" });
-    text(stt, lx, y + 11, { size: 16, wt: 700, col: card ? C.grn : open ? C.wht : C.dim, al: "left" });
-    hit("q" + n, x0 + c * colw, y - rh / 2, colw, rh);
-  }
+    text(stt, lx, y + 11, { size: 16, wt: 700, col: e.vu ? C.grn : ici ? C.yel : open ? C.wht : C.dim, al: "left" });
+    hit(e.id, x0 + c * colw, y - rh / 2, colw, rh);
+  });
   ctx.restore();
 }
 function carnetScreen() {   // ce qui est à toi : tes cartes (gagnées en 2 temps) et ta bande ; les pages « dans ta vie » viendront s'y ajouter
@@ -799,8 +824,8 @@ function pisteEnd() {   // la fin d'une série de 8 (ou quand on touche FIN) : c
   y = lines("TES LUMIÈRES : " + lum, W / 2, y, w, 16, C.wht) + 2;
   if (G.lv === 3) y = lines("SÉRIE : " + SERIE + " · RECORD : " + (SAVE.rec || 0), W / 2, y, w, 16, C.wht) + 2;
   const by = short ? H - 8 - 48 : H - 28 - 48 - 66; if (by - 14 - y > 40) skyline((W - w) / 2, y, w, Math.min(by - 14 - y, 130), lum);
-  if (short) { const bw = (Math.min(W, 620) - 52) / 2, x = W / 2 - bw - 6; btn("encore", "ENCORE", x, by, bw, 48, { size: 18, fill: C.grn }); btn("again", "LA VILLE", x + bw + 12, by, bw, 48, o2); }
-  else { btn("encore", "ENCORE", W / 2 - gw / 2, by, gw, 56, { size: 20, fill: C.grn }); btn("again", "LA VILLE", W / 2 - gw / 2, by + 66, gw, 48, o2); }
+  if (short) { const bw = (Math.min(W, 620) - 52) / 2, x = W / 2 - bw - 6; btn("encore", "ENCORE", x, by, bw, 48, { size: 18, fill: C.grn }); btn("again", retL(), x + bw + 12, by, bw, 48, o2); }
+  else { btn("encore", "ENCORE", W / 2 - gw / 2, by, gw, 56, { size: 20, fill: C.grn }); btn("again", retL(), W / 2 - gw / 2, by + 66, gw, 48, o2); }
 }
 function draw(now) {
   HITS = []; TXT = []; ANC = []; ARCS = []; ZED = 0; FILM.rem = 0; USED.clear(); G.handOn = false; G.nudge = false; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -866,10 +891,19 @@ function press(id) {
   if (id === "start" && G.ph === "title" && BANDE.direct) return press("m3");   // ?miroirs : l'adulte entre droit dans les Miroirs
   if (id === "start") return start();
   if (id === "start0") return start("tout");
-  if (id === "again" || id === "city" || id === "back") { reset(); G.ph = "city"; return; }   // la ville : on y choisit de continuer, de confirmer ses cartes, de tout rejouer, ou de voir ce qui est à soi
+  if (id === "again" && TAB.from) { reset(); G.ph = "rails"; G.cmsg = null; jlog("retour au tableau des étapes"); return; }   /* 0.28 : une étape choisie dans le tableau y ramène, sur la même page (sa ligne a changé) */
+  if (id === "again" || id === "city" || id === "back") { TAB.from = false; reset(); G.ph = "city"; return; }   // la ville : on y choisit de continuer, de confirmer ses cartes, de tout rejouer, ou de voir ce qui est à soi
   if (id === "carnet") { G.ph = "carnet"; G.cmsg = null; G.cp = 0; if (SAVE.card) KNOWN.add("carre"); jlog("mes cartes ouvertes"); return; }   // (le petit carré de la carte a été présenté le jour où elle a été gagnée)
-  if (id === "m0") { G.ph = "rails"; G.cmsg = null; jlog("les Rails ouverts (choix du quartier)"); return; }   // LES RAILS : on y choisit son quartier (jouer la suite, ou en rejouer un)
-  if (/^q[1-6]$/.test(id)) { const n = +id[1]; if (!qOpen(n)) { G.cmsg = "ENCORE DANS LE NOIR. LE QUARTIER D'AVANT D'ABORD."; jlog("quartier pas encore ouvert touché", { quartier: n }); return; } reset(); if (n === 4 || n === 5) { G.ph = "plan"; return PLAN.enter(n === 4 ? "histoire" : "paral"); } return start(n === 1 ? (SAVE.cmd ? "coin" : "tout") : n === 2 ? "ligne" : "voisins"); }
+  if (id === "m0") { TAB.from = false; tabOpen(); jlog("les Rails ouverts (le tableau des étapes)", { page: TAB.pg + 1 }); return; }
+  if (id === "tpage") { TAB.pg = (TAB.pg + 1) % Math.ceil(ETAPES().length / TAB.per); G.cmsg = null; jlog("tableau des étapes : page " + (TAB.pg + 1)); return; }   // LES RAILS : on y choisit son quartier (jouer la suite, ou en rejouer un)
+  if (/^q[1-6]$/.test(id) || /^t(pv|nom|dr|fab|rel|inv)$/.test(id)) {   /* une étape du tableau (les 6 quartiers gardent leur nom q1…q6 : CONTINUER, dans la ville, passe aussi par ici) */
+    const L = ETAPES(), i = L.findIndex(e => e.id === id), e = L[i], si = tabSuite(L), tab = G.ph === "rails";
+    if (!e.open) { G.cmsg = "ENCORE DANS LE NOIR. ¶ " + (si >= 0 ? "L'ÉTAPE " + (si + 1) + " D'ABORD." : "ELLE ARRIVE BIENTÔT."); jlog("étape pas encore ouverte touchée", { etape: i + 1 }); return; }
+    reset(); TAB.from = tab; if (tab) jlog("étape choisie dans le tableau", { etape: i + 1, nom: e.nm, deja_vue: e.vu ? "oui" : "non" });
+    if (id[0] === "q") { const n = +id[1]; if (n === 4 || n === 5) { G.ph = "plan"; return PLAN.enter(n === 4 ? "histoire" : "paral"); } return start(n === 1 ? (SAVE.cmd ? "coin" : "tout") : n === 2 ? "ligne" : "voisins"); }
+    if (id === "tpv" || id === "tinv") { G.ph = "plan"; return PLAN.enter(id === "tpv" ? "preuve" : "inv"); }
+    G.ph = "radio"; return RADIO.enter({ ch: id === "tnom" ? "nom" : id === "tdr" ? "droites" : id === "tfab" ? "fab" : "rel" });
+  }
   if (id === "m3" && (BANDE.etat().open || SAVE.dev)) { reset(); G.ph = "bande"; return BANDE.enter(); }   // LES MIROIRS : ouverts dès la carte ANGLE PLAT
   if (id === "piste") { G.ph = "piste"; jlog("piste libre ouverte"); return; }
   if (id === "gpreuve") { if (!(PLAN.etat().pv || SAVE.dev)) return; reset(); G.ph = "plan"; return PLAN.enter("pmenu"); }   // LA PREUVE : ouverte par le pouvoir (0.14)
@@ -905,6 +939,7 @@ addEventListener("keydown", e => {
 });
 window.api = {
   st: () => { const pl = at(), c = pl ? S2(cen(G.k)) : [0, 0]; return { ph: G.ph, k: G.k, id: pl ? pl.id : null, mode: G.mode, step: G.step, turn: G.turn, exit: pl ? pl.exitNow : null, say: pl ? pl.say : null, fig: pl && pl.fig ? { g: pl.fig.g, dr: pl.fig.dr, tot: pl.fig.tot, sum: !!pl.fig.sum, p: pl.fig.p || 0, w: !!pl.fig.w } : null, cases3: CS(3), card3: SAVE.card3 || null, m2: !!G.m2, mes: pl && pl.mes ? { s: pl.s, cut: pl.cut, tot: TOT(pl) } : null, pcard: pl ? pl.card || 0 : 0, lit: litQ(), cmsg: G.cmsg || null, radio: G.ph === "radio" ? RADIO.st() : null, radioWait: G.ph === "radio" ? RADIO.st().wait : null, radioMsg: G.ph === "radio" ? RADIO.st().msg : null, rd: RADIO.etat(), bande: G.ph === "bande" ? BANDE.st() : null, bandeWait: G.ph === "bande" ? BANDE.st().wait : null, bandeMsg: G.ph === "bande" ? BANDE.st().msg : null, m4: BANDE.etat(), plan: G.ph === "plan" ? PLAN.st() : null, planWait: G.ph === "plan" ? PLAN.st().wait : null, pl: PLAN.etat(), lv: G.lv || 0, lum: SAVE.lum || 0, serie: SERIE, rec: SAVE.rec || 0, gain: G.gain || 0, tr: pl ? pl.tr || 0 : 0, cases2: CS(2), card2: SAVE.card2 || null, band: band(), confL: G.confL, next: nextRun(), show: G.show, draw: !!(pl && pl.draw), sans: !!(pl && pl.sans), fog: !!(pl && pl.fog), falls: G.falls, given: G.given, grad: G.grad, eqOn: !!G.eqOn, skel: !!(pl && pl.fig && (pl.eqHelp || G.eqOn) && !G.lock && !G.unGo && !G.wait), lock: !!G.lock, dz: G.dz, m1: !!G.m1, tw: G.tw, un: G.un, run: G.run, cases: SAVE.cases || 0, card: SAVE.card || null, cmd: !!SAVE.cmd, canConf: canConf(), et: G.et, msg: G.msg ? G.msg.s : null, wait: G.wait ? (G.wait.eq ? "eq" : G.wait.s) : null, waitT: G.wait ? G.wait.t : 0, cap: (capNow() || [null])[0], crew: G.crew.length, hand: !!G.handOn, nudge: !!G.nudge, known: [...KNOWN], used: [...USED], intros: INTROS.slice(), anc: ANC.slice(), h0: pl ? deg(G.hd[G.k]) : 0, cx: c[0], cy: c[1], r: R0 * CAM.z, n: PL.length }; },
+  tab: () => { const L = ETAPES(); return { pg: TAB.pg, from: TAB.from, si: tabSuite(L), L: L.map(e => ({ id: e.id, nm: e.nm, open: !!e.open, vu: !!e.vu })) }; },
   txt: () => TXT, hits: () => HITS, press, JL: () => JL, arcs: () => ARCS, film: () => FILM.rem, zed: () => ZED, hl: () => HL,
   menu: () => (MENU.open ? { page: MENU.page, ci: MENU.ci, ids: MENU.ids.slice(), kb: MENU.kb, f: MENU.f, n: sheetList().length, ...menuInfo() } : null), cv: () => !!(G.cm && seeCons(G.cm)), gt: () => G.t,
   essai(kind, vrai, fini) {   // pour le robot seulement : pose une figure de voisins au hasard sur le plateau où l'on est (il vérifie que ses nombres ne se touchent jamais)

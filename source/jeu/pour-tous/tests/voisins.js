@@ -42,7 +42,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     if (!re.test(s.wait)) pbs.push(id + " : la phrase d'arrivée est « " + s.wait + " »"); if (!s.lock) pbs.push(id + " : le plateau n'attend pas la fin de la phrase");
     if (garde) await reste("wait", 12, id + " (la phrase d'arrivée)"); await tap("go"); s = await until(s => !s.wait && !s.lock, "le plateau " + id + " rendu au joueur"); await wt(300); await look(nm + "-" + id); return s;
   };
-  const ville = async (par = "city") => { await tap(par); const q = await until(s => s.ph === "city", "la ville"); await p.waitForTimeout(90); return q; };
+  const ville = async (par = "city") => { await tap(par); await p.waitForTimeout(90); if ((await st()).ph === "rails") await tap("back");   /* (0.28 : une étape choisie dans le tableau y ramène ; RETOUR mène à la ville) */ const q = await until(s => s.ph === "city", "la ville"); await p.waitForTimeout(90); return q; };
   const sauve = (ok, plus = {}) => p.evaluate(([ok, plus]) => { const d = new Date(), t = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(), c = () => ({ day: t, ok }); localStorage.setItem("angles-180-debut", JSON.stringify(Object.assign({ cmd: true, card: c(), card2: c(), cases: 3, c2: 3, b1: 9, b2: 8, m4: { c: 3, vu: true, hello: true, card: c(), b: 6 } }, plus))); }, [ok, plus]);
   const colle = async (nm, deb) => {   // le plateau qui montre : 2 virages, 2 nombres, et le compteur donne le tout
     let s = await plate("colle"); await look(nm + "-colle-arrivee");
@@ -61,7 +61,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     /* ---------- la ville propose les voisins ; l'écran LES RAILS ---------- */
     await p.goto(URL0); await sauve(false); await p.reload(); await p.waitForTimeout(400);
     let s = await ville(); await look("ville-suite-voisins"); if (s.lit !== 2) pbs.push("ville : 2 quartiers allumés attendus (" + s.lit + ")"); if (!/LA SUITE : LES ANGLES VOISINS/.test(await ecrit())) pbs.push("ville : la suite annoncée n'est pas les angles voisins (« " + await ecrit() + " »)");
-    await tap("m0"); await until(s => s.ph === "rails", "l'écran LES RAILS"); await p.waitForTimeout(90); await look("rails"); for (const id of ["q1", "q2", "q3", "q4", "q5", "q6", "back"]) if (!await has(id)) pbs.push("LES RAILS : il manque " + id);
+    await tap("m0"); await until(s => s.ph === "rails", "l'écran LES RAILS"); await p.waitForTimeout(90); await look("rails"); for (const id of ["q1", "q2", "q3", "q4", "tpv", "q5", "back", "tpage"]) if (!await has(id)) pbs.push("LES RAILS : il manque " + id);   /* (0.28 : le tableau des étapes, page 1) */
     let t = await ecrit(); if (!/LES ANGLES VOISINS/.test(t) || /LA CROIX|LE TOUR COMPLET/.test(t)) pbs.push("LES RAILS : le 3e quartier doit être nommé, pas les 2 suivants (« " + t + " »)");
     await tap("q4"); await p.waitForTimeout(90); s = await st(); if (s.ph !== "rails" || !/ENCORE DANS LE NOIR/.test(s.cmsg || "")) pbs.push("LES RAILS : un quartier dans le noir doit dire pourquoi, sans rien lancer"); await look("rails-quartier-noir");
     await tap("q2"); s = await plate("demi"); if (s.run !== "ligne") pbs.push("LES RAILS : le 2e quartier ne se rejoue pas"); await p.goto(URL0); await p.waitForTimeout(400); await ville();
