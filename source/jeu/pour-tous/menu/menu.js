@@ -41,7 +41,7 @@ function sheetFilm(c) {   /* 0.24 : les images d'une carte (film/film.js), seule
 function sheet(c) {   // ce que dit une carte de l'antisèche : sa règle, avec les mots du jeu ; le nom du cahier seulement s'il a été présenté (PLAN.nlev)
   const nl = o => PLAN.nlev(o) > 0, rd = RADIO.etat(), Y = C.yel, Wh = C.wht;
   if (c === 1) return [["LE PETIT CARRÉ : UN ANGLE DROIT, 90°.", Y], ["LES PARTS D'UN ANGLE DROIT FONT 90° ENSEMBLE.", Wh]].concat(nl("sq") ? [["2 ANGLES QUI FONT 90° ENSEMBLE, ON ÉCRIT : COMPLÉMENTAIRES.", Wh]] : []);   /* (ce mot arrive dans les preuves des plans avec « supplémentaires » : PLAN.nlev("sq")) */
-  if (c === 2) return [["UNE LIGNE DROITE : UN ANGLE PLAT, 180°.", Y], ["SUR UNE LIGNE DROITE, LES PARTS FONT 180° ENSEMBLE.", Wh]].concat(nl("line") ? [["2 ANGLES QUI FONT 180° ENSEMBLE, ON ÉCRIT : SUPPLÉMENTAIRES.", Wh]] : []);
+  if (c === 2) return [["UNE LIGNE DROITE : UN ANGLE PLAT, 180°.", Y], ["SUR UNE LIGNE DROITE, LES PARTS FONT 180° ENSEMBLE.", Wh]].concat(nl("line") ? [["2 ANGLES QUI FONT 180° ENSEMBLE, ON ÉCRIT : SUPPLÉMENTAIRES.", Wh]] : []).concat(PLAN.etat().av ? [["L'AUTRE SENS : 180° ENSEMBLE, DONC ALIGNÉS.", Wh]] : []);   /* 0.31 */
   if (c === 3) return [["2 ANGLES COLLÉS : LEURS NOMBRES S'AJOUTENT.", Y], ["LE TOUT, MOINS UNE PART : L'AUTRE PART.", Wh]];
   if (c === "X") return [["2 RAILS SE CROISENT : 2 ANGLES EN FACE L'UN DE L'AUTRE SONT ÉGAUX.", Y]].concat(nl("face") ? [["EN FACE, ON ÉCRIT : OPPOSÉS PAR LE SOMMET.", Wh]] : []);
   if (c === "J") return [["2 RAILS PARALLÈLES, COUPÉS PAR UN 3e RAIL :", Wh], ["LES ANGLES À LA MÊME PLACE SONT ÉGAUX." + (nl("corr") ? " ON ÉCRIT : CORRESPONDANTS." : ""), Y]];
