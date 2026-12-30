@@ -25,7 +25,7 @@ const casesX = cb => (!cb ? 100 : W >= 352 + (JOURNAL0 ? 52 : 0) ? 212 : -1);   
 function menuBtn() { btn("menu", "MENU", 10, 8, 78, 44, { size: 16, fill: C.bg2, col: C.wht, bd: C.dim }); }
 function menuInfo() {   // où est le joueur, et ce qu'on lui demande en ce moment
   const sc = SC(); if (sc) return sc.menu();
-  if (G.ph === "play") { const b = G.wait ? (G.wait.eq ? null : [G.wait.s]) : capBase(); return { ou: (G.run === "train" ? "LA PISTE LIBRE" : G.run === "conf" ? "CONFIRMER MES CARTES" : "LES RAILS · " + QN[G.cardN - 1]) + (PL.length ? " · " + Math.min(G.k + 1, PL.length) + " SUR " + PL.length : ""), cons: b ? b[0] : null, conf: G.run === "conf", jeu: true, fin: G.run === "train", carte: G.run === "train" || G.run === "conf" ? 0 : G.cardN }; }
+  if (G.ph === "play") { const b = G.wait ? (G.wait.eq ? null : [G.wait.s]) : capBase(); return { ou: (G.run === "train" ? "LA PISTE LIBRE" : G.run === "conf" ? "CONFIRMER MES CARTES" : G.run === "pvr" ? "PROUVE TON VIRAGE" : "LES RAILS · " + QN[G.cardN - 1]) + (PL.length ? " · " + Math.min(G.k + 1, PL.length) + " SUR " + PL.length : ""), cons: b ? b[0] : null, conf: G.run === "conf", jeu: true, fin: G.run === "train", carte: G.run === "train" || G.run === "conf" || G.run === "pvr" ? 0 : G.cardN }; }
   return { ou: { title: "L'ACCUEIL", city: "LA VILLE", carnet: "MES CARTES", rails: "LES RAILS", end: "LES RAILS", piste: "LA PISTE LIBRE", tend: "LA PISTE LIBRE" }[G.ph] || "LA VILLE", cons: null, conf: false, jeu: false };
 }
 function menuOpen() {

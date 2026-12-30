@@ -37,7 +37,7 @@ const VITE = /[?&]vite/.test(location.search);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SPD = VITE ? 4 : 1;          // le robot joue en accéléré
 const KEY = "angles-180-debut";
-const VERSION = "0.42";
+const VERSION = "0.43";
 const JNAME = "LE DÉBUT";
 const FONT = "Lexend, system-ui, sans-serif";
 const C = { bg: "#0b0d1a", bg2: "#161a36", rail: "#3ee8ff", pink: "#ff4fa3", yel: "#ffd23f", ora: "#ff9a3c", wht: "#f4f1ff", grn: "#7dff9a", ink: "#10132a", dim: "#8a90bd" };
@@ -3395,7 +3395,7 @@ const casesX = cb => (!cb ? 100 : W >= 352 + (JOURNAL0 ? 52 : 0) ? 212 : -1);   
 function menuBtn() { btn("menu", "MENU", 10, 8, 78, 44, { size: 16, fill: C.bg2, col: C.wht, bd: C.dim }); }
 function menuInfo() {   // où est le joueur, et ce qu'on lui demande en ce moment
   const sc = SC(); if (sc) return sc.menu();
-  if (G.ph === "play") { const b = G.wait ? (G.wait.eq ? null : [G.wait.s]) : capBase(); return { ou: (G.run === "train" ? "LA PISTE LIBRE" : G.run === "conf" ? "CONFIRMER MES CARTES" : "LES RAILS · " + QN[G.cardN - 1]) + (PL.length ? " · " + Math.min(G.k + 1, PL.length) + " SUR " + PL.length : ""), cons: b ? b[0] : null, conf: G.run === "conf", jeu: true, fin: G.run === "train", carte: G.run === "train" || G.run === "conf" ? 0 : G.cardN }; }
+  if (G.ph === "play") { const b = G.wait ? (G.wait.eq ? null : [G.wait.s]) : capBase(); return { ou: (G.run === "train" ? "LA PISTE LIBRE" : G.run === "conf" ? "CONFIRMER MES CARTES" : G.run === "pvr" ? "PROUVE TON VIRAGE" : "LES RAILS · " + QN[G.cardN - 1]) + (PL.length ? " · " + Math.min(G.k + 1, PL.length) + " SUR " + PL.length : ""), cons: b ? b[0] : null, conf: G.run === "conf", jeu: true, fin: G.run === "train", carte: G.run === "train" || G.run === "conf" || G.run === "pvr" ? 0 : G.cardN }; }
   return { ou: { title: "L'ACCUEIL", city: "LA VILLE", carnet: "MES CARTES", rails: "LES RAILS", end: "LES RAILS", piste: "LA PISTE LIBRE", tend: "LA PISTE LIBRE" }[G.ph] || "LA VILLE", cons: null, conf: false, jeu: false };
 }
 function menuOpen() {
@@ -3569,7 +3569,7 @@ function menuDraw() {
    Une partie (« run ») = tout (commandes + angle droit), coin (angle droit seul), ligne (2e quartier), voisins (3e quartier), conf (confirmer ses cartes), train (la piste libre).
    Les scènes (un autre style de jeu, un fichier chacune, collé avant celui-ci) : BANDE (les Miroirs, `miroirs/bande.js`, G.ph « bande », boutons b:…), RADIO (les noms des angles, `radio/radio.js`, G.ph « radio », boutons r:…)
    et PLAN (la croix, 4e quartier des Rails, et le grand plan de la piste libre : `plan/plan.js`, G.ph « plan », boutons p:…). `SC()` rend la scène qui a la main. */
-const R0 = 120, LEG = 560, PAS = 5, GAD = 2, DEMAIN = /[?&]demain/.test(location.search), VOISINS0 = /[?&]voisins/.test(location.search), VIO = "#b9a4ff";   // ?voisins : l'adulte entre droit au 3e quartier des Rails, sans avoir les cartes d'avant
+const R0 = 120, LEG = 560, PAS = 5, GAD = 2, DEMAIN = /[?&]demain/.test(location.search), VOISINS0 = /[?&]voisins/.test(location.search), PVR0 = /[?&]virage/.test(location.search), VIO = "#b9a4ff";   // ?voisins : l'adulte entre droit au 3e quartier des Rails, sans avoir les cartes d'avant
 const LOOKS = [{ body: "#ff9a3c", cap: "#3ee8ff" }, { body: "#7dff9a", cap: "#ffd23f" }, { body: "#ff4fa3", cap: "#f4f1ff" }, { body: "#3ee8ff", cap: "#ff9a3c" }, { body: "#ffd23f", cap: "#6a4cff" }, { body: "#c08bff", cap: "#7dff9a" }];
 const MONDES = ["LES RAILS", "LES TOITS", "L'ATELIER", "LES MIROIRS", "LE LARGE", "LES HAUTEURS", "LE CERCLE"];   // la ville entière (jeu-entier.md) : un style de jeu par monde ; seul le 1er est ouvert pour l'instant
 const litQ = () => RC.filter(n => SAVE[CK(n)]).length + PLAN.etat().lit;   // les quartiers des Rails déjà allumés (une carte réussie = un quartier)
@@ -3642,14 +3642,22 @@ function build(run) {
   const voisins = () => { const m = freeP(SAVE.card3 ? "CAEL" : MIX3[Math.floor(Math.random() * MIX3.length)], "vmix", ch => ({ sans: true, card: ch === "A" || ch === "E" ? 3 : 0 })); m[0].hello = "mix3"; return VOIS0.concat(VAIDE(), m); };
   const train = () => {   // LA PISTE LIBRE : 8 figures au hasard, parmi les règles déjà gagnées ; 3 niveaux (1 : dessin vrai et calcul affiché ; 2 : tordu, le calcul à trous après 2 chutes ; 3 : tordu, aucune aide)
     const pool = "C" + (SAVE.card2 ? "L" : "") + (SAVE.card3 ? "AE" : ""); let pat = ""; while (pat.length < 8) { const ch = pool[Math.floor(Math.random() * pool.length)]; if (pool.length > 1 && pat.slice(-2) === ch + ch) continue; pat += ch; }
-    return freeP(pat, "piste", () => ({ tr: G.lv, eqAfter: G.lv === 3 ? 99 : 2, eqHelp: G.lv === 1 })).map(q => { if (G.lv === 1) q.fig.dr = null; return q; });
+    const T = freeP(pat, "piste", () => ({ tr: G.lv, eqAfter: G.lv === 3 ? 99 : 2, eqHelp: G.lv === 1 })).map(q => { if (G.lv === 1) q.fig.dr = null; return q; });
+    if (SAVE.pfv) { const i = Math.floor(Math.random() * 8); let j = Math.floor(Math.random() * 7); if (j >= i) j++; T[i].pf = T[j].pf = true; }   /* 0.43 : une fois « PROUVE TON VIRAGE » vu, 2 figures sur 8 demandent leur preuve (la règle revient, mélangée) */
+    return T;
+  };
+  const pvr = () => {   /* 0.43 : PROUVE TON VIRAGE. 8 plateaux : les 4 sortes de figures une fois chacune, dessin vrai (la 1re fois), puis les 4 mélangées et tordues ; chacun demande sa preuve (pf) */
+    const mix = () => { const a = ["C", "L", "A", "E"]; for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.join(""); };
+    const A = SAVE.pfv ? freeP(mix(), "pva", () => ({})) : [figP("pv1", -1, 40, null, { hello: "pf1" }), figP("pv2", 1, 130, null, { tot: 180 }), figV("pv3", 1, "A", 45, 70, null), figV("pv4", -1, "E", 85, 55, null)];
+    const B = freeP(mix(), "pvb", () => ({})); if (!SAVE.pfv) B[0].hello = "pfmix";
+    return A.concat(B).map(q => ({ ...q, pf: true, eqAfter: 2 }));
   };
   const conf = () => { const two = { 1: "CC", 2: "LL", 3: "AE" }; let pat = ""; [0, 1].forEach(i => G.confL.forEach(n => { pat += two[n][i]; })); return freeP(pat, "conf", ch => ({ conf: ch === "C" ? 1 : ch === "L" ? 2 : 3 })); };   // 2 figures par carte à confirmer, mélangées
-  PL = (run === "conf" ? conf() : run === "train" ? train() : run === "ligne" ? ligne() : run === "voisins" ? voisins() : (run === "tout" ? CMD : []).concat(coin())).map(q => ({ ...q, exitNow: q.exit, seenBar: false }));
+  PL = (run === "pvr" ? pvr() : run === "conf" ? conf() : run === "train" ? train() : run === "ligne" ? ligne() : run === "voisins" ? voisins() : (run === "tout" ? CMD : []).concat(coin())).map(q => ({ ...q, exitNow: q.exit, seenBar: false }));
   if (run !== "tout") { ["trace", "barriere", "compteur", "bulle", "brouillard"].forEach(x => KNOWN.add(x)); G.gad = true; }   // déjà appris dans une partie d'avant
-  if (run === "conf" || run === "ligne" || run === "train" || run === "voisins") ["angle", "carre", "degre", "calcul", "question", "tordu", "cases"].forEach(x => KNOWN.add(x));
-  if ((run === "conf" && G.confL.includes(2)) || (run === "train" && SAVE.card2) || run === "voisins") KNOWN.add("plat");
-  if ((run === "conf" && G.confL.includes(3)) || (run === "train" && SAVE.card3)) KNOWN.add("arc");
+  if (run === "conf" || run === "ligne" || run === "train" || run === "voisins" || run === "pvr") ["angle", "carre", "degre", "calcul", "question", "tordu", "cases"].forEach(x => KNOWN.add(x));
+  if ((run === "conf" && G.confL.includes(2)) || (run === "train" && SAVE.card2) || run === "voisins" || run === "pvr") KNOWN.add("plat");
+  if ((run === "conf" && G.confL.includes(3)) || (run === "train" && SAVE.card3) || run === "pvr") KNOWN.add("arc");
 }
 const TRICK = { demi: ["FAIS DEMI-TOUR", "DEMI-TOUR : 180", "tour"], tour: ["FAIS UN TOUR COMPLET", "TOUR COMPLET : 360", "quart"], quart: ["FAIS UN QUART DE TOUR", "QUART DE TOUR : 90", "exit"] };
 const G = { ph: "title" }, CAM = { x: 0, y: 0, z: 1 }, R = { x: 0, y: 0, a: 0 };
@@ -3661,10 +3669,18 @@ const S2 = p => [VW.cx + (p[0] - CAM.x) * CAM.z, VW.cy + (p[1] - CAM.y) * CAM.z]
 const pol = (c, r, a) => [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
 
 function ui() {
-  const land = W > H * 1.2 && H < 600, m = 12, pl = at(), big = !!(pl && (pl.fig || pl.mes));   // big : une ligne de plus pour le calcul
-  if (land) { const w = 204, x = W - w - m; return { land, V: { x: 0, y: 0, w: W - w - 2 * m, h: H }, go: [x, H - m - 56, w, 56], cap: [x + w / 2, 118, w, H - m - 56 - (big ? 58 : 8)], eqY: H - m - 56 - 28, colx: x - m }; }
-  const top = big ? 170 : 132;
-  return { land, V: { x: 0, y: top, w: W, h: H - top - 80 }, go: [m, H - m - 56, W - 2 * m, 56], cap: [W / 2, 66, W - 24, big ? 126 : 128], eqY: 148, top };
+  const land = W > H * 1.2 && H < 600, m = 12, pl = at(), big = !!(pl && (pl.fig || pl.mes)), f = G.pf || null, e = ease(G.pfa || 0);   // big : une ligne de plus pour le calcul
+  /* 0.43 : pendant une preuve (G.pf), le haut ne garde que 2 lignes et le bas porte 3 boutons : le dessin glisse (G.pfa) sans changer de taille (zh : la hauteur qui règle le zoom reste celle d'avant) */
+  if (land) {
+    const w1 = clamp(W - 2 * m - H, 204, 260), w = f ? w1 : 204, x = W - w - m;
+    const U = { land, V: { x: 0, y: 0, w: W - lerp(204, w1, e) - 2 * m, h: H }, go: [x, H - m - 56, w, 56], cap: [x + w / 2, 118, w, H - m - 56 - (big ? 58 : 8)], eqY: H - m - 56 - 28, colx: x - m };
+    if (f) { U.rb = i => [x, H - m - 144 + i * 50, w, 44]; U.cap = [x + w / 2, G.msg && !G.wait ? 118 : 62, w, f.st === 2 ? H - m - 150 : H - m - 64]; U.pt = [x + w / 2, 62, w, 88]; U.pz = [x + w / 2, 92, w, H - m - 64]; }
+    return U;
+  }
+  const top = big ? 170 : 132, U = { land, V: { x: 0, y: top, w: W, h: H - top - 80 }, go: [m, H - m - 56, W - 2 * m, 56], cap: [W / 2, 66, W - 24, big ? 126 : 128], eqY: 148, top };
+  if (e > 0) { U.zh = U.V.h; U.V = { x: 0, y: lerp(top, 112, e), w: W, h: H - lerp(top + 80, 272, e) }; }
+  if (f) { const bw = Math.min(W - 2 * m, 420), bx = (W - bw) / 2; U.top = 112; U.rb = i => [bx, H - m - 144 + i * 50, bw, 44]; U.cap = [W / 2, 62, W - 24, 108]; U.pt = U.cap; U.pz = [W / 2, H - 158, W - 24, H - m - 62]; }
+  return U;
 }
 function music() {
   if (!AC || SAVE.mute || G.ph === "title" || G.ph === "city" || G.ph === "carnet" || G.ph === "piste") return;
@@ -3684,7 +3700,7 @@ function how(m) { G.how = G.how || []; if (!G.how.includes(m)) G.how.push(m); }
 /* ================= LE DÉROULEMENT ================= */
 function reset() {
   KNOWN.clear(); INTROS.length = 0; PL = [];
-  Object.assign(G, { ph: "title", run: null, k: 0, mode: "ride", u: 0, s: 0, t: 0, parts: [], msg: null, wait: null, crew: [], path: [[0, LEG], [0, 0]], hd: [-Math.PI / 2], raw: 0, turn: 0, falls: 0, given: false, grad: false, step: null, still: 0, idle: 0, go: null, shake: 0, gad: false, gapB: 0, paint: 1, fa: null, how: [], et: 0, build: 0, ever: false, dz: 0, cs: 1, m1: false, eqOn: false, un: 0, unGo: false, tw: 1, lock: false, hello: null, m2: false, confOk: { 1: 0, 2: 0, 3: 0 }, confL: [], cardN: 1, casesOn: false, show: [], cmsg: null, gain: 0, pop: null });
+  Object.assign(G, { ph: "title", run: null, k: 0, mode: "ride", u: 0, s: 0, t: 0, parts: [], msg: null, wait: null, crew: [], path: [[0, LEG], [0, 0]], hd: [-Math.PI / 2], raw: 0, turn: 0, falls: 0, given: false, grad: false, step: null, still: 0, idle: 0, go: null, shake: 0, gad: false, gapB: 0, paint: 1, fa: null, how: [], et: 0, build: 0, ever: false, dz: 0, cs: 1, m1: false, eqOn: false, un: 0, unGo: false, tw: 1, lock: false, hello: null, m2: false, confOk: { 1: 0, 2: 0, 3: 0 }, confL: [], cardN: 1, casesOn: false, show: [], cmsg: null, gain: 0, pop: null, pf: null, pfa: 0 });
   R.x = 0; R.y = LEG; R.a = -Math.PI / 2; CAM.x = 0; CAM.y = LEG;
 }
 function start(run) { audioOn(); run = run || defRun(); build(run); G.ph = "play"; G.mode = "ride"; G.u = 0; jlog("DÉPART", { partie: run, ecran: W + "×" + H, heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) }); }
@@ -3699,7 +3715,7 @@ function arrive() {
   if (pl.fog) intro("brouillard", "brouillard1");
   if (pl.fig) {
     G.paint = 0; intro("question", pl.id);
-    const first = pl.sans && !KNOWN.has("cases"), c1 = pl.conf && G.k === 0; if (pl.sans) G.casesOn = true;
+    const first = pl.sans && !KNOWN.has("cases"), c1 = pl.conf && G.k === 0; if (pl.sans || G.run === "pvr") G.casesOn = true;
     if (pl.hello || first || c1) { G.lock = true; G.hello = { kind: pl.hello || (first ? "cases" : "conf"), t: 0 }; if (pl.hello === "tw") G.tw = 0; }   // une phrase d'abord (elle attend un toucher), le plateau ensuite
   }
   jlog("plateau", { n: G.k + 1, nom: pl.id, attendu: pl.exit === undefined ? "" : pl.exit, figure: pl.fig ? (pl.fig.sum ? "2 angles collés (" + pl.fig.p + " + " + pl.fig.g + ")" : pl.fig.w ? "une part d'un angle de " + pl.fig.tot : pl.fig.tot === 180 ? "ligne droite" : "angle droit") : "", part_donnee: pl.fig ? pl.fig.g : "", dessin: pl.fig ? (pl.fig.dr === null ? "vrai" : "tordu (trait à " + pl.fig.dr + ")") : "" });
@@ -3792,7 +3808,7 @@ function why(pl, t, kind) {   // le pourquoi d'une chute, lié à ce que le joue
 }
 function jPlate(ok, dit) { const pl = PL[G.k]; jlog(ok ? "passé" : "chute", { n: G.k + 1, nom: pl.id, attendu: pl.exitNow, reponse: G.turn, arrets_avant: G.tries.filter(v => v !== G.turn), attente_avant_1er_geste: G.first === null ? "" : G.first, par: G.how, secondes: secSince(G.t0), chutes_avant: G.falls, aide: G.given ? "réponse donnée" : pl.fig ? (pl.eqHelp ? (pl.fig.dr === null ? "dessin vrai + calcul à trous" : "calcul à trous") : G.eqOn ? "calcul à trous (après chute)" : "aucune") : G.grad ? "les nombres sur le bord" : "aucune", le_jeu_dit: dit || "" }); }
 function go() {
-  const pl = at(); if (!pl || G.mode !== "turn" || G.wait || G.lock || (G.given && G.raw !== pl.exitNow)) return; if ((pl.tricks || pl.draw || pl.mes) && G.step !== "exit") return;
+  const pl = at(); if (!pl || G.mode !== "turn" || G.wait || G.lock || G.pf || (G.given && G.raw !== pl.exitNow)) return; if ((pl.tricks || pl.draw || pl.mes) && G.step !== "exit") return;
   const t = G.turn, e = pl.exitNow, a = G.hd[G.k] + rad(t), dead = pl.dead || [];
   if (same(t, e)) {
     jPlate(true);
@@ -3801,7 +3817,8 @@ function go() {
       if (pl.card && G.falls === 0 && CS(pl.card) < 3) { SAVE[SK(pl.card)] = CS(pl.card) + 1; save(); SND.card(); jlog("case gagnée", { carte: NMC[pl.card], cases: CS(pl.card) }); }   // une case = une réussite du premier coup, sans aide ; elle est gardée
       if (pl.conf && G.falls === 0) G.confOk[pl.conf]++;
       if (pl.tr && G.falls === 0) { G.gain += pl.tr; G.pop = { at: performance.now(), n: pl.tr }; SAVE.lum = (SAVE.lum || 0) + pl.tr; if (pl.tr === 3 && ++SERIE > (SAVE.rec || 0)) SAVE.rec = SERIE; save(); jlog("lumières gagnées", { plus: pl.tr, en_tout: SAVE.lum, serie: pl.tr === 3 ? SERIE : "" }); }   // piste libre : une réussite du premier coup allume des fenêtres (1, 2 ou 3 selon le niveau) ; elles restent
-      G.wait = { eq: [pl.fig.sum ? pl.fig.p : Math.abs(e), pl.fig.g], sum: !!pl.fig.sum, tot: pl.fig.tot, t: 0, then: leave };
+      if (pl.pf) pfStart(pl);   /* 0.43 : sur ce plateau, le nombre trouvé se prouve (la preuve remplace le calcul affiché, et finit par lui : « DONC … ») */
+      else G.wait = { eq: [pl.fig.sum ? pl.fig.p : Math.abs(e), pl.fig.g], sum: !!pl.fig.sum, tot: pl.fig.tot, t: 0, then: leave };
     } else leave();
     return;
   }
@@ -3811,7 +3828,7 @@ function leave() {
   const pl = PL[G.k], a = G.hd[G.k] + rad(G.turn), c = cen(G.k);
   G.path.push(pol(c, LEG, a)); G.hd.push(a);
   if (pl.rider) { G.crew.push(LOOKS[G.crew.length % LOOKS.length]); SND.card(); burst(S2(fallen(G.k)), [C.grn, C.wht], 14, 150); } else SND.win();
-  G.k++; G.mode = "ride"; G.u = 0; G.msg = null; G.step = null;
+  G.k++; G.mode = "ride"; G.u = 0; G.msg = null; G.step = null; G.pf = null;
   if (pl.card && CS(pl.card) >= 3 && !SAVE[CK(pl.card)]) PL.length = G.k;   // les 3 cases sont pleines : la carte attend au bout du rail
 }
 function fail(kind) {
@@ -3826,12 +3843,81 @@ function fail(kind) {
 function finish() {
   if (G.run === "train") { G.et = 0; SND.card(); G.ph = "tend"; jlog("FIN", { partie: "piste libre", niveau: G.lv, lumieres_gagnees: G.gain, lumieres_en_tout: SAVE.lum || 0 }); return; }
   G.et = 0; SND.card(); G.ph = "end"; G.show = [];
+  if (G.run === "pvr") { SAVE.pfv = true; save(); jlog("FIN", { partie: "prouve ton virage", cases: SAVE.pfc || 0 }); return; }   /* 0.43 */
   if (G.run !== "conf") { const q = BQ[G.run]; if (q && G.crew.length > (SAVE[q] || 0)) { SAVE[q] = G.crew.length; save(); } }   // la bande : les riders relevés dans chaque quartier, gardés
   if (G.run === "conf") { G.confL.forEach(n => { if (G.confOk[n] >= 2) { SAVE[CK(n)].ok = true; G.show.push(n); } }); jlog(G.show.length ? "carte confirmée" : "carte pas encore confirmée", { cartes: G.confL, reussies_du_premier_coup: G.confOk }); }
   else RC.forEach(n => { if (CS(n) >= 3 && !SAVE[CK(n)]) { SAVE[CK(n)] = { day: today(), ok: false }; G.show.push(n); jlog("carte réussie (à confirmer un autre jour)", { carte: NMC[n] }); } });
   if (G.show.length) { save(); G.ph = "card"; }
   const cst = n => SAVE[CK(n)] ? (SAVE[CK(n)].ok ? "confirmée" : "réussie") : "pas encore (" + CS(n) + " cases)";
   jlog("FIN", { partie: G.run, riders: G.crew.length, carte_angle_droit: cst(1), carte_angle_plat: cst(2), carte_angles_voisins: cst(3) });
+}
+/* ================= 0.43 : LA PREUVE SUR UN PLATEAU (C3 bis) =================
+   Le virage est juste : avant de repartir, on le prouve, en 3 temps, comme dans le cahier (« on sait / le nom du couple / donc »).
+   1. « 50° : COMMENT TU LE SAIS ? » : on touche, sur le dessin, les 2 choses qui l'ont dit (need). Le petit carré et la ligne droite sont des données, comme un nombre.
+      C (angle droit) : la part écrite (g) et le petit carré (sq) ; L (ligne droite) : g et la ligne (ln) ; A (2 angles collés) : les 2 nombres (p, g) ; E (une part d'un tout) : le tout (t) et g.
+      Toucher sa propre réponse (q) n'est pas compté : « ça, c'est ton nombre ». Retoucher ce qu'on a choisi le retire. Rien n'est jamais faux à ce temps-là.
+   2. « CES 2 ANGLES SONT… » : 3 mots, mélangés. Un mot refusé reste en pointillés, avec son pourquoi (orange : compté ; « adjacents » sur un angle droit est vrai mais ne dit pas le total : blanc, pas compté).
+   3. Les 3 lignes s'écrivent ; SUITE, et on repart. Une preuve sans refus ni MONTRE-MOI : une case (dans l'histoire), ou 1 lumière de plus (piste libre).
+   Les phrases portent « | » : une coupe qui ne sert que si la ligne ne tient pas dans sa zone (pfBrk). G.msg.raw et G.wait.raw gardent ces marques ; .s est la phrase sans elles (menu, journal, robots). */
+const PFR = ["COMPLÉMENTAIRES", "SUPPLÉMENTAIRES", "ADJACENTS"], PFOK = { C: 0, L: 1, A: 2, E: 2 }, PFNEED = { C: ["g", "sq"], L: ["g", "ln"], A: ["p", "g"], E: ["t", "g"] };
+const pfM = (raw, col) => ({ s: raw.replace(/ \| /g, " "), col, raw });
+function pfStart(pl) {
+  const F = pl.fig, kind = F.sum ? "A" : F.w ? "E" : F.tot === 180 ? "L" : "C", ord = [0, 1, 2]; for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }
+  G.pf = { st: 1, kind, need: PFNEED[kind], got: [], miss: 0, aid: false, stray: 0, t: 0, nx: 0, help: false, ord, no: [], kc: -1, els: [], ans: Math.abs(pl.exitNow), g: F.g, p: F.p || 0, tot: F.tot };
+  G.msg = null; G.cv = null; jlog("preuve demandée", { n: G.k + 1, figure: kind });
+}
+function pfCap() {   // la consigne du moment (elle change quand on a touché une des 2 données : elle demande l'autre)
+  const f = G.pf, t = f.kind === "C" ? 90 : 180;
+  if (f.st >= 2) return "CES 2 ANGLES SONT…";
+  if (f.got.length >= f.need.length) return "OUI.";
+  if (!f.got.length) return f.ans + "° : COMMENT | TU LE SAIS ? ¶ TOUCHE CE QUI | TE L'A DIT.";
+  if (f.kind === "C" || f.kind === "L") return f.got[0] === "g" ? "OUI. ET LE " + t + "°, | D'OÙ VIENT-IL ?" : "OUI : " + t + "°. | ET QUOI D'AUTRE ?";
+  return "OUI. | ET QUOI D'AUTRE ?";
+}
+function pfLines() {   // la preuve écrite : on sait / le nom du couple / donc
+  const f = G.pf, k = f.kind, g = f.g + "°";
+  const l1 = k === "C" ? "ON SAIT : " + g + " | ET LE PETIT CARRÉ." : k === "L" ? "ON SAIT : " + g + " | ET LA LIGNE DROITE." : k === "A" ? "ON SAIT : " + f.p + "° ET " + g + "." : "ON SAIT : " + f.tot + "° EN TOUT, | ET " + g + ".";
+  return l1 + " ¶ ILS SONT | " + PFR[PFOK[k]] + ". ¶ " + (k === "A" ? "DONC " + f.p + "° + " + g + " = " + f.ans + "°." : "DONC " + f.tot + "° − " + g + " = " + f.ans + "°.");
+}
+function pfPick(id) {   // 1er temps : ce qu'on vient de toucher sur le dessin (null : rien)
+  const f = G.pf; f.t = 0;
+  if (id === "q") { SND.tick(); G.cv = null; G.msg = pfM("ÇA, C'EST TON NOMBRE. ¶ QUI TE L'A DIT ?", C.wht); return jlog("preuve : sa réponse touchée (pas compté)", { n: G.k + 1 }); }
+  if (!id || !f.need.includes(id)) { if (++f.stray >= 2) f.help = true; return; }   /* (à côté : rien n'est dit ; au 2e toucher perdu, MONTRE-MOI est proposé) */
+  G.msg = null; G.cv = null;
+  if (f.got.includes(id)) { f.got = f.got.filter(x => x !== id); SND.tick(); return jlog("preuve : donnée retirée", { quoi: id }); }   /* (retoucher ce qu'on a choisi le retire) */
+  f.got.push(id); SND.clack(); jlog("preuve : donnée touchée", { quoi: id, deja: f.got.length });
+  if (f.got.length >= f.need.length) f.nx = 0.5;
+}
+function pfTouch(p) {   // un toucher sur le plateau pendant la preuve : la chose la plus proche du doigt (à 30 px au plus)
+  const f = G.pf; if (!f || f.st !== 1 || f.nx > 0 || G.wait) return;
+  const dS = (a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], u = clamp(((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / (vx * vx + vy * vy || 1), 0, 1); return Math.hypot(p[0] - a[0] - u * vx, p[1] - a[1] - u * vy); };
+  let best = null, bd = 30; f.els.forEach(el => { const d = el.seg ? Math.min(...el.seg.map(s => dS(s[0], s[1]))) - 8 : Math.hypot(Math.max(0, Math.abs(p[0] - el.x) - el.hw), Math.max(0, Math.abs(p[1] - el.y) - el.hh)); if (d < bd) { bd = d; best = el; } });
+  pfPick(best ? best.id : null);
+}
+function pfTick(dt) {
+  const f = G.pf; f.t += dt; if (f.st === 1 && f.t > 8) f.help = true;   /* (on cherche depuis longtemps : MONTRE-MOI est proposé ; la consigne, elle, ne bouge pas) */
+  if (f.nx > 0) { f.nx -= dt; if (f.nx <= 0) { f.nx = 0; f.st = 2; f.t = 0; f.kc = -1; G.msg = null; G.cv = null; SND.tick(); } }
+}
+function pfShow() {   // MONTRE-MOI : les 2 données s'allument ; cette preuve-là ne remplit pas de case
+  const f = G.pf; if (!f || f.st !== 1 || f.nx > 0) return; f.aid = true; f.got = f.need.slice(); f.nx = 1.2; G.msg = null; G.cv = null; SND.tick(); jlog("preuve : MONTRE-MOI", { n: G.k + 1 });
+}
+function pfRule(i) {   // 2e temps : le mot choisi (le bouton i)
+  const f = G.pf; if (!f || f.st !== 2 || G.wait) return; const r = f.ord[i]; if (f.no.includes(r)) return; f.t = 0; G.cv = null;
+  if (r === PFOK[f.kind]) { SND.win(); G.msg = null; f.st = 3; jlog("preuve : le mot juste", { mot: PFR[r], refus: f.miss }); const raw = pfLines(); G.wait = { s: raw.replace(/ \| /g, " "), raw, pf: true, col: C.wht, t: 0, then: pfEnd }; return; }
+  f.no.push(r);
+  if (r === 2) { SND.tick(); G.msg = pfM("ADJACENTS, OUI. | ET LE TOTAL ?", C.wht); return jlog("preuve : « adjacents » (vrai, mais ne dit pas le total)", { n: G.k + 1 }); }
+  f.miss++; SND.no(); G.msg = pfM(f.kind === "C" ? "LE PETIT CARRÉ | DIT 90°, PAS 180°." : f.kind === "L" ? "LA LIGNE DROITE | DIT 180°, PAS 90°." : "ENSEMBLE, ILS FONT | " + f.tot + "°, PAS " + (r === 0 ? 90 : 180) + "°.", C.ora); jlog("preuve : mot refusé", { mot: PFR[r], figure: f.kind });
+}
+function pfEnd() {   // la preuve est lue : ce qu'elle rapporte, puis on repart
+  const f = G.pf, pl = PL[G.k], net = !!f && !f.miss && !f.aid && !G.given;
+  if (net && G.run === "pvr" && (SAVE.pfc || 0) < 3) { SAVE.pfc = (SAVE.pfc || 0) + 1; save(); SND.card(); jlog("case gagnée", { carte: "prouve ton virage", cases: SAVE.pfc }); }
+  if (net && pl.tr) { G.gain += 1; G.pop = { at: performance.now(), n: 1 }; SAVE.lum = (SAVE.lum || 0) + 1; save(); jlog("lumière gagnée (preuve)", { en_tout: SAVE.lum }); }
+  jlog("preuve finie", { n: G.k + 1, refus: f ? f.miss : 0, montre_moi: f && f.aid ? "oui" : "non" }); G.pf = null; leave();
+}
+function pfKey(k) {   // au clavier : Tab ou les flèches passent d'une chose à l'autre, Entrée la touche
+  const f = G.pf, av = ["Tab", "ArrowRight", "ArrowDown"].includes(k) ? 1 : ["ArrowLeft", "ArrowUp"].includes(k) ? -1 : 0, ok = k === "Enter" || k === " ";
+  if (f.st === 1) { const L = f.els.filter(el => el.id !== "q"); if (!L.length || f.nx > 0) return; if (ok) { if (f.kc >= 0) pfPick(L[f.kc % L.length].id); else if (f.help) pfShow(); return; } if (av) f.kc = f.kc < 0 ? (av > 0 ? 0 : L.length - 1) : (f.kc + av + L.length) % L.length; return; }
+  if (f.st === 2) { const L = [0, 1, 2].filter(i => !f.no.includes(f.ord[i])); if (ok) { if (L.includes(f.kc)) pfRule(f.kc); return; } if (!av) return; const i = L.indexOf(f.kc); f.kc = L[i < 0 ? (av > 0 ? 0 : L.length - 1) : (i + av + L.length) % L.length]; }
 }
 function fallen(k) { const pl = PL[k], e = pl.exit || 60; return pol(cen(k), R0 * 0.74, G.hd[k] + Math.PI + sg(e) * 0.7); }   // où attend le rider tombé (derrière, du côté opposé au virage)
 
@@ -3845,8 +3931,9 @@ function update(dt) {
   if (G.ph === "end" || G.ph === "card" || G.ph === "tend") { G.et += dt; return; }
   if (G.ph !== "play") return;
   if (G.wait) G.wait.t += dt;
+  G.pfa = clamp((G.pfa || 0) + (G.pf ? dt : -dt) * 3.5, 0, 1); if (G.pf && !G.wait) pfTick(dt);   /* 0.43 */
   if (G.paint < 1 && G.mode !== "ride") { const a = Math.floor(G.paint * 7); G.paint = Math.min(1, G.paint + dt / 1.4); if (Math.floor(G.paint * 7) !== a) SND.tick(); if (G.paint >= 1) SND.spray(); }
-  const U = ui(), zP = clamp((Math.min(U.V.w, U.V.h) / 2 - 52) / R0, 0.5, 1.5);
+  const U = ui(), zP = clamp((Math.min(U.V.w, U.zh || U.V.h) / 2 - 52) / R0, 0.5, 1.5);
   let tx, ty, tz = zP;
   if (G.mode === "ride") {
     G.u = Math.min(1, G.u + dt / 1.3); G.s = G.k * LEG + LEG * ease(G.u);
@@ -3865,7 +3952,7 @@ function update(dt) {
       if (h.kind === "tw" && h.t > 0.5) { if (!h.snd) { h.snd = 1; SND.no(); G.shake = 0.4; intro("tordu", pl.id); } G.tw = Math.min(1, (h.t - 0.5) / 0.7); }
       if (h.t >= (h.kind === "tw" ? 1.3 : 0.3)) {
         if (h.kind === "cases") intro("cases", pl.id);
-        G.hello = null; G.wait = { s: { g: "UNE PART MESURE " + (pl.fig ? pl.fig.g : "") + "°. L'AUTRE : ?", tw: "CE DESSIN EST TORDU. SEULS LES NOMBRES SONT VRAIS.", cases: "SANS AIDE. 3 RÉUSSITES DU PREMIER COUP : TA CARTE.", mix: "SANS AIDE. ANGLE DROIT OU LIGNE DROITE ? À TOI DE VOIR.", sum: pl.fig && pl.fig.sum ? "2 ANGLES COLLÉS : " + pl.fig.p + "° ET " + pl.fig.g + "°. LES DEUX ENSEMBLE : ?" : "", w: pl.fig ? "TOUT L'ANGLE MESURE " + pl.fig.tot + "°. UNE PART : " + pl.fig.g + "°. L'AUTRE : ?" : "", mix3: "SANS AIDE, ET TOUT EST MÉLANGÉ. REGARDE BIEN CHAQUE FIGURE.", conf: G.confL.length > 1 ? "CONFIRME TES " + G.confL.length + " CARTES : " + 2 * G.confL.length + " FIGURES SANS AIDE." : "CONFIRME TA CARTE : 2 FIGURES SANS AIDE." }[h.kind], col: C.wht, t: 0, then() { G.lock = false; G.t0 = performance.now(); G.idle = 0; G.still = 0; } };
+        G.hello = null; G.wait = { s: { g: "UNE PART MESURE " + (pl.fig ? pl.fig.g : "") + "°. L'AUTRE : ?", tw: "CE DESSIN EST TORDU. SEULS LES NOMBRES SONT VRAIS.", cases: "SANS AIDE. 3 RÉUSSITES DU PREMIER COUP : TA CARTE.", mix: "SANS AIDE. ANGLE DROIT OU LIGNE DROITE ? À TOI DE VOIR.", sum: pl.fig && pl.fig.sum ? "2 ANGLES COLLÉS : " + pl.fig.p + "° ET " + pl.fig.g + "°. LES DEUX ENSEMBLE : ?" : "", w: pl.fig ? "TOUT L'ANGLE MESURE " + pl.fig.tot + "°. UNE PART : " + pl.fig.g + "°. L'AUTRE : ?" : "", mix3: "SANS AIDE, ET TOUT EST MÉLANGÉ. REGARDE BIEN CHAQUE FIGURE.", pf1: "TROUVE L'ANGLE. ¶ APRÈS, PROUVE-LE.", pfmix: "TOUT EST MÉLANGÉ, ¶ ET LES DESSINS SONT TORDUS.", conf: G.confL.length > 1 ? "CONFIRME TES " + G.confL.length + " CARTES : " + 2 * G.confL.length + " FIGURES SANS AIDE." : "CONFIRME TA CARTE : 2 FIGURES SANS AIDE." }[h.kind], col: C.wht, t: 0, then() { G.lock = false; G.t0 = performance.now(); G.idle = 0; G.still = 0; } };
       }
     }
     if (G.mode === "turn" && !G.wait && !G.lock) {
@@ -3925,6 +4012,7 @@ function chip(s, p, col, bg, size = 17) { return anchor(text(s, p[0], p[1], { si
 function drawPlate(now, pl) {
   const k = G.k, cw = cen(k), c = S2(cw), z = CAM.z, Rp = R0 * z, h0 = G.hd[k], t = G.turn, e = pl.exitNow, ha = h0 + rad(t), free = pl.tricks || pl.draw || pl.mes, late = [];
   const ground = (pl.draw && G.dz >= 1) || pl.mes || pl.fig;   // un dessin est-il posé au sol ?
+  if (G.pf) G.pf.els = [];   /* 0.43 : ce qui se touche pendant la preuve est relevé à chaque image */
   // les rails qui partent du plateau
   if (!pl.fog && !free && !pl.fig) { const far = pol(cw, LEG, h0 + rad(e)); rail(pol(cw, R0, h0 + rad(e)), far); ring(far, 0.5); }
   if (free && G.step === "exit") rail(pol(cw, R0, h0 + rad(e)), pol(cw, R0 + (LEG - R0) * easeOut(G.build), h0 + rad(e)));
@@ -3957,20 +4045,21 @@ function drawPlate(now, pl) {
         wedge(c, Rp * 0.94, h0, h0 + (ac - h0) * po, "rgba(150,120,255,.42)"); wedge(c, Rp * 0.94, ac, ac + (a1 - ac) * po, "rgba(255,79,163,.42)");
         seg([c[0] + jit, c[1]], pol([c[0] + jit, c[1]], Rp * L[2], ac), C.wht, 3);
         const l1 = pol(c, Rp * 0.78, (h0 + ac) / 2), l2 = pol(c, Rp * 0.78, (ac + a1) / 2);
-        late.push(() => { chip(D(nb(F.p)), l1, C.wht, "rgba(96,70,200,.95)"); chip(D(nb(F.g)), l2, C.wht, "rgba(180,40,110,.94)"); });
+        late.push(() => { pfEl("p", l1, chip(D(nb(F.p)), l1, C.wht, "rgba(96,70,200,.95)")); pfEl("g", l2, chip(D(nb(F.g)), l2, C.wht, "rgba(180,40,110,.94)")); });
         if (G.paint >= 1) arcTot(c, Rp, h0, a1, D(tt), !G.unGo && !G.given, pl, late);
       } else {
         const al = h0 + rad(s * la), ap = h0 + rad(s * (tt - (tt - la) * po)), rq = F.w ? 0.78 : 0.6, rg = F.w ? 0.78 : 0.7;
         wedge(c, Rp * 0.94, ap, a1, "rgba(255,79,163,.42)");
         seg([c[0] + jit, c[1]], pol([c[0] + jit, c[1]], Rp * L[2], al), C.wht, 3, bent ? [9, 7] : null);   // le trait qui coupe (en pointillés tant que le dessin est tordu)
         const gv = nb(F.g), lg = pol(c, Rp * (F.w ? awayR(c, Rp, rg, (al + a1) / 2, pol(c, Rp * 0.4, (h0 + a1) / 2), D(F.g), D(tt)) : rg), (al + a1) / 2);
-        late.push(() => chip(D(gv), lg, C.wht, "rgba(180,40,110,.94)"));
+        late.push(() => pfEl("g", lg, chip(D(gv), lg, C.wht, "rgba(180,40,110,.94)")));
         if (!G.unGo && !G.given && G.paint >= 1) { const lq = pol(c, Rp * rq, (h0 + al) / 2); late.push(() => { const b = chip("?", lq, C.ink, "rgba(255,210,63,.96)", 20); if (b) nudge(pl, b.x, b.y, b.w, b.h, 8); }); }
         if (F.w && G.paint >= 1) arcTot(c, Rp, h0, a1, D(tt), false, pl, late);
       }
     }
     use("angle"); seg(c, pol(c, Rp * L[0], h0), C.wht, 5); seg(c, pol(c, Rp * L[1], a1), C.wht, 5, dashEnd);
     if (tt === 90 && (!pl.draw || G.dz >= 2)) squareAt(c, h0, s, Rp * 0.3);
+    if (G.pf && pl.fig) pfMarks(c, Rp, h0, a1, s, L);
   }
   // la trace du virage : du pointillé « tout droit » jusqu'au phare (elle naît du geste)
   if (t !== 0) {
@@ -3991,8 +4080,8 @@ function drawPlate(now, pl) {
   late.forEach(f => f());   // les nombres passent par-dessus le phare : jamais barrés
   if (pl.rider && pl.say !== undefined) bubble(c, Rp, pl, h0);
   // le compteur : le nombre du virage, posé au milieu de son arc
-  if (KNOWN.has("compteur") && (G.mode === "turn" || G.mode === "go")) { use("compteur"); const coin = q => q[1] < 78 && (q[0] < 132 || q[0] > W - 96); let am = h0 + rad(t / 2); for (let i = 1; i < 12 && coin(pol(c, Rp + 24, am)); i++) { const q = [am + i * 0.14, am - i * 0.14].find(v => !coin(pol(c, Rp + 24, v))); if (q !== undefined) am = q; } const lp = pol(c, Rp + 24, am), rim = pol(c, Rp, am);   /* (0.16 : le compteur ne se pose jamais contre le bouton du coin : il glisse le long de la roue ; vu en couché, « 180° » contre FIN) */
-    anchor(text(D(Math.abs(t)), lp[0], lp[1], { size: 22, wt: 900, col: C.yel, bg: "rgba(16,19,42,.92)", pad: 5 }), rim[0], rim[1], 34); }
+  if (KNOWN.has("compteur") && (G.mode === "turn" || G.mode === "go")) { use("compteur"); const cz = G.casesOn && KNOWN.has("cases") && G.run !== "conf" ? 226 : 132 /* (0.43 : ni derrière les 3 cases, à droite du MENU : vu couché, « 50° » caché sous elles, alors que la preuve parle de lui) */, coin = q => q[1] < 78 && (q[0] < cz || q[0] > W - 96); let am = h0 + rad(t / 2); for (let i = 1; i < 12 && coin(pol(c, Rp + 24, am)); i++) { const q = [am + i * 0.14, am - i * 0.14].find(v => !coin(pol(c, Rp + 24, v))); if (q !== undefined) am = q; } const lp = pol(c, Rp + 24, am), rim = pol(c, Rp, am);   /* (0.16 : le compteur ne se pose jamais contre le bouton du coin : il glisse le long de la roue ; vu en couché, « 180° » contre FIN) */
+    const cb = anchor(text(D(Math.abs(t)), lp[0], lp[1], { size: 22, wt: 900, col: C.yel, bg: "rgba(16,19,42,.92)", pad: 5 }), rim[0], rim[1], 34); if (G.pf && cb) G.pf.els.push({ id: "q", x: lp[0], y: lp[1], hw: cb.w / 2 + 4, hh: cb.h / 2 + 4 }); }
   // la main qui montre le geste (au 1er plateau, puis seulement si on ne fait rien depuis longtemps ; jamais là où elle donnerait la réponse ou montrerait un côté)
   const idleMax = pl.hand && !G.ever ? 0.6 : 8;
   if (G.mode === "turn" && !G.wait && !G.given && !G.lock && !pl.fog && !pl.fig && !((pl.draw || pl.mes) && G.step === "exit" && same(t, e)) && G.idle > idleMax) {
@@ -4000,12 +4089,45 @@ function drawPlate(now, pl) {
     const u = (now / 2200) % 1, a = ha + rad((dest - (pl.tricks ? 0 : t)) * ease(Math.min(1, u * 1.4))), p = pol(c, Rp * 0.8, a); handShape(p[0] + 6, p[1] + 22, u < 0.9 ? 0.95 : 0.3, true); G.handOn = true;
   }
 }
+function pfEl(id, p, b) {   /* 0.43 : un nombre de la figure, pendant la preuve : il se touche ; choisi, il est cerclé de jaune */
+  const f = G.pf; if (!f || !b) return b; f.els.push({ id, x: p[0], y: p[1], hw: b.w / 2 + 4, hh: b.h / 2 + 4 });
+  if (f.got.includes(id)) { ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 3.5; rr(b.x - 7, b.y - 7, b.w + 14, b.h + 14, 10); ctx.stroke(); ctx.restore(); }
+  return b;
+}
+function pfMarks(c, Rp, h0, a1, s, L) {   /* 0.43 : le petit carré (angle droit) et la ligne droite se touchent aussi : ce sont des données ; choisis, ils passent au jaune */
+  const f = G.pf;
+  if (f.kind === "C") { const q = Rp * 0.3, m = pol(pol(c, q / 2, h0), q / 2, h0 + s * Math.PI / 2); f.els.push({ id: "sq", x: m[0], y: m[1], hw: Math.max(22, q / 2 + 6), hh: Math.max(22, q / 2 + 6) });
+    if (f.got.includes("sq")) { const A = pol(c, q, h0), B = pol(A, q, h0 + s * Math.PI / 2), Cc = pol(c, q, h0 + s * Math.PI / 2); ctx.save(); ctx.fillStyle = "rgba(255,210,63,.38)"; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(Cc[0], Cc[1]); ctx.closePath(); ctx.fill(); ctx.restore(); squareAt(c, h0, s, q, C.yel); } }
+  if (f.kind === "L") { const e0 = pol(c, Rp * L[0], h0), e1 = pol(c, Rp * L[1], a1), m = pol(c, Rp * L[1] * 0.9, a1); f.els.push({ id: "ln", x: m[0], y: m[1], hw: 14, hh: 14, seg: [[pol(c, Rp * 0.34, h0), e0], [pol(c, Rp * 0.34, a1), e1]] });
+    if (f.got.includes("ln")) { seg(c, e0, C.yel, 6); seg(c, e1, C.yel, 6); } }
+}
+function pfBrk(s, w, z) { return s.split(" ¶ ").map(l => { const j = l.replace(/ \| /g, " "); return tw(j, z, 900) <= w ? j : l.replace(/ \| /g, " ¶ "); }).join(" ¶ "); }   /* « | » : une coupe qui ne sert que si la ligne ne tient pas */
+function pfPara(s, cx, y0, w, y1, col) {   /* un texte de la preuve dans sa zone : la plus grande taille (19 à 16) où chaque ligne tient, coupes choisies comprises */
+  let z = 19, t; for (;;) { t = pfBrk(s, w, z); const L = t.split(" ¶ "); if ((L.every(l => tw(l, z, 900) <= w) && L.length * z * 1.3 <= y1 - y0) || z <= 16) break; z--; }
+  return para(t, cx, y0, w, y1, col, z);
+}
+function pfHud(U) {   /* les boutons de la preuve : MONTRE-MOI (1er temps, si on cherche), puis les 3 mots (2e temps) ; le curseur du clavier */
+  const f = G.pf;
+  if (f.st === 1) {
+    if (f.help && f.nx <= 0) btn("pf:aide", "MONTRE-MOI", ...U.go, { size: 18, fill: C.bg2, col: C.wht, bd: C.dim });
+    const L = f.els.filter(el => el.id !== "q"), el = f.kc >= 0 && L.length ? L[f.kc % L.length] : null;
+    if (el) { ctx.save(); ctx.strokeStyle = C.wht; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]); rr(el.x - el.hw - 8, el.y - el.hh - 8, 2 * el.hw + 16, 2 * el.hh + 16, 11); ctx.stroke(); ctx.restore(); }
+    return;
+  }
+  if (f.st !== 2) return;
+  for (let i = 0; i < 3; i++) {
+    const r = f.ord[i], [x, y, w, h] = U.rb(i), no = f.no.includes(r);
+    if (no) { ctx.save(); ctx.globalAlpha = 0.6; rr(x, y, w, h, 14); ctx.fillStyle = C.bg2; ctx.fill(); ctx.setLineDash([7, 6]); ctx.lineWidth = 2.5; ctx.strokeStyle = C.dim; ctx.stroke(); ctx.restore(); text(PFR[r], x + w / 2, y + h / 2, { size: 16, wt: 900, col: C.dim }); }
+    else btn("pf:r" + i, PFR[r], x, y, w, h, { size: 18, fill: C.bg2, col: C.wht, bd: C.wht });
+    if (f.kc === i && !no) { ctx.save(); ctx.strokeStyle = C.yel; ctx.lineWidth = 3; rr(x - 3, y - 3, w + 6, h + 6, 16); ctx.stroke(); ctx.restore(); }
+  }
+}
 function awayR(c, Rp, r, a, q, s1, s2) {   // un nombre s'écarte vers le bord tant que son étiquette toucherait celle du petit arc (vu le 20 décembre avec la vraie police, petit écran couché)
   const hw = (tw(s1, 17, 900) + tw(s2, 20, 900)) / 2 + 12; for (; r < 0.9; r += 0.02) { const p = pol(c, Rp * r, a); if (Math.abs(p[0] - q[0]) >= hw || Math.abs(p[1] - q[1]) >= 31) break; } return r;
 }
 function arcTot(c, Rp, a0, a1, s, ask, pl, late) {   // le petit arc près du centre : TOUT l'angle, d'un côté à l'autre, et son nombre (ou « ? » quand c'est lui qu'on cherche)
   use("arc"); const r = Rp * 0.4, p = pol(c, r, (a0 + a1) / 2); ctx.save(); ctx.strokeStyle = ask ? C.yel : C.wht; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(c[0], c[1], r, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke(); ctx.restore();
-  late.push(() => { if (!ask) return chip(s, p, C.wht, "rgba(16,19,42,.95)"); const b = chip("?", p, C.ink, "rgba(255,210,63,.96)", 20); if (b) nudge(pl, b.x, b.y, b.w, b.h, 8); });
+  late.push(() => { if (!ask) return pfEl(pl && pl.fig && pl.fig.sum ? "q" : "t", p, chip(s, p, C.wht, "rgba(16,19,42,.95)")); const b = chip("?", p, C.ink, "rgba(255,210,63,.96)", 20); if (b) nudge(pl, b.x, b.y, b.w, b.h, 8); });
 }
 function arrowIcon(x, y, s, col) { ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3.5; ctx.lineCap = "round"; const a0 = -Math.PI * 0.5 - s * 2.1, a1 = -Math.PI * 0.5 + s * 2.1; ctx.beginPath(); ctx.arc(x, y, 12, a0, a1, s < 0); ctx.stroke(); const p = [x + 12 * Math.cos(a1), y + 12 * Math.sin(a1)], d = a1 + s * Math.PI / 2; ctx.beginPath(); ctx.moveTo(p[0] + 9 * Math.cos(d), p[1] + 9 * Math.sin(d)); ctx.lineTo(p[0] + 7 * Math.cos(d + 2.4), p[1] + 7 * Math.sin(d + 2.4)); ctx.lineTo(p[0] + 7 * Math.cos(d - 2.4), p[1] + 7 * Math.sin(d - 2.4)); ctx.closePath(); ctx.fill(); ctx.restore(); }
 function nudge(pl, x, y, w, h, r) {   // dans le brouillard, si on ne fait rien depuis longtemps : ce qu'il faut lire bat doucement (jamais une main : elle montrerait un côté)
@@ -4067,13 +4189,14 @@ function mapStrip(cx, y, w, lit = 1) {   // les 5 quartiers des Rails : ceux qui
 }
 function capNow() {
   const pl = at(); if (!pl) return null;
-  if (G.wait) return G.wait.eq ? null : [G.wait.s, G.wait.col];
-  if (G.msg && !seeCons(G.msg)) return [G.msg.s, G.msg.col];   /* 0.23 : le message reste tant qu'on veut ; le bouton CONSIGNE montre la consigne à sa place */
+  if (G.wait) return G.wait.eq ? null : [G.wait.s, G.wait.col, G.wait.raw];
+  if (G.msg && !seeCons(G.msg)) return [G.msg.s, G.msg.col, G.msg.raw];   /* 0.23 : le message reste tant qu'on veut ; le bouton CONSIGNE montre la consigne à sa place */
   return capBase();
 }
 function capBase() {   // la consigne du moment, sans le message qui la cache
   const pl = at(); if (!pl) return null;
   if (G.lock) return null;
+  if (G.pf) { const r = pfCap(); return [r.replace(/ \| /g, " "), C.wht, r]; }   /* 0.43 : la consigne de la preuve */
   if (pl.tricks) return TRICK[G.step] ? [TRICK[G.step][0], C.wht] : null;
   if (pl.draw) return G.step === "q" ? ["REFAIS UN QUART DE TOUR", C.wht] : G.step === "d" ? ["REFAIS UN DEMI-TOUR", C.wht] : null;
   if (pl.mes) return G.step === "trait" ? ["TOURNE JUSQU'AU TRAIT ROSE", C.wht] : G.step === "bout" ? [TOT(pl) === 180 ? "CONTINUE JUSQU'AU BOUT DE LA LIGNE" : "CONTINUE JUSQU'AU DERNIER TRAIT", C.wht] : null;
@@ -4084,10 +4207,11 @@ function hud(U, now) {
   const pl = at();
   // derrière les textes et les boutons : un fond sombre, pour que rien de la ville ne passe dessous
   if (U.land) { const g = ctx.createLinearGradient(U.colx - 30, 0, U.colx + 10, 0); g.addColorStop(0, "rgba(9,11,24,0)"); g.addColorStop(1, "rgba(9,11,24,.94)"); ctx.fillStyle = g; ctx.fillRect(U.colx - 30, 0, W, H); }
-  else { let g = ctx.createLinearGradient(0, U.top - 6, 0, U.top + 22); g.addColorStop(0, "rgba(9,11,24,.94)"); g.addColorStop(1, "rgba(9,11,24,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, U.top + 22); g = ctx.createLinearGradient(0, H - 106, 0, H - 78); g.addColorStop(0, "rgba(9,11,24,0)"); g.addColorStop(1, "rgba(9,11,24,.94)"); ctx.fillStyle = g; ctx.fillRect(0, H - 106, W, 106); }
+  else { const gt = G.pf ? 4 : 22, gb = G.pf ? 162 : 106, gh = G.pf ? 12 : 28;   /* (pendant une preuve, le bas porte 3 boutons : le fond sombre monte avec eux, et son bord est court pour ne pas voiler le nombre du virage) */
+    let g = ctx.createLinearGradient(0, U.top - 6, 0, U.top + gt); g.addColorStop(0, "rgba(9,11,24,.94)"); g.addColorStop(1, "rgba(9,11,24,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, U.top + gt); g = ctx.createLinearGradient(0, H - gb, 0, H - gb + gh); g.addColorStop(0, "rgba(9,11,24,0)"); g.addColorStop(1, "rgba(9,11,24,.94)"); ctx.fillStyle = g; ctx.fillRect(0, H - gb, W, gb); }
   // les 3 cases de la carte (une case = une réussite du premier coup, sans aide)
   const cb = consBtn(pl && G.msg && G.msg.col !== C.grn && !G.wait && capBase() ? G.msg : null, U.land ? U.go[0] : 96, U.land ? 64 : 8) && !U.land, cx0 = casesX(cb);   /* (couché : le bouton CONSIGNE va dans la colonne du texte, au-dessus de lui ; en haut à gauche, il passait sur les nombres du cadran : vu par le robot à 568 × 320) */
-  if (G.casesOn && KNOWN.has("cases") && G.run !== "conf" && cx0 >= 0) { use("cases"); for (let i = 0; i < 3; i++) { const x = cx0 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < CS(G.cardN)) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); if (G.cardN === 2) { ctx.lineWidth = 2; ctx.strokeStyle = C.dim; ctx.beginPath(); ctx.moveTo(x + 4, y + 18); ctx.lineTo(x + 17, y + 18); ctx.moveTo(x + 10, y + 18); ctx.lineTo(x + 14, y + 9); ctx.stroke(); } if (G.cardN === 3) { ctx.lineWidth = 2; ctx.strokeStyle = C.dim; ctx.beginPath(); ctx.moveTo(x + 17, y + 21); ctx.lineTo(x + 4, y + 21); ctx.lineTo(x + 15, y + 12); ctx.moveTo(x + 4, y + 21); ctx.lineTo(x + 8, y + 7); ctx.stroke(); } } } }   // (2e carte : une petite ligne droite dans la case vide, pour dire quelles figures la remplissent)
+  if (G.casesOn && KNOWN.has("cases") && G.run !== "conf" && cx0 >= 0) { use("cases"); for (let i = 0; i < 3; i++) { const x = cx0 + i * 27, y = 15; rr(x, y, 21, 29, 5); if (i < (G.run === "pvr" ? SAVE.pfc || 0 : CS(G.cardN))) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 15); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 16, y + 9); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); if (G.cardN === 2) { ctx.lineWidth = 2; ctx.strokeStyle = C.dim; ctx.beginPath(); ctx.moveTo(x + 4, y + 18); ctx.lineTo(x + 17, y + 18); ctx.moveTo(x + 10, y + 18); ctx.lineTo(x + 14, y + 9); ctx.stroke(); } if (G.cardN === 3) { ctx.lineWidth = 2; ctx.strokeStyle = C.dim; ctx.beginPath(); ctx.moveTo(x + 17, y + 21); ctx.lineTo(x + 4, y + 21); ctx.lineTo(x + 15, y + 12); ctx.moveTo(x + 4, y + 21); ctx.lineTo(x + 8, y + 7); ctx.stroke(); } } } }   // (2e carte : une petite ligne droite dans la case vide, pour dire quelles figures la remplissent)
   if (G.run === "train") {   // la piste libre : on sort quand on veut ; ce qu'on y gagne se voit
     const sl = G.lv === 3 ? "SÉRIE " + SERIE : String(SAVE.lum || 0), wl = tw(sl, 17, 900), pop = G.pop && now - G.pop.at < 1600;
     if (U.land) {   // téléphone couché : à droite du plateau (à gauche, le nombre du curseur passait dessous quand la flèche pointe vers le haut : vu par le robot à 568 × 320)
@@ -4099,12 +4223,16 @@ function hud(U, now) {
     }
   }
   if (!pl) return;
-  const cp = capNow(); if (cp) para(cp[0], U.cap[0], U.cap[1], U.cap[2], U.cap[3], cp[1]);
+  const cp = capNow();
+  if (cp && G.wait && G.wait.pf && U.pz) { text("C'EST PROUVÉ.", U.pt[0], (U.pt[1] + U.pt[3]) / 2, { size: 19, wt: 900, col: C.grn }); pfPara(cp[2], U.pz[0], U.pz[1], U.pz[2], U.pz[3], cp[1]); }   /* 0.43 : les 3 lignes de la preuve, à leur place (en bas, au-dessus de SUITE) */
+  else if (cp && G.pf) pfPara(cp[2] || cp[0], U.cap[0], U.cap[1], U.cap[2], U.cap[3], cp[1]);
+  else if (cp) para(cp[0], U.cap[0], U.cap[1], U.cap[2], U.cap[3], cp[1]);
+  if (G.pf && !G.wait) pfHud(U);
   if (G.wait && G.wait.eq) eqLine([[G.wait.eq[0] + "°", G.wait.sum ? VIO : C.yel], ["+", C.wht], [G.wait.eq[1] + "°", C.pink], ["= " + (G.wait.tot || 90) + "°", G.wait.sum ? C.yel : C.wht]], U.cap[0], U.eqY, U.cap[2], G.wait.tot || 90);   // le calcul fait
   else if (pl.fig && (pl.eqHelp || G.eqOn) && !G.lock && !G.unGo && !G.wait) eqLine(pl.fig.sum ? [[pl.fig.p + "°", VIO], ["+", C.wht], [pl.fig.g + "°", C.pink], ["= ?", C.yel]] : [["?", C.yel], ["+", C.wht], [pl.fig.g + "°", C.pink], ["= " + pl.fig.tot + "°", C.wht]], U.cap[0], U.eqY, U.cap[2], pl.fig.tot);   // le calcul à trous (l'aide)
   if (G.mode === "turn") {
     if (G.wait) { if (G.wait.t > 0.4) btn("go", "SUITE", ...U.go, { size: 22, fill: C.grn }); hit("go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }
-    else if (!((pl.tricks || pl.draw || pl.mes) && G.step !== "exit") && !G.lock) { const on = G.given || (same(G.turn, pl.exitNow) && !pl.fog && !pl.fig); ctx.save(); ctx.globalAlpha = on && !calm() ? 0.82 + 0.18 * Math.abs(Math.sin(now / 260)) : 1; btn("go", "ROULE", ...U.go, { size: 22 }); ctx.restore(); hit("go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }   // le bouton se touche aussi sur son bord ; il ne bat jamais là où ce serait donner la réponse
+    else if (!((pl.tricks || pl.draw || pl.mes) && G.step !== "exit") && !G.lock && !G.pf) { const on = G.given || (same(G.turn, pl.exitNow) && !pl.fog && !pl.fig); ctx.save(); ctx.globalAlpha = on && !calm() ? 0.82 + 0.18 * Math.abs(Math.sin(now / 260)) : 1; btn("go", "ROULE", ...U.go, { size: 22 }); ctx.restore(); hit("go", U.go[0] - 10, U.go[1] - 10, U.go[2] + 20, U.go[3] + 20); }   // le bouton se touche aussi sur son bord ; il ne bat jamais là où ce serait donner la réponse
   }
 }
 function titleScreen(now) {
@@ -4134,7 +4262,23 @@ function cardScreen() {   // la carte : réussie aujourd'hui, à confirmer un au
   if (A(1.1) > 0) lines(ok ? (k > 1 ? "ELLES SONT À TOI POUR DE BON" : "ELLE EST À TOI POUR DE BON") : "À CONFIRMER UN AUTRE JOUR", W / 2, ly, W - 28, 16, C.wht, A(1.1));
   if (G.et > 1.5 || calm()) { const gw = Math.min(W - 40, 300); btn("next", "SUITE", W / 2 - gw / 2, H - 56 - 28, gw, 56, { size: 20, fill: C.grn }); }
 }
+function caseRow(cx, y, n, a = 1) {   /* 0.43 : les 3 cases, sur un écran de fin */
+  ctx.save(); ctx.globalAlpha = a; for (let i = 0; i < 3; i++) { const x = cx - 43 + i * 31; rr(x, y, 24, 32, 6); if (i < n) { ctx.fillStyle = C.grn; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + 6, y + 17); ctx.lineTo(x + 10, y + 22); ctx.lineTo(x + 18, y + 10); ctx.stroke(); } else { ctx.fillStyle = "rgba(16,19,42,.85)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.wht; ctx.stroke(); } } ctx.restore();
+}
+function pvrEnd() {   /* 0.43 : la fin de « PROUVE TON VIRAGE » : ce qu'on sait faire, les 3 cases, et où ça revient */
+  const A = t => calm() ? 1 : clamp((G.et - t) / 0.4, 0, 1), short = H < 420, z = clamp(W * 0.06, 20, 28), w = Math.min(W - 28, 520), n = SAVE.pfc || 0, s1 = "PROUVE TON VIRAGE", gw = Math.min(W - 40, 300), o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim };
+  let y = short ? 34 : Math.max(76, H * 0.11); text(s1, W / 2, y, { size: fitSize(s1, W - 230, z, 18, 900), wt: 900, col: C.yel, a: A(0.1) }); y += z * 0.6 + (short ? 22 : 40);
+  y = lines("TU TROUVES L'ANGLE, ¶ ET TU LE PROUVES.", W / 2, y, w, short ? 16 : 19, C.wht, A(0.5)) + (short ? 2 : 14);
+  caseRow(W / 2, y - 8, n, A(0.9)); y += short ? 44 : 56;
+  y = lines(n >= 3 ? "3 CASES : C'EST À TOI." : n ? n + " CASE" + (n > 1 ? "S" : "") + " SUR 3, GARDÉE" + (n > 1 ? "S" : "") + "." : "UNE CASE = UNE PREUVE ¶ DU PREMIER COUP.", W / 2, y, w, 16, C.grn, A(0.9)) + (short ? 4 : 14);
+  const by = short ? H - 8 - 48 : H - 28 - 48 - 66; if (y + 34 < by - 8) lines("DANS LA PISTE LIBRE, ¶ 2 VIRAGES SUR 8 SE PROUVENT.", W / 2, y, w, 16, C.wht, A(1.3));
+  if (G.et > 1.7 || calm()) {
+    if (short) { const bw = (Math.min(W, 620) - 52) / 2, x = W / 2 - bw - 6; btn("pvagain", "ENCORE", x, by, bw, 48, { size: 18, fill: C.grn }); btn("again", retL(), x + bw + 12, by, bw, 48, o2); }
+    else { btn("pvagain", "ENCORE", W / 2 - gw / 2, by, gw, 56, { size: 20, fill: C.grn }); btn("again", retL(), W / 2 - gw / 2, by + 66, gw, 48, o2); }
+  }
+}
 function endScreen() {   // une fin qui ouvre : la ville continue, ce qui est gagné est gardé, et le quartier suivant s'ouvre
+  if (G.run === "pvr") return pvrEnd();
   const A = t => calm() ? 1 : clamp((G.et - t) / 0.4, 0, 1), short = H < 420, z = clamp(W * 0.06, 20, 28), n = band(), w = Math.min(W - 28, 520), s1 = "LA VILLE CONTINUE", lit = litQ(), nx = nextRun();
   let y = short ? 34 : Math.max(76, H * 0.11); text(s1, W / 2, y, { size: fitSize(s1, W - 230, z, 18, 900), wt: 900, col: C.yel, a: A(0.1) });
   y += z * 0.6 + (short ? 34 : 56); ctx.save(); ctx.globalAlpha = A(0.5); mapStrip(W / 2, y, Math.min(W - 64, 420), lit); ctx.restore();
@@ -4213,7 +4357,7 @@ function devPanel() {
     ${h3("La preuve du triangle : 9 moments")}${fam("prt", F.prt)}
     ${h3("Le triangle ABC : 7 moments")}${fam("abc", F.abc)}
     ${h3("La radio (les noms des angles) : un moment")}${RADIO.ids().map((id, i) => b("r:" + i, (i + 1) + " · " + id)).join("")}
-    ${h3("Ailleurs")}${b("m3", "Les Miroirs")}${b("piste", "La piste libre")}
+    ${h3("Ailleurs")}${b("m3", "Les Miroirs")}${b("piste", "La piste libre")}${b("pvr", "Prouve ton virage")}
     ${h3("Installer le jeu (pour jouer sans internet)")}<div data-hl style="margin:2px 0 6px">${(matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "Tu joues depuis l'icône de l'écran d'accueil : le jeu est installé. " : "") + (HL ? "Le jeu est gardé sur cet appareil : il s'ouvre sans internet." : "Le jeu n'est pas encore gardé sur cet appareil : laisse-le ouvert quelques secondes avec internet, puis rouvre ce panneau.")}</div>${INST ? b("inst", "Installer sur cet appareil") : ""}
     <div style="margin:6px 0 2px">Téléphone Android (Chrome) : les 3 points en haut à droite, puis « Ajouter à l'écran d'accueil ». iPhone ou iPad (Safari) : le bouton Partager (un carré avec une flèche vers le haut), puis « Sur l'écran d'accueil ». Sur iPhone, l'icône garde sa propre partie, à part de celle de Safari.</div>
     ${h3("Ma partie")}${b("cartes", "Recevoir toutes les cartes")}${b("demain", "Passer à demain (confirmer les cartes)")}${b("efface", "Tout effacer", "#2a2f5a", "#ff9a3c")}${b("sortir", "Quitter l'accès adulte")}
@@ -4224,6 +4368,7 @@ function devPanel() {
     if (/^q:\d$/.test(k)) { devClose(); return press("q" + k[2]); }
     if (k[0] === "f") { const [, f, i] = k.split(":"); devClose(); reset(); G.ph = "plan"; jlog("adulte : aller à", { histoire: f, moment: +i + 1 }); return PLAN.enter("adulte", { fam: f, k: +i }); }
     if (/^r:\d+$/.test(k)) { devClose(); reset(); G.ph = "radio"; jlog("adulte : aller à", { histoire: "radio", moment: +k.slice(2) + 1 }); return RADIO.enter({ k: +k.slice(2) }); }
+    if (k === "pvr") { devClose(); return press("tpvr"); }
     if (k === "m3" || k === "piste") { devClose(); return press(k); }
     if (k === "cartes") { const c = () => ({ day: today(), ok: false }), pl = SAVE.pl || (SAVE.pl = {}), m4 = SAVE.m4 || (SAVE.m4 = {});
       Object.assign(SAVE, { cmd: true, card: SAVE.card || c(), card2: SAVE.card2 || c(), card3: SAVE.card3 || c(), cases: 3, c2: 3, c3: 3 }); Object.assign(m4, { vu: true, hello: true, c: 3, card: m4.card || c() });
@@ -4239,9 +4384,9 @@ if (ADULTE0) setTimeout(devAsk, 400);
 function cityScreen() {   // la ville : les 7 mondes (un seul ouvert), un seul gros bouton (la suite), et ce qui est à toi
   /* (0.23 : le bouton ADULTE de la ville est parti : l'accès adulte est en bas du MENU, sur tous les écrans) */
   const land = W > H * 1.2 && H < 600, m = 12, lit = litQ(), cw = Math.min(W, 560), done = !!(SAVE.card && SAVE.card2), conf = canConf();
-  const E7 = RADIO.etat(), E4 = BANDE.etat(), next4 = done && !conf && !E4.card, conf4 = !conf && E4.conf, next3 = done && !conf && !conf4 && !next4 && !SAVE.card3, E5 = PLAN.etat(), conf5 = !conf && !conf4 && E5.conf, next5 = done && !conf && !conf4 && !next4 && !!SAVE.card3 && !E5.card, conf6 = !conf && !conf4 && !conf5 && E5.confJ, next6 = done && !conf && !conf4 && !conf5 && !conf6 && !next4 && !!SAVE.card3 && !!E5.card && !E5.pv, next7 = done && !conf && !conf4 && !conf5 && !conf6 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !E5.jcard, wait1 = RC.some(n => SAVE[CK(n)] && !SAVE[CK(n)].ok) || (E4.card && !E4.card.ok) || (E5.card && !E5.card.ok) || (E5.jcard && !E5.jcard.ok) || (E7.card && !E7.card.ok), conf8 = !conf && !conf4 && !conf5 && !conf6 && E7.conf, next8 = done && !conf && !conf4 && !conf5 && !conf6 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !E7.card, next9 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && !E7.dv, next10 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && !E7.fb, next11 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && !E7.rl, next12 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && !E5.iv, next13 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && !E5.cv, next14 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && !E5.kv, next15 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && !E5.av, next16 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && !E5.tv, next17 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && !E5.ov, next18 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && !E5.gv, next19 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && !E5.mv, next20 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && !E5.bv, next21 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && E5.bv && !E5.wv, next22 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && E5.bv && E5.wv && !E7.sg, next23 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && E5.bv && E5.wv && E7.sg && !E5.rv, next24 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && E5.bv && E5.wv && E7.sg && E5.rv && !E5.yv, next25 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && E5.bv && E5.wv && E7.sg && E5.rv && E5.yv && !E5.qv, next26 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && E5.bv && E5.wv && E7.sg && E5.rv && E5.yv && E5.qv && !E5.lv;   /* 0.41 : puis la preuve du triangle */   /* 0.40 : puis les triangles qui ont un nom */   /* 0.39 : puis le triangle */   /* 0.38 : puis les signes du cahier (à la radio) */   /* 0.36 : puis tracer un angle */   /* 0.35 : puis mesurer un angle */   /* 0.34 : puis aigu ou obtus */   /* 0.33 : puis le tour complet */   /* 0.32 : puis « le tri » */   /* 0.31 : puis « tout droit ? » */   /* 0.30 : puis « donc parallèles ? » */   /* 0.29 : puis « du même côté : 180° à eux 2 » */   /* 0.27 : puis « parallèles ou pas ? » (l'autre sens de la règle) */   /* 0.21 : puis la preuve en 2 pas */   /* 0.19 : puis la preuve à fabriquer */   /* 0.18 : après la carte LE NOM, la radio continue (le nom des droites, le signe //) */
-  const l1 = conf || conf4 || conf5 || conf6 || conf8 ? "CONFIRMER" : done && !next4 && !next3 && !next5 && !next6 && !next7 && !next8 && !next9 && !next10 && !next11 && !next12 && !next13 && !next14 && !next15 && !next16 && !next17 && !next18 && !next19 && !next20 && !next21 && !next22 && !next23 && !next24 && !next25 && !next26 ? "REJOUER" : "CONTINUER";   // (des mots courts : la ligne du dessus dit quoi)
-  const info = G.cmsg || (conf ? (confList().length > 1 ? "AUJOURD'HUI : CONFIRME TES " + confList().length + " CARTES" : "AUJOURD'HUI : CONFIRME TA CARTE") : conf4 || conf5 || conf6 || conf8 ? "AUJOURD'HUI : CONFIRME TA CARTE" : next4 ? "LA SUITE : LES MIROIRS" : next3 ? "LA SUITE : LES ANGLES VOISINS" : next5 ? "LA SUITE : LA CROIX" : next6 ? "LA SUITE : COMMENT TU LE SAIS ?" : next7 ? "LA SUITE : LES PARALLÈLES" : next8 ? "LA SUITE : LA RADIO" : next9 ? "LA SUITE : LE NOM DES RAILS" : next10 ? "LA SUITE : ÉCRIS LA PREUVE" : next11 ? "LA SUITE : LA PREUVE EN 2 PAS" : next12 ? "LA SUITE : PARALLÈLES OU PAS ?" : next13 ? "LA SUITE : DU MÊME CÔTÉ" : next14 ? "LA SUITE : DONC PARALLÈLES ?" : next15 ? "LA SUITE : TOUT DROIT ?" : next16 ? "LA SUITE : LE TRI" : next17 ? "LA SUITE : LE TOUR COMPLET" : next18 ? "LA SUITE : POINTU OU LARGE ?" : next19 ? "LA SUITE : MESURER UN ANGLE" : next20 ? "LA SUITE : TRACER UN ANGLE" : next21 ? "LA SUITE : LES MOTS DU CAHIER" : next22 ? "LA SUITE : LES SIGNES DU CAHIER" : next23 ? "LA SUITE : LE TRIANGLE" : next24 ? "LA SUITE : 3 TRIANGLES, 3 NOMS" : next25 ? "LA SUITE : LA PREUVE DU TRIANGLE" : next26 ? "LA SUITE : LE TRIANGLE ABC" : done ? (wait1 ? "TES CARTES SE CONFIRMENT UN AUTRE JOUR" : "LA SUITE ARRIVE BIENTÔT") : !SAVE.card ? "LA SUITE : L'ANGLE DROIT" : "LA SUITE : LA LIGNE DROITE");
+  const E7 = RADIO.etat(), E4 = BANDE.etat(), next4 = done && !conf && !E4.card, conf4 = !conf && E4.conf, next3 = done && !conf && !conf4 && !next4 && !SAVE.card3, E5 = PLAN.etat(), conf5 = !conf && !conf4 && E5.conf, next5 = done && !conf && !conf4 && !next4 && !!SAVE.card3 && !E5.card, conf6 = !conf && !conf4 && !conf5 && E5.confJ, next6 = done && !conf && !conf4 && !conf5 && !conf6 && !next4 && !!SAVE.card3 && !!E5.card && !E5.pv, next7 = done && !conf && !conf4 && !conf5 && !conf6 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !E5.jcard, wait1 = RC.some(n => SAVE[CK(n)] && !SAVE[CK(n)].ok) || (E4.card && !E4.card.ok) || (E5.card && !E5.card.ok) || (E5.jcard && !E5.jcard.ok) || (E7.card && !E7.card.ok), conf8 = !conf && !conf4 && !conf5 && !conf6 && E7.conf, next8 = done && !conf && !conf4 && !conf5 && !conf6 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !E7.card, next9 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && !E7.dv, next10 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && !E7.fb, next11 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && !E7.rl, next12 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && !E5.iv, next13 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && !E5.cv, next14 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && !E5.kv, next15 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && !E5.av, next16 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && !E5.tv, next17 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && !E5.ov, next18 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && !E5.gv, next19 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && !E5.mv, next20 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && !E5.bv, next21 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && E5.bv && !E5.wv, next22 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && E5.bv && E5.wv && !E7.sg, next23 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && E5.bv && E5.wv && E7.sg && !E5.rv, next24 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && E5.bv && E5.wv && E7.sg && E5.rv && !E5.yv, next25 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && E5.bv && E5.wv && E7.sg && E5.rv && E5.yv && !E5.qv, next26 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && E5.bv && E5.wv && E7.sg && E5.rv && E5.yv && E5.qv && !E5.lv, next27 = done && !conf && !conf4 && !conf5 && !conf6 && !conf8 && !next4 && !!SAVE.card3 && !!E5.card && E5.pv && !!E5.jcard && !!E7.card && E7.dv && E7.fb && E7.rl && E5.iv && E5.cv && E5.kv && E5.av && E5.tv && E5.ov && E5.gv && E5.mv && E5.bv && E5.wv && E7.sg && E5.rv && E5.yv && E5.qv && E5.lv && !SAVE.pfv;   /* 0.43 : puis « prouve ton virage » */   /* 0.41 : puis la preuve du triangle */   /* 0.40 : puis les triangles qui ont un nom */   /* 0.39 : puis le triangle */   /* 0.38 : puis les signes du cahier (à la radio) */   /* 0.36 : puis tracer un angle */   /* 0.35 : puis mesurer un angle */   /* 0.34 : puis aigu ou obtus */   /* 0.33 : puis le tour complet */   /* 0.32 : puis « le tri » */   /* 0.31 : puis « tout droit ? » */   /* 0.30 : puis « donc parallèles ? » */   /* 0.29 : puis « du même côté : 180° à eux 2 » */   /* 0.27 : puis « parallèles ou pas ? » (l'autre sens de la règle) */   /* 0.21 : puis la preuve en 2 pas */   /* 0.19 : puis la preuve à fabriquer */   /* 0.18 : après la carte LE NOM, la radio continue (le nom des droites, le signe //) */
+  const l1 = conf || conf4 || conf5 || conf6 || conf8 ? "CONFIRMER" : done && !next4 && !next3 && !next5 && !next6 && !next7 && !next8 && !next9 && !next10 && !next11 && !next12 && !next13 && !next14 && !next15 && !next16 && !next17 && !next18 && !next19 && !next20 && !next21 && !next22 && !next23 && !next24 && !next25 && !next26 && !next27 ? "REJOUER" : "CONTINUER";   // (des mots courts : la ligne du dessus dit quoi)
+  const info = G.cmsg || (conf ? (confList().length > 1 ? "AUJOURD'HUI : CONFIRME TES " + confList().length + " CARTES" : "AUJOURD'HUI : CONFIRME TA CARTE") : conf4 || conf5 || conf6 || conf8 ? "AUJOURD'HUI : CONFIRME TA CARTE" : next4 ? "LA SUITE : LES MIROIRS" : next3 ? "LA SUITE : LES ANGLES VOISINS" : next5 ? "LA SUITE : LA CROIX" : next6 ? "LA SUITE : COMMENT TU LE SAIS ?" : next7 ? "LA SUITE : LES PARALLÈLES" : next8 ? "LA SUITE : LA RADIO" : next9 ? "LA SUITE : LE NOM DES RAILS" : next10 ? "LA SUITE : ÉCRIS LA PREUVE" : next11 ? "LA SUITE : LA PREUVE EN 2 PAS" : next12 ? "LA SUITE : PARALLÈLES OU PAS ?" : next13 ? "LA SUITE : DU MÊME CÔTÉ" : next14 ? "LA SUITE : DONC PARALLÈLES ?" : next15 ? "LA SUITE : TOUT DROIT ?" : next16 ? "LA SUITE : LE TRI" : next17 ? "LA SUITE : LE TOUR COMPLET" : next18 ? "LA SUITE : POINTU OU LARGE ?" : next19 ? "LA SUITE : MESURER UN ANGLE" : next20 ? "LA SUITE : TRACER UN ANGLE" : next21 ? "LA SUITE : LES MOTS DU CAHIER" : next22 ? "LA SUITE : LES SIGNES DU CAHIER" : next23 ? "LA SUITE : LE TRIANGLE" : next24 ? "LA SUITE : 3 TRIANGLES, 3 NOMS" : next25 ? "LA SUITE : LA PREUVE DU TRIANGLE" : next26 ? "LA SUITE : LE TRIANGLE ABC" : next27 ? "LA SUITE : PROUVE TON VIRAGE" : done ? (wait1 ? "TES CARTES SE CONFIRMENT UN AUTRE JOUR" : "LA SUITE ARRIVE BIENTÔT") : !SAVE.card ? "LA SUITE : L'ANGLE DROIT" : "LA SUITE : LA LIGNE DROITE");
   const o2 = { size: 16, fill: C.bg2, col: C.wht, bd: C.dim }; let ax, ay, aw, ah;   // (ax… : la zone de la carte)
   if (land) {   // couché : la carte sur 2 colonnes, puis une ligne, puis les 3 boutons côte à côte
     const w = W - 2 * m, b1 = 200, b2 = (w - b1 - 20) / 2, yb = H - 8 - 48; ax = m; ay = 54; aw = w; ah = yb - 32 - ay; text("LA VILLE", 100, 32, { size: 22, wt: 900, col: C.yel, al: "left" });   /* (0.23 : le titre de l'écran, à droite du MENU) */
@@ -4300,7 +4445,8 @@ function ETAPES() {
     { id: "ttrg", nm: "LE TRIANGLE", open: E7.sg || dv, vu: E5.rv, fait: E5.rc >= 3 ? "3 CASES : LE TRIANGLE" : "VU : 180° À EUX 3" },
     { id: "tiso", nm: "3 TRIANGLES, 3 NOMS", open: E5.rv || dv, vu: E5.yv, fait: E5.yc >= 3 ? "3 CASES : LES 3 NOMS" : "VU : LES 3 NOMS" },
     { id: "tprt", nm: "LA PREUVE DU TRIANGLE", open: E5.yv || dv, vu: E5.qv, fait: E5.qc >= 3 ? "3 CASES : LA PREUVE" : "VU : LA PREUVE" },
-    { id: "tabc", nm: "LE TRIANGLE ABC", open: E5.qv || dv, vu: E5.lv, fait: E5.lc >= 3 ? "3 CASES : LES LETTRES" : "VU : LES LETTRES" }];   /* 0.42 */   /* 0.41 */   /* 0.40 */   /* 0.39 */   /* 0.38 */   /* 0.37 */   /* 0.36 */   /* 0.35 */   /* 0.34 : aigu ou obtus (la ligne prend son vrai nom une fois les 2 mots présentés) */
+    { id: "tabc", nm: "LE TRIANGLE ABC", open: E5.qv || dv, vu: E5.lv, fait: E5.lc >= 3 ? "3 CASES : LES LETTRES" : "VU : LES LETTRES" },
+    { id: "tpvr", nm: "PROUVE TON VIRAGE", open: E5.lv || dv, vu: !!SAVE.pfv, fait: (SAVE.pfc || 0) >= 3 ? "3 CASES : VIRAGE PROUVÉ" : "VU : VIRAGE PROUVÉ" }];   /* 0.43 : la preuve sur les plateaux au curseur */   /* 0.42 */   /* 0.41 */   /* 0.40 */   /* 0.39 */   /* 0.38 */   /* 0.37 */   /* 0.36 */   /* 0.35 */   /* 0.34 : aigu ou obtus (la ligne prend son vrai nom une fois les 2 mots présentés) */
 }
 function retL() { return TAB.from ? "LES RAILS" : "LA VILLE"; }   /* le bouton de fin d'une étape dit où il ramène : au tableau si elle y a été choisie, sinon à la ville */
 const tabSuite = L => L.findIndex(e => !e.vu && !e.futur);   /* la prochaine étape à découvrir (-1 : tout est vu) */
@@ -4419,7 +4565,7 @@ function draw(now) {
 const PTS = new Map(); let PIN = 0;   // les doigts posés (pour pincer), et l'écart des 2 doigts au début du pincement
 let PD = false; const SC = () => G.ph === "bande" ? BANDE : G.ph === "plan" ? PLAN : G.ph === "radio" ? RADIO : null;   // la scène qui a la main (un autre style de jeu que les plateaux)
 function point(p, down) {   // le phare suit le doigt ; le virage s'ajoute au fur et à mesure (on peut faire un tour complet)
-  const pl = at(); if (!pl || G.mode !== "turn" || G.wait || G.given || G.lock) return;
+  const pl = at(); if (!pl || G.mode !== "turn" || G.wait || G.given || G.lock || G.pf) return;
   const c = S2(cen(G.k)), dx = p[0] - c[0], dy = p[1] - c[1]; if (Math.hypot(dx, dy) < Math.max(18, R0 * CAM.z * 0.25)) { G.fa = null; return; }   // tout près du centre, un millimètre de doigt ferait un grand virage : on n'écoute pas
   const fa = Math.atan2(dy, dx); how("doigt"); if (G.first === null) G.first = secSince(G.t0);
   addTurn(deg(wrap(fa - (down || G.fa === null ? G.hd[G.k] + rad(G.raw) : G.fa)))); G.fa = fa;
@@ -4441,6 +4587,10 @@ function press(id) {
   if (id === "mute") return setMute(!SAVE.mute);
   if (id === "calm") { SAVE.calm = !calm(); save(); return; }
   if (id === "start" && G.ph === "title" && VOISINS0) return start("voisins");   // ?voisins : l'adulte entre droit au 3e quartier
+  if (id === "start" && G.ph === "title" && PVR0) return start("pvr");   /* ?virage : l'adulte entre droit à « prouve ton virage » */
+  if (id === "pf:aide") return pfShow();
+  if (/^pf:r[0-2]$/.test(id)) return pfRule(+id[4]);
+  if (id === "pvagain") { reset(); return start("pvr"); }
   if (id === "start" && G.ph === "city" && !canConf() && (BANDE.etat().conf || (SAVE.card && SAVE.card2 && !BANDE.etat().card))) return press("m3");   // la suite est aux Miroirs
   if (id === "start" && G.ph === "title" && SAVE.card && SAVE.card2 && !canConf()) return press("city");   // les 2 cartes des Rails en poche : la suite se choisit dans la ville
   if (id === "start" && G.ph === "title" && PLAN.etat().xdir) { reset(); G.ph = "plan"; return PLAN.enter("abc"); }   /* ?abc : l'adulte entre droit au triangle ABC */
@@ -4478,6 +4628,7 @@ function press(id) {
   if (id === "start" && G.ph === "city" && !canConf() && SAVE.card3 && PLAN.etat().card && PLAN.etat().jcard && !PLAN.etat().confJ && PLAN.etat().iv && PLAN.etat().cv && PLAN.etat().kv && PLAN.etat().av && PLAN.etat().tv && PLAN.etat().ov && PLAN.etat().gv && PLAN.etat().mv && PLAN.etat().bv && PLAN.etat().wv && RADIO.etat().sg && !PLAN.etat().rv) { reset(); G.ph = "plan"; return PLAN.enter("trg"); }
   if (id === "start" && G.ph === "city" && !canConf() && SAVE.card3 && PLAN.etat().card && PLAN.etat().jcard && !PLAN.etat().confJ && PLAN.etat().iv && PLAN.etat().cv && PLAN.etat().kv && PLAN.etat().av && PLAN.etat().tv && PLAN.etat().ov && PLAN.etat().gv && PLAN.etat().mv && PLAN.etat().bv && PLAN.etat().wv && RADIO.etat().sg && PLAN.etat().rv && !PLAN.etat().yv) { reset(); G.ph = "plan"; return PLAN.enter("iso"); }
   if (id === "start" && G.ph === "city" && !canConf() && SAVE.card3 && PLAN.etat().card && PLAN.etat().jcard && !PLAN.etat().confJ && PLAN.etat().iv && PLAN.etat().cv && PLAN.etat().kv && PLAN.etat().av && PLAN.etat().tv && PLAN.etat().ov && PLAN.etat().gv && PLAN.etat().mv && PLAN.etat().bv && PLAN.etat().wv && RADIO.etat().sg && PLAN.etat().rv && PLAN.etat().yv && PLAN.etat().qv && !PLAN.etat().lv) { reset(); G.ph = "plan"; return PLAN.enter("abc"); }   /* 0.42 : puis le triangle ABC */
+  if (id === "start" && G.ph === "city" && !canConf() && SAVE.card3 && PLAN.etat().card && PLAN.etat().jcard && !PLAN.etat().confJ && PLAN.etat().iv && PLAN.etat().cv && PLAN.etat().kv && PLAN.etat().av && PLAN.etat().tv && PLAN.etat().ov && PLAN.etat().gv && PLAN.etat().mv && PLAN.etat().bv && PLAN.etat().wv && RADIO.etat().sg && PLAN.etat().rv && PLAN.etat().yv && PLAN.etat().qv && PLAN.etat().lv && !SAVE.pfv) { reset(); return start("pvr"); }   /* 0.43 : puis « prouve ton virage » */
   if (id === "start" && G.ph === "city" && !canConf() && SAVE.card3 && PLAN.etat().card && PLAN.etat().jcard && !PLAN.etat().confJ && PLAN.etat().iv && PLAN.etat().cv && PLAN.etat().kv && PLAN.etat().av && PLAN.etat().tv && PLAN.etat().ov && PLAN.etat().gv && PLAN.etat().mv && PLAN.etat().bv && PLAN.etat().wv && RADIO.etat().sg && PLAN.etat().rv && PLAN.etat().yv && !PLAN.etat().qv) { reset(); G.ph = "plan"; return PLAN.enter("prt"); }   /* 0.41 : puis la preuve du triangle */   /* 0.40 : puis les triangles qui ont un nom */   /* 0.39 : puis le triangle */   /* 0.38 : puis les signes du cahier */   /* 0.37 : puis les mots du cahier */   /* 0.36 : puis tracer un angle */
   if (id === "start" && G.ph === "title" && RADIO.sdir) { reset(); G.ph = "radio"; return RADIO.enter({ ch: "sig" }); }   /* ?signes : l'adulte entre droit aux signes du cahier */
   if (id === "start" && G.ph === "title" && RADIO.direct) return press("gradio");   /* ?radio : l'adulte entre droit à la radio */
@@ -4489,10 +4640,11 @@ function press(id) {
   if (id === "carnet") { G.ph = "carnet"; G.cmsg = null; G.cp = 0; if (SAVE.card) KNOWN.add("carre"); jlog("mes cartes ouvertes"); return; }   // (le petit carré de la carte a été présenté le jour où elle a été gagnée)
   if (id === "m0") { TAB.from = false; tabOpen(); jlog("les Rails ouverts (le tableau des étapes)", { page: TAB.pg + 1 }); return; }
   if (id === "tpage") { TAB.pg = (TAB.pg + 1) % Math.ceil(ETAPES().length / TAB.per); G.cmsg = null; jlog("tableau des étapes : page " + (TAB.pg + 1)); return; }   // LES RAILS : on y choisit son quartier (jouer la suite, ou en rejouer un)
-  if (/^q[1-6]$/.test(id) || /^t(pv|nom|dr|fab|rel|inv|cot|don|ali|tri|agu|mes|con|mot|sig|trg|iso|prt|abc)$/.test(id)) {   /* une étape du tableau (les 6 quartiers gardent leur nom q1…q6 : CONTINUER, dans la ville, passe aussi par ici) */
+  if (/^q[1-6]$/.test(id) || /^t(pv|nom|dr|fab|rel|inv|cot|don|ali|tri|agu|mes|con|mot|sig|trg|iso|prt|abc|pvr)$/.test(id)) {   /* une étape du tableau (les 6 quartiers gardent leur nom q1…q6 : CONTINUER, dans la ville, passe aussi par ici) */
     const L = ETAPES(), i = L.findIndex(e => e.id === id), e = L[i], si = tabSuite(L), tab = G.ph === "rails";
     if (!e.open) { G.cmsg = "ENCORE DANS LE NOIR. ¶ " + (si >= 0 ? "L'ÉTAPE " + (si + 1) + " D'ABORD." : "ELLE ARRIVE BIENTÔT."); jlog("étape pas encore ouverte touchée", { etape: i + 1 }); return; }
     reset(); TAB.from = tab; if (tab) jlog("étape choisie dans le tableau", { etape: i + 1, nom: e.nm, deja_vue: e.vu ? "oui" : "non" });
+    if (id === "tpvr") return start("pvr");   /* 0.43 : des plateaux au curseur, comme les 3 premiers quartiers */
     if (id[0] === "q") { const n = +id[1]; if (n >= 4) { G.ph = "plan"; return PLAN.enter(n === 4 ? "histoire" : n === 5 ? "paral" : "tour"); } return start(n === 1 ? (SAVE.cmd ? "coin" : "tout") : n === 2 ? "ligne" : "voisins"); }
     if (id === "tpv" || id === "tinv" || id === "tcot" || id === "tdon" || id === "tali" || id === "ttri" || id === "tagu" || id === "tmes" || id === "tcon" || id === "tmot" || id === "ttrg" || id === "tiso" || id === "tprt" || id === "tabc") { G.ph = "plan"; return PLAN.enter(id === "tabc" ? "abc" : id === "tprt" ? "prt" : id === "tiso" ? "iso" : id === "ttrg" ? "trg" : id === "tmot" ? "mots" : id === "tcon" ? "cons" : id === "tmes" ? "rap" : id === "tagu" ? "aigu" : id === "ttri" ? "tri" : id === "tpv" ? "preuve" : id === "tinv" ? "inv" : id === "tcot" ? "cote" : id === "tali" ? "ali" : "donc"); }
     G.ph = "radio"; return RADIO.enter({ ch: id === "tsig" ? "sig" : id === "tnom" ? "nom" : id === "tdr" ? "droites" : id === "tfab" ? "fab" : "rel" });
@@ -4512,7 +4664,7 @@ function press(id) {
 }
 cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.focus(); audioOn(); const p = ptr(e), id = hitAt(p); if (e.isPrimary) PTS.clear(); if (!id) PTS.set(e.pointerId, p);
   if (!id && PTS.size === 2 && SC() && SC().pinch0 && SC().pinch0()) { const [a, b] = [...PTS.values()]; PIN = Math.max(24, Math.hypot(a[0] - b[0], a[1] - b[1])); PD = false; try { cv.setPointerCapture(e.pointerId); } catch (x) { } return; }   // un 2e doigt dans un plan : pincer pour zoomer
-  if (id) { PRESSED.id = id; PRESSED.t = performance.now(); return press(id); } if (PIN) return; if (SC()) { PD = true; SC().down(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } return; } if (G.ph !== "play") return; if (G.wait) return next(); if (G.mode === "ride") { if (!G.rt || G.rt !== G.k) { G.rt = G.k; jlog("touché pendant que ça roule (sans effet)", { vers: G.k + 1 }); } return; } { const U = ui(); if (U.land ? p[0] > U.colx : p[1] > U.go[1] - 14) { if (G.side !== G.k) { G.side = G.k; jlog("touché à côté du bouton (sans effet)", { n: G.k + 1 }); } return; } }   // un toucher du côté du bouton ne fait jamais tourner le phare (l'adulte, 16 décembre : « quand j'appuyais sur rouler, ça faisait tourner le curseur vers cet endroit »)
+  if (id) { PRESSED.id = id; PRESSED.t = performance.now(); return press(id); } if (PIN) return; if (SC()) { PD = true; SC().down(p); try { cv.setPointerCapture(e.pointerId); } catch (x) { } return; } if (G.ph !== "play") return; if (G.wait) return next(); if (G.mode === "ride") { if (!G.rt || G.rt !== G.k) { G.rt = G.k; jlog("touché pendant que ça roule (sans effet)", { vers: G.k + 1 }); } return; } if (G.pf) return pfTouch(p);   /* 0.43 : pendant une preuve, on touche le dessin (le phare ne tourne plus) */ { const U = ui(); if (U.land ? p[0] > U.colx : p[1] > U.go[1] - 14) { if (G.side !== G.k) { G.side = G.k; jlog("touché à côté du bouton (sans effet)", { n: G.k + 1 }); } return; } }   // un toucher du côté du bouton ne fait jamais tourner le phare (l'adulte, 16 décembre : « quand j'appuyais sur rouler, ça faisait tourner le curseur vers cet endroit »)
   PD = true; point(p, true); try { cv.setPointerCapture(e.pointerId); } catch (x) { } });
 cv.addEventListener("pointermove", e => { if (PTS.has(e.pointerId)) PTS.set(e.pointerId, ptr(e)); if (PIN) { if (PTS.size >= 2 && SC() && SC().pinch) { const [a, b] = [...PTS.values()]; SC().pinch(Math.hypot(a[0] - b[0], a[1] - b[1]) / PIN, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); } return; } if (PD) { if (SC()) SC().move(ptr(e)); else point(ptr(e), false); } });
 const release = e => { PTS.delete(e.pointerId); if (PIN) { if (PTS.size < 2) PIN = 0; PD = false; return; } if (PD && SC()) SC().up(); PD = false; G.fa = null; };
@@ -4525,16 +4677,23 @@ addEventListener("keydown", e => {
   if ((k === "j" || k === "J") && JOURNAL0) return openJournal();
   if (k === "m" || k === "M") { SAVE.calm = !calm(); save(); return; }
   if (SC()) { if (["Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Tab", "Backspace"].includes(k)) e.preventDefault(); return SC().key(k); }
+  if (G.ph === "play" && G.pf && !G.wait && ["Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Tab"].includes(k)) { e.preventDefault(); return pfKey(k); }   /* 0.43 : la preuve au clavier */
   if (k === "Enter" || k === " ") { e.preventDefault(); if (G.ph === "title") start(); else if (G.ph === "city") press("start"); else if (G.ph === "carnet" || G.ph === "rails") press("back"); else if (G.ph === "tend") press("encore"); else if (G.ph === "end") press(nextRun() ? "suite" : "again"); else if (G.ph === "card") press("next"); else press("go"); return; }
   if (G.ph !== "play") return;
   if (k === "ArrowRight" || k === "ArrowDown") { e.preventDefault(); how("flèches"); addTurn(PAS); }
   if (k === "ArrowLeft" || k === "ArrowUp") { e.preventDefault(); how("flèches"); addTurn(-PAS); }
 });
 window.api = {
-  st: () => { const pl = at(), c = pl ? S2(cen(G.k)) : [0, 0]; return { ph: G.ph, k: G.k, id: pl ? pl.id : null, mode: G.mode, step: G.step, turn: G.turn, exit: pl ? pl.exitNow : null, say: pl ? pl.say : null, fig: pl && pl.fig ? { g: pl.fig.g, dr: pl.fig.dr, tot: pl.fig.tot, sum: !!pl.fig.sum, p: pl.fig.p || 0, w: !!pl.fig.w } : null, cases3: CS(3), card3: SAVE.card3 || null, m2: !!G.m2, mes: pl && pl.mes ? { s: pl.s, cut: pl.cut, tot: TOT(pl) } : null, pcard: pl ? pl.card || 0 : 0, lit: litQ(), cmsg: G.cmsg || null, radio: G.ph === "radio" ? RADIO.st() : null, radioWait: G.ph === "radio" ? RADIO.st().wait : null, radioMsg: G.ph === "radio" ? RADIO.st().msg : null, rd: RADIO.etat(), bande: G.ph === "bande" ? BANDE.st() : null, bandeWait: G.ph === "bande" ? BANDE.st().wait : null, bandeMsg: G.ph === "bande" ? BANDE.st().msg : null, m4: BANDE.etat(), plan: G.ph === "plan" ? PLAN.st() : null, planWait: G.ph === "plan" ? PLAN.st().wait : null, pl: PLAN.etat(), lv: G.lv || 0, lum: SAVE.lum || 0, serie: SERIE, rec: SAVE.rec || 0, gain: G.gain || 0, tr: pl ? pl.tr || 0 : 0, cases2: CS(2), card2: SAVE.card2 || null, band: band(), confL: G.confL, next: nextRun(), show: G.show, draw: !!(pl && pl.draw), sans: !!(pl && pl.sans), fog: !!(pl && pl.fog), falls: G.falls, given: G.given, grad: G.grad, eqOn: !!G.eqOn, skel: !!(pl && pl.fig && (pl.eqHelp || G.eqOn) && !G.lock && !G.unGo && !G.wait), lock: !!G.lock, dz: G.dz, m1: !!G.m1, tw: G.tw, un: G.un, run: G.run, cases: SAVE.cases || 0, card: SAVE.card || null, cmd: !!SAVE.cmd, canConf: canConf(), et: G.et, msg: G.msg ? G.msg.s : null, wait: G.wait ? (G.wait.eq ? "eq" : G.wait.s) : null, waitT: G.wait ? G.wait.t : 0, cap: (capNow() || [null])[0], crew: G.crew.length, hand: !!G.handOn, nudge: !!G.nudge, known: [...KNOWN], used: [...USED], intros: INTROS.slice(), anc: ANC.slice(), h0: pl ? deg(G.hd[G.k]) : 0, cx: c[0], cy: c[1], r: R0 * CAM.z, n: PL.length }; },
+  st: () => { const pl = at(), c = pl ? S2(cen(G.k)) : [0, 0]; return { pf: G.pf ? { st: G.pf.st, kind: G.pf.kind, need: G.pf.need.slice(), got: G.pf.got.slice(), miss: G.pf.miss, aid: G.pf.aid, help: G.pf.help, nx: G.pf.nx, ord: G.pf.ord.map(r => PFR[r]), no: G.pf.no.map(r => PFR[r]), ok: PFR[PFOK[G.pf.kind]], kc: G.pf.kc, ans: G.pf.ans, els: G.pf.els.map(el => ({ id: el.id, x: el.x, y: el.y })), lines: G.wait && G.wait.pf ? G.wait.s : null } : null, pfv: !!SAVE.pfv, pfc: SAVE.pfc || 0, ppf: !!(pl && pl.pf), ph: G.ph, k: G.k, id: pl ? pl.id : null, mode: G.mode, step: G.step, turn: G.turn, exit: pl ? pl.exitNow : null, say: pl ? pl.say : null, fig: pl && pl.fig ? { g: pl.fig.g, dr: pl.fig.dr, tot: pl.fig.tot, sum: !!pl.fig.sum, p: pl.fig.p || 0, w: !!pl.fig.w } : null, cases3: CS(3), card3: SAVE.card3 || null, m2: !!G.m2, mes: pl && pl.mes ? { s: pl.s, cut: pl.cut, tot: TOT(pl) } : null, pcard: pl ? pl.card || 0 : 0, lit: litQ(), cmsg: G.cmsg || null, radio: G.ph === "radio" ? RADIO.st() : null, radioWait: G.ph === "radio" ? RADIO.st().wait : null, radioMsg: G.ph === "radio" ? RADIO.st().msg : null, rd: RADIO.etat(), bande: G.ph === "bande" ? BANDE.st() : null, bandeWait: G.ph === "bande" ? BANDE.st().wait : null, bandeMsg: G.ph === "bande" ? BANDE.st().msg : null, m4: BANDE.etat(), plan: G.ph === "plan" ? PLAN.st() : null, planWait: G.ph === "plan" ? PLAN.st().wait : null, pl: PLAN.etat(), lv: G.lv || 0, lum: SAVE.lum || 0, serie: SERIE, rec: SAVE.rec || 0, gain: G.gain || 0, tr: pl ? pl.tr || 0 : 0, cases2: CS(2), card2: SAVE.card2 || null, band: band(), confL: G.confL, next: nextRun(), show: G.show, draw: !!(pl && pl.draw), sans: !!(pl && pl.sans), fog: !!(pl && pl.fog), falls: G.falls, given: G.given, grad: G.grad, eqOn: !!G.eqOn, skel: !!(pl && pl.fig && (pl.eqHelp || G.eqOn) && !G.lock && !G.unGo && !G.wait), lock: !!G.lock, dz: G.dz, m1: !!G.m1, tw: G.tw, un: G.un, run: G.run, cases: SAVE.cases || 0, card: SAVE.card || null, cmd: !!SAVE.cmd, canConf: canConf(), et: G.et, msg: G.msg ? G.msg.s : null, wait: G.wait ? (G.wait.eq ? "eq" : G.wait.s) : null, waitT: G.wait ? G.wait.t : 0, cap: (capNow() || [null])[0], crew: G.crew.length, hand: !!G.handOn, nudge: !!G.nudge, known: [...KNOWN], used: [...USED], intros: INTROS.slice(), anc: ANC.slice(), h0: pl ? deg(G.hd[G.k]) : 0, cx: c[0], cy: c[1], r: R0 * CAM.z, n: PL.length }; },
   tab: () => { const L = ETAPES(); return { pg: TAB.pg, from: TAB.from, si: tabSuite(L), L: L.map(e => ({ id: e.id, nm: e.nm, open: !!e.open, vu: !!e.vu })) }; },
   txt: () => TXT, hits: () => HITS, press, JL: () => JL, arcs: () => ARCS, film: () => FILM.rem, zed: () => ZED, hl: () => HL,
   menu: () => (MENU.open ? { page: MENU.page, ci: MENU.ci, ids: MENU.ids.slice(), kb: MENU.kb, f: MENU.f, n: sheetList().length, ...menuInfo() } : null), cv: () => !!(G.cm && seeCons(G.cm)), gt: () => G.t,
+  essaiP(kind) {   /* 0.43, pour le robot seulement : une figure au hasard (C, L, A ou E), tordue, virage fait, et sa preuve demandée */
+    const pl = PL[G.k], s = Math.random() < 0.5 ? -1 : 1; let q;
+    if (kind === "A" || kind === "E") { const [p, g, dr] = rndV(kind, []); q = figV(pl.id, s, kind, p, g, dr); } else { const tot = kind === "C" ? 90 : 180, [g, dr] = rndFig(tot, []); q = figP(pl.id, s, g, dr, { tot }); }
+    Object.assign(pl, q, { exitNow: q.exit, tot: undefined, pf: true }); KNOWN.add("arc"); KNOWN.add("plat");
+    Object.assign(G, { mode: "turn", paint: 1, raw: q.exit, turn: q.exit, unGo: true, un: 1, msg: null, wait: null, lock: false, hello: null, given: false }); pfStart(pl); return [G.pf.kind, q.fig.g, q.fig.p || 0, q.fig.tot, q.exit];
+  },
   essai(kind, vrai, fini) {   // pour le robot seulement : pose une figure de voisins au hasard sur le plateau où l'on est (il vérifie que ses nombres ne se touchent jamais)
     const pl = PL[G.k], [p, g, dr] = rndV(kind, []), q = figV(pl.id, Math.random() < 0.5 ? -1 : 1, kind, p, g, vrai ? null : dr); Object.assign(pl, q, { exitNow: q.exit, tot: undefined }); KNOWN.add("arc");
     Object.assign(G, { paint: 1, raw: fini ? q.exit : 0, turn: fini ? q.exit : 0, unGo: !!fini, un: fini ? 1 : 0, msg: null, wait: null, lock: false, hello: null }); return [p, g, dr];
