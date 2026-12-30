@@ -55,7 +55,7 @@ function sheet(c) {   // ce que dit une carte de l'antisèche : sa règle, avec 
   if (c === "H") return [["UN ANGLE DROIT : ¶ UN TRIANGLE RECTANGLE.", Y], ["SES 2 AUTRES ANGLES : ¶ 90° À EUX 2.", Wh]];   /* 0.40 : une page par nom présenté */
   if (c === "I") return [["2 CÔTÉS DE MÊME LONGUEUR : ¶ UN TRIANGLE ISOCÈLE.", Y], ["SES 2 ANGLES À LA BASE ¶ ONT LA MÊME MESURE.", Wh]];
   if (c === "E") return [["3 CÔTÉS DE MÊME LONGUEUR : ¶ UN TRIANGLE ÉQUILATÉRAL.", Y], ["SES 3 ANGLES : ¶ 60° CHACUN.", Wh]];
-  if (c === "G") return [["DANS UN TRIANGLE : ¶ 180° À EUX 3.", Y], ["UN ANGLE MANQUE ? ¶ 180° MOINS LES 2 AUTRES.", Wh]];   /* 0.39 */
+  if (c === "G") return [[PLAN.etat().qr & 1 ? "LA SOMME DES ANGLES ¶ D'UN TRIANGLE : 180°." : "DANS UN TRIANGLE : ¶ 180° À EUX 3.", Y], ["UN ANGLE MANQUE ? ¶ 180° MOINS LES 2 AUTRES.", Wh]];   /* 0.39 */
   if (c === "T") return [["TOUT AUTOUR D'UN POINT : ¶ LE TOUR COMPLET, 360°.", Y], ["UN ANGLE MANQUE ? ¶ 360° MOINS TOUS LES AUTRES.", Wh]];   /* 0.33 */
   if (c === "P") return [["UNE PREUVE S'ÉCRIT EN 3 LIGNES.", Y], ["ON SAIT : UN ANGLE ET SON NOMBRE. ¶ PUIS LA RÈGLE QUI RELIE LES 2 ANGLES. ¶ DONC : LE NOMBRE CHERCHÉ.", Wh]];   /* (le pouvoir : la forme d'une preuve, dans les mots des plans) */
   return [["UN REBOND : ELLE REPART COMME ELLE ARRIVE.", Y]];
