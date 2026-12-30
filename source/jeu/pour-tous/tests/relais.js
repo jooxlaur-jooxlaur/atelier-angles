@@ -124,7 +124,7 @@ const file = process.env.FICHIER ? path.resolve(process.env.FICHIER) : path.reso
     /* ---------- avant ce chapitre, la piste libre ne demande aucun relais ; la suite reste annoncée ---------- */
     await poser(cartes({ dv: true, fb: true }, SU)); { const vus = await tour("avant", false); if (vus.relais) pbs.push("piste libre : un relais est permis avant son chapitre (" + JSON.stringify(vus) + ")"); } if (deuxPas) pbs.push("piste libre : une preuve en 2 pas est demandée avant son chapitre");
     await look("ville-la-suite"); if (!(await txt(/LA SUITE : LA PREUVE EN 2 PAS/))) pbs.push("ville : « LA SUITE : LA PREUVE EN 2 PAS » n'est pas annoncé"); if (!(await txt(/^CONTINUER$/))) pbs.push("ville : le gros bouton devrait dire CONTINUER");
-    { const ids = await p.evaluate(() => RADIO.ids()); if (ids.slice(-5).join() !== "rel1,rel2,rel3,rel4,rel5") pbs.push("l'adulte doit pouvoir entrer aux 5 moments du relais (" + ids.slice(-6) + ")"); }
+    { const ids = await p.evaluate(() => RADIO.ids()); if (ids.filter(x => /^rel/.test(x)).join() !== "rel1,rel2,rel3,rel4,rel5") pbs.push("l'adulte doit pouvoir entrer aux 5 moments du relais (" + ids.slice(-16) + ")"); }   /* (0.38 : les 9 moments des signes viennent après) */
     await tap("start"); await lire(/^2 RIDERS, ET UN SEUL NOMBRE\.$/, "histoire-1", true); let g = await st(); if (g.ph !== "radio" || g.radio.run !== "rel") pbs.push("ville : CONTINUER ne mène pas à la preuve en 2 pas");
     await lire(/^D'ABORD CELUI QUI EST TOUT PRÈS DU NOMBRE\.$/, "histoire-2", true);
     /* ---------- rel1 : 2 riders, un seul nombre. Le plus proche d'abord : une preuve ordinaire ---------- */
