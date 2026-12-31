@@ -21,6 +21,6 @@ const SND = {
   win() { if (!AC) return; const t = AC.currentTime; [440, 554, 659, 880].forEach((f, i) => SND.tone(f, t + i * 0.09, 0.3, "triangle", 0.16)); SND.hiss(t + 0.3, 0.6, 1200, 0.06); },
   card() { if (!AC) return; const t = AC.currentTime; [523, 659, 784, 1047, 1319].forEach((f, i) => SND.tone(f, t + i * 0.08, 0.4, "triangle", 0.15)); },
   drop() { if (AC) SND.tone(300, AC.currentTime, 0.25, "sine", 0.15, 90); },
-  no() { if (AC) SND.tone(240, AC.currentTime, 0.18, "triangle", 0.12, 200); },
+  no() { SND.nb = (SND.nb || 0) + 1;   /* 0.44 : chaque refus se compte (la gare de triage : une voie sans aucun refus = une case) */ if (AC) SND.tone(240, AC.currentTime, 0.18, "triangle", 0.12, 200); },
 };
 function vib(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
